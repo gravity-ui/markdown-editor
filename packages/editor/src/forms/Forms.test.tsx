@@ -1,4 +1,4 @@
-import {ThemeProvider} from '@gravity-ui/uikit';
+import {Provider} from '@gravity-ui/uikit';
 import {type Root, createRoot} from 'react-dom/client';
 import {Simulate, act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -33,13 +33,13 @@ describe.each([
     async function render(attach = true) {
         await act(async () => {
             root.render(
-                <ThemeProvider>
+                <Provider>
                     <Component
                         onSubmit={onSubmit}
                         onCancel={onCancel}
                         onAttach={attach ? onAttach : undefined}
                     />
-                </ThemeProvider>,
+                </Provider>,
             );
         });
     }
