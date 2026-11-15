@@ -15,6 +15,7 @@ on:
         options:
           - 'packages/editor'
           - 'packages/editor-banner-extension'
+          - 'packages/editor-gpt-extension'
           - 'packages/latex-extension'
           - 'packages/page-constructor-extension'
           - 'packages/plugin-banner'
