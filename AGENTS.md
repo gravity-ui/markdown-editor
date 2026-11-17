@@ -130,6 +130,7 @@ Project docs live in `docs/`. Read the relevant file before working on the corre
 |--------------------------|------|
 | Visual / Playwright tests | [`docs/how-to-add-visual-test.md`](docs/how-to-add-visual-test.md) |
 | Creating a new extension | [`docs/how-to-create-extension.md`](docs/how-to-create-extension.md) |
+| Writing extension READMEs | `pnpm docs:readme`, which runs [`skills/docs/extension-readme/SKILL.md`](skills/docs/extension-readme/SKILL.md) |
 | Core exporters | [`docs/core-exporters.md`](docs/core-exporters.md) |
 | Adding Markdown text bindings | [`docs/how-to-add-text-binding-extension-in-markdown.md`](docs/how-to-add-text-binding-extension-in-markdown.md) |
 | Customizing toolbars | [`docs/how-to-customize-toolbars.md`](docs/how-to-customize-toolbars.md) |
