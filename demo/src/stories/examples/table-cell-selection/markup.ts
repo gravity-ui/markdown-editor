@@ -10,6 +10,8 @@ Drag across cells or use Shift+click to select a range.
 
 ## YFM
 
+Select cells and open Cell actions.
+
 #|
 || Task | Status | Notes ||
 ||::{bg="yellow"} Review | Ready | > ||
