@@ -31,7 +31,9 @@ function createView(doc: string, tabFocusState?: TabFocusModeState): EditorView 
         searchPanel: false,
         extensions: tabFocus ? [tabFocus.extension] : [],
     });
-    tabFocus?.initialize(view);
+    if (tabFocusState) {
+        view.setTabFocusMode(tabFocusState.getMode() === 'focus');
+    }
     return view;
 }
 

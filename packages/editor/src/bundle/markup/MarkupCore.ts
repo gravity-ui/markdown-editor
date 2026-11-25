@@ -21,6 +21,9 @@ export class MarkupCore implements ModeCore<Editor> {
     readonly #events: ModeEvents;
     readonly #getInitialMarkup: () => MarkupString;
     readonly #emojiDefs?: Record<string, string>;
+    readonly #syncTabFocusMode = () => {
+        this.#editor?.cm.setTabFocusMode(this.#options.tabFocusMode.getMode() === 'focus');
+    };
 
     constructor(
         options: MarkupCoreOptions,
@@ -96,7 +99,8 @@ export class MarkupCore implements ModeCore<Editor> {
                     searchPanel: markupConfig.searchPanel,
                 }),
             );
-            markupTabFocus.initialize(this.#editor.cm);
+            this.#syncTabFocusMode();
+            tabFocusMode.on('change', this.#syncTabFocusMode);
         }
         return this.#editor;
     }
@@ -122,6 +126,7 @@ export class MarkupCore implements ModeCore<Editor> {
     }
 
     destroy(): void {
+        this.#options.tabFocusMode.off('change', this.#syncTabFocusMode);
         this.#editor?.codemirror.destroy();
         this.#editor = undefined;
     }

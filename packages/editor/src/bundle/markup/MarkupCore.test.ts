@@ -1,0 +1,217 @@
+import {type EditorView, ViewPlugin} from '@codemirror/view';
+import {afterEach, describe, expect, it, onTestFinished, vi} from 'vitest';
+
+import {Logger2} from 'src/logger';
+import {ReactRenderStorage} from 'src/modules/react-renderer';
+import {DirectiveSyntaxContext} from 'src/utils/directive';
+import {EventEmitter} from 'src/utils/event-emitter';
+import {TabFocusModeState} from 'src/utils/tab-focus-mode';
+
+import type {EditorEventMap} from '../shared/events';
+
+import {MarkupCore} from './MarkupCore';
+import type {MarkupCoreOptions} from './types';
+
+vi.hoisted(() => {
+    Object.defineProperty(window.navigator, 'platform', {value: 'MacIntel', configurable: true});
+});
+
+describe('MarkupCore: Tab focus mode', () => {
+    const cores = new Set<MarkupCore>();
+
+    afterEach(() => {
+        for (const core of cores) core.destroy();
+        cores.clear();
+        vi.restoreAllMocks();
+    });
+
+    function createCore(
+        state: TabFocusModeState,
+        doc = '',
+        markupConfig: MarkupCoreOptions['markupConfig'] = {},
+    ) {
+        const core = new MarkupCore(
+            {
+                preset: 'zero',
+                logger: new Logger2(),
+                renderStorage: new ReactRenderStorage(),
+                directiveSyntax: new DirectiveSyntaxContext(undefined),
+                tabFocusMode: state,
+                markupConfig: {searchPanel: false, ...markupConfig},
+            },
+            new EventEmitter<EditorEventMap>(),
+            () => doc,
+        );
+        cores.add(core);
+        return core;
+    }
+
+    function getView(core: MarkupCore) {
+        const view = core.getEditor().cm;
+        document.body.append(view.dom);
+        view.focus();
+        return view;
+    }
+
+    function pressKey(view: EditorView, init: KeyboardEventInit) {
+        const event = new KeyboardEvent('keydown', {
+            bubbles: true,
+            cancelable: true,
+            ...init,
+        });
+        view.contentDOM.dispatchEvent(event);
+        return event;
+    }
+
+    function pressTab(view: EditorView) {
+        return pressKey(view, {key: 'Tab', code: 'Tab', keyCode: 9});
+    }
+
+    it.each(['indent', 'focus'] as const)(
+        'should apply the initial %s mode to Tab handling',
+        (mode) => {
+            const state = new TabFocusModeState(mode);
+            const view = getView(createCore(state));
+            const event = pressTab(view);
+
+            expect(event.defaultPrevented).toBe(mode === 'indent');
+            expect(view.state.sliceDoc()).toBe(mode === 'indent' ? '\t' : '');
+        },
+    );
+
+    it('should update Tab handling when the shared mode changes', () => {
+        const state = new TabFocusModeState();
+        const view = getView(createCore(state));
+        const setTabFocusMode = vi.spyOn(view, 'setTabFocusMode');
+
+        state.setMode('focus');
+
+        expect(setTabFocusMode).toHaveBeenLastCalledWith(true);
+        expect(pressTab(view).defaultPrevented).toBe(false);
+        expect(view.state.sliceDoc()).toBe('');
+
+        state.setMode('indent');
+
+        expect(setTabFocusMode).toHaveBeenLastCalledWith(false);
+        expect(pressTab(view).defaultPrevented).toBe(true);
+        expect(view.state.sliceDoc()).toBe('\t');
+    });
+
+    it.each([false, true])(
+        'should let Tab reach parent handlers in focus mode with Shift %s',
+        (shiftKey) => {
+            const state = new TabFocusModeState('focus');
+            const doc = '\tText';
+            const view = getView(createCore(state, doc));
+            const handler = vi.fn();
+            document.body.addEventListener('keydown', handler);
+            onTestFinished(() => document.body.removeEventListener('keydown', handler));
+
+            const event = pressKey(view, {key: 'Tab', code: 'Tab', keyCode: 9, shiftKey});
+
+            expect(event.defaultPrevented).toBe(false);
+            expect(handler).toHaveBeenCalledExactlyOnceWith(event);
+            expect(view.state.sliceDoc()).toBe(doc);
+        },
+    );
+
+    it('should allow nested widgets to handle Tab in focus mode', () => {
+        const state = new TabFocusModeState('focus');
+        const view = getView(createCore(state));
+        const widget = document.createElement('button');
+        const handler = vi.fn((event: KeyboardEvent) => event.preventDefault());
+        widget.addEventListener('keydown', handler);
+        view.dom.append(widget);
+        const event = new KeyboardEvent('keydown', {
+            key: 'Tab',
+            code: 'Tab',
+            keyCode: 9,
+            bubbles: true,
+            cancelable: true,
+        });
+
+        widget.dispatchEvent(event);
+
+        expect(state.getMode()).toBe('focus');
+        expect(event.defaultPrevented).toBe(true);
+        expect(handler).toHaveBeenCalledExactlyOnceWith(event);
+    });
+
+    it('should subscribe only once when the view is created', () => {
+        const state = new TabFocusModeState('focus');
+        const core = createCore(state);
+
+        expect(state.countOf('change')).toBe(0);
+
+        const editor = core.getEditor();
+
+        expect(state.countOf('change')).toBe(1);
+        expect(core.getEditor()).toBe(editor);
+        expect(state.countOf('change')).toBe(1);
+    });
+
+    it('should preserve the mode and remove listeners when a view is recreated', () => {
+        const state = new TabFocusModeState('focus');
+        const core = createCore(state);
+        const oldView = getView(core);
+        const setOldMode = vi.spyOn(oldView, 'setTabFocusMode');
+
+        core.destroy();
+
+        expect(state.countOf('change')).toBe(0);
+        expect(state.getMode()).toBe('focus');
+
+        const view = getView(core);
+
+        expect(view).not.toBe(oldView);
+        expect(state.countOf('change')).toBe(1);
+        expect(pressTab(view).defaultPrevented).toBe(false);
+
+        state.setMode('indent');
+
+        expect(setOldMode).not.toHaveBeenCalled();
+        expect(pressTab(view).defaultPrevented).toBe(true);
+    });
+
+    it('should unsubscribe before destroying the view', () => {
+        const state = new TabFocusModeState('focus');
+        const listenerCounts: number[] = [];
+        const core = createCore(state, '', {
+            extensions: [
+                ViewPlugin.define(() => ({
+                    destroy() {
+                        listenerCounts.push(state.countOf('change'));
+                        state.setMode('indent');
+                    },
+                })),
+            ],
+        });
+        const view = getView(core);
+        const setTabFocusMode = vi.spyOn(view, 'setTabFocusMode');
+
+        core.destroy();
+
+        expect(listenerCounts).toEqual([0]);
+        expect(setTabFocusMode).not.toHaveBeenCalled();
+    });
+
+    it('should initialize with shared mode changes made during view construction', () => {
+        const state = new TabFocusModeState();
+        const listenerCounts: number[] = [];
+        const core = createCore(state, '', {
+            extensions: [
+                ViewPlugin.define(() => {
+                    listenerCounts.push(state.countOf('change'));
+                    state.setMode('focus');
+                    return {};
+                }),
+            ],
+        });
+        const view = getView(core);
+
+        expect(listenerCounts).toEqual([0]);
+        expect(state.countOf('change')).toBe(1);
+        expect(pressTab(view).defaultPrevented).toBe(false);
+        expect(view.state.sliceDoc()).toBe('');
+    });
+});
