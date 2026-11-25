@@ -11,6 +11,8 @@
   "row.remove.multiple": "Remove rows",
   "cells.actions": "Cell actions",
   "cell.clear": "Clear cell",
+  "cells.merge": "Merge cells",
+  "cells.split": "Split cells",
   "cells.clear": "Clear cells",
   "range.duplicate": "Duplicate",
   "cells.bg": "Background color",
