@@ -10,7 +10,7 @@ Drag across cells or use Shift+click to select a range.
 
 ## YFM
 
-Select cells and open Cell actions.
+Open Cell actions to merge or split selected cells.
 
 #|
 || Task | Status | Notes ||

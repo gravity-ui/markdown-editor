@@ -11,6 +11,8 @@
   "row.remove.multiple": "Удалить строки",
   "cells.actions": "Действия с ячейками",
   "cell.clear": "Очистить ячейку",
+  "cells.merge": "Объединить ячейки",
+  "cells.split": "Разъединить ячейки",
   "cells.clear": "Очистить ячейки",
   "range.duplicate": "Дублировать",
   "cells.bg": "Цвет фона",
