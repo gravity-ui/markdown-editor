@@ -78,7 +78,7 @@ export class WysiwygCore implements ModeCore<WysiwygEditor> {
         const SELECTOR = `[${DATA_LINE}="${line}"]` as const;
         const editor = this.getEditor();
         const view = editor.view;
-        const isConnected = Boolean(view.dom.parentElement);
+        const isConnected = view.dom.isConnected;
 
         const setSelection = (pos: number) => {
             const {tr} = view.state;

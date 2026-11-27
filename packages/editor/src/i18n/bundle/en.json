@@ -14,5 +14,13 @@
   "tab-focus-mode_indent": "Disabled Tab navigation",
   "markup_placeholder": "Add your markup here",
   "preview_label": "Preview",
-  "settings_label": "Settings"
+  "settings_label": "Settings",
+  "recover-markdown": "Copy Markdown",
+  "recovery-error": "Could not get the document text. Try again. Keep this page open: unsaved changes may be lost.",
+  "recovery-title": "An error occurred while editing",
+  "recovery-description": "An error occurred. Editing is unavailable. Save a copy of your text before closing this page. If you ask for help, include the error details.",
+  "recovered-markdown": "Document text (Markdown)",
+  "recovery-hint": "Copy the selected text and save it in another document. Markdown symbols keep the formatting.",
+  "recovery-copy-error": "Could not copy automatically. Copy the text from the field below.",
+  "recovery-copy-error-info": "Copy error details"
 }

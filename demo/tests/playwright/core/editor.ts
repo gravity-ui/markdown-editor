@@ -409,6 +409,68 @@ type VisibleState = 'attached' | 'detached' | 'visible' | 'hidden' | undefined;
 
 const DEFAULT_DELAY = 100;
 
+class WysiwygOnlyEditor {
+    readonly markupPreview: Locator;
+    readonly error: Locator;
+    private readonly page: Page;
+    private readonly expect: Expect;
+    private readonly locators: MarkdownEditorLocators;
+
+    constructor(page: Page, expect: Expect, locators: MarkdownEditorLocators) {
+        this.page = page;
+        this.expect = expect;
+        this.locators = locators;
+        this.markupPreview = page.locator('.playground__markup');
+        this.error = page.getByTestId('g-md-wysiwyg-error');
+    }
+
+    async fill(value: string) {
+        await this.locators.contenteditable.fill(value);
+    }
+
+    async fitViewportToEditor() {
+        const bounds = await this.locators.component.boundingBox();
+        if (!bounds) throw new Error('The WYSIWYG-only editor is not visible');
+        await this.page.setViewportSize({
+            width: Math.ceil(bounds.width + bounds.x * 2),
+            height: Math.ceil(bounds.y + bounds.height + 20),
+        });
+    }
+
+    async assertSettings() {
+        await this.expect(this.locators.settingsContent.getByRole('checkbox')).toHaveCount(1);
+        await this.expect(this.page.getByTestId('g-md-settings-mode-wysiwyg')).toHaveCount(0);
+        await this.expect(this.page.getByTestId('g-md-settings-mode-markup')).toHaveCount(0);
+        await this.expect(this.locators.previewButton).toHaveCount(0);
+    }
+
+    async toggleToolbar() {
+        await this.locators.settingsContent.getByRole('checkbox').click();
+    }
+
+    async copyErrorInfo() {
+        const button = this.page.getByTestId('g-md-copy-error-info');
+        await button.hover();
+        await this.expect(this.page.locator('.g-action-tooltip')).toHaveText('Copy');
+        await button.click();
+        await this.expect(this.page.getByText('Copied', {exact: true})).toBeVisible();
+    }
+
+    async failToolbar() {
+        const button = this.page.getByRole('button', {name: 'Fail toolbar', exact: true});
+        await button.click();
+        await this.expect(button).toBeDisabled();
+    }
+
+    async recoverMarkdown() {
+        const button = this.page.getByTestId('g-md-recover-markdown');
+        await button.hover();
+        await this.expect(this.page.locator('.g-action-tooltip')).toHaveText('Copy');
+        await button.click();
+        await this.expect(this.page.getByText('Copied', {exact: true})).toBeVisible();
+    }
+}
+
 export class MarkdownEditorPage {
     readonly locators;
     readonly yfmTable;
@@ -418,6 +480,7 @@ export class MarkdownEditorPage {
     readonly link;
     readonly searchPanel;
     readonly codeBlock;
+    readonly wysiwygOnly;
     protected readonly page: Page;
     protected readonly expect: Expect;
 
@@ -433,6 +496,7 @@ export class MarkdownEditorPage {
         this.link = new Link(page, expect);
         this.searchPanel = new SearchPanel(page);
         this.codeBlock = new CodeBlock(page);
+        this.wysiwygOnly = new WysiwygOnlyEditor(page, expect, this.locators);
     }
 
     /**
@@ -638,6 +702,10 @@ export class MarkdownEditorPage {
                 );
             }
 
+            if (!('setEditorMode' in window.mdEditor)) {
+                throw new Error('The standalone editor cannot switch modes');
+            }
+
             // the settings menu hides the preview along with the mode change
             window.mdEditor.setEditorMode(nextMode);
             window.mdEditor.changePreviewVisible(false);
@@ -790,15 +858,16 @@ export class MarkdownEditorPage {
 
     async focusText(text: string) {
         const content = this.locators.contenteditable;
+        const mode = await this.getMode();
         const target =
-            (await this.getMode()) === 'markup'
+            mode === 'markup'
                 ? content.locator('.cm-line').filter({hasText: text})
                 : content.getByText(text, {exact: true});
         await target.click();
         await this.press('Home');
         await this.expect
             .poll(() =>
-                target.evaluate((element) => {
+                target.evaluate((element, editorMode) => {
                     const selection = window.getSelection();
                     const editor:
                         | (typeof window.mdEditor & {_wysiwygView?: EditorView})
@@ -807,11 +876,11 @@ export class MarkdownEditorPage {
                     return Boolean(
                         selection?.isCollapsed &&
                         element.contains(selection.anchorNode) &&
-                        (editor?.currentMode === 'markup' ||
+                        (editorMode === 'markup' ||
                             (view &&
                                 element.contains(view.domAtPos(view.state.selection.head).node))),
                     );
-                }),
+                }, mode),
             )
             .toBe(true);
     }
@@ -844,6 +913,9 @@ export class MarkdownEditorPage {
     async setTabFocusMode(mode: TabFocusMode) {
         await this.page.evaluate((nextMode) => {
             if (!window.mdEditor) throw new Error('Editor handle is missing');
+            if (!('setTabFocusMode' in window.mdEditor)) {
+                throw new Error('The standalone editor cannot change Tab focus mode');
+            }
             window.mdEditor.setTabFocusMode(nextMode);
         }, mode);
     }
