@@ -480,6 +480,91 @@ test.describe('Banner', () => {
     });
 });
 
+const layoutTitle = '::banner-title[Team portal]{size="2"}';
+const layoutContent =
+    ':::banner-content\nRead the **guide** and open the [portal](/portal).\n\nAsk the team in the chat.\n:::';
+const layoutButtons = [
+    ':button[Open](/portal){view="action" color="standard"}',
+    ':button[Guide](/guide){view="normal" color="gray"}',
+    ':button[Chat](/chat){view="flat" color="standard"}',
+].join(' ');
+const layoutImage = '::banner-image[Abstract illustration](/assets/banner-image.webp)';
+
+const layoutFill = 'bg-color="yellow-light"';
+const layoutBackground = 'bg-image="/assets/banner-background.webp"';
+const layoutBlur = `${layoutBackground} bg-image-blur="true"`;
+const layoutAll = [layoutTitle, layoutContent, layoutButtons, layoutImage];
+
+type LayoutCase = [name: string, attrs: string, parts: string[], theme: 'light' | 'dark'];
+
+// The scenarios add one part at a time: in the light theme on a fill, then on a background image;
+// the full banner is also checked in the dark theme, with the page theme and with a fixed one.
+const layoutCases: LayoutCase[] = [
+    ['the title on a fill', layoutFill, [layoutTitle], 'light'],
+    ['the title and the description on a fill', layoutFill, [layoutTitle, layoutContent], 'light'],
+    [
+        'the title, the description and the buttons on a fill',
+        layoutFill,
+        [layoutTitle, layoutContent, layoutButtons],
+        'light',
+    ],
+    ['all parts on a fill', layoutFill, layoutAll, 'light'],
+    [
+        'the title, the description and the buttons on a background image',
+        layoutBackground,
+        [layoutTitle, layoutContent, layoutButtons],
+        'light',
+    ],
+    [
+        'the title, the description and the buttons on a blurred background image',
+        layoutBlur,
+        [layoutTitle, layoutContent, layoutButtons],
+        'light',
+    ],
+    ['all parts on a blurred background image', layoutBlur, layoutAll, 'light'],
+    ['all parts on a blurred background image in the dark theme', layoutBlur, layoutAll, 'dark'],
+    [
+        'all parts on a blurred background image with a fixed light theme in the dark theme',
+        `${layoutBlur} bg-theme="light"`,
+        layoutAll,
+        'dark',
+    ],
+];
+
+test.describe('Banner layout', () => {
+    for (const [name, attrs, parts, theme] of layoutCases) {
+        test(`should show ${name} @wysiwyg`, async ({
+            mount,
+            page,
+            editor,
+            banner,
+            expectScreenshot,
+        }) => {
+            await mount(
+                <BannerStories.Banner
+                    width={740}
+                    initial={[`:::banner{width="full" ${attrs}}`, ...parts, ':::'].join('\n\n')}
+                />,
+            );
+            await expect(banner.blocks).toBeVisible();
+            for (const image of await banner.images.all()) {
+                await expect(image).toHaveJSProperty('complete', true);
+                await expect(image).not.toHaveJSProperty('naturalWidth', 0);
+            }
+            if (attrs.includes('bg-image')) {
+                // The background is a CSS image: the block paints it after the browser loads the file.
+                await page.evaluate(async () => {
+                    const image = new Image();
+                    image.src = '/assets/banner-background.webp';
+                    await image.decode();
+                });
+            }
+            await banner.hideToolbar();
+            await expectScreenshot({component: editor.locators.component, themes: [theme]});
+        });
+    }
+});
+
 test.describe('Banner on mobile', () => {
     test.use({viewport: {width: 375, height: 812}});
 
