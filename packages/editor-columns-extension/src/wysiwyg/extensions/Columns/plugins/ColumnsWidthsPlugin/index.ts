@@ -1,0 +1,1 @@
+export {columnsWidthsPlugin} from './plugin';

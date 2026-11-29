@@ -1,0 +1,35 @@
+$swatch-size: 24px;
+
+.g-md-columns-palette {
+    display: grid;
+    grid-template-columns: repeat(var(--g-md-columns-palette-columns), $swatch-size);
+    gap: var(--g-spacing-2);
+
+    padding: var(--g-spacing-2);
+
+    &__swatch {
+        width: $swatch-size;
+        height: $swatch-size;
+        padding: 0;
+
+        cursor: pointer;
+
+        border: 0;
+        border-radius: var(--g-border-radius-m);
+
+        &_none {
+            border: 1px solid var(--g-color-line-generic);
+            background: transparent;
+        }
+
+        &_selected {
+            outline: 2px solid var(--g-color-line-brand);
+            outline-offset: 1px;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--g-color-line-focus);
+            outline-offset: 1px;
+        }
+    }
+}

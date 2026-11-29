@@ -1,0 +1,40 @@
+import type {ExtensionAuto, SerializerState} from '@gravity-ui/markdown-editor/core';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import {
+    columnsItemStyleValues,
+    columnsSectionValues,
+    columnsWidths,
+    isEvenWidths,
+} from '@gravity-ui/markdown-plugin-columns';
+
+import {directiveAttrs} from '../../../utils/directive';
+
+import {columnsItemNodeName, columnsNodeName} from './const';
+
+export const ColumnsSerializerSpecs: ExtensionAuto = (builder) => {
+    builder.addNodeSerializerSpec(columnsNodeName, () => (state, node) => {
+        writeContainer(
+            state,
+            node,
+            `:::columns${directiveAttrs(columnsSectionValues(node.attrs))}`,
+        );
+    });
+
+    builder.addNodeSerializerSpec(columnsItemNodeName, () => (state, node, parent, index) => {
+        const widths = columnsWidths(parent.children.map((item) => item.attrs.width));
+        const attrs = {
+            ...(isEvenWidths(widths) ? undefined : {width: String(widths[index])}),
+            ...columnsItemStyleValues(node.attrs),
+        };
+        writeContainer(state, node, `:::columns-item${directiveAttrs(attrs)}`);
+    });
+};
+
+function writeContainer(state: SerializerState, node: Node, opening: string) {
+    state.write(opening);
+    state.ensureNewLine();
+    state.closeBlock(node);
+    state.renderContent(node);
+    state.write(':::');
+    state.closeBlock(node);
+}

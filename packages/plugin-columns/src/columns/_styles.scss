@@ -1,0 +1,36 @@
+@use './variables' as *;
+
+.g-root {
+    // Declared on every theme root, so a fixed theme resolves its own colors.
+    @each $name, $color in $bg-colors {
+        --g-md-columns-plugin-bg-color-#{$name}: #{$color};
+    }
+}
+
+.g-md-columns-plugin {
+    display: grid;
+    gap: $gap;
+
+    box-sizing: border-box;
+    margin-block: var(--g-md-columns-plugin-margin-block, 0 var(--g-spacing-4, 16px));
+
+    border-radius: var(--g-border-radius-2xl, 16px);
+
+    container-type: inline-size;
+
+    @each $grid in $grids {
+        &_grid_#{$grid} {
+            grid-template-columns: repeat($grid, minmax(0, 1fr));
+        }
+    }
+
+    @each $name, $_ in $bg-colors {
+        &_bg-color_#{$name} {
+            background-color: var(--g-md-columns-plugin-bg-color-#{$name});
+        }
+    }
+
+    &_fill_section {
+        padding: $section-padding;
+    }
+}

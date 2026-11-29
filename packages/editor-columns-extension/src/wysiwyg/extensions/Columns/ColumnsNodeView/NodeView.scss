@@ -1,0 +1,29 @@
+// The padding of a filled section in `@gravity-ui/markdown-plugin-columns`.
+$section-padding: 8px;
+
+.g-md-columns-nodeview {
+    position: relative;
+
+    &:hover {
+        --g-md-columns-nodeview-divider: var(--g-color-line-generic);
+    }
+
+    // The grid tracks while a column is resized; the sizes come from the script.
+    &:has(> * > .g-md-columns-item-nodeview__resizer_active)::before {
+        position: absolute;
+        inset: 0;
+
+        content: '';
+        pointer-events: none;
+
+        background-image: repeating-linear-gradient(
+            to right,
+            var(--g-color-base-generic) 0 var(--g-md-columns-nodeview-track),
+            transparent var(--g-md-columns-nodeview-track) var(--g-md-columns-nodeview-step)
+        );
+    }
+
+    &.g-md-columns-plugin_fill_section::before {
+        inset: $section-padding;
+    }
+}

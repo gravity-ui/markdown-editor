@@ -1,0 +1,27 @@
+$bg-colors: (
+    'gray-light': var(--g-color-base-neutral-light),
+    'gray-heavy': var(--g-color-base-neutral-heavy),
+    'green-light': var(--g-color-base-positive-light),
+    'green-medium': var(--g-color-base-positive-medium),
+    'green-heavy': var(--g-color-base-positive-heavy),
+    'yellow-light': var(--g-color-base-warning-light),
+    'yellow-medium': var(--g-color-base-warning-medium),
+    'yellow-heavy': var(--g-color-base-warning-heavy),
+    'blue-light': var(--g-color-base-info-light),
+    'blue-medium': var(--g-color-base-info-medium),
+    'blue-heavy': var(--g-color-base-info-heavy),
+    'red-light': var(--g-color-base-danger-light),
+    'red-medium': var(--g-color-base-danger-medium),
+    'red-heavy': var(--g-color-base-danger-heavy),
+    'violet-light': var(--g-color-base-utility-light),
+    'violet-medium': var(--g-color-base-utility-medium),
+    'violet-heavy': var(--g-color-base-utility-heavy),
+);
+
+$gap: 8px;
+$item-padding: 16px;
+$section-padding: 8px;
+$grids: (12, 15);
+$max-width: 15;
+// Below this width of the section, the columns stack.
+$stack-width: 600px;

@@ -1,0 +1,114 @@
+$handle-height: 16px;
+$handle-gap: 4px;
+$resizer-line: 2px;
+// The gap and the stack width of `@gravity-ui/markdown-plugin-columns`.
+$gap: 8px;
+$stack-width: 600px;
+
+.g-md-columns-item-nodeview {
+    position: relative;
+
+    &__content {
+        & > :first-child {
+            margin-block-start: 0;
+        }
+
+        & > :last-child {
+            margin-block-end: 0;
+        }
+    }
+
+    &__handle {
+        position: absolute;
+        z-index: 1;
+        inset-block-start: -($handle-height + $handle-gap);
+        inset-inline: 0;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        height: $handle-height;
+
+        cursor: grab;
+        user-select: none;
+
+        opacity: 0;
+        color: var(--g-color-text-secondary);
+        border-radius: var(--g-border-radius-xs);
+
+        &:hover {
+            color: var(--g-color-text-primary);
+            background: var(--g-color-base-simple-hover);
+        }
+    }
+
+    &__handle-icon {
+        display: flex;
+    }
+
+    &:hover > &__handle,
+    &.ProseMirror-selectednode > &__handle {
+        opacity: 1;
+    }
+
+    &__resizer {
+        position: absolute;
+        z-index: 1;
+        inset-block: 0;
+        inset-inline-start: 100%;
+
+        display: flex;
+        justify-content: center;
+
+        width: $gap;
+
+        cursor: col-resize;
+        user-select: none;
+        touch-action: none;
+
+        @container (width < #{$stack-width}) {
+            display: none;
+        }
+
+        &::before {
+            width: $resizer-line;
+
+            content: '';
+
+            border-radius: var(--g-border-radius-xs);
+            background: var(--g-md-columns-nodeview-divider, transparent);
+        }
+
+        &:hover::before,
+        &_active::before {
+            background: var(--g-color-line-brand);
+        }
+    }
+
+    &:last-child > &__resizer {
+        display: none;
+    }
+
+    &__hint {
+        position: absolute;
+        inset-block-start: 50%;
+
+        padding: var(--g-spacing-half) var(--g-spacing-1);
+
+        font-size: var(--g-text-caption-2-font-size);
+        line-height: var(--g-text-caption-2-line-height);
+        white-space: nowrap;
+        pointer-events: none;
+
+        color: var(--g-color-text-light-primary);
+        border-radius: var(--g-border-radius-xs);
+        background: var(--g-color-base-float-heavy);
+
+        transform: translateY(-50%);
+
+        &:empty {
+            display: none;
+        }
+    }
+}
