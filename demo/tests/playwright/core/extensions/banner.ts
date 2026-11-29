@@ -8,6 +8,8 @@ export class BannerBlock {
     readonly title: Locator;
     readonly titleSizeButton: Locator;
     readonly titleColorButton: Locator;
+    readonly content: Locator;
+    readonly selectionColorButton: Locator;
     readonly settingsButton: Locator;
     readonly removeButton: Locator;
     readonly settings: Locator;
@@ -29,6 +31,10 @@ export class BannerBlock {
         const titleToolbar = page.getByTestId('g-md-toolbar-banner-title');
         this.titleSizeButton = titleToolbar.getByTestId('g-md-banner-title-size');
         this.titleColorButton = titleToolbar.getByRole('button', {name: 'Text color'});
+        this.content = this.blocks.locator('.g-md-banner-content-plugin');
+        this.selectionColorButton = page
+            .getByTestId('g-md-toolbar-selection')
+            .getByRole('button', {name: 'Text color'});
         this.settingsButton = this.toolbar.getByRole('button', {name: 'Settings', exact: true});
         this.removeButton = this.toolbar.getByRole('button', {name: 'Delete', exact: true});
         this.settings = page.getByRole('dialog', {name: 'Banner settings'});
@@ -44,7 +50,7 @@ export class BannerBlock {
         return this.page.getByRole('option', {name: `Heading ${level}`, exact: true});
     }
 
-    titleColor(name: string) {
+    textColor(name: string) {
         return this.page.getByTestId('g-md-toolbar-menu').getByText(name, {exact: true});
     }
 

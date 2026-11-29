@@ -86,7 +86,7 @@ test.describe('Banner', () => {
         await expect(banner.titleSizeButton).toHaveText('Heading 1');
 
         await banner.titleColorButton.click();
-        await banner.titleColor('Blue').click();
+        await banner.textColor('Blue').click();
 
         await expect(banner.title).toHaveAttribute('data-color', 'blue');
         await expect(
@@ -94,14 +94,66 @@ test.describe('Banner', () => {
         ).toBeVisible();
 
         await banner.titleColorButton.click();
-        await expect(banner.titleColor('Blue')).toBeVisible();
+        await expect(banner.textColor('Blue')).toBeVisible();
         await page.mouse.move(0, 0);
         // Opening the menus can scroll the page; the screenshot starts at the top.
         await page.evaluate(() => window.scrollTo(0, 0));
         await expectScreenshot({fullPage: true});
 
-        await banner.titleColor('Default').click();
+        await banner.textColor('Default').click();
         await expect(banner.title).not.toHaveAttribute('data-color');
+    });
+
+    test('should color the banner description text @wysiwyg', async ({
+        mount,
+        page,
+        banner,
+        expectScreenshot,
+    }) => {
+        await page.setViewportSize({width: 980, height: 760});
+        await mount(
+            <BannerStories.Banner
+                width={900}
+                initial={`:::banner{width="full" bg-image="/assets/banner-background.webp" bg-theme="light"}
+
+::banner-title[Team portal]
+
+:::banner-content
+Read the **guide** and open the [portal](/portal).
+:::
+
+::banner-image[Abstract illustration](/assets/banner-image.webp)
+
+:::`}
+            />,
+        );
+
+        // The description has no color and no toolbar of its own: a text selection opens
+        // the selection menu, and the color is a mark on the selected text.
+        await banner.content.getByText('Read the').click();
+        await expect(banner.toolbar).toBeVisible();
+        await page.keyboard.press('Home');
+        for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+ArrowRight');
+        // The editor reads the selection after the key presses; wait for the whole word.
+        await expect
+            .poll(() => page.evaluate(() => window.getSelection()?.toString()))
+            .toBe('Read');
+        await expect(banner.selectionColorButton).toBeVisible();
+        await banner.selectionColorButton.click();
+        await banner.textColor('Green').click();
+
+        const colored = banner.content.locator('.yfm-colorify--green');
+        await expect(colored).toHaveText('Read');
+        await expect(banner.content).not.toHaveAttribute('data-color');
+        await expect(page.getByText('{green}(Read) the **guide**')).toBeVisible();
+
+        await banner.selectionColorButton.click();
+        await expect(banner.textColor('Green')).toBeVisible();
+        await page.mouse.move(0, 0);
+        await expectScreenshot({fullPage: true});
+
+        await banner.textColor('Default').click();
+        await expect(colored).toHaveCount(0);
     });
 
     test('should insert via toolbar @wysiwyg', async ({mount, editor, banner}) => {
