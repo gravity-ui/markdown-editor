@@ -4,7 +4,6 @@ import {type BannerAlign, bannerLayout} from '@gravity-ui/markdown-plugin-banner
 import type {PopupPlacement} from '@gravity-ui/uikit';
 
 import {bannerNodeType} from '../extensions/Banner/BannerSpecs';
-import {selectedBannerImage} from '../extensions/BannerImage/commands';
 import {findDepth} from '../plugins/SelectionInsidePlugin';
 
 const bannerAlign = (state: EditorState, pos: number): BannerAlign => {
@@ -23,10 +22,8 @@ export const bannerAlignPlacement = (state: EditorState, pos: number) =>
     alignPlacements[bannerAlign(state, pos)];
 
 const belowBanner: PopupPlacement = ['bottom', 'top'];
-const belowBannerOnly: PopupPlacement = ['bottom'];
 
-export const bannerPlacement: (state: EditorState, pos: number) => PopupPlacement = (state) =>
-    selectedBannerImage(state) ? belowBannerOnly : belowBanner;
+export const bannerPlacement = () => belowBanner;
 
 const startImagePlacement: Placement[] = ['bottom-start', 'bottom-end', 'top-start', 'top-end'];
 const endImagePlacement: Placement[] = ['bottom-end', 'bottom-start', 'top-end', 'top-start'];

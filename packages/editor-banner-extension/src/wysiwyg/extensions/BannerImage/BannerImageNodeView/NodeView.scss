@@ -7,7 +7,9 @@
 }
 
 .g-md-banner-image-nodeview {
-    cursor: pointer;
+    &_empty {
+        cursor: pointer;
+    }
 
     &_empty.g-md-banner-image-plugin {
         --g-md-banner-image-plugin-background: var(--_--banner-image-placeholder-background);
@@ -16,6 +18,42 @@
         flex-direction: column;
         justify-content: center;
         align-items: center;
+    }
+
+    // The frame of the image places the delete button in its corner.
+    &__frame {
+        position: relative;
+
+        height: 100%;
+
+        border-radius: inherit;
+    }
+
+    // Doubled class: `.yfm img` limits the size to the picture.
+    &__image#{&}__image {
+        display: block;
+
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        max-height: none;
+
+        border-radius: inherit;
+        object-fit: cover;
+    }
+
+    &__remove {
+        position: absolute;
+        inset-block-start: var(--g-spacing-4);
+        inset-inline-end: var(--g-spacing-4);
+
+        opacity: 0;
+    }
+
+    &:hover &__remove,
+    &:focus-within &__remove,
+    &.ProseMirror-selectednode &__remove {
+        opacity: 1;
     }
 
     &__icon {

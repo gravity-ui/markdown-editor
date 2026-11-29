@@ -17,6 +17,8 @@ export class BannerBlock {
     readonly buttonRows: Locator;
     readonly images: Locator;
     readonly imagePopup: Locator;
+    readonly imageRemoveButton: Locator;
+    readonly imagePlaceholder: Locator;
     readonly removeButton: Locator;
     readonly settings: Locator;
     readonly height: Locator;
@@ -37,6 +39,8 @@ export class BannerBlock {
         this.buttonRows = this.blocks.locator('.g-md-button-plugin-row');
         this.images = this.blocks.locator('.g-md-banner-image-plugin');
         this.imagePopup = page.getByRole('dialog', {name: 'Image', exact: true});
+        this.imageRemoveButton = this.blocks.getByRole('button', {name: 'Delete image'});
+        this.imagePlaceholder = this.blocks.getByRole('button', {name: 'Add image'});
         this.toolbar = page.getByTestId('g-md-toolbar-banner');
         this.settingsButton = this.toolbar.getByRole('button', {name: 'Settings', exact: true});
         this.title = this.blocks.getByRole('heading');

@@ -35,16 +35,21 @@ import {
     showBannerToolbar,
 } from '../../../Banner/plugins/BannerTooltipPlugin';
 import {bannerImageNodeType} from '../../BannerImageSpecs';
-import {resetBannerImage, selectedBannerImage, setBannerImageAttrs} from '../../commands';
+import {selectedBannerImage, setBannerImageAttrs} from '../../commands';
 
 import {BannerImagePopup} from './BannerImagePopup';
 
-type SelectedImage = {pos: number; src: string | null; placement: Placement[]};
+type SelectedImage = {pos: number; placement: Placement[]};
 type ImageSelection = {pos: number | null; start: number | null};
 
 const imageSelectionKey = new PluginKey<ImageSelection>('banner-image-selection');
 
-const selectedImagePos = (state: EditorState) => selectedBannerImage(state)?.pos ?? null;
+const selectedEmptyImage = (state: EditorState) => {
+    const found = selectedBannerImage(state);
+    return found && bannerImage(found.node.attrs).src === null ? found : null;
+};
+
+const selectedImagePos = (state: EditorState) => selectedEmptyImage(state)?.pos ?? null;
 
 /** A change of the image address drops its pending upload. */
 const imageSources = ['src'] as const;
@@ -92,7 +97,6 @@ class ImagePopupView implements PluginView {
         if (!visible && this.visible) showBannerToolbar(view);
         const changed =
             moved ||
-            prev?.src !== this.selected?.src ||
             prev?.placement !== this.selected?.placement ||
             anchor !== this.anchor ||
             visible !== this.visible ||
@@ -147,12 +151,12 @@ class ImagePopupView implements PluginView {
         );
     }
 
+    // Only an empty image opens the popup: an image has its own delete button.
     private select(view: EditorView) {
-        const found = selectedBannerImage(view.state);
+        const found = selectedEmptyImage(view.state);
         const dom = found ? view.nodeDOM(found.pos) : null;
         this.selected = found && {
             pos: found.pos,
-            src: bannerImage(found.node.attrs).src,
             placement: bannerImagePlacement(view.state, found.pos),
         };
         this.anchor = dom instanceof HTMLElement ? dom : null;
@@ -168,7 +172,6 @@ class ImagePopupView implements PluginView {
                     placement={selected.placement}
                     block={this.block}
                     toolbar={this.toolbar}
-                    src={selected.src}
                     limits={this.limits}
                     parser={this.parser}
                     focusOnOpen={this.focusOnOpen}
@@ -176,7 +179,6 @@ class ImagePopupView implements PluginView {
                     onLayer={this.setLayer}
                     upload={this.uploadImage && this.upload}
                     onChange={this.changeSrc}
-                    onReset={this.reset}
                     onOpenChange={this.dismiss.onOpenChange}
                     onClose={this.close}
                 />
@@ -227,12 +229,6 @@ class ImagePopupView implements PluginView {
         const {state} = this.view;
         if (hasNodeUploads(state, pos)) this.view.dispatch(dropNodeUploads(state.tr, pos));
     }
-
-    private reset = () => {
-        if (!this.selected) return;
-        this.dropUploads(this.selected.pos);
-        runCommand(this.view, resetBannerImage(this.selected.pos));
-    };
 
     private changeSrc = (src: string) => {
         if (!this.selected) return;

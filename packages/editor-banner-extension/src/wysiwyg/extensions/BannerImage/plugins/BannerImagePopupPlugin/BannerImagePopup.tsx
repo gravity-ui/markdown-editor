@@ -1,8 +1,8 @@
-import {type KeyboardEvent, type RefObject, memo, useEffect, useMemo, useRef} from 'react';
+import {type KeyboardEvent, type RefObject, memo, useMemo} from 'react';
 
 import {type Placement, flip, limitShift, offset, shift} from '@floating-ui/react';
 import type {LinkParser} from '@gravity-ui/markdown-plugin-banner';
-import {Button, Popup, type PopupProps, Text} from '@gravity-ui/uikit';
+import {Popup, type PopupProps, Text} from '@gravity-ui/uikit';
 
 import {i18n} from '../../../../../i18n';
 import {PopupLayer} from '../../../../components/PopupLayer';
@@ -22,7 +22,6 @@ type BannerImagePopupProps = {
     placement: Placement[];
     block: () => Element | null;
     toolbar: () => HTMLElement | null | undefined;
-    src: string | null;
     limits: BannerUploadLimits;
     parser: LinkParser;
     focusOnOpen: boolean;
@@ -30,7 +29,6 @@ type BannerImagePopupProps = {
     onLayer: (layer: HTMLDivElement | null) => void;
     upload?: (file: File, signal: AbortSignal) => Promise<boolean>;
     onChange: (src: string) => void;
-    onReset: () => void;
     onOpenChange: NonNullable<PopupProps['onOpenChange']>;
     onClose: () => void;
 };
@@ -40,7 +38,6 @@ export const BannerImagePopup = memo<BannerImagePopupProps>(function BannerImage
     placement,
     block,
     toolbar,
-    src,
     limits,
     parser,
     focusOnOpen,
@@ -48,7 +45,6 @@ export const BannerImagePopup = memo<BannerImagePopupProps>(function BannerImage
     onLayer,
     upload,
     onChange,
-    onReset,
     onOpenChange,
     onClose,
 }) {
@@ -62,16 +58,6 @@ export const BannerImagePopup = memo<BannerImagePopupProps>(function BannerImage
         ],
         [block, toolbar, placement],
     );
-    const focusForm = useRef(false);
-    useEffect(() => {
-        if (src || !focusForm.current) return;
-        focusForm.current = false;
-        firstField.current?.focus();
-    }, [src, firstField]);
-    const reset = () => {
-        focusForm.current = true;
-        onReset();
-    };
     const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => closeOnTabOut(event, onClose);
     return (
         <PopupLayer onLayer={onLayer}>
@@ -96,7 +82,7 @@ export const BannerImagePopup = memo<BannerImagePopupProps>(function BannerImage
                     onKeyDown={handleKeyDown}
                 >
                     <ImageSource
-                        image={src}
+                        image={null}
                         limits={limits}
                         parser={parser}
                         firstFieldRef={firstField}
@@ -114,9 +100,6 @@ export const BannerImagePopup = memo<BannerImagePopupProps>(function BannerImage
                                     >
                                         {i18n('image')}
                                     </Text>
-                                    <Button view="flat" size="m" onClick={reset}>
-                                        {i18n('background-reset')}
-                                    </Button>
                                 </div>
                                 {file}
                             </>

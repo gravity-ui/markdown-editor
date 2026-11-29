@@ -20,6 +20,9 @@ const smallSizes = {
     '--g-md-banner-plugin-width-l': '240px',
 } as CSSProperties;
 
+const ONE_PIXEL_PNG =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
+
 const SETTINGS_INSET = 16;
 const SETTINGS_MIN_HEIGHT = 160;
 
@@ -125,6 +128,57 @@ Read the **guide** and open the [portal](/portal).
 
         await banner.textColor('Default').click();
         await expect(banner.content).not.toHaveAttribute('data-color');
+    });
+
+    test('should remove the banner image and upload a new one @wysiwyg', async ({
+        mount,
+        page,
+        banner,
+        expectScreenshot,
+    }) => {
+        await page.setViewportSize({width: 980, height: 760});
+        await mount(
+            <BannerStories.Banner
+                width={900}
+                initial={`:::banner{width="full" bg-color="yellow-light"}
+
+::banner-title[Team portal]
+
+::banner-image[Abstract illustration](/${bannerImageAsset})
+
+:::`}
+            />,
+        );
+
+        // A selected image shows only its delete button.
+        await banner.images.click();
+        await expect(banner.imageRemoveButton).toBeVisible();
+        await expect(banner.toolbar).toBeHidden();
+        await expect(banner.imagePopup).toBeHidden();
+        await expectScreenshot({fullPage: true, nameSuffix: 'remove'});
+
+        await banner.imageRemoveButton.click();
+        await expect(banner.images.locator('img')).toHaveCount(0);
+        await expect(page.getByText('::banner-image[Abstract illustration]()')).toBeVisible();
+
+        await banner.imagePlaceholder.click();
+        await expect(banner.imagePopup).toBeVisible();
+        await page.mouse.move(0, 0);
+        await expectScreenshot({fullPage: true, nameSuffix: 'upload'});
+
+        await banner.imagePopup.locator('input[type="file"]').setInputFiles({
+            name: 'team.png',
+            mimeType: 'image/png',
+            buffer: Buffer.from(ONE_PIXEL_PNG, 'base64'),
+        });
+        await expect(banner.images.locator('img')).toHaveAttribute(
+            'src',
+            `/${bannerBackgroundAsset}`,
+        );
+        await expect(banner.imagePopup).toBeHidden();
+        await expect(
+            page.getByText(`::banner-image[Abstract illustration](/${bannerBackgroundAsset})`),
+        ).toBeVisible();
     });
 
     test('should insert via toolbar @wysiwyg', async ({mount, editor, banner}) => {
@@ -251,11 +305,11 @@ Read the **guide** and open the [portal](/portal).
         await mount(
             <BannerStories.Banner
                 width={800}
-                initial={`:::banner\n\n::banner-image[Abstract illustration](/${bannerImageAsset})\n\n:::`}
+                initial={':::banner\n\n::banner-image[Abstract illustration]()\n\n:::'}
             />,
         );
         await expect(banner.images).toHaveCSS('padding', '0px');
-        await banner.images.click();
+        await banner.imagePlaceholder.click();
         await expect(banner.imagePopup).toBeVisible();
         expect((await banner.imagePopup.boundingBox())?.width).toBe(344);
         const radii = await banner.imagePopup.evaluate((dialog) => {
@@ -386,14 +440,13 @@ Read the **guide** and open the [portal](/portal).
     test('should show all settings sections @wysiwyg', async ({
         mount,
         page,
-        editor,
         banner,
         expectScreenshot,
     }) => {
         await page.setViewportSize({width: 1080, height: 914});
         await mount(<BannerStories.Wysiwyg />);
-        await editor.focus();
-        await editor.press('ControlOrMeta+Home');
+        // The image comes first, and a selected image hides the toolbar of the block.
+        await banner.title.click();
         await banner.openSettings();
         await expect(banner.toggle('Title')).toBeChecked();
         await expect(banner.toggle('Description')).toBeChecked();
@@ -407,7 +460,7 @@ Read the **guide** and open the [portal](/portal).
         await expect(banner.alignment('Horizontally', 'Left')).toBeChecked();
         await banner.scrollSettingsToEnd();
         await expect(banner.background).toBeInViewport({ratio: 1});
-        await banner.images.evaluate((element) => {
+        await banner.images.locator('img').evaluate((element) => {
             if (!(element instanceof HTMLImageElement)) throw new Error('Expected a banner image');
             return element.decode();
         });

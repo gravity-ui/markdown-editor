@@ -21,7 +21,7 @@ export const BannerImage: ExtensionAuto<BannerOptions> = (builder, options) => {
     builder
         .addNodeView(
             bannerImageNodeName,
-            () => (node, view) => new WBannerImageNodeView(node, view),
+            () => (node, view, getPos) => new WBannerImageNodeView(node, view, getPos),
         )
         .addPlugin(popup.plugin)
         .addPlugin(() => bannerImageClickPlugin(popup.show))

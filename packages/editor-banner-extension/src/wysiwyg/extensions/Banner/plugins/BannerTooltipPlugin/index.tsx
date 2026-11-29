@@ -1,3 +1,4 @@
+import type {EditorState} from '@gravity-ui/markdown-editor/pm/state';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {bannerClassName} from '@gravity-ui/markdown-plugin-banner';
 
@@ -8,6 +9,7 @@ import {
     blockTooltip,
 } from '../../../../components/BlockToolbar';
 import {bannerPlacement} from '../../../../utils/placement';
+import {selectedBannerImage} from '../../../BannerImage/commands';
 import {isButtonSettingsOpen} from '../../../Button/plugins/ButtonSettingsPlugin';
 import {bannerNodeType} from '../../BannerSpecs';
 import type {BannerUploadOptions} from '../../index';
@@ -19,6 +21,10 @@ const toolbars: Toolbars = new WeakMap();
 const tooltips: Tooltips = new WeakMap();
 const companions = new WeakMap<EditorView, Element>();
 const settings = new WeakMap<EditorView, Element>();
+
+// A selected image shows only its own controls, without the toolbar of the block.
+const skip = (state: EditorState) =>
+    isButtonSettingsOpen(state) || selectedBannerImage(state) !== null;
 
 export const bannerToolbar = (view: EditorView) => toolbars.get(view);
 
@@ -42,7 +48,7 @@ export const bannerTooltip = (options: () => BannerUploadOptions) =>
         keepWithin: (view, target) =>
             Boolean(companions.get(view)?.contains(target) || settings.get(view)?.contains(target)),
         watch: (_state, node) => Object.values(bannerParts(node)).join(),
-        skip: isButtonSettingsOpen,
+        skip,
         content: (view, {node, pos, dom}, {serializer, markupParser}) => (
             <BannerToolbar
                 view={view}
