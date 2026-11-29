@@ -49,6 +49,16 @@ These run visual tests outside Docker and produce unreliable results.
 
 ## Stories
 
+The private [Editor in editor example](src/stories/editor-in-editor/EditorInEditor.tsx) keeps its mode-specific implementation beside its [stories](src/stories/editor-in-editor/EditorInEditor.stories.tsx). See the [root extension rules](../AGENTS.md#extensions) for the corresponding package layout.
+
 - An editor story renders the editor inside `PlaygroundLayout`.
-- Usage examples live in `demo/src/stories/examples/`.
+- Give each block a `demo/src/stories/<block>/` directory, even when the blocks share a package. Use `stories/examples/` for editor-wide scenarios or examples that combine blocks.
+- Keep a block's stories in `<Name>.stories.tsx` as named exports. Each story takes `args.initial` from a ready-made Markdown sample in `content.ts`. Use `render` when a scenario needs its own example component.
+- Create and configure the editor in `<Name>.tsx` so consumers can see which extensions and styles to load. Each example explicitly imports the plugin CSS for WYSIWYG. A standalone preview imports styles for the blocks it can display. Put toolbar settings shared by examples in `demo/src/defaults/`.
 - An extension story builds its toolbars from the `commonmark` preset with empty hidden toolbars and adds the extension button as the last group of the main toolbars.
+
+## Visual test files
+
+- Keep all scenarios for a block in `demo/tests/visual-tests/<Name>.visual.test.tsx`. Call `composeStories()` there until another test file needs those stories, then share `<Name>.helpers.tsx`.
+- Import ready-made Markdown from the story's `content.ts`, including short samples used only by a test. Keep `initial=""` inline. Build test-specific variations, such as repeated paragraphs or computed dimensions, in the test.
+- Keep a block's `openSettings()` and its option locators in the block class. Extract a repeated sequence to `core/actions.ts` when the steps match in both scenarios. Leave individual Playwright calls in place. Measure in the block class, then assert the expected geometry in the test.
