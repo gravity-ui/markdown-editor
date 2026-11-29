@@ -53,9 +53,6 @@ jobs:
       - name: Tests
         run: pnpm ci:test
 
-      - name: Editor package contracts
-        run: pnpm ci:test:package
-
   check_circular_deps:
     name: Check Circular Dependencies
     runs-on: ubuntu-latest

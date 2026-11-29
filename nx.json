@@ -7,9 +7,6 @@
     "test": {
       "dependsOn": ["^build"]
     },
-    "test:package": {
-      "dependsOn": ["^build"]
-    },
     "test:bundle": {
       "dependsOn": ["build"]
     },

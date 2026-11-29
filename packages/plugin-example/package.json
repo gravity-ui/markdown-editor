@@ -4,17 +4,6 @@
   "private": true,
   "description": "markdown-it plugin for the example block markup",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/gravity-ui/markdown-editor"
-  },
-  "keywords": [
-    "md",
-    "yfm",
-    "markdown",
-    "markdown-it",
-    "markdown-it-plugin"
-  ],
   "scripts": {
     "clean": "gulp clean",
     "build": "gulp build",
@@ -22,29 +11,19 @@
     "lint": "run-p -cs lint:*",
     "lint:js": "eslint './**/*.{js,jsx,mjs,ts,tsx}'",
     "lint:styles": "stylelint './**/*.{css,scss}' --allow-empty-input",
-    "lint:prettier": "prettier --check './**/*.{js,jsx,mjs,ts,tsx,css,scss}'",
-    "test": "vitest run",
-    "prepublishOnly": "nx lint && nx clean && nx build"
+    "lint:prettier": "prettier --ignore-path ../../.gitignore --check './**/*.{js,jsx,mjs,ts,tsx,css,scss}'",
+    "test": "vitest run"
   },
   "exports": {
     ".": {
-      "import": {
-        "types": "./build/esm/example.d.ts",
-        "default": "./build/esm/example.js"
-      },
-      "require": {
-        "types": "./build/cjs/example.d.ts",
-        "default": "./build/cjs/example.js"
-      }
+      "import": "./build/esm/example.js",
+      "require": "./build/cjs/example.js"
     },
     "./styles.css": "./build/styles.css"
   },
   "main": "build/cjs/example.js",
   "module": "build/esm/example.js",
   "types": "build/esm/example.d.ts",
-  "files": [
-    "build"
-  ],
   "dependencies": {
     "@types/markdown-it": "catalog:",
     "tslib": "catalog:ts"

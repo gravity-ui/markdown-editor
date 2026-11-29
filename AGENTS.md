@@ -41,6 +41,15 @@ When adding a workspace editor extension with independent mode entry points, kee
 - In `tests/types/package/exports.types.ts`, check each public path with both TypeScript resolution modes side by side (`import` and `require`). Compare all exported value types with the source module. Compare public type exports separately on every path that exposes them. Keep detailed signatures in source contracts. For example, compare `BannerOptions` from the root and `./wysiwyg` separately to its source type. `tests/types/tsconfig.package.json` extends `./tsconfig.json` and includes `package/*.types.ts`. Run it using `tsc -p tests/types/tsconfig.package.json --noEmit`.
 - `test:imports` runs `node --test "tests/package-imports/*.mjs"`. Give each JavaScript path one test for both loaders, e.g. `root.mjs`, `markup.mjs` and `wysiwyg-utils.mjs` for `./wysiwyg/utils`. Import the built package by its public name. Where an application fixture is needed, put `<path>-consumer.ts` and `<path>-consumer.cts` next to the test, with a shared assertion for one representative use. Exercise edge cases in Vitest.
 
+### Storybook and visual tests
+
+- Give each block a `demo/src/stories/<block>/` directory. Reserve `stories/examples/` for editor-wide scenarios and examples that combine blocks.
+- Put named stories in `<Name>.stories.tsx`. Take `args.initial` from the adjacent `content.ts`. A story with its own component can use `render`. Configure the editor in `<Name>.tsx` using `PlaygroundLayout`. Import the block CSS in the example and in any standalone preview that renders it.
+- Build example toolbars from `commonmark`. Keep hidden toolbars empty and add the block's button as the last group. Put toolbar settings shared by examples in `demo/src/defaults/`.
+- Keep a block's visual scenarios in `demo/tests/visual-tests/<Name>.visual.test.tsx`. Call `composeStories()` there when the story can load in the test runner. Use `<Name>.helpers.tsx` when a second test file uses the stories or when Playwright must load their CSS in the browser.
+- Import ready-made Markdown from the story's `content.ts`, including samples specific to a test. Keep `initial=""` inline. Build variations such as repeated paragraphs or computed dimensions in the test.
+- Keep `openSettings()` and option locators in the class for each block. Extract a repeated sequence to `core/actions.ts` when the steps match across blocks. Leave individual Playwright calls in place. Measure in the block class and assert expected geometry in the test.
+
 ## Code style
 
 Prettier owns formatting, ESLint and Stylelint own the rest. One command applies the fixes of all three:
@@ -67,9 +76,9 @@ It covers `*.{js,jsx,mjs,ts,tsx,css,scss}` across the whole repository. Its outp
 
 ## Extensions
 
-Open the [Example stories](demo/src/stories/example/Example.stories.tsx) to try both modes. In the private example package, [Example.ts](packages/editor-example-extension/src/wysiwyg/extensions/Example/Example.ts) registers the [specs](packages/editor-example-extension/src/wysiwyg/extensions/Example/ExampleSpecs/ExampleSpecs.ts), [node view](packages/editor-example-extension/src/wysiwyg/extensions/Example/ExampleNodeView/NodeView.tsx) and [selection plugin](packages/editor-example-extension/src/wysiwyg/extensions/Example/plugins/ExampleSelectionPlugin/plugin.ts). The [markup command](packages/editor-example-extension/src/markup/commands/insertExample.ts) inserts the same block as Markdown.
+The private [editor extension](packages/editor-example-extension/src/wysiwyg/extensions/Example/Example.ts) registers its specs, node view and selection plugin. Its [markup command](packages/editor-example-extension/src/markup/commands/insertExample.ts) inserts a line starting with `::example`. The [markdown-it plugin](packages/plugin-example/src/example/plugin.ts) parses that line.
 
-Use this layout under `packages/editor/src/extensions/` for a built-in WYSIWYG extension and under `src/wysiwyg/extensions/` in a standalone editor package. In the template, substitute the extension's name for `Block`, as in `Example/ExampleSpecs/ExampleSpecs.ts`. Create each part when the block has the corresponding behavior. Keep fixes and additional cases in their existing files. Move an existing implementation, such as `Bold/index.ts`, in a separate change.
+Use this layout under `packages/editor/src/extensions/` for a built-in WYSIWYG extension and under `src/wysiwyg/extensions/` in a standalone editor package. Replace `Block` with the extension name. Add each part when the block needs it. Keep fixes and additional cases in their existing files. Move an existing implementation, such as `Bold/index.ts`, in a separate change.
 
 ```text
 Block/
@@ -103,7 +112,7 @@ Keep a form with the code that renders it. A node view renders its form from `co
 - CSS blocks and elements are kebab-case: `.g-md-some-block__some-element`. A NodeView block ends with `-nodeview`.
 - A set of named constants is a plain object with `as const`.
 - Each field of a public options type has a comment with its behavior and default.
-- A markup command lives in its own file in `markup/commands/`. A command that inserts a block calls `replaceOrInsertAfter()` from `packages/editor/src/markup/commands/helpers.ts`; other packages import it as `MarkupHelpers` from `@gravity-ui/markdown-editor`.
+- Place each markup command in `markup/commands/<command>.ts`. For block insertion, reuse `replaceOrInsertAfter()`. A mode-specific entry can import it directly through the editor's `_/markup/commands/helpers.js` export to keep WYSIWYG out of its dependency tree.
 - An unused translation key is deleted.
 - A markdown-it plugin emits one token stream; extra data goes to `token.meta`.
 - A markdown-it plugin only parses. The serializer lives in the extension and writes through `state`.

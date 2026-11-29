@@ -4,17 +4,6 @@
   "private": true,
   "description": "Example block extension for @gravity-ui/markdown-editor",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/gravity-ui/markdown-editor"
-  },
-  "keywords": [
-    "md",
-    "yfm",
-    "wysiwyg",
-    "markdown",
-    "prosemirror"
-  ],
   "scripts": {
     "clean": "gulp clean",
     "build": "gulp build",
@@ -22,59 +11,31 @@
     "lint": "run-p -cs lint:*",
     "lint:js": "eslint './**/*.{js,jsx,mjs,ts,tsx}'",
     "lint:styles": "stylelint './**/*.{css,scss}' --allow-empty-input",
-    "lint:prettier": "prettier --check './**/*.{js,jsx,mjs,ts,tsx,css,scss}'",
+    "lint:prettier": "prettier --ignore-path ../../.gitignore --check './**/*.{js,jsx,mjs,ts,tsx,css,scss}'",
     "test": "vitest run",
-    "prepublishOnly": "nx lint && nx clean && nx build",
     "test:package": "pnpm build && run-p test:imports test:package-types",
     "test:imports": "node --test \"tests/package-imports/*.mjs\"",
     "test:package-types": "tsc -p tests/types/tsconfig.package.json --noEmit"
   },
   "exports": {
     ".": {
-      "import": {
-        "types": "./build/esm/example.d.ts",
-        "default": "./build/esm/example.js"
-      },
-      "require": {
-        "types": "./build/cjs/example.d.ts",
-        "default": "./build/cjs/example.js"
-      }
+      "import": "./build/esm/example.js",
+      "require": "./build/cjs/example.js"
     },
     "./markup": {
-      "import": {
-        "types": "./build/esm/markup/markup.d.ts",
-        "default": "./build/esm/markup/markup.js"
-      },
-      "require": {
-        "types": "./build/cjs/markup/markup.d.ts",
-        "default": "./build/cjs/markup/markup.js"
-      }
+      "import": "./build/esm/markup/markup.js",
+      "require": "./build/cjs/markup/markup.js"
     },
     "./wysiwyg": {
-      "import": {
-        "types": "./build/esm/wysiwyg/wysiwyg.d.ts",
-        "default": "./build/esm/wysiwyg/wysiwyg.js"
-      },
-      "require": {
-        "types": "./build/cjs/wysiwyg/wysiwyg.d.ts",
-        "default": "./build/cjs/wysiwyg/wysiwyg.js"
-      }
+      "import": "./build/esm/wysiwyg/wysiwyg.js",
+      "require": "./build/cjs/wysiwyg/wysiwyg.js"
     },
     "./wysiwyg/specs": {
-      "import": {
-        "types": "./build/esm/wysiwyg/specs.d.ts",
-        "default": "./build/esm/wysiwyg/specs.js"
-      },
-      "require": {
-        "types": "./build/cjs/wysiwyg/specs.d.ts",
-        "default": "./build/cjs/wysiwyg/specs.js"
-      }
+      "import": "./build/esm/wysiwyg/specs.js",
+      "require": "./build/cjs/wysiwyg/specs.js"
     },
     "./styles.css": "./build/styles.css"
   },
-  "files": [
-    "build"
-  ],
   "dependencies": {
     "@gravity-ui/icons": "^2.12.0",
     "@gravity-ui/markdown-plugin-example": "workspace:^*",

@@ -20,14 +20,19 @@ The block is named banner.
 ## markdown-it plugins
 
 - One block is one folder with one plugin. The preset composes the block plugins with `md.use`.
-- Follow [Markdown-it packages](../../AGENTS.md#markdown-it-packages) for block files, public exports and CSS.
+- A block folder holds:
+  - `const.ts`: the token name, the class name, value lists with `as const`, the types derived from them, and defaults.
+  - `utils.ts`: functions that turn directive attributes into the block model.
+  - `attrs.ts`: functions that turn the model into HTML attributes.
+  - `plugin.ts`: the plugin.
+  - `index.ts`: re-exports only.
 - Every rule is a named constant at module level: a directive handler, a core rule, a render rule. The plugin passes it by name, not as an inline function.
 - A plugin body follows this order:
   1. Dependencies, such as `md.use(directiveParser())`.
   2. Parse rules.
   3. Core rules.
   4. Render rules.
-- For helpers shared across blocks, follow [Shared files](../../AGENTS.md#shared-files).
+- Helper functions live in the block's `utils.ts`, or in `src/utils.ts` when several blocks use them.
 
 ## Styles
 
