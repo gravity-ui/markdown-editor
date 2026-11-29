@@ -55,6 +55,78 @@ test.describe('Banner', () => {
         ]);
     });
 
+    test('should change the banner title color @wysiwyg', async ({
+        mount,
+        page,
+        banner,
+        expectScreenshot,
+    }) => {
+        await page.setViewportSize({width: 480, height: 590});
+        await mount(
+            <BannerStories.Banner
+                width={440}
+                initial={':::banner{width="full"}\n\n::banner-title[Team portal]{size="3"}\n\n:::'}
+            />,
+        );
+
+        await banner.title.click();
+        await banner.titleColorButton.click();
+        await banner.textColor('Blue').click();
+
+        await expect(banner.title).toHaveAttribute('data-color', 'blue');
+        await expect(
+            page.getByText('::banner-title[Team portal]{size="3" color="blue"}'),
+        ).toBeVisible();
+
+        await banner.titleColorButton.click();
+        await expect(banner.textColor('Blue')).toBeVisible();
+        await page.mouse.move(0, 0);
+        await expectScreenshot({fullPage: true});
+
+        await banner.textColor('Default').click();
+        await expect(banner.title).not.toHaveAttribute('data-color');
+    });
+
+    test('should change the banner description color @wysiwyg', async ({
+        mount,
+        page,
+        banner,
+        expectScreenshot,
+    }) => {
+        await page.setViewportSize({width: 980, height: 760});
+        await mount(
+            <BannerStories.Banner
+                width={900}
+                initial={`:::banner{width="full" bg-image="/${bannerBackgroundAsset}" bg-theme="light"}
+
+::banner-title[Team portal]
+
+:::banner-content
+Read the **guide** and open the [portal](/portal).
+:::
+
+::banner-image[Abstract illustration](/${bannerImageAsset})
+
+:::`}
+            />,
+        );
+
+        await banner.content.getByText('Read the').click();
+        await banner.contentColorButton.click();
+        await banner.textColor('Green').click();
+
+        await expect(banner.content).toHaveAttribute('data-color', 'green');
+        await expect(page.getByText(':::banner-content{color="green"}')).toBeVisible();
+
+        await banner.contentColorButton.click();
+        await expect(banner.textColor('Green')).toBeVisible();
+        await page.mouse.move(0, 0);
+        await expectScreenshot({fullPage: true});
+
+        await banner.textColor('Default').click();
+        await expect(banner.content).not.toHaveAttribute('data-color');
+    });
+
     test('should insert via toolbar @wysiwyg', async ({mount, editor, banner}) => {
         await mount(<BannerStories.Banner width={660} initial="" />);
         await editor.focus();

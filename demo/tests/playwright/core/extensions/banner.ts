@@ -9,6 +9,10 @@ export class BannerBlock {
     readonly blocks: Locator;
     readonly toolbar: Locator;
     readonly settingsButton: Locator;
+    readonly title: Locator;
+    readonly titleColorButton: Locator;
+    readonly content: Locator;
+    readonly contentColorButton: Locator;
     readonly editable: Locator;
     readonly buttonRows: Locator;
     readonly images: Locator;
@@ -35,6 +39,14 @@ export class BannerBlock {
         this.imagePopup = page.getByRole('dialog', {name: 'Image', exact: true});
         this.toolbar = page.getByTestId('g-md-toolbar-banner');
         this.settingsButton = this.toolbar.getByRole('button', {name: 'Settings', exact: true});
+        this.title = this.blocks.getByRole('heading');
+        this.titleColorButton = page
+            .getByTestId('g-md-toolbar-banner-title')
+            .getByRole('button', {name: 'Text color'});
+        this.content = this.blocks.locator('.g-md-banner-content-plugin');
+        this.contentColorButton = page
+            .getByTestId('g-md-toolbar-banner-content')
+            .getByRole('button', {name: 'Text color'});
         this.removeButton = this.toolbar.getByRole('button', {name: 'Delete', exact: true});
         this.settings = page.getByRole('dialog', {name: 'Banner settings'});
         this.height = this.settings.getByRole('combobox', {name: 'Height', exact: true});
@@ -42,6 +54,10 @@ export class BannerBlock {
         this.closeButton = this.settings.getByRole('button', {name: 'Close', exact: true});
         this.options = page.getByRole('option');
         this.backgroundPopup = page.getByRole('dialog', {name: 'Background', exact: true});
+    }
+
+    textColor(name: string) {
+        return this.page.getByTestId('g-md-toolbar-menu').getByText(name, {exact: true});
     }
 
     option(name: string) {
