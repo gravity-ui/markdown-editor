@@ -1,5 +1,7 @@
 import type {CSSProperties} from 'react';
 
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+
 import {expect} from 'playwright/core';
 import {test} from 'playwright/core/extensions/button';
 
@@ -122,7 +124,9 @@ test.describe('Button', () => {
 
         const selection = () =>
             page.evaluate(() => {
-                const range = window.mdEditor?.wysiwygEditor.view.state.selection;
+                const mdEditor: (typeof window.mdEditor & {_wysiwygView?: EditorView}) | undefined =
+                    window.mdEditor;
+                const range = mdEditor?._wysiwygView?.state.selection;
                 return range && [range.from, range.to];
             });
         for (let step = 0; step < 3; step++) {
