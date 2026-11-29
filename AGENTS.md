@@ -159,22 +159,48 @@ src/
 
 Keep WYSIWYG and markup independently importable. Each mode imports its own implementation and mode-neutral files. Only the combined entry point composes both. A public entry point exports each name directly from the source module, even if another public path exposes it too. For example, the root and `./markup` both export `insertBanner` from the command file. Check the core editor's available imports in [its export map](packages/editor/package.json).
 
-Exports in `package.json`:
+Public import paths in `package.json` are relative to the package name. Keep a markup entry even for a WYSIWYG-only package, using `export {};` until it has a public API.
 
-| Export | Contents |
-|--------|----------|
-| `.` | Toolbars, WYSIWYG and markup entities |
-| `./wysiwyg` | WYSIWYG entities only: extensions, toolbar items without `markup` |
-| `./wysiwyg/specs` | Add when there are public specs or schema names. Expose these here, via `wysiwyg/specs.ts`. |
-| `./wysiwyg/utils` | Add `wysiwyg/utils.ts` for a helper used by an application or another package. |
-| `./markup` | CodeMirror commands, extensions and markup toolbar items. For a WYSIWYG-only package, start with an empty module (`export {};`). |
-| `./markup/utils` | Add `markup/utils.ts` under the same external-use condition. |
+```text
+.                  # Combined toolbars and entities from both modes
+  wysiwyg          # WYSIWYG extensions and toolbar items
+    specs          # When the package exposes specs or schema names
+    utils          # When an application or another package needs a helper
+  markup           # CodeMirror commands, extensions and toolbar items
+    utils          # Same external-use condition as WYSIWYG
+```
 
 ### Shared files
 
-- Keep a helper in its caller until a second module uses it. Then use `utils/<function>.ts` in the directory that owns both callers. Use `src/wysiwyg/utils/` for helpers shared by WYSIWYG blocks and `src/utils/` across modes. Both public mode utility entries may export the same cross-mode helper from its source.
-- Keep translations per block, including the first block in a package. `src/i18n/<block>/i18n.ts` registers adjacent `en.json` and `ru.json` with `registerKeyset()`. Import the translator directly. Each block owns its wording, including labels shared by coincidence.
-- In a new editor extension package, declare WYSIWYG Sass mixins in `src/wysiwyg/mixins.scss` and variables in `src/wysiwyg/variables.scss`, even for a single consumer. A component stylesheet imports them with `@use`. Name sizes by purpose, e.g. `$row-height`. Qualify with the component name when two sizes serve the same purpose.
+Keep a helper with its only caller. When a second module needs it, create a file named after the function in the nearest directory shared by both callers.
+
+```text
+src/
+  utils/
+    <function>.ts          # Used in both editing modes
+  wysiwyg/
+    extensions/
+      <Block>/
+        utils/
+          <function>.ts    # Shared within this block
+    utils/
+      <function>.ts        # Shared by WYSIWYG blocks
+    utils.ts               # Public helper exports, when needed
+    specs.ts               # Public specs and schema names, when needed
+    mixins.scss
+    variables.scss
+  markup/
+    utils.ts               # Public helper exports, when needed
+  i18n/
+    <block>/
+      en.json
+      ru.json
+      i18n.ts
+```
+
+- Both public helper entries can export the same cross-mode function directly from its source.
+- Give each block its own dictionaries, starting with the first block in the package. Register them with `registerKeyset()` in the adjacent `i18n.ts` and import the translator directly. Each block owns its wording.
+- Put WYSIWYG Sass mixins and variables in the mode's stylesheets, even for a single consumer. Component stylesheets load them with `@use`. Name sizes by purpose (`$row-height`). Add the component name when two sizes serve the same purpose.
 
 ### Toolbars
 
