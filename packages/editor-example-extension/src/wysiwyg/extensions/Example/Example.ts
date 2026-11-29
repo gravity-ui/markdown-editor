@@ -17,7 +17,8 @@ export const Example: ExtensionAuto<ExampleOptions> = (builder, options) => {
         .addPlugin(exampleSelectionPlugin)
         .addNodeView(
             exampleNodeName,
-            () => (node, _view, _getPos, decorations) => new ExampleNodeView(node, decorations),
+            () => (node, view, _getPos, decorations) =>
+                new ExampleNodeView(node, view, decorations),
         )
         .addAction(insertExampleAction, () => ({
             isEnable: insertExample,

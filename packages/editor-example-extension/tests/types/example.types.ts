@@ -9,7 +9,7 @@ export function checkContracts() {
     const command: StateCommand = insertExample;
     const extension: ExtensionAuto<ExampleOptions> = Example;
     const specs: ExtensionAuto = ExampleSpecs;
-    // @ts-expect-error Команда принимает состояние и функцию отправки транзакции.
+    // @ts-expect-error The command takes a state and a dispatch function.
     insertExample('body');
     return {command, extension, specs};
 }

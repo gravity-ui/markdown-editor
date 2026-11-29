@@ -3,8 +3,12 @@ import {expect, it} from 'vitest';
 
 import {insertExample} from '../insertExample';
 
-it('should insert an example after the current line', () => {
-    let state = EditorState.create({doc: 'Notes'});
+it.each([
+    ['insert after the current line', 2, 2, 'Notes\n\n::example Example text\n\n'],
+    ['insert after a partial selection', 1, 3, 'Notes\n\n::example Example text\n\n'],
+    ['replace a full-line selection', 0, 5, '::example Example text'],
+] as const)('should %s', (_name, anchor, head, expected) => {
+    let state = EditorState.create({doc: 'Notes', selection: {anchor, head}});
     expect(
         insertExample({
             state,
@@ -13,5 +17,7 @@ it('should insert an example after the current line', () => {
             },
         }),
     ).toBe(true);
-    expect(state.doc.toString()).toBe('Notes\n\n::example Example text\n\n');
+    expect(state.doc.toString()).toBe(expected);
+    expect(state.selection.main.empty).toBe(true);
+    expect(state.selection.main.head).toBe(expected.trimEnd().length);
 });

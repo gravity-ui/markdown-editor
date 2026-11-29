@@ -16,6 +16,7 @@ export const examplePlugin: PluginSimple = (md) => {
             if (source !== exampleMarker && !source.startsWith(exampleMarker + ' ')) return false;
             if (silent) return true;
             const open = state.push(exampleTokenName + '_open', 'p', 1);
+            // Keep the literal text on the same line as the opening tag.
             open.block = false;
             open.map = [line, line + 1];
             open.attrs = Object.entries(exampleAttrs);
@@ -25,6 +26,7 @@ export const examplePlugin: PluginSimple = (md) => {
                 text.content = body;
             }
             state.push(exampleTokenName + '_close', 'p', -1);
+            // Markdown-it reads the next line from the shared parser state.
             Object.assign(state, {line: line + 1});
             return true;
         },

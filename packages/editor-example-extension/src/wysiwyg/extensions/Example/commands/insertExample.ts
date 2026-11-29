@@ -1,11 +1,12 @@
+import {get$Cursor} from '@gravity-ui/markdown-editor/_/utils/selection.js';
 import {type Command, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
 
 import {i18n} from '../../../../i18n/example/i18n';
 import {exampleNodeName} from '../ExampleSpecs/const';
 
 export const insertExample: Command = (state, dispatch) => {
-    const cursor = state.selection instanceof TextSelection && state.selection.$cursor;
-    if (!cursor || !cursor.parent.isTextblock) return false;
+    const cursor = get$Cursor(state.selection);
+    if (!cursor) return false;
     const type = state.schema.nodes[exampleNodeName];
     const index = cursor.indexAfter(-1);
     if (!cursor.node(-1).canReplaceWith(index, index, type)) return false;

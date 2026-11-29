@@ -1,3 +1,4 @@
+import {globSync} from 'node:fs';
 import {resolve} from 'node:path';
 
 import {series, task} from '@markdown-editor/gulp-tasks';
@@ -10,15 +11,17 @@ registerBuildTasks({
     version: pkg.version,
     buildDir: resolve('build'),
     nodeModulesDir: resolve(import.meta.dirname, 'node_modules'),
-    esmSideEffects: [],
+    esmSideEffects: ['*.css'],
 });
 
 task(
     'build',
     series('build', () =>
         build({
-            entryPoints: ['src/i18n/example/i18n.ts'],
-            outfile: 'build/esm/i18n/example/i18n.js',
+            // Native ESM imports need the JSON dictionaries bundled with each keyset.
+            entryPoints: globSync('src/i18n/*/i18n.ts'),
+            outbase: 'src/i18n',
+            outdir: 'build/esm/i18n',
             format: 'esm',
             bundle: true,
             packages: 'external',
