@@ -184,6 +184,11 @@ Project docs live in `docs/`. Read the relevant file before working on the corre
 - pnpm + nx monorepo
 - Podman / Docker for containerized test runs
 
+## Agent skills
+
+- An agent skill lives in `skills/<area>/<name>/SKILL.md`. Skills that write documentation go to `skills/docs/`.
+- The documentation table above links each skill, or the command that runs it, under the task it performs.
+
 ## Commits and pull requests
 
 - Base commit messages on the staged diff (amend: the full resulting diff against the original commit's parent), and PR titles/descriptions on the full merge-base-to-head diff against the actual target branch.
