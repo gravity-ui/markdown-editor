@@ -418,11 +418,11 @@ Read the **guide** and open the [portal](/portal).
         await expect(banner.toggle('Title')).toBeChecked();
         await expect(banner.toggle('Description')).toBeChecked();
         await expect(banner.toggle('Button 1')).toBeChecked();
-        await expect(banner.toggle('Button 2')).not.toBeChecked();
-        await expect(banner.toggle('Button 3')).not.toBeChecked();
+        await expect(banner.toggle('Button 2')).toBeChecked();
+        await expect(banner.toggle('Button 3')).toBeChecked();
         await expect(banner.toggle('Image')).toBeChecked();
         await expect(banner.alignment('Vertically', 'Top')).toBeChecked();
-        await expect(banner.alignment('Horizontally', 'Center')).toBeChecked();
+        await expect(banner.alignment('Horizontally', 'Left')).toBeChecked();
         await banner.setExpandedSections('Text');
         await expectScreenshot({component: banner.settings, nameSuffix: 'text'});
         await banner.setExpandedSections('Buttons');
@@ -434,7 +434,7 @@ Read the **guide** and open the [portal](/portal).
         });
     });
 
-    test('should keep demonstration settings local and reset them on reopening @wysiwyg', async ({
+    test('should disable the settings that do not work yet @wysiwyg', async ({
         mount,
         page,
         editor,
@@ -447,27 +447,15 @@ Read the **guide** and open the [portal](/portal).
         await editor.press('ControlOrMeta+Home');
         await banner.openSettings();
         const initial = await page.evaluate(() => window.mdEditor?.getValue());
-        const messages: string[] = [];
-        page.on('console', (message) => {
-            if (message.type() === 'log') messages.push(message.text());
-        });
 
         for (const name of ['Title', 'Description', 'Button 1', 'Button 2', 'Button 3', 'Image']) {
-            const toggle = banner.toggle(name);
-            const checked = await toggle.isChecked();
-            await banner.clickToggle(name);
-            await expect(toggle).toBeChecked({checked: !checked});
-            expect(messages).toContain(`${name} toggle clicked`);
+            await expect(banner.toggle(name)).toBeDisabled();
         }
-        await banner.alignment('Vertically', 'Bottom').click();
-        await banner.alignment('Vertically', 'Bottom').click();
-        await banner.alignment('Horizontally', 'Right').click();
-        await expect(banner.alignment('Vertically', 'Bottom')).toBeChecked();
-        await expect(banner.alignment('Horizontally', 'Right')).toBeChecked();
-        expect(
-            messages.filter((message) => message === 'Align bottom button clicked'),
-        ).toHaveLength(2);
-        expect(messages).toContain('Align right button clicked');
+        for (const radio of await banner.settings.getByRole('radio').all()) {
+            await expect(radio).toBeDisabled();
+        }
+        await expect(banner.alignment('Vertically', 'Top')).toBeChecked();
+        await expect(banner.alignment('Horizontally', 'Left')).toBeChecked();
 
         await expect(banner.background).toHaveAccessibleName('Background No background');
         await banner.background.click();
@@ -483,33 +471,16 @@ Read the **guide** and open the [portal](/portal).
         await expect(banner.section('Text')).toHaveAttribute('aria-expanded', 'false');
         await banner.section('Text').press('Enter');
         await expect(banner.section('Text')).toHaveAttribute('aria-expanded', 'true');
-        await expect(banner.toggle('Title')).not.toBeChecked();
-        await expect(banner.alignment('Vertically', 'Bottom')).toBeChecked();
-        expect(
-            messages.filter((message) => message === 'Text section button clicked'),
-        ).toHaveLength(2);
 
         await banner.select(banner.height, 'M');
         await expect(banner.blocks).toHaveClass(/g-md-banner-plugin_height_m/);
-        await expect(banner.toggle('Title')).not.toBeChecked();
-        await banner.toggle('Title').press('Space');
-        await expect(banner.toggle('Title')).toBeChecked();
         await banner.section('Buttons').click();
         await banner.section('Image and background').click();
-        expect(messages).toContain('Buttons section button clicked');
-        expect(messages).toContain('Image and background section button clicked');
         await banner.setExpandedSections('Text');
         await expectScreenshot({component: banner.settings, nameSuffix: 'collapsed'});
 
         await banner.closeButton.click();
         await banner.openSettings();
-        await expect(banner.toggle('Description')).toBeChecked();
-        await expect(banner.toggle('Button 1')).toBeChecked();
-        await expect(banner.toggle('Button 2')).not.toBeChecked();
-        await expect(banner.toggle('Button 3')).not.toBeChecked();
-        await expect(banner.toggle('Image')).toBeChecked();
-        await expect(banner.alignment('Vertically', 'Top')).toBeChecked();
-        await expect(banner.alignment('Horizontally', 'Center')).toBeChecked();
         await expect(banner.section('Buttons')).toHaveAttribute('aria-expanded', 'true');
         await expect(banner.section('Image and background')).toHaveAttribute(
             'aria-expanded',
