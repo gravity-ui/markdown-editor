@@ -19,7 +19,7 @@ const bannerClose = `${bannerTokenName}_close`;
 const scriptUrl = ['javascript', 'alert(1)'].join(':');
 
 const html = (height: string, width: string) =>
-    `<div class="g-md-banner-plugin g-md-banner-plugin_height_${height} g-md-banner-plugin_width_${width}" data-height="${height}" data-width="${width}"></div>\n`;
+    `<div class="g-md-banner-plugin g-md-banner-plugin_height_${height} g-md-banner-plugin_width_${width}" data-files-gallery-exclude="true" data-height="${height}" data-width="${width}"></div>\n`;
 
 describe('Banner title Markdown', () => {
     it.each([1, 2, 3, 4, 5, 6])('should accept numeric and string heading size %i', (size) => {
@@ -99,6 +99,20 @@ describe('Banner content Markdown', () => {
         ]);
         expect(tokens[1].attrs).toEqual([['class', 'g-md-banner-content-plugin']]);
         expect(tokens[7].children?.map((token) => token.type)).toContain(buttonTokenName);
+    });
+
+    it.each([
+        [
+            '{color="blue"}',
+            'g-md-banner-content-plugin g-md-banner-content-plugin_color_blue',
+            'blue',
+        ],
+        ['{color="auto"}', 'g-md-banner-content-plugin', null],
+        ['{color="pink"}', 'g-md-banner-content-plugin', null],
+    ])('should render the content color %s', (attrs, className, color) => {
+        const tokens = md.parse(`:::banner-content${attrs}\nDescription\n:::`, {});
+        expect(tokens[0].attrGet('class')).toBe(className);
+        expect(tokens[0].attrGet('data-color')).toBe(color);
     });
 
     it('should preserve empty content tokens without rendering a container', () => {

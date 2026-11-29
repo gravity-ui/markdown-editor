@@ -9,6 +9,14 @@ export type BannerDimensions = {height: BannerHeight; width: BannerWidth};
 
 export const bannerDefaults: Readonly<BannerDimensions> = {height: 's', width: 'm'};
 
+export const bannerAligns = ['left', 'center', 'right'] as const;
+export const bannerVerticals = ['top', 'center', 'bottom'] as const;
+export type BannerAlign = (typeof bannerAligns)[number];
+export type BannerVertical = (typeof bannerVerticals)[number];
+export type BannerLayout = {align: BannerAlign; vertical: BannerVertical};
+
+export const bannerLayoutDefaults: Readonly<BannerLayout> = {align: 'left', vertical: 'center'};
+
 export const bannerBgColorFamilies = ['gray', 'green', 'yellow', 'blue', 'red', 'violet'] as const;
 export const bannerBgColorSaturations = ['light', 'medium', 'heavy'] as const;
 export type BannerBgColorFamily = (typeof bannerBgColorFamilies)[number];
@@ -58,6 +66,10 @@ export type BannerTitleColor = (typeof bannerTitleColors)[number];
 export type BannerTitle = {size: BannerTitleSize; color: BannerTitleColor};
 
 export const bannerTitleDefaults: Readonly<BannerTitle> = {size: 2, color: 'auto'};
+
+export type BannerContent = {color: BannerTitleColor};
+
+export const bannerContentDefaults: Readonly<BannerContent> = {color: 'auto'};
 
 export const bannerImageTokenName = 'g_md_banner_image';
 export const bannerImageClassName = 'g-md-banner-image-plugin';

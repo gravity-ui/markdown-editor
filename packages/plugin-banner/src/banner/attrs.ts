@@ -1,14 +1,19 @@
 import {cn} from '@bem-react/classname';
 
+import {filesGalleryExcludeAttrs} from '../const';
 import {toCssUrl} from '../url';
 import {type AttrGetter, dataAttrs} from '../utils';
 
 import {
     type BannerBackground,
+    type BannerContent,
     type BannerDimensions,
     type BannerImage,
+    type BannerLayout,
     type BannerTitle,
     bannerClassName,
+    bannerContentClassName,
+    bannerContentDefaults,
     bannerImageClassName,
     bannerTitleClassName,
     bannerTitleDefaults,
@@ -16,31 +21,41 @@ import {
 import {
     bannerBackground,
     bannerBackgroundValues,
+    bannerContent,
+    bannerContentValues,
     bannerDimensions,
     bannerImage,
+    bannerLayout,
+    bannerLayoutValues,
     bannerTitle,
     bannerTitleValues,
 } from './utils';
 
 const b = cn(bannerClassName);
 const bTitle = cn(bannerTitleClassName);
+const bContent = cn(bannerContentClassName);
 
-type BannerAttrsInput = Partial<Record<keyof BannerDimensions | keyof BannerBackground, unknown>>;
+type BannerAttrsInput = Partial<
+    Record<keyof BannerDimensions | keyof BannerLayout | keyof BannerBackground, unknown>
+>;
 
 export function bannerRender(attrs: BannerAttrsInput) {
     const dimensions = bannerDimensions(attrs);
+    const layout = bannerLayoutValues(bannerLayout(attrs));
     const background = bannerBackground(attrs);
     const backgroundImage = background['bg-image'] && toCssUrl(background['bg-image']);
     const theme = background['bg-theme'];
     const data: Record<string, string> = {
+        ...filesGalleryExcludeAttrs,
         'data-height': dimensions.height,
         'data-width': dimensions.width,
-        ...dataAttrs(bannerBackgroundValues(background)),
+        ...dataAttrs({...layout, ...bannerBackgroundValues(background)}),
     };
     return {
         className: b(
             {
                 ...dimensions,
+                ...layout,
                 'bg-color': background['bg-color'] ?? undefined,
                 'bg-image': Boolean(backgroundImage),
                 'bg-image-blur': background['bg-image-blur'],
@@ -63,6 +78,7 @@ export function bannerAttrs(attrs: BannerAttrsInput): Record<string, string> {
 export function bannerFromAttrs(getAttr: AttrGetter) {
     return {
         ...bannerDimensions({height: getAttr('data-height'), width: getAttr('data-width')}),
+        ...bannerLayout({align: getAttr('data-align'), vertical: getAttr('data-vertical')}),
         ...bannerBackground({
             'bg-color': getAttr('data-bg-color'),
             'bg-image': getAttr('data-bg-image'),
@@ -85,6 +101,18 @@ export function bannerTitleAttrs(attrs: {size?: unknown; color?: unknown}): Reco
 
 export function bannerTitleFromAttrs(getAttr: AttrGetter): BannerTitle {
     return bannerTitle({size: getAttr('data-size'), color: getAttr('data-color')});
+}
+
+export function bannerContentAttrs(attrs: {color?: unknown}): Record<string, string> {
+    const {color} = bannerContent(attrs);
+    return {
+        class: bContent({color: color === bannerContentDefaults.color ? undefined : color}),
+        ...dataAttrs(bannerContentValues(attrs)),
+    };
+}
+
+export function bannerContentFromAttrs(getAttr: AttrGetter): BannerContent {
+    return bannerContent({color: getAttr('data-color')});
 }
 
 export function bannerImageAttrs(
