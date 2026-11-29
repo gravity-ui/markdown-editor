@@ -35,24 +35,22 @@ example/
     plugin.test.ts
 ```
 
-Type contracts follow the same rules in every package.
+Use the layout below for source and built-package type contracts in every package.
 
-- Use the layout below for source and built-package contracts.
-
-- Check source API contracts with the package's `typecheck` command. Contracts that import the built package may use a separate TypeScript configuration and command, run after a fresh build as part of package tests and CI. This does not require a build in `typecheck`.
+- Check source API contracts with the package's `typecheck` command. Contracts that import the built package can use a separate TypeScript configuration and run after a fresh build.
 - Use explicit type assignments to check result types, methods, and overloads.
 - Use `@ts-expect-error` for inputs or assignments that must be rejected. The check must fail if the expected error disappears.
 - Keep each contract check in a small function or type alias. Use Vitest for runtime behavior and the built-package checks below for consumer imports.
 
 ### Built editor packages
 
-Copy the reference editor package's test scripts and the files for its public entries. In that package, `pnpm test` runs Vitest. To verify the built package locally, run this command from the workspace root after building its workspace dependencies:
+Copy the reference editor package's test scripts and the files for its public entries. In that package, `pnpm test` runs Vitest. Use the Node.js version in [`.nvmrc`](.nvmrc) and build the workspace dependencies. Then verify the built package locally from the workspace root:
 
 ```sh
 pnpm --filter @gravity-ui/markdown-editor-example-extension test:package
 ```
 
-It builds the extension once, then checks JavaScript imports and TypeScript declarations in parallel. CI integration for this command is separate.
+It builds the extension once, then checks JavaScript imports and TypeScript declarations in parallel. Before publishing a copy, run the same command with its package name. To add CI coverage in a separate change, run the copy's `test:package` after building its workspace dependencies.
 
 ```text
 tests/
@@ -192,6 +190,7 @@ Keep a form with the code that renders it. Group its fields in a settings direct
 - CSS blocks and elements are kebab-case: `.g-md-some-block__some-element`. A NodeView block ends with `-nodeview`.
 - A set of named constants is a plain object with `as const`.
 - Each field of a public options type has a comment with its behavior and default.
+
 ## Package naming
 
 Place published packages directly under the workspace's package directory. Prefix their directory name with `@gravity-ui/markdown-` to get the npm name.
