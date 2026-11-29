@@ -2,11 +2,14 @@ import {get$Cursor, pType} from '@gravity-ui/markdown-editor';
 import {chainCommands} from '@gravity-ui/markdown-editor/pm/commands';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import {type Command, type EditorState, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {bannerContent} from '@gravity-ui/markdown-plugin-banner';
 
 import {findDepth, textRange} from '../../plugins/SelectionInsidePlugin';
-import {atTextblockEdge, stopAtBlockEdge} from '../../utils/commands';
+import {atTextblockEdge, setNodeAttrs, stopAtBlockEdge} from '../../utils/commands';
 
 import {bannerContentNodeType} from './BannerContentSpecs';
+
+export const setBannerContentAttrs = setNodeAttrs(bannerContentNodeType, bannerContent);
 
 const isBannerContent = (state: EditorState, node: Node | null | undefined) =>
     node?.type === bannerContentNodeType(state.schema);

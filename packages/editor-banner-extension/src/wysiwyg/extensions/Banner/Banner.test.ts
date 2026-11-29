@@ -244,6 +244,7 @@ describe('Banner extension', () => {
         ':::banner-content\n- One\n- Two\n:::',
         ':::banner-content\n> Quoted **text**\n:::',
         ':::banner-content\n:::banner-content\nNested\n:::\n:::',
+        ':::banner-content{color="blue"}\nColored text\n:::',
         String.raw`::banner-image{src="/team.png?a=1&b=2" alt="A &amp; B \\\"team\\\"" title="[Team]"}`,
     ])('should preserve nested blocks and image attributes in %j', (part) => {
         const doc = markupParser.parse(`:::banner\n\n${part}\n\n:::`);

@@ -10,9 +10,12 @@ import {
     stopAtBannerContentEnd,
     stopAtBannerContentStart,
 } from './commands';
+import {bannerContentTooltip} from './plugins/BannerContentTooltipPlugin';
 
 export const BannerContent: ExtensionAuto = (builder) => {
+    const tooltip = bannerContentTooltip();
     builder
+        .addPlugin(tooltip.plugin)
         .addPlugin(() => selectionInsidePlugin(bannerContentNodeType))
         .addKeymap(
             () => ({
@@ -21,5 +24,9 @@ export const BannerContent: ExtensionAuto = (builder) => {
                 Delete: chainCommands(clearBannerContent, stopAtBannerContentEnd),
             }),
             builder.Priority.High,
+        )
+        .addKeymap(
+            () => ({Tab: tooltip.focus(), 'Shift-Tab': tooltip.focus(true)}),
+            builder.Priority.VeryHigh,
         );
 };

@@ -6,11 +6,14 @@ import {type AttrGetter, dataAttrs} from '../utils';
 
 import {
     type BannerBackground,
+    type BannerContent,
     type BannerDimensions,
     type BannerImage,
     type BannerLayout,
     type BannerTitle,
     bannerClassName,
+    bannerContentClassName,
+    bannerContentDefaults,
     bannerImageClassName,
     bannerTitleClassName,
     bannerTitleDefaults,
@@ -18,6 +21,8 @@ import {
 import {
     bannerBackground,
     bannerBackgroundValues,
+    bannerContent,
+    bannerContentValues,
     bannerDimensions,
     bannerImage,
     bannerLayout,
@@ -28,6 +33,7 @@ import {
 
 const b = cn(bannerClassName);
 const bTitle = cn(bannerTitleClassName);
+const bContent = cn(bannerContentClassName);
 
 type BannerAttrsInput = Partial<
     Record<keyof BannerDimensions | keyof BannerLayout | keyof BannerBackground, unknown>
@@ -95,6 +101,18 @@ export function bannerTitleAttrs(attrs: {size?: unknown; color?: unknown}): Reco
 
 export function bannerTitleFromAttrs(getAttr: AttrGetter): BannerTitle {
     return bannerTitle({size: getAttr('data-size'), color: getAttr('data-color')});
+}
+
+export function bannerContentAttrs(attrs: {color?: unknown}): Record<string, string> {
+    const {color} = bannerContent(attrs);
+    return {
+        class: bContent({color: color === bannerContentDefaults.color ? undefined : color}),
+        ...dataAttrs(bannerContentValues(attrs)),
+    };
+}
+
+export function bannerContentFromAttrs(getAttr: AttrGetter): BannerContent {
+    return bannerContent({color: getAttr('data-color')});
 }
 
 export function bannerImageAttrs(

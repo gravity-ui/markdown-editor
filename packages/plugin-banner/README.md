@@ -83,7 +83,7 @@ Use `--g-md-banner-title-plugin-font-weight` and `--g-md-banner-title-plugin-mar
 ```markdown
 :::banner
 
-:::banner-content
+:::banner-content{color="gray"}
 Read the **guide** and open the [portal](/portal).
 
 A second paragraph with ++underlined++ text.
@@ -92,7 +92,11 @@ A second paragraph with ++underlined++ text.
 :::
 ```
 
-The description uses the same Markdown parser as the page. Underlining with `++` requires a plugin such as `markdown-it-ins`. Opening attributes are ignored. Empty descriptions are hidden.
+| Attribute | Values                                                               | Default |
+| --------- | -------------------------------------------------------------------- | ------- |
+| `color`   | `auto`, `gray`, `yellow`, `orange`, `red`, `green`, `blue`, `violet` | `auto`  |
+
+The description uses the same Markdown parser as the page. Underlining with `++` requires a plugin such as `markdown-it-ins`. Other opening attributes are ignored, and an unsupported color uses the default. Empty descriptions are hidden. Check the contrast of a colored description against the banner background.
 
 ## Banner image
 

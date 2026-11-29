@@ -101,6 +101,20 @@ describe('Banner content Markdown', () => {
         expect(tokens[7].children?.map((token) => token.type)).toContain(buttonTokenName);
     });
 
+    it.each([
+        [
+            '{color="blue"}',
+            'g-md-banner-content-plugin g-md-banner-content-plugin_color_blue',
+            'blue',
+        ],
+        ['{color="auto"}', 'g-md-banner-content-plugin', null],
+        ['{color="pink"}', 'g-md-banner-content-plugin', null],
+    ])('should render the content color %s', (attrs, className, color) => {
+        const tokens = md.parse(`:::banner-content${attrs}\nDescription\n:::`, {});
+        expect(tokens[0].attrGet('class')).toBe(className);
+        expect(tokens[0].attrGet('data-color')).toBe(color);
+    });
+
     it('should preserve empty content tokens without rendering a container', () => {
         const markup = ':::banner-content\n\n:::';
         const tokens = md.parse(markup, {});

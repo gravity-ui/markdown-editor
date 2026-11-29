@@ -8,6 +8,12 @@
     line-height: var(--yfm-font-line-height, var(--g-text-body-2-line-height, 20px));
     overflow-wrap: anywhere;
 
+    @each $name in 'gray', 'yellow', 'orange', 'red', 'green', 'blue', 'violet' {
+        &_color_#{$name} {
+            color: var(--yfm-color-text-#{$name}, var(--yfm-colorify-#{$name}, inherit));
+        }
+    }
+
     &#{&} > * {
         margin-block: 0;
     }

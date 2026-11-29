@@ -4,6 +4,7 @@ import {includes, nonEmptyString, valuesOtherThan} from '../utils';
 
 import {
     type BannerBackground,
+    type BannerContent,
     type BannerDimensions,
     type BannerHeight,
     type BannerImage,
@@ -14,6 +15,7 @@ import {
     bannerBackgroundDefaults,
     bannerBgColors,
     bannerBgThemes,
+    bannerContentDefaults,
     bannerDefaults,
     bannerHeights,
     bannerImageDefaults,
@@ -90,6 +92,16 @@ export function bannerTitleValues(attrs: {
     color?: unknown;
 }): Record<string, string> {
     return valuesOtherThan(bannerTitle(attrs), bannerTitleDefaults);
+}
+
+export function bannerContent(attrs: {color?: unknown}): BannerContent {
+    return {
+        color: includes(bannerTitleColors, attrs.color) ? attrs.color : bannerContentDefaults.color,
+    };
+}
+
+export function bannerContentValues(attrs: {color?: unknown}): Record<string, string> {
+    return valuesOtherThan(bannerContent(attrs), bannerContentDefaults);
 }
 
 export function bannerImage(attrs: Partial<Record<keyof BannerImage, unknown>>): BannerImage {

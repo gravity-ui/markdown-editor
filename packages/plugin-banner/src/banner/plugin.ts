@@ -9,9 +9,8 @@ import type Core from 'markdown-it/lib/parser_core';
 
 import {normalizeLinkUrl} from '../url';
 
-import {bannerAttrs, bannerImageAttrs, bannerTitleAttrs} from './attrs';
+import {bannerAttrs, bannerContentAttrs, bannerImageAttrs, bannerTitleAttrs} from './attrs';
 import {
-    bannerContentClassName,
     bannerContentTokenName,
     bannerImageTokenName,
     bannerTitleTokenName,
@@ -86,7 +85,7 @@ export const bannerPlugin: PluginSimple = (md) => {
         container: {
             tag: 'div',
             token: bannerContentTokenName,
-            attrs: {class: bannerContentClassName},
+            attrs: ({attrs = {}}) => bannerContentAttrs(attrs),
         },
     });
     registerLeafBlockDirective(md, 'banner-image', bannerImageHandler);

@@ -1,5 +1,7 @@
 export {
     bannerAttrs,
+    bannerContentAttrs,
+    bannerContentFromAttrs,
     bannerFromAttrs,
     bannerImageAttrs,
     bannerImageFromAttrs,
@@ -14,6 +16,7 @@ export {
     type BannerBgColorFamily,
     type BannerBgColorSaturation,
     type BannerBgTheme,
+    type BannerContent,
     type BannerDimensions,
     type BannerHeight,
     type BannerLayout,
@@ -31,6 +34,7 @@ export {
     bannerBgThemes,
     bannerClassName,
     bannerContentClassName,
+    bannerContentDefaults,
     bannerContentTokenName,
     bannerDefaults,
     bannerHeights,
@@ -50,6 +54,8 @@ export {
 export {
     bannerBackground,
     bannerBackgroundValues,
+    bannerContent,
+    bannerContentValues,
     bannerDimensions,
     bannerLayout,
     bannerLayoutValues,

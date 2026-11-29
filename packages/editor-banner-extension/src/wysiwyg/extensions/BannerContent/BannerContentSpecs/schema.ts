@@ -1,8 +1,13 @@
 import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
-import {bannerContentClassName} from '@gravity-ui/markdown-plugin-banner';
+import {
+    bannerContentAttrs,
+    bannerContentClassName,
+    bannerContentDefaults,
+    bannerContentFromAttrs,
+} from '@gravity-ui/markdown-plugin-banner';
 
 import {i18n} from '../../../../i18n';
-import {placeholderSpec} from '../../../utils/schema';
+import {attrSpecs, placeholderSpec} from '../../../utils/schema';
 
 import {bannerContentNodeName} from './const';
 
@@ -17,8 +22,14 @@ export const BannerContentSchemaSpecs: ExtensionAuto = (builder) => {
         isolating: true,
         selectAll: 'content',
         complex: 'leaf',
-        parseDOM: [{tag: `div.${bannerContentClassName}`}],
-        toDOM: () => ['div', {class: bannerContentClassName}, 0],
+        attrs: attrSpecs(bannerContentDefaults),
+        parseDOM: [
+            {
+                tag: `div.${bannerContentClassName}`,
+                getAttrs: (dom) => bannerContentFromAttrs((name) => dom.getAttribute(name)),
+            },
+        ],
+        toDOM: (node) => ['div', bannerContentAttrs(node.attrs), 0],
         placeholder,
     }));
 };
