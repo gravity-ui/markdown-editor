@@ -46,7 +46,13 @@ Type contracts follow the same rules in every package.
 
 ### Built editor packages
 
-Copy the reference editor package's test scripts and the files for its public entries. In that package, `pnpm test` runs Vitest. Run `pnpm test:package` separately to build once and run the JavaScript import tests and TypeScript declaration checks in parallel. The reference currently runs this command locally.
+Copy the reference editor package's test scripts and the files for its public entries. In that package, `pnpm test` runs Vitest. To verify the built package locally, run this command from the workspace root after building its workspace dependencies:
+
+```sh
+pnpm --filter @gravity-ui/markdown-editor-example-extension test:package
+```
+
+It builds the extension once, then checks JavaScript imports and TypeScript declarations in parallel. CI integration for this command is separate.
 
 ```text
 tests/
