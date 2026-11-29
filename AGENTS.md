@@ -67,9 +67,9 @@ It covers `*.{js,jsx,mjs,ts,tsx,css,scss}` across the whole repository. Its outp
 
 ## Extensions
 
-The private [Editor in editor story](demo/src/stories/editor-in-editor/EditorInEditor.stories.tsx) configures both modes in [the example](demo/src/stories/editor-in-editor/EditorInEditor.tsx). Follow its [markup command](demo/src/stories/editor-in-editor/EditorInEditorExtension/markup/commands/insertEditorBlock.ts), [WYSIWYG extension](demo/src/stories/editor-in-editor/EditorInEditorExtension/wysiwyg/EditorInEditor.ts) and [node specs](demo/src/stories/editor-in-editor/EditorInEditorExtension/wysiwyg/EditorInEditorSpecs/EditorInEditorSpecs.ts). Keep this example in the demo. The package layout below applies to published extensions.
+Open the [Example stories](demo/src/stories/example/Example.stories.tsx) to try both modes. In the private example package, [Example.ts](packages/editor-example-extension/src/wysiwyg/extensions/Example/Example.ts) registers the [specs](packages/editor-example-extension/src/wysiwyg/extensions/Example/ExampleSpecs/ExampleSpecs.ts), [node view](packages/editor-example-extension/src/wysiwyg/extensions/Example/ExampleNodeView/NodeView.tsx) and [selection plugin](packages/editor-example-extension/src/wysiwyg/extensions/Example/plugins/ExampleSelectionPlugin/plugin.ts). The [markup command](packages/editor-example-extension/src/markup/commands/insertExample.ts) inserts the same block as Markdown.
 
-Use this layout for new built-in WYSIWYG extensions and those in standalone editor packages. Create each part when the block has the corresponding behavior. Keep fixes and additional cases in their existing files. Move an existing implementation, such as `Bold/index.ts`, in a separate change.
+Use this layout under `packages/editor/src/extensions/` for a built-in WYSIWYG extension and under `src/wysiwyg/extensions/` in a standalone editor package. In the template, substitute the extension's name for `Block`, as in `Example/ExampleSpecs/ExampleSpecs.ts`. Create each part when the block has the corresponding behavior. Keep fixes and additional cases in their existing files. Move an existing implementation, such as `Bold/index.ts`, in a separate change.
 
 ```text
 Block/
@@ -79,7 +79,7 @@ Block/
   keymap.ts                        # extension shortcuts
   commands/<command>.ts            # one WYSIWYG command
   BlockSpecs/                      # custom node or mark
-    BlockSpecs.ts                  # registers the specs through builder.use()
+    BlockSpecs.ts                  # specs extension passed to builder.use()
     const.ts                       # schema node and attribute names
     schema.ts
     parser.ts

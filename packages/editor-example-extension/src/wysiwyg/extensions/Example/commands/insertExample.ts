@@ -1,0 +1,23 @@
+import {type Command, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
+
+import {i18n} from '../../../../i18n/example/i18n';
+import {exampleNodeName} from '../ExampleSpecs/const';
+
+export const insertExample: Command = (state, dispatch) => {
+    const cursor = state.selection instanceof TextSelection && state.selection.$cursor;
+    if (!cursor || !cursor.parent.isTextblock) return false;
+    const type = state.schema.nodes[exampleNodeName];
+    const index = cursor.indexAfter(-1);
+    if (!cursor.node(-1).canReplaceWith(index, index, type)) return false;
+    if (dispatch) {
+        const pos = cursor.after();
+        const body = state.schema.text(i18n('body'));
+        const tr = state.tr.insert(pos, type.create(null, body));
+        dispatch(
+            tr
+                .setSelection(TextSelection.create(tr.doc, pos + 1, pos + 1 + body.nodeSize))
+                .scrollIntoView(),
+        );
+    }
+    return true;
+};

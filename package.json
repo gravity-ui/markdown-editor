@@ -23,6 +23,7 @@
     "ci:docs:build": "nx build @markdown-editor/infra/docs-gen",
     "ci:test": "nx run-many -t test,test:esbuild,test:bundle --verbose",
     "ci:test:visual": "nx playwright @markdown-editor/demo",
+    "ci:test:package": "nx run-many -t test:package -p @gravity-ui/markdown-editor* --verbose",
     "ci:test:unit": "nx run-many -t test --verbose",
     "ci:test:esbuild": "nx run-many -t test:esbuild --verbose",
     "ci:test:bundle": "nx run-many -t test:bundle --verbose",

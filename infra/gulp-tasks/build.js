@@ -8,6 +8,7 @@ import gulpSass from 'gulp-sass';
 import sourcemaps from 'gulp-sourcemaps';
 import {rimraf} from 'rimraf';
 import * as jsSass from 'sass';
+import ts from 'typescript';
 
 const sass = gulpSass(jsSass);
 
@@ -22,11 +23,18 @@ const Module = Object.freeze({
  * @param {string} config.version Version string to embed in the build
  * @param {string} config.buildDir Root build output directory
  * @param {string} config.nodeModulesDir Path to node_modules directory
+ * @param {boolean} [config.esmJsonImportAttributes] Добавляет тип JSON для прямого импорта в Node.js.
  * @param {string[]} [config.esmSideEffects] `sideEffects` patterns, relative to `build/esm`, written into
  * `build/esm/package.json`. That file shadows the package's root `package.json` for every module under
  * `build/esm`, so bundlers never see the root `sideEffects` field.
  */
-export function registerBuildTasks({version, buildDir, nodeModulesDir, esmSideEffects}) {
+export function registerBuildTasks({
+    version,
+    buildDir,
+    nodeModulesDir,
+    esmSideEffects,
+    esmJsonImportAttributes,
+}) {
     const BUILD_DIR = buildDir;
     const BUILD_DIR_CJS = path.resolve(BUILD_DIR, 'cjs');
     const BUILD_DIR_ESM = path.resolve(BUILD_DIR, 'esm');
@@ -93,7 +101,10 @@ export function registerBuildTasks({version, buildDir, nodeModulesDir, esmSideEf
                 .pipe(
                     tsProject({
                         customTransformers: {
-                            before: transformers,
+                            before:
+                                module === Module.ESM && esmJsonImportAttributes
+                                    ? [...transformers, addJsonImportAttributes]
+                                    : transformers,
                             afterDeclarations: transformers,
                         },
                     }),
@@ -114,4 +125,35 @@ export function registerBuildTasks({version, buildDir, nodeModulesDir, esmSideEf
                 .on('end', resolve);
         });
     }
+}
+
+function addJsonImportAttributes(context) {
+    const {factory} = context;
+    const attributes = factory.createImportAttributes([
+        factory.createImportAttribute(
+            factory.createIdentifier('type'),
+            factory.createStringLiteral('json'),
+        ),
+    ]);
+    return (source) =>
+        ts.visitEachChild(
+            source,
+            (node) => {
+                if (
+                    !ts.isImportDeclaration(node) ||
+                    !ts.isStringLiteral(node.moduleSpecifier) ||
+                    !node.moduleSpecifier.text.endsWith('.json') ||
+                    node.attributes
+                )
+                    return node;
+                return factory.updateImportDeclaration(
+                    node,
+                    node.modifiers,
+                    node.importClause,
+                    node.moduleSpecifier,
+                    attributes,
+                );
+            },
+            context,
+        );
 }

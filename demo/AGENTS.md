@@ -49,7 +49,7 @@ These run visual tests outside Docker and produce unreliable results.
 
 ## Stories
 
-The private [Editor in editor example](src/stories/editor-in-editor/EditorInEditor.tsx) keeps its mode-specific implementation beside its [stories](src/stories/editor-in-editor/EditorInEditor.stories.tsx). See the [root extension rules](../AGENTS.md#extensions) for the corresponding package layout.
+- For a complete example, see the [Example stories](src/stories/example/Example.stories.tsx).
 
 - An editor story renders the editor inside `PlaygroundLayout`.
 - Give each block a `demo/src/stories/<block>/` directory, even when the blocks share a package. Use `stories/examples/` for editor-wide scenarios or examples that combine blocks.
@@ -59,6 +59,6 @@ The private [Editor in editor example](src/stories/editor-in-editor/EditorInEdit
 
 ## Visual test files
 
-- Keep all scenarios for a block in `demo/tests/visual-tests/<Name>.visual.test.tsx`. Call `composeStories()` there until another test file needs those stories, then share `<Name>.helpers.tsx`.
+- Keep all scenarios for a block in `demo/tests/visual-tests/<Name>.visual.test.tsx`. Call `composeStories()` there when the story can load in the test runner. Use `<Name>.helpers.tsx` when a second test uses the stories or when Playwright component testing must load their CSS in the browser, as in [Example](tests/visual-tests/Example.helpers.tsx).
 - Import ready-made Markdown from the story's `content.ts`, including short samples used only by a test. Keep `initial=""` inline. Build test-specific variations, such as repeated paragraphs or computed dimensions, in the test.
 - Keep a block's `openSettings()` and its option locators in the block class. Extract a repeated sequence to `core/actions.ts` when the steps match in both scenarios. Leave individual Playwright calls in place. Measure in the block class, then assert the expected geometry in the test.

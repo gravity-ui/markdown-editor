@@ -1,67 +1,49 @@
-import {SquareArticle} from '@gravity-ui/icons';
-import {
-    type MarkdownEditorMode,
-    MarkdownEditorView,
-    ToolbarDataType,
-    type ToolbarsPreset,
-    useMarkdownEditor,
-} from '@gravity-ui/markdown-editor';
-import {ToolbarName, commonmark} from '@gravity-ui/markdown-editor/toolbars';
+import {useEffect} from 'react';
+
+import {BaseNode, MarkdownEditorView, useMarkdownEditor} from '@gravity-ui/markdown-editor';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 
 import {PlaygroundLayout} from '../../components/PlaygroundLayout';
 
-import {insertEditorBlock} from './EditorInEditorExtension/markup/commands/insertEditorBlock';
-import {EditorInEditor as extension} from './EditorInEditorExtension/wysiwyg/EditorInEditor';
+import {
+    EditorInEditorAttr,
+    editorInEditorNodeName,
+    EditorInEditor as extension,
+} from './EditorInEditorExtension';
 
-const toolbars = {
-    items: {
-        ...commonmark.items,
-        nestedEditor: {
-            view: {
-                type: ToolbarDataType.SingleButton,
-                title: 'Insert nested editor',
-                icon: {data: SquareArticle},
-            },
-            markup: {
-                exec: (editor) => insertEditorBlock(editor.cm),
-                isEnable: () => true,
-                isActive: () => false,
-            },
+export const EditorInEditor: React.FC = () => {
+    const editor = useMarkdownEditor({
+        md: {
+            html: false,
+            linkify: true,
+            breaks: true,
         },
-    },
-    orders: {
-        ...commonmark.orders,
-        [ToolbarName.markupMain]: [...commonmark.orders[ToolbarName.markupMain], ['nestedEditor']],
-        [ToolbarName.markupHidden]: [],
-        [ToolbarName.wysiwygHidden]: [],
-    },
-} satisfies ToolbarsPreset;
+        initial: {
+            mode: 'wysiwyg',
+            toolbarVisible: true,
+        },
+        wysiwygConfig: {
+            extensions: (builder) => builder.use(extension, {}),
+        },
+    });
 
-export function EditorInEditor({
-    initial,
-    mode = 'wysiwyg',
-}: {
-    initial: string;
-    mode?: MarkdownEditorMode;
-}) {
-    const editor = useMarkdownEditor(
-        {
-            md: {
-                html: false,
-                linkify: true,
-                breaks: true,
-            },
-            initial: {
-                mode,
-                markup: initial,
-                toolbarVisible: true,
-            },
-            wysiwygConfig: {
-                extensions: (builder) => builder.use(extension),
-            },
-        },
-        [initial, mode],
-    );
+    useEffect(() => {
+        const view: EditorView =
+            // @ts-expect-error
+            editor._wysiwygView;
+        if (view) {
+            const {schema} = view.state;
+            const tr = view.state.tr;
+            tr.insert(0, [
+                schema.node(BaseNode.Paragraph, null, schema.text('This is for development only')),
+                schema.node(editorInEditorNodeName, {
+                    [EditorInEditorAttr.Markup]: 'Editor-in-Editor content',
+                }),
+                schema.node(BaseNode.Paragraph, null, schema.text('After editor')),
+            ]);
+            view.dispatch(tr);
+        }
+    }, []);
 
     return (
         <PlaygroundLayout
@@ -69,7 +51,6 @@ export function EditorInEditor({
             title="Editor In Editor Playground"
             view={({className}) => (
                 <MarkdownEditorView
-                    toolbarsPreset={toolbars}
                     stickyToolbar
                     settingsVisible
                     editor={editor}
@@ -78,4 +59,4 @@ export function EditorInEditor({
             )}
         />
     );
-}
+};
