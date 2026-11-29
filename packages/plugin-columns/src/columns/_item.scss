@@ -1,0 +1,66 @@
+@use './variables' as *;
+
+.g-md-columns-item-plugin {
+    display: flex;
+    flex-direction: column;
+
+    box-sizing: border-box;
+    min-width: 0;
+    padding-inline: $item-padding;
+
+    border-radius: var(--g-border-radius-xl);
+    overflow-wrap: anywhere;
+
+    @for $width from 1 through $max-width {
+        &_width_#{$width} {
+            grid-column: span $width;
+        }
+    }
+
+    @each $name, $_ in $bg-colors {
+        &_bg-color_#{$name} {
+            background-color: var(--g-md-columns-plugin-bg-color-#{$name});
+        }
+    }
+
+    @container (width < #{$stack-width}) {
+        grid-column: 1 / -1;
+    }
+
+    & > :first-child {
+        margin-block-start: 0;
+    }
+
+    & > :last-child {
+        margin-block-end: 0;
+    }
+
+    &_valign_middle {
+        justify-content: center;
+    }
+
+    &_valign_bottom {
+        justify-content: flex-end;
+    }
+
+    // The text of every column starts as in a filled column.
+    .g-md-columns-plugin_fill_columns > &,
+    .g-md-columns-plugin_fill_section > & {
+        padding-block: $item-padding;
+    }
+
+    // An outer column has no padding on the outer side, so its text is aligned with the page.
+    .g-md-columns-plugin_fill_none > & {
+        @container (width < #{$stack-width}) {
+            padding-inline: 0;
+        }
+
+        &:first-child {
+            padding-inline-start: 0;
+        }
+
+        &:last-child {
+            padding-inline-end: 0;
+        }
+    }
+}

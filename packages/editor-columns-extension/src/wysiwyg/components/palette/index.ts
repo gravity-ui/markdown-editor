@@ -1,0 +1,1 @@
+export {ColumnsPalette} from './ColumnsPalette';

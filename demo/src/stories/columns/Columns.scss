@@ -1,0 +1,36 @@
+@use 'sass:math';
+
+// The gap and the padding of a filled section in `@gravity-ui/markdown-plugin-columns`.
+$gap: 8px;
+$section-padding: 8px;
+
+.columns-story_grid .g-md-columns-plugin {
+    position: relative;
+    isolation: isolate;
+
+    // One gap wider than the columns, so each background tile is a track with its gap.
+    &::after {
+        position: absolute;
+        z-index: -1;
+        inset-block: 0;
+        inset-inline: 0 (-$gap);
+
+        content: '';
+        pointer-events: none;
+
+        background-image: linear-gradient(
+            to left,
+            transparent $gap,
+            var(--g-color-base-info-light) $gap
+        );
+        background-size: math.div(100%, 12) 100%;
+    }
+
+    &_grid_15::after {
+        background-size: math.div(100%, 15) 100%;
+    }
+
+    &_fill_section::after {
+        inset-inline: $section-padding 0;
+    }
+}
