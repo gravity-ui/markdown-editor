@@ -156,5 +156,5 @@ export function BannerToolbar({
         ],
     ];
 
-    return <BlockToolbar view={view} qa="g-md-toolbar-banner" data={data} />;
+    return <BlockToolbar view={view} editor={view} qa="g-md-toolbar-banner" data={data} />;
 }

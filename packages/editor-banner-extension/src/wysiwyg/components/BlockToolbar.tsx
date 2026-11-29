@@ -11,12 +11,15 @@ import {useFloatingParentNodeId, useFloatingTree} from '@floating-ui/react';
 import {
     BaseTooltipPlugin,
     Toolbar,
+    type ToolbarBaseProps,
     type ToolbarData,
     ToolbarDataType,
     type ToolbarIconData,
     type ToolbarListItemData,
+    type ToolbarReactComponentData,
     cn,
 } from '@gravity-ui/markdown-editor';
+import {ToolbarColors} from '@gravity-ui/markdown-editor/_/bundle/toolbar/custom/ToolbarColors.js';
 import type {ExtensionDeps} from '@gravity-ui/markdown-editor/core';
 import type {Node, NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model';
 import {
@@ -85,6 +88,43 @@ export const optionsButton = <V,>({
     };
 };
 
+type ColorsButton = {
+    id: string;
+    /** `undefined` marks the default color. */
+    current: string | undefined;
+    /** Gets an empty string for the default color. */
+    onSelect: (value: string) => void;
+};
+
+type ColorsButtonProps<E> = ToolbarBaseProps<E> & Omit<ColorsButton, 'id'>;
+
+/** The text color menu of the editor, with the default color first. */
+export const colorsButton = <E,>({
+    id,
+    current,
+    onSelect,
+}: ColorsButton): ToolbarReactComponentData<E> => ({
+    id,
+    type: ToolbarDataType.ReactComponent,
+    width: 42,
+    component: ColorsButtonComponent,
+    props: {current, onSelect},
+});
+
+function ColorsButtonComponent<E>(props: ToolbarBaseProps<E>) {
+    const {current, onSelect, focus, qa} = props as ColorsButtonProps<E>;
+    return (
+        <ToolbarColors
+            qa={qa}
+            currentColor={current}
+            enable
+            withDefault
+            focus={focus}
+            exec={onSelect}
+        />
+    );
+}
+
 const focusToolbar =
     (toolbars: Toolbars, last: boolean): Command =>
     (_state, _dispatch, view) => {
@@ -97,13 +137,15 @@ const focusToolbar =
         return true;
     };
 
-type BlockToolbarProps = {
+type BlockToolbarProps<E> = {
     view: EditorView;
+    /** The object that the buttons of `data` run on. */
+    editor: E;
     qa: string;
-    data: ToolbarData<EditorView>;
+    data: ToolbarData<E>;
 };
 
-export function BlockToolbar({view, qa, data}: BlockToolbarProps) {
+export function BlockToolbar<E>({view, editor, qa, data}: BlockToolbarProps<E>) {
     const toolbars = useContext(ToolbarsContext);
     const ref = useRef<HTMLDivElement>(null);
     useLayoutEffect(() => {
@@ -132,7 +174,7 @@ export function BlockToolbar({view, qa, data}: BlockToolbarProps) {
     };
     return (
         <div className={b()} ref={ref} role="presentation" onKeyDown={onKeyDown}>
-            <Toolbar editor={view} focus={focusEditor} qa={qa} data={data} />
+            <Toolbar editor={editor} focus={focusEditor} qa={qa} data={data} />
         </div>
     );
 }
