@@ -8,6 +8,9 @@ import {BannerStories} from './Banner.helpers';
 const bannerMarkup = (height: string, width: string) =>
     `:::banner{height="${height}" width="${width}"}\n:::`;
 
+// The layout story shows four filled banners; most tests need one empty banner.
+const emptyBanner = ':::banner{height="s" width="m"}\n\n:::\n\nAfter';
+
 // Host sizes keep the screenshots small; the default sizes are checked in 'should apply default sizes'.
 const smallSizes = {
     '--g-md-banner-plugin-height-s': '40px',
@@ -257,7 +260,7 @@ test.describe('Banner', () => {
         expectScreenshot,
     }) => {
         await page.setViewportSize({width: 740, height: 980});
-        await mount(<BannerStories.Banner width={660} />);
+        await mount(<BannerStories.Banner width={660} initial={emptyBanner} />);
         await editor.focus();
         await editor.press('ControlOrMeta+Home');
         await banner.openSettings();
@@ -288,7 +291,7 @@ test.describe('Banner', () => {
         expectScreenshot,
     }) => {
         await page.setViewportSize({width: 740, height: 980});
-        await mount(<BannerStories.Banner width={660} />);
+        await mount(<BannerStories.Banner width={660} initial={emptyBanner} />);
         await editor.focus();
         await editor.press('ControlOrMeta+Home');
         await banner.openSettings();
@@ -369,7 +372,7 @@ test.describe('Banner', () => {
         editor,
         banner,
     }) => {
-        await mount(<BannerStories.Banner width={660} />);
+        await mount(<BannerStories.Banner width={660} initial={emptyBanner} />);
         await editor.focus();
         await editor.press('ControlOrMeta+Home');
         await banner.openSettings();
@@ -574,7 +577,7 @@ test.describe('Banner on mobile', () => {
         banner,
         expectScreenshot,
     }) => {
-        await mount(<BannerStories.Banner width={335} />);
+        await mount(<BannerStories.Banner width={335} initial={emptyBanner} />);
         await expect(banner.blocks).toBeVisible();
         await banner.hideToolbar();
         await expectScreenshot({component: editor.locators.component});
@@ -587,7 +590,9 @@ test.describe('Banner on mobile', () => {
         banner,
         expectScreenshot,
     }) => {
-        await mount(<BannerStories.Banner width={375} />, {rootStyle: {padding: 0}});
+        await mount(<BannerStories.Banner width={375} initial={emptyBanner} />, {
+            rootStyle: {padding: 0},
+        });
         await editor.focus();
         await editor.press('ControlOrMeta+Home');
         await banner.openSettings();
