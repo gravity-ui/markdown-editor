@@ -1,7 +1,8 @@
 import {BaseTooltipPlugin} from '@gravity-ui/markdown-editor';
 import type {ExtensionDeps} from '@gravity-ui/markdown-editor/core';
-import {Plugin} from '@gravity-ui/markdown-editor/pm/state';
-import {bannerTitleTokenName} from '@gravity-ui/markdown-plugin-banner';
+import type {NodeType} from '@gravity-ui/markdown-editor/pm/model';
+import {NodeSelection, Plugin} from '@gravity-ui/markdown-editor/pm/state';
+import {bannerImageTokenName, bannerTitleTokenName} from '@gravity-ui/markdown-plugin-banner';
 
 import {bannerNodeType} from '../../BannerSpecs';
 
@@ -10,13 +11,27 @@ import {BannerToolbar, type BannerToolbarOptions} from './BannerToolbar';
 
 export {bannerKeymap} from './keymap';
 
+class BannerTooltipView extends BaseTooltipPlugin.BaseTooltipPluginView {
+    protected setCurrentNode(nodeType: NodeType) {
+        const {selection} = this.view.state;
+        if (
+            selection instanceof NodeSelection &&
+            selection.node.type.name === bannerImageTokenName
+        ) {
+            this.currentNode = null;
+            return;
+        }
+        super.setCurrentNode(nodeType);
+    }
+}
+
 export const bannerTooltipPlugin = (
     {serializer, markupParser}: ExtensionDeps,
     options: BannerToolbarOptions = {},
 ) =>
     new Plugin({
         view: (view) =>
-            new BaseTooltipPlugin.BaseTooltipPluginView(view, {
+            new BannerTooltipView(view, {
                 idPrefix: 'banner-tooltip',
                 nodeType: bannerNodeType(view.state.schema),
                 popupPlacement: ['bottom', 'top'],

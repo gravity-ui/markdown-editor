@@ -21,6 +21,9 @@ const smallSizes = {
     '--g-md-banner-plugin-width-l': '240px',
 } as CSSProperties;
 
+const ONE_PIXEL_PNG =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
+
 const SETTINGS_INSET = 16;
 const SETTINGS_MIN_HEIGHT = 160;
 
@@ -154,6 +157,54 @@ Read the **guide** and open the [portal](/portal).
 
         await banner.textColor('Default').click();
         await expect(colored).toHaveCount(0);
+    });
+
+    test('should remove the banner image and upload a new one @wysiwyg', async ({
+        mount,
+        page,
+        banner,
+        expectScreenshot,
+    }) => {
+        await page.setViewportSize({width: 980, height: 760});
+        await mount(
+            <BannerStories.Banner
+                width={900}
+                initial={`:::banner{width="full" bg-color="yellow-light"}
+
+::banner-title[Team portal]
+
+::banner-image[Abstract illustration](/assets/banner-image.webp)
+
+:::`}
+            />,
+        );
+
+        // A selected image shows only its delete button.
+        await banner.images.click();
+        await expect(banner.imageRemoveButton).toBeVisible();
+        await expect(banner.toolbar).toBeHidden();
+        await expect(banner.titleSizeButton).toBeHidden();
+        await expectScreenshot({fullPage: true, nameSuffix: 'remove'});
+
+        await banner.imageRemoveButton.click();
+        await expect(banner.images).toHaveCount(0);
+        await expect(page.getByText('::banner-image[Abstract illustration]()')).toBeVisible();
+
+        await banner.imagePlaceholder.click();
+        await expect(
+            banner.imagePopup.getByRole('tab', {name: 'Upload from device'}),
+        ).toBeVisible();
+        await page.mouse.move(0, 0);
+        await expectScreenshot({fullPage: true, nameSuffix: 'upload'});
+
+        await banner.imagePopup.locator('input[type="file"]').setInputFiles({
+            name: 'team.png',
+            mimeType: 'image/png',
+            buffer: Buffer.from(ONE_PIXEL_PNG, 'base64'),
+        });
+        await expect(banner.images).toHaveAttribute('src', /^blob:/, {timeout: 10_000});
+        await expect(banner.imagePopup).toBeHidden();
+        await expect(page.getByText('::banner-image[Abstract illustration](blob:')).toBeVisible();
     });
 
     test('should insert via toolbar @wysiwyg', async ({mount, editor, banner}) => {

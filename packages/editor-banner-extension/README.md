@@ -12,10 +12,10 @@ const editor = useMarkdownEditor({
 });
 ```
 
-| Option         | Description                                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| `maxImageSize` | Maximum background image size in bytes; without it, the size is not checked                      |
-| `imageTypes`   | MIME types of background images, such as `['image/jpeg', 'image/png']`; any `image/*` without it |
+| Option         | Description                                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `maxImageSize` | Maximum size in bytes of an uploaded background or banner image; without it, the size is not checked                 |
+| `imageTypes`   | MIME types of uploaded background and banner images, such as `['image/jpeg', 'image/png']`; any `image/*` without it |
 
 | Entry point                                                  | Exports                                                                                                            |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |

@@ -44,10 +44,12 @@ import {nodeUploadPlugin, uploadNodeFile} from '../../plugins/NodeUploadPlugin';
 import {BannerSpecs, bannerNodeName} from './BannerSpecs';
 import {
     bannerBackgroundSources,
+    bannerImageSources,
     insertBanner,
     removeBanner,
     setBannerBackground,
     setBannerDimension,
+    setBannerImage,
 } from './commands';
 
 import {Banner} from '.';
@@ -417,6 +419,43 @@ describe('Banner extension', () => {
         resolve('https://example.com/b.png');
         expect(await upload).toBe(true);
         expect(editor.state.doc.firstChild?.attrs['bg-image']).toBe('https://example.com/b.png');
+    });
+
+    it('should set the banner image address and leave other nodes unchanged', () => {
+        const editor = createView(':::banner\n\n::banner-image[Team](/a.png)\n\n:::');
+        expect(run(editor, setBannerImage(1, '/b.png'))).toBe(true);
+        expect(editor.state.doc.firstChild?.firstChild?.attrs.src).toBe('/b.png');
+        expect(run(editor, setBannerImage(0, '/c.png'))).toBe(false);
+        expect(run(editor, undo)).toBe(true);
+        expect(editor.state.doc.firstChild?.firstChild?.attrs.src).toBe('/a.png');
+    });
+
+    it('should remove the banner image and keep its empty slot in the markup', () => {
+        const editor = createView(':::banner\n\n::banner-image[Team](/a.png)\n\n:::');
+        expect(run(editor, setBannerImage(1, null))).toBe(true);
+        const markup = serializer.serialize(editor.state.doc);
+        expect(markup).toContain('\n::banner-image[Team]()\n');
+        expect(markupParser.parse(markup).firstChild?.firstChild?.attrs).toMatchObject({
+            src: null,
+            alt: 'Team',
+        });
+    });
+
+    it('should drop an image upload when the image address changes', async () => {
+        const editor = createView(':::banner\n\n::banner-image[Team](/a.png)\n\n:::');
+        const {promise, resolve} = Promise.withResolvers<string>();
+        const upload = uploadNodeFile(
+            editor,
+            1,
+            new File(['image'], 'b.png', {type: 'image/png'}),
+            () => promise,
+            setBannerImage,
+            {attrs: bannerImageSources},
+        );
+        expect(run(editor, setBannerImage(1, '/c.png'))).toBe(true);
+        resolve('https://example.com/b.png');
+        expect(await upload).toBe(false);
+        expect(editor.state.doc.firstChild?.firstChild?.attrs.src).toBe('/c.png');
     });
 
     it('should cancel its own upload after the banner moves', async () => {
