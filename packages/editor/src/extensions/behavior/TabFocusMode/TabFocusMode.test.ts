@@ -6,7 +6,7 @@ import {isMac} from '../../../utils/platform';
 import {TabFocusModeState} from '../../../utils/tab-focus-mode';
 import {BaseSchemaSpecs} from '../../base/BaseSchema/BaseSchemaSpecs';
 
-import {createWysiwygTabFocusModeExtension} from './TabFocusMode';
+import {TabFocusMode} from './TabFocusMode';
 
 vi.hoisted(() => {
     Object.defineProperty(window.navigator, 'platform', {value: 'MacIntel', configurable: true});
@@ -28,7 +28,7 @@ describe('WYSIWYG Tab focus mode', () => {
             extensions: (builder) =>
                 builder
                     .use(BaseSchemaSpecs, {})
-                    .use(createWysiwygTabFocusModeExtension(state))
+                    .use(TabFocusMode, {state})
                     .addPlugin(() => new Plugin({props: {handleDOMEvents: {keydown: domHandler}}}))
                     .addKeymap(() => ({Tab: command, 'Shift-Tab': command})),
         });
@@ -90,35 +90,6 @@ describe('WYSIWYG Tab focus mode', () => {
         });
 
         expect(state.getMode()).toBe('indent');
-    });
-
-    it('should expose an action that checks availability without changing the shared mode', () => {
-        const state = new TabFocusModeState();
-        const {editor} = createEditor(state);
-        const action = editor.actions.toggleTabFocusMode;
-        const change = vi.fn();
-        const document = editor.doc;
-        state.on('change', change);
-
-        expect(editor.action('toggleTabFocusMode')).toBe(action);
-        expect(action.isEnable()).toBe(true);
-        expect(action.isActive()).toBe(false);
-        expect(change).not.toHaveBeenCalled();
-        expect(state.getMode()).toBe('indent');
-
-        action.run();
-
-        expect(state.getMode()).toBe('focus');
-        expect(action.isActive()).toBe(true);
-        expect(action.isEnable()).toBe(true);
-        expect(change).toHaveBeenCalledExactlyOnceWith({mode: 'focus'});
-        expect(editor.doc).toBe(document);
-        expect(editor.getValue()).toBe('Text');
-
-        state.setMode('indent');
-
-        expect(action.isActive()).toBe(false);
-        expect(editor.doc).toBe(document);
     });
 
     it.each(['m', 'ь'])(

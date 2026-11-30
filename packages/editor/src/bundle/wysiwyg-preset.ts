@@ -6,7 +6,7 @@ import {
     EditorModeKeymap,
     type EditorModeKeymapOptions,
 } from '../extensions/behavior/EditorModeKeymap';
-import {createWysiwygTabFocusModeExtension} from '../extensions/behavior/TabFocusMode';
+import {TabFocusMode} from '../extensions/behavior/TabFocusMode';
 import {BaseNode, YfmHeadingAttr, YfmNoteNode} from '../extensions/specs';
 import {i18n as i18nPlaceholder} from '../i18n/placeholder';
 import {CommonMarkPreset, type CommonMarkPresetOptions} from '../presets/commonmark';
@@ -286,5 +286,5 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
         onCancel: opts.onCancel,
         ignoreKeysList,
     });
-    builder.use(createWysiwygTabFocusModeExtension(opts.tabFocusMode));
+    builder.use(TabFocusMode, {state: opts.tabFocusMode});
 };

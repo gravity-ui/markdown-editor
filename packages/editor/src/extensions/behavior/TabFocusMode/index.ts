@@ -1,1 +1,1 @@
-export {createWysiwygTabFocusModeExtension} from './TabFocusMode';
+export {TabFocusMode} from './TabFocusMode';
