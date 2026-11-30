@@ -164,37 +164,7 @@
         "default": "./build/cjs/*"
       }
     },
-    "./styles/*": "./build/esm/styles/*",
-    "./react-renderer": {
-      "import": {
-        "types": "./build/esm/react-renderer/index.d.ts",
-        "default": "./build/esm/react-renderer/index.js"
-      },
-      "require": {
-        "types": "./build/cjs/react-renderer/index.d.ts",
-        "default": "./build/cjs/react-renderer/index.js"
-      }
-    },
-    "./extensions/additional/GPT/*": {
-      "import": {
-        "types": "./build/esm/extensions/additional/GPT-compat/*",
-        "default": "./build/esm/extensions/additional/GPT-compat/*"
-      },
-      "require": {
-        "types": "./build/cjs/extensions/additional/GPT-compat/*",
-        "default": "./build/cjs/extensions/additional/GPT-compat/*"
-      }
-    },
-    "./_/extensions/additional/GPT/*": {
-      "import": {
-        "types": "./build/esm/extensions/additional/GPT-compat/*",
-        "default": "./build/esm/extensions/additional/GPT-compat/*"
-      },
-      "require": {
-        "types": "./build/cjs/extensions/additional/GPT-compat/*",
-        "default": "./build/cjs/extensions/additional/GPT-compat/*"
-      }
-    }
+    "./styles/*": "./build/esm/styles/*"
   },
   "main": "build/cjs/index.js",
   "module": "build/esm/index.js",
@@ -252,8 +222,7 @@
     "ts-dedent": "2.3.0",
     "tslib": "catalog:ts",
     "uc.micro": "1.0.6",
-    "uuid": "14.0.3",
-    "@gravity-ui/markdown-editor-gpt-extension": "workspace:^"
+    "uuid": "14.0.3"
   },
   "devDependencies": {
     "@diplodoc/cut-extension": "catalog:peer-diplodoc",

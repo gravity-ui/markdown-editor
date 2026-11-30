@@ -1,14 +1,14 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 
 import {ArrowRight, ArrowRotateLeft, ThumbsDown, ThumbsUp} from '@gravity-ui/icons';
+import {cn} from '@gravity-ui/markdown-editor';
+import gptIcon from '@gravity-ui/markdown-editor/_/icons/GPT.js';
 import {ActionTooltip, Alert, Button, Icon, TextInput} from '@gravity-ui/uikit';
 
-import {cn} from '../../classname';
 import {gptHotKeys} from '../../constants';
 import {useGpt} from '../../hooks/useGpt';
 import {useGptHotKeys} from '../../hooks/useGptHotKeys';
 import {i18n} from '../../i18n/dialog/index';
-import gptIcon from '../../icons/GPT';
 import type {GptDialogProps} from '../../types';
 import {getAlertGptInfo, getDisableReplaceButtonText, getInputPlaceHolder} from '../../utils';
 import {ErrorScreen} from '../ErrorScreen/ErrorScreen';

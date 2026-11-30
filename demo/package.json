@@ -86,7 +86,8 @@
     "typescript": "catalog:ts",
     "vitest": "catalog:testing",
     "url": "0.11.4",
-    "webpack": "^5.112.2"
+    "webpack": "^5.112.2",
+    "@gravity-ui/markdown-editor-gpt-extension": "workspace:*"
   },
   "nx": {
     "targets": {

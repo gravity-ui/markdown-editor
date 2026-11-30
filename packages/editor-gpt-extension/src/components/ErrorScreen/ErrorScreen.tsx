@@ -1,7 +1,7 @@
 import {CircleXmarkFill} from '@gravity-ui/icons';
+import {cn} from '@gravity-ui/markdown-editor';
 import {Button} from '@gravity-ui/uikit';
 
-import {cn} from '../../classname';
 import {i18n} from '../../i18n/errors/index';
 import {IconRefuge} from '../IconRefuge/IconRefuge';
 

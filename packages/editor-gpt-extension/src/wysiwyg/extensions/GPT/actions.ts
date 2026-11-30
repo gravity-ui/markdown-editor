@@ -1,4 +1,4 @@
-import type {ActionSpec, ExtensionDeps} from '../../../core';
+import type {ActionSpec, ExtensionDeps} from '@gravity-ui/markdown-editor/core';
 
 import {runGpt} from './commands';
 

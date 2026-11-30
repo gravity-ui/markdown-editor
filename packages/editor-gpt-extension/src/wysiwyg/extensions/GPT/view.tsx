@@ -1,18 +1,19 @@
 import {useCallback} from 'react';
 
-import {Popup} from '@gravity-ui/uikit';
+import {cn} from '@gravity-ui/markdown-editor';
+import type {Parser, Serializer} from '@gravity-ui/markdown-editor/core';
+import {getReactRendererFromState} from '@gravity-ui/markdown-editor/extensions';
+import {Slice} from '@gravity-ui/markdown-editor/pm/model';
+import type {EditorState, PluginView} from '@gravity-ui/markdown-editor/pm/state';
+import {TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import type {PopupProps} from '@gravity-ui/uikit';
-import {Slice} from 'prosemirror-model';
-import type {EditorState, PluginView} from 'prosemirror-state';
-import {TextSelection} from 'prosemirror-state';
-import type {EditorView} from 'prosemirror-view';
+import {Popup} from '@gravity-ui/uikit';
 import {useMount} from 'react-use';
 
-import {cn} from '../../../classname';
 import type {CommonAnswer} from '../../../components/ErrorScreen/types';
 import {GptDialog} from '../../../components/GptDialog/GptDialog';
 import {WIDGET_DECO_CLASS_NAME, WIDGET_DECO_SPEC_FLAG, gptPopupPlacement} from '../../../constants';
-import type {WysiwygGptHost} from '../../../host';
 import type {GptDialogProps} from '../../../types';
 
 import type {GptWidgetMeta} from './plugin-key';
@@ -26,9 +27,8 @@ export type GptWidgetDecoViewParams<
     AnswerData extends CommonAnswer = CommonAnswer,
     PromptData extends unknown = unknown,
 > = Omit<GptDialogProps<AnswerData, PromptData>, 'markup' | 'onApplyResult'> & {
-    serializer: WysiwygGptHost['serializer'];
-    parser: WysiwygGptHost['parser'];
-    getRenderer: WysiwygGptHost['getRenderer'];
+    serializer: Serializer;
+    parser: Parser;
 } & {
     onApplyResult?: GptDialogProps['onApplyResult'];
 };
@@ -42,8 +42,8 @@ export class GptWidgetDecoView<
 
     private _decoElem: Element | null = null;
     private _params: GptWidgetDecoViewParams<AnswerData, PromptData>;
-    private _serializer: WysiwygGptHost['serializer'];
-    private _parser: WysiwygGptHost['parser'];
+    private _serializer: Serializer;
+    private _parser: Parser;
     private _confirmOpen: boolean;
 
     constructor(view: EditorView, params: GptWidgetDecoViewParams<AnswerData, PromptData>) {
@@ -54,9 +54,10 @@ export class GptWidgetDecoView<
         this._parser = params.parser;
         this._confirmOpen = false;
 
-        this._renderer = params
-            .getRenderer(view.state)
-            .createItem('gpt-widget-view', this._render.bind(this));
+        this._renderer = getReactRendererFromState(view.state).createItem(
+            'gpt-widget-view',
+            this._render.bind(this),
+        );
     }
 
     update(view: EditorView, prevState: EditorState): void {
