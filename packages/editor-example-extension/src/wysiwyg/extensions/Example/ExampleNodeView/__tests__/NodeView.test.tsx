@@ -19,7 +19,7 @@ it('should render the label inside the block and remove it with the node view', 
         extensions: (builder) =>
             builder.use(BaseSchemaSpecs, {}).use(ReactRendererExtension, storage).use(Example, {}),
     }).build();
-    const doc = markupParser.parse('Notes\n\n::example Body');
+    const doc = markupParser.parse('Notes\n\n:::example\nBody\n:::');
     const view = new EditorView(null, {
         state: EditorState.create({schema, doc, plugins}),
         nodeViews,

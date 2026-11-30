@@ -3,8 +3,7 @@ import {exampleAttrs} from '@gravity-ui/markdown-plugin-example';
 
 export const exampleSchema: NodeSpec = {
     group: 'block',
-    content: 'text*',
-    marks: '',
-    parseDOM: [{tag: 'p.' + exampleAttrs.class, priority: 60, preserveWhitespace: 'full'}],
-    toDOM: () => ['p', exampleAttrs, 0],
+    content: 'block+',
+    parseDOM: [{tag: 'div.' + exampleAttrs.class}],
+    toDOM: () => ['div', exampleAttrs, 0],
 };

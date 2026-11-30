@@ -130,7 +130,7 @@ eslint.config.mjs            # Package overrides
 
 ## Extensions
 
-The private [editor extension](packages/editor-example-extension/src/wysiwyg/extensions/Example/Example.ts) registers its specs, node view and selection plugin. Its [markup command](packages/editor-example-extension/src/markup/commands/insertExample.ts) inserts a line starting with `::example`. The [markdown-it plugin](packages/plugin-example/src/example/plugin.ts) parses that line.
+The private [editor extension](packages/editor-example-extension/src/wysiwyg/extensions/Example/Example.ts) registers its specs, node view and selection plugin. Its [markup command](packages/editor-example-extension/src/markup/commands/insertExample.ts) inserts a `:::example` container directive. The [markdown-it plugin](packages/plugin-example/src/example/plugin.ts) parses the Markdown between its opening and closing fences.
 
 Use the same block layout for built-in and standalone WYSIWYG extensions.
 
@@ -276,11 +276,11 @@ Add buttons to the existing item files in the tree above. Keep a one-line action
 
 ### Markdown-it packages
 
-Implement a child's directive in a sibling directory when it is part of the parent's syntax. The editor registers the plugin with its parser. Use the directive parser for directive syntax, as in [Banner](packages/plugin-banner/src/banner/plugin.ts). The reference instead recognizes a single line of literal text.
+Implement a child's directive in a sibling directory when it is part of the parent's syntax. The editor registers the plugin with its parser. Use the directive parser for directive syntax, as in [Banner](packages/plugin-banner/src/banner/plugin.ts). The reference registers `:::example` with `registerContainerDirective()`.
 
 ```text
 src/
-  <name>.ts                   # Public entry, exports block plugins directly
+  index.ts                    # Public markdown-it entry, exports block plugins directly
   styles.scss                 # Loads every block and part stylesheet with @use
   <block>/
     plugin.ts                 # Parsing rules and optional HTML renderer

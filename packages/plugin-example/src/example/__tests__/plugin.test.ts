@@ -6,15 +6,16 @@ import {examplePlugin} from '../plugin';
 const md = new MarkdownIt().use(examplePlugin);
 
 describe('examplePlugin', () => {
-    it('should render a separate paragraph with literal example text', () => {
-        expect(md.render('*Notes*\n::example A & <B> *C*')).toBe(
-            '<p><em>Notes</em></p>\n<p class="g-md-example">A &amp; &lt;B&gt; *C*</p>\n',
+    it('should render Markdown inside the example directive', () => {
+        expect(md.render('*Notes*\n\n:::example\nA & <B> *C*\n:::')).toBe(
+            '<p><em>Notes</em></p>\n<div class="g-md-example">\n<p>A &amp; &lt;B&gt; <em>C</em></p>\n</div>\n',
         );
     });
-    it.each(['::examples First line', '    ::example First line', '\\::example First line'])(
-        'should keep %s outside the example rule',
-        (source) => {
-            expect(md.render(source)).not.toContain('g-md-example');
-        },
-    );
+    it.each([
+        ':::examples\nFirst line\n:::',
+        '    :::example\nFirst line\n:::',
+        '\\:::example\nFirst line\n:::',
+    ])('should keep %s outside the example rule', (source) => {
+        expect(md.render(source)).not.toContain('g-md-example');
+    });
 });

@@ -13,10 +13,13 @@ export const insertExample: Command = (state, dispatch) => {
     if (dispatch) {
         const pos = cursor.after();
         const body = state.schema.text(i18n('body'));
-        const tr = state.tr.insert(pos, type.create(null, body));
+        const tr = state.tr.insert(
+            pos,
+            type.create(null, state.schema.nodes.paragraph.create(null, body)),
+        );
         dispatch(
             tr
-                .setSelection(TextSelection.create(tr.doc, pos + 1, pos + 1 + body.nodeSize))
+                .setSelection(TextSelection.create(tr.doc, pos + 2, pos + 2 + body.nodeSize))
                 .scrollIntoView(),
         );
     }

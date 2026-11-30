@@ -4,9 +4,9 @@ import {expect, it} from 'vitest';
 import {insertExample} from '../insertExample';
 
 it.each([
-    ['insert after the current line', 2, 2, 'Notes\n\n::example Example text\n\n'],
-    ['insert after a partial selection', 1, 3, 'Notes\n\n::example Example text\n\n'],
-    ['replace a full-line selection', 0, 5, '::example Example text'],
+    ['insert after the current line', 2, 2, 'Notes\n\n:::example\nExample text\n:::\n\n'],
+    ['insert after a partial selection', 1, 3, 'Notes\n\n:::example\nExample text\n:::\n\n'],
+    ['replace a full-line selection', 0, 5, ':::example\nExample text\n:::'],
 ] as const)('should %s', (_name, anchor, head, expected) => {
     let state = EditorState.create({doc: 'Notes', selection: {anchor, head}});
     expect(

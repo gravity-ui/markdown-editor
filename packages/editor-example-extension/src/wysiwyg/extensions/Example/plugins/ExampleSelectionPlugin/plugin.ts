@@ -7,11 +7,19 @@ export function exampleSelectionPlugin() {
     return new Plugin({
         props: {
             decorations({doc, selection: {$from, $to}}) {
-                if ($from.parent.type.name !== exampleNodeName || !$from.sameParent($to))
-                    return null;
-                return DecorationSet.create(doc, [
-                    Decoration.node($from.before(), $from.after(), {}, {exampleActive: true}),
-                ]);
+                for (let depth = $from.sharedDepth($to.pos); depth > 0; depth--) {
+                    if ($from.node(depth).type.name === exampleNodeName) {
+                        return DecorationSet.create(doc, [
+                            Decoration.node(
+                                $from.before(depth),
+                                $from.after(depth),
+                                {},
+                                {exampleActive: true},
+                            ),
+                        ]);
+                    }
+                }
+                return null;
             },
         },
     });

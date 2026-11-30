@@ -21,7 +21,7 @@ const b = cn('example-nodeview');
 
 export class ExampleNodeView implements NodeView {
     readonly dom = document.createElement('div');
-    readonly contentDOM = document.createElement('p');
+    readonly contentDOM = document.createElement('div');
     private readonly label = document.createElement('div');
     private readonly item: RendererItem;
     private active: boolean;

@@ -21,7 +21,9 @@ describe('insertExample', () => {
             }),
         ).toBe(true);
         state = state.apply(state.tr.insertText('First line'));
-        expect(serializer.serialize(state.doc)).toBe('Notes\n\n::example First line\n\nNext');
+        expect(serializer.serialize(state.doc)).toBe(
+            'Notes\n\n:::example\n\nFirst line\n\n:::\n\nNext',
+        );
     });
     it.each(['text', 'node'])('should disable insertion for a %s selection', (kind) => {
         const doc = markupParser.parse('Notes');

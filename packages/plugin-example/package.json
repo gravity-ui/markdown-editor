@@ -16,15 +16,16 @@
   },
   "exports": {
     ".": {
-      "import": "./build/esm/example.js",
-      "require": "./build/cjs/example.js"
+      "import": "./build/esm/index.js",
+      "require": "./build/cjs/index.js"
     },
     "./styles.css": "./build/styles.css"
   },
-  "main": "build/cjs/example.js",
-  "module": "build/esm/example.js",
-  "types": "build/esm/example.d.ts",
+  "main": "build/cjs/index.js",
+  "module": "build/esm/index.js",
+  "types": "build/esm/index.d.ts",
   "dependencies": {
+    "@diplodoc/directive": "^0.4.0",
     "@types/markdown-it": "catalog:",
     "tslib": "catalog:ts"
   },
