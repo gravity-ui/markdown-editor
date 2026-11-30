@@ -17,14 +17,12 @@ import {
     type UseMarkdownEditorProps,
     type WysiwygPlaceholderOptions,
     type YfmMods,
-    getToggleTabFocusModeShortcut,
     logger,
     useMarkdownEditor,
 } from '@gravity-ui/markdown-editor';
 import type {ToolbarActionData} from '@gravity-ui/markdown-editor/_/bundle/Editor.js';
 import type {SettingItems} from '@gravity-ui/markdown-editor/_/bundle/settings/index.js';
 import type {Extension} from '@gravity-ui/markdown-editor/cm/state';
-import {EditorView} from '@gravity-ui/markdown-editor/cm/view';
 import {FoldingHeading} from '@gravity-ui/markdown-editor/extensions/additional/FoldingHeading/index.js';
 import {Mermaid} from '@gravity-ui/markdown-editor/extensions/additional/Mermaid/index.js';
 import {YfmHtmlBlock} from '@gravity-ui/markdown-editor/extensions/additional/YfmHtmlBlock/index.js';
@@ -42,12 +40,6 @@ import {updateLocation} from '../utils/location';
 
 import {PlaygroundLayout, b} from './PlaygroundLayout';
 import {SplitModePreviewLazy} from './SplitModePreviewLazy';
-
-const tabFocusShortcut = getToggleTabFocusModeShortcut();
-const contentAttributes = {
-    'aria-description': `Press ${tabFocusShortcut} to toggle Tab navigation.`,
-    'aria-keyshortcuts': tabFocusShortcut,
-};
 
 const fileUploadHandler: FileUploadHandler = async (file) => {
     console.info('[Playground] Uploading file: ' + file.name);
@@ -271,13 +263,6 @@ export const Playground = memo<PlaygroundProps>((props) => {
                         table_ignoreSplittersInInlineMath: true,
                     },
                     ...wysiwygConfig?.extensionOptions,
-                    baseStyles: {
-                        ...wysiwygConfig?.extensionOptions?.baseStyles,
-                        attributes: {
-                            ...contentAttributes,
-                            ...wysiwygConfig?.extensionOptions?.baseStyles?.attributes,
-                        },
-                    },
                 },
             },
             md: {
@@ -306,10 +291,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
             },
             markupConfig: {
                 parseHtmlOnPaste: true,
-                extensions: [
-                    ...(markupConfigExtensions ?? []),
-                    EditorView.contentAttributes.of(contentAttributes),
-                ],
+                extensions: [...(markupConfigExtensions ?? [])],
                 parseInsertedUrlAsImage,
                 renderPreview,
                 splitMode: splitModeOrientation,

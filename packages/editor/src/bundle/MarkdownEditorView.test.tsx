@@ -10,6 +10,7 @@ import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'v
 
 import {configure} from 'src/configure';
 import {Logger2, globalLogger} from 'src/logger';
+import {Action, formatter} from 'src/shortcuts';
 import {ToolbarDataType} from 'src/toolbar';
 
 import {MarkdownEditorView, type MarkdownEditorViewProps} from './MarkdownEditorView';
@@ -337,6 +338,30 @@ describe('MarkdownEditorView', () => {
             configure({lang: 'en'});
         });
 
+        it.each(['wysiwyg', 'markup'] as const)(
+            'should preserve static input attributes passed to the hook in %s mode',
+            (mode) => {
+                const attributes = Object.freeze({
+                    'aria-description': 'Consumer description',
+                    'aria-describedby': 'consumer-help',
+                    'aria-keyshortcuts': 'Alt+S',
+                    'aria-label': 'Consumer editor',
+                });
+                renderEditor({
+                    options: {
+                        initial: {mode, toolbarVisible: false},
+                        wysiwygConfig: {extensionOptions: {baseStyles: {attributes}}},
+                        markupConfig: {extensions: [EditorView.contentAttributes.of(attributes)]},
+                    },
+                });
+
+                const content = getContent();
+                for (const [name, value] of Object.entries(attributes)) {
+                    expect(content.getAttribute(name)).toBe(value);
+                }
+            },
+        );
+
         it('should announce the current mode after a nested mode change', () => {
             const options: MarkdownEditorOptions = {
                 initial: {mode: 'markup', toolbarVisible: false},
@@ -516,6 +541,7 @@ describe('MarkdownEditorView', () => {
                 expect(
                     container.querySelectorAll('span.g-md-visually-hidden[role="status"]'),
                 ).toHaveLength(1);
+                expect(container.querySelectorAll('span.g-md-visually-hidden')).toHaveLength(1);
                 expect(announcer.tagName).toBe('SPAN');
                 expect(announcer.getAttribute('role')).toBe('status');
                 expect(announcer.getAttribute('aria-live')).toBe('polite');
@@ -533,6 +559,23 @@ describe('MarkdownEditorView', () => {
                 indent: 'Выключена навигация по Tab',
             },
         ] as const)('in $lang', ({lang, focus, indent}) => {
+            it.each(['wysiwyg', 'markup'] as const)(
+                'should expose localized Tab attributes without reactive props in %s mode',
+                (mode) => {
+                    configure({lang});
+                    renderEditor({options: {initial: {mode, toolbarVisible: false}}});
+                    const shortcut = formatter.toText(Action.ToggleTabFocusMode);
+                    const description =
+                        lang === 'en'
+                            ? `Press ${shortcut} to toggle Tab navigation.`
+                            : `Нажмите ${shortcut}, чтобы переключить навигацию по Tab.`;
+
+                    expect(getContent().getAttribute('aria-description')).toBe(description);
+                    expect(getContent().getAttribute('aria-keyshortcuts')).toBe(shortcut);
+                    expect(getContent().hasAttribute('aria-describedby')).toBe(false);
+                },
+            );
+
             it.each(['wysiwyg', 'markup'] as const)(
                 'should announce API and keyboard changes in %s mode',
                 async (mode) => {

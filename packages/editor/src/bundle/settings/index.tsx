@@ -20,6 +20,7 @@ import {
 } from '@gravity-ui/uikit';
 
 import {LAYOUT} from 'src/common/layout';
+import {Action, formatter} from 'src/shortcuts';
 
 import {type ClassNameProps, cn} from '../../classname';
 import {i18n} from '../../i18n/bundle';
@@ -27,7 +28,6 @@ import WysiwygModeIcon from '../../icons/WysiwygMode';
 import {noop} from '../../lodash';
 import {useTargetZIndex} from '../../react-utils';
 import {useBooleanState} from '../../react-utils/hooks';
-import {getToggleTabFocusModeShortcut} from '../../shortcuts';
 import {ToolbarTooltipDelay} from '../../toolbar';
 import type {TabFocusMode} from '../../utils/tab-focus-mode';
 import {VERSION} from '../../version';
@@ -164,7 +164,7 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
     const showToolbarSetting = isSettingsArray ? settingsVisible?.includes('toolbar') : true;
     const showSplitModeSetting = isSettingsArray ? settingsVisible?.includes('split') : true;
     const showTabFocusSetting = isSettingsArray ? settingsVisible?.includes('tab-focus') : true;
-    const tabFocusShortcut = getToggleTabFocusModeShortcut();
+    const tabFocusShortcut = formatter.toText(Action.ToggleTabFocusMode) ?? '';
 
     return (
         <div className={bContent(null, [className])} data-qa={qa}>

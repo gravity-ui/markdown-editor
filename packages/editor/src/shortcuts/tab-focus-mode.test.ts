@@ -1,6 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-describe('getToggleTabFocusModeShortcut', () => {
+describe('Tab focus shortcut formatting', () => {
     beforeEach(() => {
         vi.resetModules();
     });
@@ -17,14 +17,14 @@ describe('getToggleTabFocusModeShortcut', () => {
         'should preserve $shortcut on $platform after CodeMirror formatting',
         async ({platform, shortcut}) => {
             vi.stubGlobal('navigator', {platform});
-            const {Action, formatter, getToggleTabFocusModeShortcut} = await import('./index');
+            const {Action, formatter} = await import('./index');
             const viewShortcut = formatter.toView(Action.ToggleTabFocusMode);
 
-            expect(getToggleTabFocusModeShortcut()).toBe(shortcut);
+            expect(formatter.toText(Action.ToggleTabFocusMode)).toBe(shortcut);
 
             formatter.toCM(Action.ToggleTabFocusMode);
 
-            expect(getToggleTabFocusModeShortcut()).toBe(shortcut);
+            expect(formatter.toText(Action.ToggleTabFocusMode)).toBe(shortcut);
             expect(formatter.toView(Action.ToggleTabFocusMode)).toBe(viewShortcut);
         },
     );

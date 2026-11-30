@@ -1,6 +1,9 @@
 import {Plugin} from 'prosemirror-state';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
+import {i18n} from 'src/i18n/bundle';
+import {Action, formatter} from 'src/shortcuts';
+
 import {WysiwygEditor} from '../../../core/Editor';
 import {isMac} from '../../../utils/platform';
 import {TabFocusModeState} from '../../../utils/tab-focus-mode';
@@ -41,6 +44,21 @@ describe('WYSIWYG Tab focus mode', () => {
         editor.dom.dispatchEvent(event);
         return event;
     }
+
+    it('should let input attributes override built-in defaults independently', () => {
+        const {editor} = createEditor(new TabFocusModeState());
+        const shortcut = formatter.toText(Action.ToggleTabFocusMode);
+
+        expect(editor.dom.getAttribute('aria-description')).toBe(
+            i18n('tab-focus-mode_hint', {shortcut: shortcut ?? ''}),
+        );
+        expect(editor.dom.getAttribute('aria-keyshortcuts')).toBe(shortcut);
+
+        editor.setInputAttributes({'aria-description': 'Custom description'});
+
+        expect(editor.dom.getAttribute('aria-description')).toBe('Custom description');
+        expect(editor.dom.getAttribute('aria-keyshortcuts')).toBe(shortcut);
+    });
 
     it.each([false, true])(
         'should bypass editor commands only in focus mode with Shift %s',

@@ -1,8 +1,10 @@
-import {type EditorView, ViewPlugin} from '@codemirror/view';
+import {EditorView, ViewPlugin} from '@codemirror/view';
 import {afterEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
+import {i18n} from 'src/i18n/bundle';
 import {Logger2} from 'src/logger';
 import {ReactRenderStorage} from 'src/modules/react-renderer';
+import {Action, formatter} from 'src/shortcuts';
 import {DirectiveSyntaxContext} from 'src/utils/directive';
 import {EventEmitter} from 'src/utils/event-emitter';
 import {TabFocusModeState} from 'src/utils/tab-focus-mode';
@@ -66,6 +68,36 @@ describe('MarkupCore: Tab focus mode', () => {
     function pressTab(view: EditorView) {
         return pressKey(view, {key: 'Tab', code: 'Tab', keyCode: 9});
     }
+
+    it('should initialize default Tab attributes before the view is mounted', () => {
+        const view = createCore(new TabFocusModeState()).getEditor().cm;
+        const shortcut = formatter.toText(Action.ToggleTabFocusMode);
+
+        expect(view.contentDOM.getAttribute('aria-description')).toBe(
+            i18n('tab-focus-mode_hint', {shortcut: shortcut ?? ''}),
+        );
+        expect(view.contentDOM.getAttribute('aria-keyshortcuts')).toBe(shortcut);
+    });
+
+    it('should preserve native attributes and evaluate them once per update', () => {
+        const attributes = vi.fn((view: EditorView) => ({
+            'aria-description': view.state.doc.length ? 'Consumer description' : '',
+            'aria-keyshortcuts': view.state.doc.length ? 'Alt+I' : 'Alt+U',
+        }));
+        const view = createCore(new TabFocusModeState(), 'Initial', {
+            extensions: [EditorView.contentAttributes.of(attributes)],
+        }).getEditor().cm;
+
+        expect(view.contentDOM.getAttribute('aria-description')).toBe('Consumer description');
+        expect(view.contentDOM.getAttribute('aria-keyshortcuts')).toBe('Alt+I');
+        attributes.mockClear();
+
+        view.dispatch({changes: {from: 0, to: view.state.doc.length, insert: ''}});
+
+        expect(view.contentDOM.getAttribute('aria-description')).toBe('');
+        expect(view.contentDOM.getAttribute('aria-keyshortcuts')).toBe('Alt+U');
+        expect(attributes).toHaveBeenCalledExactlyOnceWith(view);
+    });
 
     it.each(['indent', 'focus'] as const)(
         'should apply the initial %s mode to Tab handling',

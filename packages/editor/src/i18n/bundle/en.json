@@ -9,6 +9,7 @@
   "settings_split-mode-hint": "Splitting the editor into two windows: preview and editing",
   "settings_tab-focus": "Tab navigation",
   "settings_tab-focus-hint": "Switch the Tab key between focus navigation and editor commands. Press {{shortcut}} in the editor to toggle this setting",
+  "tab-focus-mode_hint": "Press {{shortcut}} to toggle Tab navigation.",
   "tab-focus-mode_focus": "Enabled Tab navigation",
   "tab-focus-mode_indent": "Disabled Tab navigation",
   "markup_placeholder": "Add your markup here",

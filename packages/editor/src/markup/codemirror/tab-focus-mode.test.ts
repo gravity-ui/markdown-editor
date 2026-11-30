@@ -1,6 +1,9 @@
 import {EditorView} from '@codemirror/view';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
+import {i18n} from 'src/i18n/bundle';
+import {Action, formatter} from 'src/shortcuts';
+
 import {TabFocusModeState} from '../../utils/tab-focus-mode';
 
 import {createMarkupTabFocusMode} from './tab-focus-mode';
@@ -38,6 +41,16 @@ describe('markup Tab focus mode', () => {
         view.contentDOM.dispatchEvent(event);
         return event;
     }
+
+    it('should register localized attributes with the Tab shortcut', () => {
+        const view = createView(new TabFocusModeState());
+        const shortcut = formatter.toText(Action.ToggleTabFocusMode);
+
+        expect(view.contentDOM.getAttribute('aria-description')).toBe(
+            i18n('tab-focus-mode_hint', {shortcut: shortcut ?? ''}),
+        );
+        expect(view.contentDOM.getAttribute('aria-keyshortcuts')).toBe(shortcut);
+    });
 
     it('should toggle the shared mode once with the configured shortcut', () => {
         const state = new TabFocusModeState();
