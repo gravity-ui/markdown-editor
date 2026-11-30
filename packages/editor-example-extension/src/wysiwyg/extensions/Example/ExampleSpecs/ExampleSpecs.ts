@@ -1,15 +1,32 @@
 import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
-import {examplePlugin, exampleTokenName} from '@gravity-ui/markdown-plugin-example';
+import {
+    exampleAttrs,
+    exampleMarker,
+    examplePlugin,
+    exampleTokenName,
+} from '@gravity-ui/markdown-plugin-example';
 
 import {exampleNodeName} from './const';
-import {exampleParser} from './parser';
-import {exampleSchema} from './schema';
-import {serializeExample} from './serializer';
 
 export const ExampleSpecs: ExtensionAuto = (builder) => {
     builder
         .configureMd((md) => md.use(examplePlugin))
-        .addNodeSpec(exampleNodeName, () => exampleSchema)
-        .addMarkdownTokenParserSpec(exampleTokenName, () => exampleParser)
-        .addNodeSerializerSpec(exampleNodeName, () => serializeExample);
+        .addNodeSpec(exampleNodeName, () => ({
+            group: 'block',
+            content: 'block+',
+            parseDOM: [{tag: 'div.' + exampleAttrs.class}],
+            toDOM: () => ['div', exampleAttrs, 0],
+        }))
+        .addMarkdownTokenParserSpec(exampleTokenName, () => ({
+            name: exampleNodeName,
+            type: 'block',
+        }))
+        .addNodeSerializerSpec(exampleNodeName, () => (state, node) => {
+            state.write(exampleMarker);
+            state.ensureNewLine();
+            state.closeBlock(node);
+            state.renderContent(node);
+            state.write(':::');
+            state.closeBlock(node);
+        });
 };

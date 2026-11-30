@@ -159,19 +159,16 @@ Create each part when the block needs it. Keep fixes and additional cases in the
   utils/
     <function>.ts             # Shared within this block
   <Block>Specs/               # Custom node or mark
-    <Block>Specs.ts           # Specs extension passed to builder.use()
+    <Block>Specs.ts           # Schema, Markdown parser and serializer grouped by node or mark
     const.ts                  # Schema node and attribute names
-    schema.ts
-    parser.ts
-    serializer.ts
   <Block>NodeView/            # Custom node view
-    NodeView.ts               # Use .tsx when the class renders JSX
-    NodeView.scss
+    <Block>NodeView.ts        # Use .tsx when the class renders JSX
+    <Block>NodeView.scss
     components/
       <Block>Settings.tsx     # Form rendered by this node view
   plugins/
     <Name>Plugin/
-      plugin.ts
+      <Name>Plugin.ts
       keymap.ts               # Shortcuts owned by the plugin
       components/
         <Name>Toolbar.tsx     # Panel rendered by the plugin
@@ -180,7 +177,7 @@ Create each part when the block needs it. Keep fixes and additional cases in the
           types.ts            # Types used by both the form and the panel
 ```
 
-Import internal names directly from their defining files, including `NodeView`, `plugin`, `types` and `const`. Internal `index.ts` files that forward imports hide dependencies and can pull unrelated code into the same bundle. Reserve explicit re-exports for public package entry points. Use `src/index.ts` for the package root and named files for mode entries. Map the public paths in `package.json`. Use `export type` for types.
+Import internal names directly from their defining files, including the named node view and ProseMirror plugin files. Internal `index.ts` files that forward imports hide dependencies and can pull unrelated code into the same bundle. Use `index.ts` for the public package root and each public mode entry. In `wysiwyg/specs.ts`, use `export *` from each public specs module and explicitly export public schema names from their defining files. Map the public paths in `package.json`. Use `export type` for types.
 
 Keep a form with the code that renders it. Group its fields in a settings directory when the owner also renders unrelated UI. Move a component to the mode's shared settings directory once two blocks use it. Each field imports its adjacent stylesheet. The form stylesheet owns the layout.
 
@@ -211,7 +208,7 @@ Keep mode entries independently importable. Each exports names directly from the
 src/
   index.ts                    # Package root: combined toolbar and both modes
   wysiwyg/
-    wysiwyg.ts                # Public WYSIWYG entry
+    index.ts                  # Public WYSIWYG entry
     specs.ts                  # Public specs or schema names, when provided
     utils.ts                  # Public helpers used by a consumer outside the package
     extensions/
@@ -223,7 +220,7 @@ src/
     mixins.scss
     variables.scss
   markup/
-    markup.ts                 # Public markup entry, even for a WYSIWYG-only package
+    index.ts                  # Public markup entry, even for a WYSIWYG-only package
     utils.ts                  # Public helpers used by an external consumer
     commands/
       <command>.ts

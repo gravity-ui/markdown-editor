@@ -1,9 +1,9 @@
 import {expectTypeOf} from 'vitest';
 
 import type * as RootSource from '../../../src/index';
-import type * as MarkupSource from '../../../src/markup/markup';
+import type * as MarkupSource from '../../../src/markup/index';
+import type * as WysiwygSource from '../../../src/wysiwyg/index';
 import type * as SpecsSource from '../../../src/wysiwyg/specs';
-import type * as WysiwygSource from '../../../src/wysiwyg/wysiwyg';
 
 import type * as ESModules from './import.types';
 import type * as CommonJS from './require.types';

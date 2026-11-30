@@ -23,12 +23,12 @@
       "require": "./build/cjs/index.js"
     },
     "./markup": {
-      "import": "./build/esm/markup/markup.js",
-      "require": "./build/cjs/markup/markup.js"
+      "import": "./build/esm/markup/index.js",
+      "require": "./build/cjs/markup/index.js"
     },
     "./wysiwyg": {
-      "import": "./build/esm/wysiwyg/wysiwyg.js",
-      "require": "./build/cjs/wysiwyg/wysiwyg.js"
+      "import": "./build/esm/wysiwyg/index.js",
+      "require": "./build/cjs/wysiwyg/index.js"
     },
     "./wysiwyg/specs": {
       "import": "./build/esm/wysiwyg/specs.js",

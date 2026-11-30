@@ -1,12 +1,12 @@
 import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/core';
 
-import {ExampleNodeView} from './ExampleNodeView/NodeView';
+import {ExampleNodeView} from './ExampleNodeView/ExampleNodeView';
 import {ExampleSpecs} from './ExampleSpecs/ExampleSpecs';
 import {exampleNodeName} from './ExampleSpecs/const';
 import {insertExample} from './commands/insertExample';
 import {insertExampleAction} from './const';
 import {exampleKeymap} from './keymap';
-import {exampleSelectionPlugin} from './plugins/ExampleSelectionPlugin/plugin';
+import {exampleSelectionPlugin} from './plugins/ExampleSelectionPlugin/ExampleSelectionPlugin';
 import type {ExampleOptions} from './types';
 
 export const Example: ExtensionAuto<ExampleOptions> = (builder, options) => {

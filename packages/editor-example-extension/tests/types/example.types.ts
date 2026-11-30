@@ -1,9 +1,9 @@
 import type {StateCommand} from '@gravity-ui/markdown-editor/cm/state';
 import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
 
-import {insertExample} from '../../src/markup/markup';
+import {insertExample} from '../../src/markup/index';
+import {Example, type ExampleOptions} from '../../src/wysiwyg/index';
 import {ExampleSpecs} from '../../src/wysiwyg/specs';
-import {Example, type ExampleOptions} from '../../src/wysiwyg/wysiwyg';
 
 export function checkContracts() {
     const command: StateCommand = insertExample;

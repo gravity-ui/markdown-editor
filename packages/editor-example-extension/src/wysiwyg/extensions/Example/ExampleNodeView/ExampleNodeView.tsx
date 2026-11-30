@@ -15,7 +15,7 @@ import {createPortal} from 'react-dom';
 
 import {ExampleLabel} from './components/ExampleLabel';
 
-import './NodeView.scss';
+import './ExampleNodeView.scss';
 
 const b = cn('example-nodeview');
 
