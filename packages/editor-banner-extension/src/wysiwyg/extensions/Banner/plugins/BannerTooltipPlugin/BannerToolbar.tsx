@@ -7,6 +7,7 @@ import {
     cn,
 } from '@gravity-ui/markdown-editor';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {
     type LinkParser,
@@ -18,16 +19,23 @@ import {ClipboardButton} from '@gravity-ui/uikit';
 import {i18n} from '../../../../../i18n';
 import {imageUploader} from '../../../../components/settings';
 import {uploadNodeFile} from '../../../../plugins/NodeUploadPlugin';
+import {buttonNodeType} from '../../../Button/ButtonSpecs';
 import {
+    type RemovedParts,
+    addBannerButton,
     bannerBackgroundSources,
     removeBanner,
+    removeBannerButton,
     setBannerBackground,
     setBannerDimension,
+    toggleBannerPart,
 } from '../../commands';
 import type {BannerOptions} from '../../index';
+import {bannerParts} from '../../parts';
 
 import type {BackgroundControls} from './Settings/BackgroundField';
 import {BannerSettings} from './Settings/BannerSettings';
+import type {PartsControls} from './Settings/SettingsFields';
 
 import './BannerToolbar.scss';
 
@@ -35,6 +43,9 @@ const b = cn('banner-toolbar');
 
 /** The open toolbar of each editor, for the keymap to move focus into it. */
 export const bannerToolbars = new WeakMap<EditorView, HTMLElement>();
+
+// Kept per banner element, so a part turned off and on again keeps its text.
+const removedParts = new WeakMap<HTMLElement, RemovedParts>();
 
 const isActive = () => false;
 const isEnable = () => true;
@@ -61,7 +72,16 @@ export function BannerToolbar({
     imageTypes,
     maxImageSize,
 }: BannerToolbarProps) {
+    const run = (command: Command) => command(view.state, view.dispatch, view);
     const uploadImage = fileUploadHandler && imageUploader(fileUploadHandler, parser);
+    const parts: PartsControls = {
+        value: bannerParts(node),
+        onPartChange: (part, enabled) =>
+            run(toggleBannerPart(pos, part, enabled, removedPartsOf(block))),
+        onButtonChange: buttonNodeType(view.state.schema)
+            ? (enabled) => run(enabled ? addBannerButton(pos) : removeBannerButton(pos))
+            : undefined,
+    };
     const background: BackgroundControls = {
         value: bannerBackground(node.attrs),
         parser,
@@ -98,6 +118,7 @@ export function BannerToolbar({
                         onChange={(name, value) =>
                             setBannerDimension(pos, name, value)(view.state, view.dispatch)
                         }
+                        parts={parts}
                         background={background}
                         onClose={hide}
                     />
@@ -141,4 +162,11 @@ export function BannerToolbar({
             />
         </div>
     );
+}
+
+function removedPartsOf(block: HTMLElement | null): RemovedParts {
+    if (!block) return new Map();
+    const removed = removedParts.get(block) ?? new Map();
+    removedParts.set(block, removed);
+    return removed;
 }

@@ -178,10 +178,9 @@ describe('Banner extension', () => {
         expect(editor.state.doc.eq(doc)).toBe(true);
     });
 
-    it('should allow typing into an empty description after reopening it', () => {
+    it('should allow typing into an empty description', () => {
         const editor = createView(':::banner\n:::banner-content\n:::\n:::');
         const {doc, tr} = editor.state;
-        expect(markupParser.parse(serializer.serialize(doc)).eq(doc)).toBe(true);
         const cursor = TextSelection.atStart(doc);
         expect(cursor.$from.parent.type.name).toBe(BaseNode.Paragraph);
         editor.dispatch(tr.setSelection(cursor).insertText('Description'));
@@ -218,10 +217,17 @@ describe('Banner extension', () => {
         expect(markupParser.parse(saved).eq(doc)).toBe(true);
     });
 
-    it('should preserve empty banner directives', () => {
-        const parts = ['::banner-title[]', ':::banner-content\n\n:::', '::banner-image[]()'];
-        const markup = [':::banner{height="s" width="m"}', ...parts, ':::'].join('\n\n');
-        expect(serializer.serialize(markupParser.parse(markup))).toBe(markup);
+    it('should save the placeholders of an empty title and description', () => {
+        const banner = (...parts: string[]) =>
+            [':::banner{height="s" width="m"}', ...parts, '::banner-image[]()', ':::'].join('\n\n');
+        const doc = markupParser.parse(banner('::banner-title[]', ':::banner-content\n\n:::'));
+        expect(doc.textContent).toBe('');
+        expect(serializer.serialize(doc)).toBe(
+            banner(
+                '::banner-title[Banner title]',
+                ':::banner-content\n\nShort text: for example, what this page is about and who it is for\n\n:::',
+            ),
+        );
     });
 
     it.each(['[A] <tag> &amp;', 'A\\B [C]\\', String.raw`\[escaped\]`])(

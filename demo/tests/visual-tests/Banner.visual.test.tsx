@@ -11,6 +11,15 @@ const bannerMarkup = (height: string, width: string) =>
 // The layout story shows four filled banners; most tests need one empty banner.
 const emptyBanner = ':::banner{height="s" width="m"}\n\n:::\n\nAfter';
 
+const filledBanner = [
+    ':::banner{height="s" width="m"}',
+    '::banner-title[Team portal]',
+    ':::banner-content\nRead the guide.\n:::',
+    ':button[Open]{view="action" color="blue"}',
+    ':::',
+    'After',
+].join('\n\n');
+
 // Host sizes keep the screenshots small; the default sizes are checked in 'should apply default sizes'.
 const smallSizes = {
     '--g-md-banner-plugin-height-s': '40px',
@@ -411,15 +420,17 @@ Read the **guide** and open the [portal](/portal).
         expectScreenshot,
     }) => {
         await page.setViewportSize({width: 740, height: 980});
-        await mount(<BannerStories.Banner width={660} initial={emptyBanner} />);
+        await mount(<BannerStories.Banner width={660} initial={filledBanner} />);
         await editor.focus();
         await editor.press('ControlOrMeta+Home');
         await banner.openSettings();
         await expect(banner.toggle('Title')).toBeChecked();
         await expect(banner.toggle('Description')).toBeChecked();
         await expect(banner.toggle('Button 1')).toBeChecked();
-        await expect(banner.toggle('Button 2')).toBeChecked();
-        await expect(banner.toggle('Button 3')).toBeChecked();
+        await expect(banner.toggle('Button 2')).not.toBeChecked();
+        await expect(banner.toggle('Button 2')).toBeEnabled();
+        await expect(banner.toggle('Button 3')).not.toBeChecked();
+        await expect(banner.toggle('Button 3')).toBeDisabled();
         await expect(banner.toggle('Image')).toBeChecked();
         await expect(banner.alignment('Vertically', 'Top')).toBeChecked();
         await expect(banner.alignment('Horizontally', 'Left')).toBeChecked();
@@ -434,28 +445,60 @@ Read the **guide** and open the [portal](/portal).
         });
     });
 
-    test('should disable the settings that do not work yet @wysiwyg', async ({
+    test('should turn the title, the description and the buttons on and off @wysiwyg', async ({
         mount,
         page,
         editor,
         banner,
-        expectScreenshot,
     }) => {
         await page.setViewportSize({width: 740, height: 980});
         await mount(<BannerStories.Banner width={660} initial={emptyBanner} />);
         await editor.focus();
         await editor.press('ControlOrMeta+Home');
         await banner.openSettings();
-        const initial = await page.evaluate(() => window.mdEditor?.getValue());
+        const markup = () => page.evaluate(() => window.mdEditor?.getValue() ?? '');
 
-        for (const name of ['Title', 'Description', 'Button 1', 'Button 2', 'Button 3', 'Image']) {
-            await expect(banner.toggle(name)).toBeDisabled();
-        }
+        // The image and the alignment do not work yet.
+        await expect(banner.toggle('Image')).toBeDisabled();
         for (const radio of await banner.settings.getByRole('radio').all()) {
             await expect(radio).toBeDisabled();
         }
         await expect(banner.alignment('Vertically', 'Top')).toBeChecked();
         await expect(banner.alignment('Horizontally', 'Left')).toBeChecked();
+
+        await expect(banner.toggle('Title')).not.toBeChecked();
+        await banner.clickToggle('Title');
+        await expect(banner.toggle('Title')).toBeChecked();
+        await expect.poll(markup).toContain('::banner-title[Banner title]');
+        await banner.clickToggle('Description');
+        await expect(banner.toggle('Description')).toBeChecked();
+        await expect.poll(markup).toContain(':::banner-content');
+
+        // The buttons go in order: only the next one can be added.
+        await expect(banner.toggle('Button 2')).toBeDisabled();
+        await banner.clickToggle('Button 1');
+        await expect(banner.toggle('Button 1')).toBeChecked();
+        await expect(banner.toggle('Button 2')).toBeEnabled();
+        await banner.toggle('Button 2').press('Space');
+        await expect(banner.toggle('Button 2')).toBeChecked();
+        await expect(banner.toggle('Button 3')).toBeEnabled();
+        // Only the last button can be removed.
+        await expect(banner.toggle('Button 1')).toBeDisabled();
+        await expect
+            .poll(markup)
+            .toContain(
+                ':button[Button]{view="action" color="blue"} :button[Button]{view="normal" color="gray"}',
+            );
+        await banner.clickToggle('Button 2');
+        await banner.clickToggle('Button 1');
+        await expect(banner.toggle('Button 1')).not.toBeChecked();
+        await expect.poll(markup).not.toContain(':button');
+
+        await banner.clickToggle('Description');
+        await expect(banner.toggle('Description')).not.toBeChecked();
+        await expect.poll(markup).not.toContain(':::banner-content');
+        await expect(banner.settings).toBeVisible();
+        const initial = await markup();
 
         await expect(banner.background).toHaveAccessibleName('Background No background');
         await banner.background.click();
@@ -464,7 +507,7 @@ Read the **guide** and open the [portal](/portal).
         await page.keyboard.press('Escape');
         await expect(banner.backgroundPopup).toBeHidden();
         await expect(banner.settings).toBeVisible();
-        expect(await page.evaluate(() => window.mdEditor?.getValue())).toBe(initial);
+        expect(await markup()).toBe(initial);
 
         await banner.section('Text').click();
         await expect(banner.toggle('Title')).toBeHidden();
@@ -477,7 +520,6 @@ Read the **guide** and open the [portal](/portal).
         await banner.section('Buttons').click();
         await banner.section('Image and background').click();
         await banner.setExpandedSections('Text');
-        await expectScreenshot({component: banner.settings, nameSuffix: 'collapsed'});
 
         await banner.closeButton.click();
         await banner.openSettings();
@@ -487,6 +529,23 @@ Read the **guide** and open the [portal](/portal).
             'true',
         );
         await expect(banner.height).toHaveText('M');
+    });
+
+    test('should bring back the text of a part @wysiwyg', async ({mount, page, editor, banner}) => {
+        await page.setViewportSize({width: 740, height: 980});
+        await mount(<BannerStories.Banner width={660} initial={filledBanner} />);
+        await editor.focus();
+        await editor.press('ControlOrMeta+Home');
+        await banner.openSettings();
+        const markup = () => page.evaluate(() => window.mdEditor?.getValue() ?? '');
+
+        await banner.clickToggle('Description');
+        await expect(banner.toggle('Description')).not.toBeChecked();
+        await expect.poll(markup).not.toContain('Read the guide.');
+        await banner.clickToggle('Description');
+        await expect(banner.toggle('Description')).toBeChecked();
+        await expect.poll(markup).toContain('Read the guide.');
+        await expect(banner.settings).toBeVisible();
     });
 
     test('should select a background fill with arrow keys @wysiwyg', async ({

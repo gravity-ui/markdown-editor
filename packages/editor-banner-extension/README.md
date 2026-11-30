@@ -29,6 +29,7 @@ In the visual editor, the button is disabled inside another banner.
 A cursor in the block opens a toolbar with settings, copy, and delete.
 A cursor in the title opens a toolbar with the heading level and the text color of the title.
 The description has no toolbar of its own: a text selection in it opens the selection menu of the editor, with the text color.
+An empty title or description shows a placeholder, which is written into the Markdown markup.
 The toolbars of the block have the height of the selection menu of the editor.
 With the block selected or the cursor inside or next to it, Tab and Shift+Tab focus its controls; lists, tables, and code blocks inside the block handle these keys first.
 The settings panel opens inside the block, 16 px from its top and right edges, and stays within the viewport.

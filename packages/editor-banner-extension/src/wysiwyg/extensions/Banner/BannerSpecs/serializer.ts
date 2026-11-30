@@ -1,3 +1,5 @@
+import {isNodeEmpty} from '@gravity-ui/markdown-editor/_/utils/nodes.js';
+import {getPlaceholderContent} from '@gravity-ui/markdown-editor/_/utils/placeholder.js';
 import type {ExtensionAuto, SerializerState} from '@gravity-ui/markdown-editor/core';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
@@ -32,13 +34,18 @@ export const BannerSerializerSpecs: ExtensionAuto = (builder) => {
 
     builder.addNodeSerializerSpec(bannerTitleTokenName, () => (state, node) => {
         const attrs = directiveAttrs(bannerTitleValues(node.attrs));
-        const label = escapeLabel(singleLine(node.textContent));
+        const label = escapeLabel(singleLine(node.textContent || placeholderOf(node)));
         state.write(`::banner-title[${label}]${attrs}`);
         state.closeBlock(node);
     });
 
     builder.addNodeSerializerSpec(bannerContentTokenName, () => (state, node) => {
-        writeContainer(state, node, ':::banner-content');
+        writeContainer(
+            state,
+            node,
+            ':::banner-content',
+            isNodeEmpty(node) ? placeholderOf(node) : '',
+        );
     });
 
     builder.addNodeSerializerSpec(bannerImageTokenName, () => (state, node) => {
@@ -52,11 +59,20 @@ export const BannerSerializerSpecs: ExtensionAuto = (builder) => {
     });
 };
 
-function writeContainer(state: SerializerState, node: Node, opening: string) {
+function placeholderOf(node: Node): string {
+    return getPlaceholderContent(node) ?? '';
+}
+
+function writeContainer(state: SerializerState, node: Node, opening: string, placeholder = '') {
     state.write(opening);
     state.ensureNewLine();
     state.closeBlock(node);
-    state.renderContent(node);
+    if (placeholder) {
+        state.write(placeholder);
+        state.closeBlock(node);
+    } else {
+        state.renderContent(node);
+    }
     state.write(':::');
     state.closeBlock(node);
 }
