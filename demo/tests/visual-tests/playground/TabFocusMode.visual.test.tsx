@@ -4,7 +4,8 @@ import {expect, test} from 'playwright/core';
 
 import {TabFocusModeEditor} from './TabFocusMode.helpers';
 
-const targets = ['List target', 'Markdown table target', 'YFM table target', 'Code target'];
+const codeTarget = 'const codeTarget = true;';
+const targets = ['List target', 'Markdown table target', 'YFM table target', codeTarget];
 const markup = dd`
     - First list item
     - List target
@@ -17,8 +18,8 @@ const markup = dd`
     || YFM table target | Other YFM cell ||
     |#
 
-    \`\`\`text
-    Code target
+    \`\`\`js
+    ${codeTarget}
     \`\`\`
 `;
 
@@ -27,14 +28,17 @@ test.describe('Tab focus mode', () => {
         mount,
         page,
         editor,
+        wait,
     }) => {
         await mount(<TabFocusModeEditor mode="wysiwyg" markup={markup} />);
+        // Language definitions must be ready before opening the code block toolbar.
+        await wait.visible(editor.getBySelectorInContenteditable('pre [class*="hljs-"]').first());
         const before = page.getByRole('button', {name: 'Before editor', exact: true});
         const after = page.getByRole('button', {name: 'After editor', exact: true});
         for (const text of targets) {
             let next = after;
             if (text === 'Markdown table target') next = editor.locators.tableCellMenuButton;
-            if (text === 'Code target') next = editor.codeBlock.languageSelector;
+            if (text === codeTarget) next = editor.codeBlock.languageSelector;
             await test.step(text, () => editor.assertTabFocusNavigation(text, before, next));
         }
 
@@ -66,12 +70,12 @@ test.describe('Tab focus mode', () => {
         }
 
         await editor.setTabFocusMode('indent');
-        await editor.focusText('Code target');
+        await editor.focusText(codeTarget);
         await page.keyboard.press('Tab');
 
         await expect(editor.locators.contenteditable).toBeFocused();
         const indented = await editor.getValue();
-        expect(indented).toContain('\tCode target');
+        expect(indented).toContain(`\t${codeTarget}`);
 
         await page.keyboard.press('Shift+Tab');
 
