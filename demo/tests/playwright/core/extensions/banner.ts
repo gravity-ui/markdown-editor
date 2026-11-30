@@ -68,10 +68,6 @@ export class BannerBlock {
         return this.settings.getByRole('switch', {name, exact: true});
     }
 
-    async clickToggle(name: string) {
-        await this.settings.getByText(name, {exact: true}).click();
-    }
-
     section(name: string) {
         return this.settings.getByRole('button', {name, exact: true});
     }

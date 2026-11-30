@@ -1,11 +1,8 @@
-import {useState} from 'react';
-
 import type {IconData} from '@gravity-ui/uikit';
 
 import {SegmentedSelect} from './SegmentedSelect';
-import {logClick} from './utils';
 
-type AlignmentOption = {value: string; label: string; icon: IconData; action: string};
+type AlignmentOption = {value: string; label: string; icon: IconData};
 
 type AlignmentSelectProps = {
     label: string;
@@ -13,20 +10,16 @@ type AlignmentSelectProps = {
     options: AlignmentOption[];
 };
 
-/** The demonstration alignment: the choice stays in the panel and each click is logged. */
+/** The alignment is not supported yet: the select shows the default value and is disabled. */
 export function AlignmentSelect({label, defaultValue, options}: AlignmentSelectProps) {
-    const [value, setValue] = useState(defaultValue);
-    const logOptionClick = (clicked: string) => {
-        const option = options.find((item) => item.value === clicked);
-        if (option) logClick(`${option.action} button`);
-    };
+    const handleUpdate = () => {};
     return (
         <SegmentedSelect
             label={label}
-            value={value}
+            value={defaultValue}
             options={options}
-            onUpdate={setValue}
-            onOptionClick={logOptionClick}
+            disabled
+            onUpdate={handleUpdate}
         />
     );
 }
