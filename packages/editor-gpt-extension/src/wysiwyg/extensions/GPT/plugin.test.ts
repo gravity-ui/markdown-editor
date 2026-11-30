@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import {createElement} from 'react';
 
-import {Schema} from 'prosemirror-model';
-import {EditorState, TextSelection} from 'prosemirror-state';
+import {Schema} from '@gravity-ui/markdown-editor/pm/model';
+import {EditorState, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
 import {describe, expect, it, vi} from 'vitest';
 
 import type {WysiwygGptHost} from '../../../host';

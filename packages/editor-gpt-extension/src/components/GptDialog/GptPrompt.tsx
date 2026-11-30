@@ -1,10 +1,10 @@
 import type {RefObject} from 'react';
 
 import {ArrowRight} from '@gravity-ui/icons';
+import gptIcon from '@gravity-ui/markdown-editor/_/icons/GPT.js';
 import {Alert, Button, Icon, TextInput} from '@gravity-ui/uikit';
 
 import {i18n} from '../../i18n/dialog';
-import gptIcon from '../../icons/GPT';
 import type {CommonAnswer, GptDialogProps} from '../../types';
 import {getAlertGptInfo, getInputPlaceHolder} from '../../utils';
 import {IconRefuge} from '../IconRefuge';

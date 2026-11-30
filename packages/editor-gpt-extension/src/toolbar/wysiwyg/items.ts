@@ -1,11 +1,8 @@
-export interface GptActions {
-    actions: {addGptWidget: {run(params: {}): unknown; isActive(): boolean; isEnable(): boolean}};
-}
-export const gptItemWysiwyg = {
+import type {ToolbarItemWysiwyg} from '@gravity-ui/markdown-editor/toolbars';
+
+export const gptItemWysiwyg: ToolbarItemWysiwyg = {
     hintWhenDisabled: false,
-    exec: (editor: GptActions) => {
-        editor.actions.addGptWidget.run({});
-    },
-    isActive: (editor: GptActions) => editor.actions.addGptWidget.isActive(),
-    isEnable: (editor: GptActions) => editor.actions.addGptWidget.isEnable(),
+    exec: (e) => e.actions.addGptWidget.run({}),
+    isActive: (e) => e.actions.addGptWidget.isActive(),
+    isEnable: (e) => e.actions.addGptWidget.isEnable(),
 };

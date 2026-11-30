@@ -1,8 +1,8 @@
 import type {ReactNode} from 'react';
 
-import type {EditorState as MarkupState} from '@codemirror/state';
-import type {Node} from 'prosemirror-model';
-import type {EditorState as WysiwygState} from 'prosemirror-state';
+import type {EditorState as MarkupState} from '@gravity-ui/markdown-editor/cm/state';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import type {EditorState as WysiwygState} from '@gravity-ui/markdown-editor/pm/state';
 
 export interface GptRenderItem {
     rerender(): void;

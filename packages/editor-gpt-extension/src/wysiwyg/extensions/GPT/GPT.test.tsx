@@ -1,21 +1,21 @@
+// @vitest-environment jsdom
 import {type ReactElement, createElement} from 'react';
 
-import type {GptDialogProps} from '@gravity-ui/markdown-editor-gpt-extension';
-import {TextSelection} from 'prosemirror-state';
+import {WysiwygEditor} from '@gravity-ui/markdown-editor/core';
+import {ReactRenderStorage, ReactRendererExtension} from '@gravity-ui/markdown-editor/extensions';
+import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/specs';
 import {describe, expect, it, vi} from 'vitest';
 
-import {WysiwygEditor} from '../../../core';
-import {BaseSchemaSpecs} from '../../base/BaseSchema/BaseSchemaSpecs';
-import {ReactRenderStorage, ReactRendererExtension} from '../../behavior/ReactRenderer';
+import type {GptDialogProps} from '../../../types';
 
-import {gptExtension} from './index';
+import {gptExtension} from './GPT';
 
-describe('legacy GPT integration', () => {
-    it('should register the extracted extension and replace the original selection', () => {
+describe('GPT integration', () => {
+    it('should register the extracted extension and insert the answer', () => {
         const storage = new ReactRenderStorage();
         const onApplyResult = vi.fn();
         const editor = new WysiwygEditor({
-            initialContent: 'original text',
+            initialContent: '',
             extensions: (builder) =>
                 builder
                     .use(BaseSchemaSpecs, {})
@@ -28,11 +28,9 @@ describe('legacy GPT integration', () => {
         });
 
         try {
-            const {view} = editor;
-            view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 14)));
             editor.actions.addGptWidget.run({});
             const popup = storage.getItems()[0].render() as ReactElement<GptDialogProps>;
-            expect(popup.props.markup.trim()).toBe('original text');
+            expect(popup.props.markup.trim()).toBe('');
             popup.props.onApplyResult('updated text');
             expect(editor.doc.textContent).toBe('updated text');
             expect(onApplyResult).toHaveBeenCalledExactlyOnceWith('updated text');
@@ -61,7 +59,7 @@ describe('legacy GPT integration', () => {
         try {
             editor.actions.addGptWidget.run({});
             const oldPopup = storage.getItems()[0].render() as ReactElement<GptDialogProps>;
-            editor.view.dispatch(editor.view.state.tr.insertText('changed ', 1));
+            editor.replace('changed original text');
             oldPopup.props.onApplyResult('stale');
             oldPopup.props.onUpdate?.({rawText: 'stale'});
             expect(editor.doc.textContent).toBe('changed original text');

@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import {type ReactElement, createElement} from 'react';
 
+import {Schema} from '@gravity-ui/markdown-editor/pm/model';
+import {EditorState, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {ThemeProvider} from '@gravity-ui/uikit';
-import {Schema} from 'prosemirror-model';
-import {EditorState, TextSelection} from 'prosemirror-state';
-import {EditorView} from 'prosemirror-view';
 import {createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {describe, expect, it, vi} from 'vitest';

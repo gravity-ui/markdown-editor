@@ -1,9 +1,9 @@
 import {useRef} from 'react';
 
 import {flip, offset, shift, size} from '@floating-ui/react';
+import {cn} from '@gravity-ui/markdown-editor';
 import {Popup, type PopupProps} from '@gravity-ui/uikit';
 
-import {cn} from '../../classname';
 import {gptPopupPlacement} from '../../constants';
 import type {CommonAnswer, GptDialogProps} from '../../types';
 import {GptDialog} from '../GptDialog';

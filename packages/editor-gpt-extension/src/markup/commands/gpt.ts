@@ -1,4 +1,4 @@
-import type {Command, EditorView} from '@codemirror/view';
+import type {Command, EditorView} from '@gravity-ui/markdown-editor/cm/view';
 
 import {HideMarkupGptEffect, ShowMarkupGptEffect} from '../effects';
 

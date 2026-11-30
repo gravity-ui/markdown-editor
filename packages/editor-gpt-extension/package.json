@@ -24,7 +24,8 @@
     "lint:styles": "stylelint \"./**/*.scss\" --allow-empty-input",
     "lint:prettier": "prettier --check './**/*.{js,jsx,mjs,ts,tsx,css,scss}'",
     "test": "vitest run",
-    "prepublishOnly": "nx lint && nx clean && nx build"
+    "prepublishOnly": "nx lint && nx clean && nx build",
+    "test:bundle": "nx exec -- node --test \"tests/bundle-test/*.test.mjs\""
   },
   "exports": {
     ".": {
@@ -67,26 +68,6 @@
         "default": "./build/cjs/components/GptDialog/index.js"
       }
     },
-    "./compatibility": {
-      "import": {
-        "types": "./build/esm/compatibility.d.ts",
-        "default": "./build/esm/compatibility.js"
-      },
-      "require": {
-        "types": "./build/cjs/compatibility.d.ts",
-        "default": "./build/cjs/compatibility.js"
-      }
-    },
-    "./configure": {
-      "import": {
-        "types": "./build/esm/configure.d.ts",
-        "default": "./build/esm/configure.js"
-      },
-      "require": {
-        "types": "./build/cjs/configure.d.ts",
-        "default": "./build/cjs/configure.js"
-      }
-    },
     "./styles/*.css": "./build/esm/*.css"
   },
   "main": "build/cjs/index.js",
@@ -98,7 +79,6 @@
   ],
   "dependencies": {
     "@bem-react/classname": "^1.6.0",
-    "@gravity-ui/i18n": "^1.7.0",
     "@gravity-ui/icons": "^2.12.0",
     "lodash": "^4.18.1",
     "react-hotkeys-hook": "^4.5.0",
@@ -118,24 +98,16 @@
     "typescript": "catalog:ts",
     "vitest": "catalog:testing",
     "jsdom": "catalog:testing",
-    "@codemirror/state": "^6.5.1",
-    "@codemirror/view": "^6.36.2",
-    "prosemirror-model": "^1.24.1",
-    "prosemirror-state": "^1.4.3",
-    "prosemirror-view": "^1.38.0",
     "react": "catalog:react",
     "react-dom": "catalog:react",
-    "@markdown-editor/linters": "workspace:*"
+    "@markdown-editor/linters": "workspace:*",
+    "@gravity-ui/markdown-editor": "workspace:*"
   },
   "peerDependencies": {
     "@gravity-ui/uikit": "^7.1.0",
     "react": "^16.14.0 || ^17.0.0 || ^18.0.0 || ^19.0.0",
     "react-dom": "^16.14.0 || ^17.0.0 || ^18.0.0 || ^19.0.0",
-    "@codemirror/state": "^6.5.1",
-    "@codemirror/view": "^6.36.2",
-    "prosemirror-model": "^1.24.1",
-    "prosemirror-state": "^1.4.3",
-    "prosemirror-view": "^1.38.0"
+    "@gravity-ui/markdown-editor": "workspace:^"
   },
   "sideEffects": [
     "*.css",

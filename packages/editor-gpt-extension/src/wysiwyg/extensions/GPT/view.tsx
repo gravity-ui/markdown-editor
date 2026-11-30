@@ -1,7 +1,7 @@
-import {Slice} from 'prosemirror-model';
-import type {EditorState, PluginView} from 'prosemirror-state';
-import {TextSelection} from 'prosemirror-state';
-import type {Decoration, EditorView} from 'prosemirror-view';
+import {Slice} from '@gravity-ui/markdown-editor/pm/model';
+import type {EditorState, PluginView} from '@gravity-ui/markdown-editor/pm/state';
+import {TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import type {Decoration, EditorView} from '@gravity-ui/markdown-editor/pm/view';
 
 import {GptPopup} from '../../../components/GptPopup/GptPopup';
 import {WIDGET_DECO_CLASS_NAME, WIDGET_DECO_SPEC_FLAG} from '../../../constants';

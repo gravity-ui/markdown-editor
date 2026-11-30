@@ -1,19 +1,15 @@
 import {useMemo, useState} from 'react';
 
+import {MarkdownEditorView, useMarkdownEditor} from '@gravity-ui/markdown-editor';
+import {ActionName, ToolbarName} from '@gravity-ui/markdown-editor/toolbars';
 import {
     type GptWidgetOptions,
-    MarkdownEditorView,
     gptExtension,
-    mGptExtension,
-    useMarkdownEditor,
-} from '@gravity-ui/markdown-editor';
-import {
-    ActionName,
-    ToolbarName,
     gptItemMarkup,
     gptItemView,
     gptItemWysiwyg,
-} from '@gravity-ui/markdown-editor/toolbars';
+    mGptExtension,
+} from '@gravity-ui/markdown-editor-gpt-extension';
 
 import {useEditorHandle} from '../../src/hooks/useEditorHandle';
 
