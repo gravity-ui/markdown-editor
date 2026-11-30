@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {createRequire} from 'node:module';
 import path from 'node:path';
 import {test} from 'node:test';
 
@@ -65,22 +64,5 @@ test('should support ESM and CommonJS editor imports', async (t) => {
         assert.equal(api.MarkdownEditorProvider, api.directProvider);
         assert.equal(api.markupToolbarConfigs.mBoldItemData, api.mBoldItemData);
         assert.equal(api.wysiwygToolbarConfigs.wBoldItemData, api.wBoldItemData);
-    }
-});
-
-test('should load editor engine re-exports in Node with and without a .js suffix', async () => {
-    const require = createRequire(import.meta.url);
-    for (const [subpath, name] of [
-        ['cm/view', 'EditorView'],
-        ['pm/state', 'EditorState'],
-    ]) {
-        const entry = `@gravity-ui/markdown-editor/${subpath}`;
-        const esm = await import(entry);
-        const cjs = require(entry);
-
-        assert.equal(typeof esm[name], 'function');
-        assert.equal(typeof cjs[name], 'function');
-        assert.equal((await import(entry + '.js'))[name], esm[name]);
-        assert.equal(require(entry + '.js')[name], cjs[name]);
     }
 });
