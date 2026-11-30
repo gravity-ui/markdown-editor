@@ -10,6 +10,9 @@ export class BannerBlock {
     readonly titleColorButton: Locator;
     readonly content: Locator;
     readonly selectionColorButton: Locator;
+    readonly imageRemoveButton: Locator;
+    readonly imagePlaceholder: Locator;
+    readonly imagePopup: Locator;
     readonly settingsButton: Locator;
     readonly removeButton: Locator;
     readonly settings: Locator;
@@ -44,6 +47,9 @@ export class BannerBlock {
         this.options = page.getByRole('option');
         this.images = this.blocks.locator('img.g-md-banner-image-plugin');
         this.backgroundPopup = page.getByRole('dialog', {name: 'Background', exact: true});
+        this.imageRemoveButton = this.blocks.getByRole('button', {name: 'Delete image'});
+        this.imagePlaceholder = this.blocks.getByRole('button', {name: 'Add image'});
+        this.imagePopup = page.getByRole('dialog', {name: 'Image', exact: true});
     }
 
     titleSize(level: number) {
