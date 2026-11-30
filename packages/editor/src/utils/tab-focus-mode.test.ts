@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from 'vitest';
 
-import {TabFocusModeState} from './tab-focus-mode';
+import {type TabFocusMode, TabFocusModeState} from './tab-focus-mode';
 
 describe('TabFocusModeState', () => {
     it('should initialize independent modes for each editor', () => {
@@ -33,6 +33,36 @@ describe('TabFocusModeState', () => {
         expect(listener.mock.calls).toEqual([[{mode: 'focus'}], [{mode: 'indent'}]]);
         expect(listener.mock.results.map(({value}) => value)).toEqual(['focus', 'indent']);
     });
+
+    it('should notify the owner after all internal subscribers', () => {
+        const calls: string[] = [];
+        const state = new TabFocusModeState('indent', (mode) => calls.push(`owner:${mode}`));
+        state.on('change', () => calls.push(`first:${state.getMode()}`));
+        state.on('change', () => calls.push(`second:${state.getMode()}`));
+
+        state.setMode('focus');
+
+        expect(calls).toEqual(['first:focus', 'second:focus', 'owner:focus']);
+    });
+
+    it.each([
+        {initialMode: 'indent', nextMode: 'focus'},
+        {initialMode: 'focus', nextMode: 'indent'},
+    ] as const)(
+        'should discard an obsolete notification after a nested $initialMode to $nextMode change',
+        ({initialMode, nextMode}) => {
+            const notifications: TabFocusMode[] = [];
+            const state = new TabFocusModeState(initialMode, (mode) => notifications.push(mode));
+            state.on('change', () => {
+                if (state.getMode() === nextMode) state.setMode(initialMode);
+            });
+
+            state.setMode(nextMode);
+
+            expect(state.getMode()).toBe(initialMode);
+            expect(notifications).toEqual([initialMode]);
+        },
+    );
 
     it('should stop notifying a removed subscriber', () => {
         const state = new TabFocusModeState();

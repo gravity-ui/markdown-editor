@@ -13,6 +13,7 @@ test.describe('Settings panel', () => {
 
         await expectScreenshot({
             component: editor.locators.settingsContent,
+            mask: [editor.locators.settingsVersion],
         });
     });
 
@@ -22,6 +23,7 @@ test.describe('Settings panel', () => {
 
         await expectScreenshot({
             component: editor.locators.settingsContent,
+            mask: [editor.locators.settingsVersion],
         });
     });
 });

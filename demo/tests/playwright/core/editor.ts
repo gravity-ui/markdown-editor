@@ -1,4 +1,4 @@
-import type {DataTransferType, MarkdownEditorMode} from '@gravity-ui/markdown-editor';
+import type {DataTransferType, MarkdownEditorMode, TabFocusMode} from '@gravity-ui/markdown-editor';
 import {SearchQA} from '@gravity-ui/markdown-editor/_/modules/search/qa.js';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import type {Expect, Locator, Page} from '@playwright/test';
@@ -109,10 +109,12 @@ class Link {
 }
 
 class CodeBlock {
+    readonly languageSelector: Locator;
     protected readonly codeBlockToolbar: Locator;
 
     constructor(page: Page) {
         this.codeBlockToolbar = page.locator('.g-md-code-block-toolbar');
+        this.languageSelector = this.codeBlockToolbar.getByRole('combobox');
     }
 
     async waitForToolbarVisible() {
@@ -370,9 +372,11 @@ class MarkdownEditorLocators {
     readonly previewContent;
     readonly settingsButton;
     readonly settingsContent;
+    readonly settingsVersion;
     readonly toolbars: MarkdownEditorToolbarsLocators;
     readonly toolbarMoreActionButton;
     readonly cmAutocomplete;
+    readonly tableCellMenuButton;
 
     constructor(page: Page) {
         // page
@@ -382,6 +386,7 @@ class MarkdownEditorLocators {
         this.previewContent = page.getByTestId('demo-md-preview');
         this.settingsButton = page.getByTestId('g-md-settings-button');
         this.settingsContent = page.getByTestId('g-md-settings-content');
+        this.settingsVersion = this.settingsContent.locator('.g-md-settings-content__version');
         this.toolbars = {
             main: page.getByTestId('g-md-toolbar-main'),
             additional: page.getByTestId('g-md-toolbar-additional'),
@@ -394,6 +399,7 @@ class MarkdownEditorLocators {
         this.toolbarMoreActionButton = this.editor.getByTestId('g-md-toolbar-more-action');
 
         this.cmAutocomplete = this.editor.locator('.cm-tooltip-autocomplete');
+        this.tableCellMenuButton = page.locator('.table-cell-floating-button');
     }
 }
 
@@ -780,6 +786,66 @@ export class MarkdownEditorPage {
      */
     async focus() {
         await this.locators.contenteditable.focus();
+    }
+
+    async focusText(text: string) {
+        const content = this.locators.contenteditable;
+        const target =
+            (await this.getMode()) === 'markup'
+                ? content.locator('.cm-line').filter({hasText: text})
+                : content.getByText(text, {exact: true});
+        await target.click();
+        await this.press('Home');
+        await this.expect
+            .poll(() =>
+                target.evaluate((element) => {
+                    const selection = window.getSelection();
+                    const editor:
+                        | (typeof window.mdEditor & {_wysiwygView?: EditorView})
+                        | undefined = window.mdEditor;
+                    const view = editor?._wysiwygView;
+                    return Boolean(
+                        selection?.isCollapsed &&
+                        element.contains(selection.anchorNode) &&
+                        (editor?.currentMode === 'markup' ||
+                            (view &&
+                                element.contains(view.domAtPos(view.state.selection.head).node))),
+                    );
+                }),
+            )
+            .toBe(true);
+    }
+
+    async assertTabFocusNavigation(text: string, before: Locator, after: Locator) {
+        const original = await this.getValue();
+        const content = this.locators.contenteditable;
+        await this.focusText(text);
+        await this.expect(content).toBeFocused();
+        await this.page.keyboard.press('Tab');
+
+        await this.expect(after).toBeFocused();
+        this.expect(await this.getValue()).toBe(original);
+
+        await this.focusText(text);
+        await this.expect(content).toBeFocused();
+        await this.page.keyboard.press('Shift+Tab');
+
+        await this.expect(before).toBeFocused();
+        this.expect(await this.getValue()).toBe(original);
+    }
+
+    async getValue() {
+        return this.page.evaluate(() => {
+            if (!window.mdEditor) throw new Error('Editor handle is missing');
+            return window.mdEditor.getValue();
+        });
+    }
+
+    async setTabFocusMode(mode: TabFocusMode) {
+        await this.page.evaluate((nextMode) => {
+            if (!window.mdEditor) throw new Error('Editor handle is missing');
+            window.mdEditor.setTabFocusMode(nextMode);
+        }, mode);
     }
 
     async waitForTextCursorAtEnd() {

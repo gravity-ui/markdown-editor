@@ -6,6 +6,7 @@ import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
+import type {Extension} from 'src/core';
 import {Action, formatter} from 'src/shortcuts';
 
 import type {MarkdownEditorInstance, MarkdownEditorOptions} from './types';
@@ -205,67 +206,46 @@ describe('useMarkdownEditor', () => {
         expect(oldChanges).toEqual([]);
     });
 
-    it('should preserve configured extensions and options with Tab navigation', () => {
-        const markupViews: EditorView[] = [];
-        const wysiwygExtension = vi.fn();
-        const extensionOptions = {baseStyles: {attributes: {'data-consumer': 'true'}}};
-        render({
-            experimental: {tabFocusMode: true},
-            initial: {mode: 'markup', tabFocusMode: 'focus'},
-            markupConfig: {
-                extensions: [
-                    ViewPlugin.define((view) => {
-                        markupViews.push(view);
-                        return {};
-                    }),
-                    Prec.highest(keymap.of([{key: 'Tab', run: () => true}])),
-                ],
-            },
-            wysiwygConfig: {extensions: wysiwygExtension, extensionOptions},
-        });
-        editor.getValue();
+    it('should synchronize both engines before public Tab mode events and preserve configured options', () => {
+        const {markupViews, wysiwygView, wysiwygExtension, extensionOptions, getTabHandling} =
+            createTabFocusViews();
         expect(markupViews).toHaveLength(1);
-        const pressMarkupTab = () => {
-            const event = new KeyboardEvent('keydown', {
-                key: 'Tab',
-                keyCode: 9,
-                bubbles: true,
-                cancelable: true,
-            });
-            markupViews[0].contentDOM.dispatchEvent(event);
-            return event.defaultPrevented;
-        };
-        expect(pressMarkupTab()).toBe(false);
+        expect(wysiwygExtension).toHaveBeenCalledOnce();
+        expect(wysiwygExtension).toHaveBeenCalledWith(expect.anything(), extensionOptions);
+        expect(wysiwygView.dom.getAttribute('data-consumer')).toBe('true');
+        expect(getTabHandling()).toEqual({mode: 'focus', markup: false, wysiwyg: false});
 
-        const changes: {mode: MarkdownEditorInstance['tabFocusMode']; tabPrevented: boolean}[] = [];
+        const changes: ReturnType<typeof getTabHandling>[] = [];
         editor.on('change-tab-focus-mode', () => {
-            changes.push({mode: editor.tabFocusMode, tabPrevented: pressMarkupTab()});
+            changes.push(getTabHandling());
         });
 
         editor.setTabFocusMode('indent');
         editor.setTabFocusMode('focus');
 
         expect(changes).toEqual([
-            {mode: 'indent', tabPrevented: true},
-            {mode: 'focus', tabPrevented: false},
+            {mode: 'indent', markup: true, wysiwyg: true},
+            {mode: 'focus', markup: false, wysiwyg: false},
         ]);
+    });
 
-        editor.setEditorMode('wysiwyg');
-        editor.getValue();
-
-        expect(wysiwygExtension).toHaveBeenCalledOnce();
-        expect(wysiwygExtension).toHaveBeenCalledWith(expect.anything(), extensionOptions);
-        const wysiwygView = editor._wysiwygView;
-        if (!wysiwygView) throw new Error('WYSIWYG view is missing');
-        expect(wysiwygView.dom.getAttribute('data-consumer')).toBe('true');
-        const wysiwygTab = new KeyboardEvent('keydown', {
-            key: 'Tab',
-            keyCode: 9,
-            bubbles: true,
-            cancelable: true,
+    it('should expose the current mode and engine behavior to later listeners after a nested change', () => {
+        const {getTabHandling} = createTabFocusViews('indent');
+        const changes: ReturnType<typeof getTabHandling>[] = [];
+        editor.on('change-tab-focus-mode', () => {
+            if (editor.tabFocusMode === 'focus') editor.setTabFocusMode('indent');
         });
-        wysiwygView.dom.dispatchEvent(wysiwygTab);
-        expect(wysiwygTab.defaultPrevented).toBe(false);
+        editor.on('change-tab-focus-mode', () => {
+            changes.push(getTabHandling());
+        });
+
+        editor.setTabFocusMode('focus');
+
+        expect(editor.tabFocusMode).toBe('indent');
+        expect(changes).toEqual([
+            {mode: 'indent', markup: true, wysiwyg: true},
+            {mode: 'indent', markup: true, wysiwyg: true},
+        ]);
     });
 
     describe.each([undefined, false] as const)('when tabFocusMode is %s', (tabFocusMode) => {
@@ -358,6 +338,47 @@ describe('useMarkdownEditor', () => {
         editor.setEditorMode('wysiwyg');
         expect(editor.currentMode).toBe('wysiwyg');
     });
+
+    function createTabFocusViews(tabFocusMode: MarkdownEditorInstance['tabFocusMode'] = 'focus') {
+        const markupViews: EditorView[] = [];
+        const wysiwygExtension = vi.fn<Extension>((builder) => {
+            builder.addKeymap(() => ({Tab: () => true}));
+        });
+        const extensionOptions = {baseStyles: {attributes: {'data-consumer': 'true'}}};
+        render({
+            experimental: {tabFocusMode: true},
+            initial: {mode: 'markup', tabFocusMode},
+            markupConfig: {
+                extensions: [
+                    ViewPlugin.define((view) => {
+                        markupViews.push(view);
+                        return {};
+                    }),
+                    Prec.highest(keymap.of([{key: 'Tab', run: () => true}])),
+                ],
+            },
+            wysiwygConfig: {extensions: wysiwygExtension, extensionOptions},
+        });
+        editor.getValue();
+        editor.setEditorMode('wysiwyg');
+        editor.getValue();
+        const markupView = markupViews[0];
+        const wysiwygView = editor._wysiwygView;
+        if (!markupView || !wysiwygView) throw new Error('Editable view is missing');
+        const tab = {key: 'Tab', code: 'Tab', keyCode: 9};
+
+        return {
+            markupViews,
+            wysiwygView,
+            wysiwygExtension,
+            extensionOptions,
+            getTabHandling: () => ({
+                mode: editor.tabFocusMode,
+                markup: pressKey(markupView.contentDOM, tab).defaultPrevented,
+                wysiwyg: pressKey(wysiwygView.dom, tab).defaultPrevented,
+            }),
+        };
+    }
 
     function render(options: MarkdownEditorOptions, deps?: DependencyList) {
         act(() => root.render(<Harness options={options} deps={deps} />));
