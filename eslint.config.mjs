@@ -53,10 +53,26 @@ export default defineConfig(
         },
     },
     {
+        // Types describe parameters and results; TSDoc in docs-gen holds only the summary.
+        files: ['./infra/docs-gen/**/*'],
+        rules: {
+            'jsdoc/require-param': 'off',
+            'jsdoc/require-param-type': 'off',
+            'jsdoc/require-returns': 'off',
+        },
+    },
+    {
         files: ['./packages/viewer/tests/**/*'],
         settings: {
             // Keep viewer imports in the same group before and after a build.
             'import/internal-regex': '^@gravity-ui/markdown-viewer(?:/|$)',
+        },
+    },
+    {
+        files: ['./packages/viewer-yfm-{mermaid,page-constructor}-extension/tests/**/*'],
+        settings: {
+            'import/internal-regex':
+                '^@gravity-ui/markdown-viewer-yfm-(?:mermaid|page-constructor)-extension(?:/|$)',
         },
     },
     {
@@ -110,10 +126,10 @@ export default defineConfig(
         },
     },
     {
-        files: ['./packages/editor-header-extension/**/*'],
+        files: ['./packages/editor-banner-extension/**/*'],
         languageOptions: {
             parserOptions: {
-                project: './packages/editor-header-extension/tsconfig.json',
+                project: './packages/editor-banner-extension/tsconfig.json',
                 tsconfigRootDir: import.meta.dirname,
             },
         },
@@ -121,16 +137,16 @@ export default defineConfig(
             'import/resolver': {
                 typescript: {
                     alwaysTryTypes: true,
-                    project: './packages/editor-header-extension/tsconfig.json',
+                    project: './packages/editor-banner-extension/tsconfig.json',
                 },
             },
         },
     },
     {
-        files: ['./packages/plugin-header/**/*'],
+        files: ['./packages/plugin-banner/**/*'],
         languageOptions: {
             parserOptions: {
-                project: './packages/plugin-header/tsconfig.json',
+                project: './packages/plugin-banner/tsconfig.json',
                 tsconfigRootDir: import.meta.dirname,
             },
         },
@@ -138,7 +154,7 @@ export default defineConfig(
             'import/resolver': {
                 typescript: {
                     alwaysTryTypes: true,
-                    project: './packages/plugin-header/tsconfig.json',
+                    project: './packages/plugin-banner/tsconfig.json',
                 },
             },
         },

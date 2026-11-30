@@ -25,6 +25,7 @@ import type {Extension} from '@gravity-ui/markdown-editor/cm/state';
 import {FoldingHeading} from '@gravity-ui/markdown-editor/extensions/additional/FoldingHeading/index.js';
 import {Mermaid} from '@gravity-ui/markdown-editor/extensions/additional/Mermaid/index.js';
 import {YfmHtmlBlock} from '@gravity-ui/markdown-editor/extensions/additional/YfmHtmlBlock/index.js';
+import {Button as ButtonExtension} from '@gravity-ui/markdown-editor-banner-extension';
 import {LatexExtension} from '@gravity-ui/markdown-editor-latex-extension';
 import {YfmPageConstructorExtension} from '@gravity-ui/markdown-editor-page-constructor-extension';
 import {Button, DropdownMenu} from '@gravity-ui/uikit';
@@ -79,7 +80,10 @@ export type PlaygroundProps = {
     storyAdditionalControls?: Record<string, any>;
     yfmMods?: YfmMods;
 } & Pick<UseMarkdownEditorProps, 'experimental' | 'wysiwygConfig'> &
-    Pick<MarkdownEditorViewProps, 'enableSubmitInPreview' | 'hidePreviewAfterSubmit'>;
+    Pick<
+        MarkdownEditorViewProps,
+        'enableSubmitInPreview' | 'hidePreviewAfterSubmit' | 'contenteditableAttributes'
+    >;
 
 logger.setLogger({
     // eslint-disable-next-line no-console
@@ -119,6 +123,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
         placeholderOptions,
         enableSubmitInPreview,
         hidePreviewAfterSubmit,
+        contenteditableAttributes,
         experimental,
         directiveSyntax,
         disabledHTMLBlockModes,
@@ -214,6 +219,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
                             },
                         })
                         .use(FoldingHeading)
+                        .use(ButtonExtension)
                         .use(YfmHtmlBlock, {
                             useConfig: useYfmHtmlBlockStyles,
                             sanitize: htmlBlockDefaultSanitizer,
@@ -399,6 +405,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
                     editor={mdEditor}
                     enableSubmitInPreview={enableSubmitInPreview}
                     hidePreviewAfterSubmit={hidePreviewAfterSubmit}
+                    contenteditableAttributes={contenteditableAttributes}
                 />
             )}
             actions={() => (
