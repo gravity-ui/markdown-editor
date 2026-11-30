@@ -2,10 +2,7 @@
 
 ## How to connect GPT extensions to editor
 
-First to integrate this extension, you need to use the following versions of the packages:
-
-    @gravity-ui/markdown-editor version 15.48.0 or higher
-
+Install `@gravity-ui/markdown-editor-gpt-extension` alongside `@gravity-ui/markdown-editor`. Import GPT extensions, toolbar items and options from the GPT package.
 
 Features:
 
@@ -19,12 +16,8 @@ Features:
 ```ts
 import React from 'react';
 
-import {
-    MarkdownEditorView,
-    gptExtension,
-    mGptExtension,
-    useMarkdownEditor,
-} from '@gravity-ui/markdown-editor';
+import {MarkdownEditorView, useMarkdownEditor} from '@gravity-ui/markdown-editor';
+import {gptExtension, mGptExtension} from '@gravity-ui/markdown-editor-gpt-extension';
 
 export const Editor: React.FC<EditorProps> = (props) => {
     // add a plugin to the markup mode
@@ -37,14 +30,9 @@ export const Editor: React.FC<EditorProps> = (props) => {
             extensions: markupGptExtension,
         },
 
-        extraExtensions: (builder) =>
-            builder.use(
-                ...
-                // add GPT extension
-                gptExtension,
-                // The next step we show implementation gptWidgetProps
-                gptWidgetProps,
-            ),
+        wysiwygConfig: {
+            extensions: (builder) => builder.use(gptExtension, gptWidgetProps),
+        },
     });
 
     return <MarkdownEditorView
@@ -57,7 +45,7 @@ export const Editor: React.FC<EditorProps> = (props) => {
 
 ```ts
 import React from 'react';
-import {type GptWidgetOptions} from '@gravity-ui/markdown-editor';
+import {type GptWidgetOptions} from '@gravity-ui/markdown-editor-gpt-extension';
 
 // Your function to implement GPT response
 const gptRequestHandler = async ({
@@ -143,14 +131,8 @@ The button is declared once in the [toolbars preset](./how-to-customize-toolbars
 
 ```tsx
 import {MarkdownEditorView, type ToolbarsPreset} from '@gravity-ui/markdown-editor';
-import {
-    ActionName as Action,
-    ToolbarName as Toolbar,
-    full,
-    gptItemMarkup,
-    gptItemView,
-    gptItemWysiwyg,
-} from '@gravity-ui/markdown-editor/toolbars';
+import {ActionName as Action, ToolbarName as Toolbar, full} from '@gravity-ui/markdown-editor/toolbars';
+import {gptItemMarkup, gptItemView, gptItemWysiwyg} from '@gravity-ui/markdown-editor-gpt-extension';
 
 const toolbarsPreset: ToolbarsPreset = {
     items: {
@@ -183,21 +165,9 @@ export const Editor: React.FC<EditorProps> = (props) => {
 ```tsx
 import React from 'react';
 
-import {
-    MarkdownEditorView,
-    type ToolbarsPreset,
-    gptExtension,
-    mGptExtension,
-    useMarkdownEditor,
-} from '@gravity-ui/markdown-editor';
-import {
-    ActionName as Action,
-    ToolbarName as Toolbar,
-    full,
-    gptItemMarkup,
-    gptItemView,
-    gptItemWysiwyg,
-} from '@gravity-ui/markdown-editor/toolbars';
+import {MarkdownEditorView, type ToolbarsPreset, useMarkdownEditor} from '@gravity-ui/markdown-editor';
+import {ActionName as Action, ToolbarName as Toolbar, full} from '@gravity-ui/markdown-editor/toolbars';
+import {gptExtension, mGptExtension, gptItemMarkup, gptItemView, gptItemWysiwyg} from '@gravity-ui/markdown-editor-gpt-extension';
 
 import {gptWidgetProps} from './gptWidgetProps';
 
@@ -222,14 +192,8 @@ export const Editor: React.FC<EditorProps> = (props) => {
         markupConfig: {
             extensions: mGptExtension(gptWidgetProps),
         },
-        extraExtensions: (builder) => {
-            builder.use(
-                ...
-                // Add GPT extension
-                gptExtension,
-                // How to make gptWidgetProps, we will tell you in the next chapter
-                gptWidgetProps,
-            );
+        wysiwygConfig: {
+            extensions: (builder) => builder.use(gptExtension, gptWidgetProps),
         },
     });
 
