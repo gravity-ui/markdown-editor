@@ -1,7 +1,7 @@
 import {MToolbarColors} from 'src/bundle/toolbar/markup/MToolbarColors';
 import {MToolbarFilePopup} from 'src/bundle/toolbar/markup/MToolbarFilePopup';
 import {MToolbarImagePopup} from 'src/bundle/toolbar/markup/MToolbarImagePopup';
-import {showMarkupGpt} from 'src/extensions/additional/GPT/MarkupGpt/commands';
+import {showMarkupGpt} from 'src/extensions/additional/GPT-compat/MarkupGpt/commands';
 import {
     insertBlockquoteLink,
     insertHRule,
