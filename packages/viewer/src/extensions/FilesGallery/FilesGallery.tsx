@@ -1,18 +1,18 @@
 import {useGallery} from '@gravity-ui/components';
 
 import {useViewerEffect} from '../../hooks/use-viewer-effect';
-import {createClassRegistration} from '../../utils/class-registration';
 import {cn} from '../../utils/classname';
 import {getDomConstructor} from '../../utils/dom-constructor';
 import {inspectViewerNode} from '../../utils/inspect-viewer-node';
 
 import {collectGallery} from './helpers/collect-gallery';
+import {isStandaloneImage, registerImageControls} from './helpers/image-controls';
 import {i18n} from './i18n';
 import type {FilesGalleryProps} from './types';
 
 import './FilesGallery.scss';
 
-const retainGalleryClass = createClassRegistration(cn('files-gallery')());
+const galleryClass = cn('files-gallery')();
 
 export function FilesGallery({
     additionalItems,
@@ -24,9 +24,12 @@ export function FilesGallery({
 }: FilesGalleryProps) {
     const {openGallery} = useGallery();
     const {t} = i18n.useTranslation();
+    const fallbackLabel = t('open_image');
+
+    useViewerEffect((context) => registerImageControls(context, fallbackLabel), [fallbackLabel]);
 
     useViewerEffect(
-        ({root, signal}) => {
+        ({root, signal, claim}) => {
             const ElementConstructor = getDomConstructor(root, 'Element');
 
             function handleClick(event: MouseEvent) {
@@ -47,7 +50,7 @@ export function FilesGallery({
 
                 const target = clickedElement.closest('img,a');
                 if (!target || inspectViewerNode(root, target).kind !== 'content') return;
-                if (target.tagName === 'IMG' && target.closest('a')) return;
+                if (target.tagName === 'IMG' && !isStandaloneImage(root, target)) return;
 
                 const gallery = collectGallery(
                     root,
@@ -69,7 +72,14 @@ export function FilesGallery({
             }
 
             root.addEventListener('click', handleClick, {signal});
-            return retainGalleryClass(root.parentElement);
+            const wrapper = root.parentElement;
+            if (wrapper) {
+                claim(wrapper, galleryClass, () => {
+                    if (wrapper.classList.contains(galleryClass)) return undefined;
+                    wrapper.classList.add(galleryClass);
+                    return () => wrapper.classList.remove(galleryClass);
+                });
+            }
         },
         [
             additionalItems,
