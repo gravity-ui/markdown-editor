@@ -1,0 +1,24 @@
+# Changelog
+
+## 0.1.0 (2026-11-30)
+
+
+### Features
+
+* **banner:** add the banner background ([#1541](https://github.com/gravity-ui/markdown-editor/issues/1541)) ([8127eaf](https://github.com/gravity-ui/markdown-editor/commit/8127eafaf74a7bca7d365703a8bce6c096c30f77))
+* **banner:** add the banner content directive ([#1483](https://github.com/gravity-ui/markdown-editor/issues/1483)) ([8075384](https://github.com/gravity-ui/markdown-editor/commit/8075384ff9cdccb9c613ca7610aec895ea19dff4))
+* **banner:** add the banner image directive ([#1486](https://github.com/gravity-ui/markdown-editor/issues/1486)) ([5d911e3](https://github.com/gravity-ui/markdown-editor/commit/5d911e37b962bfb46a13a115bf2b526b2ad64d64))
+* **banner:** add the banner title directive ([#1480](https://github.com/gravity-ui/markdown-editor/issues/1480)) ([3b43731](https://github.com/gravity-ui/markdown-editor/commit/3b437314a5a2df764100a5e034d3c6437382c4da))
+* **banner:** add the inner padding and place the image on the right ([#1476](https://github.com/gravity-ui/markdown-editor/issues/1476)) ([4f55b0c](https://github.com/gravity-ui/markdown-editor/commit/4f55b0cf15540bdbf053be9a200611533ed7ee93))
+
+
+### Bug Fixes
+
+* **banner:** match the banner sizes and windows to the mockup ([#1555](https://github.com/gravity-ui/markdown-editor/issues/1555)) ([19536fb](https://github.com/gravity-ui/markdown-editor/commit/19536fbc3b05db5344b6485556722ae0e308eaf5))
+* **Button:** keep the label color under project link styles ([#1515](https://github.com/gravity-ui/markdown-editor/issues/1515)) ([d9183f4](https://github.com/gravity-ui/markdown-editor/commit/d9183f4c0c42ad5952a941ecbe7d661903e40f36))
+
+
+### Refactoring
+
+* **banner:** share the attribute helpers of the banner and the button ([#1229](https://github.com/gravity-ui/markdown-editor/issues/1229)) ([d07213f](https://github.com/gravity-ui/markdown-editor/commit/d07213f6f968b90ca1519c0fb7f75d349050ea3c))
+* rename the header blocks to banner ([#1516](https://github.com/gravity-ui/markdown-editor/issues/1516)) ([9061c2e](https://github.com/gravity-ui/markdown-editor/commit/9061c2ebd96c654c6573d192320d35c345c439cd))
