@@ -1,8 +1,8 @@
+import {cn} from '@gravity-ui/markdown-editor';
+import GPTLoading from '@gravity-ui/markdown-editor/_/icons/GPTLoading.js';
 import {Skeleton} from '@gravity-ui/uikit';
 
-import {cn} from '../../../classname';
 import {i18n} from '../../../i18n/loading/index';
-import GPTLoading from '../../../icons/GPTLoading';
 import {IconRefuge} from '../../IconRefuge/IconRefuge';
 
 import './LoadingScreen.scss';

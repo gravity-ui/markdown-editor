@@ -1,6 +1,6 @@
-import {type Command, TextSelection} from 'prosemirror-state';
+import {type Command, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
 
-import {type GptWidgetMeta, pluginKey} from './plugin-key';
+import {type GptWidgetMeta, pluginKey} from './plugin';
 
 export const runGpt: Command = (state, dispatch) => {
     const {selection: sel} = state;

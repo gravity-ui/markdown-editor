@@ -1,4 +1,4 @@
-import {WidgetType} from '@codemirror/view';
+import {ReactRendererFacet} from '@gravity-ui/markdown-editor';
 import {
     Decoration,
     type DecorationSet,
@@ -6,11 +6,11 @@ import {
     type PluginValue,
     ViewPlugin,
     type ViewUpdate,
-} from '@codemirror/view';
+    WidgetType,
+} from '@gravity-ui/markdown-editor/cm/view';
 
 import type {CommonAnswer} from '../components/ErrorScreen/types';
 import {WIDGET_DECO_CLASS_NAME} from '../constants';
-import type {MarkupGptHost} from '../host';
 import type {GptWidgetOptions} from '../types';
 import {isEmptyGptPrompts} from '../utils';
 
@@ -39,7 +39,7 @@ class SpanWidget extends WidgetType {
 export function mGptPlugin<
     AnswerData extends CommonAnswer = CommonAnswer,
     PromptData extends unknown = unknown,
->(gptProps: GptWidgetOptions<AnswerData, PromptData>, host: MarkupGptHost) {
+>(gptProps: GptWidgetOptions<AnswerData, PromptData>) {
     return ViewPlugin.fromClass(
         class implements PluginValue {
             readonly _view: EditorView;
@@ -58,8 +58,8 @@ export function mGptPlugin<
 
             constructor(view: EditorView) {
                 this._view = view;
-                this._renderItem = host
-                    .getRenderer(view.state)
+                this._renderItem = view.state
+                    .facet(ReactRendererFacet)
                     .createItem('gpt-in-markup-mode', () => this.renderPopup());
             }
 

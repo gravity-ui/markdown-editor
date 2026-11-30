@@ -259,10 +259,3 @@ export const colorifyItemWysiwyg: ToolbarItemWysiwyg<ToolbarDataType.ReactCompon
     noRerenderOnUpdate: true, // WToolbarColors uses toolbar context to update its own state
     width: 42,
 };
-
-export const gptItemWysiwyg: ToolbarItemWysiwyg = {
-    hintWhenDisabled: false,
-    exec: (e) => e.actions.addGptWidget.run({}),
-    isActive: (e) => e.actions.addGptWidget.isActive(),
-    isEnable: (e) => e.actions.addGptWidget.isEnable(),
-};

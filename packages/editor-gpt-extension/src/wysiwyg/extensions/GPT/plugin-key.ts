@@ -1,5 +1,5 @@
-import {PluginKey} from 'prosemirror-state';
-import type {DecorationSet} from 'prosemirror-view';
+import {PluginKey} from '@gravity-ui/markdown-editor/pm/state';
+import type {DecorationSet} from '@gravity-ui/markdown-editor/pm/view';
 
 const key = new PluginKey<DecorationSet>('gpt-widget');
 export {key as pluginKey};

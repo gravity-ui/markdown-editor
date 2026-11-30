@@ -1,5 +1,5 @@
-import {Plugin} from 'prosemirror-state';
-import {Decoration, DecorationSet} from 'prosemirror-view';
+import {Plugin} from '@gravity-ui/markdown-editor/pm/state';
+import {Decoration, DecorationSet} from '@gravity-ui/markdown-editor/pm/view';
 
 import type {CommonAnswer} from '../../../components/ErrorScreen/types';
 import {WIDGET_DECO_CLASS_NAME, WIDGET_DECO_SPEC_FLAG} from '../../../constants';

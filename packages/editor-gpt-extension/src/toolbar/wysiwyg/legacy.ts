@@ -1,11 +1,10 @@
 import {cn} from '@bem-react/classname';
+import {ToolbarDataType} from '@gravity-ui/markdown-editor';
+import type {WToolbarSingleItemData} from '@gravity-ui/markdown-editor/_/bundle/toolbar/types.js';
+import gptIcon from '@gravity-ui/markdown-editor/_/icons/GPT.js';
 
-import type {WToolbarSingleItemData} from '../../../bundle/toolbar/types';
-import {i18n} from '../../../i18n/gpt/extension';
-import gptIcon from '../../../icons/GPT';
-import {ToolbarDataType} from '../../../toolbar/types';
-
-import {gptHotKeys} from './constants';
+import {gptHotKeys} from '../../constants';
+import {i18n} from '../../i18n/extension/index';
 
 export const cnGptButton = cn('gpt-button');
 
