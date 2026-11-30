@@ -56,8 +56,7 @@ It builds the extension once, then checks JavaScript imports and TypeScript decl
 tests/
   types/
     <name>.types.ts           # Source API signatures and rejected inputs
-    tsconfig.json
-    tsconfig.package.json     # Extends the source config and includes the package contracts
+    tsconfig.package.json     # Extends the package root config and checks the built entries
     package/
       exports.types.ts        # Compare each entry with its source
       import.types.ts
