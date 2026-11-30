@@ -56,6 +56,54 @@ test.describe('Banner', () => {
         ]);
     });
 
+    test('should change the banner title size and color @wysiwyg', async ({
+        mount,
+        page,
+        banner,
+        expectScreenshot,
+    }) => {
+        await page.setViewportSize({width: 980, height: 590});
+        await mount(
+            <BannerStories.Banner
+                width={900}
+                initial={`:::banner{width="full" bg-image="/assets/banner-background.webp" bg-theme="light"}
+
+::banner-title[Team portal]{size="3"}
+
+::banner-image[Abstract illustration](/assets/banner-image.webp)
+
+:::`}
+            />,
+        );
+
+        await banner.title.click();
+        await expect(banner.titleSizeButton).toHaveText('Heading 3');
+        await page.keyboard.press('Tab');
+        await expect(banner.titleSizeButton).toBeFocused();
+        await page.keyboard.press('Enter');
+        await banner.titleSize(1).click();
+        await expect(banner.title).toHaveAttribute('data-size', '1');
+        await expect(banner.titleSizeButton).toHaveText('Heading 1');
+
+        await banner.titleColorButton.click();
+        await banner.titleColor('Blue').click();
+
+        await expect(banner.title).toHaveAttribute('data-color', 'blue');
+        await expect(
+            page.getByText('::banner-title[Team portal]{size="1" color="blue"}'),
+        ).toBeVisible();
+
+        await banner.titleColorButton.click();
+        await expect(banner.titleColor('Blue')).toBeVisible();
+        await page.mouse.move(0, 0);
+        // Opening the menus can scroll the page; the screenshot starts at the top.
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await expectScreenshot({fullPage: true});
+
+        await banner.titleColor('Default').click();
+        await expect(banner.title).not.toHaveAttribute('data-color');
+    });
+
     test('should insert via toolbar @wysiwyg', async ({mount, editor, banner}) => {
         await mount(<BannerStories.Banner width={660} initial="" />);
         await editor.focus();

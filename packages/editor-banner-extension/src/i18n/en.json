@@ -6,6 +6,7 @@
   "full-width": "Full width",
   "text": "Text",
   "heading": "Title",
+  "heading-size": "Heading {{size}}",
   "description": "Description",
   "alignment": "Alignment",
   "vertical-alignment": "Vertically",
