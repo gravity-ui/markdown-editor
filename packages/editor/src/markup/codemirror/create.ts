@@ -61,6 +61,7 @@ import {PairingCharactersExtension} from './pairing-chars';
 import {ReactRendererFacet} from './react-facet';
 import {SearchPanelPlugin} from './search-plugin/plugin';
 import {smartReindent} from './smart-reindent';
+import {TabFocusModeEnabledFacet} from './tab-focus-mode';
 import {type YfmLangOptions, yfmLang} from './yfm';
 
 export type {YfmLangOptions};
@@ -144,7 +145,7 @@ export function createCodemirror(params: CreateCodemirrorParams) {
     extensions.push(
         syntaxHighlighting(gravityHighlightStyle),
         LoggerFacet.of(logger),
-        keymap.of([
+        keymap.compute([TabFocusModeEnabledFacet], (editorState) => [
             {key: f.toCM(A.Bold)!, run: withLogger(ActionName.bold, toggleBold)},
             {key: f.toCM(A.Italic)!, run: withLogger(ActionName.italic, toggleItalic)},
             {key: f.toCM(A.Strike)!, run: withLogger(ActionName.strike, toggleStrikethrough)},
@@ -192,13 +193,13 @@ export function createCodemirror(params: CreateCodemirrorParams) {
             // toggleBlockComment, is the only one left without. Its command stays reachable via
             // Mod-/, since markdown has no line comment syntax and toggleComment then falls back
             // to block comments.
-            // Tab focus mode uses Control+Shift+M on macOS, so keep Option+Shift+M available
-            // for text input.
             ...defaultKeymap.filter(
                 (binding) =>
                     !(
                         isMac() &&
-                        ((binding.mac || binding.key) === 'Alt-A' || binding.mac === 'Shift-Alt-m')
+                        ((binding.mac || binding.key) === 'Alt-A' ||
+                            (editorState.facet(TabFocusModeEnabledFacet) &&
+                                binding.mac === 'Shift-Alt-m'))
                     ),
             ),
             ...(disabledExtensions.history ? [] : historyKeymap),

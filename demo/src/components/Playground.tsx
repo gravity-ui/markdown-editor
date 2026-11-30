@@ -282,6 +282,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
                 uploadFile: fileUploadHandler,
             },
             experimental: {
+                tabFocusMode: true,
                 directiveSyntax,
                 preserveEmptyRows,
                 prepareRawMarkup: prepareRawMarkup
@@ -316,6 +317,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
             experimental?.beforeEditorModeChange,
             experimental?.prepareRawMarkup,
             experimental?.preserveEmptyRows,
+            experimental?.tabFocusMode,
             directiveSyntax,
             disableMarkdownItAttrs,
             markupParseHtmlOnPaste,

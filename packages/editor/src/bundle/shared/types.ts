@@ -23,7 +23,7 @@ export type ModeCoreOptions = Pick<
     logger: Logger2.ILogger;
     renderStorage: ReactRenderStorage;
     directiveSyntax: DirectiveSyntaxContext;
-    tabFocusMode: TabFocusModeState;
+    tabFocusMode?: TabFocusModeState;
 };
 
 /** @internal */

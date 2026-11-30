@@ -330,9 +330,82 @@ describe('MarkdownEditorView', () => {
         expect(globalActions).toEqual(actions);
     });
 
+    describe.each([
+        {flag: 'unset', experimental: undefined},
+        {flag: 'false', experimental: {tabFocusMode: false}},
+    ] as const)('with the Tab focus flag $flag', ({experimental}) => {
+        it.each([
+            {mode: 'wysiwyg', mobile: false},
+            {mode: 'markup', mobile: false},
+            {mode: 'wysiwyg', mobile: true},
+            {mode: 'markup', mobile: true},
+        ] as const)(
+            'should omit Tab focus UI and preserve consumer attributes in $mode mode with mobile $mobile',
+            async ({mode, mobile}) => {
+                document.body.appendChild(container);
+                const options: MarkdownEditorOptions = {
+                    initial: {mode, tabFocusMode: 'focus', toolbarVisible: false},
+                    experimental,
+                    mobile,
+                };
+                renderEditor({options, visible: false});
+                const on = vi.spyOn(testEditor, 'on');
+                renderEditor({options, view: {settingsVisible: ['tab-focus']}});
+
+                expect(testEditor.tabFocusMode).toBe('indent');
+                expect(getContent().hasAttribute('aria-description')).toBe(false);
+                expect(getContent().hasAttribute('aria-keyshortcuts')).toBe(false);
+                expect(
+                    container.querySelector('span.g-md-visually-hidden[role="status"]'),
+                ).toBeNull();
+                expect(on).not.toHaveBeenCalledWith('change-tab-focus-mode', expect.any(Function));
+
+                const changes = vi.fn();
+                testEditor.on('change-tab-focus-mode', changes);
+                act(() => testEditor.setTabFocusMode('focus'));
+
+                expect(testEditor.tabFocusMode).toBe('indent');
+                expect(changes).not.toHaveBeenCalled();
+
+                const button = container.querySelector<HTMLButtonElement>(
+                    '[data-qa="g-md-settings-button"]',
+                );
+                if (!button) throw new Error('Settings button is missing');
+                await act(async () => button.click());
+                const settings = document.querySelector('[data-qa="g-md-settings-content"]');
+                expect(settings).not.toBeNull();
+                expect(settings?.querySelector('input[type="checkbox"]')).toBeNull();
+
+                const attributes = {
+                    'aria-description': 'Consumer description',
+                    'aria-describedby': 'consumer-help',
+                    'aria-keyshortcuts': 'Alt+S',
+                };
+                renderEditor({
+                    options,
+                    view: {settingsVisible: ['tab-focus'], contenteditableAttributes: attributes},
+                });
+
+                for (const [name, value] of Object.entries(attributes)) {
+                    expect(getContent().getAttribute(name)).toBe(value);
+                }
+            },
+        );
+    });
+
     describe('Tab focus mode announcements', () => {
         const focusMessage = 'Enabled Tab navigation';
         const indentMessage = 'Disabled Tab navigation';
+
+        function renderTabFocusEditor(props: HarnessProps) {
+            renderEditor({
+                ...props,
+                options: {
+                    ...props.options,
+                    experimental: {...props.options.experimental, tabFocusMode: true},
+                },
+            });
+        }
 
         beforeEach(() => {
             configure({lang: 'en'});
@@ -347,7 +420,7 @@ describe('MarkdownEditorView', () => {
                     'aria-keyshortcuts': 'Alt+S',
                     'aria-label': 'Consumer editor',
                 });
-                renderEditor({
+                renderTabFocusEditor({
                     options: {
                         initial: {mode, toolbarVisible: false},
                         wysiwygConfig: {extensionOptions: {baseStyles: {attributes}}},
@@ -366,14 +439,14 @@ describe('MarkdownEditorView', () => {
             const options: MarkdownEditorOptions = {
                 initial: {mode: 'markup', toolbarVisible: false},
             };
-            renderEditor({options, visible: false});
+            renderTabFocusEditor({options, visible: false});
             const editor = testEditor;
 
             editor.on('change-tab-focus-mode', () => {
                 if (editor.tabFocusMode === 'focus') editor.setTabFocusMode('indent');
             });
 
-            renderEditor({options});
+            renderTabFocusEditor({options});
             act(() => editor.setTabFocusMode('focus'));
 
             expect(editor.tabFocusMode).toBe('indent');
@@ -388,6 +461,7 @@ describe('MarkdownEditorView', () => {
             ({initialMode, mode, message}) => {
                 function Owner() {
                     const editor = useMarkdownEditor({
+                        experimental: {tabFocusMode: true},
                         initial: {
                             mode: 'markup',
                             tabFocusMode: initialMode,
@@ -425,7 +499,7 @@ describe('MarkdownEditorView', () => {
         it.each(['indent', 'focus'] as const)(
             'should apply the initial %s Tab mode synchronously when markup is created',
             (tabFocusMode) => {
-                renderEditor({
+                renderTabFocusEditor({
                     options: {initial: {mode: 'markup', tabFocusMode, toolbarVisible: false}},
                 });
                 const event = new KeyboardEvent('keydown', {
@@ -447,7 +521,7 @@ describe('MarkdownEditorView', () => {
             'should ignore the Tab mode shortcut in the settings popup for %s mode',
             async (mode) => {
                 document.body.appendChild(container);
-                renderEditor({
+                renderTabFocusEditor({
                     options: {initial: {mode, toolbarVisible: false}},
                     view: {settingsVisible: ['tab-focus']},
                 });
@@ -494,7 +568,7 @@ describe('MarkdownEditorView', () => {
         );
 
         it('should share the Tab mode between both engines after keyboard changes', async () => {
-            renderEditor({
+            renderTabFocusEditor({
                 options: {initial: {tabFocusMode: 'focus', toolbarVisible: false}},
             });
             const changes = vi.fn();
@@ -534,7 +608,7 @@ describe('MarkdownEditorView', () => {
         it.each(['indent', 'focus'] as const)(
             'should mount one empty live region outside the editor with initial mode %s',
             (tabFocusMode) => {
-                renderEditor({options: {initial: {tabFocusMode, toolbarVisible: false}}});
+                renderTabFocusEditor({options: {initial: {tabFocusMode, toolbarVisible: false}}});
                 const announcer = getAnnouncer();
                 const editorElement = container.querySelector('.g-md-editor-component');
 
@@ -559,11 +633,18 @@ describe('MarkdownEditorView', () => {
                 indent: 'Выключена навигация по Tab',
             },
         ] as const)('in $lang', ({lang, focus, indent}) => {
-            it.each(['wysiwyg', 'markup'] as const)(
-                'should expose localized Tab attributes without reactive props in %s mode',
-                (mode) => {
+            it.each([
+                {mode: 'wysiwyg', mobile: false},
+                {mode: 'markup', mobile: false},
+                {mode: 'wysiwyg', mobile: true},
+                {mode: 'markup', mobile: true},
+            ] as const)(
+                'should expose localized Tab attributes without reactive props in $mode mode with mobile $mobile',
+                ({mode, mobile}) => {
                     configure({lang});
-                    renderEditor({options: {initial: {mode, toolbarVisible: false}}});
+                    renderTabFocusEditor({
+                        options: {initial: {mode, toolbarVisible: false}, mobile},
+                    });
                     const shortcut = formatter.toText(Action.ToggleTabFocusMode);
                     const description =
                         lang === 'en'
@@ -580,7 +661,7 @@ describe('MarkdownEditorView', () => {
                 'should announce API and keyboard changes in %s mode',
                 async (mode) => {
                     configure({lang});
-                    renderEditor({options: {initial: {mode, toolbarVisible: false}}});
+                    renderTabFocusEditor({options: {initial: {mode, toolbarVisible: false}}});
                     const announcer = getAnnouncer();
 
                     act(() => testEditor.setTabFocusMode('focus'));
@@ -596,7 +677,7 @@ describe('MarkdownEditorView', () => {
         });
 
         it('should keep the live region across editor and preview mode changes with hidden settings', () => {
-            renderEditor({
+            renderTabFocusEditor({
                 options: {
                     initial: {mode: 'wysiwyg', toolbarVisible: false},
                     markupConfig: {renderPreview: () => <span data-qa="preview">Preview</span>},
@@ -621,7 +702,7 @@ describe('MarkdownEditorView', () => {
         });
 
         it('should leave the live region unchanged while editing or selecting the same Tab mode', async () => {
-            renderEditor({options: {initial: {mode: 'markup', toolbarVisible: false}}});
+            renderTabFocusEditor({options: {initial: {mode: 'markup', toolbarVisible: false}}});
             act(() => testEditor.setTabFocusMode('focus'));
             const announcer = getAnnouncer();
             const onMutation = vi.fn();
@@ -641,13 +722,13 @@ describe('MarkdownEditorView', () => {
         });
 
         it('should reset the announcement and unsubscribe when the editor instance changes', () => {
-            renderEditor({options: {initial: {toolbarVisible: false}}, deps: [1]});
+            renderTabFocusEditor({options: {initial: {toolbarVisible: false}}, deps: [1]});
             const previousEditor = testEditor;
             act(() => previousEditor.setTabFocusMode('focus'));
             expect(getAnnouncer().textContent).toBe(focusMessage);
             const off = vi.spyOn(previousEditor, 'off');
 
-            renderEditor({
+            renderTabFocusEditor({
                 options: {initial: {tabFocusMode: 'focus', toolbarVisible: false}},
                 deps: [2],
             });

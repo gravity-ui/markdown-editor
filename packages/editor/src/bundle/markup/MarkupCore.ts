@@ -22,7 +22,9 @@ export class MarkupCore implements ModeCore<Editor> {
     readonly #getInitialMarkup: () => MarkupString;
     readonly #emojiDefs?: Record<string, string>;
     readonly #syncTabFocusMode = () => {
-        this.#editor?.cm.setTabFocusMode(this.#options.tabFocusMode.getMode() === 'focus');
+        if (this.#options.tabFocusMode) {
+            this.#editor?.cm.setTabFocusMode(this.#options.tabFocusMode.getMode() === 'focus');
+        }
     };
 
     constructor(
@@ -57,7 +59,9 @@ export class MarkupCore implements ModeCore<Editor> {
                 directiveSyntax,
                 tabFocusMode,
             } = this.#options;
-            const markupTabFocus = createMarkupTabFocusMode(tabFocusMode);
+            const markupTabFocus = tabFocusMode
+                ? createMarkupTabFocusMode(tabFocusMode)
+                : undefined;
             const events = this.#events;
             const preserveEmptyRows = experimental.preserveEmptyRows || false;
             const uploadFile = handlers.uploadFile;
@@ -82,7 +86,10 @@ export class MarkupCore implements ModeCore<Editor> {
                     needImageDimensions,
                     parseHtmlOnPaste: markupConfig.parseHtmlOnPaste,
                     enableNewImageSizeCalculation,
-                    extensions: [markupTabFocus.extension, ...(markupConfig.extensions ?? [])],
+                    extensions: [
+                        ...(markupTabFocus ? [markupTabFocus.extension] : []),
+                        ...(markupConfig.extensions ?? []),
+                    ],
                     disabledExtensions: markupConfig.disabledExtensions,
                     keymaps: markupConfig.keymaps,
                     preserveEmptyRows,
@@ -99,8 +106,10 @@ export class MarkupCore implements ModeCore<Editor> {
                     searchPanel: markupConfig.searchPanel,
                 }),
             );
-            this.#syncTabFocusMode();
-            tabFocusMode.on('change', this.#syncTabFocusMode);
+            if (tabFocusMode) {
+                this.#syncTabFocusMode();
+                tabFocusMode.on('change', this.#syncTabFocusMode);
+            }
         }
         return this.#editor;
     }
@@ -126,7 +135,7 @@ export class MarkupCore implements ModeCore<Editor> {
     }
 
     destroy(): void {
-        this.#options.tabFocusMode.off('change', this.#syncTabFocusMode);
+        this.#options.tabFocusMode?.off('change', this.#syncTabFocusMode);
         this.#editor?.codemirror.destroy();
         this.#editor = undefined;
     }

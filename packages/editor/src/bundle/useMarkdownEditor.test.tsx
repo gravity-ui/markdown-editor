@@ -6,6 +6,8 @@ import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
+import {Action, formatter} from 'src/shortcuts';
+
 import type {MarkdownEditorInstance, MarkdownEditorOptions} from './types';
 import {useMarkdownEditor} from './useMarkdownEditor';
 
@@ -208,6 +210,7 @@ describe('useMarkdownEditor', () => {
         const wysiwygExtension = vi.fn();
         const extensionOptions = {baseStyles: {attributes: {'data-consumer': 'true'}}};
         render({
+            experimental: {tabFocusMode: true},
             initial: {mode: 'markup', tabFocusMode: 'focus'},
             markupConfig: {
                 extensions: [
@@ -265,6 +268,73 @@ describe('useMarkdownEditor', () => {
         expect(wysiwygTab.defaultPrevented).toBe(false);
     });
 
+    describe.each([undefined, false] as const)('when tabFocusMode is %s', (tabFocusMode) => {
+        it.each(['markup', 'wysiwyg'] as const)(
+            'should preserve native %s controls when Tab navigation is not enabled',
+            (mode) => {
+                const markupViews: EditorView[] = [];
+                const shortcut = vi.fn(() => true);
+                const tab = vi.fn(() => true);
+                const cmShortcut = formatter.toCM(Action.ToggleTabFocusMode);
+                const pmShortcut = formatter.toPM(Action.ToggleTabFocusMode);
+                if (!cmShortcut || !pmShortcut) throw new Error('Tab focus shortcut is missing');
+
+                render({
+                    experimental: tabFocusMode === undefined ? undefined : {tabFocusMode},
+                    initial: {mode, markup: 'Initial content', tabFocusMode: 'focus'},
+                    markupConfig: {
+                        extensions: [
+                            ViewPlugin.define((view) => {
+                                markupViews.push(view);
+                                return {};
+                            }),
+                            Prec.highest(
+                                keymap.of([
+                                    {key: cmShortcut, run: shortcut},
+                                    {key: 'Tab', run: tab},
+                                ]),
+                            ),
+                        ],
+                    },
+                    wysiwygConfig: {
+                        extensions: (builder) =>
+                            builder.addKeymap(
+                                () => ({[pmShortcut]: shortcut, Tab: tab}),
+                                builder.Priority.Highest,
+                            ),
+                    },
+                });
+                editor.getValue();
+                const content =
+                    mode === 'markup' ? markupViews[0]?.contentDOM : editor._wysiwygView?.dom;
+                if (!content) throw new Error('Editable view is missing');
+                const changes = vi.fn();
+                editor.on('change-tab-focus-mode', changes);
+
+                expect(editor.tabFocusMode).toBe('indent');
+                expect(content.hasAttribute('aria-description')).toBe(false);
+                expect(content.hasAttribute('aria-keyshortcuts')).toBe(false);
+
+                editor.setTabFocusMode('focus');
+                const toggle = pressKey(content, {
+                    key: 'm',
+                    code: 'KeyM',
+                    keyCode: 77,
+                    ctrlKey: true,
+                    shiftKey: pmShortcut.includes('shift-'),
+                });
+                const tabKey = pressKey(content, {key: 'Tab', code: 'Tab', keyCode: 9});
+
+                expect(shortcut).toHaveBeenCalledOnce();
+                expect(tab).toHaveBeenCalledOnce();
+                expect(toggle.defaultPrevented).toBe(true);
+                expect(tabKey.defaultPrevented).toBe(true);
+                expect(editor.tabFocusMode).toBe('indent');
+                expect(changes).not.toHaveBeenCalled();
+            },
+        );
+    });
+
     it('should skip same-mode requests and veto only an explicit false', () => {
         const requests: {mode: string; reason: string}[] = [];
         let allow: false | undefined = false;
@@ -291,6 +361,12 @@ describe('useMarkdownEditor', () => {
 
     function render(options: MarkdownEditorOptions, deps?: DependencyList) {
         act(() => root.render(<Harness options={options} deps={deps} />));
+    }
+
+    function pressKey(content: HTMLElement, init: KeyboardEventInit) {
+        const event = new KeyboardEvent('keydown', {bubbles: true, cancelable: true, ...init});
+        content.dispatchEvent(event);
+        return event;
     }
 
     function Harness({options, deps}: {options: MarkdownEditorOptions; deps?: DependencyList}) {

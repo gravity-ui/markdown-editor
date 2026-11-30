@@ -86,6 +86,39 @@ describe('markup editor keymap on macOS', () => {
         view.destroy();
     });
 
+    it.each(['Â', 'M'])(
+        'should preserve native Opt+Shift+M with key %s when Tab focus mode is not connected',
+        (key) => {
+            const view = createView('text');
+            onTestFinished(() => view.destroy());
+            view.focus();
+            const event = new KeyboardEvent('keydown', {
+                key,
+                code: 'KeyM',
+                keyCode: 77,
+                altKey: true,
+                shiftKey: true,
+                bubbles: true,
+                cancelable: true,
+            });
+
+            view.contentDOM.dispatchEvent(event);
+
+            expect(event.defaultPrevented).toBe(true);
+            const tab = new KeyboardEvent('keydown', {
+                key: 'Tab',
+                code: 'Tab',
+                keyCode: 9,
+                bubbles: true,
+                cancelable: true,
+            });
+            view.contentDOM.dispatchEvent(tab);
+
+            expect(tab.defaultPrevented).toBe(false);
+            expect(view.state.sliceDoc()).toBe('text');
+        },
+    );
+
     it.each([
         {key: 'Â', mode: 'indent'},
         {key: 'M', mode: 'indent'},

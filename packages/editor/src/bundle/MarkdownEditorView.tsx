@@ -175,7 +175,7 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
             splitModeEnabled: editor.splitModeEnabled,
             stickyToolbar,
             toolbarVisibility: editor.toolbarVisible && !showPreview,
-            tabFocusMode: editor.tabFocusMode,
+            tabFocusMode: editor.tabFocusModeEnabled ? editor.tabFocusMode : undefined,
             disableMark: editor.mobile,
         };
 
@@ -432,7 +432,7 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
                         </>
                     )}
                 </div>
-                <TabFocusModeAnnouncer editor={editor} />
+                {editor.tabFocusModeEnabled && <TabFocusModeAnnouncer editor={editor} />}
             </ErrorBoundary>
         );
     },

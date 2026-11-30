@@ -36,6 +36,7 @@ export interface EditorInt
     readonly currentMode: EditorMode;
     readonly toolbarVisible: boolean;
     readonly tabFocusMode: TabFocusMode;
+    readonly tabFocusModeEnabled: boolean;
     readonly splitModeEnabled: boolean;
     readonly splitMode: SplitMode;
     readonly preset: EditorPreset;
@@ -99,7 +100,7 @@ export class EditorImpl implements EditorInt {
     readonly #markupState: EditorMarkupState;
     #editorMode: EditorMode;
     #toolbarVisible: boolean;
-    readonly #tabFocusMode: TabFocusModeState;
+    readonly #tabFocusMode?: TabFocusModeState;
     #splitModeEnabled: boolean;
     #splitMode: SplitMode;
     #previewVisible: boolean;
@@ -195,7 +196,11 @@ export class EditorImpl implements EditorInt {
     }
 
     get tabFocusMode(): TabFocusMode {
-        return this.#tabFocusMode.getMode();
+        return this.#tabFocusMode?.getMode() ?? 'indent';
+    }
+
+    get tabFocusModeEnabled(): boolean {
+        return this.#tabFocusMode !== undefined;
     }
 
     get splitModeEnabled(): boolean {
@@ -350,7 +355,7 @@ export class EditorImpl implements EditorInt {
     }
 
     setTabFocusMode(mode: TabFocusMode): void {
-        this.#tabFocusMode.setMode(mode);
+        this.#tabFocusMode?.setMode(mode);
     }
 
     changeEditorMode({emit = true, ...opts}: ChangeEditorModeOptions): void {

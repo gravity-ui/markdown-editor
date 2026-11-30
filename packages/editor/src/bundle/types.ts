@@ -62,7 +62,10 @@ export type MarkdownEditorInitialOptions = {
     mode?: MarkdownEditorMode;
     /** Default – true */
     toolbarVisible?: boolean;
-    /** Default – indent */
+    /**
+     * Initial Tab behavior. Used only when experimental.tabFocusMode is enabled.
+     * @default indent
+     */
     tabFocusMode?: TabFocusMode;
     /**
      * Default – false
@@ -78,6 +81,11 @@ export type MarkdownEditorHandlers = {
 };
 
 export type MarkdownEditorExperimentalOptions = {
+    /**
+     * Enables Tab navigation mode, its shortcut, setting, hints and announcements.
+     * @default false
+     */
+    tabFocusMode?: boolean;
     /**
      * If we need to set dimensions for uploaded images
      * @default false

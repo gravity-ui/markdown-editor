@@ -44,7 +44,7 @@ export type BundlePresetOptions = ExtensionsOptions &
         needToSetDimensionsForUploadedImages?: boolean;
         enableNewImageSizeCalculation?: boolean;
         directiveSyntax: DirectiveSyntaxContext;
-        tabFocusMode: TabFocusModeState;
+        tabFocusMode?: TabFocusModeState;
         // MAJOR: remove markdown-it-attrs
         disableMdAttrs?: boolean;
         mobile?: boolean;
@@ -286,5 +286,7 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
         onCancel: opts.onCancel,
         ignoreKeysList,
     });
-    builder.use(TabFocusMode, {state: opts.tabFocusMode});
+    if (opts.tabFocusMode) {
+        builder.use(TabFocusMode, {state: opts.tabFocusMode});
+    }
 };

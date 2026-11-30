@@ -130,7 +130,7 @@ type SettingsContentProps = ClassNameProps &
         toolbarVisibility: boolean;
         settingsVisible?: SettingItems[] | boolean;
         onToolbarVisibilityChange: (val: boolean) => void;
-        tabFocusMode: TabFocusMode;
+        tabFocusMode?: TabFocusMode;
         onTabFocusModeChange: (mode: TabFocusMode) => void;
         splitMode?: MarkdownEditorSplitMode;
         splitModeEnabled?: boolean;
@@ -163,7 +163,9 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
     const showModeSetting = isSettingsArray ? settingsVisible?.includes('mode') : true;
     const showToolbarSetting = isSettingsArray ? settingsVisible?.includes('toolbar') : true;
     const showSplitModeSetting = isSettingsArray ? settingsVisible?.includes('split') : true;
-    const showTabFocusSetting = isSettingsArray ? settingsVisible?.includes('tab-focus') : true;
+    const showTabFocusSetting =
+        tabFocusMode !== undefined &&
+        (isSettingsArray ? settingsVisible?.includes('tab-focus') : true);
     const tabFocusShortcut = formatter.toText(Action.ToggleTabFocusMode) ?? '';
 
     return (

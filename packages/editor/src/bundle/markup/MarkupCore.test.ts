@@ -28,7 +28,7 @@ describe('MarkupCore: Tab focus mode', () => {
     });
 
     function createCore(
-        state: TabFocusModeState,
+        state: TabFocusModeState | undefined,
         doc = '',
         markupConfig: MarkupCoreOptions['markupConfig'] = {},
     ) {
@@ -68,6 +68,38 @@ describe('MarkupCore: Tab focus mode', () => {
     function pressTab(view: EditorView) {
         return pressKey(view, {key: 'Tab', code: 'Tab', keyCode: 9});
     }
+
+    it('should preserve native Tab behavior without feature state', () => {
+        const setTabFocusMode = vi.spyOn(EditorView.prototype, 'setTabFocusMode');
+        const core = createCore(undefined);
+        const view = getView(core);
+
+        expect(view.contentDOM.hasAttribute('aria-description')).toBe(false);
+        expect(view.contentDOM.hasAttribute('aria-keyshortcuts')).toBe(false);
+        expect(setTabFocusMode).not.toHaveBeenCalled();
+        expect(
+            pressKey(view, {
+                key: 'M',
+                code: 'KeyM',
+                keyCode: 77,
+                ctrlKey: true,
+                shiftKey: true,
+            }).defaultPrevented,
+        ).toBe(false);
+        expect(setTabFocusMode).not.toHaveBeenCalled();
+        expect(pressTab(view).defaultPrevented).toBe(true);
+        expect(view.state.sliceDoc()).toBe('\t');
+
+        view.setTabFocusMode(true);
+
+        expect(setTabFocusMode).toHaveBeenCalledExactlyOnceWith(true);
+        expect(pressTab(view).defaultPrevented).toBe(false);
+        expect(view.state.sliceDoc()).toBe('\t');
+
+        core.destroy();
+
+        expect(setTabFocusMode).toHaveBeenCalledOnce();
+    });
 
     it('should initialize default Tab attributes before the view is mounted', () => {
         const view = createCore(new TabFocusModeState()).getEditor().cm;
