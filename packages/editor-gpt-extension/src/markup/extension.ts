@@ -1,3 +1,4 @@
+import {ReactRendererFacet} from '@gravity-ui/markdown-editor';
 import {keymap} from '@gravity-ui/markdown-editor/cm/view';
 
 import type {CommonAnswer} from '../components/ErrorScreen/types';
@@ -15,7 +16,7 @@ export function mGptExtension<
     PromptData extends unknown = unknown,
 >(props: GptWidgetOptions<AnswerData, PromptData>) {
     return [
-        mGptPlugin(props).extension,
+        mGptPlugin(props, {getRenderer: (state) => state.facet(ReactRendererFacet)}).extension,
         keymap.of([
             {
                 key: gptHotKeys.openGptKey,

@@ -11,6 +11,7 @@ import {
     full,
 } from '@gravity-ui/markdown-editor/toolbars';
 import {
+    type GptWidgetOptions,
     gptExtension,
     gptItemMarkup,
     gptItemView,
@@ -18,7 +19,8 @@ import {
     mGptExtension,
 } from '@gravity-ui/markdown-editor-gpt-extension';
 
-import {PlaygroundLayout} from '../../components/PlaygroundLayout';
+import {PlaygroundLayout, type PlaygroundLayoutProps} from '../../components/PlaygroundLayout';
+import {useEditorHandle} from '../../hooks/useEditorHandle';
 import {useLogs} from '../../hooks/useLogs';
 
 import {initialMdContent} from './content';
@@ -38,20 +40,41 @@ const toolbarsPreset: ToolbarsPreset = {
     },
 };
 
-export const GPT = memo(() => {
+const compactPreset: ToolbarsPreset = {
+    items: toolbarsPreset.items,
+    orders: {
+        [Toolbar.wysiwygMain]: [[Action.gpt]],
+        [Toolbar.markupMain]: [[Action.gpt]],
+    },
+};
+
+function EditorOnlyLayout({editor, view}: PlaygroundLayoutProps) {
+    useEditorHandle(editor);
+    return <>{view({})}</>;
+}
+
+type Props = {
+    initialMarkup?: string;
+    options?: GptWidgetOptions;
+    compact?: boolean;
+};
+
+export const GPT = memo(({initialMarkup = initialMdContent, options, compact = false}: Props) => {
     const [showedAlertGpt, setShowedAlertGpt] = useState(true);
 
-    const gptExtensionProps = gptWidgetProps({
-        showedGptAlert: Boolean(showedAlertGpt),
-        onCloseGptAlert: () => {
-            setShowedAlertGpt(false);
-        },
-    });
+    const gptExtensionProps =
+        options ??
+        gptWidgetProps({
+            showedGptAlert: Boolean(showedAlertGpt),
+            onCloseGptAlert: () => {
+                setShowedAlertGpt(false);
+            },
+        });
 
     const markupExtension = mGptExtension(gptExtensionProps);
 
     const editor = useMarkdownEditor({
-        initial: {markup: initialMdContent},
+        initial: {markup: initialMarkup},
         markupConfig: {extensions: markupExtension},
         wysiwygConfig: {
             extensions: (builder) => builder.use(gptExtension, gptExtensionProps),
@@ -60,17 +83,18 @@ export const GPT = memo(() => {
 
     useLogs(editor.logger);
 
+    const Layout = compact ? EditorOnlyLayout : PlaygroundLayout;
     return (
-        <PlaygroundLayout
+        <Layout
             editor={editor}
             view={({className}) => (
                 <MarkdownEditorView
-                    autofocus
-                    stickyToolbar
-                    settingsVisible
+                    autofocus={!compact}
+                    stickyToolbar={!compact}
+                    settingsVisible={compact ? undefined : true}
                     editor={editor}
                     className={className}
-                    toolbarsPreset={toolbarsPreset}
+                    toolbarsPreset={compact ? compactPreset : toolbarsPreset}
                 />
             )}
         />
