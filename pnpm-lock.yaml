@@ -776,7 +776,7 @@ importers:
         specifier: ^2.12.0
         version: 2.23.0(react@18.2.0)
       '@gravity-ui/markdown-plugin-banner':
-        specifier: workspace:^*
+        specifier: workspace:^
         version: link:../plugin-banner
       tslib:
         specifier: catalog:ts

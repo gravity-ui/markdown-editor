@@ -1,7 +1,9 @@
 {
   "packages/editor": "15.50.0",
+  "packages/editor-banner-extension": "0.0.0",
   "packages/latex-extension": "0.1.1",
   "packages/page-constructor-extension": "0.1.1",
+  "packages/plugin-banner": "0.0.0",
   "packages/viewer": "0.0.0",
   "packages/viewer-yfm-html-extension": "0.0.0",
   "packages/viewer-yfm-latex-extension": "0.0.0",
