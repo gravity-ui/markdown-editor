@@ -41,14 +41,14 @@ export const bannerTooltipPlugin = (
             }),
     });
 
-export const bannerTitleTooltipPlugin = () =>
+export const bannerTitleTooltipPlugin = ({actions}: ExtensionDeps) =>
     new Plugin({
         view: (view) =>
             new BaseTooltipPlugin.BaseTooltipPluginView(view, {
                 idPrefix: 'banner-title-tooltip',
                 nodeType: view.state.schema.nodes[bannerTitleTokenName],
                 content: (editorView, {node, pos}) => (
-                    <BannerTitleToolbar view={editorView} node={node} pos={pos} />
+                    <BannerTitleToolbar view={editorView} actions={actions} node={node} pos={pos} />
                 ),
             }),
     });

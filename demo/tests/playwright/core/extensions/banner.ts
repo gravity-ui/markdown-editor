@@ -27,7 +27,7 @@ export class BannerBlock {
         this.toolbar = page.getByTestId('g-md-toolbar-banner');
         this.title = this.blocks.getByRole('heading');
         const titleToolbar = page.getByTestId('g-md-toolbar-banner-title');
-        this.titleSizeButton = titleToolbar.getByRole('button', {name: /^Title size/});
+        this.titleSizeButton = titleToolbar.getByTestId('g-md-banner-title-size');
         this.titleColorButton = titleToolbar.getByRole('button', {name: 'Text color'});
         this.settingsButton = this.toolbar.getByRole('button', {name: 'Settings', exact: true});
         this.removeButton = this.toolbar.getByRole('button', {name: 'Delete', exact: true});
@@ -41,9 +41,7 @@ export class BannerBlock {
     }
 
     titleSize(level: number) {
-        return this.page
-            .getByTestId('g-md-banner-title-size-menu')
-            .getByText(`Heading ${level}`, {exact: true});
+        return this.page.getByRole('option', {name: `Heading ${level}`, exact: true});
     }
 
     titleColor(name: string) {

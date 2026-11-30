@@ -1,5 +1,6 @@
 .g-md-banner-toolbar {
-    margin: var(--g-spacing-1);
+    // As the selection menu of the editor: all the toolbars have the same height.
+    margin: var(--g-spacing-half);
 
     &_title {
         display: flex;

@@ -77,13 +77,13 @@ test.describe('Banner', () => {
         );
 
         await banner.title.click();
-        await expect(banner.titleSizeButton).toHaveAccessibleName('Title size: Heading 3');
+        await expect(banner.titleSizeButton).toHaveText('Heading 3');
         await page.keyboard.press('Tab');
         await expect(banner.titleSizeButton).toBeFocused();
         await page.keyboard.press('Enter');
         await banner.titleSize(1).click();
         await expect(banner.title).toHaveAttribute('data-size', '1');
-        await expect(banner.titleSizeButton).toHaveAccessibleName('Title size: Heading 1');
+        await expect(banner.titleSizeButton).toHaveText('Heading 1');
 
         await banner.titleColorButton.click();
         await banner.titleColor('Blue').click();
@@ -96,6 +96,8 @@ test.describe('Banner', () => {
         await banner.titleColorButton.click();
         await expect(banner.titleColor('Blue')).toBeVisible();
         await page.mouse.move(0, 0);
+        // Opening the menus can scroll the page; the screenshot starts at the top.
+        await page.evaluate(() => window.scrollTo(0, 0));
         await expectScreenshot({fullPage: true});
 
         await banner.titleColor('Default').click();
