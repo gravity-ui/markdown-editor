@@ -1,6 +1,7 @@
 import type {DependencyList} from 'react';
 
-import {type EditorView, ViewPlugin} from '@codemirror/view';
+import {Prec} from '@codemirror/state';
+import {type EditorView, ViewPlugin, keymap} from '@codemirror/view';
 import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -214,20 +215,37 @@ describe('useMarkdownEditor', () => {
                         markupViews.push(view);
                         return {};
                     }),
+                    Prec.highest(keymap.of([{key: 'Tab', run: () => true}])),
                 ],
             },
             wysiwygConfig: {extensions: wysiwygExtension, extensionOptions},
         });
         editor.getValue();
         expect(markupViews).toHaveLength(1);
-        const markupTab = new KeyboardEvent('keydown', {
-            key: 'Tab',
-            keyCode: 9,
-            bubbles: true,
-            cancelable: true,
+        const pressMarkupTab = () => {
+            const event = new KeyboardEvent('keydown', {
+                key: 'Tab',
+                keyCode: 9,
+                bubbles: true,
+                cancelable: true,
+            });
+            markupViews[0].contentDOM.dispatchEvent(event);
+            return event.defaultPrevented;
+        };
+        expect(pressMarkupTab()).toBe(false);
+
+        const changes: {mode: MarkdownEditorInstance['tabFocusMode']; tabPrevented: boolean}[] = [];
+        editor.on('change-tab-focus-mode', () => {
+            changes.push({mode: editor.tabFocusMode, tabPrevented: pressMarkupTab()});
         });
-        markupViews[0].contentDOM.dispatchEvent(markupTab);
-        expect(markupTab.defaultPrevented).toBe(false);
+
+        editor.setTabFocusMode('indent');
+        editor.setTabFocusMode('focus');
+
+        expect(changes).toEqual([
+            {mode: 'indent', tabPrevented: true},
+            {mode: 'focus', tabPrevented: false},
+        ]);
 
         editor.setEditorMode('wysiwyg');
         editor.getValue();
