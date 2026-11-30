@@ -174,6 +174,26 @@
         "types": "./build/cjs/react-renderer/index.d.ts",
         "default": "./build/cjs/react-renderer/index.js"
       }
+    },
+    "./extensions/additional/GPT/*": {
+      "import": {
+        "types": "./build/esm/extensions/additional/GPT-compat/*",
+        "default": "./build/esm/extensions/additional/GPT-compat/*"
+      },
+      "require": {
+        "types": "./build/cjs/extensions/additional/GPT-compat/*",
+        "default": "./build/cjs/extensions/additional/GPT-compat/*"
+      }
+    },
+    "./_/extensions/additional/GPT/*": {
+      "import": {
+        "types": "./build/esm/extensions/additional/GPT-compat/*",
+        "default": "./build/esm/extensions/additional/GPT-compat/*"
+      },
+      "require": {
+        "types": "./build/cjs/extensions/additional/GPT-compat/*",
+        "default": "./build/cjs/extensions/additional/GPT-compat/*"
+      }
     }
   },
   "main": "build/cjs/index.js",

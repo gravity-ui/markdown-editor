@@ -1,7 +1,7 @@
 import {icons} from 'src/bundle/config/icons';
 import {HeadingPreview} from 'src/bundle/config/previews/HeadingPreview';
 import {TextPreview} from 'src/bundle/config/previews/TextPreview';
-import {gptHotKeys} from 'src/extensions/additional/GPT/constants';
+import {gptHotKeys} from 'src/extensions/additional/GPT-compat/constants';
 import {i18n as i18nGpt} from 'src/i18n/gpt/extension';
 import {i18n as i18nHint} from 'src/i18n/hints';
 import {i18n} from 'src/i18n/menubar';
