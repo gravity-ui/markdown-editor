@@ -1,6 +1,6 @@
 import {expectTypeOf} from 'vitest';
 
-import type * as RootSource from '../../../src/example';
+import type * as RootSource from '../../../src/index';
 import type * as MarkupSource from '../../../src/markup/markup';
 import type * as SpecsSource from '../../../src/wysiwyg/specs';
 import type * as WysiwygSource from '../../../src/wysiwyg/wysiwyg';

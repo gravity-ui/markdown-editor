@@ -19,8 +19,8 @@
   },
   "exports": {
     ".": {
-      "import": "./build/esm/example.js",
-      "require": "./build/cjs/example.js"
+      "import": "./build/esm/index.js",
+      "require": "./build/cjs/index.js"
     },
     "./markup": {
       "import": "./build/esm/markup/markup.js",

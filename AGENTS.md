@@ -181,7 +181,7 @@ Create each part when the block needs it. Keep fixes and additional cases in the
           types.ts            # Types used by both the form and the panel
 ```
 
-Import internal names directly from their defining files, including `NodeView`, `plugin`, `types` and `const`. Internal `index.ts` files that forward imports hide dependencies and can pull unrelated code into the same bundle. Reserve explicit re-exports for public package entry points. Prefer named source files for those entries and map the public paths in `package.json`. Use `export type` for types.
+Import internal names directly from their defining files, including `NodeView`, `plugin`, `types` and `const`. Internal `index.ts` files that forward imports hide dependencies and can pull unrelated code into the same bundle. Reserve explicit re-exports for public package entry points. Use `src/index.ts` for the package root and named files for mode entries. Map the public paths in `package.json`. Use `export type` for types.
 
 Keep a form with the code that renders it. Group its fields in a settings directory when the owner also renders unrelated UI. Move a component to the mode's shared settings directory once two blocks use it. Each field imports its adjacent stylesheet. The form stylesheet owns the layout.
 
@@ -210,7 +210,7 @@ Keep mode entries independently importable. Each exports names directly from the
 
 ```text
 src/
-  <name>.ts                   # Package root: combined toolbar and both modes
+  index.ts                    # Package root: combined toolbar and both modes
   wysiwyg/
     wysiwyg.ts                # Public WYSIWYG entry
     specs.ts                  # Public specs or schema names, when provided
@@ -232,8 +232,8 @@ src/
     <function>.ts             # Shared by both modes
   i18n/
     <block>/
-      en.json
-      ru.json
+      en.ts
+      ru.ts
       i18n.ts
   toolbar/
     items.ts                  # Combine both modes
