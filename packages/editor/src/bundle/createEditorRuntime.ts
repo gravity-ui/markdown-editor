@@ -18,8 +18,8 @@ export function createEditorRuntime(props: MarkdownEditorOptions) {
             globalLogger.error(error);
         },
     });
-    const tabFocus = new TabFocusModeState(props.initial?.tabFocusMode, (mode) => {
-        runtimeEvents.emit('change-tab-focus-mode', {mode});
+    const tabFocus = new TabFocusModeState(props.initial?.tabFocusMode, () => {
+        runtimeEvents.emit('change-tab-focus-mode', null);
         runtimeEvents.emit('rerender', null);
     });
     const options: EditorOptions = {

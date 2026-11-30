@@ -445,7 +445,8 @@ function TabFocusModeAnnouncer({editor}: {editor: MarkdownEditorInstance}) {
 
     useEffect(() => {
         setAnnouncement('');
-        const onModeChange = ({mode}: {mode: TabFocusMode}) => {
+        const onModeChange = () => {
+            const mode = editor.tabFocusMode;
             setAnnouncement(
                 i18n(mode === 'focus' ? 'tab-focus-mode_focus' : 'tab-focus-mode_indent'),
             );
@@ -454,7 +455,7 @@ function TabFocusModeAnnouncer({editor}: {editor: MarkdownEditorInstance}) {
 
         const currentMode = editor.tabFocusMode;
         if (currentMode !== initialMode) {
-            onModeChange({mode: currentMode});
+            onModeChange();
         }
 
         return () => {

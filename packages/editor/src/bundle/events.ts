@@ -1,5 +1,3 @@
-import type {TabFocusMode} from '../utils/tab-focus-mode';
-
 import type {MarkdownEditorMode} from './preset-base-types';
 
 export type ToolbarActionData = {
@@ -17,7 +15,7 @@ export interface EventMap {
 
     'change-editor-mode': {mode: MarkdownEditorMode};
     'change-toolbar-visibility': {visible: boolean};
-    'change-tab-focus-mode': {mode: TabFocusMode};
+    'change-tab-focus-mode': null;
     'change-split-mode-enabled': {splitModeEnabled: boolean};
     'change-preview-visible': {visible: boolean};
 }

@@ -337,6 +337,24 @@ describe('MarkdownEditorView', () => {
             configure({lang: 'en'});
         });
 
+        it('should announce the current mode after a nested mode change', () => {
+            const options: MarkdownEditorOptions = {
+                initial: {mode: 'markup', toolbarVisible: false},
+            };
+            renderEditor({options, visible: false});
+            const editor = testEditor;
+
+            editor.on('change-tab-focus-mode', () => {
+                if (editor.tabFocusMode === 'focus') editor.setTabFocusMode('indent');
+            });
+
+            renderEditor({options});
+            act(() => editor.setTabFocusMode('focus'));
+
+            expect(editor.tabFocusMode).toBe('indent');
+            expect(getAnnouncer().textContent).toBe(indentMessage);
+        });
+
         it.each([
             {initialMode: 'indent', mode: 'focus', message: focusMessage},
             {initialMode: 'focus', mode: 'indent', message: indentMessage},
@@ -446,7 +464,7 @@ describe('MarkdownEditorView', () => {
                 expect(press().defaultPrevented).toBe(false);
                 expect(testEditor.tabFocusMode).toBe('focus');
                 expect(checkbox.checked).toBe(true);
-                expect(changes.mock.calls).toEqual([[{mode: 'focus'}]]);
+                expect(changes.mock.calls).toEqual([[null]]);
             },
         );
 
@@ -485,7 +503,7 @@ describe('MarkdownEditorView', () => {
             await act(async () => testEditor.setEditorMode('markup'));
             expect(testEditor.tabFocusMode).toBe('focus');
             expect(pressTab()).toBe(false);
-            expect(changes.mock.calls).toEqual([[{mode: 'indent'}], [{mode: 'focus'}]]);
+            expect(changes.mock.calls).toEqual([[null], [null]]);
         });
 
         it.each(['indent', 'focus'] as const)(
