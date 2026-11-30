@@ -30,14 +30,9 @@ export const Editor: React.FC<EditorProps> = (props) => {
             extensions: markupGptExtension,
         },
 
-        extraExtensions: (builder) =>
-            builder.use(
-                ...
-                // add GPT extension
-                gptExtension,
-                // The next step we show implementation gptWidgetProps
-                gptWidgetProps,
-            ),
+        wysiwygConfig: {
+            extensions: (builder) => builder.use(gptExtension, gptWidgetProps),
+        },
     });
 
     return <MarkdownEditorView
@@ -197,14 +192,8 @@ export const Editor: React.FC<EditorProps> = (props) => {
         markupConfig: {
             extensions: mGptExtension(gptWidgetProps),
         },
-        extraExtensions: (builder) => {
-            builder.use(
-                ...
-                // Add GPT extension
-                gptExtension,
-                // How to make gptWidgetProps, we will tell you in the next chapter
-                gptWidgetProps,
-            );
+        wysiwygConfig: {
+            extensions: (builder) => builder.use(gptExtension, gptWidgetProps),
         },
     });
 
