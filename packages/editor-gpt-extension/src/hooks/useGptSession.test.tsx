@@ -59,6 +59,7 @@ describe('GPT session', () => {
         act(() => root.unmount());
         container.remove();
         vi.unstubAllGlobals();
+        vi.restoreAllMocks();
     });
 
     it('should send the original payload and apply a successful answer', async () => {
@@ -141,14 +142,15 @@ describe('GPT session', () => {
     });
 
     it('should retry an error using the original request even when markup changes', async () => {
-        options.onPromptPresetClick = async () => {
-            throw new Error('request failed');
-        };
+        const error = new Error('request failed');
+        const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+        options.onPromptPresetClick = vi.fn().mockRejectedValue(error);
         options.onTryAgain = vi.fn(async () => ({rawText: 'retried'}));
         render();
         await act(async () => {
             await session.submitPreset('correct');
         });
+        expect(log).toHaveBeenCalledExactlyOnceWith(error);
         expect(session.state.status).toBe('error');
         expect(options.onUpdate).toHaveBeenCalledWith(undefined);
         options = {...options, markup: 'different'};
@@ -217,10 +219,9 @@ describe('GPT session', () => {
     });
 
     it('should allow another feedback attempt after a rejected callback', async () => {
-        onLike = vi
-            .fn()
-            .mockRejectedValueOnce(new Error('failed'))
-            .mockResolvedValueOnce(undefined);
+        const error = new Error('feedback failed');
+        const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+        onLike = vi.fn().mockRejectedValueOnce(error).mockResolvedValueOnce(undefined);
         options.onPromptPresetClick = async () => ({rawText: 'answer'});
         render();
         await act(async () => {
@@ -229,6 +230,7 @@ describe('GPT session', () => {
         await act(async () => {
             await feedback.submit('like');
         });
+        expect(log).toHaveBeenCalledExactlyOnceWith(error);
         expect(feedback.state).toEqual({status: 'idle'});
         await act(async () => {
             await feedback.submit('like');

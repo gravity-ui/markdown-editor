@@ -52,7 +52,8 @@ export function useGptSession<A extends CommonAnswer, P>(options: SessionOptions
             let failed = false;
             try {
                 answer = await handler(data);
-            } catch {
+            } catch (error) {
+                console.error(error);
                 failed = true;
             }
             if (!mounted.current || current !== revision.current) return;

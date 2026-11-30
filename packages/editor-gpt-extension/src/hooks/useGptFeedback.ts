@@ -37,7 +37,8 @@ export function useGptFeedback<A extends CommonAnswer, P>(
             let failed = false;
             try {
                 await handler(request);
-            } catch {
+            } catch (error) {
+                console.error(error);
                 failed = true;
             }
             if (!current.active) return;

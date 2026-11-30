@@ -1,25 +1,12 @@
 import {useMemo, useState} from 'react';
 
-import {MarkdownEditorView, useMarkdownEditor} from '@gravity-ui/markdown-editor';
-import {ActionName, ToolbarName} from '@gravity-ui/markdown-editor/toolbars';
-import {
-    type GptWidgetOptions,
-    gptExtension,
-    gptItemMarkup,
-    gptItemView,
-    gptItemWysiwyg,
-    mGptExtension,
-} from '@gravity-ui/markdown-editor-gpt-extension';
+import type {GptWidgetOptions} from '@gravity-ui/markdown-editor-gpt-extension';
 
-import {useEditorHandle} from '../../src/hooks/useEditorHandle';
+import * as stories from '../../src/stories/gpt/GPT.stories';
 
-const toolbarsPreset = {
-    items: {[ActionName.gpt]: {view: gptItemView, wysiwyg: gptItemWysiwyg, markup: gptItemMarkup}},
-    orders: {
-        [ToolbarName.wysiwygMain]: [[ActionName.gpt]],
-        [ToolbarName.markupMain]: [[ActionName.gpt]],
-    },
-};
+import {composeStories} from './utils/compose-stories';
+
+const GptStories = composeStories(stories);
 
 export function GptEditor({slow = false}: {slow?: boolean}) {
     const [applied, setApplied] = useState('');
@@ -53,19 +40,9 @@ export function GptEditor({slow = false}: {slow?: boolean}) {
             onLike: async () => {},
         };
     }, [slow]);
-    const editor = useMarkdownEditor({
-        initial: {markup: 'original text'},
-        markupConfig: {extensions: mGptExtension(options)},
-        wysiwygConfig: {extensions: (builder) => builder.use(gptExtension, options)},
-    });
-    useEditorHandle(editor);
     return (
         <>
-            <MarkdownEditorView
-                editor={editor}
-                stickyToolbar={false}
-                toolbarsPreset={toolbarsPreset}
-            />
+            <GptStories.Compact initialMarkup="original text" options={options} />
             <output data-qa="gpt-applied" hidden>
                 {applied}
             </output>
