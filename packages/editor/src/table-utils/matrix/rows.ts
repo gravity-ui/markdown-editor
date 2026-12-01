@@ -8,17 +8,15 @@ export const MAX_ADDED_TABLE_CELLS = 10_000;
 
 export function matrixFromRows(
     rows: readonly (readonly TableMatrixRowCell[])[],
-    options: Pick<TableMatrixSource, 'kind' | 'headerRows'>,
+    origin: Pick<TableMatrixSource, 'table' | 'rows'>,
 ): TableMatrixSource | null {
     const grid = placeTableCells(rows, (cell) => cell);
     if (!grid) return null;
     const cells: TableMatrixCell[] = grid.cells.map(({cell, rect}) => ({
         rect,
-        attrs: cell.attrs,
-        content: cell.content,
-        inline: cell.inline,
+        node: cell.node,
     }));
-    return normalizeTableMatrix({...options, width: grid.width, height: rows.length, cells});
+    return normalizeTableMatrix({...origin, width: grid.width, height: rows.length, cells});
 }
 
 export function placeTableCells<T>(

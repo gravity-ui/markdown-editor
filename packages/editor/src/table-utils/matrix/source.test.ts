@@ -1,8 +1,10 @@
-import {Fragment} from 'prosemirror-model';
+import {Schema} from 'prosemirror-model';
 import {describe, expect, it} from 'vitest';
 
 import {normalizeTableMatrix} from './source';
 import type {TableMatrixCell, TableMatrixSource} from './types';
+
+const schema = new Schema({nodes: {doc: {content: 'text*'}, text: {}}});
 
 describe('Matrix source geometry', () => {
     it('should order owners by row and column without changing the input', () => {
@@ -36,14 +38,18 @@ function matrix(
     width: number,
     height: number,
 ): TableMatrixSource {
-    return {kind: 'block', cells, width, height, headerRows: 0};
+    return {
+        table: schema.node('doc'),
+        rows: Array.from({length: height}, (_, row) => row),
+        cells,
+        width,
+        height,
+    };
 }
 
 function cell(top: number, left: number, bottom: number, right: number): TableMatrixCell {
     return {
         rect: {top, left, bottom, right},
-        content: Fragment.empty,
-        inline: true,
-        attrs: {align: null, background: null},
+        node: schema.node('doc'),
     };
 }

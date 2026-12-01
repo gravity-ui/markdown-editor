@@ -10,7 +10,10 @@ import {createMarkdownTableGeometry} from './geometry';
 import * as TableHelpers from './helpers';
 import {markdownTableMatrix} from './matrix';
 import {tableCellContextPlugin} from './plugins/TableCellContextPlugin';
-import {markdownTableHtmlPastePlugin} from './plugins/markdownTableHtmlPastePlugin';
+import {
+    markdownTableHtmlPastePlugin,
+    markdownTableHtmlPasteRule,
+} from './plugins/markdownTableHtmlPastePlugin';
 import {
     markdownTablePastePlugin,
     parsePipedMarkdownTable,
@@ -26,6 +29,9 @@ export const Table: ExtensionAuto = (builder) => {
         ...spec,
         tableGeometry: createMarkdownTableGeometry,
         tableMatrix: markdownTableMatrix,
+        parseDOM: builder.context.get('tableCellSelection')
+            ? [markdownTableHtmlPasteRule, ...(spec.parseDOM ?? [])]
+            : spec.parseDOM,
     }));
 
     builder.addKeymap(() => ({
@@ -40,13 +46,7 @@ export const Table: ExtensionAuto = (builder) => {
     builder.addPlugin(tableCellContextPlugin);
     builder.addPlugin(markdownTablePastePlugin, builder.Priority.High);
     builder.addPlugin(
-        ({schema}) =>
-            builder.context.get('tableCellSelection') &&
-            !Object.values(schema.nodes).some(
-                (type) => type.spec.tableMatrix?.handlesHtmlTablePaste,
-            )
-                ? markdownTableHtmlPastePlugin()
-                : [],
+        () => (builder.context.get('tableCellSelection') ? markdownTableHtmlPastePlugin() : []),
         builder.Priority.Lowest,
     );
 };

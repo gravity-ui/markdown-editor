@@ -1,4 +1,4 @@
-import {DOMParser, type ParseOptions, type Slice} from 'prosemirror-model';
+import {DOMParser, Fragment, type ParseOptions, type Slice} from 'prosemirror-model';
 import {EditorState, Plugin, TextSelection} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -27,9 +27,11 @@ describe('Markdown table HTML paste', () => {
     it('should retain one body row through the selected parser and transforms once', () => {
         let parses = 0;
         let transforms = 0;
+        let inputColspan: number | undefined;
         class UserParser extends DOMParser {
             parseSlice(dom: Parameters<DOMParser['parseSlice']>[0], options: ParseOptions = {}) {
                 parses++;
+                inputColspan = (dom as HTMLElement).querySelector('td')?.colSpan;
                 return super.parseSlice(dom, options);
             }
         }
@@ -47,12 +49,35 @@ describe('Markdown table HTML paste', () => {
                 }),
         });
 
-        const slice = paste('<table><tr><td>original</td><td>B</td></tr></table>');
+        const slice = paste('<table><tr><td colspan="2">original</td><td>B</td></tr></table>');
 
         expect(slice.content.firstChild!.type.name).toBe('tbody');
-        expect(texts(slice)).toEqual(['changed', 'B']);
+        expect(texts(slice)).toEqual(['changed', '', 'B']);
+        expect(inputColspan).toBe(2);
         expect(parses).toBe(1);
         expect(transforms).toBe(1);
+    });
+
+    it('should let a custom clipboard parser handle the original table', () => {
+        const {paste} = createView({
+            extra: ({schema}) =>
+                new Plugin({
+                    props: {
+                        clipboardParser: new DOMParser(schema, [
+                            {
+                                tag: 'table',
+                                node: 'paragraph',
+                                getContent: () => Fragment.from(schema.text('custom table')),
+                            },
+                        ]),
+                    },
+                }),
+        });
+
+        const slice = paste('<table><tr><td>A</td><td>B</td></tr></table>');
+
+        expect(slice.content.firstChild?.type.name).toBe('paragraph');
+        expect(slice.content.firstChild?.textContent).toBe('custom table');
     });
 
     it('should preserve header roles across row groups and keep only one Markdown header', () => {
@@ -62,7 +87,7 @@ describe('Markdown table HTML paste', () => {
         );
 
         expect(texts(slice)).toEqual(['H', 'J', 'A', 'B', 'F']);
-        expect(readValidMatrixSlice(slice)!.headerRows).toBe(1);
+        expect(readValidMatrixSlice(slice)!.rows[0]).toBe(0);
     });
 
     it('should expand spans positionally and keep each owner text once', () => {
@@ -92,7 +117,7 @@ describe('Markdown table HTML paste', () => {
         const source = readValidMatrixSlice(slice)!;
 
         expect(texts(slice)).toEqual(['A B C D TAIL']);
-        expect(source.cells[0].content.firstChild!.marks[0].type.name).toBe(boldMarkName);
+        expect(source.cells[0].node.content.firstChild!.marks[0].type.name).toBe(boldMarkName);
     });
 
     it('should keep large spans bounded by falling back to real cells', () => {
@@ -107,25 +132,21 @@ describe('Markdown table HTML paste', () => {
     });
 
     it.each([
-        '<p>before</p><table><tr><td>A</td></tr></table>',
-        '<table data-pm-slice="0 0 []"><tr><td>A</td></tr></table>',
-    ])('should leave mixed content and PM slice metadata intact: %s', (html) => {
-        const {view} = createView();
+        ['mixed content', '<p>before</p><table><tr><td>A</td></tr></table>', true],
+        ['PM slice metadata', '<table data-pm-slice="0 0 []"><tr><td>A</td></tr></table>', true],
+        ['a disabled feature', '<table><tr><td>A</td></tr></table>', false],
+        [
+            'PM metadata with an old paste marker',
+            '<table data-md-table-paste data-pm-slice="0 0 []"><tbody><tr><td>A</td></tr></tbody></table>',
+            true,
+        ],
+    ])('should keep table HTML outside matrix normalization for %s', (_name, html, enabled) => {
+        const {view} = createView({enabled});
         let result = html;
         view.someProp('transformPastedHTML', (transform) => {
             result = transform(result, view);
         });
-        expect(result).toBe(html);
-    });
-
-    it('should preserve the original HTML when the feature is disabled', () => {
-        const {view} = createView({enabled: false});
-        const html = '<table><tr><td>A</td></tr></table>';
-        let result = html;
-        view.someProp('transformPastedHTML', (transform) => {
-            result = transform(result, view);
-        });
-        expect(result).toBe(html);
+        expect(result).toBe(html.replace(' data-md-table-paste', ''));
     });
 
     it('should let the YFM table extension parse standard HTML tables', () => {
@@ -136,23 +157,25 @@ describe('Markdown table HTML paste', () => {
         expect(slice.content.firstChild?.type.name).toBe(YfmTableNode.Table);
     });
 
-    it('should keep external drop on the standard route without affecting the next paste', () => {
-        const {view, paste} = createView();
-        const html =
-            '<table><thead><tr><th>H</th></tr></thead><tbody><tr><td>A</td></tr></tbody></table>';
-        const data = new DataTransferMock();
-        data.setData('text/html', html);
-        const event = new Event('drop', {bubbles: true, cancelable: true});
-        Object.defineProperty(event, 'dataTransfer', {value: data});
-        vi.spyOn(view, 'posAtCoords').mockReturnValue({pos: 0, inside: -1});
+    it.each(['', ' data-md-table-paste'])(
+        'should keep external drop on the standard route without affecting the next paste with marker=%s',
+        (marker) => {
+            const {view, paste} = createView();
+            const html = `<table${marker}><thead><tr><th>H</th></tr></thead><tbody><tr><td>A</td></tr></tbody></table>`;
+            const data = new DataTransferMock();
+            data.setData('text/html', html);
+            const event = new Event('drop', {bubbles: true, cancelable: true});
+            Object.defineProperty(event, 'dataTransfer', {value: data});
+            vi.spyOn(view, 'posAtCoords').mockReturnValue({pos: 0, inside: -1});
 
-        view.dom.dispatchEvent(event);
+            view.dom.dispatchEvent(event);
 
-        expect(view.state.doc.firstChild!.type.name).toBe('table');
-        view.state.doc.check();
-        view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
-        expect(paste(html).content.firstChild!.type.name).toBe('tbody');
-    });
+            expect(view.state.doc.firstChild!.type.name).toBe('table');
+            view.state.doc.check();
+            view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
+            expect(paste(html).content.firstChild!.type.name).toBe('tbody');
+        },
+    );
 });
 
 function createView({
@@ -200,7 +223,5 @@ function createView({
 }
 
 function texts(slice: Slice): string[] {
-    return readValidMatrixSlice(slice)!.cells.map((cell) =>
-        cell.content.textBetween(0, cell.content.size),
-    );
+    return readValidMatrixSlice(slice)!.cells.map((cell) => cell.node.textContent);
 }

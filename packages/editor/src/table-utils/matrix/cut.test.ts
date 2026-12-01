@@ -1,13 +1,14 @@
 import {history, redo, undo} from 'prosemirror-history';
-import {Fragment, type Node} from 'prosemirror-model';
+import {Fragment, type Node, Schema} from 'prosemirror-model';
 import {EditorState, TextSelection, type Transaction} from 'prosemirror-state';
 import {Decoration, DecorationSet} from 'prosemirror-view';
 import {assert, describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {Table} from 'src/extensions/markdown/Table';
+import {Table, TableNode} from 'src/extensions/markdown/Table';
 import {YfmTable} from 'src/extensions/yfm/YfmTable';
+import {YfmTableNode} from 'src/extensions/yfm/YfmTable/YfmTableSpecs/const';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
 
@@ -19,6 +20,81 @@ const {schema, markupParser, serializer} = new ExtensionsManager({
 }).buildDeps();
 
 describe('matrix cut', () => {
+    it.each([
+        {
+            name: 'Markdown header promotion',
+            markup: '| H | X |\n| --- | --- |\n| A | B |\n| C | D |',
+            end: [0, 1],
+        },
+        {
+            name: 'Markdown required body recreation',
+            markup: '| H | X |\n| --- | --- |\n| A | B |',
+            end: [0, 1],
+        },
+        {name: 'Markdown columns', markup: '| H | X |\n| --- | --- |\n| A | B |', end: [1, 0]},
+        {name: 'YFM rows', markup: '#|\n|| A | B ||\n|| C | D ||\n|#', end: [0, 1]},
+        {name: 'YFM columns', markup: '#|\n|| A | B ||\n|| C | D ||\n|#', end: [1, 0]},
+    ])('should preserve metadata through Cut and Undo for $name', ({markup, end}) => {
+        let nodes = schema.spec.nodes;
+        for (const name of [...Object.values(TableNode), ...Object.values(YfmTableNode)]) {
+            const spec = nodes.get(name);
+            assert(spec);
+            nodes = nodes.update(name, {...spec, attrs: {...spec.attrs, payload: {default: null}}});
+        }
+        const custom = new Schema({nodes, marks: schema.spec.marks});
+        const parsed = custom.nodeFromJSON(markupParser.parse(markup).toJSON());
+        const setup = EditorState.create({doc: parsed}).tr;
+        parsed.descendants((node, pos) => {
+            if (node.type.spec.attrs?.payload)
+                setup.setNodeMarkup(pos, undefined, {...node.attrs, payload: {id: pos}});
+        });
+        const doc = setup.doc;
+        const table = doc.child(0);
+        const geometry = getTableGeometry(table);
+        assert(geometry);
+        const first = geometry.cellAt(0, 0);
+        const last = geometry.cellAt(end[0], end[1]);
+        assert(first && last);
+        const selection = TableCellSelection.create(doc, first.offset, last.offset);
+        let state = EditorState.create({doc, selection, plugins: [history()]});
+        const tr = prepareMatrixCut(state, selection);
+        assert(tr);
+        const result = tr.doc.child(0);
+        expect(result.attrs.payload).toEqual(table.attrs.payload);
+        table.forEach((section, _offset, index) => {
+            expect(result.child(index).attrs.payload).toEqual(section.attrs.payload);
+        });
+        const sourceRows: Node[] = [];
+        table.forEach((section) => section.forEach((row) => sourceRows.push(row)));
+        const remainingRows = end[1] === 1 ? sourceRows.slice(1) : sourceRows;
+        const resultRows: Node[] = [];
+        result.forEach((section) => section.forEach((row) => resultRows.push(row)));
+        expect(resultRows.slice(0, remainingRows.length).map((row) => row.attrs.payload)).toEqual(
+            remainingRows.map((row) => row.attrs.payload),
+        );
+        for (const [index, row] of resultRows.slice(0, remainingRows.length).entries()) {
+            const expected = remainingRows[index];
+            row.forEach((cell, _offset, column) => {
+                expect(cell.attrs.payload).toEqual(
+                    expected.child(column + (end[1] === 0 ? 1 : 0)).attrs.payload,
+                );
+            });
+        }
+        for (const row of resultRows.slice(remainingRows.length)) {
+            expect(row.attrs.payload).toBeNull();
+            row.forEach((cell) => expect(cell.attrs.payload).toBeNull());
+        }
+        expect(() => tr.doc.check()).not.toThrow();
+        const dispatch = (transaction: Transaction) => {
+            state = state.apply(transaction);
+        };
+        dispatch(tr);
+        expect(undo(state, dispatch)).toBe(true);
+        expect(state.doc.eq(doc)).toBe(true);
+        expect(redo(state, dispatch)).toBe(true);
+        expect(state.doc.eq(tr.doc)).toBe(true);
+    });
+
     it.each([
         {
             name: 'YFM columns',
@@ -207,6 +283,24 @@ describe('matrix cut', () => {
 
         expect(tr.doc).toMatchNode(markupParser.parse(expected));
         expectValidTable(tr.doc);
+    });
+
+    it('should normalize alignment in a promoted row and its required empty body', () => {
+        const original = markupParser.parse('| H |\n| --- |\n| A |');
+        const geometry = getTableGeometry(original.child(0));
+        assert(geometry);
+        const header = geometry.cellAt(0, 0);
+        const body = geometry.cellAt(1, 0);
+        assert(header && body);
+        const doc = EditorState.create({doc: original}).tr.setNodeMarkup(body.offset, undefined, {
+            'cell-align': 'invalid',
+        }).doc;
+        const selection = TableCellSelection.create(doc, header.offset);
+
+        const tr = prepareMatrixCut(EditorState.create({doc, selection}), selection);
+        assert(tr);
+
+        expect(tr.doc).toMatchNode(markupParser.parse('| A |\n| --- |\n| |'));
     });
 
     it('should preserve covered rows and remaining spans after cutting another row', () => {

@@ -1,5 +1,5 @@
 import {redo, undo, undoDepth} from 'prosemirror-history';
-import {DOMSerializer, Fragment, Slice} from 'prosemirror-model';
+import {DOMSerializer, Fragment, type Node, Slice} from 'prosemirror-model';
 import {Plugin, TextSelection} from 'prosemirror-state';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
@@ -16,7 +16,7 @@ import {Bold} from 'src/extensions/markdown/Bold';
 import {Code} from 'src/extensions/markdown/Code';
 import {CodeBlockSpecs} from 'src/extensions/markdown/CodeBlock/CodeBlockSpecs';
 import {ImageSpecs} from 'src/extensions/markdown/Image/ImageSpecs';
-import {Table} from 'src/extensions/markdown/Table';
+import {Table, TableNode} from 'src/extensions/markdown/Table';
 import {YfmTable, YfmTableNode} from 'src/extensions/yfm/YfmTable';
 import {YfmTableSpecs} from 'src/extensions/yfm/YfmTable/YfmTableSpecs';
 import {ReactRenderStorage} from 'src/modules/react-renderer';
@@ -172,28 +172,30 @@ describe('matrix clipboard integration', () => {
         },
     );
 
-    it('should expand HTML spans in Markdown when a block table only parses its own tags', () => {
-        const editor = createEditor({
-            initialContent: '| H1 | H2 | H3 |\n| --- | --- | --- |\n| x | y | z |',
-            extra(builder) {
-                for (const name of Object.values(YfmTableNode)) {
-                    builder.overrideNodeSpec(name, (spec) => ({
-                        ...spec,
-                        parseDOM: [{tag: `custom-${name}`}],
-                        tableMatrix: spec.tableMatrix && {
-                            ...spec.tableMatrix,
-                            handlesHtmlTablePaste: false,
-                        },
-                    }));
-                }
-            },
-        });
-        selectCells(editor, 3, 5);
+    it.each([false, true])(
+        'should expand Markdown spans when another table rule declines HTML with getAttrs=%s',
+        (rejectsHtml) => {
+            const editor = createEditor({
+                initialContent: '| H1 | H2 | H3 |\n| --- | --- | --- |\n| x | y | z |',
+                extra(builder) {
+                    for (const name of Object.values(YfmTableNode)) {
+                        builder.overrideNodeSpec(name, (spec) => ({
+                            ...spec,
+                            parseDOM:
+                                rejectsHtml && name === YfmTableNode.Table
+                                    ? [{tag: 'table', priority: 200, getAttrs: () => false}]
+                                    : [{tag: `custom-${name}`}],
+                        }));
+                    }
+                },
+            });
+            selectCells(editor, 3, 5);
 
-        editor.view.pasteHTML('<table><tr><td colspan="2">A</td><td>B</td></tr></table>');
+            editor.view.pasteHTML('<table><tr><td colspan="2">A</td><td>B</td></tr></table>');
 
-        expect(cellTexts(editor)).toEqual(['H1', 'H2', 'H3', 'A', '', 'B']);
-    });
+            expect(cellTexts(editor)).toEqual(['H1', 'H2', 'H3', 'A', '', 'B']);
+        },
+    );
 
     it('should keep all HTML cells and use first-row alignment in a new Markdown table', () => {
         const editor = createEditor({initialContent: '', withYfm: false});
@@ -204,9 +206,7 @@ describe('matrix clipboard integration', () => {
         );
 
         expect(cellTexts(editor)).toEqual(['A', 'B', 'C', 'D']);
-        const geometry = getTableGeometry(editor.doc.firstChild!)!;
-        const cells = geometry.cellsInRect({top: 0, left: 0, bottom: 2, right: 2});
-        expect(cells.map((cell) => cell.node.attrs['cell-align'])).toEqual([
+        expect(tableCells(editor).map((cell) => cell.node.attrs['cell-align'])).toEqual([
             'right',
             'left',
             'right',
@@ -225,6 +225,24 @@ describe('matrix clipboard integration', () => {
         editor.view.pasteHTML('<tbody><tr><td>other</td></tr></tbody>');
         expect(editor.doc.firstChild?.type.name).toBe('yfm_tbody');
         expect(editor.doc.textContent).toBe('other');
+    });
+
+    it('should preserve a complete HTML table with specs alone', () => {
+        const editor = createEditor({
+            initialContent: '',
+            withYfm: false,
+            extra: (builder) => builder.use(YfmTableSpecs, {}),
+        });
+        editor.view.pasteHTML('<table><tr><td colspan="2"><p>A</p><p>B</p></td></tr></table>');
+        let cell: Node | undefined;
+        editor.doc.descendants((node) => {
+            if (node.type.name === YfmTableNode.Cell) cell = node;
+        });
+        expect({table: editor.doc.firstChild?.type.name, cell: cell?.toJSON()}).toMatchObject({
+            table: YfmTableNode.Table,
+            cell: {attrs: {colspan: '2'}, content: [{type: 'paragraph'}, {type: 'paragraph'}]},
+        });
+        editor.doc.check();
     });
 
     it('should refuse a malformed Markdown row produced by a paste transform', () => {
@@ -252,8 +270,7 @@ describe('matrix clipboard integration', () => {
     it('should paste a YFM body row into a Markdown-only editor through its HTML fallback', () => {
         const source = createEditor();
         selectCells(source, 0, 1);
-        const data = new DataTransferMock();
-        source.view.dispatchEvent(new ClipboardEventMock('copy', {clipboardData: data}));
+        const data = copySelection(source);
         const target = createEditor({
             withYfm: false,
             initialContent: '| H | H |\n| --- | --- |\n| X | Y |',
@@ -265,6 +282,61 @@ describe('matrix clipboard integration', () => {
         expect(cellTexts(target)).toEqual(['H', 'H', 'A', 'B']);
         expect(target.view.state.selection.ranges).toHaveLength(2);
     });
+
+    it.each(['markdown', 'yfm', 'yfm-specs'])(
+        'should paste copied YFM HTML into Markdown with %s extensions',
+        (extensions) => {
+            const source = createEditor();
+            const {schema} = source.view.state;
+            const paragraph = (text: string) => schema.node('paragraph', null, schema.text(text));
+            const table = schema.node(
+                'yfm_table',
+                null,
+                schema.node(
+                    'yfm_tbody',
+                    null,
+                    schema.node('yfm_tr', null, [
+                        schema.node('yfm_td', {colspan: '2'}, [paragraph('A'), paragraph('B')]),
+                        schema.node('yfm_td', null, paragraph('C')),
+                    ]),
+                ),
+            );
+            source.view.dispatch(
+                source.view.state.tr.replaceWith(0, source.doc.content.size, table),
+            );
+            selectCells(source, 0, 1);
+            const data = copySelection(source);
+            const target = createEditor({
+                initialContent: '| H1 | H2 | H3 |\n| --- | --- | --- |\n| X | Y | Z |',
+                withYfm: extensions === 'yfm',
+                extra:
+                    extensions === 'yfm-specs'
+                        ? (builder) => builder.use(YfmTableSpecs, {})
+                        : undefined,
+            });
+            selectCells(target, 3);
+            const original = target.doc.child(0);
+
+            dispatchPasteEvent(target.view, {
+                [DataTransferType.Html]: data.getData(DataTransferType.Html),
+            });
+
+            if (extensions === 'yfm') {
+                expect(target.doc.childCount).toBe(2);
+                expect(target.doc.firstChild).toMatchNode(original);
+                expect(target.doc.child(1).toJSON()).toEqual(table.toJSON());
+            } else {
+                expect(target.doc.childCount).toBe(1);
+                expect(cellTexts(target)).toEqual([
+                    'H1',
+                    'H2',
+                    'H3',
+                    ...(extensions === 'markdown' ? ['A B', '', 'C'] : ['A B C', 'Y', 'Z']),
+                ]);
+            }
+            target.doc.check();
+        },
+    );
 
     it.each([
         {version: 1, tableMatrix: {version: 2}},
@@ -334,7 +406,7 @@ describe('matrix clipboard integration', () => {
         expect(onChange).toHaveBeenCalledTimes(2);
         expect(onDocChange).toHaveBeenCalledTimes(1);
         const pasted = editor.doc;
-        const cell = getTableGeometry(editor.doc.firstChild!)!.cellAt(0, 0)!;
+        const cell = tableCells(editor)[0];
         editor.view.dispatch(
             editor.view.state.tr
                 .setSelection(TextSelection.create(editor.doc, cell.offset + 2))
@@ -370,6 +442,153 @@ describe('matrix clipboard integration', () => {
         expect(cellTexts(editor)[0]).toBe('X!');
         expect(undoDepth(editor.view.state)).toBe(1);
         undo(editor.view.state, editor.view.dispatch);
+        expect(editor.doc.eq(before)).toBe(true);
+    });
+
+    it.each([
+        {name: 'Markdown', markup: '| A | B |\n| --- | --- |\n| C | D |'},
+        {name: 'YFM', markup: '#|\n|| A | B ||\n|| C | D ||\n|#'},
+    ])('should copy $name metadata and preserve it in its own format', ({markup}) => {
+        const source = createMetadataEditor(markup);
+        setTableMetadata(source);
+        selectCells(source, 0, 3);
+        const data = copySelection(source);
+
+        expect(data.getData(DataTransferType.Text)).toBe('A\tB\nC\tD');
+        const target = createMetadataEditor('');
+        target.view.dispatchEvent(new ClipboardEventMock('paste', {clipboardData: data}));
+        expect(target.doc.child(0).toJSON()).toEqual(source.doc.child(0).toJSON());
+        target.doc.check();
+    });
+
+    it.each([
+        {
+            name: 'Markdown to YFM',
+            sourceMarkup: '| A | B |\n| --- | --- |\n| C | D |',
+            targetMarkup: '#|\n|| old | old ||\n|| old | old ||\n|#',
+        },
+        {
+            name: 'YFM to Markdown',
+            sourceMarkup: '#|\n|| A | B ||\n|| C | D ||\n|#',
+            targetMarkup: '| old | old |\n| --- | --- |\n| old | old |',
+        },
+    ])('should drop unknown table metadata when copying $name', ({sourceMarkup, targetMarkup}) => {
+        const source = createMetadataEditor(sourceMarkup);
+        setTableMetadata(source);
+        selectCells(source, 0, 3);
+        const data = copySelection(source);
+        const target = createMetadataEditor(targetMarkup);
+        const tableType = target.doc.child(0).type;
+        selectCells(target, 0);
+
+        target.view.dispatchEvent(new ClipboardEventMock('paste', {clipboardData: data}));
+
+        expect(cellTexts(target)).toEqual(['A', 'B', 'C', 'D']);
+        expect(target.doc.child(0).type).toBe(tableType);
+        target.doc.descendants((node) => {
+            if ('payload' in node.attrs) expect(node.attrs.payload).toBeNull();
+        });
+        target.doc.check();
+    });
+
+    it.each([
+        {
+            name: 'Markdown to Markdown',
+            sourceMarkup: '| A | B |\n| --- | --- |\n| C | D |',
+            targetMarkup: '| old | old |\n| --- | --- |\n| old | old |',
+            invalid: {'cell-align': 'invalid'},
+            expected: {'cell-align': 'left', payload: 'source'},
+        },
+        {
+            name: 'YFM to YFM',
+            sourceMarkup: '#|\n|| A | B ||\n|| C | D ||\n|#',
+            targetMarkup: '#|\n|| old | old ||\n|| old | old ||\n|#',
+            invalid: {'data-cell-align': 42, 'data-bg': {color: 'red'}},
+            expected: {'data-cell-align': null, 'data-bg': null, payload: 'source'},
+        },
+        {
+            name: 'Markdown to YFM',
+            sourceMarkup: '| A | B |\n| --- | --- |\n| C | D |',
+            targetMarkup: '#|\n|| old | old ||\n|| old | old ||\n|#',
+            invalid: {'cell-align': 'invalid'},
+            expected: {'data-cell-align': 'cell-align-top-left', 'data-bg': null, payload: null},
+        },
+        {
+            name: 'YFM to Markdown',
+            sourceMarkup: '#|\n|| A | B ||\n|| C | D ||\n|#',
+            targetMarkup: '| old | old |\n| --- | --- |\n| old | old |',
+            invalid: {'data-cell-align': 42, 'data-bg': {color: 'red'}},
+            expected: {'cell-align': 'left', payload: null},
+        },
+    ])(
+        'should normalize malformed formatting when copying $name',
+        ({sourceMarkup, targetMarkup, invalid, expected}) => {
+            const source = createMetadataEditor(sourceMarkup);
+            const cell = tableCells(source)[0];
+            source.view.dispatch(
+                source.view.state.tr.setNodeMarkup(cell.offset, undefined, {
+                    ...cell.node.attrs,
+                    ...invalid,
+                    payload: 'source',
+                }),
+            );
+            const original = source.doc;
+            selectCells(source, 0);
+            const data = copySelection(source);
+
+            expect(data.getData(DataTransferType.Text)).toBe('A');
+            expect(source.doc.eq(original)).toBe(true);
+            const target = createMetadataEditor(targetMarkup);
+            const first = tableCells(target)[0];
+            if (target.doc.child(0).type.name === TableNode.Table) {
+                target.view.dispatch(
+                    target.view.state.tr.setNodeMarkup(first.offset, undefined, {
+                        ...first.node.attrs,
+                        'cell-align': 'invalid-target',
+                    }),
+                );
+            }
+            selectCells(target, 0);
+            target.view.dispatchEvent(new ClipboardEventMock('paste', {clipboardData: data}));
+
+            expect(cellTexts(target)).toEqual(['A', 'old', 'old', 'old']);
+            expect(tableCells(target)[0].node.attrs).toMatchObject(expected);
+            target.doc.check();
+        },
+    );
+
+    it.each([
+        {
+            name: 'Markdown',
+            markup: '| A | B |\n| --- | --- |\n| C | D |',
+            invalid: {'cell-align': 'invalid'},
+        },
+        {
+            name: 'YFM',
+            markup: '#|\n|| A | B ||\n|| C | D ||\n|#',
+            invalid: {'data-cell-align': 42, 'data-bg': false},
+        },
+    ])('should cut a $name row with malformed formatting and undo it', ({markup, invalid}) => {
+        const editor = createMetadataEditor(markup);
+        const cells = tableCells(editor);
+        editor.view.dispatch(
+            editor.view.state.tr
+                .setNodeMarkup(cells[0].offset, undefined, {...cells[0].node.attrs, ...invalid})
+                .setNodeMarkup(cells[2].offset, undefined, {
+                    ...cells[2].node.attrs,
+                    payload: 'keep',
+                }),
+        );
+        selectCells(editor, 0, 1);
+        const before = editor.doc;
+        const data = new DataTransferMock();
+
+        editor.view.dispatchEvent(new ClipboardEventMock('cut', {clipboardData: data}));
+
+        expect(data.getData(DataTransferType.Text)).toBe('A\tB');
+        expect(tableCells(editor)[0].node.textContent).toBe('C');
+        expect(tableCells(editor)[0].node.attrs.payload).toBe('keep');
+        expect(undo(editor.view.state, editor.view.dispatch)).toBe(true);
         expect(editor.doc.eq(before)).toBe(true);
     });
 
@@ -430,9 +649,7 @@ describe('matrix clipboard integration', () => {
             transformCopied: () => new Slice(Fragment.from(schema.node('tbody', null, row)), 0, 0),
         });
         selectCells(editor, 0);
-        const data = new DataTransferMock();
-
-        editor.view.dispatchEvent(new ClipboardEventMock('copy', {clipboardData: data}));
+        const data = copySelection(editor);
 
         const payload = JSON.parse(data.getData(DataTransferType.Metadata)).tableMatrix;
         expect(payload.slice.content[0].type).toBe('table');
@@ -481,9 +698,7 @@ describe('matrix clipboard integration', () => {
                 })),
         });
         selectCells(editor, 1);
-        const data = new DataTransferMock();
-
-        editor.view.dispatchEvent(new ClipboardEventMock('copy', {clipboardData: data}));
+        const data = copySelection(editor);
 
         expect(data.getData(DataTransferType.Text)).toBe('@alice');
     });
@@ -493,8 +708,7 @@ describe('matrix clipboard integration', () => {
         selectCells(editor, 0, 1);
         editor.view.setProps({editable: () => false});
         const before = editor.doc;
-        const data = new DataTransferMock();
-        editor.view.dispatchEvent(new ClipboardEventMock('copy', {clipboardData: data}));
+        const data = copySelection(editor);
         expect(data.getData(DataTransferType.Text)).toBe('A\tB');
         editor.view.dispatchEvent(new ClipboardEventMock('cut', {clipboardData: data}));
         editor.view.pasteHTML('<table><tr><td>X</td></tr></table>');
@@ -615,15 +829,13 @@ describe('matrix clipboard integration', () => {
 
     it('should retain text-selection copy semantics', () => {
         const editor = createEditor();
-        const first = getTableGeometry(editor.doc.firstChild!)!.cellAt(0, 0)!;
+        const first = tableCells(editor)[0];
         editor.view.dispatch(
             editor.view.state.tr.setSelection(
                 TextSelection.create(editor.doc, first.offset + 2, first.offset + 3),
             ),
         );
-        const data = new DataTransferMock();
-
-        editor.view.dispatchEvent(new ClipboardEventMock('copy', {clipboardData: data}));
+        const data = copySelection(editor);
 
         expect(data.getData(DataTransferType.Text)).toBe('A');
         expect(data.getData(DataTransferType.Metadata)).toBe('');
@@ -671,7 +883,7 @@ describe('matrix clipboard integration', () => {
                 initialContent,
                 extra: (builder) => builder.use(Code, {}),
             });
-            const cell = getTableGeometry(editor.doc.firstChild!)!.cellAt(0, 0)!;
+            const cell = tableCells(editor)[0];
             const from = cell.offset + (cell.node.inlineContent ? 2 : 3);
             editor.view.dispatch(
                 editor.view.state.tr.setSelection(TextSelection.create(editor.doc, from)),
@@ -745,7 +957,7 @@ describe('matrix clipboard integration', () => {
         });
 
         expect(cellTexts(editor)).toEqual(['', '', '', expected]);
-        const headCell = getTableGeometry(editor.doc.firstChild!)!.cellAt(1, 1)!.node;
+        const headCell = tableCells(editor)[3].node;
         expect(headCell.firstChild!.type.name).toBe(expected ? 'math_display' : 'paragraph');
         editor.doc.check();
     });
@@ -824,13 +1036,7 @@ function createEditor({
 }
 
 function selectCells(editor: WysiwygEditor, first: number, last = first) {
-    const geometry = getTableGeometry(editor.doc.firstChild!)!;
-    const cells = geometry.cellsInRect({
-        top: 0,
-        left: 0,
-        bottom: geometry.height,
-        right: geometry.width,
-    });
+    const cells = tableCells(editor);
     editor.view.dispatch(
         editor.view.state.tr.setSelection(
             TableCellSelection.create(editor.doc, cells[first].offset, cells[last].offset),
@@ -839,8 +1045,39 @@ function selectCells(editor: WysiwygEditor, first: number, last = first) {
 }
 
 function cellTexts(editor: WysiwygEditor) {
+    return tableCells(editor).map((cell) => cell.node.textContent);
+}
+
+function tableCells(editor: WysiwygEditor) {
     const geometry = getTableGeometry(editor.doc.firstChild!)!;
-    return geometry
-        .cellsInRect({top: 0, left: 0, bottom: geometry.height, right: geometry.width})
-        .map((cell) => cell.node.textContent);
+    return geometry.cellsInRect({top: 0, left: 0, bottom: geometry.height, right: geometry.width});
+}
+
+function createMetadataEditor(initialContent: string) {
+    return createEditor({
+        initialContent,
+        extra(builder) {
+            for (const name of [...Object.values(TableNode), ...Object.values(YfmTableNode)]) {
+                builder.overrideNodeSpec(name, (spec) => ({
+                    ...spec,
+                    attrs: {...spec.attrs, payload: {default: null}},
+                }));
+            }
+        },
+    });
+}
+
+function copySelection(editor: WysiwygEditor) {
+    const data = new DataTransferMock();
+    editor.view.dispatchEvent(new ClipboardEventMock('copy', {clipboardData: data}));
+    return data;
+}
+
+function setTableMetadata(editor: WysiwygEditor) {
+    const tr = editor.view.state.tr;
+    editor.doc.descendants((node, pos) => {
+        if ('payload' in node.attrs)
+            tr.setNodeMarkup(pos, undefined, {...node.attrs, payload: `${node.type.name}:${pos}`});
+    });
+    editor.view.dispatch(tr);
 }

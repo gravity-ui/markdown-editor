@@ -1,6 +1,6 @@
 import {Fragment, type Node, Schema} from 'prosemirror-model';
 import {EditorState, TextSelection} from 'prosemirror-state';
-import {describe, expect, it} from 'vitest';
+import {assert, describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
@@ -9,6 +9,7 @@ import {YfmTable} from 'src/extensions/yfm/YfmTable';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
 
+import {createTableAdapter} from './adapter';
 import {prepareMatrixPaste} from './paste';
 import {extractTableMatrix} from './source';
 import {resolveMatrixTarget} from './target';
@@ -19,6 +20,62 @@ const {schema, markupParser, serializer} = new ExtensionsManager({
 }).buildDeps();
 
 describe('matrix paste', () => {
+    it.each([
+        {kind: 'standalone', portable: false},
+        {kind: 'standalone', portable: true},
+        {kind: 'table', portable: false},
+    ] as const)(
+        'should keep the source format for $kind insertion with portable HTML=$portable',
+        ({kind, portable}) => {
+            const customSchema = new Schema({
+                nodes: schema.spec.nodes.append({
+                    customTable: {
+                        group: 'block',
+                        content: 'customRow+',
+                        ...createTableAdapter({
+                            table: 'customTable',
+                            row: 'customRow',
+                            cell: 'customCell',
+                        }),
+                    },
+                    customRow: {content: 'customCell+'},
+                    customCell: {content: 'inline*', toDOM: portable ? () => ['td', 0] : undefined},
+                }),
+                marks: schema.spec.marks,
+            });
+            const table = customSchema.node(
+                'customTable',
+                null,
+                customSchema.node(
+                    'customRow',
+                    null,
+                    customSchema.node('customCell', null, customSchema.text('A')),
+                ),
+            );
+            const geometry = getTableGeometry(table);
+            assert(geometry);
+            const source = extractTableMatrix(geometry, {
+                top: 0,
+                left: 0,
+                bottom: 1,
+                right: 1,
+            });
+            assert(source);
+            const doc =
+                kind === 'standalone'
+                    ? customSchema.node('doc', null, customSchema.node('paragraph'))
+                    : customSchema.nodeFromJSON(
+                          markupParser.parse('| H |\n| --- |\n| B |').toJSON(),
+                      );
+            const state = EditorState.create({doc});
+
+            const tr = prepareMatrixPaste(state, source, resolveMatrixTarget(state.selection));
+
+            expect(tr?.doc.lastChild?.eq(table)).toBe(true);
+            if (kind === 'table') expect(tr?.doc.child(0).eq(doc.child(0))).toBe(true);
+        },
+    );
+
     it.each(['table', 'standalone'] as const)(
         'should reject invalid content for a %s target',
         (kind) => {
@@ -26,7 +83,12 @@ describe('matrix paste', () => {
             const original = readSource('#|\n|| X ||\n|#');
             const source = {
                 ...original,
-                cells: [{...original.cells[0], content: Fragment.from(invalid)}],
+                cells: [
+                    {
+                        ...original.cells[0],
+                        node: original.cells[0].node.copy(Fragment.from(invalid)),
+                    },
+                ],
             };
             const state = matrixState(markupParser.parse('#|\n|| A | B ||\n|#'));
             const target = kind === 'table' ? resolveMatrixTarget(state.selection) : {kind};
@@ -35,38 +97,27 @@ describe('matrix paste', () => {
         },
     );
 
-    it('should insert a standalone table when an unrelated node is invalid', () => {
-        const invalid = schema.nodes.paragraph.create(null, schema.nodes.paragraph.create());
-        const doc = schema.node('doc', null, [schema.nodes.paragraph.create(), invalid]);
-        const state = EditorState.create({doc, selection: TextSelection.create(doc, 1)});
+    it.each([
+        {markup: '', expected: '#|\n|| X ||\n|#', kind: 'standalone'},
+        {markup: '#|\n|| A | B ||\n|#', expected: '#|\n|| X | B ||\n|#', kind: 'table'},
+    ] as const)(
+        'should paste into a $kind target when an unrelated node is invalid',
+        ({markup, expected, kind}) => {
+            const invalid = schema.nodes.paragraph.create(null, schema.nodes.paragraph.create());
+            const doc = schema.node('doc', null, [markupParser.parse(markup).child(0), invalid]);
+            const state = kind === 'table' ? matrixState(doc) : EditorState.create({doc});
 
-        const tr = prepareMatrixPaste(state, readSource('#|\n|| X ||\n|#'), {
-            kind: 'standalone',
-        })!;
+            const tr = prepareMatrixPaste(
+                state,
+                readSource('#|\n|| X ||\n|#'),
+                resolveMatrixTarget(state.selection),
+            );
 
-        expect(tr).not.toBeNull();
-        expect(tr.doc.firstChild).toMatchNode(markupParser.parse('#|\n|| X ||\n|#').firstChild!);
-        expect(tr.doc.lastChild).toBe(invalid);
-    });
-
-    it('should paste into a table when an unrelated node is invalid', () => {
-        const table = markupParser.parse('#|\n|| A | B ||\n|#').firstChild!;
-        const invalid = schema.nodes.paragraph.create(null, schema.nodes.paragraph.create());
-        const doc = schema.node('doc', null, [table, invalid]);
-        const state = matrixState(doc);
-
-        const tr = prepareMatrixPaste(
-            state,
-            readSource('#|\n|| X ||\n|#'),
-            resolveMatrixTarget(state.selection),
-        )!;
-
-        expect(tr).not.toBeNull();
-        expect(tr.doc.firstChild).toMatchNode(
-            markupParser.parse('#|\n|| X | B ||\n|#').firstChild!,
-        );
-        expect(tr.doc.lastChild).toBe(invalid);
-    });
+            assert(tr);
+            expect(tr.doc.firstChild).toMatchNode(markupParser.parse(expected).child(0));
+            expect(tr.doc.lastChild).toBe(invalid);
+        },
+    );
 
     it('should insert a smaller source once and preserve the rest of the selection', () => {
         const doc = markupParser.parse('| A | B |\n| --- | --- |\n| C | D |');
@@ -164,11 +215,13 @@ describe('matrix paste', () => {
             ...original,
             cells: original.cells.map((cell) => ({
                 ...cell,
-                attrs: {
-                    ...cell.attrs,
-                    background:
-                        cell.content.textBetween(0, cell.content.size) === 'D' ? 'blue' : 'red',
-                },
+                node: cell.node.type.create(
+                    {
+                        ...cell.node.attrs,
+                        'data-bg': cell.node.textContent === 'D' ? 'blue' : 'red',
+                    },
+                    cell.node.content,
+                ),
             })),
         };
         const state = matrixState(markupParser.parse('#|\n|| old | old | old ||\n|#'));
@@ -192,7 +245,10 @@ describe('matrix paste', () => {
             ...original,
             cells: original.cells.map((cell) => ({
                 ...cell,
-                attrs: {...cell.attrs, background: 'red'},
+                node: cell.node.type.create(
+                    {...cell.node.attrs, 'data-bg': 'red'},
+                    cell.node.content,
+                ),
             })),
         };
         const state = matrixState(markupParser.parse('#|\n|| A | B | C ||\n|| ^ | D | E ||\n|#'));
@@ -221,6 +277,28 @@ describe('matrix paste', () => {
         expect(tr.selection).toBeInstanceOf(TableCellSelection);
         expect(tr.selection.ranges).toHaveLength(2);
         expect(() => tr.doc.check()).not.toThrow();
+    });
+
+    it('should use another format when the parent cannot contain the source table type', () => {
+        const restricted = new Schema({
+            nodes: schema.spec.nodes.update('doc', {content: '(paragraph | table)+'}),
+            marks: schema.spec.marks,
+        });
+        const table = restricted.nodeFromJSON(readSource('#|\n|| X ||\n|#').table.toJSON());
+        const geometry = getTableGeometry(table);
+        assert(geometry);
+        const source = extractTableMatrix(geometry, {top: 0, left: 0, bottom: 1, right: 1});
+        assert(source);
+        const state = EditorState.create({
+            doc: restricted.node('doc', null, restricted.node('paragraph')),
+        });
+
+        const tr = prepareMatrixPaste(state, source, {kind: 'standalone'});
+
+        assert(tr);
+        expect(tr.doc.firstChild?.type.name).toBe('table');
+        expect(tr.doc.textContent).toBe('X');
+        tr.doc.check();
     });
 
     it('should reject incompatible fallback when the same parent cannot contain another table', () => {
@@ -329,13 +407,12 @@ function matrixState(doc: Node, from: [number, number] = [0, 0], to = from) {
 function readSource(sourceMarkup: string) {
     const sourceTable = markupParser.parse(sourceMarkup).firstChild!;
     const sourceGeometry = getTableGeometry(sourceTable)!;
-    const source = extractTableMatrix(sourceGeometry, {
+    return extractTableMatrix(sourceGeometry, {
         top: 0,
         left: 0,
         bottom: sourceGeometry.height,
         right: sourceGeometry.width,
     })!;
-    return source;
 }
 
 function expectValidTable(doc: Node) {

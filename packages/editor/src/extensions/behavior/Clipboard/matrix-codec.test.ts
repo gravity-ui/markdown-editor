@@ -1,12 +1,12 @@
 import {type Attrs, Fragment, type Node, Slice} from 'prosemirror-model';
 import {EditorState} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
-import {describe, expect, it} from 'vitest';
+import {assert, describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
 import {Bold} from 'src/extensions/markdown/Bold';
-import {Table} from 'src/extensions/markdown/Table';
+import {Table, TableNode} from 'src/extensions/markdown/Table';
 import {YfmTable} from 'src/extensions/yfm/YfmTable';
 import {Logger2} from 'src/logger';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
@@ -23,24 +23,17 @@ const {schema, markupParser, serializer} = new ExtensionsManager({
 }).buildDeps();
 
 describe('matrix clipboard codec', () => {
-    it('should preserve the logical body area through the metadata payload', () => {
+    it('should copy only selected body cells into all formats', () => {
         const copied = copyBodyRow();
-
-        const slice = readMatrixPayload(copied.payload, schema, new Logger2())!;
-        const source = readValidMatrixSlice(slice)!;
-
-        expect([source.width, source.height, source.headerRows]).toEqual([2, 1, 0]);
-        expect(source.cells.map((cell) => cell.content.textBetween(0, cell.content.size))).toEqual([
-            'A',
-            'B',
-        ]);
-    });
-
-    it('should copy only selected cells into all formats', () => {
-        const copied = copyBodyRow();
+        const slice = readMatrixPayload(copied.payload, schema, new Logger2());
+        assert(slice);
+        const source = readValidMatrixSlice(slice);
         const html = document.createElement('div');
         html.innerHTML = copied.html!;
 
+        expect([source.width, source.height]).toEqual([2, 1]);
+        expect(source.cells.every(({node}) => node.type.name === TableNode.DataCell)).toBe(true);
+        expect(source.cells.map(({node}) => node.textContent)).toEqual(['A', 'B']);
         expect(copied.text).toBe('A\tB');
         expect(html.querySelectorAll('tr')).toHaveLength(1);
         expect(html.textContent).toBe('AB');
@@ -56,13 +49,11 @@ describe('matrix clipboard codec', () => {
         const payload = tablePayload(table);
         payload.rect = {top: 1, left: 1, bottom: 3, right: 2};
 
-        const source = readValidMatrixSlice(readMatrixPayload(payload, schema, new Logger2())!)!;
+        const source = readValidMatrixSlice(readMatrixPayload(payload, schema, new Logger2())!);
 
-        expect([source.width, source.height, source.headerRows]).toEqual([1, 2, 0]);
-        expect(source.cells.map((cell) => cell.content.textBetween(0, cell.content.size))).toEqual([
-            'B',
-            'D',
-        ]);
+        expect([source.width, source.height]).toEqual([1, 2]);
+        expect(source.cells.every(({node}) => node.type.name === TableNode.DataCell)).toBe(true);
+        expect(source.cells.map(({node}) => node.textContent)).toEqual(['B', 'D']);
     });
 
     it('should reject a payload when its table type is absent from the active schema', () => {
@@ -75,8 +66,8 @@ describe('matrix clipboard codec', () => {
 
     it('should retain supported marks and their attributes', () => {
         const payload = tablePayload(markupParser.parse('| **H** |\n| --- |\n| A |').firstChild!);
-        const source = readValidMatrixSlice(readMatrixPayload(payload, schema, new Logger2())!)!;
-        expect(source.cells[0].content.firstChild!.marks[0].toJSON()).toEqual({
+        const source = readValidMatrixSlice(readMatrixPayload(payload, schema, new Logger2())!);
+        expect(source.cells[0].node.content.firstChild!.marks[0].toJSON()).toEqual({
             type: 'strong',
             attrs: {'data-markup': '**'},
         });
@@ -88,11 +79,28 @@ describe('matrix clipboard codec', () => {
         expect(readMatrixPayload(payload, schema, new Logger2())).toBeNull();
     });
 
-    it('should refuse invalid nested geometry even when the schema accepts the nodes', () => {
-        const nested = singleYfmCell(schema.node('paragraph'), {rowspan: 2});
-        const payload = tablePayload(singleYfmCell(nested));
-        expect(readMatrixPayload(payload, schema, new Logger2())).toBeNull();
+    it('should accept whitespace around spans in clipboard metadata', () => {
+        const payload = tablePayload(
+            singleYfmCell(schema.node('paragraph', null, schema.text('A')), {colspan: ' 2 '}),
+        );
+
+        const slice = readMatrixPayload(payload, schema, new Logger2());
+        assert(slice);
+        const source = readValidMatrixSlice(slice);
+
+        expect(source.cells).toHaveLength(1);
+        expect(source.cells[0].rect).toEqual({top: 0, left: 0, bottom: 1, right: 2});
+        expect(source.cells[0].node.textContent).toBe('A');
     });
+
+    it.each([{rowspan: 2}, {colspan: '1000000000'}])(
+        'should refuse invalid nested geometry even when the schema accepts the nodes: %j',
+        (attrs) => {
+            const nested = singleYfmCell(schema.node('paragraph'), attrs);
+            const payload = tablePayload(singleYfmCell(nested));
+            expect(readMatrixPayload(payload, schema, new Logger2())).toBeNull();
+        },
+    );
 
     it.each([
         'open slice',
@@ -197,8 +205,8 @@ describe('matrix clipboard codec', () => {
         expect(rows[0].firstElementChild!.getAttribute('rowspan')).toBe('2');
         const source = readValidMatrixSlice(
             readMatrixPayload(copied.payload, schema, new Logger2())!,
-        )!;
-        expect(source.headerRows).toBe(1);
+        );
+        expect(source.table.attrs['data-header-rows']).toBe(1);
         expect(source.cells[0].rect).toEqual({top: 0, left: 0, bottom: 2, right: 1});
     });
 });
@@ -223,10 +231,10 @@ function copyCells(selection: TableCellSelection) {
     try {
         const copied = serializeMatrixSelection(selection, view, serializer);
         const entry = copied?.metadata?.[0];
-        if (!copied || !entry) throw new Error('Expected table metadata');
+        assert(copied && entry);
         expect(entry.section).toBe(tableMatrixSection);
         const payload = tableMatrixSection.parse({...entry.value});
-        if (!payload) throw new Error('Expected table matrix payload');
+        assert(payload);
         return {...copied, payload};
     } finally {
         view.destroy();

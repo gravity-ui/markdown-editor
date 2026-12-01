@@ -1,61 +1,80 @@
-import type {Fragment, Node, Schema, Slice} from 'prosemirror-model';
+import type {Attrs, Mark, Node, NodeType, Schema, Slice} from 'prosemirror-model';
 
 import type {CellRect} from '../cell-selection/geometry';
 
-export type TableMatrixCell = {
-    rect: CellRect;
-    content: Fragment;
-    inline: boolean;
-    attrs: {
-        align: string | null;
-        verticalAlign?: string;
-        // Keep source spelling when alignment cannot be rebuilt from CSS alone.
-        rawAlign?: string;
-        background: string | null;
-    };
+export type TableMatrixCell = {rect: CellRect; node: Node};
+
+export type TableMatrixOrigin = {
+    table: Node;
+    // Original row index for each logical row, including rows covered by spans.
+    rows: readonly number[];
 };
 
-export type TableMatrixSource = Readonly<{
-    kind: 'inline' | 'block';
-    width: number;
-    height: number;
-    headerRows: number;
-    cells: readonly TableMatrixCell[];
-}>;
+export type TableBuildOrigin = TableMatrixOrigin & {
+    // Created on first access. Treat the HTML shells as read-only.
+    readonly html: HTMLTableElement;
+};
+
+export type TableBuildInput = {
+    operation: 'create' | 'update';
+    rows: readonly (readonly Node[])[];
+    // For updates, table is the existing table and rows map to its retained rows.
+    origin: TableBuildOrigin;
+};
+
+// A complete node subtree, relative to the table position.
+export type TableRange = {from: number; to: number};
+
+export type TableStructure = {
+    // One removable range per logical row, relative to the table position.
+    rows: readonly TableRange[];
+    // Override cell deletion ranges for wrappers. Keys are geometry cell offsets.
+    cellRanges?: ReadonlyMap<number, TableRange>;
+};
+
+export type TableMatrixSource = Readonly<
+    TableMatrixOrigin & {
+        width: number;
+        height: number;
+        cells: readonly TableMatrixCell[];
+    }
+>;
 
 export type TableMatrixSnapshot = {table: Node; rect: CellRect};
 
-// Null leaves paste to other handlers. 'invalid' rejects a recognized matrix.
-export type MatrixSliceResult = TableMatrixSource | 'invalid' | null;
-
 export type TableMatrixCellInput = {
-    contributions: readonly TableMatrixCell[];
-    attrs: TableMatrixCell['attrs'];
+    source: TableMatrixCell;
     rect: CellRect;
-    header: boolean;
-    target?: Node;
+    origin: TableMatrixOrigin;
+    target?: {table: Node; cell: Node};
+    // Source cell shell without content. Created on first access; do not mutate.
+    readonly html: HTMLTableCellElement;
 };
 
-export interface TableMatrixAdapter {
-    readonly kind: TableMatrixSource['kind'];
-    // The extension handles standard <table> HTML without Markdown normalization.
-    readonly handlesHtmlTablePaste?: boolean;
-    canReadClipboardTable?(table: Node): boolean;
-    // Null skips an unknown fragment. For this adapter's closed table, null rejects the paste.
+export type TableMatrixCellSpec = {
+    type: NodeType;
+    attrs?: Attrs | null;
+    marks?: readonly Mark[];
+};
+
+// Null means an unrecognized format. 'invalid' rejects a recognized matrix.
+export type MatrixSliceResult = TableMatrixSource | 'invalid' | null;
+
+export interface TableClipboard {
     readSlice?(slice: Slice): MatrixSliceResult;
     sourceSlice?(schema: Schema, source: TableMatrixSource): Slice | null;
-    writeCellHtml?(element: HTMLTableCellElement, attrs: TableMatrixCell['attrs']): void;
+    // Returns a fresh td/th element without cell content.
+    // The common serializer writes spans and content. Defaults to the cell's toDOM.
+    cellToHTML?(source: TableMatrixSource, cell: TableMatrixCell): HTMLTableCellElement;
     writeHtml?(table: HTMLTableElement, source: TableMatrixSource): void;
-    isSimpleCell(node: Node): boolean;
-    readCell(node: Node): Omit<TableMatrixCell, 'rect'> | null;
-    headerRows(table: Node): number | null;
-    createCell(schema: Schema, input: TableMatrixCellInput): Node | null;
-    buildTable(
-        schema: Schema,
-        rows: readonly (readonly Node[])[],
-        headerRows: number,
-        original?: Node,
-    ): TableMatrixSnapshot | null;
+}
+
+export interface TableMatrixAdapter {
+    // Reads the structure and checks table metadata.
+    read(table: Node): TableStructure | null;
+    cell(schema: Schema, input: TableMatrixCellInput): TableMatrixCellSpec | null;
+    buildTable(schema: Schema, input: TableBuildInput): TableMatrixSnapshot | null;
+    readonly clipboard?: TableClipboard;
 }
 
 declare module 'prosemirror-model' {

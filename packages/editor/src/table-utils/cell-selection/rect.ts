@@ -22,6 +22,24 @@ export function union(a: CellRect, b: CellRect): CellRect {
     };
 }
 
+export function hasCompleteTableGrid(
+    cells: readonly {rect: CellRect}[],
+    width: number,
+    height: number,
+): boolean {
+    const rows = groupCellRectsByRow(cells);
+    if (rows.size !== height) return false;
+    for (const intervals of rows.values()) {
+        let right = 0;
+        for (const interval of intervals) {
+            if (interval.left !== right) return false;
+            right = interval.right;
+        }
+        if (right !== width) return false;
+    }
+    return true;
+}
+
 export function groupCellRectsByRow(cells: readonly {rect: CellRect}[]): Map<number, CellRect[]> {
     const rows = new Map<number, CellRect[]>();
     for (const {rect} of cells) {
