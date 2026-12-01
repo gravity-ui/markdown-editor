@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {EditorState as MarkupEditorState} from '@gravity-ui/markdown-editor/cm/state';
+import {EditorState as MarkupEditorState} from '@gravity-ui/markdown-editor/cm/state.js';
 import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
 import {
     BaseKeymap,
@@ -7,17 +7,17 @@ import {
     ReactRenderStorage,
     ReactRendererExtension,
 } from '@gravity-ui/markdown-editor/extensions';
-import {history, redo, undo} from '@gravity-ui/markdown-editor/pm/history';
-import {DOMParser, DOMSerializer} from '@gravity-ui/markdown-editor/pm/model';
+import {history, redo, undo} from '@gravity-ui/markdown-editor/pm/history.js';
+import {DOMParser, DOMSerializer} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
     AllSelection,
     type Command,
     EditorState,
     NodeSelection,
     TextSelection,
-} from '@gravity-ui/markdown-editor/pm/state';
-import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+} from '@gravity-ui/markdown-editor/pm/state.js';
+import {builders} from '@gravity-ui/markdown-editor/pm/test-builder.js';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {
     BaseNode,
     BaseSchemaSpecs,

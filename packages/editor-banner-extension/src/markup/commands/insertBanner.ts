@@ -1,5 +1,5 @@
 import {MarkupHelpers} from '@gravity-ui/markdown-editor';
-import type {StateCommand} from '@gravity-ui/markdown-editor/cm/state';
+import type {StateCommand} from '@gravity-ui/markdown-editor/cm/state.js';
 import {bannerDefaults} from '@gravity-ui/markdown-plugin-banner';
 
 export const insertBanner: StateCommand = ({state, dispatch}) => {

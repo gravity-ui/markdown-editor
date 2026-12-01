@@ -1,6 +1,6 @@
 import {cn} from '@gravity-ui/markdown-editor';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model';
-import type {NodeView} from '@gravity-ui/markdown-editor/pm/view';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {NodeView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {bannerRender} from '@gravity-ui/markdown-plugin-banner';
 
 import {syncDomAttrs} from '../../../utils/nodeview';

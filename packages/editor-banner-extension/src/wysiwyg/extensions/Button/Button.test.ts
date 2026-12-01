@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
-import {deleteSelection} from '@gravity-ui/markdown-editor/pm/commands';
-import {history, undo} from '@gravity-ui/markdown-editor/pm/history';
-import {DOMParser, DOMSerializer, type Node} from '@gravity-ui/markdown-editor/pm/model';
-import {EditorState, NodeSelection, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {deleteSelection} from '@gravity-ui/markdown-editor/pm/commands.js';
+import {history, undo} from '@gravity-ui/markdown-editor/pm/history.js';
+import {DOMParser, DOMSerializer, type Node} from '@gravity-ui/markdown-editor/pm/model.js';
+import {EditorState, NodeSelection, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {
     BaseSchemaSpecs,
     BlockquoteSpecs,
