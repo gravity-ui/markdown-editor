@@ -1,4 +1,4 @@
-import {Fragment, type NodeType, Slice} from 'prosemirror-model';
+import {Fragment, type Node, type NodeType, Slice} from 'prosemirror-model';
 
 import {getTableGeometry} from '../cell-selection/geometry';
 
@@ -7,6 +7,9 @@ import {extractTableMatrix} from './source';
 import type {TableMatrixSource} from './types';
 
 type ReadMatrix = {source: TableMatrixSource; type: NodeType};
+
+// Partial slices omit the table node, but still need its metadata after transforms.
+const tableOrigins = new WeakMap<Slice, Node>();
 
 export function readMatrixSlice(slice: Slice): ReadMatrix | 'invalid' | null {
     const first = slice.content.firstChild;
@@ -37,9 +40,26 @@ export function matrixSourceSlice(type: NodeType, source: TableMatrixSource): Sl
     const adapter = type.spec.tableMatrix;
     if (!adapter) return null;
     const clipboard = adapter.clipboard;
-    if (clipboard?.sourceSlice) return clipboard.sourceSlice(type.schema, source);
+    if (clipboard?.sourceSlice) {
+        const slice = clipboard.sourceSlice(type.schema, source);
+        if (slice?.content.size) tableOrigins.set(slice, source.table);
+        return slice;
+    }
     const snapshot = createMatrixTable(type.schema, adapter, source);
     return snapshot ? new Slice(Fragment.from(snapshot.table), 0, 0) : null;
+}
+
+export function getMatrixSliceOrigin(slice: Slice): Node | undefined {
+    const first = slice.content.firstChild;
+    if (slice.content.childCount === 1 && first?.type.spec.tableMatrix) return first;
+    return tableOrigins.get(slice);
+}
+
+export function inheritMatrixSliceOrigin(source: Slice, result: Slice): Slice {
+    const table = getMatrixSliceOrigin(source);
+    if (result.content.size && table) tableOrigins.set(result, table);
+    else tableOrigins.delete(result);
+    return result;
 }
 
 function readMatrixFragment(slice: Slice, types: NodeType[]): ReadMatrix | 'invalid' | null {

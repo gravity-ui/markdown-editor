@@ -3,11 +3,12 @@ import {Slice} from 'prosemirror-model';
 import {Plugin, type Transaction} from 'prosemirror-state';
 import type {EditorView} from 'prosemirror-view';
 
+import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
 import {prepareMatrixCut} from 'src/table-utils/matrix/cut';
 import {findHtmlTable} from 'src/table-utils/matrix/html-table';
 import {prepareMatrixPaste} from 'src/table-utils/matrix/paste';
-import {pastePreparedSlice} from 'src/table-utils/matrix/paste-slice';
+import {insertPasteSlice, pastePreparedSlice} from 'src/table-utils/matrix/paste-slice';
 import {readMatrixSlice} from 'src/table-utils/matrix/slice';
 import {getMatrixPasteTarget} from 'src/table-utils/matrix/target';
 import {DataTransferType} from 'src/utils/clipboard';
@@ -47,13 +48,34 @@ export function matrixClipboard(options: MatrixClipboardOptions): Plugin {
                 if (!target) return false;
                 const matrix = readMatrixSlice(slice);
                 if (!matrix) return false;
-                if (matrix === 'invalid') return true;
-                const transaction = prepareMatrixPaste(view.state, matrix.source, target);
+                const transaction =
+                    matrix === 'invalid'
+                        ? null
+                        : prepareMatrixPaste(view.state, matrix.source, target);
                 if (transaction) dispatchMatrix(view, transaction, 'paste');
+                else if (target.kind === 'standalone' && canPasteTableNormally(slice))
+                    insertPasteSlice(view, slice);
                 return true;
             },
         },
     });
+}
+
+function canPasteTableNormally(slice: Slice): boolean {
+    const table = slice.content.firstChild;
+    if (
+        slice.openStart ||
+        slice.openEnd ||
+        slice.content.childCount !== 1 ||
+        !table?.type.spec.tableGeometry
+    )
+        return false;
+    try {
+        table.check();
+        return !getTableGeometry(table);
+    } catch {
+        return false;
+    }
 }
 
 function pasteClipboardData(
@@ -64,7 +86,12 @@ function pasteClipboardData(
 ): boolean {
     const payload = getClipboardMetadata(data, tableMatrixSection);
     if (payload) {
-        const slice = readMatrixPayload(payload, view.state.schema, options.logger);
+        const slice = readMatrixPayload(
+            payload,
+            view.state.schema,
+            options.logger,
+            options.serializer,
+        );
         if (slice) return pastePreparedSlice(view, event, slice);
     }
 
