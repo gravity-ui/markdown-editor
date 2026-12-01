@@ -30,22 +30,26 @@ export function StandaloneEditorErrorBoundary({
     announcer?: ReactNode;
     toolbarsPreset?: ToolbarsPreset;
 }) {
+    const [recovering, setRecovering] = useState(false);
+
     return (
-        <ErrorBoundary
-            resetKeys={[props.editor, toolbarsPreset]}
-            onError={(error) => {
-                globalLogger.error(error);
-                props.logger.error(error);
-            }}
-            fallbackRender={({error}) => (
-                <div {...containerProps}>
-                    <Recovery {...props} error={error} />
-                </div>
-            )}
-        >
-            <div {...containerProps}>{children}</div>
-            {announcer}
-        </ErrorBoundary>
+        <>
+            <div {...containerProps}>
+                <ErrorBoundary
+                    resetKeys={[props.editor, toolbarsPreset]}
+                    onError={(error) => {
+                        setRecovering(true);
+                        globalLogger.error(error);
+                        props.logger.error(error);
+                    }}
+                    onResetKeysChange={() => setRecovering(false)}
+                    fallbackRender={({error}) => <Recovery {...props} error={error} />}
+                >
+                    {children}
+                </ErrorBoundary>
+            </div>
+            {!recovering && announcer}
+        </>
     );
 }
 

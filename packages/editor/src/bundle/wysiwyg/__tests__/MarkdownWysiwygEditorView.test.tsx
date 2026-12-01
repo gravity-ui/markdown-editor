@@ -430,11 +430,13 @@ describe('MarkdownWysiwygEditorView', () => {
         const ref = createRef<HTMLDivElement>();
         const view = {ref, qa: 'standalone', className: 'custom'};
         renderEditor({options, view: {...view, toolbarsPreset: componentPreset(BrokenButton)}});
-        expect(container.querySelector(liveRegion)?.previousElementSibling).toBe(ref.current);
+        const wrapper = ref.current;
+        expect(container.querySelector(liveRegion)?.previousElementSibling).toBe(wrapper);
         const first = editor;
         act(() => editor.replace('edited document'));
         act(() => container.querySelector<HTMLButtonElement>('[data-qa="break-render"]')?.click());
         expect(ref.current?.querySelector('[data-qa="g-md-wysiwyg-error"]')).toBeTruthy();
+        expect(ref.current).toBe(wrapper);
         expect(ref.current?.getAttribute('data-qa')).toBe('standalone');
         expect(ref.current?.classList.contains('custom')).toBe(true);
         act(() => editor.setTabFocusMode('focus'));
@@ -442,6 +444,7 @@ describe('MarkdownWysiwygEditorView', () => {
 
         renderEditor({options, view});
         expect(container.querySelector('[data-qa="g-md-wysiwyg-error"]')).toBeNull();
+        expect(ref.current).toBe(wrapper);
         expect(editor).toBe(first);
         expect(getContent().textContent).toBe('edited document');
         act(() => editor.setTabFocusMode('indent'));
