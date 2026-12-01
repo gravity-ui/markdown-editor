@@ -27,6 +27,9 @@ export const TabFocusMode: ExtensionAuto<{state: TabFocusModeState}> = (builder,
                 props: {
                     handleDOMEvents: {
                         keydown(_view, event) {
+                            // In focus mode, leave Tab navigation to the browser and parent handlers.
+                            // Include Ctrl/Alt/Meta+Tab to match CodeMirror.
+                            // https://github.com/codemirror/view/blob/fbff59ba004d80d8c914f64c42586387b08706ac/src/input.ts#L129-L130
                             return state.getMode() === 'focus' && event.key === 'Tab';
                         },
                     },
