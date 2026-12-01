@@ -1,5 +1,6 @@
 import type {
     MarkdownEditorInstance,
+    MarkdownMarkupEditorInstance,
     MarkdownWysiwygEditorInstance,
 } from '@gravity-ui/markdown-editor';
 // @ts-expect-error Internal declarations are removed from the package build.
@@ -7,7 +8,7 @@ import {getWysiwygBinding} from '@gravity-ui/markdown-editor/_/bundle/wysiwyg/bi
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 
 export type WysiwygPlaygroundEditor = MarkdownEditorInstance | MarkdownWysiwygEditorInstance;
-export type PlaygroundEditor = WysiwygPlaygroundEditor;
+export type PlaygroundEditor = WysiwygPlaygroundEditor | MarkdownMarkupEditorInstance;
 
 type SelectionEvents = {
     on(event: 'rerender-toolbar', listener: () => void): void;

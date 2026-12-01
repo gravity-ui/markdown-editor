@@ -2,13 +2,13 @@ import {useEffect, useLayoutEffect, useRef} from 'react';
 
 import type {QAProps} from '@gravity-ui/uikit';
 
-import {setContenteditableAttributes} from '../markup/codemirror/input-attributes';
+import {setContenteditableAttributes} from 'src/markup/codemirror/input-attributes';
 
-import type {EditorInt} from './Editor';
+import type {MarkupEditorHost} from './markup/editor-host';
 import type {MarkupContenteditableAttributes} from './types';
 
 export type MarkupEditorComponentProps = QAProps & {
-    editor: EditorInt;
+    editor: MarkupEditorHost;
     autofocus?: boolean;
     contenteditableAttributes?: MarkupContenteditableAttributes;
     className?: string;

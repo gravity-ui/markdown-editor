@@ -288,6 +288,7 @@ class YfmTable {
 
 class SearchPanel {
     readonly panelLocator;
+    readonly highlightedMatches;
 
     readonly closeButtonLocator;
     readonly expandButtonLocator;
@@ -305,8 +306,9 @@ class SearchPanel {
     readonly replaceButtonLocator;
     readonly replaceAllButtonLocator;
 
-    constructor(page: Page) {
+    constructor(page: Page, contenteditable: Locator) {
         this.panelLocator = page.getByTestId(SearchQA.Panel);
+        this.highlightedMatches = contenteditable.locator('.cm-searchMatch');
 
         this.closeButtonLocator = this.panelLocator.getByTestId(SearchQA.CloseBtn);
         this.expandButtonLocator = this.panelLocator.getByTestId(SearchQA.ExpandBtn);
@@ -373,6 +375,8 @@ class MarkdownEditorLocators {
     readonly settingsButton;
     readonly settingsContent;
     readonly settingsVersion;
+    readonly splitModeSetting;
+    readonly modeSettings;
     readonly toolbars: MarkdownEditorToolbarsLocators;
     readonly toolbarMoreActionButton;
     readonly cmAutocomplete;
@@ -387,6 +391,8 @@ class MarkdownEditorLocators {
         this.settingsButton = page.getByTestId('g-md-settings-button');
         this.settingsContent = page.getByTestId('g-md-settings-content');
         this.settingsVersion = this.settingsContent.locator('.g-md-settings-content__version');
+        this.splitModeSetting = this.settingsContent.getByRole('checkbox', {name: 'Split mode'});
+        this.modeSettings = this.settingsContent.getByTestId(/^g-md-settings-mode-/);
         this.toolbars = {
             main: page.getByTestId('g-md-toolbar-main'),
             additional: page.getByTestId('g-md-toolbar-additional'),
@@ -475,7 +481,7 @@ export class MarkdownEditorPage {
         this.yfmNote = new YfmNote(page);
         this.image = new Image(page);
         this.link = new Link(page, expect);
-        this.searchPanel = new SearchPanel(page);
+        this.searchPanel = new SearchPanel(page, this.locators.contenteditable);
         this.codeBlock = new CodeBlock(page);
         this.wysiwygOnly = new WysiwygOnlyEditor(page, expect, this.locators);
     }

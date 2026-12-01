@@ -1,7 +1,9 @@
 import {
     MarkdownEditorView,
+    MarkdownMarkupEditorView,
     MarkdownWysiwygEditorView,
     useMarkdownEditor,
+    useMarkdownMarkupEditor,
     useMarkdownWysiwygEditor,
 } from '@gravity-ui/markdown-editor';
 import {ThemeProvider, ToasterProvider} from '@gravity-ui/uikit';
@@ -34,6 +36,15 @@ it('should attach standalone devtools to its document and remove them on unmount
 
     await act(async () => root.render(null));
     expect(document.querySelector('prosemirror-dev-toolkit')).toBeNull();
+});
+
+it('should mount the markup-only editor without ProseMirror tools or Markdown output', async () => {
+    await act(async () => root.render(<MarkupStandalone />));
+    expect(window.mdEditor?.getValue()).toBe('Markup text');
+    expect(document.querySelector('.cm-content')?.textContent).toBe('Markup text');
+    expect(document.querySelector('prosemirror-dev-toolkit')).toBeNull();
+    expect(container.querySelector('.playground__preview')).toBeNull();
+    expect(container.querySelector('.playground__editor-markup > hr')).toBeNull();
 });
 
 it('should attach and remove devtools on the first markup to wysiwyg round trip', async () => {
@@ -76,6 +87,20 @@ function Standalone() {
                 <PlaygroundLayout
                     editor={editor}
                     view={() => <MarkdownWysiwygEditorView editor={editor} stickyToolbar={false} />}
+                />
+            </ToasterProvider>
+        </ThemeProvider>
+    );
+}
+
+function MarkupStandalone() {
+    const editor = useMarkdownMarkupEditor({preset: 'zero', initial: {markup: 'Markup text'}});
+    return (
+        <ThemeProvider>
+            <ToasterProvider toaster={toaster}>
+                <PlaygroundLayout
+                    editor={editor}
+                    view={() => <MarkdownMarkupEditorView editor={editor} stickyToolbar={false} />}
                 />
             </ToasterProvider>
         </ThemeProvider>

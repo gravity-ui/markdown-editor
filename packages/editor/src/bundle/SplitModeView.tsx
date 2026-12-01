@@ -12,12 +12,13 @@ import {
     scrollToRevealSourceLine,
 } from '../utils/sync-scroll';
 
-import type {EditorInt} from './Editor';
+import type {MarkupPreviewHost} from './markup/editor-host';
+import {MarkupPreviewContent} from './markup/preview/MarkupPreviewContent';
 
 const b = cn('markup-preview');
 
 export type SplitModeProps = {
-    editor: EditorInt;
+    editor: MarkupPreviewHost;
 };
 
 const SplitModeView = forwardRef<HTMLDivElement, SplitModeProps>(({editor}, ref) => {
@@ -91,6 +92,8 @@ const SplitModeView = forwardRef<HTMLDivElement, SplitModeProps>(({editor}, ref)
             editor.off('change', forceUpdate);
             editor.off('cm-scroll', handleEditorScroll);
             outer?.removeEventListener('scroll', handlePreviewScroll);
+            handleEditorScroll.cancel();
+            handlePreviewScroll.cancel();
         };
     }, [editor, handleEditorScroll, handlePreviewScroll]);
 
@@ -106,12 +109,7 @@ const SplitModeView = forwardRef<HTMLDivElement, SplitModeProps>(({editor}, ref)
             <Label icon={<Eye />} className={b('preview-sign')} size={'m'}>
                 {i18n('split-mode-text')}
             </Label>
-            {editor.renderPreview?.({
-                getValue: editor.getValue,
-                mode: 'split',
-                md: editor.mdOptions,
-                directiveSyntax: editor.directiveSyntax,
-            })}
+            <MarkupPreviewContent editor={editor} mode="split" />
         </div>
     );
 });

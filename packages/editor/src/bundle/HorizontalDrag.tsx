@@ -1,8 +1,9 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 
+import type {CodeEditor} from 'src/markup/editor';
+
 import {clamp} from '../lodash';
 
-import type {EditorInt} from './Editor';
 import {cnEditorComponent} from './editor-classname';
 
 export const IN_RESIZE_CLASSNAME = 'in-resize';
@@ -80,7 +81,7 @@ export type HorizontalDragProps = {
     leftElRef: React.RefObject<HTMLDivElement>;
     rightElRef: React.RefObject<HTMLDivElement>;
     wrapperRef: React.RefObject<HTMLDivElement>;
-    editor: EditorInt;
+    editor: CodeEditor;
     onEndMove?: (right: HTMLDivElement | null, left: HTMLDivElement | null) => any;
 };
 
