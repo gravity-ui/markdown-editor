@@ -1,5 +1,5 @@
 import type {CommonEditor} from 'src/common';
-import type {CodeEditor, Editor} from 'src/markup/editor';
+import type {CodeEditor} from 'src/markup/editor';
 import type {DirectiveSyntaxContext} from 'src/utils/directive';
 import type {Receiver} from 'src/utils/event-emitter';
 import type {FileUploadHandler} from 'src/utils/upload';
@@ -10,7 +10,6 @@ import type {MarkdownEditorMdOptions, MarkdownEditorSplitMode, RenderPreview} fr
 
 /** @internal */
 export interface MarkupEditorHost extends EditorHost, CodeEditor {
-    readonly markupEditor: Editor;
     readonly fileUploadHandler?: FileUploadHandler;
     readonly needToSetDimensionsForUploadedImages: boolean;
 }

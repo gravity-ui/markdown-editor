@@ -278,6 +278,18 @@ describe('MarkdownMarkupEditorView', () => {
         expect(container.querySelector(liveRegion)?.textContent).toBe('Disabled Tab navigation');
     });
 
+    it('should keep an empty preview open when the renderer returns undefined', () => {
+        renderEditor({
+            initial: {toolbarVisible: false},
+            markupConfig: {renderPreview: () => undefined},
+        });
+        act(() => editor.changePreviewVisible(true));
+        expect(editor.previewVisible).toBe(true);
+        expect(
+            container.querySelector('.g-md-editor-component__preview-wrapper')?.childNodes,
+        ).toHaveLength(0);
+    });
+
     it('should return to editing when fullscreen preview throws and allow reopening it', () => {
         silenceErrors();
         const logger = new Logger2();

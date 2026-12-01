@@ -3,12 +3,12 @@ import {useEffect, useLayoutEffect, useRef} from 'react';
 import type {QAProps} from '@gravity-ui/uikit';
 
 import {setContenteditableAttributes} from 'src/markup/codemirror/input-attributes';
+import type {CodeEditor} from 'src/markup/editor';
 
-import type {MarkupEditorHost} from './markup/editor-host';
 import type {MarkupContenteditableAttributes} from './types';
 
 export type MarkupEditorComponentProps = QAProps & {
-    editor: MarkupEditorHost;
+    editor: CodeEditor;
     autofocus?: boolean;
     contenteditableAttributes?: MarkupContenteditableAttributes;
     className?: string;
@@ -25,30 +25,29 @@ export const MarkupEditorComponent: React.FC<MarkupEditorComponentProps> =
         qa,
     }) {
         const ref = useRef<HTMLDivElement>(null);
-        const view = editor.markupEditor.cm;
+        const {cm} = editor;
 
         useLayoutEffect(() => {
-            setContenteditableAttributes(view, contenteditableAttributes);
-        }, [view, contenteditableAttributes]);
+            setContenteditableAttributes(cm, contenteditableAttributes);
+        }, [cm, contenteditableAttributes]);
 
         // insert editor to dom
         useLayoutEffect(() => {
-            const domElem = editor.markupEditor.cm.dom;
             if (ref.current) {
-                ref.current.appendChild(domElem);
+                ref.current.appendChild(cm.dom);
             }
             return () => {
-                domElem.remove();
+                cm.dom.remove();
             };
-        }, [editor.markupEditor]);
+        }, [cm]);
 
         // update editor after connecting to dom
         useEffect(() => {
-            editor.markupEditor.cm.requestMeasure();
+            cm.requestMeasure();
             if (autofocus) {
-                editor.markupEditor.focus();
+                cm.focus();
             }
-        }, [editor.markupEditor]);
+        }, [cm]);
 
         return (
             // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
@@ -60,7 +59,7 @@ export const MarkupEditorComponent: React.FC<MarkupEditorComponentProps> =
                     const target = event.target;
 
                     if (target instanceof Element && target.classList.contains('cm-editor')) {
-                        editor.markupEditor.focus();
+                        cm.focus();
                     }
                 }}
             >

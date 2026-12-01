@@ -49,6 +49,7 @@ export interface EditorInt extends CommonEditor, EditorHosts {
     readonly _wysiwygView?: PMEditorView;
 
     readonly currentEditor: CommonEditor;
+    readonly markupEditor: MarkupEditor;
 
     readonly disableHTMLParsingInMd?: boolean;
 

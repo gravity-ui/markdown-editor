@@ -72,12 +72,8 @@ export class MarkupEditorBinding
         bindings.set(this.api, this);
     }
 
-    get markupEditor() {
-        return this.core.getEditor();
-    }
-
     get cm() {
-        return this.markupEditor.cm;
+        return this.core.getEditor().cm;
     }
 
     get previewVisible() {

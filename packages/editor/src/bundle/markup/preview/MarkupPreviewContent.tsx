@@ -9,10 +9,12 @@ export function MarkupPreviewContent({
     editor: MarkupPreviewHost;
     mode: RenderPreviewParams['mode'];
 }) {
-    return editor.renderPreview?.({
-        getValue: editor.getValue,
-        mode,
-        md: editor.mdOptions,
-        directiveSyntax: editor.directiveSyntax,
-    });
+    return (
+        editor.renderPreview?.({
+            getValue: editor.getValue,
+            mode,
+            md: editor.mdOptions,
+            directiveSyntax: editor.directiveSyntax,
+        }) ?? null
+    );
 }

@@ -83,32 +83,30 @@ test.describe('MarkdownViewer heading edit buttons', () => {
         await expectSourceSelection(page, `## ${headingText}`);
     });
 
-    test('should discard the edit request if full preview cannot close @markup', async ({
+    test('should focus the heading source after switching from full to split preview @markup', async ({
         mount,
         editor,
+        page,
     }) => {
-        await mount(<Playground initial={'Start\n\n## Target'} initialEditor="markup" />);
+        await mount(
+            <Playground initial={source} initialEditor="markup" width={900} height={480} />,
+            {width: 1000},
+        );
         const {contenteditable, settingsButton, settingsContent} = editor.locators;
-        const splitMode = settingsContent.getByRole('checkbox', {name: 'Split mode'});
+        const preview = page.getByTestId('demo-md-preview');
 
-        await editor.press('Control+Home');
         await editor.switchPreview('visible');
+        await expect(contenteditable).toBeHidden();
         await settingsButton.click();
-        await splitMode.check();
-        await settingsButton.click();
-        await editor.locators.editor
-            .getByTestId('demo-md-preview')
-            .getByRole('heading', {name: 'Target'})
+        await settingsContent.getByRole('checkbox', {name: 'Split mode'}).click();
+
+        await expect(contenteditable).toBeVisible();
+        await expect(preview).toHaveCount(1);
+        await preview
+            .getByRole('heading', {name: headingText})
             .getByRole('button', {name: 'Edit'})
             .click();
-
-        await settingsButton.click();
-        await splitMode.uncheck();
-        await settingsButton.click();
-        await editor.switchPreview('hidden');
-        await editor.pressSequentially('Here: ');
-
-        await expect(contenteditable.getByText('Here: Start', {exact: true})).toBeVisible();
+        await expectSourceSelection(page, `## ${headingText}`);
     });
 });
 
