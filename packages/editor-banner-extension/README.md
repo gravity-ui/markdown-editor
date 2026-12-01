@@ -12,10 +12,10 @@ const editor = useMarkdownEditor({
 });
 ```
 
-| Option         | Description                                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| `maxImageSize` | Maximum background image size in bytes; without it, the size is not checked                      |
-| `imageTypes`   | MIME types of background images, such as `['image/jpeg', 'image/png']`; any `image/*` without it |
+| Option         | Description                                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `maxImageSize` | Maximum size in bytes of an uploaded background or banner image; without it, the size is not checked                 |
+| `imageTypes`   | MIME types of uploaded background and banner images, such as `['image/jpeg', 'image/png']`; any `image/*` without it |
 
 | Entry point                                                  | Exports                                                                                                            |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
@@ -27,6 +27,9 @@ const editor = useMarkdownEditor({
 `toolbarBannerItem` inserts the block.
 In the visual editor, the button is disabled inside another banner.
 A cursor in the block opens a toolbar with settings, copy, and delete.
+A cursor in the title opens a toolbar with the heading level and the text color of the title.
+The description has no toolbar of its own: a text selection in it opens the selection menu of the editor, with the text color.
+The toolbars of the block have the height of the selection menu of the editor.
 With the block selected or the cursor inside or next to it, Tab and Shift+Tab focus its controls; lists, tables, and code blocks inside the block handle these keys first.
 The settings panel opens inside the block, 16 px from its top and right edges, and stays within the viewport.
 Opening the panel focuses the height select; Escape or the close button closes it and returns focus to the settings button.

@@ -1,13 +1,19 @@
 import type {Action, ExtensionBuilder} from '@gravity-ui/markdown-editor/core';
+import {bannerImageTokenName} from '@gravity-ui/markdown-plugin-banner';
 
 import type {BannerUploadLimits} from '../../components/settings';
 import {nodeUploadPlugin} from '../../plugins/NodeUploadPlugin';
 
+import {WBannerImageNodeView} from './BannerImageNodeView';
 import {WBannerNodeView} from './BannerNodeView';
 import {BannerSpecs, bannerNodeName} from './BannerSpecs';
 import {insertBanner} from './commands';
 import {insertBannerAction} from './const';
-import {bannerKeymap, bannerTooltipPlugin} from './plugins/BannerTooltipPlugin';
+import {
+    bannerKeymap,
+    bannerTitleTooltipPlugin,
+    bannerTooltipPlugin,
+} from './plugins/BannerTooltipPlugin';
 
 import '@gravity-ui/markdown-plugin-banner/styles.css';
 
@@ -17,12 +23,23 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
     builder
         .use(BannerSpecs)
         .addNodeView(bannerNodeName, () => (node) => new WBannerNodeView(node))
+        .addNodeView(
+            bannerImageTokenName,
+            ({markupParser}) =>
+                (node, view, getPos) =>
+                    new WBannerImageNodeView(node, view, getPos, {
+                        ...options,
+                        parser: markupParser,
+                        fileUploadHandler: builder.context.get('fileUploadHandler'),
+                    }),
+        )
         .addPlugin((deps) =>
             bannerTooltipPlugin(deps, {
                 ...options,
                 fileUploadHandler: builder.context.get('fileUploadHandler'),
             }),
         )
+        .addPlugin(bannerTitleTooltipPlugin)
         .addPlugin(nodeUploadPlugin)
         .addAction(insertBannerAction, () => ({isEnable: insertBanner, run: insertBanner}))
         // Blocks inside the banner handle Tab first.

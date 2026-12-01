@@ -12,11 +12,11 @@ import {
     type LinkParser,
     bannerBackground,
     bannerDimensions,
-    normalizeLinkUrl,
 } from '@gravity-ui/markdown-plugin-banner';
 import {ClipboardButton} from '@gravity-ui/uikit';
 
 import {i18n} from '../../../../../i18n';
+import {imageUploader} from '../../../../components/settings';
 import {uploadNodeFile} from '../../../../plugins/NodeUploadPlugin';
 import {
     bannerBackgroundSources,
@@ -61,14 +61,7 @@ export function BannerToolbar({
     imageTypes,
     maxImageSize,
 }: BannerToolbarProps) {
-    const uploadImage =
-        fileUploadHandler &&
-        (async (file: File) => {
-            const {url} = await fileUploadHandler(file);
-            const image = normalizeLinkUrl(parser, url);
-            if (!image) throw new Error(`Unsupported image address: ${url}`);
-            return image;
-        });
+    const uploadImage = fileUploadHandler && imageUploader(fileUploadHandler, parser);
     const background: BackgroundControls = {
         value: bannerBackground(node.attrs),
         parser,
