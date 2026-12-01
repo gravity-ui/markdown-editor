@@ -110,11 +110,16 @@ describe('YFM table matrix adapter', () => {
         ).toBe(true);
     });
 
-    it('should refuse spans that require an excessive grid before building geometry', () => {
-        const table = createTable([createRow(createCell({colspan: '1000000000'}))]);
-        expect(yfmTableClipboard.readSlice(new Slice(Fragment.from(table), 0, 0))).toBe('invalid');
-        expect(getTableGeometry(table)).toBeNull();
-    });
+    it.each(['1001', '1500', '1000000000'])(
+        'should refuse an unsupported colspan=%s before building geometry',
+        (colspan) => {
+            const table = createTable([createRow(createCell({colspan}))]);
+            expect(yfmTableClipboard.readSlice(new Slice(Fragment.from(table), 0, 0))).toBe(
+                'invalid',
+            );
+            expect(getTableGeometry(table)).toBeNull();
+        },
+    );
 
     it('should preserve whitespace spans from paste transforms', () => {
         const table = createTable([createRow(createCell({colspan: ' 2 '}))]);

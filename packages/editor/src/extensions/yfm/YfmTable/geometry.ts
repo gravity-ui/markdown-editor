@@ -5,7 +5,7 @@ import {
     type TableGeometry,
     createTableGeometry,
 } from 'src/table-utils/cell-selection/geometry';
-import {TableDesc} from 'src/table-utils/table-desc';
+import {MAX_COLSPAN, TableDesc} from 'src/table-utils/table-desc';
 
 import {YfmTableAttr} from './YfmTableSpecs/const';
 
@@ -57,6 +57,7 @@ export function hasSupportedYfmTableSize(table: Node): boolean {
                 !Number.isSafeInteger(colspan) ||
                 !Number.isSafeInteger(rowspan) ||
                 colspan < 1 ||
+                colspan > MAX_COLSPAN ||
                 rowspan < 1
             ) {
                 valid = false;

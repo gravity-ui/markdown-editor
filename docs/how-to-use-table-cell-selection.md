@@ -20,6 +20,8 @@ Drag across cells or use Shift+click to select a rectangle. Read-only editors al
 - Partly covered merged cells keep their spans. Otherwise, compatible source spans can replace them.
 - Cut and Paste each have a separate Undo step.
 
+Pasted cells stay selected, including in a separate table, so the next typed text replaces their content. With cell selection enabled, a pasted standalone 1×1 table stays a table.
+
 YFM keeps pasted blocks; Markdown joins inline content with spaces and keeps existing column alignment. Unsupported formatting and custom metadata may be lost between table types. Content that cannot fit is inserted as a separate table after the target, if the schema and parent allow it. Otherwise, the document stays unchanged. Separate tables prefer their source format.
 
 A cursor in a Markdown cell or a YFM cell with one paragraph also supports table paste. For a YFM cell with several blocks, select cells or touch every block with a text selection. In such cells, partial text selections keep ordinary paste. Code and mixed content also use ordinary paste.
@@ -51,4 +53,6 @@ Multiple sections, different header cell types and cell wrappers need a separate
 
 ### Limits
 
-The helper requires a complete grid of at most 1,000,000 positions. YFM allows at most 1,000,000 additional positions from spans. These limits apply to clipboard input and document geometry.
+The helper requires a complete grid of at most 1,000,000 positions. YFM allows a colspan of at most 1,000 and at most 1,000,000 additional positions from spans. These limits apply to matrix clipboard operations and document geometry.
+
+Outside tables, a table that is valid for the schema but has unsupported geometry uses ordinary insertion and keeps its content and spans. Its cells are not selected. Paste into existing cells has no such fallback.

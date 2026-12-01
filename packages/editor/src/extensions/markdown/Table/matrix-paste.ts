@@ -1,6 +1,7 @@
 import {Fragment, type Node, type NodeType, type Schema, Slice} from 'prosemirror-model';
 
 import {MAX_ADDED_TABLE_CELLS} from 'src/table-utils/matrix/rows';
+import {getMatrixSliceOrigin} from 'src/table-utils/matrix/slice';
 import type {
     MatrixSliceResult,
     TableMatrixCell,
@@ -24,7 +25,7 @@ export function readMarkdownSlice(slice: Slice): MatrixSliceResult {
         else return table ? 'invalid' : null;
     }
     if (!rows.length || rows.some((row) => row.type.name !== TableNode.Row)) return 'invalid';
-    return matrixFromMarkdownRows(rows, first.type.schema, slice.content);
+    return matrixFromMarkdownRows(rows, first.type.schema, slice);
 }
 
 export function markdownSourceSlice(schema: Schema, source: TableMatrixSource): Slice | null {
@@ -80,7 +81,7 @@ export function createMarkdownCell(
     );
 }
 
-function matrixFromMarkdownRows(rows: Node[], schema: Schema, source: Fragment): MatrixSliceResult {
+function matrixFromMarkdownRows(rows: Node[], schema: Schema, source: Slice): MatrixSliceResult {
     const width = rows.reduce((max, row) => Math.max(max, row.childCount), 1);
     if (
         width * rows.length - rows.reduce((count, row) => count + row.childCount, 0) >
@@ -135,9 +136,12 @@ function matrixFromMarkdownRows(rows: Node[], schema: Schema, source: Fragment):
     };
 }
 
-function createSourceTable(schema: Schema, source: Fragment, header: Node, bodyRows: Node[]): Node {
-    const original = source.firstChild?.type.name === TableNode.Table ? source.firstChild : null;
-    const sections = original?.content ?? source;
+function createSourceTable(schema: Schema, source: Slice, header: Node, bodyRows: Node[]): Node {
+    const first = source.content.firstChild;
+    const table = first?.type.name === TableNode.Table ? first : null;
+    const origin = table ?? getMatrixSliceOrigin(source);
+    const original = origin?.type === schema.nodes[TableNode.Table] ? origin : null;
+    const sections = table?.content ?? source.content;
     let head: Node | undefined;
     let body: Node | undefined;
     sections.forEach((node) => {

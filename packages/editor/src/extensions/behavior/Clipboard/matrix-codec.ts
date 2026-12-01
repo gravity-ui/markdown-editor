@@ -8,7 +8,11 @@ import type {TableCellSelection} from 'src/table-utils/cell-selection/selection'
 import {createMatrixTable} from 'src/table-utils/matrix/create';
 import {serializeMatrixHtml} from 'src/table-utils/matrix/html';
 import {validateMatrixJSON} from 'src/table-utils/matrix/json';
-import {matrixSourceSlice, readMatrixSlice} from 'src/table-utils/matrix/slice';
+import {
+    inheritMatrixSliceOrigin,
+    matrixSourceSlice,
+    readMatrixSlice,
+} from 'src/table-utils/matrix/slice';
 import {extractTableMatrix} from 'src/table-utils/matrix/source';
 import type {TableMatrixSource} from 'src/table-utils/matrix/types';
 import {DataTransferType} from 'src/utils/clipboard';
@@ -33,6 +37,7 @@ export function readMatrixPayload(
     payload: TableMatrixPayload,
     schema: Schema,
     logger: Logger2.ILogger,
+    serializer: Serializer,
 ): Slice | null {
     try {
         const {slice, rect} = payload;
@@ -60,10 +65,11 @@ export function readMatrixPayload(
                 throw new RangeError('Invalid nested table');
         });
         const geometry = getTableGeometry(table);
-        const adapter = table.type.spec.tableMatrix;
         const source = geometry && extractTableMatrix(geometry, {top, left, bottom, right});
-        const result = source && adapter && matrixSourceSlice(table.type, source);
+        const result = source && matrixSourceSlice(table.type, source);
         if (!result) throw new RangeError('Invalid matrix');
+        // JSON skips parser checks. Reject content that would break Markdown export after paste.
+        serializer.serialize(schema.topNodeType.create(null, table));
         return result;
     } catch {
         logger.warn('Cannot read table matrix clipboard data', {
@@ -113,7 +119,7 @@ function getCopiedMatrix(selection: TableCellSelection, view: EditorView) {
         if (!original) return null;
         let slice = original;
         view.someProp('transformCopied', (transform) => {
-            slice = transform(slice, view);
+            slice = inheritMatrixSliceOrigin(slice, transform(slice, view));
         });
         if (slice !== original) {
             const matrix = readMatrixSlice(slice);

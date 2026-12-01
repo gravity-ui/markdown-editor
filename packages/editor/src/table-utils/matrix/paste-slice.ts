@@ -1,6 +1,8 @@
 import type {Slice} from 'prosemirror-model';
 import type {EditorView} from 'prosemirror-view';
 
+import {inheritMatrixSliceOrigin} from './slice';
+
 // Mirror EditorView.pasteHTML after parsing for formats that already provide a Slice.
 export function pastePreparedSlice(
     view: EditorView,
@@ -9,7 +11,7 @@ export function pastePreparedSlice(
 ): boolean {
     let slice = source;
     view.someProp('transformPasted', (transform) => {
-        slice = transform(slice, view);
+        slice = inheritMatrixSliceOrigin(slice, transform(slice, view));
     });
     if (!view.someProp('handlePaste', (handler) => handler(view, event, slice))) {
         insertPasteSlice(view, slice);

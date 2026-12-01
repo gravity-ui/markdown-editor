@@ -16,6 +16,7 @@ import {Bold} from 'src/extensions/markdown/Bold';
 import {Code} from 'src/extensions/markdown/Code';
 import {CodeBlockSpecs} from 'src/extensions/markdown/CodeBlock/CodeBlockSpecs';
 import {ImageSpecs} from 'src/extensions/markdown/Image/ImageSpecs';
+import {LinkSpecs} from 'src/extensions/markdown/Link/LinkSpecs';
 import {Table, TableNode} from 'src/extensions/markdown/Table';
 import {YfmTable, YfmTableNode} from 'src/extensions/yfm/YfmTable';
 import {YfmTableSpecs} from 'src/extensions/yfm/YfmTable/YfmTableSpecs';
@@ -245,27 +246,23 @@ describe('matrix clipboard integration', () => {
         editor.doc.check();
     });
 
-    it('should refuse a malformed Markdown row produced by a paste transform', () => {
-        const editor = createEditor({
-            initialContent: '',
-            withYfm: false,
-            extra: (builder) =>
-                builder.addPlugin(
-                    ({schema}) =>
-                        new Plugin({
-                            props: {
-                                transformPasted(slice) {
-                                    const row = schema.nodes.tr.create(null, slice.content);
-                                    return new Slice(Fragment.from(row), 0, 0);
-                                },
-                            },
-                        }),
-                ),
-        });
-        const before = editor.doc;
-        editor.view.pasteHTML('<p>broken</p>');
-        expect(editor.doc.eq(before)).toBe(true);
-    });
+    it.each(['row', 'table'])(
+        'should refuse a malformed Markdown %s produced by a paste transform',
+        (kind) => {
+            const editor = createEditor({initialContent: '', withYfm: false});
+            const {schema} = editor.view.state;
+            editor.view.setProps({
+                transformPasted(slice) {
+                    const row = schema.nodes.tr.create(null, slice.content);
+                    const node = kind === 'row' ? row : schema.nodes.table.create(null, row);
+                    return new Slice(Fragment.from(node), 0, 0);
+                },
+            });
+            const before = editor.doc;
+            editor.view.pasteHTML('<p>broken</p>');
+            expect(editor.doc.eq(before)).toBe(true);
+        },
+    );
 
     it('should paste a YFM body row into a Markdown-only editor through its HTML fallback', () => {
         const source = createEditor();
@@ -337,6 +334,68 @@ describe('matrix clipboard integration', () => {
             target.doc.check();
         },
     );
+
+    it.each([false, true])(
+        'should reject unserializable clipboard JSON with HTML fallback=%s',
+        (withHtml) => {
+            const source = createEditor({
+                initialContent: '#|\n|| [A](https://example.com) ||\n|#',
+                extra: (builder) => builder.use(LinkSpecs),
+            });
+            selectCells(source, 0);
+            const data = copySelection(source);
+            const payload = JSON.parse(data.getData(DataTransferType.Metadata));
+            data.setData(
+                DataTransferType.Metadata,
+                JSON.stringify(payload, (key, value) => (key === 'href' ? 123 : value)),
+            );
+            if (!withHtml) data.clearData(DataTransferType.Html);
+            const target = createEditor({
+                initialContent: '',
+                extra: (builder) => builder.use(LinkSpecs),
+            });
+
+            target.view.dispatchEvent(new ClipboardEventMock('paste', {clipboardData: data}));
+
+            expect(target.doc.textContent).toBe(withHtml ? 'A' : '');
+            expect(target.getValue()).toBe(withHtml ? source.getValue() : '');
+        },
+    );
+
+    it.each([
+        {colspan: 1000, enabled: true},
+        {colspan: 1001, enabled: true},
+        {colspan: 1500, enabled: true},
+        {colspan: 1500, enabled: false},
+    ])(
+        'should preserve a standalone YFM table with colspan=$colspan and enabled=$enabled',
+        ({colspan, enabled}) => {
+            const editor = createEditor({initialContent: '', withMarkdown: false, enabled});
+            const markup = `#|\n||\n\nA\n\n${'|>'.repeat(colspan - 1)}\n||\n|#\n\n`;
+
+            dispatchPasteEvent(editor.view, {[DataTransferType.Yfm]: markup});
+
+            expect(editor.doc.textContent).toBe('A');
+            expect(editor.getValue()).toBe(markup);
+            expect(editor.view.state.selection).toBeInstanceOf(
+                enabled && colspan === 1000 ? TableCellSelection : TextSelection,
+            );
+        },
+    );
+
+    it('should refuse an oversized YFM colspan when pasting into selected cells', () => {
+        const editor = createEditor({withMarkdown: false});
+        selectCells(editor, 0, 3);
+        const before = editor.view.state;
+
+        dispatchPasteEvent(editor.view, {
+            [DataTransferType.Yfm]: `#|\n|| A ${'|>'.repeat(1499)} ||\n|#`,
+        });
+
+        expect(editor.doc).toMatchNode(before.doc);
+        expect(editor.view.state.selection.eq(before.selection)).toBe(true);
+        expect(undoDepth(editor.view.state)).toBe(0);
+    });
 
     it.each([
         {version: 1, tableMatrix: {version: 2}},
@@ -460,6 +519,93 @@ describe('matrix clipboard integration', () => {
         expect(target.doc.child(0).toJSON()).toEqual(source.doc.child(0).toJSON());
         target.doc.check();
     });
+
+    it.each([
+        {name: 'header-only', first: 0, text: 'AB', transforms: false},
+        {name: 'body-only', first: 2, text: 'CD', transforms: false},
+        {name: 'header-only with both transforms', first: 0, text: 'AB', transforms: true},
+        {name: 'body-only with both transforms', first: 2, text: 'CD', transforms: true},
+    ])('should preserve $name Markdown table metadata', ({first, text, transforms}) => {
+        const source = createMetadataEditor('| A | B |\n| --- | --- |\n| C | D |');
+        setTableMetadata(source);
+        selectCells(source, first, first + 1);
+        const target = createMetadataEditor('');
+        const inputs: Slice[] = [];
+        if (transforms) {
+            const transform = (slice: Slice, view: WysiwygEditor['view']) => {
+                inputs.push(slice);
+                return Slice.fromJSON(view.state.schema, slice.toJSON());
+            };
+            source.view.setProps({transformCopied: transform});
+            target.view.setProps({transformPasted: transform});
+        }
+
+        target.view.dispatchEvent(
+            new ClipboardEventMock('paste', {clipboardData: copySelection(source)}),
+        );
+
+        expect(target.doc.child(0).attrs).toEqual(source.doc.child(0).attrs);
+        expect(target.doc.child(0).textContent).toBe(text);
+        expect(inputs).toHaveLength(transforms ? 2 : 0);
+        for (const slice of inputs) {
+            expect(slice.openStart).toBe(0);
+            expect(slice.openEnd).toBe(0);
+            expect(slice.content.childCount).toBe(1);
+            expect(slice.content.child(0).type.name).toBe('tbody');
+            expect(slice.content.child(0).childCount).toBe(1);
+            expect(slice.content.child(0).textContent).toBe(text);
+        }
+        target.doc.check();
+    });
+
+    it('should use current table metadata when a transform reuses a slice', () => {
+        const source = createMetadataEditor('| A | B |\n| --- | --- |\n| C | D |');
+        const slice = new Slice(Fragment.from(source.doc.child(0).child(1)), 0, 0);
+        source.view.setProps({transformCopied: () => slice});
+
+        for (const payload of ['first', 'second']) {
+            source.view.dispatch(source.view.state.tr.setNodeMarkup(0, undefined, {payload}));
+            selectCells(source, 2, 3);
+            const target = createMetadataEditor('');
+            target.view.dispatchEvent(
+                new ClipboardEventMock('paste', {clipboardData: copySelection(source)}),
+            );
+
+            expect(target.doc.child(0).attrs.payload).toBe(payload);
+            expect(target.doc.child(0).textContent).toBe('CD');
+        }
+    });
+
+    it.each([
+        {hook: 'transformCopied', payload: 'replacement'},
+        {hook: 'transformCopied', payload: null},
+        {hook: 'transformPasted', payload: 'replacement'},
+        {hook: 'transformPasted', payload: null},
+    ] as const)(
+        'should prefer full table metadata from $hook with payload=$payload',
+        ({hook, payload}) => {
+            const source = createMetadataEditor('| A | B |\n| --- | --- |\n| C | D |');
+            setTableMetadata(source);
+            selectCells(source, 2, 3);
+            const target = createMetadataEditor('');
+            const editor = hook === 'transformCopied' ? source : target;
+            editor.view.setProps({
+                [hook]: (_slice: Slice, view: WysiwygEditor['view']) => {
+                    const table = source.doc.child(0).toJSON();
+                    table.attrs.payload = payload;
+                    return new Slice(Fragment.from(view.state.schema.nodeFromJSON(table)), 0, 0);
+                },
+            });
+
+            target.view.dispatchEvent(
+                new ClipboardEventMock('paste', {clipboardData: copySelection(source)}),
+            );
+
+            expect(target.doc.child(0).attrs.payload).toBe(payload);
+            expect(target.doc.child(0).textContent).toBe('ABCD');
+            target.doc.check();
+        },
+    );
 
     it.each([
         {
@@ -642,7 +788,8 @@ describe('matrix clipboard integration', () => {
     });
 
     it('should use the table adapter selected by transformCopied', () => {
-        const editor = createEditor();
+        const editor = createMetadataEditor('#|\n|| A ||\n|#');
+        setTableMetadata(editor);
         const {schema} = editor.view.state;
         const row = schema.node('tr', null, schema.node('td', null, schema.text('changed')));
         editor.view.setProps({
@@ -653,6 +800,7 @@ describe('matrix clipboard integration', () => {
 
         const payload = JSON.parse(data.getData(DataTransferType.Metadata)).tableMatrix;
         expect(payload.slice.content[0].type).toBe('table');
+        expect(payload.slice.content[0].attrs.payload).toBeNull();
         expect(payload.rect).toEqual({top: 1, left: 0, bottom: 2, right: 1});
     });
 
@@ -1007,12 +1155,14 @@ describe('matrix clipboard integration', () => {
 function createEditor({
     enabled = true,
     withYfm = true,
+    withMarkdown = true,
     extra,
     pasteFileHandler,
     ...options
 }: Pick<WysiwygEditorOptions, 'onChange' | 'onDocChange' | 'initialContent'> & {
     enabled?: boolean;
     withYfm?: boolean;
+    withMarkdown?: boolean;
     extra?: Extension;
     pasteFileHandler?: (file: File) => void;
 } = {}) {
@@ -1024,8 +1174,8 @@ function createEditor({
                 .use(BaseSchemaSpecs, {})
                 .use(ReactRendererExtension, new ReactRenderStorage())
                 .use(Clipboard, {pasteFileHandler})
-                .use(Table)
                 .use(History, {});
+            if (withMarkdown) builder.use(Table);
             if (withYfm) builder.use(YfmTable, {controls: false});
             if (enabled) builder.use(TableCellSelectionExtension);
             extra?.(builder);
