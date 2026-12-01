@@ -162,10 +162,10 @@ Exports in `package.json`:
 
 ## Documentation
 
-Project docs live in `docs/`. Read the relevant file before working on the corresponding area:
+Project docs live in `docs/`. Use the guide, skill, or command listed for your task before you start.
 
-| When you're working on… | Read |
-|--------------------------|------|
+| When you're working on… | Use |
+|--------------------------|-----|
 | Visual / Playwright tests | [`docs/how-to-add-visual-test.md`](docs/how-to-add-visual-test.md) |
 | Creating a new extension | [`docs/how-to-create-extension.md`](docs/how-to-create-extension.md) |
 | Core exporters | [`docs/core-exporters.md`](docs/core-exporters.md) |
@@ -187,7 +187,7 @@ Project docs live in `docs/`. Read the relevant file before working on the corre
 ## Agent skills
 
 - An agent skill lives in `skills/<area>/<name>/SKILL.md`. Skills that write documentation go to `skills/docs/`.
-- The documentation table above links each skill, or the command that runs it, under the task it performs.
+- When adding a skill, add a row for its task to the [Documentation](#documentation) table. Link to its `SKILL.md` or list the command that runs it.
 
 ## Commits and pull requests
 
