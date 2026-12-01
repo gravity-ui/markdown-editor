@@ -1,4 +1,12 @@
-import {forwardRef, useEffect, useImperativeHandle, useMemo, useReducer, useRef} from 'react';
+import {
+    type FocusEventHandler,
+    forwardRef,
+    useEffect,
+    useImperativeHandle,
+    useMemo,
+    useReducer,
+    useRef,
+} from 'react';
 
 import {Eye} from '@gravity-ui/icons';
 import {Label} from '@gravity-ui/uikit';
@@ -19,9 +27,11 @@ const b = cn('markup-preview');
 
 export type SplitModeProps = {
     editor: MarkupPreviewHost;
+    onFocusCapture?: FocusEventHandler<HTMLDivElement>;
 };
 
-const SplitModeView = forwardRef<HTMLDivElement, SplitModeProps>(({editor}, ref) => {
+const SplitModeView = forwardRef<HTMLDivElement, SplitModeProps>((props, ref) => {
+    const {editor, onFocusCapture} = props;
     const cm = editor.cm;
 
     const [, forceUpdate] = useReducer((x) => x + 1, 0);
@@ -97,7 +107,7 @@ const SplitModeView = forwardRef<HTMLDivElement, SplitModeProps>(({editor}, ref)
         };
     }, [editor, handleEditorScroll, handlePreviewScroll]);
 
-    useImperativeHandle(ref, () => outerRef.current as HTMLDivElement);
+    useImperativeHandle(ref, () => outerRef.current as HTMLDivElement, []);
 
     return (
         <div
@@ -105,6 +115,7 @@ const SplitModeView = forwardRef<HTMLDivElement, SplitModeProps>(({editor}, ref)
                 vertical: editor.splitMode === 'vertical',
             })}
             ref={outerRef}
+            onFocusCapture={onFocusCapture}
         >
             <Label icon={<Eye />} className={b('preview-sign')} size={'m'}>
                 {i18n('split-mode-text')}

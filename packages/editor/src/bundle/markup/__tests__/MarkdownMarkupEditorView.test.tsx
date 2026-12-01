@@ -3,6 +3,7 @@ import {type DependencyList, type ReactNode, createRef} from 'react';
 import {StateField} from '@codemirror/state';
 import {ViewPlugin} from '@codemirror/view';
 import {ThemeProvider, Toaster, ToasterProvider} from '@gravity-ui/uikit';
+import {createPortal} from 'react-dom';
 import {type Root, createRoot} from 'react-dom/client';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
@@ -340,13 +341,14 @@ describe('MarkdownMarkupEditorView', () => {
         expect(document.activeElement).toBe(document.body);
     });
 
-    it.each(['outside', 'preview'] as const)(
+    it.each(['outside', 'preview', 'portal'] as const)(
         'should restore focus after a split preview error only when it was inside (focus %s)',
         (focus) => {
             silenceErrors();
             const renderPreview: RenderPreview = ({getValue}) => {
                 if (getValue() === 'broken') throw new Error('preview failed');
-                return <button data-qa="preview-action">Preview action</button>;
+                const button = <button data-qa="preview-action">Preview action</button>;
+                return focus === 'portal' ? createPortal(button, document.body) : button;
             };
             render(
                 <>
@@ -360,9 +362,7 @@ describe('MarkdownMarkupEditorView', () => {
                 </>,
             );
             const outside = container.querySelector<HTMLInputElement>('[data-qa="outside"]');
-            const preview = container.querySelector<HTMLButtonElement>(
-                '[data-qa="preview-action"]',
-            );
+            const preview = document.querySelector<HTMLButtonElement>('[data-qa="preview-action"]');
             assert(outside && preview);
             act(() => (focus === 'outside' ? outside : preview).focus());
             act(() => editor.replace('broken'));
@@ -471,10 +471,13 @@ describe('MarkdownMarkupEditorView', () => {
     });
 
     it('should omit Tab controls when the experiment is disabled', () => {
-        renderEditor({initial: {toolbarVisible: false}}, {settingsVisible: ['tab-focus']});
+        renderEditor(
+            {initial: {toolbarVisible: false}},
+            {settingsVisible: ['toolbar', 'tab-focus']},
+        );
 
         openSettings();
-        expect(document.querySelector('[data-qa="g-md-settings-content"]')).not.toBeNull();
+        expect(document.querySelector('.g-md-settings-content__toolbar')).not.toBeNull();
         expect(document.querySelector('.g-md-settings-content__tab-focus')).toBeNull();
         expect(container.querySelector('[role="status"][aria-live="polite"]')).toBeNull();
         expect(input().hasAttribute('aria-keyshortcuts')).toBe(false);

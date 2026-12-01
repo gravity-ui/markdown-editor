@@ -136,12 +136,11 @@ function EditorContent({
 }) {
     const editorRef = useRef<HTMLDivElement>(null);
     const splitRef = useRef<HTMLDivElement | null>(null);
-    const splitHadFocus = useRef(false);
+    const focusedInSplit = useRef<Element | null>(null);
     const setSplitRef = useCallback((element: HTMLDivElement | null) => {
-        const split = splitRef.current;
-        splitHadFocus.current = Boolean(
-            !element && split?.contains(split.ownerDocument.activeElement),
-        );
+        if (!element && focusedInSplit.current !== splitRef.current?.ownerDocument.activeElement) {
+            focusedInSplit.current = null;
+        }
         splitRef.current = element;
     }, []);
     const focusAfterPreviewError = useRef(false);
@@ -175,7 +174,7 @@ function EditorContent({
                 binding.focus();
             }
             focusAfterPreviewError.current = false;
-            splitHadFocus.current = false;
+            focusedInSplit.current = null;
         }
     }, [binding, showPreview, splitModeEnabled, wrapperRef]);
 
@@ -185,7 +184,7 @@ function EditorContent({
             onError={(error) => {
                 globalLogger.error(error);
                 binding.logger.error(error);
-                focusAfterPreviewError.current = showPreview || splitHadFocus.current;
+                focusAfterPreviewError.current = showPreview || Boolean(focusedInSplit.current);
                 if (showPreview) binding.changePreviewVisible(false);
                 else binding.changeSplitModeEnabled({splitModeEnabled: false});
             }}
@@ -195,7 +194,13 @@ function EditorContent({
                     <MarkupPreviewContent editor={binding} mode="preview" />
                 </div>
             ) : (
-                <SplitModeView editor={binding} ref={setSplitRef} />
+                <SplitModeView
+                    editor={binding}
+                    ref={setSplitRef}
+                    onFocusCapture={(event) => {
+                        focusedInSplit.current = event.target;
+                    }}
+                />
             )}
         </ErrorBoundary>
     );

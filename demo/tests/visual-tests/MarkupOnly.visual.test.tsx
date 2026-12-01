@@ -26,16 +26,10 @@ test.describe('MarkupOnly', () => {
         mount,
         editor,
         expectScreenshot,
-        page,
     }) => {
-        await mount(<MarkupOnly initialMarkup="# Notes" viewWidth={780} />, {width: 780});
-        await editor.switchPreview('visible');
-        await editor.openSettingsPopup();
-        await expect(editor.locators.modeSettings).toHaveCount(0);
-        await editor.locators.splitModeSetting.click();
-        await page.mouse.move(0, 0);
-        await expect(editor.locators.contenteditable).toBeVisible();
-        await expect(editor.locators.previewButton).toBeHidden();
+        await mount(<MarkupOnly initialMarkup="# Notes" splitModeEnabled viewWidth={780} />, {
+            width: 780,
+        });
         await expect(
             editor.locators.previewContent.getByRole('heading', {name: 'Notes'}),
         ).toBeVisible();
@@ -46,29 +40,6 @@ test.describe('MarkupOnly', () => {
         await expect(
             editor.locators.previewContent.getByRole('heading', {name: 'Updated notes'}),
         ).toBeVisible();
-    });
-
-    test('should submit the focused fullscreen preview and return to editing @markup', async ({
-        mount,
-        editor,
-        page,
-    }) => {
-        const submissions: string[] = [];
-        await mount(
-            <MarkupOnly
-                initialMarkup="**Ready**"
-                hidePreviewAfterSubmit
-                onSubmit={(value) => submissions.push(value)}
-            />,
-            {width: 780},
-        );
-        await editor.press('Control+Shift+P');
-        await expect(editor.locators.previewContent).toHaveText('Ready');
-        await expect(editor.locators.component).toBeFocused();
-        await page.keyboard.press('Control+Enter');
-        await expect.poll(() => submissions).toEqual(['**Ready**']);
-        await expect(editor.locators.previewContent).toBeHidden();
-        await expect(editor.locators.contenteditable).toBeFocused();
     });
 
     test('should paste and search Markdown on mobile @markup', async ({

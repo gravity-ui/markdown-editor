@@ -1,9 +1,7 @@
 import {
     MarkdownEditorView,
-    MarkdownMarkupEditorView,
     MarkdownWysiwygEditorView,
     useMarkdownEditor,
-    useMarkdownMarkupEditor,
     useMarkdownWysiwygEditor,
 } from '@gravity-ui/markdown-editor';
 import {ThemeProvider, ToasterProvider} from '@gravity-ui/uikit';
@@ -12,6 +10,7 @@ import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, assert, beforeEach, expect, it, vi} from 'vitest';
 
+import {MarkupOnly} from '../../stories/examples/markup-only/MarkupOnly';
 import {PlaygroundLayout} from '../PlaygroundLayout';
 
 let container: HTMLDivElement;
@@ -39,12 +38,31 @@ it('should attach standalone devtools to its document and remove them on unmount
 });
 
 it('should mount the markup-only editor without ProseMirror tools or Markdown output', async () => {
-    await act(async () => root.render(<MarkupStandalone />));
+    await renderMarkupOnly();
     expect(window.mdEditor?.getValue()).toBe('Markup text');
     expect(document.querySelector('.cm-content')?.textContent).toBe('Markup text');
     expect(document.querySelector('prosemirror-dev-toolkit')).toBeNull();
     expect(container.querySelector('.playground__preview')).toBeNull();
     expect(container.querySelector('.playground__editor-markup > hr')).toBeNull();
+});
+
+it('should submit the current Markdown from the markup-only example', async () => {
+    const onSubmit = vi.fn();
+    await renderMarkupOnly(onSubmit);
+    const input = container.querySelector('.cm-content');
+    assert(input && window.mdEditor);
+    act(() => window.mdEditor?.replace('**Ready**'));
+    act(() => {
+        input.dispatchEvent(
+            new KeyboardEvent('keydown', {
+                key: 'Enter',
+                code: 'Enter',
+                ctrlKey: true,
+                bubbles: true,
+            }),
+        );
+    });
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith('**Ready**');
 });
 
 it('should attach and remove devtools on the first markup to wysiwyg round trip', async () => {
@@ -93,16 +111,14 @@ function Standalone() {
     );
 }
 
-function MarkupStandalone() {
-    const editor = useMarkdownMarkupEditor({preset: 'zero', initial: {markup: 'Markup text'}});
-    return (
-        <ThemeProvider>
-            <ToasterProvider toaster={toaster}>
-                <PlaygroundLayout
-                    editor={editor}
-                    view={() => <MarkdownMarkupEditorView editor={editor} stickyToolbar={false} />}
-                />
-            </ToasterProvider>
-        </ThemeProvider>
+async function renderMarkupOnly(onSubmit?: (markup: string) => void) {
+    await act(async () =>
+        root.render(
+            <ThemeProvider>
+                <ToasterProvider toaster={toaster}>
+                    <MarkupOnly initialMarkup="Markup text" onSubmit={onSubmit} />
+                </ToasterProvider>
+            </ThemeProvider>,
+        ),
     );
 }

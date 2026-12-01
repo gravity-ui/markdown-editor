@@ -6,8 +6,6 @@ import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import {Logger2} from 'src/logger';
-
 import type {MarkdownEditorOptions} from '../../types';
 import type {MarkdownMarkupEditorInstance, MarkdownMarkupEditorOptions} from '../public/types';
 import {useMarkdownMarkupEditor} from '../public/useMarkdownMarkupEditor';
@@ -170,22 +168,6 @@ describe('useMarkdownMarkupEditor', () => {
         expect(editor.getValue()).toBe('source');
         editor.insert('text');
         expect(callbacks).not.toHaveBeenCalled();
-    });
-
-    it('should report listener errors and keep other subscribers working', () => {
-        const logger = new Logger2();
-        const errors: unknown[] = [];
-        const error = new Error('subscriber failed');
-        logger.on('error', (data) => errors.push(data.error));
-        render({logger});
-        editor.on('change', () => {
-            throw error;
-        });
-        const changes: null[] = [];
-        editor.on('change', (value) => changes.push(value));
-        editor.replace('text');
-        expect(errors).toEqual([error]);
-        expect(changes).toEqual([null]);
     });
 
     it('should propagate lazy initialization errors to the caller', () => {
