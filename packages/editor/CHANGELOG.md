@@ -6,7 +6,6 @@
 ### Features
 
 * add experimental Tab navigation mode ([#1455](https://github.com/gravity-ui/markdown-editor/issues/1455)) ([62c41fe](https://github.com/gravity-ui/markdown-editor/commit/62c41feb3502374783fc4cacbcdac25b570460e8))
-* **banner:** add the banner background ([#1541](https://github.com/gravity-ui/markdown-editor/issues/1541)) ([8127eaf](https://github.com/gravity-ui/markdown-editor/commit/8127eafaf74a7bca7d365703a8bce6c096c30f77))
 * **Clipboard:** add a versioned format for clipboard metadata ([b72dc07](https://github.com/gravity-ui/markdown-editor/commit/b72dc07a8ae63b1cfe80ddf5e8bc8a4c3d670776))
 * **Image:** add the fields, multiple and accept options to the image form ([#1546](https://github.com/gravity-ui/markdown-editor/issues/1546)) ([0f08aa7](https://github.com/gravity-ui/markdown-editor/commit/0f08aa76b4dbb254113fa74d45bd3a2faeab790b))
 * support reactive contenteditable attributes ([#1398](https://github.com/gravity-ui/markdown-editor/issues/1398)) ([3eb83f8](https://github.com/gravity-ui/markdown-editor/commit/3eb83f866d8ab013d81825a71c996355f08a6c3e))
