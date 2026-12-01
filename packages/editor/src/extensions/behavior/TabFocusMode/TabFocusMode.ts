@@ -4,10 +4,12 @@ import type {ExtensionAuto, Keymap} from 'src/core';
 import {Action as ShortcutAction, formatter} from 'src/shortcuts';
 import {withLogAction} from 'src/utils/keymap';
 import type {TabFocusModeState} from 'src/utils/tab-focus-mode';
-import {getTabFocusModeAttributes} from 'src/utils/tab-focus-mode-attributes';
 
 /** @internal */
-export const TabFocusMode: ExtensionAuto<{state: TabFocusModeState}> = (builder, {state}) => {
+export const TabFocusMode: ExtensionAuto<{
+    state: TabFocusModeState;
+    attributes: () => Record<string, string>;
+}> = (builder, {state, attributes}) => {
     const toggle: Command = () => {
         state.toggle();
         return true;
@@ -37,8 +39,5 @@ export const TabFocusMode: ExtensionAuto<{state: TabFocusModeState}> = (builder,
             }),
         builder.Priority.Highest,
     );
-    builder.addPlugin(
-        () => new Plugin({props: {attributes: getTabFocusModeAttributes}}),
-        builder.Priority.Lowest,
-    );
+    builder.addPlugin(() => new Plugin({props: {attributes}}), builder.Priority.Lowest);
 };

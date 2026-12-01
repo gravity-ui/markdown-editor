@@ -85,6 +85,23 @@ describe('WysiwygCore: Tab focus mode attributes', () => {
         expect(editor.dom.getAttribute('aria-keyshortcuts')).toBe(shortcut);
     });
 
+    it('should use the current language for Tab attributes after the editor is created', () => {
+        const editor = createCore().getEditor();
+        const shortcut = formatter.toAriaKey(Action.ToggleTabFocusMode);
+
+        expect(editor.dom.getAttribute('aria-description')).toBe(
+            `Press ${shortcut} to toggle Tab navigation.`,
+        );
+
+        configure({lang: 'ru'});
+        editor.view.dispatch(editor.view.state.tr.insertText('!', 1));
+
+        expect(editor.dom.getAttribute('aria-description')).toBe(
+            `Нажмите ${shortcut}, чтобы переключить навигацию по Tab.`,
+        );
+        expect(editor.dom.getAttribute('aria-keyshortcuts')).toBe(shortcut);
+    });
+
     it('should prefer a consumer provider and evaluate it once per update', () => {
         const attributes = vi.fn((state: EditorState) => ({
             'aria-description': state.doc.textContent ? `Content: ${state.doc.textContent}` : '',

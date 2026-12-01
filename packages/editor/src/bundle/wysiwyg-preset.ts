@@ -21,6 +21,7 @@ import type {FileUploadHandler} from '../utils/upload';
 
 import {emojiDefs} from './emoji';
 import type {MarkdownEditorPreset, WysiwygPlaceholderOptions} from './preset-base-types';
+import {getTabFocusModeAttributes} from './shared/tab-focus-mode-attributes';
 import {
     createSelectionToolbarConfig,
     createSlashToolbarConfig,
@@ -287,6 +288,9 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
         ignoreKeysList,
     });
     if (opts.tabFocusMode) {
-        builder.use(TabFocusMode, {state: opts.tabFocusMode});
+        builder.use(TabFocusMode, {
+            state: opts.tabFocusMode,
+            attributes: getTabFocusModeAttributes,
+        });
     }
 };

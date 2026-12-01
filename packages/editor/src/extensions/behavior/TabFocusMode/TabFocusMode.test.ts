@@ -1,9 +1,6 @@
 import {Plugin} from 'prosemirror-state';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
-import {i18n} from 'src/i18n/bundle';
-import {Action, formatter} from 'src/shortcuts';
-
 import {WysiwygEditor} from '../../../core/Editor';
 import {isMac} from '../../../utils/platform';
 import {TabFocusModeState} from '../../../utils/tab-focus-mode';
@@ -23,7 +20,10 @@ describe('WYSIWYG Tab focus mode', () => {
         editors.length = 0;
     });
 
-    function createEditor(state: TabFocusModeState) {
+    function createEditor(
+        state: TabFocusModeState,
+        attributes: () => Record<string, string> = () => ({}),
+    ) {
         const command = vi.fn(() => true);
         const domHandler = vi.fn(() => false);
         const editor = new WysiwygEditor({
@@ -31,7 +31,7 @@ describe('WYSIWYG Tab focus mode', () => {
             extensions: (builder) =>
                 builder
                     .use(BaseSchemaSpecs, {})
-                    .use(TabFocusMode, {state})
+                    .use(TabFocusMode, {state, attributes})
                     .addPlugin(() => new Plugin({props: {handleDOMEvents: {keydown: domHandler}}}))
                     .addKeymap(() => ({Tab: command, 'Shift-Tab': command})),
         });
@@ -45,13 +45,14 @@ describe('WYSIWYG Tab focus mode', () => {
         return event;
     }
 
-    it('should let input attributes override built-in defaults independently', () => {
-        const {editor} = createEditor(new TabFocusModeState());
-        const shortcut = formatter.toAriaKey(Action.ToggleTabFocusMode);
+    it('should let input attributes override provided defaults independently', () => {
+        const shortcut = 'Control+Shift+M';
+        const {editor} = createEditor(new TabFocusModeState(), () => ({
+            'aria-description': 'Tab navigation',
+            'aria-keyshortcuts': shortcut,
+        }));
 
-        expect(editor.dom.getAttribute('aria-description')).toBe(
-            i18n('tab-focus-mode_hint', {shortcut: shortcut ?? ''}),
-        );
+        expect(editor.dom.getAttribute('aria-description')).toBe('Tab navigation');
         expect(editor.dom.getAttribute('aria-keyshortcuts')).toBe(shortcut);
 
         editor.setInputAttributes({'aria-description': 'Custom description'});

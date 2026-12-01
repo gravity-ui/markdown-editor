@@ -8,11 +8,11 @@ import {getAutocompleteConfig} from 'src/markup/codemirror/autocomplete';
 import {Editor} from 'src/markup/editor';
 import {Action, formatter} from 'src/shortcuts';
 import type {TabFocusModeState} from 'src/utils/tab-focus-mode';
-import {getTabFocusModeAttributes} from 'src/utils/tab-focus-mode-attributes';
 
 import {emojiDefs} from '../emoji';
 import type {ModeEvents} from '../shared/events';
 import {getTopOffset} from '../shared/getTopOffset';
+import {getTabFocusModeAttributes} from '../shared/tab-focus-mode-attributes';
 import type {ModeCore} from '../shared/types';
 
 import type {MarkupCoreOptions} from './types';
