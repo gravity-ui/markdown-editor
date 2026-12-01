@@ -21,7 +21,7 @@ import {
     normalizeMarkdownAlignment,
     serializeMarkdownCell,
 } from './matrix-html';
-import {markdownSourceSlice, readMarkdownSlice} from './matrix-paste';
+import {createMarkdownCell, markdownSourceSlice, readMarkdownSlice} from './matrix-paste';
 
 export const markdownTableClipboard: TableClipboard = {
     readSlice: readMarkdownSlice,
@@ -93,11 +93,7 @@ function buildTable(
                 );
                 return cell.type === cellType && cell.attrs[TableAttrs.CellAlign] === align
                     ? cell
-                    : cellType.create(
-                          {...cell.attrs, [TableAttrs.CellAlign]: align},
-                          cell.content,
-                          cell.marks,
-                      );
+                    : createMarkdownCell(cellType, cell, align);
             }),
         );
     }

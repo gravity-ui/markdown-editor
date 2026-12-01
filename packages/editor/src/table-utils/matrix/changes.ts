@@ -3,15 +3,13 @@ import type {Transaction} from 'prosemirror-state';
 
 import {getTableGeometry} from '../cell-selection/geometry';
 
+import {getTableCells} from './structure';
+
 export function applyTableChanges(tr: Transaction, tablePos: number, table: Node): boolean {
     const before = tr.doc.nodeAt(tablePos);
     const geometry = getTableGeometry(table);
     if (!before || before.type !== table.type || !geometry) return false;
-    const cellTypes = new Set(
-        geometry
-            .cellsInRect({top: 0, left: 0, bottom: geometry.height, right: geometry.width})
-            .map((cell) => cell.node.type),
-    );
+    const cellTypes = new Set(getTableCells(geometry).map((cell) => cell.node.type));
     updateNode(tr, tablePos, before, table, cellTypes);
     return true;
 }

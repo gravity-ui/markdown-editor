@@ -8,6 +8,7 @@ import {type TableCellSelection, prepareCellClear} from '../cell-selection/selec
 import {applyTableChanges} from './changes';
 import {createBuildOrigin} from './html';
 import {selectCellContent} from './selection';
+import {getTableCells} from './structure';
 import type {TableMatrixSnapshot, TableRange, TableStructure} from './types';
 
 export function prepareMatrixCut(
@@ -43,12 +44,7 @@ function cutTable(state: EditorState, selection: TableCellSelection): Transactio
     }
     const height = geometry.height - (removeRows ? rect.bottom - rect.top : 0);
     const rows: Node[][] = Array.from({length: height}, () => []);
-    for (const cell of geometry.cellsInRect({
-        top: 0,
-        left: 0,
-        bottom: geometry.height,
-        right: geometry.width,
-    })) {
+    for (const cell of getTableCells(geometry)) {
         if (intersects(cell.rect, rect)) continue;
         const row =
             cell.rect.top -
@@ -186,7 +182,7 @@ function deleteWithEmptyParents(tr: Transaction, tablePos: number, from: number,
 }
 
 function validStructure(geometry: TableGeometry, structure: TableStructure): boolean {
-    const {table, width, height} = geometry;
+    const {table, height} = geometry;
     if (structure.rows.length !== height) return false;
     const nodeSizes = new Map<number, number>();
     table.descendants((node, offset) => {
@@ -198,9 +194,7 @@ function validStructure(geometry: TableGeometry, structure: TableStructure): boo
         if (!validRange(nodeSizes, row) || row.from < end) return false;
         end = row.to;
     }
-    const cells = [...geometry.cellsInRect({top: 0, left: 0, bottom: height, right: width})].sort(
-        (a, b) => a.offset - b.offset,
-    );
+    const cells = [...getTableCells(geometry)].sort((a, b) => a.offset - b.offset);
     let overrides = 0;
     for (const [index, cell] of cells.entries()) {
         const row = structure.rows[cell.rect.top];

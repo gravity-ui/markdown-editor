@@ -8,6 +8,7 @@ import type {MappedCell, TableGeometry} from '../cell-selection/geometry';
 import {TableCellSelection, findTableCell} from '../cell-selection/selection';
 import {TableRole} from '../const';
 
+import {getTableCells} from './structure';
 import './types';
 
 export function getMatrixPasteTarget(state: EditorState) {
@@ -105,13 +106,11 @@ function touchedCells(
     tablePos: number,
     selection: Selection,
 ): readonly MappedCell[] {
-    return geometry
-        .cellsInRect({top: 0, left: 0, bottom: geometry.height, right: geometry.width})
-        .filter((cell) => {
-            const pos = tablePos + cell.offset;
-            if (selection.from > pos + cell.node.nodeSize || selection.to < pos) return false;
-            return blockCoverage(cell.node, pos, selection).some(Boolean);
-        });
+    return getTableCells(geometry).filter((cell) => {
+        const pos = tablePos + cell.offset;
+        if (selection.from > pos + cell.node.nodeSize || selection.to < pos) return false;
+        return blockCoverage(cell.node, pos, selection).some(Boolean);
+    });
 }
 
 function blockCoverage(cell: Node, cellPos: number, selection: Selection): boolean[] {

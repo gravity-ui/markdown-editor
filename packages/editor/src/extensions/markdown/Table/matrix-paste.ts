@@ -1,4 +1,4 @@
-import {Fragment, type Node, type Schema, Slice} from 'prosemirror-model';
+import {Fragment, type Node, type NodeType, type Schema, Slice} from 'prosemirror-model';
 
 import {MAX_ADDED_TABLE_CELLS} from 'src/table-utils/matrix/rows';
 import type {
@@ -37,18 +37,7 @@ export function markdownSourceSlice(schema: Schema, source: TableMatrixSource): 
         const type =
             schema.nodes[cell.rect.top < headerRows ? TableNode.HeaderCell : TableNode.DataCell];
         if (!type || !cell.node.inlineContent || !type.validContent(cell.node.content)) return null;
-        rows[cell.rect.top].push(
-            type.create(
-                {
-                    ...cell.node.attrs,
-                    [TableAttrs.CellAlign]: normalizeMarkdownAlignment(
-                        cell.node.attrs[TableAttrs.CellAlign],
-                    ),
-                },
-                cell.node.content,
-                cell.node.marks,
-            ),
-        );
+        rows[cell.rect.top].push(createMarkdownCell(type, cell.node));
     }
     if (rows.some((row) => row.length !== source.width)) return null;
     const original = source.table;
@@ -79,6 +68,18 @@ export function markdownSourceSlice(schema: Schema, source: TableMatrixSource): 
     return new Slice(Fragment.from(bodyNode(rowNodes)), 0, 0);
 }
 
+export function createMarkdownCell(
+    type: NodeType,
+    source: Node | null,
+    align: unknown = source?.attrs[TableAttrs.CellAlign],
+): Node {
+    return type.create(
+        {...source?.attrs, [TableAttrs.CellAlign]: normalizeMarkdownAlignment(align)},
+        source?.content,
+        source?.marks,
+    );
+}
+
 function matrixFromMarkdownRows(rows: Node[], schema: Schema, source: Fragment): MatrixSliceResult {
     const width = rows.reduce((max, row) => Math.max(max, row.childCount), 1);
     if (
@@ -104,16 +105,7 @@ function matrixFromMarkdownRows(rows: Node[], schema: Schema, source: Fragment):
             const type =
                 cell?.type ??
                 schema.nodes[header && top === 0 ? TableNode.HeaderCell : TableNode.DataCell];
-            const node = type.create(
-                {
-                    ...cell?.attrs,
-                    [TableAttrs.CellAlign]: normalizeMarkdownAlignment(
-                        cell?.attrs[TableAttrs.CellAlign],
-                    ),
-                },
-                cell?.content,
-                cell?.marks,
-            );
+            const node = createMarkdownCell(type, cell);
             rowCells.push(node);
             cells.push({rect: {top, left, bottom: top + 1, right: left + 1}, node});
         }
