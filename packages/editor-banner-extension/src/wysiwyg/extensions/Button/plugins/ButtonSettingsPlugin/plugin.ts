@@ -4,8 +4,8 @@ import {
     Plugin,
     PluginKey,
     type Transaction,
-} from '@gravity-ui/markdown-editor/pm/state';
-import {Decoration, DecorationSet} from '@gravity-ui/markdown-editor/pm/view';
+} from '@gravity-ui/markdown-editor/pm/state.js';
+import {Decoration, DecorationSet} from '@gravity-ui/markdown-editor/pm/view.js';
 
 import {buttonNodeType} from '../../ButtonSpecs';
 

@@ -5,7 +5,7 @@ import {
     Plugin,
     PluginKey,
     type Transaction,
-} from '@gravity-ui/markdown-editor/pm/state';
+} from '@gravity-ui/markdown-editor/pm/state.js';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 
 type Drop = () => void;

@@ -1,7 +1,7 @@
 import {BaseTooltipPlugin} from '@gravity-ui/markdown-editor';
 import type {ExtensionDeps} from '@gravity-ui/markdown-editor/core';
 import type {NodeType} from '@gravity-ui/markdown-editor/pm/model';
-import {NodeSelection, Plugin} from '@gravity-ui/markdown-editor/pm/state';
+import {NodeSelection, Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
 import {bannerImageTokenName, bannerTitleTokenName} from '@gravity-ui/markdown-plugin-banner';
 
 import {bannerNodeType} from '../../BannerSpecs';

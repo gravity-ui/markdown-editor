@@ -11,7 +11,7 @@ import {
 import {ToolbarSelect} from '@gravity-ui/markdown-editor/_/bundle/toolbar/ToolbarSelect.js';
 import {ToolbarColors} from '@gravity-ui/markdown-editor/_/bundle/toolbar/custom/ToolbarColors.js';
 import type {ActionStorage} from '@gravity-ui/markdown-editor/core';
-import {closeHistory} from '@gravity-ui/markdown-editor/pm/history';
+import {closeHistory} from '@gravity-ui/markdown-editor/pm/history.js';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {
     type BannerTitle,

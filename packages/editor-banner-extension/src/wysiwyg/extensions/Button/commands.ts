@@ -1,5 +1,5 @@
-import {closeHistory} from '@gravity-ui/markdown-editor/pm/history';
-import {type Command, NodeSelection, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {closeHistory} from '@gravity-ui/markdown-editor/pm/history.js';
+import {type Command, NodeSelection, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
 import type {ButtonModel} from '@gravity-ui/markdown-plugin-banner';
 
 import {changedAttrs} from '../../utils/attrs';
