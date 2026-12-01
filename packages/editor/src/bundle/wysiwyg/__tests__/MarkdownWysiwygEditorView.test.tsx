@@ -383,9 +383,35 @@ describe('MarkdownWysiwygEditorView', () => {
         expect(writeText).toHaveBeenCalledExactlyOnceWith('updated **document**');
         expect(container.querySelector('[data-qa="g-md-recovery-error"]')).toBeNull();
         expect(container.querySelector('textarea')).toBeNull();
-        expect(container.querySelector('[data-qa="g-md-copy-error-info"]')?.textContent).toBe(
-            'Copy error details',
+    });
+
+    it('should allow one Markdown copy at a time and retry after it fails', async () => {
+        silenceErrors();
+        const writeText = mockClipboard();
+        let rejectCopy!: () => void;
+        writeText.mockReturnValueOnce(
+            new Promise<void>((_, reject) => {
+                rejectCopy = () => reject(new Error('Clipboard denied'));
+            }),
         );
+        renderEditor({
+            options: {mobile: true, initial: {markup: 'document'}},
+            view: {toolbarsPreset: componentPreset(BrokenButton)},
+        });
+        act(() => container.querySelector<HTMLButtonElement>('[data-qa="break-render"]')?.click());
+        const recover = container.querySelector<HTMLButtonElement>(
+            '[data-qa="g-md-recover-markdown"]',
+        );
+        act(() => {
+            recover?.click();
+            recover?.click();
+        });
+        expect(writeText).toHaveBeenCalledExactlyOnceWith('document');
+        await act(async () => rejectCopy());
+        expect(container.querySelector('textarea')?.value).toBe('document');
+        await act(async () => recover?.click());
+        expect(writeText).toHaveBeenCalledTimes(2);
+        expect(container.querySelector('textarea')).toBeNull();
     });
 
     it('should select live Markdown for manual copying when clipboard access fails', async () => {
@@ -398,11 +424,6 @@ describe('MarkdownWysiwygEditorView', () => {
         });
         act(() => editor.replace('private **document**'));
         act(() => container.querySelector<HTMLButtonElement>('[data-qa="break-render"]')?.click());
-        const copyErrorInfo = container.querySelector<HTMLButtonElement>(
-            '[data-qa="g-md-copy-error-info"]',
-        );
-        await act(async () => copyErrorInfo?.click());
-        const errorInfo = writeText.mock.lastCall?.[0];
         writeText.mockRejectedValueOnce(new Error('Clipboard denied'));
         await act(async () =>
             container
@@ -419,9 +440,54 @@ describe('MarkdownWysiwygEditorView', () => {
         expect(container.querySelector('[data-qa="g-md-recovery-error"]')?.textContent).toContain(
             'Copy the text from the field below',
         );
-        await act(async () => copyErrorInfo?.click());
-        expect(writeText).toHaveBeenLastCalledWith(errorInfo);
     });
+
+    it('should show the error details before the user copies them', async () => {
+        silenceErrors();
+        const writeText = mockClipboard();
+        renderEditor({
+            options: {mobile: true},
+            view: {toolbarsPreset: componentPreset(BrokenButton)},
+        });
+        act(() => container.querySelector<HTMLButtonElement>('[data-qa="break-render"]')?.click());
+        const details = container.querySelector('details');
+        const summary = details?.querySelector('summary');
+        expect(details?.open).toBe(false);
+        act(() => summary?.click());
+        expect(details?.open).toBe(true);
+        const diagnostic = details?.querySelector('pre')?.textContent;
+        expect(diagnostic).toContain('Error: render failed');
+        expect(writeText).not.toHaveBeenCalled();
+        await act(async () =>
+            details?.querySelector<HTMLButtonElement>('[data-qa="g-md-copy-error-info"]')?.click(),
+        );
+        expect(writeText).toHaveBeenCalledExactlyOnceWith(diagnostic);
+    });
+
+    it.each(['inside', 'outside'])(
+        'should move focus into recovery only when it was inside the view (focus %s)',
+        (focus) => {
+            document.body.appendChild(container);
+            silenceErrors();
+            render(
+                <>
+                    <button>Outside editor</button>
+                    <Harness
+                        options={{mobile: true}}
+                        view={{toolbarsPreset: componentPreset(BrokenButton)}}
+                    />
+                </>,
+            );
+            const trigger = container.querySelector<HTMLButtonElement>('[data-qa="break-render"]');
+            const outside = container.querySelector('button');
+            if (!trigger || !outside) throw new Error('Expected both focus targets');
+            act(() => trigger.focus());
+            if (focus === 'outside') act(() => outside.focus());
+            act(() => trigger.click());
+            const recover = container.querySelector('[data-qa="g-md-recover-markdown"]');
+            expect(document.activeElement).toBe(focus === 'inside' ? recover : outside);
+        },
+    );
 
     it('should restore the same document after replacing a failed toolbar preset', () => {
         silenceErrors();

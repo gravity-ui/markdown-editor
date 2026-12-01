@@ -24,6 +24,10 @@ The hook reads `initial.markup` when it creates the editor. To open another docu
 pass `[documentId]` as the second argument. A new ID creates a new editor.
 Each editor can show one view at a time. Unmounting only the view keeps the text and undo history.
 
+In a custom toolbar button, use `useMarkdownWysiwygEditorContext()` to get this editor.
+`useMarkdownEditorContext()` reads the nearest dual-mode provider, which may belong to another editor.
+If you share a button between modes, pass it a callback that uses the editor it should change.
+
 To change the toolbars, pass `toolbarsPreset` to the view. Start with `wysiwygToolbarsPresets`
 from `@gravity-ui/markdown-editor/toolbars`.
 

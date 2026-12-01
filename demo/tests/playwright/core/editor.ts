@@ -439,6 +439,13 @@ class WysiwygOnlyEditor {
         await this.locators.settingsContent.getByRole('checkbox').click();
     }
 
+    async showErrorDetails() {
+        await this.error.getByText('Error details', {exact: true}).click();
+        const details = this.error.locator('pre');
+        await this.expect(details).toBeVisible();
+        return details.innerText();
+    }
+
     async copyErrorInfo() {
         const button = this.page.getByTestId('g-md-copy-error-info');
         await button.hover();

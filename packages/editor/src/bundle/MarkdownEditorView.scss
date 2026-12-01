@@ -44,6 +44,12 @@
         white-space: normal;
     }
 
+    &__recovery-diagnostic {
+        overflow-wrap: anywhere;
+
+        white-space: pre-wrap;
+    }
+
     &__preview-wrapper {
         overflow-y: auto;
 

@@ -2,10 +2,14 @@ import {useLayoutEffect, useState} from 'react';
 
 import {useUpdate} from 'react-use';
 
-import type {ModeEvents} from './events';
+import type {Receiver} from 'src/utils/event-emitter';
+
+import type {EditorEventMap} from './events';
 
 /** @internal */
-export function useStandaloneEditorView(binding: ModeEvents & {attachView(): () => void}) {
+export function useStandaloneEditorView(
+    binding: Receiver<Pick<EditorEventMap, 'rerender'>> & {attachView(): () => void},
+) {
     const [mounted, setMounted] = useState<typeof binding | null>(null);
     const rerender = useUpdate();
 

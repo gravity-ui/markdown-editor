@@ -84,11 +84,12 @@ test.describe('WysiwygOnly', () => {
             .toBe('Edited before failure');
         await wait.tooltipsHidden();
         await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+        const errorInfo = await editor.wysiwygOnly.showErrorDetails();
+        expect(errorInfo).toContain('Toolbar rendering failed');
         await editor.wysiwygOnly.copyErrorInfo();
         await expect
             .poll(async () => (await helpers.getClipboardData())['text/plain'])
-            .toContain('Toolbar rendering failed');
-        const errorInfo = (await helpers.getClipboardData())['text/plain'];
+            .toBe(errorInfo);
         expect(errorInfo).toContain(VERSION);
         expect(errorInfo).not.toContain('Edited before failure');
     });

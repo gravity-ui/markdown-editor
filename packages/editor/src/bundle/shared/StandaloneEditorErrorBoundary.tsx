@@ -1,6 +1,6 @@
 import {type ComponentPropsWithRef, type MouseEvent, type ReactNode, useRef, useState} from 'react';
 
-import {Alert, Card, ClipboardButton, Flex, Text, TextArea} from '@gravity-ui/uikit';
+import {Alert, Card, ClipboardButton, Flex, Text, TextArea, useForkRef} from '@gravity-ui/uikit';
 import {ErrorBoundary} from 'react-error-boundary';
 
 import type {CommonEditor} from 'src/common';
@@ -31,10 +31,12 @@ export function StandaloneEditorErrorBoundary({
     toolbarsPreset?: ToolbarsPreset;
 }) {
     const [recovering, setRecovering] = useState(false);
+    const container = useRef<HTMLDivElement>(null);
+    const containerRef = useForkRef(containerProps.ref, container);
 
     return (
         <>
-            <div {...containerProps}>
+            <div {...containerProps} ref={containerRef}>
                 <ErrorBoundary
                     resetKeys={[props.editor, toolbarsPreset]}
                     onError={(error) => {
@@ -43,7 +45,18 @@ export function StandaloneEditorErrorBoundary({
                         props.logger.error(error);
                     }}
                     onResetKeysChange={() => setRecovering(false)}
-                    fallbackRender={({error}) => <Recovery {...props} error={error} />}
+                    fallbackRender={({error}) => (
+                        <Recovery
+                            {...props}
+                            error={error}
+                            focusOnMount={
+                                !recovering &&
+                                container.current?.contains(
+                                    container.current.ownerDocument.activeElement,
+                                )
+                            }
+                        />
+                    )}
                 >
                     {children}
                 </ErrorBoundary>
@@ -53,16 +66,26 @@ export function StandaloneEditorErrorBoundary({
     );
 }
 
-function Recovery({editor, logger, qa, error}: RecoveryProps & {error: unknown}) {
+function Recovery({
+    editor,
+    logger,
+    qa,
+    error,
+    focusOnMount,
+}: RecoveryProps & {error: unknown; focusOnMount?: boolean}) {
     const [failure, setFailure] = useState<{markup?: string}>();
-    const markupToCopy = useRef('');
+    const pendingCopy = useRef<string>();
     const errorInfo = [
         `@gravity-ui/markdown-editor ${VERSION}`,
         `Render error:\n${getErrorDetails(error)}`,
     ].join('\n\n');
     const prepareCopy = (event: MouseEvent<HTMLButtonElement>) => {
+        if (pendingCopy.current !== undefined) {
+            event.stopPropagation();
+            return;
+        }
         try {
-            markupToCopy.current = editor.getValue();
+            pendingCopy.current = editor.getValue();
             setFailure(undefined);
         } catch (exportError) {
             // Stop ClipboardButton before it copies if Markdown export fails.
@@ -82,6 +105,7 @@ function Recovery({editor, logger, qa, error}: RecoveryProps & {error: unknown})
             overflow="auto"
             spacing={{p: 3}}
             qa={qa}
+            ref={focusOnMount ? focusFirstAction : undefined}
         >
             <Alert
                 theme="danger"
@@ -103,11 +127,14 @@ function Recovery({editor, logger, qa, error}: RecoveryProps & {error: unknown})
                 actions={
                     <Alert.Actions>
                         <ClipboardButton
-                            text={() => markupToCopy.current}
+                            text={() => pendingCopy.current ?? ''}
                             view="normal"
                             className={cnEditorComponent('recovery-action')}
                             onClickCapture={prepareCopy}
-                            onCopy={(markup, copied) => setFailure(copied ? undefined : {markup})}
+                            onCopy={(markup, copied) => {
+                                pendingCopy.current = undefined;
+                                setFailure(copied ? undefined : {markup});
+                            }}
                             aria-label={i18n('recover-markdown')}
                             qa="g-md-recover-markdown"
                         >
@@ -115,20 +142,24 @@ function Recovery({editor, logger, qa, error}: RecoveryProps & {error: unknown})
                                 {i18n('recover-markdown')}
                             </span>
                         </ClipboardButton>
-                        <ClipboardButton
-                            text={errorInfo}
-                            view="flat"
-                            className={cnEditorComponent('recovery-action')}
-                            aria-label={i18n('recovery-copy-error-info')}
-                            qa="g-md-copy-error-info"
-                        >
-                            <span className={cnEditorComponent('recovery-action-label')}>
-                                {i18n('recovery-copy-error-info')}
-                            </span>
-                        </ClipboardButton>
                     </Alert.Actions>
                 }
             />
+            <details>
+                <summary>{i18n('recovery-error-details')}</summary>
+                <pre className={cnEditorComponent('recovery-diagnostic')}>{errorInfo}</pre>
+                <ClipboardButton
+                    text={errorInfo}
+                    view="flat"
+                    className={cnEditorComponent('recovery-action')}
+                    aria-label={i18n('recovery-copy-error-info')}
+                    qa="g-md-copy-error-info"
+                >
+                    <span className={cnEditorComponent('recovery-action-label')}>
+                        {i18n('recovery-copy-error-info')}
+                    </span>
+                </ClipboardButton>
+            </details>
             {failure?.markup !== undefined && (
                 <Card view="outlined">
                     <Flex direction="column" gap={3} spacing={{p: 4}}>
@@ -148,6 +179,10 @@ function Recovery({editor, logger, qa, error}: RecoveryProps & {error: unknown})
             )}
         </Flex>
     );
+}
+
+function focusFirstAction(panel: HTMLDivElement | null) {
+    panel?.querySelector('button')?.focus();
 }
 
 function getErrorDetails(error: unknown) {
