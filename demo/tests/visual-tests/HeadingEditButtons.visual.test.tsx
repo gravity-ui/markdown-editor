@@ -92,13 +92,13 @@ test.describe('MarkdownViewer heading edit buttons', () => {
             <Playground initial={source} initialEditor="markup" width={900} height={480} />,
             {width: 1000},
         );
-        const {contenteditable, settingsButton, settingsContent} = editor.locators;
+        const {contenteditable, settingsButton, splitModeSetting} = editor.locators;
         const preview = page.getByTestId('demo-md-preview');
 
         await editor.switchPreview('visible');
         await expect(contenteditable).toBeHidden();
         await settingsButton.click();
-        await settingsContent.getByRole('checkbox', {name: 'Split mode'}).click();
+        await splitModeSetting.click();
 
         await expect(contenteditable).toBeVisible();
         await expect(preview).toHaveCount(1);

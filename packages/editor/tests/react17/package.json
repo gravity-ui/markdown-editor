@@ -1,0 +1,9 @@
+{
+  "name": "@markdown-editor-tests/react17",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "react": "catalog:react17",
+    "react-dom": "catalog:react17"
+  }
+}

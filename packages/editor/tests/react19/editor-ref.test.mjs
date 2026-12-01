@@ -30,7 +30,7 @@ before(async () => {
     });
 
     await bundle(
-        "export {useMarkdownWysiwygEditor, MarkdownWysiwygEditorView} from '@gravity-ui/markdown-editor'",
+        "export {useMarkdownWysiwygEditor, MarkdownWysiwygEditorView, useMarkdownMarkupEditor, MarkdownMarkupEditorView} from '@gravity-ui/markdown-editor'",
         file,
         {format: 'cjs', external: ['react', 'react-dom']},
     );
@@ -45,6 +45,10 @@ after(async () => {
 
 test('should clean up the WYSIWYG view ref on unmount in React 19', (t) => {
     checkRefCleanup(t, api.useMarkdownWysiwygEditor, api.MarkdownWysiwygEditorView);
+});
+
+test('should clean up the markup view ref on unmount in React 19', (t) => {
+    checkRefCleanup(t, api.useMarkdownMarkupEditor, api.MarkdownMarkupEditorView);
 });
 
 function checkRefCleanup(t, useEditor, View) {

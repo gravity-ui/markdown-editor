@@ -246,6 +246,7 @@
     "@types/react-dom": "catalog:react",
     "@types/rimraf": "3.0.2",
     "@types/sanitize-html": "2.16.2",
+    "@markdown-editor-tests/react17": "workspace:*",
     "@markdown-editor-tests/react19": "workspace:*",
     "@markdown-editor/gulp-tasks": "workspace:*",
     "@markdown-editor/tsconfig": "workspace:*",

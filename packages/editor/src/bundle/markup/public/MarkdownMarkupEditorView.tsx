@@ -1,6 +1,13 @@
-import {type RefObject, forwardRef, useLayoutEffect, useMemo, useRef} from 'react';
+import {
+    type RefObject,
+    forwardRef,
+    useCallback,
+    useImperativeHandle,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+} from 'react';
 
-import {useForkRef} from '@gravity-ui/uikit';
 import {ErrorBoundary} from 'react-error-boundary';
 
 import {globalLogger} from 'src/logger';
@@ -64,7 +71,7 @@ export const MarkdownMarkupEditorView = forwardRef<HTMLDivElement, MarkdownMarku
         const binding = getMarkupBinding(editor);
         const mounted = useStandaloneEditorView(binding);
         const wrapperRef = useRef<HTMLDivElement>(null);
-        const combinedRef = useForkRef(ref, wrapperRef);
+        useImperativeHandle(ref, () => wrapperRef.current as HTMLDivElement, []);
 
         const {className, qa, settingsVisible = true} = props;
         const settings = (settingsVisible === true ? markupSettings : settingsVisible || []).filter(
@@ -83,7 +90,7 @@ export const MarkdownMarkupEditorView = forwardRef<HTMLDivElement, MarkdownMarku
                     qa="g-md-markup-error"
                     toolbarsPreset={props.toolbarsPreset}
                     containerProps={{
-                        ref: combinedRef,
+                        ref: wrapperRef,
                         'data-qa': qa,
                         className: b(
                             {
@@ -128,7 +135,15 @@ function EditorContent({
     wrapperRef: RefObject<HTMLDivElement>;
 }) {
     const editorRef = useRef<HTMLDivElement>(null);
-    const splitRef = useRef<HTMLDivElement>(null);
+    const splitRef = useRef<HTMLDivElement | null>(null);
+    const splitHadFocus = useRef(false);
+    const setSplitRef = useCallback((element: HTMLDivElement | null) => {
+        const split = splitRef.current;
+        splitHadFocus.current = Boolean(
+            !element && split?.contains(split.ownerDocument.activeElement),
+        );
+        splitRef.current = element;
+    }, []);
     const focusAfterPreviewError = useRef(false);
     const {toolbarConfig, hiddenActionsConfig} = useMemo(() => {
         const preset = toolbarsPreset ?? markupToolbarsPresets[binding.preset];
@@ -149,11 +164,20 @@ function EditorContent({
     usePreviewShortcut(binding, canRenderPreview);
     usePreviewSubmit(binding, wrapperRef, {enableSubmitInPreview, hidePreviewAfterSubmit});
     useLayoutEffect(() => {
-        if (focusAfterPreviewError.current && !showPreview && !splitModeEnabled) {
+        if (!showPreview && !splitModeEnabled) {
+            const wrapper = wrapperRef.current;
+            const active = wrapper?.ownerDocument.activeElement;
+            if (
+                focusAfterPreviewError.current &&
+                wrapper &&
+                (active === wrapper || active === wrapper.ownerDocument.body)
+            ) {
+                binding.focus();
+            }
             focusAfterPreviewError.current = false;
-            binding.focus();
+            splitHadFocus.current = false;
         }
-    }, [binding, showPreview, splitModeEnabled]);
+    }, [binding, showPreview, splitModeEnabled, wrapperRef]);
 
     const preview = (
         <ErrorBoundary
@@ -161,7 +185,7 @@ function EditorContent({
             onError={(error) => {
                 globalLogger.error(error);
                 binding.logger.error(error);
-                focusAfterPreviewError.current = true;
+                focusAfterPreviewError.current = showPreview || splitHadFocus.current;
                 if (showPreview) binding.changePreviewVisible(false);
                 else binding.changeSplitModeEnabled({splitModeEnabled: false});
             }}
@@ -171,7 +195,7 @@ function EditorContent({
                     <MarkupPreviewContent editor={binding} mode="preview" />
                 </div>
             ) : (
-                <SplitModeView editor={binding} ref={splitRef} />
+                <SplitModeView editor={binding} ref={setSplitRef} />
             )}
         </ErrorBoundary>
     );

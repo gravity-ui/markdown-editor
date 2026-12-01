@@ -337,8 +337,39 @@ describe('MarkdownMarkupEditorView', () => {
         renderEditor(options);
         expect(split.mock.calls).toEqual([[{splitModeEnabled: false}]]);
         expect(input().textContent).toBe('source');
-        expect(document.activeElement).toBe(input());
+        expect(document.activeElement).toBe(document.body);
     });
+
+    it.each(['outside', 'preview'] as const)(
+        'should restore focus after a split preview error only when it was inside (focus %s)',
+        (focus) => {
+            silenceErrors();
+            const renderPreview: RenderPreview = ({getValue}) => {
+                if (getValue() === 'broken') throw new Error('preview failed');
+                return <button data-qa="preview-action">Preview action</button>;
+            };
+            render(
+                <>
+                    <input data-qa="outside" />
+                    <Harness
+                        options={{
+                            initial: {toolbarVisible: false, splitModeEnabled: true},
+                            markupConfig: {splitMode: 'vertical', renderPreview},
+                        }}
+                    />
+                </>,
+            );
+            const outside = container.querySelector<HTMLInputElement>('[data-qa="outside"]');
+            const preview = container.querySelector<HTMLButtonElement>(
+                '[data-qa="preview-action"]',
+            );
+            assert(outside && preview);
+            act(() => (focus === 'outside' ? outside : preview).focus());
+            act(() => editor.replace('broken'));
+            expect(preview.isConnected).toBe(false);
+            expect(document.activeElement).toBe(focus === 'outside' ? outside : input());
+        },
+    );
 
     it.each(['preview', 'split'] as const)(
         'should pass the live document and Markdown options to %s',
