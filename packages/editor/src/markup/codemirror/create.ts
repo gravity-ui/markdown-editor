@@ -102,6 +102,7 @@ export type CreateCodemirrorParams = {
     directiveSyntax: DirectiveSyntaxContext;
     preserveEmptyRows: boolean;
     searchPanel?: boolean;
+    tabFocusModeEnabled?: boolean;
 };
 
 export function createCodemirror(params: CreateCodemirrorParams) {
@@ -127,6 +128,7 @@ export function createCodemirror(params: CreateCodemirrorParams) {
         directiveSyntax,
         preserveEmptyRows,
         searchPanel = true,
+        tabFocusModeEnabled = false,
     } = params;
 
     const extensions: Extension[] = [
@@ -193,7 +195,12 @@ export function createCodemirror(params: CreateCodemirrorParams) {
             // Mod-/, since markdown has no line comment syntax and toggleComment then falls back
             // to block comments.
             ...defaultKeymap.filter(
-                (binding) => !(isMac() && (binding.mac || binding.key) === 'Alt-A'),
+                (binding) =>
+                    !(
+                        isMac() &&
+                        ((binding.mac || binding.key) === 'Alt-A' ||
+                            (tabFocusModeEnabled && binding.mac === 'Shift-Alt-m'))
+                    ),
             ),
             ...(disabledExtensions.history ? [] : historyKeymap),
             ...keymaps,

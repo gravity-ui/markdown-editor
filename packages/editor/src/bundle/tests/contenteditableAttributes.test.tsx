@@ -8,17 +8,21 @@ import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
+import {configure} from 'src/configure';
+import {Action, formatter} from 'src/shortcuts';
+
 import {ReactRenderStorage} from '../../extensions';
 import {Logger2, globalLogger} from '../../logger';
-import {ZeroPreset} from '../../presets/zero';
 import {DirectiveSyntaxContext} from '../../utils/directive';
 import {SafeEventEmitter} from '../../utils/event-emitter';
+import {TabFocusModeState} from '../../utils/tab-focus-mode';
 import {EditorImpl, type EditorOptions} from '../Editor';
 import {MarkdownEditorView, type MarkdownEditorViewProps} from '../MarkdownEditorView';
 import {MarkupCore} from '../markup/MarkupCore';
 import type {EditorEventMap} from '../shared/events';
 import type {MarkdownEditorMode} from '../types';
 import {WysiwygCore} from '../wysiwyg/WysiwygCore';
+import {BundlePreset} from '../wysiwyg-preset';
 
 type ContenteditableAttributes = MarkdownEditorViewProps['contenteditableAttributes'];
 
@@ -29,6 +33,7 @@ describe('contenteditableAttributes', () => {
     let editors: EditorImpl[];
 
     beforeEach(() => {
+        configure({lang: 'en'});
         vi.useFakeTimers();
         vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
         container = document.createElement('div');
@@ -46,6 +51,7 @@ describe('contenteditableAttributes', () => {
         vi.useRealTimers();
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
+        configure({lang: undefined});
     });
 
     function createEditor(
@@ -58,9 +64,18 @@ describe('contenteditableAttributes', () => {
             renderStorage: new ReactRenderStorage(),
             preset: 'zero',
             directiveSyntax: new DirectiveSyntaxContext(undefined),
+            tabFocusMode: new TabFocusModeState(),
             initial: {mode, markup: 'Initial content', toolbarVisible: false},
             wysiwygConfig: {
-                extensions: (builder) => builder.use(ZeroPreset, {baseStyles: {attributes}}),
+                extensions: (builder) =>
+                    builder.use(BundlePreset, {
+                        preset: 'zero',
+                        reactRenderer: options.renderStorage,
+                        directiveSyntax: options.directiveSyntax,
+                        tabFocusMode: options.tabFocusMode,
+                        searchPanel: false,
+                        baseStyles: {attributes},
+                    }),
             },
             markupConfig: {
                 extensions: [
@@ -149,11 +164,15 @@ describe('contenteditableAttributes', () => {
             const editor = createEditor(mode, {
                 'aria-invalid': 'grammar',
                 'aria-describedby': 'editor-hint',
+                'aria-description': 'Static description',
+                'aria-keyshortcuts': 'Alt+S',
                 title: 'Static title',
             });
             const attributes = {
                 'aria-invalid': 'false',
                 'aria-describedby': 'validation-error',
+                'aria-description': 'Dynamic description',
+                'aria-keyshortcuts': 'Alt+D',
                 'data-validation': 'invalid',
                 title: 'Validation title',
             };
@@ -161,6 +180,8 @@ describe('contenteditableAttributes', () => {
             const element = getEditable(editor);
             expect(element.getAttribute('aria-invalid')).toBe('false');
             expect(element.getAttribute('aria-describedby')).toBe('validation-error');
+            expect(element.getAttribute('aria-description')).toBe('Dynamic description');
+            expect(element.getAttribute('aria-keyshortcuts')).toBe('Alt+D');
             expect(element.getAttribute('data-validation')).toBe('invalid');
             expect(element.getAttribute('title')).toBe('Validation title');
 
@@ -168,6 +189,8 @@ describe('contenteditableAttributes', () => {
 
             expect(element.getAttribute('aria-invalid')).toBe('true');
             expect(element.getAttribute('aria-describedby')).toBe('editor-hint');
+            expect(element.getAttribute('aria-description')).toBe('Static description');
+            expect(element.getAttribute('aria-keyshortcuts')).toBe('Alt+S');
             expect(element.getAttribute('title')).toBe('Static title');
             expect(element.hasAttribute('data-validation')).toBe(false);
 
@@ -179,8 +202,43 @@ describe('contenteditableAttributes', () => {
 
             expect(element.getAttribute('aria-invalid')).toBe('grammar');
             expect(element.getAttribute('aria-describedby')).toBe('editor-hint');
+            expect(element.getAttribute('aria-description')).toBe('Static description');
+            expect(element.getAttribute('aria-keyshortcuts')).toBe('Alt+S');
             expect(element.getAttribute('title')).toBe('Static title');
             expect(element.hasAttribute('data-validation')).toBe(false);
+        });
+
+        it('should restore default Tab attributes when consumer overrides are removed', () => {
+            const editor = createEditor(mode);
+            const shortcut = formatter.toAriaKey(Action.ToggleTabFocusMode);
+            render(editor, {
+                'aria-description': 'Consumer description',
+                'aria-describedby': 'consumer-help',
+                'aria-keyshortcuts': 'Alt+S',
+            });
+            const element = getEditable(editor);
+            expect(element.getAttribute('aria-description')).toBe('Consumer description');
+            expect(element.getAttribute('aria-keyshortcuts')).toBe('Alt+S');
+
+            render(editor, {
+                'aria-description': 'Consumer description',
+                'aria-describedby': 'consumer-help',
+            });
+            expect(element.getAttribute('aria-description')).toBe('Consumer description');
+            expect(element.getAttribute('aria-keyshortcuts')).toBe(shortcut);
+
+            render(editor, {'aria-describedby': 'consumer-help'});
+
+            const description = `Press ${shortcut} to toggle Tab navigation.`;
+            expect(element.getAttribute('aria-description')).toBe(description);
+            expect(element.getAttribute('aria-keyshortcuts')).toBe(shortcut);
+            expect(element.getAttribute('aria-describedby')).toBe('consumer-help');
+
+            render(editor);
+
+            expect(element.getAttribute('aria-description')).toBe(description);
+            expect(element.getAttribute('aria-keyshortcuts')).toBe(shortcut);
+            expect(element.hasAttribute('aria-describedby')).toBe(false);
         });
 
         it('should remove the attribute when no static value exists', () => {
