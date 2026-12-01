@@ -186,7 +186,7 @@ Project docs live in `docs/`. Use the guide, skill, or command listed for your t
 
 ## Agent skills
 
-- An agent skill lives in `skills/<area>/<name>/SKILL.md`. Skills that write documentation go to `skills/docs/`.
+- Store agent skills in `skills/<area>/<name>/SKILL.md`, using `docs` as the area for skills that write documentation.
 - When adding a skill, add a row for its task to the [Documentation](#documentation) table. Link to its `SKILL.md` or list the command that runs it.
 
 ## Commits and pull requests
