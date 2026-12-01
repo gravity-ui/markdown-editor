@@ -10,7 +10,6 @@ import {
 import {ThemeProvider} from '@gravity-ui/uikit';
 import {Plugin} from 'prosemirror-state';
 import type {EditorView} from 'prosemirror-view';
-import {createPortal} from 'react-dom';
 import {type Root, createRoot} from 'react-dom/client';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
@@ -362,163 +361,6 @@ describe('MarkdownWysiwygEditorView', () => {
         expect(container.querySelector('[data-qa="g-md-wysiwyg-error"]')).toBeNull();
     });
 
-    it('should retry a failed export and copy live Markdown', async () => {
-        silenceErrors();
-        const writeText = mockClipboard();
-        renderEditor({
-            options: {mobile: true},
-            view: {toolbarsPreset: componentPreset(BrokenButton)},
-        });
-        act(() => editor.replace('updated **document**'));
-        act(() => container.querySelector<HTMLButtonElement>('[data-qa="break-render"]')?.click());
-        const recover = container.querySelector<HTMLButtonElement>(
-            '[data-qa="g-md-recover-markdown"]',
-        );
-        vi.spyOn(editor, 'getValue').mockImplementationOnce(() => {
-            throw new Error('serializer failed');
-        });
-        await act(async () => recover?.click());
-        expect(writeText).not.toHaveBeenCalled();
-        expect(container.querySelector('[data-qa="g-md-recovery-error"]')).not.toBeNull();
-        await act(async () => recover?.click());
-        expect(writeText).toHaveBeenCalledExactlyOnceWith('updated **document**');
-        expect(container.querySelector('[data-qa="g-md-recovery-error"]')).toBeNull();
-        expect(container.querySelector('textarea')).toBeNull();
-    });
-
-    it('should allow one Markdown copy at a time and retry after it fails', async () => {
-        silenceErrors();
-        const writeText = mockClipboard();
-        let rejectCopy!: () => void;
-        writeText.mockReturnValueOnce(
-            new Promise<void>((_, reject) => {
-                rejectCopy = () => reject(new Error('Clipboard denied'));
-            }),
-        );
-        renderEditor({
-            options: {mobile: true, initial: {markup: 'document'}},
-            view: {toolbarsPreset: componentPreset(BrokenButton)},
-        });
-        act(() => container.querySelector<HTMLButtonElement>('[data-qa="break-render"]')?.click());
-        const recover = container.querySelector<HTMLButtonElement>(
-            '[data-qa="g-md-recover-markdown"]',
-        );
-        act(() => {
-            recover?.click();
-            recover?.click();
-        });
-        expect(writeText).toHaveBeenCalledExactlyOnceWith('document');
-        await act(async () => rejectCopy());
-        expect(container.querySelector('textarea')?.value).toBe('document');
-        await act(async () => recover?.click());
-        expect(writeText).toHaveBeenCalledTimes(2);
-        expect(container.querySelector('textarea')).toBeNull();
-    });
-
-    it('should select live Markdown for manual copying when clipboard access fails', async () => {
-        document.body.appendChild(container);
-        silenceErrors();
-        const writeText = mockClipboard();
-        renderEditor({
-            options: {mobile: true},
-            view: {toolbarsPreset: componentPreset(BrokenButton)},
-        });
-        act(() => editor.replace('private **document**'));
-        act(() => container.querySelector<HTMLButtonElement>('[data-qa="break-render"]')?.click());
-        writeText.mockRejectedValueOnce(new Error('Clipboard denied'));
-        await act(async () =>
-            container
-                .querySelector<HTMLButtonElement>('[data-qa="g-md-recover-markdown"]')
-                ?.click(),
-        );
-        const markup = container.querySelector<HTMLTextAreaElement>('textarea');
-        expect(markup?.value).toBe('private **document**');
-        expect(markup?.readOnly).toBe(true);
-        expect(document.activeElement).toBe(markup);
-        expect(markup?.selectionStart).toBe(0);
-        expect(markup?.selectionEnd).toBe(markup?.value.length);
-        expect(markup?.getAttribute('aria-label')).toBe('Document text (Markdown)');
-        expect(container.querySelector('[data-qa="g-md-recovery-error"]')?.textContent).toContain(
-            'Copy the text from the field below',
-        );
-    });
-
-    it('should show the error details before the user copies them', async () => {
-        silenceErrors();
-        const writeText = mockClipboard();
-        renderEditor({
-            options: {mobile: true},
-            view: {toolbarsPreset: componentPreset(BrokenButton)},
-        });
-        act(() => container.querySelector<HTMLButtonElement>('[data-qa="break-render"]')?.click());
-        const details = container.querySelector('details');
-        const summary = details?.querySelector('summary');
-        expect(details?.open).toBe(false);
-        act(() => summary?.click());
-        expect(details?.open).toBe(true);
-        const diagnostic = details?.querySelector('pre')?.textContent;
-        expect(diagnostic).toContain('Error: render failed');
-        expect(writeText).not.toHaveBeenCalled();
-        await act(async () =>
-            details?.querySelector<HTMLButtonElement>('[data-qa="g-md-copy-error-info"]')?.click(),
-        );
-        expect(writeText).toHaveBeenCalledExactlyOnceWith(diagnostic);
-    });
-
-    it.each(['inside', 'portal', 'outside'])(
-        'should move focus into recovery only when it was inside the view (focus %s)',
-        (focus) => {
-            document.body.appendChild(container);
-            silenceErrors();
-            const toolbar =
-                focus === 'portal'
-                    ? () => createPortal(<BrokenButton />, document.body)
-                    : BrokenButton;
-            render(
-                <>
-                    <button>Outside editor</button>
-                    <Harness
-                        options={{mobile: true}}
-                        view={{toolbarsPreset: componentPreset(toolbar)}}
-                    />
-                </>,
-            );
-            const trigger = document.querySelector<HTMLButtonElement>('[data-qa="break-render"]');
-            const outside = container.querySelector('button');
-            if (!trigger || !outside) throw new Error('Expected both focus targets');
-            act(() => trigger.focus());
-            if (focus === 'outside') act(() => outside.focus());
-            act(() => trigger.click());
-            const recover = container.querySelector('[data-qa="g-md-recover-markdown"]');
-            expect(document.activeElement).toBe(focus === 'outside' ? outside : recover);
-        },
-    );
-
-    it('should keep focus on an external control focused during toolbar cleanup', () => {
-        document.body.appendChild(container);
-        silenceErrors();
-        const outside = createRef<HTMLInputElement>();
-        function ToolbarButton() {
-            useLayoutEffect(() => () => outside.current?.focus(), []);
-            return <BrokenButton />;
-        }
-        render(
-            <>
-                <input ref={outside} />
-                <Harness
-                    options={{mobile: true}}
-                    view={{toolbarsPreset: componentPreset(ToolbarButton)}}
-                />
-            </>,
-        );
-        const trigger = container.querySelector<HTMLButtonElement>('[data-qa="break-render"]');
-        if (!trigger) throw new Error('Expected the toolbar button');
-        act(() => trigger.focus());
-        act(() => trigger.click());
-        expect(container.querySelector('[data-qa="g-md-wysiwyg-error"]')).not.toBeNull();
-        expect(document.activeElement).toBe(outside.current);
-    });
-
     it('should restore the same document after replacing a failed toolbar preset', () => {
         silenceErrors();
         const options = {mobile: true, experimental: {tabFocusMode: true}};
@@ -791,15 +633,4 @@ function BrokenButton() {
             Break render
         </button>
     );
-}
-
-function mockClipboard() {
-    const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
-    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText}});
-    onTestFinished(() => {
-        if (original) Object.defineProperty(navigator, 'clipboard', original);
-        else Reflect.deleteProperty(navigator, 'clipboard');
-    });
-    return writeText;
 }

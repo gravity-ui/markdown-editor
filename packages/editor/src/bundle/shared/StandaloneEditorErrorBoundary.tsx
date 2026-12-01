@@ -1,4 +1,12 @@
-import {type ComponentPropsWithRef, type MouseEvent, type ReactNode, useRef, useState} from 'react';
+import {
+    type ComponentPropsWithRef,
+    type MouseEvent,
+    type ReactNode,
+    useCallback,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 
 import {Alert, Card, ClipboardButton, Flex, Text, TextArea} from '@gravity-ui/uikit';
 import {ErrorBoundary} from 'react-error-boundary';
@@ -26,7 +34,9 @@ export function StandaloneEditorErrorBoundary({
     ...props
 }: RecoveryProps & {
     children: ReactNode;
-    containerProps: ComponentPropsWithRef<'div'> & {'data-qa'?: string};
+    containerProps: Pick<ComponentPropsWithRef<'div'>, 'ref' | 'className' | 'tabIndex'> & {
+        'data-qa'?: string;
+    };
     announcer?: ReactNode;
     toolbarsPreset?: ToolbarsPreset;
 }) {
@@ -39,11 +49,9 @@ export function StandaloneEditorErrorBoundary({
                 {...containerProps}
                 onFocusCapture={(event) => {
                     focused.current = event.target;
-                    containerProps.onFocusCapture?.(event);
                 }}
-                onBlurCapture={(event) => {
+                onBlurCapture={() => {
                     focused.current = null;
-                    containerProps.onBlurCapture?.(event);
                 }}
             >
                 <ErrorBoundary
@@ -82,6 +90,24 @@ function Recovery({
 }: RecoveryProps & {error: unknown; focusOnMount?: boolean}) {
     const [failure, setFailure] = useState<{markup?: string}>();
     const pendingCopy = useRef<string>();
+    const panelRef = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+        const panel = panelRef.current;
+        if (!focusOnMount || !panel) return;
+        const {activeElement, body} = panel.ownerDocument;
+        if (activeElement === body || activeElement === panel.parentElement) {
+            panel.querySelector('button')?.focus();
+        }
+    }, [focusOnMount]);
+
+    const focusRecoveredText = useCallback((control: HTMLTextAreaElement | null) => {
+        if (control && panelRef.current?.contains(control.ownerDocument.activeElement)) {
+            control.focus();
+            control.select();
+        }
+    }, []);
+
     const errorInfo = [
         `@gravity-ui/markdown-editor ${VERSION}`,
         `Render error:\n${getErrorDetails(error)}`,
@@ -112,7 +138,7 @@ function Recovery({
             overflow="auto"
             spacing={{p: 3}}
             qa={qa}
-            ref={focusOnMount ? focusFirstAction : undefined}
+            ref={panelRef}
         >
             <Alert
                 theme="danger"
@@ -188,21 +214,8 @@ function Recovery({
     );
 }
 
-function focusFirstAction(panel: HTMLDivElement | null) {
-    if (!panel) return;
-    const {activeElement, body} = panel.ownerDocument;
-    if (activeElement === body || activeElement === panel.parentElement) {
-        panel.querySelector('button')?.focus();
-    }
-}
-
 function getErrorDetails(error: unknown) {
     return error instanceof Error
         ? error.stack || `${error.name}: ${error.message}`
         : String(error);
-}
-
-function focusRecoveredText(control: HTMLTextAreaElement | null) {
-    control?.focus();
-    control?.select();
 }

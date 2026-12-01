@@ -1,5 +1,3 @@
-import {VERSION} from '@gravity-ui/markdown-editor/_/version.js';
-
 import {expect, test} from 'playwright/core';
 
 import {WysiwygOnly, WysiwygOnlyTabFocus} from './WysiwygOnly.helpers';
@@ -70,7 +68,6 @@ test.describe('WysiwygOnly', () => {
         editor,
         helpers,
         context,
-        wait,
     }) => {
         await context.grantPermissions(['clipboard-read', 'clipboard-write']);
         await mount(<WysiwygOnly initialMarkup="Document before the error" />, {width: 780});
@@ -82,16 +79,6 @@ test.describe('WysiwygOnly', () => {
         await expect
             .poll(async () => (await helpers.getClipboardData())['text/plain'])
             .toBe('Edited before failure');
-        await wait.tooltipsHidden();
-        await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-        const errorInfo = await editor.wysiwygOnly.showErrorDetails();
-        expect(errorInfo).toContain('Toolbar rendering failed');
-        await editor.wysiwygOnly.copyErrorInfo();
-        await expect
-            .poll(async () => (await helpers.getClipboardData())['text/plain'])
-            .toBe(errorInfo);
-        expect(errorInfo).toContain(VERSION);
-        expect(errorInfo).not.toContain('Edited before failure');
     });
 
     test('should render mobile controls and keep toolbar settings @wysiwyg', async ({

@@ -53,7 +53,13 @@ function checkRefCleanup(t, useEditor, View) {
     const ref = t.mock.fn(() => cleanup);
     function Editor() {
         const editor = useEditor({initial: {toolbarVisible: false}});
-        return createElement(View, {editor, ref, settingsVisible: false, qa: 'editor'});
+        return createElement(View, {
+            editor,
+            ref,
+            stickyToolbar: false,
+            settingsVisible: false,
+            qa: 'editor',
+        });
     }
 
     const root = createRoot(container);

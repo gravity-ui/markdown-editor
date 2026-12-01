@@ -439,21 +439,6 @@ class WysiwygOnlyEditor {
         await this.locators.settingsContent.getByRole('checkbox').click();
     }
 
-    async showErrorDetails() {
-        await this.error.getByText('Error details', {exact: true}).click();
-        const details = this.error.locator('pre');
-        await this.expect(details).toBeVisible();
-        return details.innerText();
-    }
-
-    async copyErrorInfo() {
-        const button = this.page.getByTestId('g-md-copy-error-info');
-        await button.hover();
-        await this.expect(this.page.locator('.g-action-tooltip')).toHaveText('Copy');
-        await button.click();
-        await this.expect(this.page.getByText('Copied', {exact: true})).toBeVisible();
-    }
-
     async failToolbar() {
         const button = this.page.getByRole('button', {name: 'Fail toolbar', exact: true});
         await button.click();

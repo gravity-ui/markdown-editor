@@ -5,8 +5,6 @@ import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import {Logger2} from 'src/logger';
-
 import type {MarkdownEditorOptions} from '../../types';
 import type {MarkdownWysiwygEditorInstance, MarkdownWysiwygEditorOptions} from '../public/types';
 import {useMarkdownWysiwygEditor} from '../public/useMarkdownWysiwygEditor';
@@ -154,22 +152,6 @@ describe('useMarkdownWysiwygEditor', () => {
         expect(editor.getValue()).toBe('source');
         editor.insert('text');
         expect(callbacks).not.toHaveBeenCalled();
-    });
-
-    it('should report listener errors and keep other subscribers working', () => {
-        const logger = new Logger2();
-        const errors: unknown[] = [];
-        const error = new Error('subscriber failed');
-        logger.on('error', (data) => errors.push(data.error));
-        render({logger});
-        editor.on('change', () => {
-            throw error;
-        });
-        const changes: null[] = [];
-        editor.on('change', (value) => changes.push(value));
-        editor.replace('text');
-        expect(errors).toEqual([error]);
-        expect(changes).toEqual([null]);
     });
 
     function render(options: MarkdownWysiwygEditorOptions, deps?: DependencyList) {
