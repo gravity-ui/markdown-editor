@@ -101,6 +101,27 @@ describe('MarkupCore: Tab focus mode', () => {
         expect(setTabFocusMode).toHaveBeenCalledOnce();
     });
 
+    it.each([false, true])(
+        'should handle Opt+Shift+M with Tab focus mode enabled: %s',
+        (enabled) => {
+            const state = enabled ? new TabFocusModeState() : undefined;
+            const view = getView(createCore(state, 'text'));
+
+            const event = pressKey(view, {
+                key: 'M',
+                code: 'KeyM',
+                keyCode: 77,
+                altKey: true,
+                shiftKey: true,
+            });
+
+            expect(event.defaultPrevented).toBe(!enabled);
+            expect(pressTab(view).defaultPrevented).toBe(enabled);
+            expect(view.state.sliceDoc()).toBe(enabled ? '\ttext' : 'text');
+            expect(state?.getMode()).toBe(enabled ? 'indent' : undefined);
+        },
+    );
+
     it('should initialize default Tab attributes before the view is mounted', () => {
         const view = createCore(new TabFocusModeState()).getEditor().cm;
         const shortcut = formatter.toAriaKey(Action.ToggleTabFocusMode);

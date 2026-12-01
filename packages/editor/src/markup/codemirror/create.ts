@@ -61,7 +61,6 @@ import {PairingCharactersExtension} from './pairing-chars';
 import {ReactRendererFacet} from './react-facet';
 import {SearchPanelPlugin} from './search-plugin/plugin';
 import {smartReindent} from './smart-reindent';
-import {TabFocusModeEnabledFacet} from './tab-focus-mode';
 import {type YfmLangOptions, yfmLang} from './yfm';
 
 export type {YfmLangOptions};
@@ -103,6 +102,7 @@ export type CreateCodemirrorParams = {
     directiveSyntax: DirectiveSyntaxContext;
     preserveEmptyRows: boolean;
     searchPanel?: boolean;
+    tabFocusModeEnabled?: boolean;
 };
 
 export function createCodemirror(params: CreateCodemirrorParams) {
@@ -128,6 +128,7 @@ export function createCodemirror(params: CreateCodemirrorParams) {
         directiveSyntax,
         preserveEmptyRows,
         searchPanel = true,
+        tabFocusModeEnabled = false,
     } = params;
 
     const extensions: Extension[] = [
@@ -145,7 +146,7 @@ export function createCodemirror(params: CreateCodemirrorParams) {
     extensions.push(
         syntaxHighlighting(gravityHighlightStyle),
         LoggerFacet.of(logger),
-        keymap.compute([TabFocusModeEnabledFacet], (editorState) => [
+        keymap.of([
             {key: f.toCM(A.Bold)!, run: withLogger(ActionName.bold, toggleBold)},
             {key: f.toCM(A.Italic)!, run: withLogger(ActionName.italic, toggleItalic)},
             {key: f.toCM(A.Strike)!, run: withLogger(ActionName.strike, toggleStrikethrough)},
@@ -198,8 +199,7 @@ export function createCodemirror(params: CreateCodemirrorParams) {
                     !(
                         isMac() &&
                         ((binding.mac || binding.key) === 'Alt-A' ||
-                            (editorState.facet(TabFocusModeEnabledFacet) &&
-                                binding.mac === 'Shift-Alt-m'))
+                            (tabFocusModeEnabled && binding.mac === 'Shift-Alt-m'))
                     ),
             ),
             ...(disabledExtensions.history ? [] : historyKeymap),

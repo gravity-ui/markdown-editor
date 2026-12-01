@@ -29,6 +29,7 @@ function createView(doc: string, tabFocusState?: TabFocusModeState): EditorView 
         directiveSyntax: new DirectiveSyntaxContext(undefined),
         preserveEmptyRows: false,
         searchPanel: false,
+        tabFocusModeEnabled: Boolean(tabFocusState),
         extensions: tabFocus ? [tabFocus.extension] : [],
     });
     if (tabFocusState) {

@@ -104,6 +104,7 @@ export class MarkupCore implements ModeCore<Editor> {
                     directiveSyntax,
                     receiver: events,
                     searchPanel: markupConfig.searchPanel,
+                    tabFocusModeEnabled: Boolean(tabFocusMode),
                 }),
             );
             if (tabFocusMode) {
