@@ -6,8 +6,8 @@ import {
     ToolbarDataType,
     cn,
 } from '@gravity-ui/markdown-editor';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model';
-import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {
     type LinkParser,
     bannerBackground,
