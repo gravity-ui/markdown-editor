@@ -152,6 +152,50 @@ describe('MarkupCore: Tab focus mode', () => {
         expect(attributes).toHaveBeenCalledExactlyOnceWith(view);
     });
 
+    it('should toggle the shared mode once with the configured shortcut', () => {
+        const state = new TabFocusModeState();
+        const change = vi.fn();
+        state.on('change', change);
+        const view = getView(createCore(state));
+
+        const event = pressKey(view, {
+            key: 'M',
+            code: 'KeyM',
+            keyCode: 77,
+            ctrlKey: true,
+            shiftKey: true,
+        });
+
+        expect(event.defaultPrevented).toBe(true);
+        expect(state.getMode()).toBe('focus');
+        expect(change).toHaveBeenCalledExactlyOnceWith({mode: 'focus'});
+    });
+
+    it.each(['M', 'Ь'])(
+        'should run the native shortcut command with the %s layout on every keydown',
+        (key) => {
+            const state = new TabFocusModeState();
+            const change = vi.fn();
+            state.on('change', change);
+            const view = getView(createCore(state));
+            const shortcut = {
+                key,
+                code: 'KeyM',
+                keyCode: 77,
+                ctrlKey: true,
+                shiftKey: true,
+            };
+
+            expect(pressKey(view, {...shortcut, altKey: true}).defaultPrevented).toBe(false);
+            expect(change).not.toHaveBeenCalled();
+
+            expect(pressKey(view, shortcut).defaultPrevented).toBe(true);
+            expect(pressKey(view, {...shortcut, repeat: true}).defaultPrevented).toBe(true);
+            expect(state.getMode()).toBe('indent');
+            expect(change.mock.calls).toEqual([[{mode: 'focus'}], [{mode: 'indent'}]]);
+        },
+    );
+
     it.each(['indent', 'focus'] as const)(
         'should apply the initial %s mode to Tab handling',
         (mode) => {

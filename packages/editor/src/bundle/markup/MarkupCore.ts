@@ -1,11 +1,14 @@
-import {EditorView} from '@codemirror/view';
+import {type Extension, Prec} from '@codemirror/state';
+import {type Command, EditorView, type KeyBinding, keymap} from '@codemirror/view';
 
 import type {MarkupString} from 'src/common';
 import {i18n} from 'src/i18n/bundle';
 import {createCodemirror} from 'src/markup';
 import {getAutocompleteConfig} from 'src/markup/codemirror/autocomplete';
-import {createMarkupTabFocusMode} from 'src/markup/codemirror/tab-focus-mode';
 import {Editor} from 'src/markup/editor';
+import {Action, formatter} from 'src/shortcuts';
+import type {TabFocusModeState} from 'src/utils/tab-focus-mode';
+import {getTabFocusModeAttributes} from 'src/utils/tab-focus-mode-attributes';
 
 import {emojiDefs} from '../emoji';
 import type {ModeEvents} from '../shared/events';
@@ -59,9 +62,6 @@ export class MarkupCore implements ModeCore<Editor> {
                 directiveSyntax,
                 tabFocusMode,
             } = this.#options;
-            const markupTabFocus = tabFocusMode
-                ? createMarkupTabFocusMode(tabFocusMode)
-                : undefined;
             const events = this.#events;
             const preserveEmptyRows = experimental.preserveEmptyRows || false;
             const uploadFile = handlers.uploadFile;
@@ -87,7 +87,7 @@ export class MarkupCore implements ModeCore<Editor> {
                     parseHtmlOnPaste: markupConfig.parseHtmlOnPaste,
                     enableNewImageSizeCalculation,
                     extensions: [
-                        ...(markupTabFocus ? [markupTabFocus.extension] : []),
+                        ...(tabFocusMode ? createMarkupTabFocusMode(tabFocusMode) : []),
                         ...(markupConfig.extensions ?? []),
                     ],
                     disabledExtensions: markupConfig.disabledExtensions,
@@ -140,4 +140,21 @@ export class MarkupCore implements ModeCore<Editor> {
         this.#editor?.codemirror.destroy();
         this.#editor = undefined;
     }
+}
+
+function createMarkupTabFocusMode(state: TabFocusModeState): Extension[] {
+    const toggle: Command = () => {
+        state.toggle();
+        return true;
+    };
+    const bindings: KeyBinding[] = [];
+    const shortcut = formatter.toCM(Action.ToggleTabFocusMode);
+    if (shortcut) {
+        bindings.push({key: shortcut, run: toggle, stopPropagation: true});
+    }
+
+    return [
+        Prec.highest(keymap.of(bindings)),
+        Prec.lowest(EditorView.contentAttributes.of(getTabFocusModeAttributes)),
+    ];
 }

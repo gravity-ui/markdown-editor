@@ -1,13 +1,14 @@
 import type {EditorView} from '@codemirror/view';
 import {describe, expect, it, onTestFinished, vi} from 'vitest';
 
+import {MarkupCore} from 'src/bundle/markup/MarkupCore';
+import type {EditorEventMap} from 'src/bundle/shared/events';
+import {EventEmitter} from 'src/utils/event-emitter';
+
 import {Logger2} from '../../logger';
 import {ReactRenderStorage} from '../../modules/react-renderer';
 import {DirectiveSyntaxContext} from '../../utils/directive';
 import {TabFocusModeState} from '../../utils/tab-focus-mode';
-
-import {createCodemirror} from './create';
-import {createMarkupTabFocusMode} from './tab-focus-mode';
 
 vi.hoisted(() => {
     // Set the platform before CodeMirror reads it.
@@ -15,27 +16,20 @@ vi.hoisted(() => {
 });
 
 function createView(doc: string, tabFocusState?: TabFocusModeState): EditorView {
-    const tabFocus = tabFocusState && createMarkupTabFocusMode(tabFocusState);
-    const view = createCodemirror({
-        doc,
-        placeholder: '',
-        logger: new Logger2(),
-        onCancel: () => undefined,
-        onSubmit: () => undefined,
-        onChange: () => undefined,
-        onDocChange: () => undefined,
-        onScroll: () => undefined,
-        reactRenderer: new ReactRenderStorage(),
-        directiveSyntax: new DirectiveSyntaxContext(undefined),
-        preserveEmptyRows: false,
-        searchPanel: false,
-        tabFocusModeEnabled: Boolean(tabFocusState),
-        extensions: tabFocus ? [tabFocus.extension] : [],
-    });
-    if (tabFocusState) {
-        view.setTabFocusMode(tabFocusState.getMode() === 'focus');
-    }
-    return view;
+    const core = new MarkupCore(
+        {
+            preset: 'zero',
+            logger: new Logger2(),
+            renderStorage: new ReactRenderStorage(),
+            directiveSyntax: new DirectiveSyntaxContext(undefined),
+            tabFocusMode: tabFocusState,
+            markupConfig: {searchPanel: false},
+        },
+        new EventEmitter<EditorEventMap>(),
+        () => doc,
+    );
+    onTestFinished(() => core.destroy());
+    return core.getEditor().cm;
 }
 
 describe('markup editor keymap on macOS', () => {
@@ -60,8 +54,6 @@ describe('markup editor keymap on macOS', () => {
 
         expect(view.state.sliceDoc()).toBe('text');
         expect(event.defaultPrevented).toBe(false);
-
-        view.destroy();
     });
 
     it('should leave Opt+Shift+0 to the browser: it types "`" on the Russian layout', () => {
@@ -83,15 +75,12 @@ describe('markup editor keymap on macOS', () => {
         view.contentDOM.dispatchEvent(event);
 
         expect(event.defaultPrevented).toBe(false);
-
-        view.destroy();
     });
 
     it.each(['Â', 'M'])(
         'should preserve native Opt+Shift+M with key %s when Tab focus mode is not connected',
         (key) => {
             const view = createView('text');
-            onTestFinished(() => view.destroy());
             view.focus();
             const event = new KeyboardEvent('keydown', {
                 key,
@@ -132,7 +121,6 @@ describe('markup editor keymap on macOS', () => {
             const change = vi.fn();
             state.on('change', change);
             const view = createView('text', state);
-            onTestFinished(() => view.destroy());
             view.focus();
             const event = new KeyboardEvent('keydown', {
                 key,
@@ -181,7 +169,5 @@ describe('markup editor keymap on macOS', () => {
         view.contentDOM.dispatchEvent(event);
 
         expect(event.defaultPrevented).toBe(true);
-
-        view.destroy();
     });
 });
