@@ -10,6 +10,7 @@ import {
 import {ThemeProvider} from '@gravity-ui/uikit';
 import {Plugin} from 'prosemirror-state';
 import type {EditorView} from 'prosemirror-view';
+import {createPortal} from 'react-dom';
 import {type Root, createRoot} from 'react-dom/client';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
@@ -464,30 +465,59 @@ describe('MarkdownWysiwygEditorView', () => {
         expect(writeText).toHaveBeenCalledExactlyOnceWith(diagnostic);
     });
 
-    it.each(['inside', 'outside'])(
+    it.each(['inside', 'portal', 'outside'])(
         'should move focus into recovery only when it was inside the view (focus %s)',
         (focus) => {
             document.body.appendChild(container);
             silenceErrors();
+            const toolbar =
+                focus === 'portal'
+                    ? () => createPortal(<BrokenButton />, document.body)
+                    : BrokenButton;
             render(
                 <>
                     <button>Outside editor</button>
                     <Harness
                         options={{mobile: true}}
-                        view={{toolbarsPreset: componentPreset(BrokenButton)}}
+                        view={{toolbarsPreset: componentPreset(toolbar)}}
                     />
                 </>,
             );
-            const trigger = container.querySelector<HTMLButtonElement>('[data-qa="break-render"]');
+            const trigger = document.querySelector<HTMLButtonElement>('[data-qa="break-render"]');
             const outside = container.querySelector('button');
             if (!trigger || !outside) throw new Error('Expected both focus targets');
             act(() => trigger.focus());
             if (focus === 'outside') act(() => outside.focus());
             act(() => trigger.click());
             const recover = container.querySelector('[data-qa="g-md-recover-markdown"]');
-            expect(document.activeElement).toBe(focus === 'inside' ? recover : outside);
+            expect(document.activeElement).toBe(focus === 'outside' ? outside : recover);
         },
     );
+
+    it('should keep focus on an external control focused during toolbar cleanup', () => {
+        document.body.appendChild(container);
+        silenceErrors();
+        const outside = createRef<HTMLInputElement>();
+        function ToolbarButton() {
+            useLayoutEffect(() => () => outside.current?.focus(), []);
+            return <BrokenButton />;
+        }
+        render(
+            <>
+                <input ref={outside} />
+                <Harness
+                    options={{mobile: true}}
+                    view={{toolbarsPreset: componentPreset(ToolbarButton)}}
+                />
+            </>,
+        );
+        const trigger = container.querySelector<HTMLButtonElement>('[data-qa="break-render"]');
+        if (!trigger) throw new Error('Expected the toolbar button');
+        act(() => trigger.focus());
+        act(() => trigger.click());
+        expect(container.querySelector('[data-qa="g-md-wysiwyg-error"]')).not.toBeNull();
+        expect(document.activeElement).toBe(outside.current);
+    });
 
     it('should restore the same document after replacing a failed toolbar preset', () => {
         silenceErrors();

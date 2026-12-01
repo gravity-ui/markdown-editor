@@ -1,6 +1,6 @@
 import {type ComponentPropsWithRef, type MouseEvent, type ReactNode, useRef, useState} from 'react';
 
-import {Alert, Card, ClipboardButton, Flex, Text, TextArea, useForkRef} from '@gravity-ui/uikit';
+import {Alert, Card, ClipboardButton, Flex, Text, TextArea} from '@gravity-ui/uikit';
 import {ErrorBoundary} from 'react-error-boundary';
 
 import type {CommonEditor} from 'src/common';
@@ -31,12 +31,21 @@ export function StandaloneEditorErrorBoundary({
     toolbarsPreset?: ToolbarsPreset;
 }) {
     const [recovering, setRecovering] = useState(false);
-    const container = useRef<HTMLDivElement>(null);
-    const containerRef = useForkRef(containerProps.ref, container);
+    const focused = useRef<Element | null>(null);
 
     return (
         <>
-            <div {...containerProps} ref={containerRef}>
+            <div
+                {...containerProps}
+                onFocusCapture={(event) => {
+                    focused.current = event.target;
+                    containerProps.onFocusCapture?.(event);
+                }}
+                onBlurCapture={(event) => {
+                    focused.current = null;
+                    containerProps.onBlurCapture?.(event);
+                }}
+            >
                 <ErrorBoundary
                     resetKeys={[props.editor, toolbarsPreset]}
                     onError={(error) => {
@@ -51,9 +60,7 @@ export function StandaloneEditorErrorBoundary({
                             error={error}
                             focusOnMount={
                                 !recovering &&
-                                container.current?.contains(
-                                    container.current.ownerDocument.activeElement,
-                                )
+                                focused.current?.ownerDocument.activeElement === focused.current
                             }
                         />
                     )}
@@ -182,7 +189,11 @@ function Recovery({
 }
 
 function focusFirstAction(panel: HTMLDivElement | null) {
-    panel?.querySelector('button')?.focus();
+    if (!panel) return;
+    const {activeElement, body} = panel.ownerDocument;
+    if (activeElement === body || activeElement === panel.parentElement) {
+        panel.querySelector('button')?.focus();
+    }
 }
 
 function getErrorDetails(error: unknown) {

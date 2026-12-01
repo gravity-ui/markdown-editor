@@ -2,6 +2,7 @@ packages:
   - 'demo'
   - 'infra/*'
   - 'packages/*'
+  - 'packages/editor/tests/react*'
   - 'packages/viewer/tests/react19'
 
 catalog:
