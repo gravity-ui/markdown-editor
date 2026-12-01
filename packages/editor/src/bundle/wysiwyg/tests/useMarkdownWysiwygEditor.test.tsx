@@ -5,13 +5,11 @@ import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import type {MarkdownEditorOptions} from 'src/bundle/types';
-import type {
-    MarkdownWysiwygEditorInstance,
-    MarkdownWysiwygEditorOptions,
-} from 'src/bundle/wysiwyg/public/types';
-import {useMarkdownWysiwygEditor} from 'src/bundle/wysiwyg/public/useMarkdownWysiwygEditor';
 import {Logger2} from 'src/logger';
+
+import type {MarkdownEditorOptions} from '../../types';
+import type {MarkdownWysiwygEditorInstance, MarkdownWysiwygEditorOptions} from '../public/types';
+import {useMarkdownWysiwygEditor} from '../public/useMarkdownWysiwygEditor';
 
 describe('useMarkdownWysiwygEditor', () => {
     let root: Root;

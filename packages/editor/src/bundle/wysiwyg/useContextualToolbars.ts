@@ -1,9 +1,11 @@
 import {useEffect, useLayoutEffect, useMemo} from 'react';
 
-import {getContextualToolbarsConfig} from 'src/bundle/toolbar/utils/createToolbarConfig';
-import type {WysiwygEditorHost} from 'src/bundle/wysiwyg/editor-host';
 import {contextualToolbarsKey} from 'src/extensions/behavior/ContextualToolbars';
 import type {ToolbarsPreset} from 'src/modules/toolbars/types';
+
+import {getContextualToolbarsConfig} from '../toolbar/utils/createToolbarConfig';
+
+import type {WysiwygEditorHost} from './editor-host';
 
 /** @internal */
 export function useContextualToolbars(

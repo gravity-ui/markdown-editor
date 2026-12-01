@@ -1,8 +1,10 @@
 import {useLayoutEffect} from 'react';
 
-import type {ToolbarActionData} from 'src/bundle/events';
-import type {EditorHost} from 'src/bundle/shared/editor-host';
 import {globalLogger} from 'src/logger';
+
+import type {ToolbarActionData} from '../events';
+
+import type {EditorHost} from './editor-host';
 
 /** @internal */
 export function useEditorLifecycle(owner: EditorHost) {

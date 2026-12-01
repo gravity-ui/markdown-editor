@@ -2,9 +2,10 @@ import {type ComponentProps, useCallback, useLayoutEffect, useMemo, useRef} from
 
 import type {QAProps} from '@gravity-ui/uikit';
 
+import type {CommonEditor} from 'src/common';
 import {LAYOUT} from 'src/common/layout';
 import {typedMemo} from 'src/react-utils/memo';
-import {EventEmitter} from 'src/utils';
+import {type Emitter, EventEmitter, type Receiver} from 'src/utils';
 
 import type {ClassNameProps} from '../classname';
 import {i18n} from '../i18n/menubar';
@@ -18,7 +19,7 @@ import {
     ToolbarProvider,
 } from '../toolbar';
 
-import type {EditorHost} from './shared/editor-host';
+import type {EventMap} from './events';
 import {stickyCn} from './sticky';
 import type {MarkdownEditorMode} from './types';
 
@@ -28,7 +29,9 @@ type ToolbarProviderValue = NonNullable<ComponentProps<typeof ToolbarProvider>['
 
 export type ToolbarViewProps<T> = ClassNameProps &
     QAProps & {
-        editor: EditorHost;
+        editor: Pick<CommonEditor, 'focus'> &
+            Emitter<Pick<EventMap, 'toolbar-action'>> &
+            Receiver<{'rerender-toolbar': null}> & {readonly mobile: boolean};
         editorMode: MarkdownEditorMode;
         toolbarEditor: T;
         toolbarConfig: ToolbarData<T>;

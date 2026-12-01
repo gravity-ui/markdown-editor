@@ -148,15 +148,14 @@ export function shouldExposeDirectContext(
 ) {
     const hook: () => Public.MarkdownWysiwygEditorInstance | null =
         api.useMarkdownWysiwygEditorContext;
-    const provider: Public.MarkdownWysiwygEditorProviderProps = {value: editor};
-    const props: ComponentProps<typeof Public.MarkdownWysiwygEditorProvider> = provider;
+    const props: ComponentProps<typeof Public.MarkdownWysiwygEditorProvider> = {value: editor};
     props.value = null;
     const context = hook();
     // @ts-expect-error The context is the API, not a wrapper.
     const wrappedEditor = context?.editor;
     // @ts-expect-error The context does not expose mode identity.
     const mode = context?.mode;
-    return {hook, provider, props, wrappedEditor, mode};
+    return {hook, props, wrappedEditor, mode};
 }
 
 export function shouldKeepApplicableViewProps(editor: Public.MarkdownWysiwygEditorInstance) {

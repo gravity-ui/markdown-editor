@@ -2,7 +2,6 @@ import type {ReactNode} from 'react';
 
 import type {EditorView as PMEditorView} from 'prosemirror-view';
 
-import type {WysiwygEditorHost} from 'src/bundle/wysiwyg/editor-host';
 import type {CommonEditor, MarkupString} from 'src/common';
 import type {EscapeConfig, WysiwygEditor} from 'src/core';
 import type {Logger2} from 'src/logger';
@@ -25,6 +24,7 @@ import type {
     RenderPreview,
     MarkdownEditorSplitMode as SplitMode,
 } from './types';
+import type {WysiwygEditorHost} from './wysiwyg/editor-host';
 
 export type {ToolbarActionData, EventMap, ChangeEditorModeOptions};
 

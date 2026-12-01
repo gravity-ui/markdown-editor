@@ -428,15 +428,6 @@ class WysiwygOnlyEditor {
         await this.locators.contenteditable.fill(value);
     }
 
-    async fitViewportToEditor() {
-        const bounds = await this.locators.component.boundingBox();
-        if (!bounds) throw new Error('The WYSIWYG-only editor is not visible');
-        await this.page.setViewportSize({
-            width: Math.ceil(bounds.width + bounds.x * 2),
-            height: Math.ceil(bounds.y + bounds.height + 20),
-        });
-    }
-
     async assertSettings() {
         await this.expect(this.locators.settingsContent.getByRole('checkbox')).toHaveCount(1);
         await this.expect(this.page.getByTestId('g-md-settings-mode-wysiwyg')).toHaveCount(0);
@@ -497,6 +488,15 @@ export class MarkdownEditorPage {
         this.searchPanel = new SearchPanel(page);
         this.codeBlock = new CodeBlock(page);
         this.wysiwygOnly = new WysiwygOnlyEditor(page, expect, this.locators);
+    }
+
+    async fitViewportToEditor() {
+        const bounds = await this.locators.component.boundingBox();
+        if (!bounds) throw new Error('The editor is not visible');
+        await this.page.setViewportSize({
+            width: Math.ceil(bounds.width + bounds.x * 2),
+            height: Math.ceil(bounds.y + bounds.height + 20),
+        });
     }
 
     /**

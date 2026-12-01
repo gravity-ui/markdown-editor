@@ -19,8 +19,6 @@ import {
     sp,
 } from '@gravity-ui/uikit';
 
-import {MarkdownHints} from 'src/bundle/settings/MarkdownHints';
-import type {MarkdownEditorMode, MarkdownEditorSplitMode} from 'src/bundle/types';
 import {type ClassNameProps, cn} from 'src/classname';
 import {LAYOUT} from 'src/common/layout';
 import {i18n} from 'src/i18n/bundle';
@@ -32,6 +30,10 @@ import {Action, formatter} from 'src/shortcuts';
 import {ToolbarTooltipDelay} from 'src/toolbar';
 import type {TabFocusMode} from 'src/utils/tab-focus-mode';
 import {VERSION} from 'src/version';
+
+import type {MarkdownEditorMode, MarkdownEditorSplitMode} from '../types';
+
+import {MarkdownHints} from './MarkdownHints';
 
 import './index.scss';
 

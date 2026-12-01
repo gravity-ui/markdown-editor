@@ -3,13 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {test} from 'node:test';
 
-import {build} from 'esbuild';
+import {bundle, emittedModules} from './standalone-editor.mjs';
 
 const localBuild = path.join(import.meta.dirname, 'build/wysiwyg-editor');
-const nodeModuleFallback = path.join(
-    import.meta.dirname,
-    '../esbuild-test/node-module-alias-fallback.js',
-);
 const foreignModules = [
     /build\/esm\/markup\//,
     /build\/esm\/bundle\/markup\//,
@@ -50,13 +46,7 @@ for (const preset of ['default', 'explicit']) {
             outfile,
             {minify: true, treeShaking: true, metafile: true},
         );
-        const emitted = Object.entries(metafile.outputs)
-            .filter(([file]) => file.endsWith('.mjs'))
-            .flatMap(([, {inputs}]) =>
-                Object.entries(inputs)
-                    .filter(([, {bytesInOutput}]) => bytesInOutput > 0)
-                    .map(([input]) => input),
-            );
+        const emitted = emittedModules(metafile);
         assert.ok(
             emitted.some((file) => /build\/esm\/bundle\/wysiwyg\/WysiwygCore\.js$/.test(file)),
             'The fixture must include the working WYSIWYG core',
@@ -103,17 +93,3 @@ test('should expose the standalone API through CommonJS', async (t) => {
     assert.ok(api.MarkdownWysiwygEditorView);
     assert.equal(api.render(), '<span>hidden</span>');
 });
-
-function bundle(contents, outfile, options = {}) {
-    return build({
-        bundle: true,
-        format: 'esm',
-        platform: 'browser',
-        outfile,
-        stdin: {contents, resolveDir: path.join(import.meta.dirname, '../..')},
-        loader: {'.eot': 'dataurl', '.woff': 'dataurl', '.woff2': 'dataurl', '.ttf': 'dataurl'},
-        alias: {fs: nodeModuleFallback, path: nodeModuleFallback, stream: nodeModuleFallback},
-        define: {'process.env.NODE_ENV': '"production"'},
-        ...options,
-    });
-}

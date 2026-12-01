@@ -1,9 +1,11 @@
 import {useRef} from 'react';
 
-import {cnEditorComponent} from 'src/bundle/editor-classname';
-import {EditorSettings, type EditorSettingsProps} from 'src/bundle/settings/EditorSettings';
-import {stickyCn} from 'src/bundle/sticky';
 import {useSticky} from 'src/react-utils';
+
+import {cnEditorComponent} from '../editor-classname';
+import {stickyCn} from '../sticky';
+
+import {EditorSettings, type EditorSettingsProps} from './EditorSettings';
 
 const b = cnEditorComponent;
 

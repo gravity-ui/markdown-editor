@@ -1,5 +1,3 @@
-import type {ProviderProps} from 'react';
-
 import type {CommonEditor} from 'src/common';
 import type {Receiver} from 'src/utils/event-emitter';
 
@@ -30,7 +28,7 @@ export interface MarkdownWysiwygEditorOptions extends Pick<
 
 export interface MarkdownWysiwygEditorEvents extends Pick<
     EventMap,
-    'change' | 'cancel' | 'submit' | 'toolbar-action' | 'change-toolbar-visibility'
+    'change' | 'cancel' | 'submit' | 'change-toolbar-visibility'
 > {
     'toolbar-action': Omit<EventMap['toolbar-action'], 'editorMode'> & {editorMode: 'wysiwyg'};
 }
@@ -39,7 +37,3 @@ export interface MarkdownWysiwygEditorInstance
     extends
         Pick<MarkdownEditorInstance, keyof CommonEditor | 'logger' | 'toolbarVisible'>,
         Receiver<MarkdownWysiwygEditorEvents> {}
-
-/** Pass the original hook instance as value, or null. Do not copy it or use a dual-mode instance. */
-export type MarkdownWysiwygEditorProviderProps =
-    ProviderProps<MarkdownWysiwygEditorInstance | null>;

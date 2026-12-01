@@ -5,6 +5,5 @@ export {MarkdownWysiwygEditorProvider, useMarkdownWysiwygEditorContext} from './
 export type {
     MarkdownWysiwygEditorInstance,
     MarkdownWysiwygEditorOptions,
-    MarkdownWysiwygEditorProviderProps,
     MarkdownWysiwygEditorEvents,
 } from './types';

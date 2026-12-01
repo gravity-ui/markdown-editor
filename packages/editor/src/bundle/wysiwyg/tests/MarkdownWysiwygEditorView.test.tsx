@@ -14,28 +14,23 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
-import {MarkdownEditorProvider, useMarkdownEditorContext} from 'src/bundle/context';
-import type {WToolbarBaseProps} from 'src/bundle/toolbar/types';
-import {useMarkdownEditor} from 'src/bundle/useMarkdownEditor';
-import {
-    MarkdownWysiwygEditorView,
-    type MarkdownWysiwygEditorViewProps,
-} from 'src/bundle/wysiwyg/public/MarkdownWysiwygEditorView';
-import {
-    MarkdownWysiwygEditorProvider,
-    useMarkdownWysiwygEditorContext,
-} from 'src/bundle/wysiwyg/public/context';
-import type {
-    MarkdownWysiwygEditorInstance,
-    MarkdownWysiwygEditorOptions,
-} from 'src/bundle/wysiwyg/public/types';
-import {useMarkdownWysiwygEditor} from 'src/bundle/wysiwyg/public/useMarkdownWysiwygEditor';
 import {contextualToolbarsKey} from 'src/extensions/behavior/ContextualToolbars';
 import {Logger2, globalLogger} from 'src/logger';
 import {ToolbarName} from 'src/modules/toolbars/constants';
 import type {ToolbarsPreset} from 'src/modules/toolbars/types';
 import {wysiwygToolbarsPresets} from 'src/modules/toolbars/wysiwyg/presets';
 import {ToolbarDataType, useToolbarContext} from 'src/toolbar';
+
+import {MarkdownEditorProvider, useMarkdownEditorContext} from '../../context';
+import type {WToolbarBaseProps} from '../../toolbar/types';
+import {useMarkdownEditor} from '../../useMarkdownEditor';
+import {
+    MarkdownWysiwygEditorView,
+    type MarkdownWysiwygEditorViewProps,
+} from '../public/MarkdownWysiwygEditorView';
+import {MarkdownWysiwygEditorProvider, useMarkdownWysiwygEditorContext} from '../public/context';
+import type {MarkdownWysiwygEditorInstance, MarkdownWysiwygEditorOptions} from '../public/types';
+import {useMarkdownWysiwygEditor} from '../public/useMarkdownWysiwygEditor';
 
 describe('MarkdownWysiwygEditorView', () => {
     let root: Root;

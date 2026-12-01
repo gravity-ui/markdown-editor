@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 
-import type {MarkdownWysiwygEditorInstance} from 'src/bundle/wysiwyg/public/types';
+import type {MarkdownWysiwygEditorInstance} from './types';
 
 const WysiwygEditorContext = createContext<MarkdownWysiwygEditorInstance | null>(null);
 

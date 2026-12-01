@@ -16,7 +16,7 @@ test.describe('WysiwygOnly', () => {
     }) => {
         await mount(<WysiwygOnly initialMarkup="Edit this text" viewWidth={780} />, {width: 780});
         await expect(editor.locators.contenteditable).toContainText('Edit this text');
-        await editor.wysiwygOnly.fitViewportToEditor();
+        await editor.fitViewportToEditor();
         await expectScreenshot({component: editor.locators.component, caret: 'hide'});
 
         await editor.openSettingsPopup();
@@ -87,7 +87,7 @@ test.describe('WysiwygOnly', () => {
         await page.setViewportSize({width: 390, height: 400});
         await mount(<WysiwygOnly mobile viewWidth={350} />, {width: 350});
         await expect(editor.locators.toolbars.main).toBeVisible();
-        await editor.wysiwygOnly.fitViewportToEditor();
+        await editor.fitViewportToEditor();
         await expectScreenshot({component: editor.locators.component, caret: 'hide'});
         await editor.clickMainToolbarButton('Heading');
         await expect(editor.getToolbarMenuByLabel('Heading')).toBeVisible();
