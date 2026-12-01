@@ -1,32 +1,43 @@
-import type {Node} from 'prosemirror-model';
+import type {Node, NodeType} from 'prosemirror-model';
 import type {Transaction} from 'prosemirror-state';
+
+import {getTableGeometry} from '../cell-selection/geometry';
 
 export function applyTableChanges(tr: Transaction, tablePos: number, table: Node): boolean {
     const before = tr.doc.nodeAt(tablePos);
-    if (!before || before.type !== table.type || before.childCount !== table.childCount)
-        return false;
-    const sections: {before: Node; after: Node; pos: number}[] = [];
-    before.forEach((section, offset, index) => {
-        sections.push({before: section, after: table.child(index), pos: tablePos + offset + 1});
-    });
-    if (sections.some((section) => section.before.type !== section.after.type)) return false;
-    for (const section of sections.reverse()) {
-        if (section.before.childCount !== section.after.childCount) {
-            replaceChildren(tr, section.pos, section.before, section.after);
-            continue;
-        }
-        const rows: {before: Node; after: Node; pos: number}[] = [];
-        section.before.forEach((row, offset, index) => {
-            rows.push({
-                before: row,
-                after: section.after.child(index),
-                pos: section.pos + offset + 1,
-            });
-        });
-        for (const row of rows.reverse()) replaceChildren(tr, row.pos, row.before, row.after);
-    }
-    if (!before.sameMarkup(table)) tr.setNodeMarkup(tablePos, undefined, table.attrs, table.marks);
+    const geometry = getTableGeometry(table);
+    if (!before || before.type !== table.type || !geometry) return false;
+    const cellTypes = new Set(
+        geometry
+            .cellsInRect({top: 0, left: 0, bottom: geometry.height, right: geometry.width})
+            .map((cell) => cell.node.type),
+    );
+    updateNode(tr, tablePos, before, table, cellTypes);
     return true;
+}
+
+function updateNode(
+    tr: Transaction,
+    pos: number,
+    before: Node,
+    after: Node,
+    cellTypes: Set<NodeType>,
+) {
+    if (before.eq(after)) return;
+    const children: {before: Node; after: Node; pos: number}[] = [];
+    let descend = before.childCount === after.childCount;
+    before.forEach((child, offset, index) => {
+        const next = after.maybeChild(index);
+        if (!next || child.type !== next.type || cellTypes.has(child.type)) descend = false;
+        if (next) children.push({before: child, after: next, pos: pos + offset + 1});
+    });
+    if (descend) {
+        for (const child of children.reverse())
+            updateNode(tr, child.pos, child.before, child.after, cellTypes);
+    } else {
+        replaceChildren(tr, pos, before, after);
+    }
+    if (!before.sameMarkup(after)) tr.setNodeMarkup(pos, undefined, after.attrs, after.marks);
 }
 
 function replaceChildren(tr: Transaction, pos: number, before: Node, after: Node) {

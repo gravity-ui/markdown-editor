@@ -1,7 +1,5 @@
-import type {Node} from 'prosemirror-model';
-
 import type {CellRect, TableGeometry} from '../cell-selection/geometry';
-import {groupCellRectsByRow} from '../cell-selection/rect';
+import {hasCompleteTableGrid} from '../cell-selection/rect';
 
 import type {TableMatrixCell, TableMatrixSource} from './types';
 
@@ -11,27 +9,18 @@ export function extractTableMatrix(
 ): TableMatrixSource | null {
     const adapter = geometry.table.type.spec.tableMatrix;
     if (!adapter || !validRect(rect, geometry.width, geometry.height)) return null;
-    const headerRows = adapter.headerRows(geometry.table);
-    if (
-        headerRows === null ||
-        !Number.isInteger(headerRows) ||
-        headerRows < 0 ||
-        headerRows > geometry.height
-    )
-        return null;
     const cells: TableMatrixCell[] = [];
     for (const cell of geometry.cellsInRect(rect)) {
-        const value = adapter.readCell(cell.node);
-        if (!value) return null;
-        cells.push({...value, rect: relativeRect(cell.rect, rect)});
+        cells.push({node: cell.node, rect: relativeRect(cell.rect, rect)});
     }
     const source: TableMatrixSource = {
-        kind: adapter.kind,
+        table: geometry.table,
+        rows: Array.from({length: rect.bottom - rect.top}, (_, index) => rect.top + index),
         width: rect.right - rect.left,
         height: rect.bottom - rect.top,
-        headerRows: Math.max(0, Math.min(rect.bottom, headerRows) - rect.top),
         cells,
     };
+    if (!adapter.read(geometry.table)) return null;
     return normalizeTableMatrix(source);
 }
 
@@ -41,38 +30,18 @@ export function normalizeTableMatrix(source: TableMatrixSource): TableMatrixSour
         source.width < 1 ||
         !Number.isSafeInteger(source.height) ||
         source.height < 1 ||
-        !Number.isSafeInteger(source.headerRows) ||
-        source.headerRows < 0 ||
-        source.headerRows > source.height
+        source.rows.length !== source.height ||
+        source.rows.some((row) => !Number.isSafeInteger(row) || row < 0)
     )
         return null;
     if (source.cells.some((cell) => !validRect(cell.rect, source.width, source.height)))
         return null;
-    const rows = groupCellRectsByRow(source.cells);
-    if (rows.size !== source.height) return null;
-    for (const intervals of rows.values()) {
-        let right = 0;
-        for (const interval of intervals) {
-            if (interval.left !== right) return null;
-            right = interval.right;
-        }
-        if (right !== source.width) return null;
-    }
+    if (!hasCompleteTableGrid(source.cells, source.width, source.height)) return null;
     return source.cells.every(
         (cell, index) => !index || compareCells(source.cells[index - 1], cell) <= 0,
     )
         ? source
         : {...source, cells: [...source.cells].sort(compareCells)};
-}
-
-export function hasSupportedMatrixAttrs(node: Node, names: readonly string[]): boolean {
-    return (
-        !node.marks.length &&
-        Object.entries(node.attrs).every(
-            ([name, value]) =>
-                names.includes(name) || value === node.type.spec.attrs?.[name]?.default,
-        )
-    );
 }
 
 function relativeRect(bounds: CellRect, rect: CellRect): CellRect {

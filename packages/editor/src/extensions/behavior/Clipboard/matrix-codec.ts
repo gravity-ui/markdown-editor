@@ -1,4 +1,4 @@
-import {Fragment, type Node, type Schema, Slice} from 'prosemirror-model';
+import {Fragment, type Schema, Slice} from 'prosemirror-model';
 import type {EditorView} from 'prosemirror-view';
 
 import type {Serializer} from '#core';
@@ -56,13 +56,13 @@ export function readMatrixPayload(
         const table = Slice.fromJSON(schema, slice).content.firstChild!;
         table.check();
         table.descendants((node) => {
-            if (node.type.spec.tableGeometry && !clipboardGeometry(node))
+            if (node.type.spec.tableGeometry && !getTableGeometry(node))
                 throw new RangeError('Invalid nested table');
         });
-        const geometry = clipboardGeometry(table);
+        const geometry = getTableGeometry(table);
         const adapter = table.type.spec.tableMatrix;
         const source = geometry && extractTableMatrix(geometry, {top, left, bottom, right});
-        const result = source && adapter && matrixSourceSlice(schema, source, adapter);
+        const result = source && adapter && matrixSourceSlice(table.type, source);
         if (!result) throw new RangeError('Invalid matrix');
         return result;
     } catch {
@@ -83,7 +83,9 @@ export function serializeMatrixSelection(
     const {schema} = view.state;
     const matrix = getCopiedMatrix(selection, view);
     if (!matrix) return null;
-    const {source, adapter} = matrix;
+    const {source, type} = matrix;
+    const adapter = type.spec.tableMatrix;
+    if (!adapter) return null;
     const snapshot = createMatrixTable(schema, adapter, source);
     if (!snapshot) return null;
     const slice = new Slice(Fragment.from(snapshot.table), 0, 0);
@@ -91,7 +93,12 @@ export function serializeMatrixSelection(
         metadata: [
             {section: tableMatrixSection, value: {slice: slice.toJSON(), rect: snapshot.rect}},
         ],
-        html: serializeMatrixHtml(source, schema, adapter, view.someProp('clipboardSerializer')),
+        html: serializeMatrixHtml(
+            source,
+            schema,
+            type.spec.tableMatrix?.clipboard,
+            view.someProp('clipboardSerializer'),
+        ),
         text: serializeMatrixText(source),
         markup: serializer.serialize(schema.topNodeType.create(null, snapshot.table)),
     };
@@ -99,10 +106,10 @@ export function serializeMatrixSelection(
 
 function getCopiedMatrix(selection: TableCellSelection, view: EditorView) {
     const source = extractTableMatrix(selection.geometry, selection.rect);
-    const adapter = selection.geometry.table.type.spec.tableMatrix;
-    if (!source || !adapter) return null;
+    const {type} = selection.geometry.table;
+    if (!source || !type.spec.tableMatrix) return null;
     if (view.someProp('transformCopied')) {
-        const original = matrixSourceSlice(view.state.schema, source, adapter);
+        const original = matrixSourceSlice(type, source);
         if (!original) return null;
         let slice = original;
         view.someProp('transformCopied', (transform) => {
@@ -113,7 +120,7 @@ function getCopiedMatrix(selection: TableCellSelection, view: EditorView) {
             return matrix === 'invalid' ? null : matrix;
         }
     }
-    return {source, adapter};
+    return {source, type};
 }
 
 function serializeMatrixText(source: TableMatrixSource): string {
@@ -121,9 +128,9 @@ function serializeMatrixText(source: TableMatrixSource): string {
         Array(source.width).fill(''),
     );
     for (const cell of source.cells) {
-        const text = cell.content.textBetween(
+        const text = cell.node.content.textBetween(
             0,
-            cell.content.size,
+            cell.node.content.size,
             '\n',
             (node) =>
                 node.type.spec.leafText?.(node) ??
@@ -138,10 +145,4 @@ function serializeMatrixText(source: TableMatrixSource): string {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function clipboardGeometry(table: Node) {
-    return table.type.spec.tableMatrix?.canReadClipboardTable?.(table) === false
-        ? null
-        : getTableGeometry(table);
 }

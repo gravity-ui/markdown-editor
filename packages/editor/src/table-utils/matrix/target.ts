@@ -1,6 +1,7 @@
 import type {Node, ResolvedPos} from 'prosemirror-model';
 import {type EditorState, type Selection, TextSelection} from 'prosemirror-state';
 
+import {BaseNode} from 'src/extensions/base/specs';
 import {isInsideCode} from 'src/utils/code';
 
 import type {MappedCell, TableGeometry} from '../cell-selection/geometry';
@@ -47,7 +48,7 @@ export function resolveMatrixTarget(selection: Selection): MatrixPasteTarget {
             const first = cells[0];
             if (!first) return {kind: 'ordinary'};
             const canReplace = selection.empty
-                ? adapter.isSimpleCell(first.node)
+                ? isSimpleCell(first.node)
                 : cells.length > 1 ||
                   blockCoverage(first.node, start.tablePos + first.offset, selection).every(
                       Boolean,
@@ -81,6 +82,13 @@ function findTablePosition($pos: ResolvedPos): number | null {
         if (isTable($pos.node(depth))) return $pos.before(depth);
     }
     return null;
+}
+
+function isSimpleCell(node: Node): boolean {
+    return (
+        node.inlineContent ||
+        (node.childCount === 1 && node.firstChild?.type.name === BaseNode.Paragraph)
+    );
 }
 
 function containsTable(selection: Selection): boolean {

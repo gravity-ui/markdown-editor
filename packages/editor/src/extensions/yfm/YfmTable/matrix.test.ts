@@ -1,4 +1,4 @@
-import {DOMParser, Fragment, Slice} from 'prosemirror-model';
+import {type Attrs, DOMParser, Fragment, type Node, Schema, Slice} from 'prosemirror-model';
 import {describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
@@ -7,10 +7,12 @@ import {Table} from 'src/extensions/markdown/Table';
 import {markdownTableMatrix} from 'src/extensions/markdown/Table/matrix';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import {createMatrixTable} from 'src/table-utils/matrix/create';
-import {serializeMatrixHtml} from 'src/table-utils/matrix/html';
+import {createBuildOrigin, serializeMatrixHtml} from 'src/table-utils/matrix/html';
 import {extractTableMatrix} from 'src/table-utils/matrix/source';
 
-import {yfmTableMatrix} from './matrix';
+import {readValidMatrixSlice} from '../../../../tests/utils';
+
+import {yfmTableClipboard, yfmTableMatrix} from './matrix';
 
 import {YfmTable} from './index';
 
@@ -20,18 +22,43 @@ const {schema, markupParser} = new ExtensionsManager({
 }).buildDeps();
 
 describe('YFM table matrix adapter', () => {
+    it.each(['create', 'update'] as const)(
+        'should %s a table directly without registered geometry',
+        (operation) => {
+            const custom = new Schema({
+                nodes: schema.spec.nodes.update('yfm_table', {
+                    ...schema.nodes.yfm_table.spec,
+                    tableGeometry: undefined,
+                }),
+                marks: schema.spec.marks,
+            });
+            const table = custom.nodeFromJSON(
+                createTable([createRow(createCell({colspan: '2'}))], {
+                    'data-header-rows': 1,
+                }).toJSON(),
+            );
+
+            const result = yfmTableMatrix.buildTable(custom, {
+                operation,
+                rows: [[table.child(0).child(0).child(0)]],
+                origin: createBuildOrigin({table, rows: [0]}),
+            });
+
+            expect(result?.table.toJSON()).toEqual(table.toJSON());
+            expect(result?.rect).toEqual({top: 0, left: 0, bottom: 1, right: 2});
+        },
+    );
+
     it.each([
         ['cell-align-top-right', 'right', 'top'],
         ['cell-align-bottom-center', 'center', 'bottom'],
         ['cell-align-center', 'center', 'middle'],
         ['cell-align-custom', '', ''],
     ])('should preserve %s and export its portable alignment', (token, horizontal, vertical) => {
-        const json = singleCellJSON();
-        json.content[0].content[0].content[0].attrs = {'data-cell-align': token};
-        const table = schema.nodeFromJSON(json);
-        const source = yfmTableMatrix.readSlice(new Slice(Fragment.from(table), 0, 0))!;
+        const table = createTable([createRow(createCell({'data-cell-align': token}))]);
+        const source = readValidMatrixSlice(new Slice(Fragment.from(table), 0, 0));
         const container = document.createElement('div');
-        container.innerHTML = serializeMatrixHtml(source, schema, yfmTableMatrix);
+        container.innerHTML = serializeMatrixHtml(source, schema, yfmTableClipboard);
         const td = container.querySelector('td')!;
 
         expect(td.style.textAlign).toBe(horizontal);
@@ -41,13 +68,9 @@ describe('YFM table matrix adapter', () => {
             table.toJSON(),
         );
         const markdown = createMatrixTable(schema, markdownTableMatrix, source);
-        if (vertical === 'top') {
-            expect(markdown?.table.firstChild!.firstChild!.firstChild!.attrs['cell-align']).toBe(
-                horizontal,
-            );
-        } else {
-            expect(markdown).toBeNull();
-        }
+        expect(markdown?.table.firstChild!.firstChild!.firstChild!.attrs['cell-align']).toBe(
+            horizontal || 'left',
+        );
     });
 
     it('should convert Markdown column alignment into a YFM cell', () => {
@@ -65,23 +88,19 @@ describe('YFM table matrix adapter', () => {
         );
     });
 
-    it('should repair malformed spans and pad rows after paste transforms', () => {
-        const json = singleCellJSON();
-        json.content[0].content[0].content[0].attrs = {rowspan: '5', colspan: '2'};
-        const second = singleCellJSON().content[0].content[0];
-        second.content.push(singleCellJSON().content[0].content[0].content[0]);
-        json.content[0].content.push(second);
-        const source = yfmTableMatrix.readSlice!(
-            new Slice(Fragment.from(schema.nodeFromJSON(json)), 0, 0),
-        )!;
+    it('should repair spans, row widths and header count after paste transforms', () => {
+        const table = createTable(
+            [
+                createRow(createCell({rowspan: '5', colspan: '2'})),
+                createRow(createCell(), createCell()),
+            ],
+            {'data-header-rows': '99'},
+        );
+        const source = readValidMatrixSlice(new Slice(Fragment.from(table), 0, 0));
         expect(source.width).toBe(2);
         expect(source.height).toBe(2);
-        expect(source.cells.map((cell) => cell.content.textBetween(0, cell.content.size))).toEqual([
-            'A',
-            '',
-            'A',
-            'A',
-        ]);
+        expect(source.table.attrs['data-header-rows']).toBe(2);
+        expect(source.cells.map((cell) => cell.node.textContent)).toEqual(['A', '', 'A', 'A']);
         expect(
             source.cells.every(
                 (cell) =>
@@ -92,75 +111,67 @@ describe('YFM table matrix adapter', () => {
     });
 
     it('should refuse spans that require an excessive grid before building geometry', () => {
-        const json = singleCellJSON();
-        json.content[0].content[0].content[0].attrs = {colspan: '1000000000'};
-        const table = schema.nodeFromJSON(json);
-        expect(yfmTableMatrix.readSlice!(new Slice(Fragment.from(table), 0, 0))).toBeNull();
-        expect(yfmTableMatrix.canReadClipboardTable!(table)).toBe(false);
+        const table = createTable([createRow(createCell({colspan: '1000000000'}))]);
+        expect(yfmTableClipboard.readSlice(new Slice(Fragment.from(table), 0, 0))).toBe('invalid');
+        expect(getTableGeometry(table)).toBeNull();
+    });
+
+    it('should preserve whitespace spans from paste transforms', () => {
+        const table = createTable([createRow(createCell({colspan: ' 2 '}))]);
+
+        const source = readValidMatrixSlice(new Slice(Fragment.from(table), 0, 0));
+
+        expect(source.width).toBe(2);
+        expect(source.cells).toHaveLength(1);
     });
 
     it('should keep a valid merged 101 by 101 table available to document geometry and clipboard', () => {
-        const json = singleCellJSON();
-        json.content[0].content[0].content[0].attrs = {colspan: '101', rowspan: '101'};
-        json.content[0].content.push(...Array.from({length: 100}, () => ({type: 'yfm_tr'})));
-        const table = schema.nodeFromJSON(json);
+        const table = createTable([
+            createRow(createCell({colspan: '101', rowspan: '101'})),
+            ...Array.from({length: 100}, () => createRow()),
+        ]);
         const geometry = getTableGeometry(table)!;
-        const source = yfmTableMatrix.readSlice!(new Slice(Fragment.from(table), 0, 0))!;
+        const source = readValidMatrixSlice(new Slice(Fragment.from(table), 0, 0));
         expect(geometry.width).toBe(101);
         expect(geometry.height).toBe(101);
-        expect(yfmTableMatrix.canReadClipboardTable!(table)).toBe(true);
         expect(source.width).toBe(101);
         expect(source.height).toBe(101);
         expect(source.cells).toHaveLength(1);
     });
 
     it('should refuse padding that would add too many empty cells', () => {
-        const cell = schema.nodeFromJSON(singleCellJSON()).firstChild!.firstChild!.firstChild!;
-        const rows = [
-            schema.node(
-                'yfm_tr',
-                null,
-                Array.from({length: 101}, () => cell),
-            ),
-            ...Array.from({length: 100}, () => schema.node('yfm_tr')),
-        ];
-        const table = schema.node('yfm_table', null, schema.node('yfm_tbody', null, rows));
-        expect(yfmTableMatrix.readSlice!(new Slice(Fragment.from(table), 0, 0))).toBeNull();
+        const table = createTable([
+            createRow(...Array.from({length: 101}, () => createCell())),
+            ...Array.from({length: 100}, () => createRow()),
+        ]);
+        expect(yfmTableClipboard.readSlice(new Slice(Fragment.from(table), 0, 0))).toBe('invalid');
     });
 
     it.each([false, true])('should refuse multiple table bodies when nested=%s', (nested) => {
-        const invalid = singleCellJSON();
-        const second = singleCellJSON().content[0];
-        second.content[0].content[0].content[0].content[0].text = 'B';
-        invalid.content.push(second);
-        const outer = singleCellJSON();
-        outer.content[0].content[0].content[0].content = [invalid];
-        const table = schema.nodeFromJSON(nested ? outer : invalid);
+        const first = createTable([createRow(createCell())]);
+        const second = createTable([
+            createRow(createCell(null, schema.node('paragraph', null, schema.text('B')))),
+        ]);
+        const invalid = first.copy(first.content.append(second.content));
+        const table = nested ? createTable([createRow(createCell(null, invalid))]) : invalid;
 
         expect(table.textContent).toBe('AB');
-        expect(yfmTableMatrix.readSlice(new Slice(Fragment.from(table), 0, 0))).toBeNull();
+        expect(yfmTableClipboard.readSlice(new Slice(Fragment.from(table), 0, 0))).toBe('invalid');
     });
 
     it('should repair malformed nested tables without losing their content', () => {
-        const json = singleCellJSON();
-        const nested = singleCellJSON();
-        nested.content[0].content[0].content[0].attrs = {rowspan: '3'};
-        json.content[0].content[0].content[0].content = [nested];
-        const source = yfmTableMatrix.readSlice!(
-            new Slice(Fragment.from(schema.nodeFromJSON(json)), 0, 0),
-        )!;
-        const table = source.cells[0].content.firstChild!;
-        expect(getTableGeometry(table)?.width).toBe(1);
-        expect(getTableGeometry(table)?.height).toBe(1);
-        expect(table.textContent).toBe('A');
+        const nested = createTable([createRow(createCell({rowspan: '3'}))]);
+        const table = createTable([createRow(createCell(null, nested))]);
+        const source = readValidMatrixSlice(new Slice(Fragment.from(table), 0, 0));
+        const repaired = source.cells[0].node.firstChild!;
+
+        expect(getTableGeometry(repaired)).toMatchObject({width: 1, height: 1});
+        expect(repaired.textContent).toBe('A');
     });
 
     it('should preserve a nested Markdown table as a YFM table through HTML', () => {
-        const json = singleCellJSON();
-        json.content[0].content[0].content[0].content = [
-            markupParser.parse('| H |\n| ---: |\n| B |').firstChild!.toJSON(),
-        ];
-        const table = schema.nodeFromJSON(json);
+        const markdown = markupParser.parse('| H |\n| ---: |\n| B |').firstChild!;
+        const table = createTable([createRow(createCell(null, markdown))]);
         const source = extractTableMatrix(getTableGeometry(table)!, {
             top: 0,
             left: 0,
@@ -168,7 +179,7 @@ describe('YFM table matrix adapter', () => {
             right: 1,
         })!;
         const element = document.createElement('div');
-        element.innerHTML = serializeMatrixHtml(source, schema, yfmTableMatrix);
+        element.innerHTML = serializeMatrixHtml(source, schema, yfmTableClipboard);
         const outer = DOMParser.fromSchema(schema).parse(element).firstChild!;
         const nested = getTableGeometry(outer)!.cellAt(0, 0)!.node.firstChild!;
         expect(nested.type.name).toBe('yfm_table');
@@ -181,23 +192,20 @@ describe('YFM table matrix adapter', () => {
     });
 
     it('should preserve covered rows, header count, content and cell attributes', () => {
-        const table = schema.node('yfm_table', {'data-header-rows': 1}, [
-            schema.node('yfm_tbody', null, [
-                schema.node('yfm_tr', null, [
-                    schema.node(
-                        'yfm_td',
-                        {
-                            rowspan: '2',
-                            colspan: '2',
-                            'data-bg': 'red',
-                            'data-cell-align': 'cell-align-center',
-                        },
-                        [schema.node('paragraph', null, schema.text('A'))],
-                    ),
-                ]),
-                schema.node('yfm_tr'),
-            ]),
-        ]);
+        const table = createTable(
+            [
+                createRow(
+                    createCell({
+                        rowspan: '2',
+                        colspan: '2',
+                        'data-bg': 'red',
+                        'data-cell-align': 'cell-align-center',
+                    }),
+                ),
+                createRow(),
+            ],
+            {'data-header-rows': 1},
+        );
         const source = extractTableMatrix(getTableGeometry(table)!, {
             top: 0,
             left: 0,
@@ -208,34 +216,30 @@ describe('YFM table matrix adapter', () => {
         const snapshot = createMatrixTable(schema, yfmTableMatrix, source)!;
 
         expect(snapshot.table.toJSON()).toEqual(table.toJSON());
-        const html = serializeMatrixHtml(source, schema, yfmTableMatrix);
         const element = document.createElement('div');
-        element.innerHTML = html;
+        element.innerHTML = serializeMatrixHtml(source, schema, yfmTableClipboard);
         const parsed = DOMParser.fromSchema(schema).parse(element).firstChild!;
         expect(parsed.toJSON()).toEqual(table.toJSON());
         expect(element.querySelectorAll('tbody')).toHaveLength(1);
         expect(element.querySelector('thead')).toBeNull();
         expect(source.cells).toHaveLength(1);
-        expect(source.headerRows).toBe(1);
+        expect(source.rows).toEqual([0, 1]);
         expect(snapshot.rect).toEqual({top: 0, left: 0, bottom: 2, right: 2});
         snapshot.table.check();
     });
 });
 
-function singleCellJSON() {
-    return schema
-        .node(
-            'yfm_table',
-            null,
-            schema.node(
-                'yfm_tbody',
-                null,
-                schema.node(
-                    'yfm_tr',
-                    null,
-                    schema.node('yfm_td', null, schema.node('paragraph', null, schema.text('A'))),
-                ),
-            ),
-        )
-        .toJSON();
+function createTable(rows: Node[], attrs?: Attrs): Node {
+    return schema.node('yfm_table', attrs, schema.node('yfm_tbody', null, rows));
+}
+
+function createRow(...cells: Node[]): Node {
+    return schema.node('yfm_tr', null, cells);
+}
+
+function createCell(
+    attrs: Attrs | null = null,
+    content = schema.node('paragraph', null, schema.text('A')),
+): Node {
+    return schema.node('yfm_td', attrs, content);
 }

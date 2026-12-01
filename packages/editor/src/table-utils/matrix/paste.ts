@@ -5,7 +5,8 @@ import {type CellRect, type MappedCell, getTableGeometry} from '../cell-selectio
 import {contains, intersects} from '../cell-selection/rect';
 
 import {applyTableChanges} from './changes';
-import {createMatrixTable} from './create';
+import {createMatrixCell, createMatrixTable} from './create';
+import {createBuildOrigin} from './html';
 import {selectMatrixResult} from './selection';
 import {normalizeTableMatrix} from './source';
 import type {MatrixPasteTarget} from './target';
@@ -37,8 +38,7 @@ function pasteIntoTable(
     const {geometry, tablePos, row, column} = target;
     const adapter = geometry.table.type.spec.tableMatrix;
     if (!adapter) return null;
-    const headerRows = adapter.headerRows(geometry.table);
-    if (headerRows === null) return null;
+    if (!adapter.read(geometry.table)) return null;
     const {area, groups} = projectSource(source, target);
     const rows: {node: Node; rect: CellRect}[][] = Array.from({length: geometry.height}, () => []);
     for (const owner of geometry.cellsInRect({
@@ -51,21 +51,24 @@ function pasteIntoTable(
             rows[owner.rect.top].push({node: owner.node, rect: owner.rect});
     }
     for (const group of groups) {
-        const node = adapter.createCell(state.schema, {
+        const node = createMatrixCell(state.schema, adapter, {
             ...group,
-            header: group.rect.top < headerRows,
+            origin: source,
+            target: {table: geometry.table, cell: group.target},
         });
         if (!node) return null;
         rows[group.rect.top].push({node, rect: group.rect});
     }
-    const snapshot = adapter.buildTable(
-        state.schema,
-        rows.map((cells) =>
+    const snapshot = adapter.buildTable(state.schema, {
+        operation: 'update',
+        rows: rows.map((cells) =>
             cells.sort((a, b) => a.rect.left - b.rect.left).map((cell) => cell.node),
         ),
-        headerRows,
-        geometry.table,
-    );
+        origin: createBuildOrigin({
+            table: geometry.table,
+            rows: Array.from({length: geometry.height}, (_, index) => index),
+        }),
+    });
     if (!snapshot) return null;
     const tr = state.tr;
     if (!applyTableChanges(tr, tablePos, snapshot.table)) return null;
@@ -84,7 +87,7 @@ function pasteIntoTable(
 type CellGroup = {
     rect: CellRect;
     target: Node;
-    attrs: TableMatrixCell['attrs'];
+    source: TableMatrixCell;
     contributions: TableMatrixCell[];
 };
 
@@ -126,14 +129,14 @@ function projectSource(
                         owners.set(owner, {
                             rect: owner.rect,
                             target: owner.node,
-                            attrs: cell.attrs,
+                            source: cell,
                             contributions: [],
                         });
                     }
                 }
             }
             const group = owners.get(first)!;
-            if (!group.contributions.length) group.attrs = cell.attrs;
+            if (!group.contributions.length) group.source = cell;
             group.contributions.push(cell);
         }
         groups.push(...owners.values());
@@ -142,7 +145,7 @@ function projectSource(
             groups.push({
                 rect,
                 target: geometry.cellAt(rect.top, rect.left)!.node,
-                attrs: cell.attrs,
+                source: cell,
                 contributions: [cell],
             });
         }
@@ -155,11 +158,11 @@ function insertStandaloneTable(
     source: TableMatrixSource,
     target: MatrixPasteTarget,
 ): Transaction | null {
-    const adapters = Object.values(state.schema.nodes)
+    const types = Object.values(state.schema.nodes)
         .filter((type) => type.spec.tableGeometry && type.spec.tableMatrix)
-        .map((type) => type.spec.tableMatrix!)
-        .sort((a, b) => Number(b.kind === source.kind) - Number(a.kind === source.kind));
-    for (const adapter of adapters) {
+        .sort((a, b) => Number(b === source.table.type) - Number(a === source.table.type));
+    for (const type of types) {
+        const adapter = type.spec.tableMatrix!;
         const snapshot = createMatrixTable(state.schema, adapter, source);
         if (!snapshot) continue;
         const {table} = snapshot;
