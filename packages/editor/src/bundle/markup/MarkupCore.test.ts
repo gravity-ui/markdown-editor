@@ -103,7 +103,7 @@ describe('MarkupCore: Tab focus mode', () => {
 
     it('should initialize default Tab attributes before the view is mounted', () => {
         const view = createCore(new TabFocusModeState()).getEditor().cm;
-        const shortcut = formatter.toText(Action.ToggleTabFocusMode);
+        const shortcut = formatter.toAriaKey(Action.ToggleTabFocusMode);
 
         expect(view.contentDOM.getAttribute('aria-description')).toBe(
             i18n('tab-focus-mode_hint', {shortcut: shortcut ?? ''}),

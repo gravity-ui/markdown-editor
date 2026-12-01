@@ -166,7 +166,7 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
     const showTabFocusSetting =
         tabFocusMode !== undefined &&
         (isSettingsArray ? settingsVisible?.includes('tab-focus') : true);
-    const tabFocusShortcut = formatter.toText(Action.ToggleTabFocusMode) ?? '';
+    const tabFocusShortcut = formatter.toAriaKey(Action.ToggleTabFocusMode) ?? '';
 
     return (
         <div className={bContent(null, [className])} data-qa={qa}>

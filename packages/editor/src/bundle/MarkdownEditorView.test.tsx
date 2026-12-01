@@ -645,7 +645,7 @@ describe('MarkdownEditorView', () => {
                     renderTabFocusEditor({
                         options: {initial: {mode, toolbarVisible: false}, mobile},
                     });
-                    const shortcut = formatter.toText(Action.ToggleTabFocusMode);
+                    const shortcut = formatter.toAriaKey(Action.ToggleTabFocusMode);
                     const description =
                         lang === 'en'
                             ? `Press ${shortcut} to toggle Tab navigation.`

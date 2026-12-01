@@ -47,7 +47,7 @@ describe('WYSIWYG Tab focus mode', () => {
 
     it('should let input attributes override built-in defaults independently', () => {
         const {editor} = createEditor(new TabFocusModeState());
-        const shortcut = formatter.toText(Action.ToggleTabFocusMode);
+        const shortcut = formatter.toAriaKey(Action.ToggleTabFocusMode);
 
         expect(editor.dom.getAttribute('aria-description')).toBe(
             i18n('tab-focus-mode_hint', {shortcut: shortcut ?? ''}),

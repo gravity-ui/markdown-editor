@@ -44,7 +44,7 @@ describe('markup Tab focus mode', () => {
 
     it('should register localized attributes with the Tab shortcut', () => {
         const view = createView(new TabFocusModeState());
-        const shortcut = formatter.toText(Action.ToggleTabFocusMode);
+        const shortcut = formatter.toAriaKey(Action.ToggleTabFocusMode);
 
         expect(view.contentDOM.getAttribute('aria-description')).toBe(
             i18n('tab-focus-mode_hint', {shortcut: shortcut ?? ''}),

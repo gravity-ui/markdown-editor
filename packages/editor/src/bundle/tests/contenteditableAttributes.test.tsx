@@ -210,7 +210,7 @@ describe('contenteditableAttributes', () => {
 
         it('should restore default Tab attributes when consumer overrides are removed', () => {
             const editor = createEditor(mode);
-            const shortcut = formatter.toText(Action.ToggleTabFocusMode);
+            const shortcut = formatter.toAriaKey(Action.ToggleTabFocusMode);
             render(editor, {
                 'aria-description': 'Consumer description',
                 'aria-describedby': 'consumer-help',

@@ -35,10 +35,14 @@ class ShortCutFormatter {
         return defs?.join('+');
     }
 
-    toText(name: string): string | undefined {
+    toAriaKey(name: string): string | undefined {
         const defs = this.#map.get(name);
         return defs
-            ?.map((key) => (key === MK.Ctrl ? 'Control' : key[0].toUpperCase() + key.slice(1)))
+            ?.map((key) => {
+                if (key === MK.Ctrl) return 'Control';
+                if (key === MK.Cmd) return 'Meta';
+                return key[0].toUpperCase() + key.slice(1);
+            })
             .join('+');
     }
 }

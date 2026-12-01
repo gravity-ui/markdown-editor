@@ -20,11 +20,11 @@ describe('Tab focus shortcut formatting', () => {
             const {Action, formatter} = await import('./index');
             const viewShortcut = formatter.toView(Action.ToggleTabFocusMode);
 
-            expect(formatter.toText(Action.ToggleTabFocusMode)).toBe(shortcut);
+            expect(formatter.toAriaKey(Action.ToggleTabFocusMode)).toBe(shortcut);
 
             formatter.toCM(Action.ToggleTabFocusMode);
 
-            expect(formatter.toText(Action.ToggleTabFocusMode)).toBe(shortcut);
+            expect(formatter.toAriaKey(Action.ToggleTabFocusMode)).toBe(shortcut);
             expect(formatter.toView(Action.ToggleTabFocusMode)).toBe(viewShortcut);
         },
     );

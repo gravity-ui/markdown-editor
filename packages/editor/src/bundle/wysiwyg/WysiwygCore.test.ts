@@ -77,7 +77,7 @@ describe('WysiwygCore: Tab focus mode attributes', () => {
         expect(core.editor).toBeUndefined();
 
         const editor = core.getEditor();
-        const shortcut = formatter.toText(Action.ToggleTabFocusMode);
+        const shortcut = formatter.toAriaKey(Action.ToggleTabFocusMode);
 
         expect(editor.dom.getAttribute('aria-description')).toBe(
             `Press ${shortcut} to toggle Tab navigation.`,
@@ -106,7 +106,7 @@ describe('WysiwygCore: Tab focus mode attributes', () => {
             editor.view.state.tr.delete(1, editor.view.state.doc.content.size - 1),
         );
 
-        const shortcut = formatter.toText(Action.ToggleTabFocusMode);
+        const shortcut = formatter.toAriaKey(Action.ToggleTabFocusMode);
         expect(editor.dom.getAttribute('aria-description')).toBe(
             `Press ${shortcut} to toggle Tab navigation.`,
         );
@@ -122,7 +122,7 @@ describe('WysiwygCore: Tab focus mode attributes', () => {
     });
 
     it('should omit default attributes when no shortcut is available', () => {
-        vi.spyOn(formatter, 'toText').mockReturnValue(undefined);
+        vi.spyOn(formatter, 'toAriaKey').mockReturnValue(undefined);
 
         const editor = createCore().getEditor();
 
