@@ -154,7 +154,7 @@ describe('MarkdownWysiwygEditorView', () => {
         );
     });
 
-    it('should keep Tab commands and omit announcements when the experiment is disabled', () => {
+    it('should ignore Tab mode changes and omit accessibility hints when the experiment is disabled', () => {
         renderEditor({options: {initial: {tabFocusMode: 'focus'}}});
         const changes = vi.fn();
         editor.on('change-tab-focus-mode', changes);
@@ -425,17 +425,41 @@ describe('MarkdownWysiwygEditorView', () => {
 
     it('should restore the same document after replacing a failed toolbar preset', () => {
         silenceErrors();
-        const options = {mobile: true};
-        renderEditor({options, view: {toolbarsPreset: componentPreset(BrokenButton)}});
+        const options = {mobile: true, experimental: {tabFocusMode: true}};
+        const liveRegion = '[role="status"][aria-live="polite"]';
+        const ref = createRef<HTMLDivElement>();
+        const view = {ref, qa: 'standalone', className: 'custom'};
+        renderEditor({options, view: {...view, toolbarsPreset: componentPreset(BrokenButton)}});
+        expect(container.querySelector(liveRegion)?.previousElementSibling).toBe(ref.current);
         const first = editor;
         act(() => editor.replace('edited document'));
         act(() => container.querySelector<HTMLButtonElement>('[data-qa="break-render"]')?.click());
-        expect(container.querySelector('[data-qa="g-md-wysiwyg-error"]')).not.toBeNull();
+        expect(ref.current?.querySelector('[data-qa="g-md-wysiwyg-error"]')).toBeTruthy();
+        expect(ref.current?.getAttribute('data-qa')).toBe('standalone');
+        expect(ref.current?.classList.contains('custom')).toBe(true);
+        act(() => editor.setTabFocusMode('focus'));
+        expect(container.querySelector(liveRegion)).toBeNull();
 
-        renderEditor({options});
+        renderEditor({options, view});
         expect(container.querySelector('[data-qa="g-md-wysiwyg-error"]')).toBeNull();
         expect(editor).toBe(first);
         expect(getContent().textContent).toBe('edited document');
+        act(() => editor.setTabFocusMode('indent'));
+        expect(container.querySelector(liveRegion)?.textContent).toBe(
+            i18n('tab-focus-mode_indent'),
+        );
+    });
+
+    it('should leave recovery when the editor instance changes with the same toolbar preset', () => {
+        silenceErrors();
+        const options = {mobile: true, initial: {markup: 'document'}};
+        const view = {toolbarsPreset: componentPreset(BrokenButton)};
+        renderEditor({options, view, deps: [1]});
+        act(() => container.querySelector<HTMLButtonElement>('[data-qa="break-render"]')?.click());
+        expect(container.querySelector('[data-qa="g-md-wysiwyg-error"]')).not.toBeNull();
+
+        renderEditor({options, view, deps: [2]});
+        expect(getContent().textContent).toBe('document');
     });
 
     it('should handle submit and cancel shortcuts with one null notification', () => {

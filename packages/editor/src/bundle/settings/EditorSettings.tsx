@@ -131,7 +131,7 @@ type SettingsContentProps = ClassNameProps &
         settingsVisible?: SettingItems[] | boolean;
         onToolbarVisibilityChange: (val: boolean) => void;
         tabFocusMode?: TabFocusMode;
-        onTabFocusModeChange?: (mode: TabFocusMode) => void;
+        onTabFocusModeChange: (mode: TabFocusMode) => void;
         splitMode?: MarkdownEditorSplitMode;
         splitModeEnabled?: boolean;
         onSplitModeChange?: (splitModeEnabled: boolean) => void;
@@ -243,7 +243,7 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
                 <CheckboxWithHint
                     checked={tabFocusMode === 'focus'}
                     className={bContent('tab-focus')}
-                    onUpdate={(checked) => onTabFocusModeChange?.(checked ? 'focus' : 'indent')}
+                    onUpdate={(checked) => onTabFocusModeChange(checked ? 'focus' : 'indent')}
                     title={i18n('settings_tab-focus')}
                     hint={i18n('settings_tab-focus-hint', {shortcut: tabFocusShortcut})}
                 />

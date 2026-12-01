@@ -6,6 +6,7 @@ import {wysiwygToolbarsPresets} from 'src/modules/toolbars/wysiwyg/presets';
 import type {MarkdownEditorViewProps} from '../../MarkdownEditorView';
 import {WysiwygEditorView} from '../../WysiwygEditorView';
 import {cnEditorComponent} from '../../editor-classname';
+import type {SettingItems} from '../../settings';
 import {SettingsLayout} from '../../settings/SettingsLayout';
 import {StandaloneEditorErrorBoundary} from '../../shared/StandaloneEditorErrorBoundary';
 import {TabFocusModeAnnouncer} from '../../shared/TabFocusModeAnnouncer';
@@ -25,6 +26,9 @@ import '../../MarkdownEditorView.scss';
 
 const b = cnEditorComponent;
 
+const wysiwygSettings = ['toolbar', 'tab-focus'] satisfies SettingItems[];
+type WysiwygSetting = (typeof wysiwygSettings)[number];
+
 export type MarkdownWysiwygEditorViewProps = Pick<
     MarkdownEditorViewProps,
     'autofocus' | 'className' | 'qa' | 'stickyToolbar' | 'toolbarsPreset'
@@ -32,7 +36,7 @@ export type MarkdownWysiwygEditorViewProps = Pick<
     /** Original instance from useMarkdownWysiwygEditor, without copying. Uses its context by default. */
     editor?: MarkdownWysiwygEditorInstance;
     /** Settings to show. Defaults to all available settings. */
-    settingsVisible?: boolean | ('toolbar' | 'tab-focus')[];
+    settingsVisible?: boolean | WysiwygSetting[];
     /** Extra attributes for the editable element. Unset by default. */
     contenteditableAttributes?: WysiwygContenteditableAttributes;
 };
@@ -50,29 +54,34 @@ export const MarkdownWysiwygEditorView = forwardRef<HTMLDivElement, MarkdownWysi
         const mounted = useStandaloneEditorView(binding);
 
         const {className, qa, settingsVisible = true} = props;
-        const areSettingsVisible =
-            settingsVisible === true ||
-            (Array.isArray(settingsVisible) && settingsVisible.length > 0);
+        const settings = settingsVisible === true ? wysiwygSettings : settingsVisible;
+        const areSettingsVisible = Boolean(settings && settings.length);
 
         return (
             <MarkdownWysiwygEditorProvider value={editor}>
-                <div
-                    ref={ref}
-                    data-qa={qa}
-                    className={b({settings: areSettingsVisible}, [className])}
+                <StandaloneEditorErrorBoundary
+                    editor={editor}
+                    logger={binding.logger}
+                    qa="g-md-wysiwyg-error"
+                    toolbarsPreset={props.toolbarsPreset}
+                    containerProps={{
+                        ref,
+                        'data-qa': qa,
+                        className: b({settings: areSettingsVisible}, [className]),
+                    }}
+                    announcer={
+                        binding.tabFocusModeEnabled && <TabFocusModeAnnouncer editor={editor} />
+                    }
                 >
                     {mounted && (
-                        <StandaloneEditorErrorBoundary
-                            editor={editor}
-                            logger={binding.logger}
-                            qa="g-md-wysiwyg-error"
-                            toolbarsPreset={props.toolbarsPreset}
-                        >
-                            <EditorContent {...props} binding={binding} />
-                        </StandaloneEditorErrorBoundary>
+                        <EditorContent
+                            {...props}
+                            binding={binding}
+                            settings={settings}
+                            settingsVisible={areSettingsVisible}
+                        />
                     )}
-                </div>
-                {binding.tabFocusModeEnabled && <TabFocusModeAnnouncer editor={editor} />}
+                </StandaloneEditorErrorBoundary>
             </MarkdownWysiwygEditorProvider>
         );
     },
@@ -84,8 +93,13 @@ function EditorContent({
     stickyToolbar,
     toolbarsPreset,
     contenteditableAttributes,
-    settingsVisible = true,
-}: MarkdownWysiwygEditorViewProps & {binding: WysiwygEditorBinding}) {
+    settingsVisible,
+    settings,
+}: MarkdownWysiwygEditorViewProps & {
+    binding: WysiwygEditorBinding;
+    settings: false | WysiwygSetting[];
+    settingsVisible: boolean;
+}) {
     useContextualToolbars(binding, true, toolbarsPreset);
     const {toolbarConfig, hiddenActionsConfig} = useMemo(() => {
         const preset = toolbarsPreset ?? wysiwygToolbarsPresets[binding.preset];
@@ -100,9 +114,6 @@ function EditorContent({
             ),
         };
     }, [binding, toolbarsPreset]);
-    const settings: MarkdownWysiwygEditorViewProps['settingsVisible'] =
-        settingsVisible === true ? ['toolbar', 'tab-focus'] : settingsVisible;
-    const areSettingsVisible = Array.isArray(settings) && settings.length > 0;
     const settingsProps = {
         mode: 'wysiwyg' as const,
         toolbarVisibility: binding.toolbarVisible,
@@ -119,7 +130,7 @@ function EditorContent({
                 editor={binding}
                 autofocus={autofocus}
                 contenteditableAttributes={contenteditableAttributes}
-                settingsVisible={areSettingsVisible}
+                settingsVisible={settingsVisible}
                 toolbarConfig={toolbarConfig}
                 toolbarVisible={binding.toolbarVisible}
                 hiddenActionsConfig={hiddenActionsConfig}

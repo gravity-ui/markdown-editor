@@ -1,4 +1,4 @@
-import {type MouseEvent, type ReactNode, useRef, useState} from 'react';
+import {type ComponentPropsWithRef, type MouseEvent, type ReactNode, useRef, useState} from 'react';
 
 import {Alert, Card, ClipboardButton, Flex, Text, TextArea} from '@gravity-ui/uikit';
 import {ErrorBoundary} from 'react-error-boundary';
@@ -20,19 +20,31 @@ type RecoveryProps = {
 /** @internal */
 export function StandaloneEditorErrorBoundary({
     children,
+    containerProps,
+    announcer,
     toolbarsPreset,
     ...props
-}: RecoveryProps & {children: ReactNode; toolbarsPreset?: ToolbarsPreset}) {
+}: RecoveryProps & {
+    children: ReactNode;
+    containerProps: ComponentPropsWithRef<'div'> & {'data-qa'?: string};
+    announcer?: ReactNode;
+    toolbarsPreset?: ToolbarsPreset;
+}) {
     return (
         <ErrorBoundary
-            resetKeys={[toolbarsPreset]}
+            resetKeys={[props.editor, toolbarsPreset]}
             onError={(error) => {
                 globalLogger.error(error);
                 props.logger.error(error);
             }}
-            fallbackRender={({error}) => <Recovery {...props} error={error} />}
+            fallbackRender={({error}) => (
+                <div {...containerProps}>
+                    <Recovery {...props} error={error} />
+                </div>
+            )}
         >
-            {children}
+            <div {...containerProps}>{children}</div>
+            {announcer}
         </ErrorBoundary>
     );
 }
