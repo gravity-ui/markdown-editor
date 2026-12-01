@@ -2,6 +2,7 @@ import {DOMSerializer, type Schema} from 'prosemirror-model';
 
 import {getTableGeometry} from '../cell-selection/geometry';
 
+import {getTableCells} from './structure';
 import type {
     TableBuildOrigin,
     TableClipboard,
@@ -103,12 +104,7 @@ function originSource(origin: TableMatrixOrigin | TableMatrixSource): TableMatri
     if (!geometry) throw new RangeError('Invalid source table');
     const cells: TableMatrixCell[] = [];
     const rowIndices = new Map(origin.rows.map((row, index) => [row, index]));
-    for (const cell of geometry.cellsInRect({
-        top: 0,
-        left: 0,
-        bottom: geometry.height,
-        right: geometry.width,
-    })) {
+    for (const cell of getTableCells(geometry)) {
         const covered: number[] = [];
         for (let row = cell.rect.top; row < cell.rect.bottom; row++) {
             const index = rowIndices.get(row);

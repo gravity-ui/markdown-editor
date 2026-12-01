@@ -1,6 +1,6 @@
 import {Fragment, type Node, type NodeType} from 'prosemirror-model';
 
-import type {CellRect, TableGeometry} from '../cell-selection/geometry';
+import type {CellRect, MappedCell, TableGeometry} from '../cell-selection/geometry';
 
 import type {TableMatrixSnapshot, TableRange, TableStructure} from './types';
 
@@ -39,4 +39,8 @@ export function createTableSnapshot(
               rect: rect ?? {top: 0, left: 0, bottom: geometry.height, right: geometry.width},
           }
         : null;
+}
+
+export function getTableCells(geometry: TableGeometry): readonly MappedCell[] {
+    return geometry.cellsInRect({top: 0, left: 0, bottom: geometry.height, right: geometry.width});
 }

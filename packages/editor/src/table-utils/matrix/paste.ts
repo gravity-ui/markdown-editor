@@ -9,6 +9,7 @@ import {createMatrixCell, createMatrixTable} from './create';
 import {createBuildOrigin} from './html';
 import {selectMatrixResult} from './selection';
 import {normalizeTableMatrix} from './source';
+import {getTableCells} from './structure';
 import type {MatrixPasteTarget} from './target';
 import type {TableMatrixCell, TableMatrixSource} from './types';
 
@@ -41,12 +42,7 @@ function pasteIntoTable(
     if (!adapter.read(geometry.table)) return null;
     const {area, groups} = projectSource(source, target);
     const rows: {node: Node; rect: CellRect}[][] = Array.from({length: geometry.height}, () => []);
-    for (const owner of geometry.cellsInRect({
-        top: 0,
-        left: 0,
-        bottom: geometry.height,
-        right: geometry.width,
-    })) {
+    for (const owner of getTableCells(geometry)) {
         if (!intersects(owner.rect, area))
             rows[owner.rect.top].push({node: owner.node, rect: owner.rect});
     }
@@ -184,12 +180,7 @@ function insertStandaloneTable(
         if (tablePos === undefined) continue;
         const geometry = getTableGeometry(table);
         if (!geometry) continue;
-        const cells = geometry.cellsInRect({
-            top: 0,
-            left: 0,
-            bottom: geometry.height,
-            right: geometry.width,
-        });
+        const cells = getTableCells(geometry);
         const selection = selectMatrixResult(tr.doc, tablePos, geometry, cells, cells[0]);
         if (!selection) continue;
         tr.setSelection(selection);
