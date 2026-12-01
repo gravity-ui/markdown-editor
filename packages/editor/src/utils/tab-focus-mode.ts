@@ -9,12 +9,12 @@ type TabFocusModeEventMap = {
 export class TabFocusModeState extends EventEmitter<TabFocusModeEventMap> {
     #mode: TabFocusMode;
     #revision = 0;
-    readonly #onChange?: () => void;
+    readonly #afterSync?: () => void;
 
-    constructor(initialMode: TabFocusMode = 'indent', onChange?: () => void) {
+    constructor(initialMode: TabFocusMode = 'indent', afterSync?: () => void) {
         super();
         this.#mode = initialMode;
-        this.#onChange = onChange;
+        this.#afterSync = afterSync;
     }
 
     getMode(): TabFocusMode {
@@ -25,8 +25,10 @@ export class TabFocusModeState extends EventEmitter<TabFocusModeEventMap> {
         if (this.#mode === mode) return;
         this.#mode = mode;
         const revision = ++this.#revision;
+        // Internal listeners synchronize engines before afterSync publishes the public event.
+        // Keep the callback separate: a regular listener could run before synchronization.
         this.emit('change', {mode});
-        if (revision === this.#revision) this.#onChange?.();
+        if (revision === this.#revision) this.#afterSync?.();
     }
 
     toggle(): void {
