@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-banner-extension-v0.1.0...markdown-editor-banner-extension-v0.1.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* use explicit file extensions in banner editor imports ([#1574](https://github.com/gravity-ui/markdown-editor/issues/1574)) ([a664e50](https://github.com/gravity-ui/markdown-editor/commit/a664e50ee8864f1128d3a68a17fc436e90546558))
+
 ## 0.1.0 (2026-11-30)
 
 
