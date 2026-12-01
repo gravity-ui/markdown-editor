@@ -874,9 +874,11 @@ export class MarkdownEditorPage {
                         | undefined = window.mdEditor;
                     const view = editor?._wysiwygView;
                     return Boolean(
+                        editor &&
                         selection?.isCollapsed &&
                         element.contains(selection.anchorNode) &&
                         (editorMode === 'markup' ||
+                            !('currentMode' in editor) ||
                             (view &&
                                 element.contains(view.domAtPos(view.state.selection.head).node))),
                     );
@@ -913,9 +915,6 @@ export class MarkdownEditorPage {
     async setTabFocusMode(mode: TabFocusMode) {
         await this.page.evaluate((nextMode) => {
             if (!window.mdEditor) throw new Error('Editor handle is missing');
-            if (!('setTabFocusMode' in window.mdEditor)) {
-                throw new Error('The standalone editor cannot change Tab focus mode');
-            }
             window.mdEditor.setTabFocusMode(nextMode);
         }, mode);
     }

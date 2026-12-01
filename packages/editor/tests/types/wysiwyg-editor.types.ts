@@ -19,11 +19,12 @@ export function shouldKeepApplicableOptions(logger: Public.Logger2.ILogger) {
     const options: Public.MarkdownWysiwygEditorOptions = {
         preset: 'full',
         md: {html: true, breaks: false, linkifyTlds: ['com']},
-        initial: {markup: '', toolbarVisible: false},
+        initial: {markup: '', toolbarVisible: false, tabFocusMode: 'focus'},
         handlers: {uploadFile: async () => ({url: '/file'})},
         config: {emoji: {defs: {custom: '⭐'}}},
         experimental: {
             directiveSyntax: 'preserve',
+            tabFocusMode: true,
             preserveEmptyRows: true,
             preserveMarkupFormatting: true,
             needToSetDimensionsForUploadedImages: true,
@@ -92,6 +93,17 @@ export function shouldKeepDocumentOperations(editor: Public.MarkdownWysiwygEdito
     return {getValue, focused, empty, toolbarVisible, logger, results, options};
 }
 
+export function shouldExposeTabFocusControls(editor: Public.MarkdownWysiwygEditorInstance) {
+    const mode: Public.TabFocusMode = editor.tabFocusMode;
+    const result: void = editor.setTabFocusMode('indent');
+    const publicEditor = editor;
+    // @ts-expect-error The current Tab mode is read-only.
+    publicEditor.tabFocusMode = 'focus';
+    // @ts-expect-error Only supported Tab modes are accepted.
+    editor.setTabFocusMode('unknown');
+    return {mode, result};
+}
+
 export function shouldHideOwnerAndForeignCapabilities(
     editor: Public.MarkdownWysiwygEditorInstance,
 ) {
@@ -122,6 +134,7 @@ export function shouldExposeWysiwygEvents(editor: Public.MarkdownWysiwygEditorIn
     const listener = (payload: null) => payload;
     const onResult: void = editor.on('change', listener);
     const offResult: void = editor.off('change', listener);
+    editor.on('change-tab-focus-mode', listener);
     editor.on('submit', listener);
     editor.on('cancel', listener);
     editor.on('change-toolbar-visibility', ({visible}): boolean => visible);
@@ -167,7 +180,7 @@ export function shouldKeepApplicableViewProps(editor: Public.MarkdownWysiwygEdit
         autofocus: false,
         qa: 'standalone',
         className: 'custom-editor',
-        settingsVisible: ['toolbar'],
+        settingsVisible: ['toolbar', 'tab-focus'],
         contenteditableAttributes: {
             'aria-label': 'Description',
             'aria-multiline': 'true',

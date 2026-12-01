@@ -1,9 +1,9 @@
 import {useMemo} from 'react';
 
 import {EditorImpl} from './Editor';
-import {createEditorRuntime} from './createEditorRuntime';
 import type {MarkdownEditorInstance} from './editor-public-types';
 import {useMarkupCore} from './markup/useMarkupCore';
+import {createEditorRuntime} from './shared/createEditorRuntime';
 import {useEditorLifecycle} from './shared/useEditorLifecycle';
 import type {MarkdownEditorOptions} from './types';
 import {useWysiwygCore} from './wysiwyg/useWysiwygCore';

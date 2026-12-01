@@ -1,5 +1,6 @@
 import type {CommonEditor, MarkupString} from 'src/common';
 import type {Listener, SafeEventEmitter} from 'src/utils/event-emitter';
+import type {TabFocusMode, TabFocusModeState} from 'src/utils/tab-focus-mode';
 
 import type {MarkdownEditorOptions} from '../types';
 
@@ -15,6 +16,7 @@ export abstract class StandaloneEditorBinding<T extends CommonEditor> implements
     readonly renderStorage: ModeCoreOptions['renderStorage'];
     protected readonly core: ModeCore<T>;
     readonly #events: SafeEventEmitter<EditorEventMap>;
+    readonly #tabFocusMode?: TabFocusModeState;
     #toolbarVisible: boolean;
     #view?: object;
 
@@ -45,12 +47,25 @@ export abstract class StandaloneEditorBinding<T extends CommonEditor> implements
         this.renderStorage = options.renderStorage;
         this.core = core;
         this.#events = events;
+        this.#tabFocusMode = options.tabFocusMode;
         this.#toolbarVisible = options.initial?.toolbarVisible ?? true;
     }
 
     get toolbarVisible() {
         return this.#toolbarVisible;
     }
+
+    get tabFocusMode(): TabFocusMode {
+        return this.#tabFocusMode?.getMode() ?? 'indent';
+    }
+
+    get tabFocusModeEnabled(): boolean {
+        return this.#tabFocusMode !== undefined;
+    }
+
+    readonly setTabFocusMode = (mode: TabFocusMode): void => {
+        this.#tabFocusMode?.setMode(mode);
+    };
 
     focus(): void {
         this.core.getEditor().focus();

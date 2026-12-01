@@ -2,11 +2,26 @@ import {VERSION} from '@gravity-ui/markdown-editor/_/version.js';
 
 import {expect, test} from 'playwright/core';
 
-import {WysiwygOnly} from './WysiwygOnly.helpers';
+import {WysiwygOnly, WysiwygOnlyTabFocus} from './WysiwygOnly.helpers';
 
 test.describe('WysiwygOnly', () => {
     test.beforeEach(async ({page}) => {
         await page.setViewportSize({width: 820, height: 400});
+    });
+
+    test('should move focus out of the standalone editor with Tab and Shift+Tab @wysiwyg', async ({
+        mount,
+        editor,
+        page,
+        platform,
+    }) => {
+        await mount(<WysiwygOnlyTabFocus markup={'- First item\n- Second item'} />);
+        await editor.press(platform === 'darwin' ? 'Control+Shift+m' : 'Control+m');
+        await editor.assertTabFocusNavigation(
+            'Second item',
+            page.getByRole('button', {name: 'Before editor'}),
+            page.getByRole('button', {name: 'After editor'}),
+        );
     });
 
     test('should edit and export Markdown with standalone settings @wysiwyg', async ({

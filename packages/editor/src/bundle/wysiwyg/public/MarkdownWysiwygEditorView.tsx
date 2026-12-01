@@ -8,6 +8,7 @@ import {WysiwygEditorView} from '../../WysiwygEditorView';
 import {cnEditorComponent} from '../../editor-classname';
 import {SettingsLayout} from '../../settings/SettingsLayout';
 import {StandaloneEditorErrorBoundary} from '../../shared/StandaloneEditorErrorBoundary';
+import {TabFocusModeAnnouncer} from '../../shared/TabFocusModeAnnouncer';
 import {useStandaloneEditorView} from '../../shared/useStandaloneEditorView';
 import type {WToolbarData} from '../../toolbar/types';
 import {createToolbarConfig} from '../../toolbar/utils/createToolbarConfig';
@@ -30,8 +31,8 @@ export type MarkdownWysiwygEditorViewProps = Pick<
 > & {
     /** Original instance from useMarkdownWysiwygEditor, without copying. Uses its context by default. */
     editor?: MarkdownWysiwygEditorInstance;
-    /** Settings to show. Defaults to the toolbar visibility control. */
-    settingsVisible?: boolean | 'toolbar'[];
+    /** Settings to show. Defaults to all available settings. */
+    settingsVisible?: boolean | ('toolbar' | 'tab-focus')[];
     /** Extra attributes for the editable element. Unset by default. */
     contenteditableAttributes?: WysiwygContenteditableAttributes;
 };
@@ -71,6 +72,7 @@ export const MarkdownWysiwygEditorView = forwardRef<HTMLDivElement, MarkdownWysi
                         </StandaloneEditorErrorBoundary>
                     )}
                 </div>
+                {binding.tabFocusModeEnabled && <TabFocusModeAnnouncer editor={editor} />}
             </MarkdownWysiwygEditorProvider>
         );
     },
@@ -98,12 +100,15 @@ function EditorContent({
             ),
         };
     }, [binding, toolbarsPreset]);
-    const settings = settingsVisible === true ? ['toolbar' as const] : settingsVisible;
+    const settings: MarkdownWysiwygEditorViewProps['settingsVisible'] =
+        settingsVisible === true ? ['toolbar', 'tab-focus'] : settingsVisible;
     const areSettingsVisible = Array.isArray(settings) && settings.length > 0;
     const settingsProps = {
         mode: 'wysiwyg' as const,
         toolbarVisibility: binding.toolbarVisible,
         onToolbarVisibilityChange: (visible: boolean) => binding.changeToolbarVisibility({visible}),
+        tabFocusMode: binding.tabFocusModeEnabled ? binding.tabFocusMode : undefined,
+        onTabFocusModeChange: binding.setTabFocusMode,
         showPreview: false,
         stickyToolbar,
     };

@@ -38,6 +38,10 @@ export class WysiwygEditorBinding
             get toolbarVisible() {
                 return owner.toolbarVisible;
             },
+            get tabFocusMode() {
+                return owner.tabFocusMode;
+            },
+            setTabFocusMode: this.setTabFocusMode,
             ...this.documentMethods,
             on: (type, listener) => publicEvents.on(type, listener),
             off: (type, listener) => publicEvents.off(type, listener),

@@ -12,7 +12,7 @@ import {type QAProps, useToaster} from '@gravity-ui/uikit';
 import {ErrorBoundary} from 'react-error-boundary';
 import {useEnsuredForwardedRef, useKey, useUpdate} from 'react-use';
 
-import {type ClassNameProps, cn} from '../classname';
+import type {ClassNameProps} from '../classname';
 import {i18n} from '../i18n/bundle';
 import {globalLogger} from '../logger';
 import type {ToolbarsPreset} from '../modules/toolbars/types';
@@ -29,6 +29,7 @@ import {cnEditorComponent} from './editor-classname';
 import type {MarkdownEditorInstance} from './editor-public-types';
 import type {SettingItems} from './settings';
 import {SettingsLayout} from './settings/SettingsLayout';
+import {TabFocusModeAnnouncer} from './shared/TabFocusModeAnnouncer';
 import {resolveContenteditableAttributes} from './shared/contenteditable-attributes';
 import type {ToolbarConfigs} from './toolbar/types';
 import {getToolbarsConfigs} from './toolbar/utils/toolbarsConfigs';
@@ -39,7 +40,6 @@ import '../styles/styles.scss';
 import './MarkdownEditorView.scss'; // eslint-disable-line import/order
 
 const b = cnEditorComponent;
-const visuallyHiddenCn = cn('visually-hidden');
 
 interface EditorWrapperProps extends QAProps, ToolbarConfigs, Omit<ViewProps, 'editor'> {
     editor: EditorInt;
@@ -414,37 +414,6 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
     },
 );
 MarkdownEditorView.displayName = 'MarkdownEditorView';
-
-function TabFocusModeAnnouncer({editor}: {editor: MarkdownEditorInstance}) {
-    const [announcement, setAnnouncement] = useState('');
-    const initialMode = useMemo(() => editor.tabFocusMode, [editor]);
-
-    useEffect(() => {
-        setAnnouncement('');
-        const onModeChange = () => {
-            const mode = editor.tabFocusMode;
-            setAnnouncement(
-                i18n(mode === 'focus' ? 'tab-focus-mode_focus' : 'tab-focus-mode_indent'),
-            );
-        };
-        editor.on('change-tab-focus-mode', onModeChange);
-
-        const currentMode = editor.tabFocusMode;
-        if (currentMode !== initialMode) {
-            onModeChange();
-        }
-
-        return () => {
-            editor.off('change-tab-focus-mode', onModeChange);
-        };
-    }, [editor, initialMode]);
-
-    return (
-        <span className={visuallyHiddenCn()} role="status" aria-live="polite">
-            {announcement}
-        </span>
-    );
-}
 
 function isPreviewKeyDown(e: KeyboardEvent) {
     const modKey = isMac() ? e.metaKey : e.ctrlKey;

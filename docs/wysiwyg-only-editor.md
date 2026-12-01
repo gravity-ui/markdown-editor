@@ -27,4 +27,7 @@ Each editor can show one view at a time. Unmounting only the view keeps the text
 To change the toolbars, pass `toolbarsPreset` to the view. Start with `wysiwygToolbarsPresets`
 from `@gravity-ui/markdown-editor/toolbars`.
 
+Set `experimental.tabFocusMode` to `true` to let users switch between indenting text and moving focus with Tab.
+To start with keyboard navigation, set `initial.tabFocusMode` to `'focus'`.
+
 See the [example with a custom toolbar and error recovery](https://github.com/gravity-ui/markdown-editor/blob/main/demo/src/stories/examples/wysiwyg-only/WysiwygOnly.tsx).

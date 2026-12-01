@@ -3,6 +3,7 @@ import {
     type FunctionComponent,
     type ReactNode,
     createRef,
+    useLayoutEffect,
     useState,
 } from 'react';
 
@@ -15,6 +16,7 @@ import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {contextualToolbarsKey} from 'src/extensions/behavior/ContextualToolbars';
+import {i18n} from 'src/i18n/bundle';
 import {Logger2, globalLogger} from 'src/logger';
 import {ToolbarName} from 'src/modules/toolbars/constants';
 import type {ToolbarsPreset} from 'src/modules/toolbars/types';
@@ -106,6 +108,61 @@ describe('MarkdownWysiwygEditorView', () => {
         expect(editor).toBe(first);
         expect(editor.getValue()).toBe('document');
         expect(changes).toEqual([]);
+    });
+
+    it('should announce Tab changes from WYSIWYG settings and the public API', () => {
+        document.body.appendChild(container);
+        renderEditor({
+            options: {experimental: {tabFocusMode: true}, initial: {tabFocusMode: 'focus'}},
+            view: {settingsVisible: ['tab-focus']},
+        });
+        expect(editor.tabFocusMode).toBe('focus');
+        const status = container.querySelector('[role="status"][aria-live="polite"]');
+        expect(status?.textContent).toBe('');
+        const changes = vi.fn();
+        editor.on('change-tab-focus-mode', changes);
+
+        const button = container.querySelector<HTMLButtonElement>(
+            '[data-qa="g-md-settings-button"]',
+        );
+        if (!button) throw new Error('Settings button is missing');
+        act(() => button.click());
+        const checkbox = document.querySelector<HTMLInputElement>(
+            '.g-md-settings-content__tab-focus input',
+        );
+        if (!checkbox) throw new Error('Tab setting is missing');
+        expect(checkbox.checked).toBe(true);
+        act(() => checkbox.click());
+
+        expect(editor.tabFocusMode).toBe('indent');
+        expect(status?.textContent).toBe(i18n('tab-focus-mode_indent'));
+        act(() => editor.setTabFocusMode('focus'));
+        expect(status?.textContent).toBe(i18n('tab-focus-mode_focus'));
+        expect(changes.mock.calls).toEqual([[null], [null]]);
+    });
+
+    it('should announce Tab changes from an owner layout effect', () => {
+        function Owner() {
+            const instance = useMarkdownWysiwygEditor({experimental: {tabFocusMode: true}});
+            useLayoutEffect(() => instance.setTabFocusMode('focus'), [instance]);
+            return <MarkdownWysiwygEditorView editor={instance} stickyToolbar={false} />;
+        }
+
+        render(<Owner />);
+        expect(container.querySelector('[role="status"][aria-live="polite"]')?.textContent).toBe(
+            i18n('tab-focus-mode_focus'),
+        );
+    });
+
+    it('should keep Tab commands and omit announcements when the experiment is disabled', () => {
+        renderEditor({options: {initial: {tabFocusMode: 'focus'}}});
+        const changes = vi.fn();
+        editor.on('change-tab-focus-mode', changes);
+        act(() => editor.setTabFocusMode('focus'));
+        expect(editor.tabFocusMode).toBe('indent');
+        expect(changes).not.toHaveBeenCalled();
+        expect(getContent().hasAttribute('aria-keyshortcuts')).toBe(false);
+        expect(container.querySelector('[role="status"][aria-live="polite"]')).toBeNull();
     });
 
     it('should return null from the context without a provider', () => {
