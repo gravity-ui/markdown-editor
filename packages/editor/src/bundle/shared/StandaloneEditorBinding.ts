@@ -1,4 +1,4 @@
-import type {CommonEditor, MarkupString} from 'src/common';
+import type {CommonEditor} from 'src/common';
 import type {Listener, SafeEventEmitter} from 'src/utils/event-emitter';
 import type {TabFocusMode, TabFocusModeState} from 'src/utils/tab-focus-mode';
 
@@ -19,22 +19,6 @@ export abstract class StandaloneEditorBinding<T extends CommonEditor> implements
     readonly #tabFocusMode?: TabFocusModeState;
     #toolbarVisible: boolean;
     #view?: object;
-
-    protected readonly documentMethods = {
-        focus: () => this.focus(),
-        hasFocus: () => this.core.getEditor().hasFocus(),
-        getValue: () => this.core.getEditor().getValue(),
-        isEmpty: () => this.core.getEditor().isEmpty(),
-        clear: () => this.core.getEditor().clear(),
-        replace: (value: MarkupString) => this.core.getEditor().replace(value),
-        prepend: (value: MarkupString) => this.core.getEditor().prepend(value),
-        append: (value: MarkupString) => this.core.getEditor().append(value),
-        insert: (value: MarkupString) => this.core.getEditor().insert(value),
-        moveCursor: (position: 'start' | 'end' | {line: number}) => {
-            if (typeof position === 'object') this.core.moveCursorToLine(position.line);
-            else this.core.getEditor().moveCursor(position);
-        },
-    };
 
     constructor(
         options: ModeCoreOptions & Pick<MarkdownEditorOptions, 'mobile' | 'initial'>,

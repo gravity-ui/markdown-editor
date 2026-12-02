@@ -5,6 +5,7 @@ import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
+import {sourceLines} from '../../../../tests/utils';
 import type {MarkdownEditorOptions} from '../../types';
 import type {MarkdownWysiwygEditorInstance, MarkdownWysiwygEditorOptions} from '../public/types';
 import {useMarkdownWysiwygEditor} from '../public/useMarkdownWysiwygEditor';
@@ -86,17 +87,7 @@ describe('useMarkdownWysiwygEditor', () => {
     it('should move to a zero-based source line', () => {
         render({
             initial: {markup: 'first\n\nlast'},
-            wysiwygConfig: {
-                extensions: (builder) =>
-                    builder.configureMd((md) => {
-                        md.core.ruler.push('source-lines', (state) => {
-                            for (const token of state.tokens) {
-                                if (token.map) token.attrSet('data-line', String(token.map[0]));
-                            }
-                        });
-                        return md;
-                    }),
-            },
+            wysiwygConfig: {extensions: sourceLines},
         });
         editor.moveCursor({line: 2});
         editor.insert('new-');

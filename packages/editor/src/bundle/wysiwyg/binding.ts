@@ -1,16 +1,13 @@
 import type {WysiwygEditor} from 'src/core';
-import type {Receiver, SafeEventEmitter} from 'src/utils/event-emitter';
+import type {SafeEventEmitter} from 'src/utils/event-emitter';
 
 import {StandaloneEditorBinding} from '../shared/StandaloneEditorBinding';
 import type {EditorEventMap} from '../shared/events';
+import {createWysiwygEditorApi} from '../shared/mode-editor-api';
 
 import type {WysiwygCore} from './WysiwygCore';
 import type {WysiwygEditorHost} from './editor-host';
-import type {
-    MarkdownWysiwygEditorEvents,
-    MarkdownWysiwygEditorInstance,
-    MarkdownWysiwygEditorOptions,
-} from './public/types';
+import type {MarkdownWysiwygEditorInstance, MarkdownWysiwygEditorOptions} from './public/types';
 import type {WysiwygCoreOptions} from './types';
 
 const bindings = new WeakMap<MarkdownWysiwygEditorInstance, WysiwygEditorBinding>();
@@ -28,24 +25,7 @@ export class WysiwygEditorBinding
         core: WysiwygCore,
     ) {
         super(options, events, core);
-        const owner = this;
-        // This owner receives only WYSIWYG events.
-        const publicEvents = events as Receiver<MarkdownWysiwygEditorEvents>;
-        this.api = {
-            get logger() {
-                return owner.logger;
-            },
-            get toolbarVisible() {
-                return owner.toolbarVisible;
-            },
-            get tabFocusMode() {
-                return owner.tabFocusMode;
-            },
-            setTabFocusMode: this.setTabFocusMode,
-            ...this.documentMethods,
-            on: (type, listener) => publicEvents.on(type, listener),
-            off: (type, listener) => publicEvents.off(type, listener),
-        };
+        this.api = createWysiwygEditorApi(this, core, events);
         bindings.set(this.api, this);
     }
 

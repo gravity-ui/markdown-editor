@@ -23,6 +23,7 @@ import type {ToolbarsPreset} from 'src/modules/toolbars/types';
 import {wysiwygToolbarsPresets} from 'src/modules/toolbars/wysiwyg/presets';
 import {ToolbarDataType, useToolbarContext} from 'src/toolbar';
 
+import {sourceLines} from '../../../../tests/utils';
 import {MarkdownEditorProvider, useMarkdownEditorContext} from '../../context';
 import type {WToolbarBaseProps} from '../../toolbar/types';
 import {useMarkdownEditor} from '../../useMarkdownEditor';
@@ -289,17 +290,7 @@ describe('MarkdownWysiwygEditorView', () => {
         document.body.appendChild(container);
         const options: MarkdownWysiwygEditorOptions = {
             initial: {markup: 'first\n\nlast', toolbarVisible: false},
-            wysiwygConfig: {
-                extensions: (builder) =>
-                    builder.configureMd((md) => {
-                        md.core.ruler.push('source-lines', (state) => {
-                            for (const token of state.tokens) {
-                                if (token.map) token.attrSet('data-line', String(token.map[0]));
-                            }
-                        });
-                        return md;
-                    }),
-            },
+            wysiwygConfig: {extensions: sourceLines},
         };
         renderEditor({options});
         const content = getContent();

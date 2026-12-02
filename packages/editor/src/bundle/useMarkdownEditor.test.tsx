@@ -9,6 +9,8 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import type {Extension} from 'src/core';
 import {Action, formatter} from 'src/shortcuts';
 
+import {sourceLines} from '../../tests/utils';
+
 import type {MarkdownEditorInstance, MarkdownEditorOptions} from './types';
 import {useMarkdownEditor} from './useMarkdownEditor';
 
@@ -104,19 +106,7 @@ describe('useMarkdownEditor', () => {
         (mode) => {
             render({
                 initial: {mode: mode === 'markup' ? 'wysiwyg' : 'markup', markup: 'old'},
-                wysiwygConfig: {
-                    extensions: (builder) =>
-                        builder.configureMd((md) => {
-                            md.core.ruler.push('source-lines', (state) => {
-                                for (const token of state.tokens) {
-                                    if (token.map) {
-                                        token.attrSet('data-line', String(token.map[0]));
-                                    }
-                                }
-                            });
-                            return md;
-                        }),
-                },
+                wysiwygConfig: {extensions: sourceLines},
             });
             editor.replace('first\n\nlast');
             editor.setEditorMode(mode);
