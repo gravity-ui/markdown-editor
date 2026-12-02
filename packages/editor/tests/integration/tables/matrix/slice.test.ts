@@ -5,8 +5,7 @@ import {ExtensionsManager} from '#core';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
 import {Table} from 'src/extensions/markdown/Table';
 import {markdownTableMatrix} from 'src/extensions/markdown/Table/matrix';
-
-import {readMatrixSlice} from './slice';
+import {readMatrixSlice} from 'src/table-utils/matrix/slice';
 
 describe('Matrix slice readers', () => {
     it.each([null, 'invalid'] as const)(

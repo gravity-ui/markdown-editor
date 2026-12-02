@@ -7,8 +7,7 @@ import {HorizontalRuleSpecs} from 'src/extensions/markdown/HorizontalRule/Horizo
 import {YfmTable} from 'src/extensions/yfm/YfmTable';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
-
-import {selectCellContent, selectMatrixResult} from './selection';
+import {selectCellContent, selectMatrixResult} from 'src/table-utils/matrix/selection';
 
 const {schema, markupParser} = new ExtensionsManager({
     extensions: (builder) =>

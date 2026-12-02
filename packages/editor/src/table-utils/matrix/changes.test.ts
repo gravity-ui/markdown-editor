@@ -3,57 +3,15 @@ import {EditorState} from 'prosemirror-state';
 import {Decoration, DecorationSet} from 'prosemirror-view';
 import {assert, describe, expect, it} from 'vitest';
 
-import {ExtensionsManager} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {Table} from 'src/extensions/markdown/Table';
-
-import {type MappedCell, createTableGeometry, getTableGeometry} from '../cell-selection/geometry';
+import {type MappedCell, createTableGeometry} from '../cell-selection/geometry';
 import {TableCellSelection} from '../cell-selection/selection';
 
 import {applyTableChanges} from './changes';
 import {prepareMatrixCut} from './cut';
-import {prepareMatrixPaste} from './paste';
 import {extractTableMatrix} from './source';
 import {readTableStructure} from './structure';
 
 describe('table changes', () => {
-    it('should preserve Markdown row attributes when pasting into one cell', () => {
-        const {markupParser} = new ExtensionsManager({
-            extensions: (builder) => builder.use(BaseSchemaSpecs, {}).use(Table),
-        }).buildDeps();
-        const original = markupParser.parse('| A | B |\n| --- | --- |\n| C | D |');
-        const cells = getTableGeometry(original.child(0));
-        assert(cells);
-        const setup = EditorState.create({doc: original}).tr;
-        const rowPositions: number[] = [];
-        for (let row = 0; row < cells.height; row++) {
-            const cell = cells.cellAt(row, 0);
-            assert(cell);
-            const pos = original.resolve(cell.offset).before();
-            rowPositions.push(pos);
-            setup.setNodeMarkup(pos, undefined, {'data-line': `saved-${row}`});
-        }
-        const state = EditorState.create({doc: setup.doc});
-        const target = getTableGeometry(state.doc.child(0));
-        assert(target);
-        const source = extractTableMatrix(cells, {top: 1, left: 1, bottom: 2, right: 2});
-        assert(source);
-
-        const tr = prepareMatrixPaste(state, source, {
-            kind: 'table',
-            tablePos: 0,
-            geometry: target,
-            row: 0,
-            column: 0,
-        });
-        assert(tr);
-
-        expect(tr.doc.textContent).toBe('DBCD');
-        expect(
-            rowPositions.map((pos) => tr.doc.nodeAt(tr.mapping.map(pos))?.attrs['data-line']),
-        ).toEqual(['saved-0', 'saved-1']);
-    });
-
     it.each([false, true])(
         'should update cells and keep sibling decorations with wrappers=%s',
         (wrapped) => {

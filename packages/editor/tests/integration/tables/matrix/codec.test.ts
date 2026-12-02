@@ -5,6 +5,11 @@ import {assert, describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
+import {
+    readMatrixPayload,
+    serializeMatrixSelection,
+    tableMatrixSection,
+} from 'src/extensions/behavior/Clipboard/matrix-codec';
 import {Bold} from 'src/extensions/markdown/Bold';
 import {Table, TableNode} from 'src/extensions/markdown/Table';
 import {YfmTable} from 'src/extensions/yfm/YfmTable';
@@ -13,9 +18,7 @@ import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
 import {DataTransferType} from 'src/utils/clipboard';
 
-import {readValidMatrixSlice} from '../../../../tests/utils';
-
-import {readMatrixPayload, serializeMatrixSelection, tableMatrixSection} from './matrix-codec';
+import {readValidMatrixSlice} from '../../../utils';
 
 const {schema, markupParser, serializer} = new ExtensionsManager({
     extensions: (builder) =>

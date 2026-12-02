@@ -8,11 +8,10 @@ import {Table} from 'src/extensions/markdown/Table';
 import {YfmTable} from 'src/extensions/yfm/YfmTable';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
-
-import {createTableAdapter} from './adapter';
-import {prepareMatrixPaste} from './paste';
-import {extractTableMatrix} from './source';
-import {resolveMatrixTarget} from './target';
+import {createTableAdapter} from 'src/table-utils/matrix/adapter';
+import {prepareMatrixPaste} from 'src/table-utils/matrix/paste';
+import {extractTableMatrix} from 'src/table-utils/matrix/source';
+import {resolveMatrixTarget} from 'src/table-utils/matrix/target';
 
 const {schema, markupParser, serializer} = new ExtensionsManager({
     extensions: (builder) =>
@@ -20,6 +19,43 @@ const {schema, markupParser, serializer} = new ExtensionsManager({
 }).buildDeps();
 
 describe('matrix paste', () => {
+    it('should preserve Markdown row attributes when pasting into one cell', () => {
+        const {markupParser: markdownParser} = new ExtensionsManager({
+            extensions: (builder) => builder.use(BaseSchemaSpecs, {}).use(Table),
+        }).buildDeps();
+        const original = markdownParser.parse('| A | B |\n| --- | --- |\n| C | D |');
+        const cells = getTableGeometry(original.child(0));
+        assert(cells);
+        const setup = EditorState.create({doc: original}).tr;
+        const rowPositions: number[] = [];
+        for (let row = 0; row < cells.height; row++) {
+            const cell = cells.cellAt(row, 0);
+            assert(cell);
+            const pos = original.resolve(cell.offset).before();
+            rowPositions.push(pos);
+            setup.setNodeMarkup(pos, undefined, {'data-line': `saved-${row}`});
+        }
+        const state = EditorState.create({doc: setup.doc});
+        const target = getTableGeometry(state.doc.child(0));
+        assert(target);
+        const source = extractTableMatrix(cells, {top: 1, left: 1, bottom: 2, right: 2});
+        assert(source);
+
+        const tr = prepareMatrixPaste(state, source, {
+            kind: 'table',
+            tablePos: 0,
+            geometry: target,
+            row: 0,
+            column: 0,
+        });
+        assert(tr);
+
+        expect(tr.doc.textContent).toBe('DBCD');
+        expect(
+            rowPositions.map((pos) => tr.doc.nodeAt(tr.mapping.map(pos))?.attrs['data-line']),
+        ).toEqual(['saved-0', 'saved-1']);
+    });
+
     it.each([
         {kind: 'standalone', portable: false},
         {kind: 'standalone', portable: true},

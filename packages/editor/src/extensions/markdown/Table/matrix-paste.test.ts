@@ -3,10 +3,7 @@ import {describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {yfmTableMatrix} from 'src/extensions/yfm/YfmTable/matrix';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
-import {createMatrixTable} from 'src/table-utils/matrix/create';
 import {matrixSourceSlice, readMatrixSlice} from 'src/table-utils/matrix/slice';
 import {extractTableMatrix} from 'src/table-utils/matrix/source';
 
@@ -15,26 +12,10 @@ import {readValidMatrixSlice} from '../../../../tests/utils';
 import {Table} from './index';
 
 const {schema, markupParser} = new ExtensionsManager({
-    extensions: (builder) =>
-        builder.use(BaseSchemaSpecs, {}).use(Table).use(YfmTable, {controls: false}),
+    extensions: (builder) => builder.use(BaseSchemaSpecs, {}).use(Table),
 }).buildDeps();
 
 describe('Markdown matrix paste slices', () => {
-    it.each([null, 'unknown'])(
-        'should normalize Markdown alignment=%s before converting a pasted slice to YFM',
-        (align) => {
-            const cell = schema.nodes.td.create({'cell-align': align}, schema.text('A'));
-            const body = schema.node('tbody', null, schema.node('tr', null, cell));
-            const source = readValidMatrixSlice(new Slice(Fragment.from(body), 0, 0));
-
-            const result = createMatrixTable(schema, yfmTableMatrix, source);
-
-            expect(result?.table.firstChild?.firstChild?.firstChild?.attrs['data-cell-align']).toBe(
-                'cell-align-top-left',
-            );
-        },
-    );
-
     it.each([0, 1])('should retain the logical row without service rows at %s', (top) => {
         const table = markupParser.parse('| H |\n| ---: |\n| A |').firstChild!;
         const source = extractTableMatrix(getTableGeometry(table)!, {
