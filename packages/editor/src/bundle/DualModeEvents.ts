@@ -19,10 +19,6 @@ export class DualModeEvents extends EditorEvents {
             this.wysiwyg.events.emit('change-toolbar-visibility', {...state});
             this.markup.events.emit('change-toolbar-visibility', state);
         },
-        'change-tab-focus-mode': (state) => {
-            this.wysiwyg.events.emit('change-tab-focus-mode', state);
-            this.markup.events.emit('change-tab-focus-mode', state);
-        },
         'change-preview-visible': (state) =>
             this.markup.events.emit('change-preview-visible', state),
         'change-split-mode-enabled': (state) =>
@@ -36,8 +32,16 @@ export class DualModeEvents extends EditorEvents {
     }
 
     override emit<K extends keyof EditorEventMap>(type: K, value: EditorEventMap[K]): void {
-        if (this.#uiEvents[type]) this.#dispatch([[type, value]]);
-        else super.emit(type, value);
+        if (this.#uiEvents[type]) {
+            this.#dispatch([[type, value]]);
+            return;
+        }
+        super.emit(type, value);
+        if (type === 'change-tab-focus-mode') {
+            // Listeners read the current mode from the editor.
+            this.wysiwyg.events.emit('change-tab-focus-mode', null);
+            this.markup.events.emit('change-tab-focus-mode', null);
+        }
     }
 
     emitAfterRerender(...changes: EditorEvent[]): void {

@@ -19,14 +19,16 @@ document in either `MarkdownMarkupEditorView` or `MarkdownEditorView`.
 
 ```tsx
 import {useMarkdownMarkupEditorContext} from '@gravity-ui/markdown-editor';
-import {ClipboardButton} from '@gravity-ui/uikit';
 
-function CopyMarkupSource() {
+function CopyMarkupSource({copyText}: {copyText: (text: string) => void}) {
   const editor = useMarkdownMarkupEditorContext();
-  return editor && <ClipboardButton text={editor.getValue} tooltipInitialText="Copy markup source" />;
+  return editor && (
+    <button type="button" onClick={() => copyText(editor.getValue())}>Copy markup source</button>
+  );
 }
 ```
 
+Pass your clipboard handler as `copyText`. The button reads the document on click.
 In the dual-mode example, change “Meeting notes” to “Draft” in WYSIWYG. **Copy markup source**
 copies “Meeting notes” until you switch to markup, then copies “Draft”. Switching modes transfers
 the active document and can overwrite edits to the inactive mode.

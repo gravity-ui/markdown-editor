@@ -1,3 +1,5 @@
+import {useState} from 'react';
+
 import {
     MarkdownEditorView,
     MarkdownMarkupEditorView,
@@ -8,7 +10,7 @@ import {
     useMarkdownMarkupEditorContext,
 } from '@gravity-ui/markdown-editor';
 import {ToolbarName} from '@gravity-ui/markdown-editor/toolbars';
-import {ClipboardButton} from '@gravity-ui/uikit';
+import {Button, ClipboardIcon, type CopyToClipboardStatus} from '@gravity-ui/uikit';
 
 import {PlaygroundLayout} from '../../../components/PlaygroundLayout';
 
@@ -57,7 +59,26 @@ export function DualModeExample() {
 
 function CopyMarkupSource() {
     const editor = useMarkdownMarkupEditorContext();
+    const [status, setStatus] = useState<CopyToClipboardStatus>('pending');
+    if (!editor) return null;
+
     return (
-        editor && <ClipboardButton text={editor.getValue} tooltipInitialText="Copy markup source" />
+        <Button
+            view="flat"
+            aria-label="Copy markup source"
+            title={status === 'error' ? 'Could not copy markup source' : 'Copy markup source'}
+            onClick={async () => {
+                try {
+                    await navigator.clipboard.writeText(editor.getValue());
+                    setStatus('success');
+                } catch {
+                    setStatus('error');
+                }
+            }}
+        >
+            <Button.Icon>
+                <ClipboardIcon status={status} />
+            </Button.Icon>
+        </Button>
     );
 }

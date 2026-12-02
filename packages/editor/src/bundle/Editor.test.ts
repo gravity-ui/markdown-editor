@@ -152,6 +152,27 @@ describe('EditorImpl: mode changes', () => {
 });
 
 describe('EditorImpl: events', () => {
+    it('should report each Tab mode before a preview listener changes it again', () => {
+        const editor = createModeEditor({
+            experimental: {tabFocusMode: true},
+            markupConfig: {renderPreview: () => null},
+        });
+        const {markupApi, wysiwygApi} = editor;
+        const markup: string[] = [];
+        const wysiwyg: string[] = [];
+        markupApi.on('change-tab-focus-mode', () => markup.push(markupApi.tabFocusMode));
+        wysiwygApi.on('change-tab-focus-mode', () => wysiwyg.push(wysiwygApi.tabFocusMode));
+        markupApi.on('change-preview-visible', () => {
+            editor.setTabFocusMode('focus');
+            editor.setTabFocusMode('indent');
+        });
+
+        editor.changePreviewVisible(true);
+
+        expect(markup).toEqual(['focus', 'indent']);
+        expect(wysiwyg).toEqual(markup);
+    });
+
     it('should count listeners after subscribing and unsubscribing', () => {
         const editor = createModeEditor();
         const listener = vi.fn();
