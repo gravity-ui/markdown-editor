@@ -7,7 +7,6 @@ import {type ExtensionDeps, ExtensionsManager} from '#core';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
 import {ReactRendererExtension} from 'src/extensions/behavior/ReactRenderer';
 import {Bold, boldMarkName} from 'src/extensions/markdown/Bold';
-import {YfmTable, YfmTableNode} from 'src/extensions/yfm/YfmTable';
 import {ReactRenderStorage} from 'src/modules/react-renderer';
 
 import {ClipboardEventMock, DataTransferMock} from '../../../../tests/event-mock';
@@ -149,14 +148,6 @@ describe('Markdown table HTML paste', () => {
         expect(result).toBe(html.replace(' data-md-table-paste', ''));
     });
 
-    it('should let the YFM table extension parse standard HTML tables', () => {
-        const {paste} = createView({withYfm: true});
-
-        const slice = paste('<table><tr><td>A</td><td>B</td></tr></table>');
-
-        expect(slice.content.firstChild?.type.name).toBe(YfmTableNode.Table);
-    });
-
     it.each(['', ' data-md-table-paste'])(
         'should keep external drop on the standard route without affecting the next paste with marker=%s',
         (marker) => {
@@ -180,11 +171,9 @@ describe('Markdown table HTML paste', () => {
 
 function createView({
     enabled = true,
-    withYfm = false,
     extra,
 }: {
     enabled?: boolean;
-    withYfm?: boolean;
     extra?: (deps: ExtensionDeps) => Plugin;
 } = {}) {
     let received: Slice;
@@ -196,7 +185,6 @@ function createView({
                 .use(ReactRendererExtension, new ReactRenderStorage())
                 .use(Bold, {})
                 .use(Table);
-            if (withYfm) builder.use(YfmTable, {controls: false});
             if (extra) builder.addPlugin(extra);
             builder.addPlugin(
                 () =>

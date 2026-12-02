@@ -11,8 +11,7 @@ import {YfmTable} from 'src/extensions/yfm/YfmTable';
 import {YfmTableNode} from 'src/extensions/yfm/YfmTable/YfmTableSpecs/const';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
-
-import {prepareMatrixCut} from './cut';
+import {prepareMatrixCut} from 'src/table-utils/matrix/cut';
 
 const {schema, markupParser, serializer} = new ExtensionsManager({
     extensions: (builder) =>
@@ -50,12 +49,7 @@ describe('matrix cut', () => {
         });
         const doc = setup.doc;
         const table = doc.child(0);
-        const geometry = getTableGeometry(table);
-        assert(geometry);
-        const first = geometry.cellAt(0, 0);
-        const last = geometry.cellAt(end[0], end[1]);
-        assert(first && last);
-        const selection = TableCellSelection.create(doc, first.offset, last.offset);
+        const selection = selectCells(doc, [0, 0], end);
         let state = EditorState.create({doc, selection, plugins: [history()]});
         const tr = prepareMatrixCut(state, selection);
         assert(tr);
@@ -138,11 +132,9 @@ describe('matrix cut', () => {
             const doc = markupParser.parse(markup);
             const geometry = getTableGeometry(doc.child(0));
             assert(geometry);
-            const anchor = geometry.cellAt(start[0], start[1]);
-            const head = geometry.cellAt(end[0], end[1]);
             const cell = geometry.cellAt(keep[0], keep[1]);
-            assert(anchor && head && cell);
-            const selection = TableCellSelection.create(doc, anchor.offset, head.offset);
+            assert(cell);
+            const selection = selectCells(doc, start, end);
             const decorations = DecorationSet.create(doc, [
                 Decoration.node(cell.offset, cell.offset + cell.node.nodeSize, {class: 'keep'}),
             ]);
@@ -183,12 +175,7 @@ describe('matrix cut', () => {
             cell.offset + 1 + cell.node.content.size,
             invalid,
         ).doc;
-        const geometry = getTableGeometry(doc.firstChild!)!;
-        const selection = TableCellSelection.create(
-            doc,
-            geometry.cellAt(0, 0)!.offset,
-            geometry.cellAt(0, endColumn)!.offset,
-        );
+        const selection = selectCells(doc, [0, 0], [0, endColumn]);
         const state = EditorState.create({doc, selection});
 
         expect(prepareMatrixCut(state, selection)).toBeNull();
@@ -201,12 +188,7 @@ describe('matrix cut', () => {
         const table = markupParser.parse('#|\n|| A | B ||\n|| C | D ||\n|#').firstChild!;
         const invalid = schema.nodes.paragraph.create(null, schema.nodes.paragraph.create());
         const doc = schema.node('doc', null, [table, invalid]);
-        const geometry = getTableGeometry(table)!;
-        const selection = TableCellSelection.create(
-            doc,
-            geometry.cellAt(0, 0)!.offset,
-            geometry.cellAt(0, endColumn)!.offset,
-        );
+        const selection = selectCells(doc, [0, 0], [0, endColumn]);
         const state = EditorState.create({doc, selection});
 
         const tr = prepareMatrixCut(state, selection)!;
@@ -289,13 +271,12 @@ describe('matrix cut', () => {
         const original = markupParser.parse('| H |\n| --- |\n| A |');
         const geometry = getTableGeometry(original.child(0));
         assert(geometry);
-        const header = geometry.cellAt(0, 0);
         const body = geometry.cellAt(1, 0);
-        assert(header && body);
+        assert(body);
         const doc = EditorState.create({doc: original}).tr.setNodeMarkup(body.offset, undefined, {
             'cell-align': 'invalid',
         }).doc;
-        const selection = TableCellSelection.create(doc, header.offset);
+        const selection = selectCells(doc, [0, 0]);
 
         const tr = prepareMatrixCut(EditorState.create({doc, selection}), selection);
         assert(tr);
@@ -317,8 +298,7 @@ describe('matrix cut', () => {
         const doc = original.copy(
             Fragment.from(table.type.create({'data-header-rows': 2}, table.content)),
         );
-        const geometry = getTableGeometry(doc.firstChild!)!;
-        const selection = TableCellSelection.create(doc, geometry.cellAt(0, 0)!.offset);
+        const selection = selectCells(doc, [0, 0]);
         const state = EditorState.create({doc, selection});
 
         const tr = prepareMatrixCut(state, selection)!;
@@ -331,14 +311,18 @@ describe('matrix cut', () => {
 
 function cut(markup: string, from: number[], to: number[]) {
     const doc = markupParser.parse(markup);
-    const geometry = getTableGeometry(doc.firstChild!)!;
-    const selection = TableCellSelection.create(
-        doc,
-        geometry.cellAt(from[0], from[1])!.offset,
-        geometry.cellAt(to[0], to[1])!.offset,
-    );
+    const selection = selectCells(doc, from, to);
     const state = EditorState.create({doc, selection});
     return prepareMatrixCut(state, selection);
+}
+
+function selectCells(doc: Node, from: number[], to = from) {
+    const geometry = getTableGeometry(doc.firstChild!);
+    assert(geometry);
+    const anchor = geometry.cellAt(from[0], from[1]);
+    const head = geometry.cellAt(to[0], to[1]);
+    assert(anchor && head);
+    return TableCellSelection.create(doc, anchor.offset, head.offset);
 }
 
 function expectValidTable(doc: Node) {

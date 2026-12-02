@@ -15,8 +15,7 @@ import {YfmTable} from 'src/extensions/yfm/YfmTable';
 import {YfmTableNode} from 'src/extensions/yfm/YfmTable/YfmTableSpecs/const';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
-
-import {resolveMatrixTarget} from './target';
+import {resolveMatrixTarget} from 'src/table-utils/matrix/target';
 
 const {markupParser, schema} = new ExtensionsManager({
     extensions: (builder) =>
@@ -96,19 +95,14 @@ describe('matrix paste target', () => {
         });
     });
 
-    it('should preserve ordinary insertion for a cursor in a multi-block cell', () => {
-        const doc = documentWithCell(paragraph('first'), paragraph('last'));
-
-        expect(resolveMatrixTarget(TextSelection.create(doc, textPosition(doc, 'first')))).toEqual({
-            kind: 'ordinary',
-        });
-    });
-
-    it('should preserve ordinary insertion when one paragraph is not touched', () => {
+    it.each([
+        {name: 'a cursor in a multi-block cell', from: 0, to: 0},
+        {name: 'a partial selection that leaves one paragraph untouched', from: 1, to: 3},
+    ])('should preserve ordinary insertion for $name', ({from, to}) => {
         const doc = documentWithCell(paragraph('first'), paragraph('last'));
         const start = textPosition(doc, 'first');
 
-        expect(resolveMatrixTarget(TextSelection.create(doc, start + 1, start + 3))).toEqual({
+        expect(resolveMatrixTarget(TextSelection.create(doc, start + from, start + to))).toEqual({
             kind: 'ordinary',
         });
     });
