@@ -346,6 +346,52 @@ describe('MarkdownMarkupEditorView', () => {
         expect(container.querySelector('output')?.textContent).toBe('original');
     });
 
+    it('should keep external focus when fullscreen preview fails with autofocus', () => {
+        silenceErrors();
+        let broken = false;
+        const options = {
+            initial: {toolbarVisible: false},
+            markupConfig: {
+                renderPreview() {
+                    if (broken) throw new Error('preview failed');
+                    return <output>Preview</output>;
+                },
+            },
+        };
+        const view = {autofocus: true};
+        renderEditor(options, view);
+        act(() => editor.changePreviewVisible(true));
+        const outside = document.createElement('input');
+        container.appendChild(outside);
+        outside.focus();
+        broken = true;
+        renderEditor(options, view);
+        expect(editor.previewVisible).toBe(false);
+        expect(document.activeElement).toBe(outside);
+    });
+
+    it('should render preview reopened by a visibility listener after an error', () => {
+        silenceErrors();
+        let broken = true;
+        renderEditor({
+            initial: {toolbarVisible: false},
+            markupConfig: {
+                renderPreview() {
+                    if (broken) throw new Error('preview failed');
+                    return <output>Recovered</output>;
+                },
+            },
+        });
+        editor.on('change-preview-visible', ({visible}) => {
+            if (!visible && broken) {
+                broken = false;
+                editor.changePreviewVisible(true);
+            }
+        });
+        act(() => editor.changePreviewVisible(true));
+        expect(container.querySelector('output')?.textContent).toBe('Recovered');
+    });
+
     it('should close the initial split when a preview child throws', () => {
         silenceErrors();
         function BrokenPreview(): never {

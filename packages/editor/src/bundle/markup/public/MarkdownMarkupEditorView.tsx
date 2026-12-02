@@ -6,6 +6,7 @@ import {
     useLayoutEffect,
     useMemo,
     useRef,
+    useState,
 } from 'react';
 
 import {ErrorBoundary} from 'react-error-boundary';
@@ -145,6 +146,7 @@ function EditorContent({
         splitRef.current = element;
     }, []);
     const focusAfterPreviewError = useRef(false);
+    const [previewAttempt, setPreviewAttempt] = useState(0);
     const {toolbarConfig, hiddenActionsConfig} = useMemo(() => {
         const preset = toolbarsPreset ?? markupToolbarsPresets[binding.preset];
         return {
@@ -181,13 +183,19 @@ function EditorContent({
 
     const preview = (
         <ErrorBoundary
+            key={previewAttempt}
             fallbackRender={() => null}
             onError={(error) => {
                 globalLogger.error(error);
                 binding.logger.error(error);
-                focusAfterPreviewError.current = showPreview || Boolean(focusedInSplit.current);
-                if (showPreview) binding.changePreviewVisible(false);
-                else binding.changeSplitModeEnabled({splitModeEnabled: false});
+                if (showPreview) {
+                    binding.changePreviewVisible(false);
+                    focusAfterPreviewError.current = !binding.previewVisible;
+                    if (binding.previewVisible) setPreviewAttempt((attempt) => attempt + 1);
+                } else {
+                    focusAfterPreviewError.current = Boolean(focusedInSplit.current);
+                    binding.changeSplitModeEnabled({splitModeEnabled: false});
+                }
             }}
         >
             {showPreview ? (
@@ -236,7 +244,7 @@ function EditorContent({
                 ) : (
                     <MarkupEditorView
                         editor={binding}
-                        autofocus={autofocus}
+                        autofocus={autofocus && !focusAfterPreviewError.current}
                         contenteditableAttributes={contenteditableAttributes}
                         settingsVisible={Boolean(settings.length) || canRenderPreview}
                         toolbarConfig={toolbarConfig}

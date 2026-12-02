@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
 import {test} from 'node:test';
 
-import {bundle, emittedModules} from './standalone-editor.mjs';
+import {testConsumer} from './standalone-editor.mjs';
 
-const localBuild = path.join(import.meta.dirname, 'build/markup-editor');
 const foreignModules = [
     /prosemirror-/,
     /build\/esm\/core\/(?:Editor|ExtensionBuilder|ExtensionsManager)\.js$/,
@@ -20,13 +17,10 @@ const foreignModules = [
 
 for (const preset of ['default', 'explicit']) {
     test(`should isolate the markup consumer with ${preset} toolbar configuration`, async (t) => {
-        const outfile = path.join(localBuild, `${preset}.mjs`);
-        t.after(() => {
-            fs.rmSync(outfile, {force: true});
-            fs.rmSync(outfile.replace(/\.mjs$/, '.css'), {force: true});
-        });
         const explicit = preset === 'explicit';
-        const {metafile} = await bundle(
+        const api = await testConsumer(
+            t,
+            `markup-editor/${preset}.mjs`,
             `
                 import {createElement} from 'react';
                 import {
@@ -49,20 +43,8 @@ for (const preset of ['default', 'explicit']) {
                 }
                 export {MarkdownMarkupEditorProvider, useMarkdownMarkupEditorContext};
             `,
-            outfile,
-            {minify: true, treeShaking: true, metafile: true},
+            {core: /build\/esm\/bundle\/markup\/MarkupCore\.js$/, foreignModules},
         );
-        const emitted = emittedModules(metafile);
-        assert.ok(
-            emitted.some((file) => /build\/esm\/bundle\/markup\/MarkupCore\.js$/.test(file)),
-            'The fixture must include the working markup core',
-        );
-        assert.deepEqual(
-            emitted.filter((file) => foreignModules.some((pattern) => pattern.test(file))),
-            [],
-            'The markup consumer includes WYSIWYG-only implementation',
-        );
-        const api = await import(outfile);
         assert.equal(typeof api.Editor, 'function');
         assert.ok(api.MarkdownMarkupEditorProvider);
         assert.equal(typeof api.useMarkdownMarkupEditorContext, 'function');
@@ -70,12 +52,9 @@ for (const preset of ['default', 'explicit']) {
 }
 
 test('should expose the markup standalone API through CommonJS', async (t) => {
-    const outfile = path.join(localBuild, 'commonjs.mjs');
-    t.after(() => {
-        fs.rmSync(outfile, {force: true});
-        fs.rmSync(outfile.replace(/\.mjs$/, '.css'), {force: true});
-    });
-    await bundle(
+    const {default: api} = await testConsumer(
+        t,
+        'markup-editor/commonjs.mjs',
         `
             const api = require('@gravity-ui/markdown-editor');
             const {createElement} = require('react');
@@ -94,9 +73,7 @@ test('should expose the markup standalone API through CommonJS', async (t) => {
                 MarkdownMarkupEditorView: api.MarkdownMarkupEditorView,
             };
         `,
-        outfile,
     );
-    const {default: api} = await import(outfile);
     assert.ok(api.MarkdownMarkupEditorView);
     assert.equal(api.render(), '<span>preview</span>');
 });

@@ -4,7 +4,10 @@ import {MarkupEditorContext} from '../../shared/ModeEditorProvider';
 
 import type {MarkdownMarkupEditorInstance} from './types';
 
-/** Pass the original useMarkdownMarkupEditor result as value, or null. Do not copy it. */
+/**
+ * Pass the markup instance from the editor hook or context, or null.
+ * The standalone markup View requires the original useMarkdownMarkupEditor instance.
+ */
 export const MarkdownMarkupEditorProvider = MarkupEditorContext.Provider;
 
 export function useMarkdownMarkupEditorContext(): MarkdownMarkupEditorInstance | null {
