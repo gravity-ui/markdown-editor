@@ -23,13 +23,19 @@ function updateNode(
 ) {
     if (before.eq(after)) return;
     const children: {before: Node; after: Node; pos: number}[] = [];
-    let descend = before.childCount === after.childCount;
+    let descend = before.childCount <= after.childCount;
     before.forEach((child, offset, index) => {
         const next = after.maybeChild(index);
         if (!next || child.type !== next.type || cellTypes.has(child.type)) descend = false;
         if (next) children.push({before: child, after: next, pos: pos + offset + 1});
     });
     if (descend) {
+        if (after.childCount > before.childCount) {
+            tr.insert(
+                pos + before.nodeSize - 1,
+                after.content.cut(children.reduce((size, child) => size + child.after.nodeSize, 0)),
+            );
+        }
         for (const child of children.reverse())
             updateNode(tr, child.pos, child.before, child.after, cellTypes);
     } else {

@@ -1,12 +1,12 @@
 import {type Attrs, DOMParser, Fragment, type Node, Schema, Slice} from 'prosemirror-model';
-import {describe, expect, it} from 'vitest';
+import {assert, describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
 import {Table} from 'src/extensions/markdown/Table';
 import {markdownTableMatrix} from 'src/extensions/markdown/Table/matrix';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
-import {createMatrixTable} from 'src/table-utils/matrix/create';
+import {createMatrixCell, createMatrixTable} from 'src/table-utils/matrix/create';
 import {createBuildOrigin, serializeMatrixHtml} from 'src/table-utils/matrix/html';
 import {extractTableMatrix} from 'src/table-utils/matrix/source';
 
@@ -86,6 +86,72 @@ describe('YFM table matrix adapter', () => {
         expect(result.firstChild!.firstChild!.firstChild!.attrs['data-cell-align']).toBe(
             'cell-align-top-right',
         );
+    });
+
+    it.each([
+        {attrs: {}, align: 'cell-align-bottom-left', background: 'yellow-light'},
+        {attrs: {'data-bg': 'blue'}, align: 'cell-align-bottom-left', background: 'blue'},
+        {
+            attrs: {'data-bg': 'unknown'},
+            align: 'cell-align-bottom-left',
+            background: 'yellow-light',
+        },
+        {
+            attrs: {'data-cell-align': 'right'},
+            align: 'cell-align-bottom-right',
+            background: 'yellow-light',
+        },
+    ])(
+        'should merge native source formatting $attrs with the target',
+        ({attrs, align, background}) => {
+            const table = createTable([createRow(createCell(attrs))]);
+            const source = readValidMatrixSlice(new Slice(Fragment.from(table), 0, 0));
+            const target = createCell({
+                'data-bg': 'yellow-light',
+                'data-cell-align': 'cell-align-bottom-left',
+            });
+            const cell = createMatrixCell(schema, yfmTableMatrix, {
+                source: source.cells[0],
+                contributions: source.cells,
+                origin: source,
+                rect: source.cells[0].rect,
+                target: {table: createTable([createRow(target)]), cell: target},
+            });
+
+            expect(cell?.attrs).toMatchObject({'data-bg': background, 'data-cell-align': align});
+            expect(cell?.textContent).toBe('A');
+        },
+    );
+
+    it('should merge Markdown horizontal alignment with target vertical alignment', () => {
+        const table = markupParser.parse('| H |\n| ---: |\n| A |').firstChild;
+        assert(table);
+        const geometry = getTableGeometry(table);
+        assert(geometry);
+        const source = extractTableMatrix(geometry, {
+            top: 1,
+            left: 0,
+            bottom: 2,
+            right: 1,
+        });
+        assert(source);
+        const target = createCell({
+            'data-bg': 'yellow-light',
+            'data-cell-align': 'cell-align-bottom-left',
+        });
+        const cell = createMatrixCell(schema, yfmTableMatrix, {
+            source: source.cells[0],
+            contributions: source.cells,
+            origin: source,
+            rect: source.cells[0].rect,
+            target: {table: createTable([createRow(target)]), cell: target},
+        });
+
+        expect(cell?.attrs).toMatchObject({
+            'data-bg': 'yellow-light',
+            'data-cell-align': 'cell-align-bottom-right',
+        });
+        expect(cell?.textContent).toBe('A');
     });
 
     it('should repair spans, row widths and header count after paste transforms', () => {

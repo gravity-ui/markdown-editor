@@ -480,6 +480,78 @@ describe('matrix clipboard integration', () => {
         expect(editor.doc.eq(pasted)).toBe(true);
     });
 
+    it.each([
+        {name: 'Markdown', markup: '| A | B |\n| --- | --- |\n| C | D |'},
+        {name: 'YFM', markup: '#|\n|| A | B ||\n|| C | D ||\n|#'},
+    ])('should grow a $name table in one undo event and select only pasted cells', ({markup}) => {
+        const editor = createMetadataEditor(markup);
+        setTableMetadata(editor);
+        selectCells(editor, 3);
+        const before = editor.view.state;
+
+        editor.view.pasteHTML(
+            '<table><tr><td>X</td><td>Y</td></tr><tr><td>Z</td><td>W</td></tr></table>',
+        );
+
+        const pasted = editor.view.state;
+        expect(cellTexts(editor)).toEqual(['A', 'B', '', 'C', 'X', 'Y', '', 'Z', 'W']);
+        expect(pasted.selection).toBeInstanceOf(TableCellSelection);
+        expect(pasted.selection.ranges).toHaveLength(4);
+        expect(undoDepth(pasted)).toBe(undoDepth(before) + 1);
+        expect(editor.doc.child(0).attrs).toEqual(before.doc.child(0).attrs);
+        expect(undo(editor.view.state, editor.view.dispatch)).toBe(true);
+        expect(editor.doc.eq(before.doc)).toBe(true);
+        expect(editor.view.state.selection.eq(before.selection)).toBe(true);
+        expect(redo(editor.view.state, editor.view.dispatch)).toBe(true);
+        expect(editor.doc.eq(pasted.doc)).toBe(true);
+        expect(editor.view.state.selection.eq(pasted.selection)).toBe(true);
+        editor.doc.check();
+    });
+
+    it.each([false, true])(
+        'should merge final parsed source formatting after transform=%s',
+        (transform) => {
+            const editor = createEditor({initialContent: '#|\n|| A ||\n|#'});
+            const cell = tableCells(editor)[0];
+            editor.view.dispatch(
+                editor.view.state.tr.setNodeMarkup(cell.offset, undefined, {
+                    ...cell.node.attrs,
+                    'data-cell-align': 'cell-align-bottom-left',
+                    'data-bg': 'yellow',
+                }),
+            );
+            selectCells(editor, 0);
+            if (transform)
+                editor.view.setProps({
+                    transformPasted(slice) {
+                        const table = slice.content.child(0);
+                        const body = table.child(0);
+                        const row = body.child(0);
+                        const source = row.child(0);
+                        const replacement = source.type.create(
+                            {...source.attrs, 'data-cell-align': null, 'data-bg': 'blue'},
+                            source.content,
+                        );
+                        const updatedRow = row.copy(Fragment.from(replacement));
+                        const updatedBody = body.copy(Fragment.from(updatedRow));
+                        return new Slice(
+                            Fragment.from(table.copy(Fragment.from(updatedBody))),
+                            0,
+                            0,
+                        );
+                    },
+                });
+
+            editor.view.pasteHTML('<table><tr><td style="text-align: right">X</td></tr></table>');
+
+            expect(tableCells(editor)[0].node.attrs).toMatchObject({
+                'data-cell-align': transform ? 'cell-align-bottom-left' : 'cell-align-top-right',
+                'data-bg': transform ? 'blue' : 'yellow',
+            });
+            expect(cellTexts(editor)).toEqual(['X']);
+        },
+    );
+
     it('should keep synchronous normalization in the paste undo event', () => {
         const editor = createEditor({
             extra: (builder) =>

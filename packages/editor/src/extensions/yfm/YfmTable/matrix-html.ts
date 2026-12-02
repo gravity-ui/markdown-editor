@@ -39,27 +39,56 @@ export function serializeYfmCell(
     source: TableMatrixSource,
     cell: TableMatrixCell,
 ): HTMLTableCellElement {
-    const {[YfmTableAttr.CellAlign]: align, [YfmTableAttr.CellBg]: background} =
-        normalizeYfmCellAttrs(cell.node);
     const headers = yfmHeaderRows(source.table);
     if (headers === null) throw new RangeError('Invalid table cell');
     const element = document.createElement(source.rows[cell.rect.top] < headers ? 'th' : 'td');
+    writeYfmCellAttrs(element, cell.node);
+    return element;
+}
+
+export function writeYfmCellAttrs(element: HTMLTableCellElement, node: Node): void {
+    const {[YfmTableAttr.CellAlign]: align, [YfmTableAttr.CellBg]: background} =
+        normalizeYfmCellAttrs(node);
     if (align) {
         element.setAttribute(YfmTableAttr.CellAlign, align);
         const match = /^cell-align-(top|middle|bottom)-(left|center|right)$/.exec(align);
         if (align === 'cell-align-center') {
-            element.style.textAlign = 'center';
-            element.style.verticalAlign = 'middle';
+            element.style.setProperty('text-align', 'center');
+            element.style.setProperty('vertical-align', 'middle');
         } else if (match) {
-            element.style.textAlign = match[2];
-            element.style.verticalAlign = match[1];
+            element.style.setProperty('text-align', match[2]);
+            element.style.setProperty('vertical-align', match[1]);
         } else if (/^(left|center|right)$/.test(align)) {
-            element.style.textAlign = align;
+            element.style.setProperty('text-align', align);
         }
     }
     if (background) {
         element.setAttribute(YfmTableAttr.CellBg, background);
-        element.style.backgroundColor = background;
+        element.style.setProperty('background-color', background);
     }
-    return element;
+}
+
+export function mergeCellStyles(
+    target: HTMLElement,
+    source: HTMLTableCellElement,
+): HTMLTableCellElement {
+    const result = source.cloneNode(false) as HTMLTableCellElement;
+    result.removeAttribute('style');
+    for (const element of [target, source]) {
+        for (const [attribute, property] of [
+            ['align', 'text-align'],
+            ['valign', 'vertical-align'],
+            ['bgcolor', 'background-color'],
+        ]) {
+            const value = element.getAttribute(attribute);
+            if (value) result.style.setProperty(property, value);
+        }
+        for (const property of Array.from(element.style))
+            result.style.setProperty(
+                property,
+                element.style.getPropertyValue(property),
+                element.style.getPropertyPriority(property),
+            );
+    }
+    return result;
 }

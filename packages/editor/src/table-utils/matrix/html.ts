@@ -17,7 +17,7 @@ export function createCellInput(input: Omit<TableMatrixCellInput, 'html'>): Tabl
     return {
         ...input,
         get html() {
-            html ??= cellSpans(cellShell(originSource(input.origin), input.source), input.source);
+            html ??= cellSpans(cellShell(input.origin, input.source), input.source);
             return html;
         },
     };
@@ -54,10 +54,10 @@ export function serializeMatrixHtml(
     ).outerHTML;
 }
 
-function cellShell(source: TableMatrixSource, cell: TableMatrixCell): globalThis.Node {
+function cellShell(source: TableMatrixOrigin, cell: TableMatrixCell): globalThis.Node {
     const clipboard = source.table.type.spec.tableMatrix?.clipboard;
     const node = cell.node;
-    if (clipboard?.cellToHTML) return clipboard.cellToHTML(source, cell);
+    if (clipboard?.cellToHTML) return clipboard.cellToHTML(originSource(source), cell);
     const toDOM = node.type.spec.toDOM;
     if (!toDOM) throw new RangeError('Missing table cell serializer');
     return DOMSerializer.renderSpec(document, toDOM(node)).dom;

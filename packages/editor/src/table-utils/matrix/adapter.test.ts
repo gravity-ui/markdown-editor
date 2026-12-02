@@ -150,6 +150,66 @@ describe('table adapter helper', () => {
         expect(tr.doc.firstChild?.firstChild?.firstChild?.attrs.cellData).toBeNull();
     });
 
+    it.each([
+        {align: null, background: 'blue'},
+        {align: 'left', background: null},
+    ])('should preserve native cell attributes: %j', ({align, background}) => {
+        const schema = customSchema({cell: styledCellSpec()});
+        const table = schema.node(
+            'table',
+            null,
+            schema.node('row', null, [
+                schema.node(
+                    'cell',
+                    {align, background, cellData: {id: 'source'}},
+                    schema.text('X'),
+                ),
+                schema.node(
+                    'cell',
+                    {align: 'right', background: 'yellow', cellData: 'target'},
+                    schema.text('old'),
+                ),
+            ]),
+        );
+        const source = copySource(table, {top: 0, left: 0, bottom: 1, right: 1});
+        const {state, selection} = selectCells(schema.node('doc', null, table), 0, 1);
+
+        const tr = prepareMatrixPaste(state, source, resolveMatrixTarget(selection));
+
+        expect(tr?.doc.firstChild?.firstChild?.lastChild?.attrs).toEqual({
+            align,
+            background,
+            cellData: {id: 'source'},
+        });
+        expect(tr?.doc.textContent).toBe('XX');
+    });
+
+    it('should use defaults for new empty cells and rows', () => {
+        const schema = customSchema({cell: styledCellSpec()});
+        const cell = schema.node(
+            'cell',
+            {align: 'right', background: 'yellow', cellData: 'old'},
+            schema.text('X'),
+        );
+        const row = schema.node('row', {rowData: 'old'}, [cell, cell]);
+        const table = schema.node('table', null, [row, row]);
+        const source = copySource(table, {top: 0, left: 0, bottom: 2, right: 2});
+        const {state, selection} = selectCells(schema.node('doc', null, table), 1, 1);
+
+        const tr = prepareMatrixPaste(state, source, resolveMatrixTarget(selection));
+
+        assert(tr);
+        const result = tr.doc.child(0);
+        expect(getTableGeometry(result)).toMatchObject({width: 3, height: 3});
+        expect(result.child(2).attrs.rowData).toBeNull();
+        for (const empty of [result.child(0).child(2), result.child(2).child(0)]) {
+            expect(empty.textContent).toBe('');
+            expect(empty.attrs).toEqual({align: 'left', background: null, cellData: null});
+        }
+        expect(result.child(1).child(1).attrs.cellData).toBe('old');
+        result.check();
+    });
+
     it('should reject a span when the destination schema has no span attribute', () => {
         const adapter = createTableAdapter({
             table: 'plainTable',
@@ -181,18 +241,27 @@ describe('table adapter helper', () => {
         expect(tr.doc.child(1).toJSON()).toEqual(table.toJSON());
     });
 
-    it('should import schema HTML attributes by rule priority while keeping matrix spans', () => {
+    it('should import HTML attributes by rule priority while keeping matrix spans', () => {
         const schema = customSchema({
             cell: {
                 content: 'text*',
-                attrs: {align: {default: null}, colspan: {default: 1}},
+                attrs: {
+                    align: {default: null},
+                    background: {default: 'yellow'},
+                    colspan: {default: 1},
+                },
+                toDOM: () => ['td', {style: 'background-color: yellow'}, 0],
                 parseDOM: [
                     {tag: 'td', attrs: {align: 'left'}},
                     {tag: 'td', priority: 70, getAttrs: () => false},
                     {
                         tag: 'td',
                         priority: 60,
-                        getAttrs: (dom) => ({align: dom.style.textAlign, colspan: 99}),
+                        getAttrs: (dom) => ({
+                            align: dom.style.textAlign,
+                            background: dom.style.backgroundColor || null,
+                            colspan: 99,
+                        }),
                     },
                 ],
             },
@@ -210,7 +279,11 @@ describe('table adapter helper', () => {
 
         assert(tr);
         expect(tr.doc.textContent).toBe('XCD');
-        expect(tr.doc.child(0).child(0).child(0).attrs).toEqual({align: 'right', colspan: 2});
+        expect(tr.doc.child(0).child(0).child(0).attrs).toEqual({
+            align: 'right',
+            background: null,
+            colspan: 2,
+        });
         tr.doc.check();
     });
 
@@ -356,4 +429,28 @@ function selectCells(doc: Node, row: number, column: number, lastColumn = column
     assert(cell && last);
     const selection = TableCellSelection.create(doc, cell.offset, last.offset);
     return {selection, state: EditorState.create({doc, selection})};
+}
+
+function styledCellSpec(): NodeSpec {
+    return {
+        content: 'text*',
+        attrs: {align: {default: 'left'}, background: {default: null}, cellData: {default: null}},
+        toDOM(node) {
+            const element = document.createElement('td');
+            element.setAttribute('data-kind', 'styled');
+            element.style.textAlign = node.attrs.align ?? '';
+            element.style.backgroundColor = node.attrs.background ?? '';
+            return {dom: element, contentDOM: element};
+        },
+        parseDOM: [
+            {
+                tag: 'td[data-kind]',
+                getAttrs: (dom) => ({
+                    align: dom.style.textAlign || 'left',
+                    background: dom.style.backgroundColor || null,
+                    cellData: dom.getAttribute('data-id') || 'default-id',
+                }),
+            },
+        ],
+    };
 }

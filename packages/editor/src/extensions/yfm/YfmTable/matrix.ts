@@ -25,8 +25,10 @@ import {getCellAttrs, getTableAttrs} from './YfmTableSpecs/dom';
 import {createYfmTableGeometry, hasSupportedYfmTableSize, readYfmSpan} from './geometry';
 import {
     countYfmHeaderRows,
+    mergeCellStyles,
     normalizeYfmCellAttrs,
     serializeYfmCell,
+    writeYfmCellAttrs,
     yfmHeaderRows,
 } from './matrix-html';
 
@@ -69,6 +71,18 @@ function createCellSpec(schema: Schema, input: TableMatrixCellInput) {
     if (!type) return null;
     const native = input.origin.table.type === schema.nodes[YfmTableNode.Table];
     const attrs = native ? normalizeYfmCellAttrs(input.source.node) : getCellAttrs(input.html);
+    if (input.target) {
+        const target = document.createElement('td');
+        writeYfmCellAttrs(target, input.target.cell);
+        const source = native ? document.createElement('td') : input.html;
+        if (native) writeYfmCellAttrs(source, input.source.node);
+        const merged = getCellAttrs(mergeCellStyles(target, source));
+        attrs[YfmTableAttr.CellAlign] =
+            merged[YfmTableAttr.CellAlign] ?? attrs[YfmTableAttr.CellAlign];
+        attrs[YfmTableAttr.CellBg] =
+            merged[YfmTableAttr.CellBg] ??
+            normalizeYfmCellAttrs(input.target.cell)[YfmTableAttr.CellBg];
+    }
     const {rect} = input;
     return {
         type,
