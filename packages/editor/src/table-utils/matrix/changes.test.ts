@@ -44,6 +44,42 @@ describe('table changes', () => {
     );
 
     it.each([false, true])(
+        'should grow rows and columns without losing unchanged cells with wrappers=%s',
+        (wrapped) => {
+            const {schema, table} = customTable(wrapped);
+            const before = table([
+                ['A', 'B'],
+                ['C', 'D'],
+            ]);
+            const after = table([
+                ['A', 'B', ''],
+                ['C', 'X', 'Y'],
+                ['', 'Z', 'W'],
+            ]);
+            const doc = schema.node('doc', null, before);
+            const kept = geometry(before).cellAt(1, 0);
+            const result = geometry(after).cellAt(1, 0);
+            assert(kept && result);
+            const decorations = DecorationSet.create(doc, [
+                Decoration.node(kept.offset, kept.offset + kept.node.nodeSize, {class: 'keep'}),
+            ]);
+            const state = EditorState.create({doc});
+            const pending = state.tr.insertText('!', kept.offset + 1).steps[0];
+            const tr = state.tr;
+
+            expect(applyTableChanges(tr, 0, after)).toBe(true);
+
+            expect(tr.doc.firstChild?.eq(after)).toBe(true);
+            expect(tr.mapping.mapResult(kept.offset + 1).deleted).toBe(false);
+            expect(tr.mapping.map(kept.offset + 1)).toBe(result.offset + 1);
+            expect(decorations.map(tr.mapping, tr.doc).find()).toHaveLength(1);
+            const mapped = pending.map(tr.mapping);
+            assert(mapped);
+            expect(mapped.apply(tr.doc).doc?.textContent).toBe('AB!CXYZW');
+        },
+    );
+
+    it.each([false, true])(
         'should cut equal rows and keep the surviving row with wrappers=%s',
         (wrapped) => {
             const {schema, table} = customTable(wrapped);
@@ -173,7 +209,7 @@ function customTable(wrapped: boolean, footer = false) {
                     schema.node(
                         'cell',
                         {color: top === 0 && left === 0 ? color : null},
-                        schema.text(text),
+                        text ? schema.text(text) : undefined,
                     ),
                 ),
             ),

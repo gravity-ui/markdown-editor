@@ -57,7 +57,7 @@ export function createTableAdapter(options: TableAdapterOptions): {
             const rowNodes = createTableRows(
                 rowType,
                 rows,
-                rows.map((_, index) => sourceRows.maybeChild(origin.rows[index]) ?? undefined),
+                origin.rows.map((index) => sourceRows.maybeChild(index) ?? undefined),
             );
             if (!rowNodes) return null;
             let content = Fragment.from(rowNodes);

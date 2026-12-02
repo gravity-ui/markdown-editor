@@ -18,7 +18,7 @@ export type TableBuildOrigin = TableMatrixOrigin & {
 export type TableBuildInput = {
     operation: 'create' | 'update';
     rows: readonly (readonly Node[])[];
-    // For updates, table is the existing table and rows map to its retained rows.
+    // For updates, rows map retained rows of the existing table; appended rows have no entry.
     origin: TableBuildOrigin;
 };
 

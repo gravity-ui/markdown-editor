@@ -1,12 +1,13 @@
 import {Fragment, type Node} from 'prosemirror-model';
 import type {EditorState, Transaction} from 'prosemirror-state';
 
-import {type CellRect, type MappedCell, getTableGeometry} from '../cell-selection/geometry';
+import {type CellRect, type TableGeometry, getTableGeometry} from '../cell-selection/geometry';
 import {contains, intersects} from '../cell-selection/rect';
 
 import {applyTableChanges} from './changes';
 import {createMatrixCell, createMatrixTable} from './create';
 import {createBuildOrigin} from './html';
+import {MAX_ADDED_TABLE_CELLS} from './rows';
 import {selectMatrixResult} from './selection';
 import {normalizeTableMatrix} from './source';
 import {getTableCells} from './structure';
@@ -22,8 +23,12 @@ export function prepareMatrixPaste(
         const source = normalizeTableMatrix(input);
         if (!source || target.kind === 'ordinary') return null;
         if (target.kind === 'table') {
-            const tr = pasteIntoTable(state, source, target);
-            if (tr) return tr;
+            try {
+                const tr = pasteIntoTable(state, source, target);
+                if (tr) return tr;
+            } catch {
+                // A table that cannot grow may still be inserted after the target.
+            }
         }
         return insertStandaloneTable(state, source, target);
     } catch {
@@ -40,9 +45,24 @@ function pasteIntoTable(
     const adapter = geometry.table.type.spec.tableMatrix;
     if (!adapter) return null;
     if (!adapter.read(geometry.table)) return null;
+    const height = Math.max(geometry.height, row + source.height);
+    const width = Math.max(geometry.width, column + source.width);
+    const overlap =
+        Math.min(source.height, geometry.height - row) *
+        Math.min(source.width, geometry.width - column);
+    const added =
+        height * width - geometry.height * geometry.width - source.height * source.width + overlap;
+    if (!Number.isSafeInteger(added) || added > MAX_ADDED_TABLE_CELLS) return null;
     const {area, groups} = projectSource(source, target);
-    const rows: {node: Node; rect: CellRect}[][] = Array.from({length: geometry.height}, () => []);
-    for (const owner of getTableCells(geometry)) {
+    const original: TableMatrixSource = {
+        table: geometry.table,
+        width: geometry.width,
+        height: geometry.height,
+        rows: Array.from({length: geometry.height}, (_, index) => index),
+        cells: getTableCells(geometry),
+    };
+    const rows: {node: Node; rect: CellRect}[][] = Array.from({length: height}, () => []);
+    for (const owner of original.cells) {
         if (!intersects(owner.rect, area))
             rows[owner.rect.top].push({node: owner.node, rect: owner.rect});
     }
@@ -55,15 +75,28 @@ function pasteIntoTable(
         if (!node) return null;
         rows[group.rect.top].push({node, rect: group.rect});
     }
+    for (let top = 0; top < height; top++) {
+        for (let left = top < geometry.height ? geometry.width : 0; left < width; left++) {
+            const rect = {top, left, bottom: top + 1, right: left + 1};
+            if (intersects(rect, area)) continue;
+            const template = nearestCell(geometry, rect);
+            const node = createMatrixCell(state.schema, adapter, {
+                source: {rect, node: template.node.type.create()},
+                contributions: [],
+                origin: original,
+                rect,
+                target: {table: geometry.table, cell: template.node},
+            });
+            if (!node) return null;
+            rows[top].push({node, rect});
+        }
+    }
     const snapshot = adapter.buildTable(state.schema, {
         operation: 'update',
         rows: rows.map((cells) =>
             cells.sort((a, b) => a.rect.left - b.rect.left).map((cell) => cell.node),
         ),
-        origin: createBuildOrigin({
-            table: geometry.table,
-            rows: Array.from({length: geometry.height}, (_, index) => index),
-        }),
+        origin: createBuildOrigin(original),
     });
     if (!snapshot) return null;
     const tr = state.tr;
@@ -95,34 +128,38 @@ function projectSource(
     const area = {
         top: row,
         left: column,
-        bottom: Math.min(row + source.height, geometry.height),
-        right: Math.min(column + source.width, geometry.width),
+        bottom: row + source.height,
+        right: column + source.width,
     };
     const projected = source.cells.map((cell) => ({
         cell,
         rect: {
-            top: Math.min(row + cell.rect.top, geometry.height - 1),
-            left: Math.min(column + cell.rect.left, geometry.width - 1),
-            bottom: Math.min(row + cell.rect.bottom, geometry.height),
-            right: Math.min(column + cell.rect.right, geometry.width),
+            top: row + cell.rect.top,
+            left: column + cell.rect.left,
+            bottom: row + cell.rect.bottom,
+            right: column + cell.rect.right,
         },
     }));
-    const preserveGrid =
-        geometry.cellsInRect(area).some((cell) => !contains(area, cell.rect)) ||
-        // Moving a cell's start onto the table edge makes it overlap another cell.
-        source.cells.some(
-            ({rect}) => row + rect.top >= geometry.height || column + rect.left >= geometry.width,
-        );
+    const preserveGrid = geometry.cellsInRect(area).some((cell) => !contains(area, cell.rect));
     const groups: CellGroup[] = [];
     if (preserveGrid) {
-        const owners = new Map<MappedCell, CellGroup>();
+        const owners = new Map<string, CellGroup>();
         for (const {cell, rect} of projected) {
-            const first = geometry.cellAt(rect.top, rect.left)!;
+            const first = geometry.cellAt(rect.top, rect.left)?.rect ?? rect;
             for (let targetRow = rect.top; targetRow < rect.bottom; targetRow++) {
                 for (let targetColumn = rect.left; targetColumn < rect.right; targetColumn++) {
-                    const owner = geometry.cellAt(targetRow, targetColumn)!;
-                    if (!owners.has(owner)) {
-                        owners.set(owner, {
+                    const owner = geometry.cellAt(targetRow, targetColumn) ?? {
+                        rect: {
+                            top: targetRow,
+                            left: targetColumn,
+                            bottom: targetRow + 1,
+                            right: targetColumn + 1,
+                        },
+                        node: nearestCell(geometry, {top: targetRow, left: targetColumn}).node,
+                    };
+                    const key = `${owner.rect.top}:${owner.rect.left}`;
+                    if (!owners.has(key)) {
+                        owners.set(key, {
                             rect: owner.rect,
                             target: owner.node,
                             source: cell,
@@ -131,7 +168,8 @@ function projectSource(
                     }
                 }
             }
-            const group = owners.get(first)!;
+            const group = owners.get(`${first.top}:${first.left}`);
+            if (!group) throw new RangeError('Missing projected cell');
             if (!group.contributions.length) group.source = cell;
             group.contributions.push(cell);
         }
@@ -140,13 +178,22 @@ function projectSource(
         for (const {cell, rect} of projected) {
             groups.push({
                 rect,
-                target: geometry.cellAt(rect.top, rect.left)!.node,
+                target: nearestCell(geometry, rect).node,
                 source: cell,
                 contributions: [cell],
             });
         }
     }
     return {area, groups};
+}
+
+function nearestCell(geometry: TableGeometry, rect: Pick<CellRect, 'top' | 'left'>) {
+    const cell = geometry.cellAt(
+        Math.min(rect.top, geometry.height - 1),
+        Math.min(rect.left, geometry.width - 1),
+    );
+    if (!cell) throw new RangeError('Missing target cell');
+    return cell;
 }
 
 function insertStandaloneTable(

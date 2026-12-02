@@ -170,21 +170,226 @@ describe('matrix paste', () => {
         expectValidTable(tr.doc);
     });
 
-    it('should clamp both axes independently in row-major source order', () => {
+    it('should grow Markdown rows and columns once while keeping column alignment', () => {
         const tr = paste(
-            '| A | B | C |\n| --- | --- | --- |\n| D | E | F |\n| G | H | I |',
-            '| H1 | H2 | H3 |\n| --- | --- | --- |\n| X | old | old |\n| Y | old | old |',
+            '| A | B | C |\n| :---: | :---: | :---: |\n| D | E | F |\n| G | H | I |',
+            '| H1 | H2 | H3 |\n| :--- | :---: | ---: |\n| X | old | old |\n| Y | old | old |',
             [1, 1],
         )!;
 
         expect(tr.doc).toMatchNode(
             markupParser.parse(
-                '| H1 | H2 | H3 |\n| --- | --- | --- |\n| X | A | B C |\n| Y | D G | E F H I |',
+                '| H1 | H2 | H3 | |\n| :--- | :---: | ---: | ---: |\n| X | A | B | C |\n| Y | D | E | F |\n| | G | H | I |',
             ),
         );
-        expect(tr.selection.ranges).toHaveLength(4);
+        expect(tr.selection.ranges).toHaveLength(9);
         expectValidTable(tr.doc);
     });
+
+    it('should base all new cells on original neighbors and merge source formatting', () => {
+        const doc = markupParser.parse('#|\n|| A | B ||\n|| C | D ||\n|#');
+        const geometry = getTableGeometry(doc.child(0));
+        assert(geometry);
+        const setup = EditorState.create({doc}).tr;
+        for (const [index, cell] of geometry
+            .cellsInRect({top: 0, left: 0, bottom: 2, right: 2})
+            .entries()) {
+            setup.setNodeMarkup(cell.offset, undefined, {
+                ...cell.node.attrs,
+                'data-bg': ['green', 'yellow', 'blue', 'red'][index],
+                'data-cell-align': 'cell-align-bottom-left',
+            });
+        }
+        const state = matrixState(setup.doc, [1, 1]);
+        const source = readSource('#|\n|| X | Y ||\n|| Z | W ||\n|#');
+        const input = {
+            ...source,
+            cells: source.cells.map((cell, index) => ({
+                ...cell,
+                node: cell.node.type.create(
+                    {
+                        ...cell.node.attrs,
+                        'data-bg': ['yellow', null, 'blue', null][index],
+                        'data-cell-align': index === 0 ? 'cell-align-top-right' : null,
+                    },
+                    cell.node.content,
+                ),
+            })),
+        };
+
+        const tr = prepareMatrixPaste(state, input, resolveMatrixTarget(state.selection));
+        assert(tr);
+        const result = getTableGeometry(tr.doc.child(0));
+        assert(result);
+        const cells = result.cellsInRect({top: 0, left: 0, bottom: 3, right: 3});
+
+        expect(cells.map((cell) => cell.node.attrs['data-bg'])).toEqual([
+            'green',
+            'yellow',
+            'yellow',
+            'blue',
+            'yellow',
+            'red',
+            'blue',
+            'blue',
+            'red',
+        ]);
+        expect(result.cellAt(1, 1)?.node.attrs['data-cell-align']).toBe('cell-align-top-right');
+        expect(result.cellAt(2, 2)?.node.attrs['data-cell-align']).toBe('cell-align-bottom-left');
+        expect(tr.selection.ranges).toHaveLength(4);
+        tr.doc.check();
+        const restored = getTableGeometry(
+            markupParser.parse(serializer.serialize(tr.doc)).child(0),
+        );
+        assert(restored);
+        expect(restored.table.textContent).toBe(tr.doc.textContent);
+        expect(
+            restored
+                .cellsInRect({top: 0, left: 0, bottom: 3, right: 3})
+                .map((cell) => cell.node.attrs),
+        ).toEqual(cells.map((cell) => cell.node.attrs));
+    });
+
+    it('should merge only the first source formatting when combining content in a destination span', () => {
+        const doc = markupParser.parse('#|\n|| old ||\n|| ^ ||\n|| ^ ||\n|#');
+        const destination = getTableGeometry(doc.child(0))?.cellAt(0, 0);
+        assert(destination);
+        const setup = EditorState.create({doc}).tr.setNodeMarkup(destination.offset, undefined, {
+            ...destination.node.attrs,
+            'data-bg': 'yellow',
+        });
+        const state = matrixState(setup.doc);
+        const source = readSource('#|\n|| X ||\n|| Y ||\n|#');
+        const input = {
+            ...source,
+            cells: source.cells.map((cell, index) => ({
+                ...cell,
+                node: cell.node.type.create(
+                    {...cell.node.attrs, 'data-bg': index ? 'red' : null},
+                    cell.node.content,
+                ),
+            })),
+        };
+
+        const tr = prepareMatrixPaste(state, input, resolveMatrixTarget(state.selection));
+        assert(tr);
+        const result = getTableGeometry(tr.doc.child(0))?.cellAt(0, 0);
+        assert(result);
+
+        expect(result.node.textContent).toBe('XY');
+        expect(result.node.attrs['data-bg']).toBe('yellow');
+        expect(result.rect).toEqual({top: 0, left: 0, bottom: 3, right: 1});
+    });
+
+    it('should keep a partial destination merge while adding unmerged cells', () => {
+        const tr = paste('#|\n|| X | > | Y | > ||\n|#', '#|\n|| A | B ||\n|| ^ | D ||\n|#');
+        assert(tr);
+
+        expect(tr.doc).toMatchNode(markupParser.parse('#|\n|| X | | Y | ||\n|| ^ | D | | ||\n|#'));
+        expect(tr.selection).toBeInstanceOf(TextSelection);
+        expect(tr.selection.$from.parent.textContent).toBe('X');
+        expectValidTable(tr.doc);
+    });
+
+    it('should preserve original metadata and header rows without copying them into appended rows', () => {
+        const names = ['yfm_table', 'yfm_tbody', 'yfm_tr', 'yfm_td'];
+        const custom = new Schema({
+            nodes: names.reduce(
+                (nodes, name) =>
+                    nodes.update(name, {
+                        ...schema.nodes[name].spec,
+                        attrs: {...schema.nodes[name].spec.attrs, payload: {default: null}},
+                    }),
+                schema.spec.nodes,
+            ),
+            marks: schema.spec.marks,
+        });
+        const original = custom.nodeFromJSON(
+            markupParser.parse('#|\n|| A | B ||\n|| C | D ||\n|#').toJSON(),
+        );
+        const setup = EditorState.create({doc: original}).tr;
+        original.descendants((node, pos) => {
+            if (names.includes(node.type.name))
+                setup.setNodeMarkup(pos, undefined, {
+                    ...node.attrs,
+                    payload: node.type.name,
+                    ...(node.type.name === 'yfm_table' ? {'data-header-rows': 2} : {}),
+                });
+        });
+        const state = matrixState(setup.doc, [1, 1]);
+        const source = custom.nodeFromJSON(
+            markupParser.parse('#|\n|| X | Y ||\n|| Z | W ||\n|#').child(0).toJSON(),
+        );
+        const sourceGeometry = getTableGeometry(source);
+        assert(sourceGeometry);
+        const input = extractTableMatrix(sourceGeometry, {
+            top: 0,
+            left: 0,
+            bottom: 2,
+            right: 2,
+        });
+        assert(input);
+
+        const tr = prepareMatrixPaste(state, input, resolveMatrixTarget(state.selection));
+        assert(tr);
+        const table = tr.doc.child(0);
+        const body = table.child(0);
+        const cells = getTableGeometry(table);
+        assert(cells);
+
+        expect(table.attrs).toMatchObject({payload: 'yfm_table', 'data-header-rows': 2});
+        expect(body.attrs.payload).toBe('yfm_tbody');
+        expect([0, 1, 2].map((row) => body.child(row).attrs.payload)).toEqual([
+            'yfm_tr',
+            'yfm_tr',
+            null,
+        ]);
+        expect(cells.cellAt(0, 0)?.node.attrs.payload).toBe('yfm_td');
+        expect(cells.cellAt(0, 2)?.node.attrs.payload).toBeNull();
+        expect(cells.cellAt(2, 0)?.node.attrs.payload).toBeNull();
+        tr.doc.check();
+    });
+
+    it.each([10000, 10001])(
+        'should limit new empty cells outside the paste area to 10000: %s',
+        (extra) => {
+            const target = markupParser.parse('#|\n|| A ||\n|| B ||\n|#');
+            const cell = schema.node('yfm_td', null, schema.node('paragraph'));
+            const source = schema.nodes.yfm_table.create(
+                null,
+                schema.nodes.yfm_tbody.create(
+                    null,
+                    schema.nodes.yfm_tr.create(
+                        null,
+                        Array.from({length: extra + 1}, () => cell),
+                    ),
+                ),
+            );
+            const sourceGeometry = getTableGeometry(source);
+            assert(sourceGeometry);
+            const input = extractTableMatrix(sourceGeometry, {
+                top: 0,
+                left: 0,
+                bottom: 1,
+                right: extra + 1,
+            });
+            assert(input);
+            const state = matrixState(target, [1, 0]);
+
+            const tr = prepareMatrixPaste(state, input, resolveMatrixTarget(state.selection));
+            assert(tr);
+
+            expect(tr.doc.childCount).toBe(extra === 10000 ? 1 : 2);
+            if (extra === 10000) {
+                expect(getTableGeometry(tr.doc.child(0))?.width).toBe(10001);
+                expect(tr.selection.ranges).toHaveLength(10001);
+            } else {
+                expect(tr.doc.firstChild).toBe(target.firstChild);
+                expect(tr.doc.lastChild).toMatchNode(source);
+            }
+            tr.doc.check();
+        },
+    );
 
     it('should transfer source spans and keep fully covered rows', () => {
         const tr = paste(
@@ -207,10 +412,10 @@ describe('matrix paste', () => {
             expected: '#|\n|| X | > ||\n|| ^ | ^ ||\n|#',
         },
         {
-            name: 'discard source spans when their clamped projection overlaps',
+            name: 'append columns without discarding source spans',
             source: '#|\n|| A | > | B ||\n|#',
             destination: '#|\n|| old | old ||\n|#',
-            expected: '#|\n|| A | B ||\n|#',
+            expected: '#|\n|| A | > | B ||\n|#',
         },
         {
             name: 'replace a fully covered destination merge with the source grid',
@@ -219,10 +424,10 @@ describe('matrix paste', () => {
             expected: '#|\n|| A | B ||\n|| C | D ||\n|#',
         },
         {
-            name: 'shrink a source span at the edge without expanding the table',
+            name: 'append columns to fit a source span',
             source: '#|\n|| A | > | > ||\n|#',
             destination: '#|\n|| old | old ||\n|#',
-            expected: '#|\n|| A | > ||\n|#',
+            expected: '#|\n|| A | > | > ||\n|#',
         },
     ])('should $name', ({source, destination, expected}) => {
         const tr = paste(source, destination)!;
@@ -260,7 +465,9 @@ describe('matrix paste', () => {
                 ),
             })),
         };
-        const state = matrixState(markupParser.parse('#|\n|| old | old | old ||\n|#'));
+        const state = matrixState(
+            markupParser.parse('#|\n|| old | old | old ||\n|| ^ | ^ | ^ ||\n|| ^ | ^ | ^ ||\n|#'),
+        );
 
         const tr = prepareMatrixPaste(state, source, resolveMatrixTarget(state.selection))!;
         const geometry = getTableGeometry(tr.doc.firstChild!)!;
