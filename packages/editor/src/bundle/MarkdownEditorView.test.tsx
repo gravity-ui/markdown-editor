@@ -1,22 +1,34 @@
 import {type DependencyList, createRef, useLayoutEffect} from 'react';
 
 import {searchPanelOpen} from '@codemirror/search';
-import {EditorView} from '@codemirror/view';
+import {EditorView, ViewPlugin} from '@codemirror/view';
 import {ThemeProvider, Toaster, ToasterProvider} from '@gravity-ui/uikit';
 import {type Root, createRoot} from 'react-dom/client';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
-import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
+import {afterEach, assert, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {configure} from 'src/configure';
 import {Logger2, globalLogger} from 'src/logger';
+import {ReactRendererFacet} from 'src/markup/codemirror/react-facet';
 import {Action, formatter} from 'src/shortcuts';
 import {ToolbarDataType} from 'src/toolbar';
 
 import {MarkdownEditorView, type MarkdownEditorViewProps} from './MarkdownEditorView';
 import {MarkdownEditorProvider, useMarkdownEditorContext} from './context';
+import {
+    type MarkdownMarkupEditorInstance,
+    MarkdownMarkupEditorView,
+    useMarkdownMarkupEditorContext,
+} from './markup/public';
 import type {MarkdownEditorInstance, MarkdownEditorOptions} from './types';
 import {useMarkdownEditor} from './useMarkdownEditor';
+import {
+    type MarkdownWysiwygEditorEvents,
+    type MarkdownWysiwygEditorInstance,
+    MarkdownWysiwygEditorView,
+    useMarkdownWysiwygEditorContext,
+} from './wysiwyg/public';
 
 type HarnessProps = {
     options: MarkdownEditorOptions;
@@ -29,6 +41,18 @@ describe('MarkdownEditorView', () => {
     let root: Root;
     let container: HTMLDivElement;
     let testEditor: MarkdownEditorInstance;
+    let markup: MarkdownMarkupEditorInstance;
+    let wysiwyg: MarkdownWysiwygEditorInstance;
+    const contextItem = {
+        id: 'read-mode-contexts',
+        type: ToolbarDataType.ReactComponent,
+        width: 1,
+        component: () => <ReadModeContexts />,
+    } as const;
+    const contextToolbar = {
+        markupToolbarConfig: [[contextItem]],
+        wysiwygToolbarConfig: [[contextItem]],
+    };
 
     beforeEach(() => {
         vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -59,13 +83,13 @@ describe('MarkdownEditorView', () => {
 
         function Preview() {
             nested = useMarkdownEditorContext();
-            return <span>explicit preview</span>;
+            return <ReadModeContexts />;
         }
 
         function Owner() {
-            outer = useMarkdownEditor({});
+            outer = useMarkdownEditor({initial: {markup: 'outer'}});
             const editor = useMarkdownEditor({
-                initial: {mode: 'markup'},
+                initial: {mode: 'markup', markup: 'explicit', toolbarVisible: false},
                 markupConfig: {renderPreview: () => <Preview />},
             });
             editor.changePreviewVisible(true);
@@ -91,7 +115,8 @@ describe('MarkdownEditorView', () => {
             ),
         );
 
-        expect(container.textContent).toBe('explicit preview');
+        expect(markup.getValue()).toBe('explicit');
+        expect(wysiwyg.toolbarVisible).toBe(false);
         expect(nested).toBe(outer);
         expect(ref.current).toBe(container.firstElementChild);
         expect(ref.current?.getAttribute('data-qa')).toBe('editor');
@@ -147,13 +172,8 @@ describe('MarkdownEditorView', () => {
                         finishUpload = resolve;
                     }),
             );
-            renderEditor({
-                options: {
-                    initial: {mode, toolbarVisible: false},
-                    handlers: {uploadFile},
-                },
-                deps: [1],
-            });
+            renderWithModeContexts({initial: {mode}, handlers: {uploadFile}}, [1]);
+            const previous = {markup, wysiwyg}[mode];
             const file = new File(['text'], 'test.txt', {type: 'text/plain'});
             await act(async () => {
                 const event = new Event('paste', {bubbles: true, cancelable: true});
@@ -164,19 +184,18 @@ describe('MarkdownEditorView', () => {
             });
             expect(uploadFile).toHaveBeenCalledWith(file);
 
-            renderEditor({
-                options: {initial: {mode, markup: 'new document', toolbarVisible: false}},
-                deps: [2],
-            });
-            const changes: null[] = [];
-            testEditor.on('change', (value) => changes.push(value));
+            renderWithModeContexts({initial: {mode, markup: 'new document'}}, [2]);
+            const replacement = {markup, wysiwyg}[mode];
+            expect(replacement).not.toBe(previous);
+            const changes = observe('change');
             await act(async () => {
                 finishUpload({url: 'https://example.com/test.txt'});
                 await vi.advanceTimersByTimeAsync(1000);
             });
 
             expect(testEditor.getValue()).toBe('new document');
-            expect(changes).toEqual([]);
+            expect(replacement.getValue()).toBe('new document');
+            expect(changes).toEqual({owner: [], markup: [], wysiwyg: []});
         },
     );
 
@@ -251,7 +270,7 @@ describe('MarkdownEditorView', () => {
             options: {
                 initial: {mode: 'markup', markup: 'source', toolbarVisible: false},
                 markupConfig: {
-                    renderPreview: ({mode}) => <output>{mode}</output>,
+                    renderPreview: ({mode}) => <ReadModeContexts>{mode}</ReadModeContexts>,
                     splitMode: 'vertical',
                 },
             },
@@ -262,17 +281,16 @@ describe('MarkdownEditorView', () => {
         const changes = vi.fn();
         testEditor.on('change-preview-visible', changes);
         testEditor.on('change-split-mode-enabled', changes);
+        const markupChanges = vi.fn();
+        markup.on('change-preview-visible', markupChanges);
+        markup.on('change-split-mode-enabled', markupChanges);
 
-        act(() =>
-            container.querySelector<HTMLButtonElement>('[data-qa="g-md-settings-button"]')?.click(),
-        );
-        act(() =>
-            document
-                .querySelector<HTMLInputElement>('.g-md-settings-content__split-mode input')
-                ?.click(),
-        );
+        toggleSetting('split-mode');
 
+        act(() => markup.changePreviewVisible());
+        expect(markup.previewVisible).toBe(false);
         expect(changes.mock.calls).toEqual([[{visible: false}], [{splitModeEnabled: true}]]);
+        expect(markupChanges.mock.calls).toEqual(changes.mock.calls);
         expect(getContent().textContent).toBe('source');
         expect(
             Array.from(container.querySelectorAll('output'), (node) => node.textContent),
@@ -310,7 +328,7 @@ describe('MarkdownEditorView', () => {
             renderEditor({
                 options: {
                     initial: {mode: 'markup', toolbarVisible: false},
-                    markupConfig: {renderPreview: () => <span>Preview</span>},
+                    markupConfig: {renderPreview: () => <ReadModeContexts />},
                 },
                 view: {enableSubmitInPreview, hidePreviewAfterSubmit: true},
             });
@@ -318,17 +336,17 @@ describe('MarkdownEditorView', () => {
             const wrapper = container.firstElementChild;
             if (!wrapper) throw new Error('Editor wrapper is missing');
             expect(document.activeElement).toBe(wrapper);
-            const submit = vi.fn();
-            testEditor.on('submit', submit);
+            const submit = observe('submit');
 
             act(() => pressShortcut('Enter', 'Enter', wrapper));
 
-            expect(submit).toHaveBeenCalledTimes(enableSubmitInPreview ? 1 : 0);
+            const received = enableSubmitInPreview ? [null] : [];
+            expect(submit).toEqual({owner: received, markup: received, wysiwyg: []});
             expect(testEditor.previewVisible).toBe(!enableSubmitInPreview);
         },
     );
 
-    it('should log each toolbar action once after the view rerenders', () => {
+    it('should log and publish a toolbar action for its original mode after the action switches modes', () => {
         const logger = new Logger2();
         const actions: Logger2.ActionData[] = [];
         logger.on('action', (data) => actions.push(data));
@@ -340,12 +358,13 @@ describe('MarkdownEditorView', () => {
         const view: Partial<MarkdownEditorViewProps> = {
             markupToolbarConfig: [
                 [
+                    contextItem,
                     {
                         id: 'test-action',
                         type: ToolbarDataType.SingleButton,
                         title: 'Test action',
                         icon: {data: () => <svg />},
-                        exec: () => undefined,
+                        exec: () => testEditor.setEditorMode('wysiwyg'),
                         isActive: () => false,
                         isEnable: () => true,
                         qa: 'test-action',
@@ -355,14 +374,156 @@ describe('MarkdownEditorView', () => {
             markupHiddenActionsConfig: [],
         };
         renderEditor({options, view});
+        const published = observe('toolbar-action');
         renderEditor({options, view: {...view, className: 'updated'}});
         const button = container.querySelector<HTMLButtonElement>('[data-qa="test-action"]');
         expect(button).not.toBeNull();
         act(() => button?.click());
 
+        const action = {id: 'test-action', editorMode: 'markup', attrs: undefined};
+        expect(published).toEqual({owner: [action], markup: [action], wysiwyg: []});
         expect(actions).toEqual([{mode: 'markup', source: 'toolbar', action: 'test-action'}]);
         expect(globalActions).toEqual(actions);
     });
+
+    it.each(['markup', 'wysiwyg'] as const)(
+        'should publish inactive document edits only to their mode and the owner with %s active',
+        (activeMode) => {
+            renderWithModeContexts({initial: {mode: activeMode, markup: 'active'}});
+            const inactiveMode = activeMode === 'markup' ? 'wysiwyg' : 'markup';
+            const inactive = {markup, wysiwyg}[inactiveMode];
+            const changes = observe('change');
+            const {getValue} = inactive;
+
+            act(() => inactive.replace('inactive'));
+
+            expect(getValue()).toBe('inactive');
+            expect(testEditor.getValue()).toBe('active');
+            expect(changes).toEqual({owner: [null], [inactiveMode]: [null], [activeMode]: []});
+
+            act(() => testEditor.setEditorMode(inactiveMode));
+
+            expect(getValue()).toBe('active');
+            expect(inactive).toBe({markup, wysiwyg}[inactiveMode]);
+        },
+    );
+
+    it('should read both contexts and subscribe in preview before either engine is created', () => {
+        const initMarkup = vi.fn(() => ({}));
+        const initWysiwyg = vi.fn(() => undefined);
+        const options: MarkdownEditorOptions = {
+            initial: {mode: 'markup', markup: 'source', toolbarVisible: false},
+            markupConfig: {
+                extensions: [ViewPlugin.define(initMarkup)],
+                renderPreview: () => <ReadModeContexts />,
+            },
+            wysiwygConfig: {extensions: initWysiwyg},
+        };
+        renderEditor({options, visible: false});
+        testEditor.changePreviewVisible(true);
+        renderEditor({options});
+        observe('change');
+        expect(initMarkup).not.toHaveBeenCalled();
+        expect(initWysiwyg).not.toHaveBeenCalled();
+
+        expect(wysiwyg.getValue()).toBe('source');
+        expect(initWysiwyg).toHaveBeenCalledOnce();
+        expect(testEditor.currentMode).toBe('markup');
+        expect(initMarkup).not.toHaveBeenCalled();
+    });
+
+    it.each(['markup', 'wysiwyg'] as const)(
+        'should deliver shortcuts from the inactive %s engine to its mode context inside an extension',
+        (mode) => {
+            const extension = ViewPlugin.define(({state}) => {
+                const item = state
+                    .facet(ReactRendererFacet)
+                    .createItem('probe', () => <ReadModeContexts>extension</ReadModeContexts>);
+                return {destroy: () => item.remove()};
+            });
+            renderEditor({
+                options: {
+                    initial: {mode, toolbarVisible: false},
+                    markupConfig: {extensions: [extension], searchPanel: false},
+                    wysiwygConfig: {searchPanel: false},
+                },
+            });
+            const content = getContent();
+            const otherMode = mode === 'markup' ? 'wysiwyg' : 'markup';
+            act(() => testEditor.setEditorMode(otherMode));
+            expect(container.querySelector('output')?.textContent).toBe('extension');
+            const submit = observe('submit');
+            const cancel = observe('cancel');
+
+            act(() => {
+                pressShortcut('Enter', 'Enter', content);
+                content.dispatchEvent(
+                    new KeyboardEvent('keydown', {key: 'Escape', code: 'Escape', bubbles: true}),
+                );
+            });
+
+            const expected = {owner: [null], [mode]: [null], [otherMode]: []};
+            expect(submit).toEqual(expected);
+            expect(cancel).toEqual(expected);
+        },
+    );
+
+    it('should report opening before closing when an inactive markup listener toggles preview', () => {
+        renderWithModeContexts({markupConfig: {renderPreview: () => <output />}});
+        const ownerChanges: boolean[] = [];
+        const markupChanges: boolean[] = [];
+        const close = ({visible}: {visible: boolean}) => {
+            if (visible) markup.changePreviewVisible();
+        };
+        markup.on('change-preview-visible', close);
+        markup.on('change-preview-visible', ({visible}) => markupChanges.push(visible));
+        testEditor.on('change-preview-visible', ({visible}) => ownerChanges.push(visible));
+
+        act(() => markup.changePreviewVisible());
+        markup.off('change-preview-visible', close);
+        act(() => markup.changePreviewVisible(true));
+        act(() => markup.changePreviewVisible(true));
+
+        expect(testEditor.currentMode).toBe('wysiwyg');
+        expect(ownerChanges).toEqual([true, false, true]);
+        expect(markupChanges).toEqual(ownerChanges);
+        expect(container.querySelector('output')).not.toBeNull();
+    });
+
+    it('should share toolbar visibility and Tab navigation across mode contexts', () => {
+        document.body.appendChild(container);
+        renderEditor({
+            options: {mobile: true, experimental: {tabFocusMode: true}},
+            view: {...contextToolbar, settingsVisible: ['toolbar']},
+        });
+        const toolbar = observe('change-toolbar-visibility');
+        const tabMode = observe('change-tab-focus-mode');
+
+        act(() => markup.setTabFocusMode('focus'));
+        toggleSetting('toolbar');
+
+        for (const api of [testEditor, markup, wysiwyg]) {
+            expect(api.toolbarVisible).toBe(false);
+            expect(api.tabFocusMode).toBe('focus');
+        }
+        const hidden = [{visible: false}];
+        expect(toolbar).toEqual({owner: hidden, markup: hidden, wysiwyg: hidden});
+        expect(tabMode).toEqual({owner: [null], markup: [null], wysiwyg: [null]});
+    });
+
+    it.each(['markup', 'wysiwyg'] as const)(
+        'should reject a second View through the %s context',
+        (mode) => {
+            renderWithModeContexts();
+            const view =
+                mode === 'markup' ? (
+                    <MarkdownMarkupEditorView editor={markup} stickyToolbar={false} />
+                ) : (
+                    <MarkdownWysiwygEditorView editor={wysiwyg} stickyToolbar={false} />
+                );
+            expect(() => renderToStaticMarkup(view)).toThrow(/standalone|one View/);
+        },
+    );
 
     describe.each([
         {flag: 'unset', experimental: undefined},
@@ -401,11 +562,7 @@ describe('MarkdownEditorView', () => {
                 expect(testEditor.tabFocusMode).toBe('indent');
                 expect(changes).not.toHaveBeenCalled();
 
-                const button = container.querySelector<HTMLButtonElement>(
-                    '[data-qa="g-md-settings-button"]',
-                );
-                if (!button) throw new Error('Settings button is missing');
-                await act(async () => button.click());
+                await act(async () => getSettingsButton().click());
                 const settings = document.querySelector('[data-qa="g-md-settings-content"]');
                 expect(settings).not.toBeNull();
                 expect(settings?.querySelector('input[type="checkbox"]')).toBeNull();
@@ -559,11 +716,7 @@ describe('MarkdownEditorView', () => {
                     options: {initial: {mode, toolbarVisible: false}},
                     view: {settingsVisible: ['tab-focus']},
                 });
-                const button = container.querySelector<HTMLButtonElement>(
-                    '[data-qa="g-md-settings-button"]',
-                );
-                if (!button) throw new Error('Settings button is missing');
-                await act(async () => button.click());
+                await act(async () => getSettingsButton().click());
                 const checkbox = document.querySelector<HTMLInputElement>(
                     '[data-qa="g-md-settings-content"] input[type="checkbox"]',
                 );
@@ -788,6 +941,34 @@ describe('MarkdownEditorView', () => {
         return announcer;
     }
 
+    function renderWithModeContexts(options: MarkdownEditorOptions = {}, deps?: DependencyList) {
+        renderEditor({options: {mobile: true, ...options}, view: contextToolbar, deps});
+    }
+
+    function observe(event: keyof MarkdownWysiwygEditorEvents) {
+        const events: Record<'owner' | 'markup' | 'wysiwyg', unknown[]> = {
+            owner: [],
+            markup: [],
+            wysiwyg: [],
+        };
+        testEditor.on(event, (value) => events.owner.push(value));
+        markup.on(event, (value) => events.markup.push(value));
+        wysiwyg.on(event, (value) => events.wysiwyg.push(value));
+        return events;
+    }
+
+    function ReadModeContexts({children}: {children?: string}) {
+        const markupContext = useMarkdownMarkupEditorContext();
+        const wysiwygContext = useMarkdownWysiwygEditorContext();
+        assert(
+            markupContext && wysiwygContext,
+            'Expected both mode contexts inside MarkdownEditorView',
+        );
+        markup = markupContext;
+        wysiwyg = wysiwygContext;
+        return children === undefined ? null : <output>{children}</output>;
+    }
+
     function pressShortcut(key: string, code: string, target: Element = getContent()) {
         target.dispatchEvent(
             new KeyboardEvent('keydown', {
@@ -799,6 +980,23 @@ describe('MarkdownEditorView', () => {
                 cancelable: true,
             }),
         );
+    }
+
+    function getSettingsButton() {
+        const button = container.querySelector<HTMLButtonElement>(
+            '[data-qa="g-md-settings-button"]',
+        );
+        assert(button, 'Settings button is missing');
+        return button;
+    }
+
+    function toggleSetting(name: 'split-mode' | 'toolbar') {
+        act(() => getSettingsButton().click());
+        const input = document.querySelector<HTMLInputElement>(
+            `.g-md-settings-content__${name} input`,
+        );
+        assert(input, `Setting ${name} is missing`);
+        act(() => input.click());
     }
 
     function getContent() {

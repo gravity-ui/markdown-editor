@@ -29,6 +29,9 @@ In a custom toolbar button, use `useMarkdownWysiwygEditorContext()` to get this 
 Inside this view, `useMarkdownMarkupEditorContext()` returns `null` even if an outer editor provides that mode.
 To target another document, pass its editor to the button or wrap the button in its mode provider inside the view.
 
+The same button can read and edit the WYSIWYG document inside a dual-mode view, even while markup
+is active. See [Reuse a component across editor views](./how-to-customize-the-editor.md#reuse-a-component-across-editor-views).
+
 To change the toolbars, pass `toolbarsPreset` to the view. Start with `wysiwygToolbarsPresets`
 from `@gravity-ui/markdown-editor/toolbars`.
 
