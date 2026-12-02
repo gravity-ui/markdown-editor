@@ -19,6 +19,11 @@ import {ToolbarDataType} from '../../toolbar/types';
 import type {RenderPreview, RenderPreviewParams} from '../../types';
 import {useMarkdownEditor} from '../../useMarkdownEditor';
 import {
+    MarkdownWysiwygEditorProvider,
+    useMarkdownWysiwygEditor,
+    useMarkdownWysiwygEditorContext,
+} from '../../wysiwyg/public';
+import {
     MarkdownMarkupEditorView,
     type MarkdownMarkupEditorViewProps,
 } from '../public/MarkdownMarkupEditorView';
@@ -109,7 +114,12 @@ describe('MarkdownMarkupEditorView', () => {
     it('should provide the explicit instance to the toolbar and rendered extensions', () => {
         function Reader({name}: {name: string}) {
             const current = useMarkdownMarkupEditorContext();
-            return <button onClick={() => current?.replace(name)}>{name}</button>;
+            const wysiwyg = useMarkdownWysiwygEditorContext();
+            return (
+                <button data-wysiwyg={wysiwyg?.getValue()} onClick={() => current?.replace(name)}>
+                    {name}
+                </button>
+            );
         }
         const preset: ToolbarsPreset = {
             items: {
@@ -122,6 +132,7 @@ describe('MarkdownMarkupEditorView', () => {
         };
         let outer!: MarkdownMarkupEditorInstance;
         function Owner() {
+            const wysiwyg = useMarkdownWysiwygEditor({initial: {markup: 'other document'}});
             outer = useMarkdownMarkupEditor({initial: {markup: 'outer'}});
             editor = useMarkdownMarkupEditor({
                 mobile: true,
@@ -130,13 +141,17 @@ describe('MarkdownMarkupEditorView', () => {
                         ViewPlugin.define((view) => {
                             const item = view.state
                                 .facet(ReactRendererFacet)
-                                .createItem('reader', () => <Reader name="extension" />);
+                                .createItem('reader', () => (
+                                    <MarkdownWysiwygEditorProvider value={wysiwyg}>
+                                        <Reader name="extension" />
+                                    </MarkdownWysiwygEditorProvider>
+                                ));
                             return {destroy: () => item.remove()};
                         }),
                     ],
                 },
             });
-            return (
+            const view = (
                 <MarkdownMarkupEditorProvider value={outer}>
                     <MarkdownMarkupEditorView
                         editor={editor}
@@ -145,14 +160,22 @@ describe('MarkdownMarkupEditorView', () => {
                     />
                 </MarkdownMarkupEditorProvider>
             );
+            return (
+                <MarkdownWysiwygEditorProvider value={wysiwyg}>
+                    {view}
+                </MarkdownWysiwygEditorProvider>
+            );
         }
         render(<Owner />);
         for (const name of ['toolbar', 'extension']) {
             const button = Array.from(container.querySelectorAll('button')).find(
                 (element) => element.textContent === name,
             );
-            expect(button).toBeDefined();
-            act(() => button?.click());
+            assert(button);
+            expect(button.dataset.wysiwyg).toBe(
+                name === 'extension' ? 'other document' : undefined,
+            );
+            act(() => button.click());
             expect(editor.getValue()).toBe(name);
         }
         expect(outer.getValue()).toBe('outer');

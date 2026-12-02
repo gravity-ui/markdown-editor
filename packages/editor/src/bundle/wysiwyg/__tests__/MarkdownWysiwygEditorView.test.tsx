@@ -25,6 +25,11 @@ import {ToolbarDataType, useToolbarContext} from 'src/toolbar';
 
 import {sourceLines} from '../../../../tests/utils';
 import {MarkdownEditorProvider, useMarkdownEditorContext} from '../../context';
+import {
+    MarkdownMarkupEditorProvider,
+    useMarkdownMarkupEditor,
+    useMarkdownMarkupEditorContext,
+} from '../../markup/public';
 import type {WToolbarBaseProps} from '../../toolbar/types';
 import {useMarkdownEditor} from '../../useMarkdownEditor';
 import {
@@ -183,21 +188,28 @@ describe('MarkdownWysiwygEditorView', () => {
         let toolbarHost: WToolbarBaseProps['editor'] | undefined;
         let contextHost: WToolbarBaseProps['editor'] | undefined;
         function ToolbarReader({editor: host}: WToolbarBaseProps) {
+            const markup = useMarkdownMarkupEditorContext();
             toolbarContext = useMarkdownWysiwygEditorContext();
             toolbarHost = host;
             contextHost = useToolbarContext<WToolbarBaseProps['editor']>().editor;
             return (
-                <button data-qa="custom-undo" onClick={() => host.actions.undo.run()}>
+                <button
+                    data-qa="custom-undo"
+                    data-markup={markup?.getValue()}
+                    onClick={() => host.actions.undo.run()}
+                >
                     Custom undo
                 </button>
             );
         }
         function ExtensionReader() {
             extensionContext = useMarkdownWysiwygEditorContext();
-            return <span>Rendered extension</span>;
+            const markup = useMarkdownMarkupEditorContext();
+            return <span>Rendered extension: {markup?.getValue()}</span>;
         }
         function Owner() {
             const outer = useMarkdownWysiwygEditor({});
+            const markup = useMarkdownMarkupEditor({initial: {markup: 'other document'}});
             explicit = useMarkdownWysiwygEditor({
                 initial: {markup: 'original'},
                 mobile: true,
@@ -205,11 +217,15 @@ describe('MarkdownWysiwygEditorView', () => {
                     extensions: (builder) => {
                         const renderer = builder.context.get('reactrenderer');
                         if (!renderer) throw new Error('React renderer is missing');
-                        renderer.createItem('context-reader', () => <ExtensionReader />);
+                        renderer.createItem('context-reader', () => (
+                            <MarkdownMarkupEditorProvider value={markup}>
+                                <ExtensionReader />
+                            </MarkdownMarkupEditorProvider>
+                        ));
                     },
                 },
             });
-            return (
+            const view = (
                 <MarkdownWysiwygEditorProvider value={outer}>
                     <MarkdownWysiwygEditorView
                         editor={explicit}
@@ -219,14 +235,17 @@ describe('MarkdownWysiwygEditorView', () => {
                     />
                 </MarkdownWysiwygEditorProvider>
             );
+            return (
+                <MarkdownMarkupEditorProvider value={markup}>{view}</MarkdownMarkupEditorProvider>
+            );
         }
         render(<Owner />);
         expect(toolbarContext).toBe(explicit);
         expect(extensionContext).toBe(explicit);
         expect(contextHost).toBe(toolbarHost);
-        expect(container.textContent).toContain('Rendered extension');
+        expect(container.textContent).toContain('Rendered extension: other document');
         const undo = container.querySelector<HTMLButtonElement>('[data-qa="custom-undo"]');
-        expect(undo).not.toBeNull();
+        expect(undo?.hasAttribute('data-markup')).toBe(false);
         act(() => explicit.append('added'));
         expect(explicit.getValue()).toBe('original\n\nadded');
         act(() => undo?.click());

@@ -1,16 +1,13 @@
 import type {Editor} from 'src/markup/editor';
-import type {Receiver, SafeEventEmitter} from 'src/utils/event-emitter';
+import type {SafeEventEmitter} from 'src/utils/event-emitter';
 
 import {StandaloneEditorBinding} from '../shared/StandaloneEditorBinding';
 import type {EditorEventMap} from '../shared/events';
+import {createMarkupEditorApi} from '../shared/mode-editor-api';
 
 import type {MarkupCore} from './MarkupCore';
 import type {MarkupEditorHost} from './editor-host';
-import type {
-    MarkdownMarkupEditorEvents,
-    MarkdownMarkupEditorInstance,
-    MarkdownMarkupEditorOptions,
-} from './public/types';
+import type {MarkdownMarkupEditorInstance, MarkdownMarkupEditorOptions} from './public/types';
 import type {MarkupCoreOptions} from './types';
 
 const bindings = new WeakMap<MarkdownMarkupEditorInstance, MarkupEditorBinding>();
@@ -21,7 +18,7 @@ export class MarkupEditorBinding
     implements MarkupEditorHost
 {
     readonly api: MarkdownMarkupEditorInstance;
-    readonly getValue = this.documentMethods.getValue;
+    readonly getValue;
     readonly fileUploadHandler;
     readonly needToSetDimensionsForUploadedImages;
     readonly directiveSyntax;
@@ -47,28 +44,8 @@ export class MarkupEditorBinding
         this.renderPreview = options.markupConfig?.renderPreview;
         this.splitMode = (this.renderPreview && options.markupConfig?.splitMode) ?? false;
         this.#splitModeEnabled = Boolean(this.splitMode && options.initial?.splitModeEnabled);
-        const owner = this;
-        // This owner receives only markup events.
-        const publicEvents = events as Receiver<MarkdownMarkupEditorEvents>;
-        this.api = {
-            get logger() {
-                return owner.logger;
-            },
-            get toolbarVisible() {
-                return owner.toolbarVisible;
-            },
-            get tabFocusMode() {
-                return owner.tabFocusMode;
-            },
-            setTabFocusMode: this.setTabFocusMode,
-            get previewVisible() {
-                return owner.previewVisible;
-            },
-            changePreviewVisible: (visible) => this.changePreviewVisible(visible),
-            ...this.documentMethods,
-            on: (type, listener) => publicEvents.on(type, listener),
-            off: (type, listener) => publicEvents.off(type, listener),
-        };
+        this.api = createMarkupEditorApi(this, core, events);
+        this.getValue = this.api.getValue;
         bindings.set(this.api, this);
     }
 

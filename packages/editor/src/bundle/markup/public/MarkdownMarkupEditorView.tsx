@@ -20,6 +20,7 @@ import {MarkupEditorView} from '../../MarkupEditorView';
 import {SplitModeView} from '../../SplitModeView';
 import {cnEditorComponent} from '../../editor-classname';
 import {SettingsLayout} from '../../settings/SettingsLayout';
+import {ModeEditorProvider} from '../../shared/ModeEditorProvider';
 import {StandaloneEditorErrorBoundary} from '../../shared/StandaloneEditorErrorBoundary';
 import {TabFocusModeAnnouncer} from '../../shared/TabFocusModeAnnouncer';
 import {useStandaloneEditorView} from '../../shared/useStandaloneEditorView';
@@ -31,7 +32,7 @@ import {type MarkupEditorBinding, getMarkupBinding} from '../binding';
 import {MarkupPreviewContent} from '../preview/MarkupPreviewContent';
 import {usePreviewShortcut, usePreviewSubmit} from '../preview/hooks';
 
-import {MarkdownMarkupEditorProvider, useMarkdownMarkupEditorContext} from './context';
+import {useMarkdownMarkupEditorContext} from './context';
 import type {MarkdownMarkupEditorInstance} from './types';
 
 import '../../../styles/styles.scss';
@@ -83,7 +84,7 @@ export const MarkdownMarkupEditorView = forwardRef<HTMLDivElement, MarkdownMarku
         );
 
         return (
-            <MarkdownMarkupEditorProvider value={editor}>
+            <ModeEditorProvider markup={editor}>
                 <StandaloneEditorErrorBoundary
                     editor={editor}
                     logger={binding.logger}
@@ -114,7 +115,7 @@ export const MarkdownMarkupEditorView = forwardRef<HTMLDivElement, MarkdownMarku
                         />
                     )}
                 </StandaloneEditorErrorBoundary>
-            </MarkdownMarkupEditorProvider>
+            </ModeEditorProvider>
         );
     },
 );
