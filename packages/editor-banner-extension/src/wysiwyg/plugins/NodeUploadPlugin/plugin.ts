@@ -1,12 +1,12 @@
-import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
     type Command,
     type EditorState,
     Plugin,
     PluginKey,
     type Transaction,
-} from '@gravity-ui/markdown-editor/pm/state';
-import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+} from '@gravity-ui/markdown-editor/pm/state.js';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 
 type Drop = () => void;
 type Upload = {pos: number; attrs: readonly string[]};

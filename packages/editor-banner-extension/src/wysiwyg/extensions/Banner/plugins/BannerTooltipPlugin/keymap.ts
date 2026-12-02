@@ -1,5 +1,5 @@
 import type {Keymap} from '@gravity-ui/markdown-editor/core';
-import type {Command} from '@gravity-ui/markdown-editor/pm/state';
+import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
 import {bannerTitleTokenName} from '@gravity-ui/markdown-plugin-banner';
 
 import {bannerTitleToolbars} from './BannerTitleToolbar';

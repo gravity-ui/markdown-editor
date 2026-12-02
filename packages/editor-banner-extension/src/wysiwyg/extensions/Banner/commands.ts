@@ -1,6 +1,10 @@
 import {get$Cursor, pType, removeNode} from '@gravity-ui/markdown-editor';
-import {closeHistory} from '@gravity-ui/markdown-editor/pm/history';
-import {type Command, type EditorState, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {closeHistory} from '@gravity-ui/markdown-editor/pm/history.js';
+import {
+    type Command,
+    type EditorState,
+    TextSelection,
+} from '@gravity-ui/markdown-editor/pm/state.js';
 import {
     type BannerBackground,
     type BannerDimensions,
