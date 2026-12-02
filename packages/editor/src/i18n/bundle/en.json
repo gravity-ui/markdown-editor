@@ -16,6 +16,7 @@
   "preview_label": "Preview",
   "settings_label": "Settings",
   "recover-markdown": "Copy Markdown",
+  "recovery-copied": "Markdown copied",
   "recovery-error": "Could not get the document text. Try again. Keep this page open: unsaved changes may be lost.",
   "recovery-title": "An error occurred while editing",
   "recovery-description": "An error occurred. Editing is unavailable. Save a copy of your text before closing this page. Review the error details before sharing them.",

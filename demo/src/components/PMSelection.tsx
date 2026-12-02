@@ -9,28 +9,17 @@ import {
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {useUpdate} from 'react-use';
 
-import {useWysiwygEditorView} from '../hooks/useWysiwygEditorView';
-import {type PlaygroundEditor, subscribeToSelection} from '../utils/editor';
-
-export type WysiwygSelectionProps = ClassNameProps & {
-    editor: PlaygroundEditor;
-};
-
-export function WysiwygSelection({editor, className}: WysiwygSelectionProps) {
-    const view = useWysiwygEditorView(editor);
-    const rerender = useUpdate();
-    useLayoutEffect(() => subscribeToSelection(editor, rerender), [editor, rerender]);
-
-    if (!view) return null;
-
-    return <PMSelection view={view} className={className} />;
-}
+import {type WysiwygPlaygroundEditor, subscribeToSelection} from '../utils/editor';
 
 type PMSelectionProps = ClassNameProps & {
+    editor: WysiwygPlaygroundEditor;
     view: EditorView;
 };
 
-function PMSelection({view, className}: PMSelectionProps) {
+export function PMSelection({editor, view, className}: PMSelectionProps) {
+    const rerender = useUpdate();
+    useLayoutEffect(() => subscribeToSelection(editor, rerender), [editor, rerender]);
+
     const sel = view.state.selection;
     const renderFromTo = () => (
         <>

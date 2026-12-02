@@ -1,25 +1,16 @@
 import {useLayoutEffect, useState} from 'react';
 
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
-import {useUpdate} from 'react-use';
 
-import {type PlaygroundEditor, getWysiwygView} from '../utils/editor';
+import {type WysiwygPlaygroundEditor, getWysiwygView} from '../utils/editor';
 
-export function useWysiwygEditorView(editor: PlaygroundEditor): EditorView | undefined {
-    const [state, setState] = useState<{editor: PlaygroundEditor; view?: EditorView}>();
-    const rerender = useUpdate();
-    const mode = 'currentMode' in editor ? editor.currentMode : 'wysiwyg';
-
-    useLayoutEffect(() => {
-        if (!('currentMode' in editor)) return undefined;
-        editor.on('change-editor-mode', rerender);
-        return () => editor.off('change-editor-mode', rerender);
-    }, [editor, rerender]);
+export function useWysiwygEditorView(editor: WysiwygPlaygroundEditor | undefined) {
+    const [state, setState] = useState<{editor: WysiwygPlaygroundEditor; view?: EditorView}>();
 
     useLayoutEffect(() => {
         // Read the view after the editor renders its new mode.
-        setState({editor, view: getWysiwygView(editor)});
-    }, [editor, mode]);
+        setState(editor && {editor, view: getWysiwygView(editor)});
+    }, [editor]);
 
-    return mode === 'wysiwyg' && state?.editor === editor ? state.view : undefined;
+    return state && state.editor === editor ? state.view : undefined;
 }

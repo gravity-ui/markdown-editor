@@ -1,4 +1,4 @@
-import {StrictMode, memo, useCallback, useEffect, useState} from 'react';
+import {StrictMode, memo, useCallback, useLayoutEffect, useState} from 'react';
 
 import {
     type FileUploadHandler,
@@ -14,11 +14,12 @@ import {
 } from '@gravity-ui/markdown-editor';
 import {VERSION} from '@gravity-ui/markdown-editor/_/version.js';
 
-import {WysiwygSelection} from '../../components/PMSelection';
-import {WysiwygDevTools} from '../../components/ProseMirrorDevTools';
+import {PMSelection} from '../../components/PMSelection';
+import {ProseMirrorDevTools} from '../../components/ProseMirrorDevTools';
 import {SplitModePreviewLazy} from '../../components/SplitModePreviewLazy';
 import {useEditorHandle} from '../../hooks/useEditorHandle';
 import {useLogs} from '../../hooks/useLogs';
+import {useWysiwygEditorView} from '../../hooks/useWysiwygEditorView';
 import {block} from '../../utils/cn';
 import {randomDelay} from '../../utils/delay';
 import {parseInsertedUrlAsImage} from '../../utils/imageUrl';
@@ -113,10 +114,11 @@ export const Preset = memo<PresetDemoProps>((props) => {
         },
     });
 
+    const view = useWysiwygEditorView(editorMode === 'wysiwyg' ? mdEditor : undefined);
     useLogs(mdEditor.logger);
     useEditorHandle(mdEditor);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         function onChange() {
             setMdRaw(mdEditor.getValue());
         }
@@ -151,8 +153,14 @@ export const Preset = memo<PresetDemoProps>((props) => {
                             settingsVisible={settingsVisible}
                             editor={mdEditor}
                         />
-                        {devTools && <WysiwygDevTools editor={mdEditor} />}
-                        <WysiwygSelection editor={mdEditor} className={b('pm-selection')} />
+                        {devTools && view && <ProseMirrorDevTools view={view} />}
+                        {view && (
+                            <PMSelection
+                                editor={mdEditor}
+                                view={view}
+                                className={b('pm-selection')}
+                            />
+                        )}
                     </div>
                 </StrictMode>
 

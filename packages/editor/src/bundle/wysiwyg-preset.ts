@@ -1,5 +1,7 @@
 import type {Node} from 'prosemirror-model';
 
+import {wysiwygToolbarsPresets} from 'src/modules/toolbars/wysiwyg/presets';
+
 import type {ExtensionAuto} from '../core';
 import {BehaviorPreset, type BehaviorPresetOptions} from '../extensions/behavior';
 import {
@@ -9,7 +11,6 @@ import {
 import {TabFocusMode} from '../extensions/behavior/TabFocusMode';
 import {BaseNode, YfmHeadingAttr, YfmNoteNode} from '../extensions/specs';
 import {i18n as i18nPlaceholder} from '../i18n/placeholder';
-import {wysiwygToolbarsPresets} from '../modules/toolbars/wysiwyg/presets';
 import {CommonMarkPreset, type CommonMarkPresetOptions} from '../presets/commonmark';
 import {DefaultPreset, type DefaultPresetOptions} from '../presets/default';
 import {FullPreset, type FullPresetOptions} from '../presets/full';
@@ -71,6 +72,7 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
         width: 2,
     };
 
+    const toolbarsPreset = wysiwygToolbarsPresets[opts.preset] ?? wysiwygToolbarsPresets.full;
     const zeroOptions: BehaviorPresetOptions & ZeroPresetOptions = {
         ...opts,
         baseStyles: {
@@ -91,11 +93,11 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
             : undefined,
         clipboard: {pasteFileHandler: opts.fileUploadHandler, ...opts.clipboard},
         selectionContext: {
-            config: createSelectionToolbarConfig(wysiwygToolbarsPresets.zero),
+            config: createSelectionToolbarConfig(toolbarsPreset),
             ...opts.selectionContext,
         },
         commandMenu: {
-            actions: createSlashToolbarConfig(wysiwygToolbarsPresets.zero),
+            actions: createSlashToolbarConfig(toolbarsPreset),
             ...opts.commandMenu,
         },
         history: {undoKey: f.toPM(A.Undo), redoKey: f.toPM(A.Redo), ...opts.history},
@@ -125,14 +127,6 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
     };
     const commonMarkOptions: BehaviorPresetOptions & CommonMarkPresetOptions = {
         ...zeroOptions,
-        selectionContext: {
-            config: createSelectionToolbarConfig(wysiwygToolbarsPresets.commonmark),
-            ...opts.selectionContext,
-        },
-        commandMenu: {
-            actions: createSlashToolbarConfig(wysiwygToolbarsPresets.commonmark),
-            ...opts.commandMenu,
-        },
         breaks: {
             preferredBreak: (opts.mdBreaks ? 'soft' : 'hard') as 'soft' | 'hard',
             ...opts.breaks,
@@ -158,27 +152,11 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
     };
     const defaultOptions: BehaviorPresetOptions & DefaultPresetOptions = {
         ...commonMarkOptions,
-        selectionContext: {
-            config: createSelectionToolbarConfig(wysiwygToolbarsPresets.default),
-            ...opts.selectionContext,
-        },
-        commandMenu: {
-            actions: createSlashToolbarConfig(wysiwygToolbarsPresets.default),
-            ...opts.commandMenu,
-        },
         strike: {strikeKey: f.toPM(A.Strike), ...opts.strike},
     };
     const yfmOptions: BehaviorPresetOptions & YfmPresetOptions = {
         ...defaultOptions,
         yfmConfigs: {disableAttrs: opts.disableMdAttrs, ...opts.yfmConfigs},
-        selectionContext: {
-            config: createSelectionToolbarConfig(wysiwygToolbarsPresets.yfm),
-            ...opts.selectionContext,
-        },
-        commandMenu: {
-            actions: createSlashToolbarConfig(wysiwygToolbarsPresets.yfm),
-            ...opts.commandMenu,
-        },
         underline: {underlineKey: f.toPM(A.Underline), ...opts.underline},
         imgSize: {
             imageUploadHandler: opts.fileUploadHandler,
@@ -229,14 +207,6 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
     };
     const fullOptions: BehaviorPresetOptions & FullPresetOptions = {
         ...yfmOptions,
-        selectionContext: {
-            config: createSelectionToolbarConfig(wysiwygToolbarsPresets.full),
-            ...opts.selectionContext,
-        },
-        commandMenu: {
-            actions: createSlashToolbarConfig(wysiwygToolbarsPresets.full),
-            ...opts.commandMenu,
-        },
         emoji: {defs: emojiDefs, ...opts.emoji},
     };
 

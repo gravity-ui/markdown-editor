@@ -1,15 +1,16 @@
-import {StrictMode, useEffect} from 'react';
+import {StrictMode, useLayoutEffect} from 'react';
 
 import {VERSION} from '@gravity-ui/markdown-editor/_/version.js';
 import {useUpdate} from 'react-use';
 
 import {useEditorHandle} from '../hooks/useEditorHandle';
 import {useMarkdownEditorValue} from '../hooks/useMarkdownEditorValue';
+import {useWysiwygEditorView} from '../hooks/useWysiwygEditorView';
 import {block} from '../utils/cn';
-import type {PlaygroundEditor} from '../utils/editor';
+import type {PlaygroundEditor, WysiwygPlaygroundEditor} from '../utils/editor';
 
-import {WysiwygSelection} from './PMSelection';
-import {WysiwygDevTools} from './ProseMirrorDevTools';
+import {PMSelection} from './PMSelection';
+import {ProseMirrorDevTools} from './ProseMirrorDevTools';
 
 import './Playground.scss';
 
@@ -33,11 +34,13 @@ export const PlaygroundLayout: React.FC<PlaygroundLayoutProps> = function Playgr
     const {editor, devTools = true} = props;
 
     const forceRender = useUpdate();
-    const mdMarkup = useMarkdownEditorValue(editor);
+    const wysiwygEditor =
+        !('currentMode' in editor) || editor.currentMode === 'wysiwyg' ? editor : undefined;
+    const view = useWysiwygEditorView(wysiwygEditor);
 
     useEditorHandle(editor);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!('currentMode' in editor)) return undefined;
         editor.on('change-editor-mode', forceRender);
         return () => {
@@ -66,19 +69,28 @@ export const PlaygroundLayout: React.FC<PlaygroundLayoutProps> = function Playgr
                     >
                         {props.view({className: b('editor-view')})}
 
-                        {devTools && <WysiwygDevTools editor={editor} />}
-                        <WysiwygSelection editor={editor} className={b('pm-selection')} />
+                        {devTools && view && <ProseMirrorDevTools view={view} />}
+                        {wysiwygEditor && view && (
+                            <PMSelection
+                                editor={wysiwygEditor}
+                                view={view}
+                                className={b('pm-selection')}
+                            />
+                        )}
                     </div>
                 </StrictMode>
 
                 <hr />
 
                 <div className={b('preview')} style={{width: props.viewWidth ?? 'initial'}}>
-                    {(!('currentMode' in editor) || editor.currentMode === 'wysiwyg') && (
-                        <pre className={b('markup')}>{mdMarkup}</pre>
-                    )}
+                    {wysiwygEditor && <MarkupOutput editor={wysiwygEditor} />}
                 </div>
             </div>
         </div>
     );
 };
+
+function MarkupOutput({editor}: {editor: WysiwygPlaygroundEditor}) {
+    const value = useMarkdownEditorValue(editor);
+    return <pre className={b('markup')}>{value}</pre>;
+}

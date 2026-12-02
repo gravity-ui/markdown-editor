@@ -50,6 +50,7 @@ describe('StandaloneEditorErrorBoundary', () => {
         editor.getValue.mockReturnValueOnce('updated document');
         await act(async () => recover.click());
         expect(writeText).toHaveBeenCalledExactlyOnceWith('updated document');
+        expect(recover.textContent).toBe('Markdown copied');
         expect(container.querySelector('[data-qa="g-md-recovery-error"]')).toBeNull();
     });
 
@@ -78,8 +79,7 @@ describe('StandaloneEditorErrorBoundary', () => {
         expect(container.querySelector('textarea')).toBeNull();
     });
 
-    it('should select Markdown for manual copying when clipboard access fails', async () => {
-        mockClipboard().mockRejectedValueOnce(new Error('Clipboard denied'));
+    it('should select Markdown for manual copying when the Clipboard API is unavailable', async () => {
         const recover = showRecovery();
         await act(async () => {
             recover.focus();

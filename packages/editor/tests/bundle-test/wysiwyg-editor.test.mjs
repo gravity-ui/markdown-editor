@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
 import {test} from 'node:test';
 
-import {bundle, emittedModules} from './standalone-editor.mjs';
+import {testConsumer} from './standalone-editor.mjs';
 
-const localBuild = path.join(import.meta.dirname, 'build/wysiwyg-editor');
 const foreignModules = [
     /build\/esm\/markup\//,
     /build\/esm\/bundle\/markup\//,
@@ -17,13 +14,10 @@ const foreignModules = [
 
 for (const preset of ['default', 'explicit']) {
     test(`should isolate the WYSIWYG consumer with ${preset} toolbar configuration`, async (t) => {
-        const outfile = path.join(localBuild, `${preset}.mjs`);
-        t.after(() => {
-            fs.rmSync(outfile, {force: true});
-            fs.rmSync(outfile.replace(/\.mjs$/, '.css'), {force: true});
-        });
         const explicit = preset === 'explicit';
-        const {metafile} = await bundle(
+        const api = await testConsumer(
+            t,
+            `wysiwyg-editor/${preset}.mjs`,
             `
                 import {createElement} from 'react';
                 import {
@@ -43,20 +37,8 @@ for (const preset of ['default', 'explicit']) {
                 }
                 export {MarkdownWysiwygEditorProvider, useMarkdownWysiwygEditorContext};
             `,
-            outfile,
-            {minify: true, treeShaking: true, metafile: true},
+            {core: /build\/esm\/bundle\/wysiwyg\/WysiwygCore\.js$/, foreignModules},
         );
-        const emitted = emittedModules(metafile);
-        assert.ok(
-            emitted.some((file) => /build\/esm\/bundle\/wysiwyg\/WysiwygCore\.js$/.test(file)),
-            'The fixture must include the working WYSIWYG core',
-        );
-        assert.deepEqual(
-            emitted.filter((file) => foreignModules.some((pattern) => pattern.test(file))),
-            [],
-            'The WYSIWYG consumer includes markup-only implementation',
-        );
-        const api = await import(outfile);
         assert.equal(typeof api.Editor, 'function');
         assert.ok(api.MarkdownWysiwygEditorProvider);
         assert.equal(typeof api.useMarkdownWysiwygEditorContext, 'function');
@@ -64,12 +46,9 @@ for (const preset of ['default', 'explicit']) {
 }
 
 test('should expose the standalone API through CommonJS', async (t) => {
-    const outfile = path.join(localBuild, 'commonjs.mjs');
-    t.after(() => {
-        fs.rmSync(outfile, {force: true});
-        fs.rmSync(outfile.replace(/\.mjs$/, '.css'), {force: true});
-    });
-    await bundle(
+    const {default: api} = await testConsumer(
+        t,
+        'wysiwyg-editor/commonjs.mjs',
         `
             const api = require('@gravity-ui/markdown-editor');
             const {createElement} = require('react');
@@ -87,9 +66,7 @@ test('should expose the standalone API through CommonJS', async (t) => {
                 MarkdownWysiwygEditorView: api.MarkdownWysiwygEditorView,
             };
         `,
-        outfile,
     );
-    const {default: api} = await import(outfile);
     assert.ok(api.MarkdownWysiwygEditorView);
     assert.equal(api.render(), '<span>hidden</span>');
 });

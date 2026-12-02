@@ -447,10 +447,8 @@ class WysiwygOnlyEditor {
 
     async recoverMarkdown() {
         const button = this.page.getByTestId('g-md-recover-markdown');
-        await button.hover();
-        await this.expect(this.page.locator('.g-action-tooltip')).toHaveText('Copy');
         await button.click();
-        await this.expect(this.page.getByText('Copied', {exact: true})).toBeVisible();
+        await this.expect(button).toHaveAccessibleName('Markdown copied');
     }
 }
 

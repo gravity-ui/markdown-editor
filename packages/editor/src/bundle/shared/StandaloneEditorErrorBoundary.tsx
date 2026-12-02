@@ -1,6 +1,5 @@
 import {
     type ComponentPropsWithRef,
-    type MouseEvent,
     type ReactNode,
     useCallback,
     useLayoutEffect,
@@ -8,7 +7,16 @@ import {
     useState,
 } from 'react';
 
-import {Alert, Card, ClipboardButton, Flex, Text, TextArea} from '@gravity-ui/uikit';
+import {
+    Alert,
+    Button,
+    Card,
+    ClipboardButton,
+    ClipboardIcon,
+    Flex,
+    Text,
+    TextArea,
+} from '@gravity-ui/uikit';
 import {ErrorBoundary} from 'react-error-boundary';
 
 import type {CommonEditor} from 'src/common';
@@ -88,8 +96,8 @@ function Recovery({
     error,
     focusOnMount,
 }: RecoveryProps & {error: unknown; focusOnMount?: boolean}) {
-    const [failure, setFailure] = useState<{markup?: string}>();
-    const pendingCopy = useRef<string>();
+    const [copy, setCopy] = useState<{status: 'error' | 'success'; markup?: string}>();
+    const copying = useRef(false);
     const panelRef = useRef<HTMLDivElement>(null);
 
     useLayoutEffect(() => {
@@ -112,20 +120,24 @@ function Recovery({
         `@gravity-ui/markdown-editor ${VERSION}`,
         `Render error:\n${getErrorDetails(error)}`,
     ].join('\n\n');
-    const prepareCopy = (event: MouseEvent<HTMLButtonElement>) => {
-        if (pendingCopy.current !== undefined) {
-            event.stopPropagation();
-            return;
-        }
+    const copyLabel = i18n(copy?.status === 'success' ? 'recovery-copied' : 'recover-markdown');
+    const copyMarkdown = async () => {
+        if (copying.current) return;
+        copying.current = true;
+        setCopy(undefined);
+        let markup: string | undefined;
         try {
-            pendingCopy.current = editor.getValue();
-            setFailure(undefined);
-        } catch (exportError) {
-            // Stop ClipboardButton before it copies if Markdown export fails.
-            event.stopPropagation();
-            setFailure({});
-            logger.error(exportError);
-            globalLogger.error(exportError);
+            markup = editor.getValue();
+            await navigator.clipboard.writeText(markup);
+            setCopy({status: 'success'});
+        } catch (copyError) {
+            setCopy({status: 'error', markup});
+            if (markup === undefined) {
+                logger.error(copyError);
+                globalLogger.error(copyError);
+            }
+        } finally {
+            copying.current = false;
         }
     };
 
@@ -146,10 +158,10 @@ function Recovery({
                 message={
                     <Flex direction="column" gap={2}>
                         <Text role="alert">{i18n('recovery-description')}</Text>
-                        {failure && (
+                        {copy?.status === 'error' && (
                             <Text role="alert" data-qa="g-md-recovery-error">
                                 {i18n(
-                                    failure.markup === undefined
+                                    copy.markup === undefined
                                         ? 'recovery-error'
                                         : 'recovery-copy-error',
                                 )}
@@ -159,22 +171,22 @@ function Recovery({
                 }
                 actions={
                     <Alert.Actions>
-                        <ClipboardButton
-                            text={() => pendingCopy.current ?? ''}
+                        <Button
                             view="normal"
                             className={cnEditorComponent('recovery-action')}
-                            onClickCapture={prepareCopy}
-                            onCopy={(markup, copied) => {
-                                pendingCopy.current = undefined;
-                                setFailure(copied ? undefined : {markup});
-                            }}
-                            aria-label={i18n('recover-markdown')}
+                            onClick={copyMarkdown}
                             qa="g-md-recover-markdown"
                         >
-                            <span className={cnEditorComponent('recovery-action-label')}>
-                                {i18n('recover-markdown')}
+                            <Button.Icon>
+                                <ClipboardIcon size={16} status={copy?.status ?? 'pending'} />
+                            </Button.Icon>
+                            <span
+                                className={cnEditorComponent('recovery-action-label')}
+                                aria-live="polite"
+                            >
+                                {copyLabel}
                             </span>
-                        </ClipboardButton>
+                        </Button>
                     </Alert.Actions>
                 }
             />
@@ -193,12 +205,12 @@ function Recovery({
                     </span>
                 </ClipboardButton>
             </details>
-            {failure?.markup !== undefined && (
+            {copy?.markup !== undefined && (
                 <Card view="outlined">
                     <Flex direction="column" gap={3} spacing={{p: 4}}>
                         <Text variant="subheader-2">{i18n('recovered-markdown')}</Text>
                         <TextArea
-                            value={failure.markup}
+                            value={copy.markup}
                             readOnly
                             minRows={8}
                             maxRows={16}
