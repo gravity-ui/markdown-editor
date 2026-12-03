@@ -506,9 +506,14 @@ Use `ViewerTargets` inside `MarkdownViewer`. The package exports the `ViewerTarg
 | `mode`      | `'append' \| 'replace'`              | Append a slot (default) or replace the target's children with it.        |
 | `slotKey`   | `string`                             | Optional key for a shared slot in append mode.                           |
 | `as`        | `'span' \| 'div'`                    | Slot tag. Default: `span`. Choose a tag that is valid inside the target. |
+| `slotProps` | `ViewerTargetsProps['slotProps']`    | DOM props for each slot, including ARIA and data attributes and events.  |
 | `className` | `string`                             | CSS class for each slot.                                                 |
 | `style`     | `CSSProperties`                      | Inline styles for each slot.                                             |
 | `children`  | `(target: HTMLElement) => ReactNode` | Returns React content for each target.                                   |
+
+For example, use `slotProps={{role: 'group', 'data-qa': 'heading-actions'}}` or pass an existing React DOM props object. Top-level `className` and `style` take precedence. The viewer renders `children(target)` even if the object contains `dangerouslySetInnerHTML`.
+
+In event handlers, `event.currentTarget` is the slot element selected by `as` (a `span` by default).
 
 To share a built-in slot, import `HEADING_ANCHOR_SLOT_KEY`, `HEADING_EDIT_SLOT_KEY`, or `YFM_CODE_BLOCK_ACTIONS_SLOT_KEY` from `@gravity-ui/markdown-viewer/extensions`.
 When replacing heading anchors or code block actions, hide the corresponding native YFM anchor or code block controls (`.yfm-clipboard-button` and `.yfm-code-floating`) while your controls are visible.
