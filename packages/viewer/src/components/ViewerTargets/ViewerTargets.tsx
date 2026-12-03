@@ -1,4 +1,12 @@
-import {Fragment, type ReactElement, type ReactNode, useContext, useRef, useState} from 'react';
+import {
+    Fragment,
+    type HTMLAttributes,
+    type ReactElement,
+    type ReactNode,
+    useContext,
+    useRef,
+    useState,
+} from 'react';
 
 import type {DOMProps} from '@gravity-ui/uikit';
 import {createPortal} from 'react-dom';
@@ -25,14 +33,34 @@ type TargetModeProps =
           slotKey?: never;
       };
 
-export type ViewerTargetsProps = DOMProps &
-    TargetModeProps & {
+type SlotTag = 'span' | 'div';
+
+type NativeSlotProps<Tag extends SlotTag> = Omit<
+    HTMLAttributes<HTMLElementTagNameMap[Tag]>,
+    'children' | 'dangerouslySetInnerHTML'
+>;
+
+// React's native props do not have a data-* index signature.
+type SlotProps<Tag extends SlotTag> =
+    | NativeSlotProps<Tag>
+    | (NativeSlotProps<Tag> & {
+          [attribute: `data-${string}`]: string | number | boolean | null | undefined;
+      });
+
+const managedSlotProps = {[VIEWER_SLOT_ATTRIBUTE]: '', dangerouslySetInnerHTML: undefined};
+
+export type ViewerTargetsProps<Tag extends SlotTag = SlotTag> = DOMProps &
+    TargetModeProps &
+    ('span' extends Tag ? {as?: Tag} : {as: Tag}) & {
         selector: string;
-        as?: 'span' | 'div';
+        /** Extra DOM props for each slot. Defaults to none. Top-level className and style take precedence. */
+        slotProps?: SlotProps<Tag>;
         children: (target: HTMLElement) => ReactNode;
     };
 
-export function ViewerTargets(props: ViewerTargetsProps): ReactElement | null {
+export function ViewerTargets<Tag extends SlotTag = 'span'>(
+    props: ViewerTargetsProps<Tag>,
+): ReactElement | null {
     const lifecycle = useContext(ViewerContext);
     const html = useContext(ViewerHtmlContext);
     if (!lifecycle) throw new Error('ViewerTargets must be used inside MarkdownViewer');
@@ -50,8 +78,9 @@ function ViewerTargetSlots({
     slotKey,
     mode = 'append',
     as: Slot = 'span',
-    className,
-    style,
+    slotProps,
+    className = slotProps?.className,
+    style = slotProps?.style,
     children,
     lifecycle,
 }: ViewerTargetsProps & {lifecycle: ViewerLifecycle}) {
@@ -82,7 +111,7 @@ function ViewerTargetSlots({
     return targets.map(([target, key]) => {
         if (canResume && !canResume(target)) return null;
         return createPortal(
-            <Slot {...{[VIEWER_SLOT_ATTRIBUTE]: ''}} className={className} style={style}>
+            <Slot {...slotProps} className={className} style={style} {...managedSlotProps}>
                 {children(target)}
             </Slot>,
             target,

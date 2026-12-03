@@ -40,6 +40,7 @@ These run visual tests outside Docker and produce unreliable results.
 ## Screenshots
 
 - A screenshot of editor content includes the toolbar.
+- A screenshot leaves out the playground header: it shows the package version, which changes with every release. Use `expectScreenshot()` without `fullPage`, or `fullPage: true` with `hidePlaygroundBlocks: true`.
 - The viewport width and height fit the content, without empty space around it.
 - A story fills the width of the page. A test that takes a screenshot passes the story the width of its content.
 - A popup is captured in the real editor, in the test that opens it. A popup component mounted on its own misses changes in how the editor renders it.
