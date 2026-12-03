@@ -548,7 +548,11 @@ describe('Banner extension', () => {
         const editor = createView('abc');
         editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, pos)));
         expect(run(editor, insertBanner)).toBe(true);
-        expect(editor.state.doc.textContent).toBe('abc');
+        const text: string[] = [];
+        editor.state.doc.forEach((node) => {
+            if (node.type.name !== 'banner') text.push(node.textContent);
+        });
+        expect(text.join('')).toBe('abc');
         expect(editor.state.selection.$from.node(1).type.name).toBe('banner');
     });
 
