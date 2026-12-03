@@ -221,7 +221,10 @@ export const toggleBannerPart = (
         const found = parts[part];
         if (found.length > 0 === enabled) return false;
         if (!enabled) {
-            removed.set(part, found.map(({node}) => node));
+            removed.set(
+                part,
+                found.map(({node}) => node),
+            );
             removeChildren(tr, banner, pos, found);
             return true;
         }
@@ -241,11 +244,7 @@ export const toggleBannerPart = (
  * Turns the last button on or off. A new button goes to the last row after a space,
  * or to a new row after the text; a row left without buttons is removed.
  */
-export const toggleBannerButton = (
-    pos: number,
-    enabled: boolean,
-    removed: RemovedParts,
-): Command =>
+export const toggleBannerButton = (pos: number, enabled: boolean, removed: RemovedParts): Command =>
     bannerCommand(pos, ({tr, banner, parts: {buttons}}) => {
         const {schema} = tr.doc.type;
         const last = buttons[buttons.length - 1];
