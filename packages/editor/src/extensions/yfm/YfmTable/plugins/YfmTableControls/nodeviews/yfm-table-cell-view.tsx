@@ -352,15 +352,14 @@ class YfmTableCellView implements NodeView {
     private _duplicateRange(type: 'row' | 'column') {
         const view = this._view;
         const command = this._getDuplicateCommand(type);
-        if (command?.(view.state, (tr) => view.dispatch(closeHistory(tr)), view)) {
+        if (command?.(view.state, view.dispatch, view)) {
             view.dispatch(closeHistory(view.state.tr));
             this._logger.event({event: `${type}-duplicate`, source: `${type}-menu`});
-            view.focus();
         }
+        view.focus();
     }
 
     private _getDuplicateCommand(type: 'row' | 'column'): Command | undefined {
-        if (!this._view.editable) return undefined;
         const info = this._getCellInfo();
         if (!info) return undefined;
         const rangeIdx =
@@ -449,7 +448,7 @@ class YfmTableCellView implements NodeView {
     };
 
     private _onRowInsertAfterClick = () => {
-        this._logger.event({event: 'row-insert-after', source: 'column-menu'});
+        this._logger.event({event: 'row-insert-after', source: 'row-menu'});
 
         const info = this._getCellInfo();
         if (info) {

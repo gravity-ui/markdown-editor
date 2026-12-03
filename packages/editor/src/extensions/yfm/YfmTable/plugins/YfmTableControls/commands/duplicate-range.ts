@@ -1,4 +1,5 @@
-import {Fragment, type Node} from 'prosemirror-model';
+import {closeHistory} from 'prosemirror-history';
+import type {Node} from 'prosemirror-model';
 import {type Command, TextSelection} from 'prosemirror-state';
 
 import {TableDesc} from 'src/table-utils/table-desc';
@@ -25,7 +26,7 @@ export const duplicateRange =
             if (
                 !range.safeTopBoundary ||
                 !range.safeBottomBoundary ||
-                (range.startIdx < desc.base.headerRows && range.endIdx >= desc.base.headerRows)
+                desc.base.isHeaderRow(range.startIdx) !== desc.base.isHeaderRow(range.endIdx)
             )
                 return false;
         } else if (!range.safeLeftBoundary || !range.safeRightBoundary) return false;
@@ -36,12 +37,10 @@ export const duplicateRange =
             if (type === 'row') {
                 const rows = desc.base.rowsDesc
                     .slice(range.startIdx, range.endIdx + 1)
-                    .map(({node}) =>
-                        node.copy(Fragment.fromArray(node.content.content.map(copyCell))),
-                    );
+                    .map(({node}) => copyNode(node));
                 pos = desc.getPosForRow(range.endIdx).to;
-                tr.insert(pos, Fragment.fromArray(rows));
-                if (range.startIdx < desc.base.headerRows) {
+                tr.insert(pos, rows);
+                if (desc.base.isHeaderRow(range.startIdx)) {
                     tr.setNodeAttribute(
                         tablePos,
                         YfmTableAttr.HeaderRows,
@@ -52,21 +51,22 @@ export const duplicateRange =
                 for (let row = desc.rows - 1; row >= 0; row--) {
                     const cells = desc.base.rowsDesc[row].cells
                         .slice(range.startIdx, range.endIdx + 1)
-                        .flatMap((cell) => (cell.type === 'real' ? [copyCell(cell.node)] : []));
+                        .flatMap((cell) => (cell.type === 'real' ? [copyNode(cell.node)] : []));
                     if (!cells.length) continue;
                     const cellPos = desc.getPosForCell(row, range.endIdx);
                     const insertPos = cellPos.type === 'real' ? cellPos.to : cellPos.closestPos;
                     if (row === 0) pos = insertPos;
-                    tr.insert(insertPos, Fragment.fromArray(cells));
+                    tr.insert(insertPos, cells);
                 }
             }
             tr.setSelection(TextSelection.near(tr.doc.resolve(pos + 1)));
-            dispatch(tr.scrollIntoView());
+            dispatch(closeHistory(tr).scrollIntoView());
         }
         return true;
     };
 
-function copyCell(cell: Node): Node {
-    // Controls find cells by node identity. Copies need their own cell nodes.
-    return cell.type.create(cell.attrs, cell.content, cell.marks);
+function copyNode(node: Node): Node {
+    // Node views use node identity to detect copies.
+    if (node.isText) return node.type.schema.text(node.textContent, node.marks);
+    return node.type.create(node.attrs, node.content.content.map(copyNode), node.marks);
 }

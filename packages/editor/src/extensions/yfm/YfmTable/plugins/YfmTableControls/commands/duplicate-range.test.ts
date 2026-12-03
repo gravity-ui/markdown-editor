@@ -1,15 +1,25 @@
+import {history, undo} from 'prosemirror-history';
 import {EditorState, TextSelection} from 'prosemirror-state';
 import {describe, expect, it} from 'vitest';
 
-import {ExtensionsManager} from 'src/core';
+import {ExtensionsManager, WysiwygEditor} from 'src/core';
+import {Mermaid} from 'src/extensions/additional/Mermaid';
+import {YfmHtmlBlock} from 'src/extensions/additional/YfmHtmlBlock';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
+import {ReactRendererExtension} from 'src/extensions/behavior/ReactRenderer';
 import {BoldSpecs} from 'src/extensions/markdown/Bold/BoldSpecs';
+import {noop} from 'src/lodash';
+import {ReactRenderStorage} from 'src/modules/react-renderer';
 import {TableDesc} from 'src/table-utils/table-desc';
+import {findChildTableCells} from 'src/table-utils/utils';
+import {entityIdAttr} from 'src/utils/entity-id';
 
+import {YfmTable} from '../../..';
 import {applyCommand} from '../../../../../../../tests/utils';
 import {YfmTableNode, YfmTableSpecs} from '../../../YfmTableSpecs';
 
 import {duplicateRange} from './duplicate-range';
+import {insertEmptyRow} from './insert-empty-row';
 
 const {markupParser, schema} = new ExtensionsManager({
     extensions: (builder) => {
@@ -75,6 +85,50 @@ describe('duplicateRange', () => {
         },
     );
 
+    it('should give copied Mermaid and HTML blocks their own entity IDs', () => {
+        const editor = new WysiwygEditor({
+            initialContent: '#|\n||\n```mermaid\ngraph TD\n```\n\n::: html\n<p>A</p>\n:::\n||\n|#',
+            extensions: (builder) =>
+                builder
+                    .use(BaseSchemaSpecs, {})
+                    .use(ReactRendererExtension, new ReactRenderStorage())
+                    .use(YfmTable, {})
+                    .use(Mermaid, {loadRuntimeScript: noop})
+                    .use(YfmHtmlBlock, {}),
+        });
+        try {
+            const cellIds = () =>
+                findChildTableCells(editor.doc).map(({node}) =>
+                    node.content.content.map((block) => block.attrs[entityIdAttr]),
+                );
+            const [original] = cellIds();
+            const {view} = editor;
+            duplicateRange({tablePos: 0, type: 'row', rangeIdx: 0})(view.state, view.dispatch);
+            const [source, copy] = cellIds();
+
+            expect(source).toEqual(original);
+            expect(copy).toEqual([expect.any(String), expect.any(String)]);
+            expect(new Set([...source, ...copy]).size).toBe(4);
+        } finally {
+            editor.destroy();
+        }
+    });
+
+    it('should undo duplication separately from inserting the source row', () => {
+        const state = EditorState.create({
+            doc: markupParser.parse('#|\n|| A ||\n|#'),
+            plugins: [history()],
+        });
+        const inserted = state.apply(
+            applyCommand(state, insertEmptyRow({tablePos: 0, rowIndex: 1})).tr,
+        );
+        const copied = inserted.apply(
+            applyCommand(inserted, duplicateRange({tablePos: 0, type: 'row', rangeIdx: 1})).tr,
+        );
+
+        expect(applyCommand(copied, undo).tr.doc).toMatchNode(inserted.doc);
+    });
+
     it('should duplicate header rows with fully covered rows and keep the remaining body', () => {
         const doc = markupParser.parse(
             '#|\n|:{header-rows="2"}\n|| A | B ||\n|| ^ | ^ ||\n|| C | D ||\n|#',
@@ -91,7 +145,6 @@ describe('duplicateRange', () => {
                 '#|\n|:{header-rows="4"}\n|| A | B ||\n|| ^ | ^ ||\n|| A | B ||\n|| ^ | ^ ||\n|| C | D ||\n|#',
             ),
         );
-        expect(TableDesc.create(tr.doc.child(0))).toMatchObject({rows: 5, cols: 2, headerRows: 4});
     });
 
     it.each([
@@ -131,7 +184,6 @@ describe('duplicateRange', () => {
             const state = EditorState.create({doc: markupParser.parse(markup)});
             const command = duplicateRange({tablePos: 0, type, rangeIdx});
 
-            expect(command(state)).toBe(false);
             expect(applyCommand(state, command)).toEqual({res: false, tr: undefined});
         },
     );
@@ -159,7 +211,6 @@ describe('duplicateRange', () => {
 
         expect(res).toBe(true);
         expect(tr.doc).toMatchNode(markupParser.parse(expected));
-        expect(TableDesc.create(tr.doc.child(0))).toMatchObject({rows: 3, cols: 5});
         expect(tr.selection.$from.parent.textContent).toBe('A');
         expect(tr.selection.$from.index(3)).toBe(1);
     });

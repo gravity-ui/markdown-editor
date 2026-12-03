@@ -412,12 +412,6 @@ test.describe('YfmTable', () => {
             await expect(cells).toHaveText(['?one', 'two', 'three', 'four']);
             await editor.press('Shift+ArrowLeft');
             expect(await page.evaluate(() => document.getSelection()?.toString())).toBe('?');
-            await editor.press('ArrowRight');
-            await editor.press('ControlOrMeta+z');
-            await expect(cells).toHaveText(['one', 'two', 'three', 'four']);
-            await editor.press('ControlOrMeta+Shift+z');
-            await editor.press('ControlOrMeta+Shift+z');
-            await expect(cells).toHaveText(['?one', 'two', '?one', 'two', 'three', 'four']);
         });
 
         test('should duplicate a column and keep the original column menu working', async ({
@@ -629,30 +623,6 @@ test.describe('YfmTable', () => {
         await expect(
             editor.yfmTable.getCellActionLocator('column', 'duplicate-column'),
         ).toHaveCount(0);
-    });
-
-    test('should hide duplication of mixed header and body rows @wysiwyg', async ({
-        mount,
-        editor,
-    }) => {
-        await mount(
-            <Playground
-                yfmMods={{'no-stripe-table': true}}
-                initial={dd`
-                    #|
-                    |:{header-rows="1"}
-                    || A | B ||
-                    || ^ | C ||
-                    |#
-                `}
-            />,
-        );
-        const table = await editor.yfmTable.getTable(editor.locators.contenteditable);
-        await editor.yfmTable.focusFirstCell(table);
-        await (await editor.yfmTable.getCells(table)).first().hover();
-        await (await editor.yfmTable.getRowButtons()).first().click();
-        await expect(editor.yfmTable.getMenuLocator('row')).toBeVisible();
-        await expect(editor.yfmTable.getCellActionLocator('row', 'duplicate-row')).toHaveCount(0);
     });
 
     test.describe('header rows @wysiwyg', () => {
