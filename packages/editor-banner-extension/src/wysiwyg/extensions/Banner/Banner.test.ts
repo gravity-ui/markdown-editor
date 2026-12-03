@@ -502,7 +502,7 @@ describe('Banner extension', () => {
         expect(editor.state.doc.child(1).attrs['bg-image']).toBeNull();
     });
 
-    it('should insert an empty banner and undo the insertion', () => {
+    it('should insert a banner with a title, a description, a button and an image and undo the insertion', () => {
         const editor = createView('');
         editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 1)));
         expect(run(editor, insertBanner)).toBe(true);
@@ -511,8 +511,8 @@ describe('Banner extension', () => {
         expect(bannerParts(editor.state.doc.firstChild!)).toEqual({
             title: true,
             content: true,
-            image: false,
-            buttons: 0,
+            image: true,
+            buttons: 1,
         });
         expect(editor.state.selection.$from.parent.type.name).toBe(bannerTitleTokenName);
         expect(undo(editor.state, editor.dispatch)).toBe(true);
@@ -526,7 +526,7 @@ describe('Banner extension', () => {
         editor.dispatch(editor.state.tr.insertText('x'));
         expect(editor.state.doc.childCount).toBe(1);
         expect(editor.state.doc.firstChild?.type.name).toBe('banner');
-        expect(editor.state.doc.firstChild?.textContent).toBe('x');
+        expect(editor.state.doc.firstChild?.firstChild?.textContent).toBe('x');
     });
 
     it('should split a paragraph at the cursor when inserting a banner', () => {

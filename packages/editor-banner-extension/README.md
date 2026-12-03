@@ -53,7 +53,7 @@ The editor writes `height` and `width`, including default values, and background
 Syntax, sizes, and shared styles for WYSIWYG and previews are in `@gravity-ui/markdown-plugin-banner`.
 `Banner` imports those styles; previews import `@gravity-ui/markdown-plugin-banner/styles.css`.
 Child blocks remain editable and are preserved when changing dimensions, copying, or switching modes.
-In the visual editor, a new block holds an empty title and description, and insertion puts the cursor into the title.
+In the visual editor, a new block holds an empty title, an empty description, one button and an empty image, and insertion puts the cursor into the title.
 A block without parts holds an empty paragraph.
 
 `BannerSpecs` adds only the schema, Markdown parsing, and serialization, and runs in Node.js.

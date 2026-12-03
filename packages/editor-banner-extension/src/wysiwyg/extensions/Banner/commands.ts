@@ -38,9 +38,12 @@ export const insertBanner: Command = (state, dispatch) => {
         if ($cursor.node(depth).type === type) return false;
     }
     if (dispatch) {
+        const {schema} = state;
         const banner = type.create(null, [
-            state.schema.nodes[bannerTitleTokenName].create(),
-            state.schema.nodes[bannerContentTokenName].createAndFill()!,
+            schema.nodes[bannerTitleTokenName].create(),
+            schema.nodes[bannerContentTokenName].createAndFill()!,
+            pType(schema).create(null, buttonNodeType(schema).create(bannerButtonStyles[0])),
+            schema.nodes[bannerImageTokenName].create(),
         ]);
         const tr = state.tr.replaceSelectionWith(banner);
         let start = 0;
