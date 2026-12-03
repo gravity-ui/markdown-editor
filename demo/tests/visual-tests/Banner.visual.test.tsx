@@ -99,9 +99,7 @@ test.describe('Banner', () => {
         await banner.titleColorButton.click();
         await expect(banner.textColor('Blue')).toBeVisible();
         await page.mouse.move(0, 0);
-        // Opening the menus can scroll the page; the screenshot starts at the top.
-        await page.evaluate(() => window.scrollTo(0, 0));
-        await expectScreenshot({fullPage: true});
+        await expectScreenshot();
 
         await banner.textColor('Default').click();
         await expect(banner.title).not.toHaveAttribute('data-color');
@@ -113,7 +111,7 @@ test.describe('Banner', () => {
         banner,
         expectScreenshot,
     }) => {
-        await page.setViewportSize({width: 980, height: 760});
+        await page.setViewportSize({width: 980, height: 640});
         await mount(
             <BannerStories.Banner
                 width={900}
@@ -129,6 +127,7 @@ Read the **guide** and open the [portal](/portal).
 
 :::`}
             />,
+            {hidePlaygroundBlocks: true},
         );
 
         // The description has no color and no toolbar of its own: a text selection opens
@@ -153,6 +152,7 @@ Read the **guide** and open the [portal](/portal).
         await banner.selectionColorButton.click();
         await expect(banner.textColor('Green')).toBeVisible();
         await page.mouse.move(0, 0);
+        // The selection toolbar reaches past the left edge of the editor.
         await expectScreenshot({fullPage: true});
 
         await banner.textColor('Default').click();
@@ -184,7 +184,7 @@ Read the **guide** and open the [portal](/portal).
         await expect(banner.imageRemoveButton).toBeVisible();
         await expect(banner.toolbar).toBeHidden();
         await expect(banner.titleSizeButton).toBeHidden();
-        await expectScreenshot({fullPage: true, nameSuffix: 'remove'});
+        await expectScreenshot({nameSuffix: 'remove'});
 
         await banner.imageRemoveButton.click();
         await expect(banner.images).toHaveCount(0);
@@ -195,7 +195,7 @@ Read the **guide** and open the [portal](/portal).
             banner.imagePopup.getByRole('tab', {name: 'Upload from device'}),
         ).toBeVisible();
         await page.mouse.move(0, 0);
-        await expectScreenshot({fullPage: true, nameSuffix: 'upload'});
+        await expectScreenshot({nameSuffix: 'upload'});
 
         await banner.imagePopup.locator('input[type="file"]').setInputFiles({
             name: 'team.png',

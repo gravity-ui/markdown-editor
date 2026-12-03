@@ -8,7 +8,10 @@ export function TargetHelp() {
     const [openCounts, {set: setOpenCount}] = useMap<Record<string, number>>({});
 
     return (
-        <ViewerTargets selector="h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]">
+        <ViewerTargets
+            selector="h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]"
+            slotProps={{role: 'toolbar'}}
+        >
             {(target) => (
                 <TargetHelpMark
                     id={target.id}

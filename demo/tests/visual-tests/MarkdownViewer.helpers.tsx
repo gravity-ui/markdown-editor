@@ -1,6 +1,6 @@
 import transform from '@diplodoc/transform';
 import {MarkdownViewer, cnYFM} from '@gravity-ui/markdown-viewer';
-import {HeadingAnchors} from '@gravity-ui/markdown-viewer/extensions';
+import {HeadingAnchors, HeadingEditButtons} from '@gravity-ui/markdown-viewer/extensions';
 
 import * as DefaultViewerStories from '../../src/stories/viewer/MarkdownViewer.stories';
 
@@ -27,5 +27,14 @@ export function HeadingAliasViewer({variant}: {variant: keyof typeof legacyHeadi
             </MarkdownViewer>
             <div style={{height: 1200}} />
         </div>
+    );
+}
+
+export function HeadingActionsViewer() {
+    return (
+        <MarkdownViewer html='<h2 id="install" data-line="0">Install <em>Guide</em></h2>'>
+            <HeadingAnchors getHref={({id}) => `#${id}`} />
+            <HeadingEditButtons onClick={() => {}} />
+        </MarkdownViewer>
     );
 }
