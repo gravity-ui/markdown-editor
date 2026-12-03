@@ -30,6 +30,7 @@ A cursor in the block opens a toolbar with settings, copy, and delete.
 A cursor in the title opens a toolbar with the heading level and the text color of the title.
 The description has no toolbar of its own: a text selection in it opens the selection menu of the editor, with the text color.
 An empty title or description shows a placeholder, which is written into the Markdown markup.
+Backspace at the start of the title changes nothing: the title is turned off in the settings.
 The toolbars of the block have the height of the selection menu of the editor.
 With the block selected or the cursor inside or next to it, Tab and Shift+Tab focus its controls; lists, tables, and code blocks inside the block handle these keys first.
 The settings panel opens inside the block, 16 px from its top and right edges, and stays within the viewport.
@@ -52,7 +53,8 @@ The editor writes `height` and `width`, including default values, and background
 Syntax, sizes, and shared styles for WYSIWYG and previews are in `@gravity-ui/markdown-plugin-banner`.
 `Banner` imports those styles; previews import `@gravity-ui/markdown-plugin-banner/styles.css`.
 Child blocks remain editable and are preserved when changing dimensions, copying, or switching modes.
-A new or empty block holds an empty paragraph, and insertion puts the cursor into it.
+In the visual editor, a new block holds an empty title and description, and insertion puts the cursor into the title.
+A block without parts holds an empty paragraph.
 
 `BannerSpecs` adds only the schema, Markdown parsing, and serialization, and runs in Node.js.
 `Banner` also needs the editor's React renderer, which the standard presets include.

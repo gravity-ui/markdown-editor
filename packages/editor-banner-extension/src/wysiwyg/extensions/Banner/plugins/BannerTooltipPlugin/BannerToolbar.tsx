@@ -21,13 +21,11 @@ import {imageUploader} from '../../../../components/settings';
 import {uploadNodeFile} from '../../../../plugins/NodeUploadPlugin';
 import {buttonNodeType} from '../../../Button/ButtonSpecs';
 import {
-    type RemovedParts,
-    addBannerButton,
     bannerBackgroundSources,
     removeBanner,
-    removeBannerButton,
     setBannerBackground,
     setBannerDimension,
+    toggleBannerButton,
     toggleBannerPart,
 } from '../../commands';
 import type {BannerOptions} from '../../index';
@@ -36,6 +34,7 @@ import {bannerParts} from '../../parts';
 import type {BackgroundControls} from './Settings/BackgroundField';
 import {BannerSettings} from './Settings/BannerSettings';
 import type {PartsControls} from './Settings/SettingsFields';
+import {removedPartsOf} from './utils';
 
 import './BannerToolbar.scss';
 
@@ -43,9 +42,6 @@ const b = cn('banner-toolbar');
 
 /** The open toolbar of each editor, for the keymap to move focus into it. */
 export const bannerToolbars = new WeakMap<EditorView, HTMLElement>();
-
-// Kept per banner element, so a part turned off and on again keeps its text.
-const removedParts = new WeakMap<HTMLElement, RemovedParts>();
 
 const isActive = () => false;
 const isEnable = () => true;
@@ -74,13 +70,14 @@ export function BannerToolbar({
 }: BannerToolbarProps) {
     const run = (command: Command) => command(view.state, view.dispatch, view);
     const uploadImage = fileUploadHandler && imageUploader(fileUploadHandler, parser);
+    const handlePartChange: PartsControls['onPartChange'] = (part, enabled) =>
+        run(toggleBannerPart(pos, part, enabled, removedPartsOf(block)));
+    const handleButtonChange = (enabled: boolean) =>
+        run(toggleBannerButton(pos, enabled, removedPartsOf(block)));
     const parts: PartsControls = {
         value: bannerParts(node),
-        onPartChange: (part, enabled) =>
-            run(toggleBannerPart(pos, part, enabled, removedPartsOf(block))),
-        onButtonChange: buttonNodeType(view.state.schema)
-            ? (enabled) => run(enabled ? addBannerButton(pos) : removeBannerButton(pos))
-            : undefined,
+        onPartChange: handlePartChange,
+        onButtonChange: buttonNodeType(view.state.schema) ? handleButtonChange : undefined,
     };
     const background: BackgroundControls = {
         value: bannerBackground(node.attrs),
@@ -162,11 +159,4 @@ export function BannerToolbar({
             />
         </div>
     );
-}
-
-function removedPartsOf(block: HTMLElement | null): RemovedParts {
-    if (!block) return new Map();
-    const removed = removedParts.get(block) ?? new Map();
-    removedParts.set(block, removed);
-    return removed;
 }

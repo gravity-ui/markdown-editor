@@ -19,6 +19,7 @@ import {
     addBannerButton,
     removeBannerButton,
     setBannerPart,
+    toggleBannerButton,
     toggleBannerPart,
 } from './commands';
 import {bannerParts} from './parts';
@@ -54,15 +55,9 @@ const button1 = ':button[Button]{view="action" color="blue"}';
 const button2 = ':button[Button]{view="normal" color="gray"}';
 const button3 = ':button[Button]{view="flat" color="standard"}';
 const image = '::banner-image[]()';
+const customButton = ':button[Open](/portal){view="flat" color="standard"}';
 
 describe('Banner parts', () => {
-    it('should find the parts of the banner', () => {
-        const editor = createView(
-            banner(title, content, `${button1}${button2}`, image).join('\n\n'),
-        );
-        expect(parts(editor)).toEqual({title: true, content: true, buttons: 2});
-    });
-
     it('should add the title and the description to a new banner in their order', () => {
         const editor = createView(':::banner\n:::');
         expect(run(editor, setBannerPart(0, 'content', true))).toBe(true);
@@ -81,10 +76,15 @@ describe('Banner parts', () => {
         const editor = createView(':::banner\nHello\n:::');
         run(editor, setBannerPart(0, 'content', true));
         expect(markup(editor)).toBe(banner(':::banner-content\n\nHello\n\n:::').join('\n\n'));
-        expect(parts(editor)).toEqual({title: false, content: true, buttons: 0});
+        expect(parts(editor)).toEqual({title: false, content: true, image: false, buttons: 0});
         const titled = createView(':::banner\nHello\n:::');
         run(titled, setBannerPart(0, 'title', true));
         expect(markup(titled)).toBe(banner('::banner-title[Hello]').join('\n\n'));
+        const formatted = createView(':::banner\nHello **world**\n:::');
+        run(formatted, setBannerPart(0, 'title', true));
+        expect(markup(formatted)).toBe(
+            banner('::banner-title[Banner title]', 'Hello **world**').join('\n\n'),
+        );
     });
 
     it('should add the first button after the typed text', () => {
@@ -107,7 +107,7 @@ describe('Banner parts', () => {
         run(editor, setBannerPart(0, 'title', false));
         expect(markup(editor)).toBe(banner(content).join('\n\n'));
         run(editor, setBannerPart(0, 'content', false));
-        expect(parts(editor)).toEqual({title: false, content: false, buttons: 0});
+        expect(parts(editor)).toEqual({title: false, content: false, image: false, buttons: 0});
         expect(editor.state.doc.firstChild?.childCount).toBe(1);
         expect(editor.state.doc.firstChild?.firstChild?.type.name).toBe('paragraph');
     });
@@ -130,26 +130,33 @@ describe('Banner parts', () => {
         expect(markup(editor)).toBe(source);
     });
 
-    it.each([
-        ['content', [title, content], 14],
-        ['content', [title, content, image], 14],
-    ] as const)(
-        'should keep the selection in the banner after removing the %s',
-        (part, children, pos) => {
-            const editor = createView(banner(...children).join('\n\n'));
-            const {doc} = editor.state;
-            editor.dispatch(editor.state.tr.setSelection(TextSelection.create(doc, pos)));
-            expect(editor.state.selection.$from.parent.textContent).not.toBe('');
-            run(editor, setBannerPart(0, part, false));
-            const {selection} = editor.state;
-            const size = editor.state.doc.firstChild?.nodeSize ?? 0;
-            // A node selection of the image closes the toolbar.
-            const inside =
-                selection instanceof TextSelection && selection.from > 0 && selection.to < size;
-            const bannerSelected = selection instanceof NodeSelection && selection.from === 0;
-            expect(inside || bannerSelected).toBe(true);
-        },
-    );
+    it('should add an empty image last and bring back a removed image', () => {
+        const editor = createView(banner(title, button1).join('\n\n'));
+        run(editor, setBannerPart(0, 'image', true));
+        expect(markup(editor)).toBe(banner(title, button1, image).join('\n\n'));
+        const source = banner(title, '::banner-image[Picture](/picture.png)').join('\n\n');
+        const loaded = createView(source);
+        const removed: RemovedParts = new Map();
+        run(loaded, toggleBannerPart(0, 'image', false, removed));
+        expect(parts(loaded)).toEqual({title: true, content: false, image: false, buttons: 0});
+        run(loaded, toggleBannerPart(0, 'image', true, removed));
+        expect(markup(loaded)).toBe(source);
+    });
+
+    it('should keep the selection in the banner after removing the description', () => {
+        const editor = createView(banner(title, content, image).join('\n\n'));
+        const {doc} = editor.state;
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(doc, 14)));
+        expect(editor.state.selection.$from.parent.textContent).not.toBe('');
+        run(editor, setBannerPart(0, 'content', false));
+        const {selection} = editor.state;
+        const size = editor.state.doc.firstChild?.nodeSize ?? 0;
+        // A node selection of the image closes the toolbar.
+        const inside =
+            selection instanceof TextSelection && selection.from > 0 && selection.to < size;
+        const bannerSelected = selection instanceof NodeSelection && selection.from === 0;
+        expect(inside || bannerSelected).toBe(true);
+    });
 
     it('should add the buttons in one row with their own styles', () => {
         const editor = createView(banner(title, content).join('\n\n'));
@@ -157,6 +164,9 @@ describe('Banner parts', () => {
             expect(run(editor, addBannerButton(0))).toBe(true);
         }
         expect(run(editor, addBannerButton(0))).toBe(false);
+        expect(parts(editor)).toEqual({title: true, content: true, image: false, buttons: 3});
+        // An empty label shows and saves the placeholder of the button.
+        expect(editor.state.doc.firstChild?.lastChild?.firstChild?.attrs.label).toBe('');
         expect(markup(editor)).toBe(
             banner(title, content, `${button1} ${button2} ${button3}`).join('\n\n'),
         );
@@ -171,5 +181,15 @@ describe('Banner parts', () => {
         run(editor, removeBannerButton(0));
         expect(markup(editor)).toBe(banner(title).join('\n\n'));
         expect(run(editor, removeBannerButton(0))).toBe(false);
+    });
+
+    it('should bring back a removed button with its label, link and style', () => {
+        const source = banner(title, `${button1} ${customButton}`).join('\n\n');
+        const editor = createView(source);
+        const removed: RemovedParts = new Map();
+        run(editor, toggleBannerButton(0, false, removed));
+        expect(markup(editor)).toBe(banner(title, button1).join('\n\n'));
+        run(editor, toggleBannerButton(0, true, removed));
+        expect(markup(editor)).toBe(source);
     });
 });

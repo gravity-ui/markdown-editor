@@ -17,10 +17,9 @@ import {
     bannerTitleTokenName,
 } from '@gravity-ui/markdown-plugin-banner';
 
-import {i18n} from '../../../i18n';
 import {dropNodeUploads, hasNodeUploads} from '../../plugins/NodeUploadPlugin';
 import {changedAttrs} from '../../utils/attrs';
-import {ButtonNodeAttr, buttonNodeType, isButtonRow} from '../Button/ButtonSpecs';
+import {buttonNodeType, isButtonRow} from '../Button/ButtonSpecs';
 
 import {bannerNodeType} from './BannerSpecs';
 import {bannerButtonStyles} from './const';
@@ -39,7 +38,11 @@ export const insertBanner: Command = (state, dispatch) => {
         if ($cursor.node(depth).type === type) return false;
     }
     if (dispatch) {
-        const tr = state.tr.replaceSelectionWith(type.createAndFill()!);
+        const banner = type.create(null, [
+            state.schema.nodes[bannerTitleTokenName].create(),
+            state.schema.nodes[bannerContentTokenName].createAndFill()!,
+        ]);
+        const tr = state.tr.replaceSelectionWith(banner);
         let start = 0;
         tr.mapping.maps[tr.mapping.maps.length - 1].forEach((_from, _to, newFrom) => {
             start = newFrom;
@@ -47,7 +50,7 @@ export const insertBanner: Command = (state, dispatch) => {
         // A split paragraph puts the replaced range inside its first half.
         const $start = tr.doc.resolve(start);
         const bannerPos = $start.nodeAfter?.type === type ? start : $start.after();
-        // `+ 2` skips the opening tokens of the banner and of its paragraph.
+        // `+ 2` skips the opening tokens of the banner and of its title.
         dispatch(tr.setSelection(TextSelection.create(tr.doc, bannerPos + 2)).scrollIntoView());
     }
     return true;
@@ -133,8 +136,13 @@ const bannerCommand =
         return true;
     };
 
-const partType = (schema: Schema, part: BannerPart) =>
-    schema.nodes[part === 'title' ? bannerTitleTokenName : bannerContentTokenName];
+const partTypeNames: Record<BannerPart, string> = {
+    title: bannerTitleTokenName,
+    content: bannerContentTokenName,
+    image: bannerImageTokenName,
+};
+
+const partType = (schema: Schema, part: BannerPart) => schema.nodes[partTypeNames[part]];
 
 const endOf = ({node, pos}: FoundNode) => pos + node.nodeSize;
 
@@ -172,15 +180,16 @@ function removeChildren(tr: Transaction, banner: Node, pos: number, children: Fo
 
 /** Text typed into a new banner becomes the part: the description, or the title when it is plain text. */
 function partFromParagraph(part: BannerPart, paragraph: Node): Node | undefined {
-    if (!paragraph.childCount || isButtonRow(paragraph)) return undefined;
-    const {schema} = paragraph.type;
-    const type = partType(schema, part);
+    if (part === 'image' || !paragraph.childCount || isButtonRow(paragraph)) return undefined;
+    const type = partType(paragraph.type.schema, part);
     if (part === 'content') return type.create(null, paragraph);
-    let plain = true;
-    paragraph.forEach((child) => {
-        plain &&= child.isText;
-    });
-    return plain ? type.create(null, schema.text(paragraph.textContent)) : undefined;
+    return type.validContent(paragraph.content) ? type.create(null, paragraph.content) : undefined;
+}
+
+// The title goes first, the description after the title, the image last.
+function partPos(banner: Node, pos: number, parts: FoundParts, part: BannerPart) {
+    if (part === 'image') return pos + banner.nodeSize - 1;
+    return part === 'content' && parts.title[0] ? endOf(parts.title[0]) : pos + 1;
 }
 
 // The buttons go after the text, before the image.
@@ -195,7 +204,7 @@ function buttonRowPos(banner: Node, pos: number) {
 const isSpace = (node: Node | null | undefined): node is Node =>
     Boolean(node?.isText && !node.text?.trim());
 
-/** Adds or removes the title or the description; `restored` brings back removed nodes. */
+/** Adds or removes a part; `restored` brings back removed nodes. */
 export const setBannerPart = (
     pos: number,
     part: BannerPart,
@@ -215,17 +224,16 @@ export const setBannerPart = (
             return true;
         }
         const node = restored ?? partType(tr.doc.type.schema, part).createAndFill()!;
-        // The title goes first, the description after the title.
-        const at = part === 'content' && parts.title[0] ? endOf(parts.title[0]) : pos + 1;
-        insertChild(tr, banner, pos, at, node);
+        insertChild(tr, banner, pos, partPos(banner, pos, parts, part), node);
         return true;
     });
 
 /**
- * The parts removed by the settings of each banner, to bring them back with their text.
- * An entry stays after a restore, so the text also comes back after an undo of the restore.
+ * The parts and the buttons removed by the settings of each banner, to bring them back unchanged.
+ * A button is stored under its index.
+ * An entry stays after a restore, so the part also comes back after an undo of the restore.
  */
-export type RemovedParts = Map<BannerPart, readonly Node[]>;
+export type RemovedParts = Map<BannerPart | number, readonly Node[]>;
 
 export const toggleBannerPart =
     (pos: number, part: BannerPart, enabled: boolean, removed: RemovedParts): Command =>
@@ -240,16 +248,17 @@ export const toggleBannerPart =
         return true;
     };
 
-/** Adds the next button: to the last row of buttons after a space, or as a new row after the text. */
-export const addBannerButton = (pos: number): Command =>
+/**
+ * Adds the next button: to the last row of buttons after a space, or as a new row after the text.
+ * `restored` brings back a removed button.
+ */
+export const addBannerButton = (pos: number, restored?: Node): Command =>
     bannerCommand(pos, ({tr, banner, parts}) => {
         const {buttons} = parts;
         const {schema} = tr.doc.type;
         if (buttons.length >= bannerButtonStyles.length) return false;
-        const button = buttonNodeType(schema).create({
-            ...bannerButtonStyles[buttons.length],
-            [ButtonNodeAttr.Label]: i18n('button-placeholder'),
-        });
+        const button =
+            restored ?? buttonNodeType(schema).create(bannerButtonStyles[buttons.length]);
         const last = buttons[buttons.length - 1];
         if (last) {
             const gap = isSpace(last.row.node.lastChild) ? [] : [schema.text(' ')];
@@ -280,3 +289,19 @@ export const removeBannerButton = (pos: number): Command =>
         }
         return true;
     });
+
+export const toggleBannerButton =
+    (pos: number, enabled: boolean, removed: RemovedParts): Command =>
+    (state, dispatch, view) => {
+        const banner = bannerAt(state, pos);
+        if (!banner) return false;
+        const {buttons} = findParts(banner, pos);
+        if (enabled) {
+            const restored = removed.get(buttons.length)?.[0];
+            return addBannerButton(pos, restored)(state, dispatch, view);
+        }
+        if (!removeBannerButton(pos)(state, dispatch, view)) return false;
+        const index = buttons.length - 1;
+        if (dispatch) removed.set(index, [buttons[index].node]);
+        return true;
+    };

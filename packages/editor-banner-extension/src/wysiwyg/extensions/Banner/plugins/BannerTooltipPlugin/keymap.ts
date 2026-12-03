@@ -1,3 +1,4 @@
+import {get$Cursor} from '@gravity-ui/markdown-editor';
 import type {Keymap} from '@gravity-ui/markdown-editor/core';
 import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
 import {bannerTitleTokenName} from '@gravity-ui/markdown-plugin-banner';
@@ -20,6 +21,11 @@ const focusToolbar =
 export const bannerKeymap = (): Keymap => ({
     Enter: ({selection: {$from, $to}}) =>
         $from.parent.type.name === bannerTitleTokenName && $from.sameParent($to),
+    // The title leaves the banner only through the settings.
+    Backspace: ({selection}) => {
+        const $cursor = get$Cursor(selection);
+        return $cursor?.parent.type.name === bannerTitleTokenName && $cursor.parentOffset === 0;
+    },
     Tab: focusToolbar(false),
     'Shift-Tab': focusToolbar(true),
 });

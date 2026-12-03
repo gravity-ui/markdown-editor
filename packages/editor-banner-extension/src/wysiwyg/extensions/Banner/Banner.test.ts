@@ -35,6 +35,7 @@ import {
     bannerContentTokenName,
     bannerDefaults,
     bannerImageTokenName,
+    bannerTitleTokenName,
 } from '@gravity-ui/markdown-plugin-banner';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
@@ -51,6 +52,7 @@ import {
     setBannerDimension,
     setBannerImage,
 } from './commands';
+import {bannerParts} from './parts';
 
 import {Banner} from '.';
 
@@ -175,6 +177,23 @@ describe('Banner extension', () => {
         editor.dom.dispatchEvent(
             new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}),
         );
+        expect(editor.state.doc.eq(doc)).toBe(true);
+    });
+
+    it.each([
+        ['an empty title', ':::banner\n::banner-title[]\n:::'],
+        ['the start of a title', ':::banner\n::banner-title[Title]\n:::'],
+    ])('should handle Backspace in %s without changes', (_name, markup) => {
+        const editor = createNodeView(markup);
+        const {doc, tr} = editor.state;
+        editor.dispatch(tr.setSelection(TextSelection.create(doc, 2)));
+        const event = new KeyboardEvent('keydown', {
+            key: 'Backspace',
+            bubbles: true,
+            cancelable: true,
+        });
+        editor.dom.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(true);
         expect(editor.state.doc.eq(doc)).toBe(true);
     });
 
@@ -489,6 +508,13 @@ describe('Banner extension', () => {
         expect(run(editor, insertBanner)).toBe(true);
         expect(editor.state.doc.firstChild?.type.name).toBe('banner');
         expect(dimensions(editor)).toEqual(bannerDefaults);
+        expect(bannerParts(editor.state.doc.firstChild!)).toEqual({
+            title: true,
+            content: true,
+            image: false,
+            buttons: 0,
+        });
+        expect(editor.state.selection.$from.parent.type.name).toBe(bannerTitleTokenName);
         expect(undo(editor.state, editor.dispatch)).toBe(true);
         expect(editor.state.doc.firstChild?.type.name).toBe('paragraph');
     });

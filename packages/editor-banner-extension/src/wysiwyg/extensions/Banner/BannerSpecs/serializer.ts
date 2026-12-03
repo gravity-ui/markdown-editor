@@ -32,19 +32,19 @@ export const BannerSerializerSpecs: ExtensionAuto = (builder) => {
         writeContainer(state, node, `:::banner${directiveAttrs(attrs)}`);
     });
 
-    builder.addNodeSerializerSpec(bannerTitleTokenName, () => (state, node) => {
+    builder.addNodeSerializerSpec(bannerTitleTokenName, () => (state, node, parent) => {
         const attrs = directiveAttrs(bannerTitleValues(node.attrs));
-        const label = escapeLabel(singleLine(node.textContent || placeholderOf(node)));
+        const label = escapeLabel(singleLine(node.textContent || placeholderOf(node, parent)));
         state.write(`::banner-title[${label}]${attrs}`);
         state.closeBlock(node);
     });
 
-    builder.addNodeSerializerSpec(bannerContentTokenName, () => (state, node) => {
+    builder.addNodeSerializerSpec(bannerContentTokenName, () => (state, node, parent) => {
         writeContainer(
             state,
             node,
             ':::banner-content',
-            isNodeEmpty(node) ? placeholderOf(node) : '',
+            isNodeEmpty(node) ? placeholderOf(node, parent) : '',
         );
     });
 
@@ -59,8 +59,8 @@ export const BannerSerializerSpecs: ExtensionAuto = (builder) => {
     });
 };
 
-function placeholderOf(node: Node): string {
-    return getPlaceholderContent(node) ?? '';
+function placeholderOf(node: Node, parent: Node): string {
+    return getPlaceholderContent(node, parent) ?? '';
 }
 
 function writeContainer(state: SerializerState, node: Node, opening: string, placeholder = '') {
@@ -68,7 +68,7 @@ function writeContainer(state: SerializerState, node: Node, opening: string, pla
     state.ensureNewLine();
     state.closeBlock(node);
     if (placeholder) {
-        state.write(placeholder);
+        state.text(placeholder);
         state.closeBlock(node);
     } else {
         state.renderContent(node);

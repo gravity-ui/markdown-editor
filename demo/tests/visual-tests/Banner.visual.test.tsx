@@ -431,7 +431,7 @@ Read the **guide** and open the [portal](/portal).
         await expect(banner.toggle('Button 2')).toBeEnabled();
         await expect(banner.toggle('Button 3')).not.toBeChecked();
         await expect(banner.toggle('Button 3')).toBeDisabled();
-        await expect(banner.toggle('Image')).toBeChecked();
+        await expect(banner.toggle('Image')).not.toBeChecked();
         await expect(banner.alignment('Vertically', 'Top')).toBeChecked();
         await expect(banner.alignment('Horizontally', 'Left')).toBeChecked();
         await banner.setExpandedSections('Text');
@@ -445,7 +445,7 @@ Read the **guide** and open the [portal](/portal).
         });
     });
 
-    test('should turn the title, the description and the buttons on and off @wysiwyg', async ({
+    test('should turn the parts of the banner on and off @wysiwyg', async ({
         mount,
         page,
         editor,
@@ -458,8 +458,7 @@ Read the **guide** and open the [portal](/portal).
         await banner.openSettings();
         const markup = () => page.evaluate(() => window.mdEditor?.getValue() ?? '');
 
-        // The image and the alignment do not work yet.
-        await expect(banner.toggle('Image')).toBeDisabled();
+        // The alignment does not work yet.
         for (const radio of await banner.settings.getByRole('radio').all()) {
             await expect(radio).toBeDisabled();
         }
@@ -493,6 +492,13 @@ Read the **guide** and open the [portal](/portal).
         await banner.clickToggle('Button 1');
         await expect(banner.toggle('Button 1')).not.toBeChecked();
         await expect.poll(markup).not.toContain(':button');
+
+        await banner.clickToggle('Image');
+        await expect(banner.toggle('Image')).toBeChecked();
+        await expect.poll(markup).toContain('::banner-image[]()');
+        await banner.clickToggle('Image');
+        await expect(banner.toggle('Image')).not.toBeChecked();
+        await expect.poll(markup).not.toContain('::banner-image');
 
         await banner.clickToggle('Description');
         await expect(banner.toggle('Description')).not.toBeChecked();

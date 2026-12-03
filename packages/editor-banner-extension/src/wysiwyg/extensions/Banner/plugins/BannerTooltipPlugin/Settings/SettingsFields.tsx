@@ -26,11 +26,14 @@ export type PartsControls = {
 
 type SettingsFieldsProps = {parts: PartsControls; background: BackgroundControls};
 
-// The image switch and the alignment do not work yet, so they are disabled.
+// The alignment does not work yet, so it is disabled.
 export function SettingsFields({parts, background}: SettingsFieldsProps) {
     const {value, onPartChange, onButtonChange} = parts;
+    // A loaded banner can have more buttons than switches; the last switch removes the last button.
+    const lastButton = Math.min(value.buttons, buttonLabels.length) - 1;
     const handleTitleUpdate = (enabled: boolean) => onPartChange('title', enabled);
     const handleContentUpdate = (enabled: boolean) => onPartChange('content', enabled);
+    const handleImageUpdate = (enabled: boolean) => onPartChange('image', enabled);
     return (
         <>
             <Divider />
@@ -97,16 +100,18 @@ export function SettingsFields({parts, background}: SettingsFieldsProps) {
                         key={label}
                         label={i18n(label)}
                         checked={index < value.buttons}
-                        disabled={
-                            !onButtonChange || index > value.buttons || index < value.buttons - 1
-                        }
+                        disabled={!onButtonChange || index > value.buttons || index < lastButton}
                         onUpdate={onButtonChange}
                     />
                 ))}
             </SettingsSection>
             <Divider />
             <SettingsSection title={i18n('image-and-background')}>
-                <SettingsSwitch label={i18n('image')} defaultChecked disabled />
+                <SettingsSwitch
+                    label={i18n('image')}
+                    checked={value.image}
+                    onUpdate={handleImageUpdate}
+                />
                 <BackgroundField background={background} />
             </SettingsSection>
         </>
