@@ -136,11 +136,12 @@ export class BannerBlock {
         await this.expect(this.toolbar).toBeHidden();
     }
 
-    /** The selection frame lies on the banner, not on its full-width layout. */
+    /** The selection frame lies on the banner, not on its full-width layout, and replaces the dashed frame. */
     async expectSelectionFrame() {
         await this.expect(this.layouts).toHaveClass(/pm-node-selected/);
         await this.expect(this.layouts).toHaveCSS('box-shadow', 'none');
         await this.expect(this.blocks).not.toHaveCSS('box-shadow', 'none');
+        await this.expect(this.blocks).not.toHaveCSS('outline-style', 'dashed');
     }
 
     async openSettings() {

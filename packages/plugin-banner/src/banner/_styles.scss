@@ -164,8 +164,14 @@ $bg-colors: (
         margin-block-end: 0;
     }
 
+    // Grid margins add up: with the 16 px margin of the text, the buttons stand 32 px below it.
+    > * + p:has(> .g-md-button-plugin) {
+        margin-block-start: var(--g-spacing-4, 16px);
+    }
+
+    // Half of the content box: the text ends one padding before the middle of the block.
     &:has(> #{$image}) {
-        grid-template-columns: [text] minmax(0, 1fr) [image] minmax(0, 1fr);
+        grid-template-columns: [text] minmax(0, 1fr) [image] minmax(0, 50%);
     }
 
     // The frame lies over the whole height of the block, with its own small inset.
@@ -202,7 +208,7 @@ $bg-colors: (
     grid-template-columns: [text] minmax(0, max-content);
 
     &:has(> #{$image}) {
-        grid-template-columns: [image] minmax(0, 1fr) [text] minmax(0, 1fr);
+        grid-template-columns: [image] minmax(0, 50%) [text] minmax(0, 1fr);
     }
 
     > #{$image} {

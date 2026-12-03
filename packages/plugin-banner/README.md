@@ -42,7 +42,7 @@ The corner radius uses `--g-border-radius-2xl` (16 px by default).
 The block has an inner padding of `--g-md-banner-plugin-padding` (`var(--g-spacing-8)`, 32 px by default); the minimum height includes it.
 Below 600 px the inner padding is `var(--g-spacing-4)` regardless of `--g-md-banner-plugin-padding`.
 By default the title and description sit at the top of the block and are aligned to the start.
-An image is rendered in the `g-md-banner-plugin__image` frame. The frame takes the right half of the block with an inset of `--g-md-banner-plugin-image-padding` (`var(--g-spacing-2)`, 8 px by default), the image covers the frame (the frame has no padding and the same rounded corners as the image), and the text keeps to the other column. Center alignment centers each line of the text. With end alignment the lines keep the start alignment: the image moves to the start column, and without an image the text block moves to the end.
+An image is rendered in the `g-md-banner-plugin__image` frame. The frame takes the right half of the block with an inset of `--g-md-banner-plugin-image-padding` (`var(--g-spacing-2)`, 8 px by default), the image covers the frame (the frame has no padding and the same rounded corners as the image), and the text keeps to the other half with the inner padding on both sides. Center alignment centers each line of the text. With end alignment the lines keep the start alignment: the image moves to the start column, and without an image the text block moves to the end.
 
 Below 600 px the image appears above the text.
 The renderer wraps `.g-md-banner-plugin` in a sizing grid. The title, text and image frame are direct children of `.g-md-banner-plugin__body`, which holds the inner padding.
