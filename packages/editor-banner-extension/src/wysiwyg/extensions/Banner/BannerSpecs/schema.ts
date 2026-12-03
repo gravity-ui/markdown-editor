@@ -13,6 +13,7 @@ import {
     bannerImageFrameClassName,
     bannerImageFromAttrs,
     bannerImageTokenName,
+    bannerLayoutDefaults,
     bannerTitleAttrs,
     bannerTitleClassName,
     bannerTitleDefaults,
@@ -39,6 +40,8 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
         attrs: {
             height: {default: bannerDefaults.height},
             width: {default: bannerDefaults.width},
+            halign: {default: bannerLayoutDefaults.halign},
+            valign: {default: bannerLayoutDefaults.valign},
             'bg-color': {default: bannerBackgroundDefaults['bg-color']},
             'bg-image': {default: bannerBackgroundDefaults['bg-image']},
             'bg-theme': {default: bannerBackgroundDefaults['bg-theme']},

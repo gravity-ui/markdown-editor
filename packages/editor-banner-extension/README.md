@@ -40,6 +40,8 @@ An arrow key at the edge of the block text or of a selected image leaves the blo
 The toolbars of the block have the height of the selection menu of the editor.
 With the block selected or the cursor inside or next to it, Tab and Shift+Tab focus its controls; lists, tables, and code blocks inside the block handle these keys first.
 The settings panel opens inside the block, 16 px from its top and right edges, and stays within the viewport.
+The alignment controls set `valign` and `halign`. Each change is a separate undo step. Markdown omits the default values.
+Center alignment turns the image off and disables its switch; another horizontal alignment turns that image back on. An image pasted into a centered block is removed.
 Opening the panel focuses the height select; Escape or the close button closes it and returns focus to the settings button.
 Each height or width change is a separate undo step.
 The switches of the panel turn the title, the description, the buttons, and the image on and off; each switch is one undo step.

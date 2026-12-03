@@ -13,7 +13,7 @@ import {SettingsDialog, cnBannerSettings} from '../../../../../components/settin
 
 import type {BackgroundControls} from './BackgroundField';
 import {DimensionSelect} from './DimensionSelect';
-import {type PartsControls, SettingsFields} from './SettingsFields';
+import {type LayoutControls, type PartsControls, SettingsFields} from './SettingsFields';
 
 import './BannerSettings.scss';
 
@@ -51,6 +51,7 @@ type BannerSettingsProps = {
     button: HTMLElement | null;
     dimensions: BannerDimensions;
     onChange: <K extends keyof BannerDimensions>(name: K, value: BannerDimensions[K]) => void;
+    layout: LayoutControls;
     parts: PartsControls;
     background: BackgroundControls;
     onClose: () => void;
@@ -61,6 +62,7 @@ export function BannerSettings({
     button,
     dimensions,
     onChange,
+    layout,
     parts,
     background,
     onClose,
@@ -96,7 +98,7 @@ export function BannerSettings({
                 format={(value) => (value === 'full' ? i18n('full-width') : value.toUpperCase())}
                 onUpdate={(value) => onChange('width', value)}
             />
-            <SettingsFields parts={parts} background={background} />
+            <SettingsFields parts={parts} layout={layout} background={background} />
         </SettingsDialog>
     );
 }
