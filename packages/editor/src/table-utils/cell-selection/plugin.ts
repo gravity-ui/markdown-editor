@@ -15,7 +15,9 @@ import {Decoration, DecorationSet, type EditorView} from 'prosemirror-view';
 
 import {cn} from 'src/classname';
 
-import {TableCellSelection, clearSelectedCells, findTableCell, mapCellPosition} from './selection';
+import {deleteSelectedCells} from '../matrix/delete';
+
+import {TableCellSelection, findTableCell, mapCellPosition} from './selection';
 
 import './selection.scss';
 
@@ -28,10 +30,10 @@ export function tableCellSelectionPlugin(): Plugin<InputState> {
     // Adapted key bindings: adds Tab, Enter, Escape and Mod-a; uses our commands.
     // https://github.com/ProseMirror/prosemirror-tables/blob/eb522f25959a1e4515a4ff5ce7e3a939f19c55e9/src/input.ts#L32-L47
     const handleKeyDown = keydownHandler({
-        Backspace: clearSelectedCells,
-        Delete: clearSelectedCells,
-        'Mod-Backspace': clearSelectedCells,
-        'Mod-Delete': clearSelectedCells,
+        Backspace: deleteSelectedCells,
+        Delete: deleteSelectedCells,
+        'Mod-Backspace': deleteSelectedCells,
+        'Mod-Delete': deleteSelectedCells,
         ArrowLeft: moveSelection('left'),
         ArrowRight: moveSelection('right'),
         ArrowUp: moveSelection('up'),

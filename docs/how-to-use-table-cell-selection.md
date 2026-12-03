@@ -15,10 +15,13 @@ Drag across cells or use Shift+click to select a rectangle. Read-only editors al
 ### Copy, Cut and Paste
 
 - **Copy** keeps cell content and supported formatting. Copies within the same table type preserve custom attributes.
-- **Cut** removes the whole table, complete rows or complete columns, in that order. Other selections have their cells cleared. Delete and Backspace always clear cells without changing the table structure.
+- **Cut** removes the whole table, complete rows or complete columns, in that order. Other selections have their cells cleared.
+- **Backspace and Delete**, including Ctrl/Cmd variants, clear selected cells first. If all selected cells are already empty, they remove the whole table, complete rows or complete columns. Other selections are only cleared. Markdown keeps its header and at least one body row: a selection that would remove either is only cleared, unless the whole table is selected. Tables without a matrix adapter only support clearing.
 - **Paste** starts at the top-left selected cell and adds missing rows below and columns on the right. A smaller source leaves other cells unchanged. A larger source can replace cells outside the selection.
 - Partly covered merged cells keep their spans. Otherwise, compatible source spans can replace them. Existing spans do not grow.
 - Cut and Paste each have a separate Undo step.
+
+Clearing keeps cell attributes and selection. Removing rows or columns places the cursor in a nearby cell; removing a table places it nearby. Each keyboard change has a separate Undo step. Spaces, images, lists and extra empty paragraphs are cleared before removal.
 
 Pasted cells stay selected, including in a separate table, so the next typed text replaces their content. With cell selection enabled, a pasted standalone 1×1 table stays a table.
 

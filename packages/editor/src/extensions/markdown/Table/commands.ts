@@ -3,14 +3,31 @@ import {type Command, type EditorState, TextSelection, type Transaction} from '#
 import type {EditorView} from '#pm/view';
 import {pType} from 'src/extensions/base/specs';
 import {findParentTableFromPos} from 'src/table-utils';
+import {TableCellSelection, prepareCellClear} from 'src/table-utils/cell-selection/selection';
 import {getChildByIndex} from 'src/utils/node-children';
 
+import {TableNode} from './const';
 import {
     findParentBodyOnPos,
     findParentCellOnPos,
     findParentHeadOnPos,
     findParentRowOnPos,
 } from './helpers';
+
+export const preventRequiredRowDeletion: Command = (state) => {
+    const {selection} = state;
+    if (
+        !(selection instanceof TableCellSelection) ||
+        selection.geometry.table.type !== state.schema.nodes[TableNode.Table] ||
+        !selection.isRowSelection() ||
+        selection.isColSelection()
+    )
+        return false;
+    const {rect, geometry} = selection;
+    const removesRequiredRows =
+        rect.top === 0 || (rect.top === 1 && rect.bottom === geometry.height);
+    return removesRequiredRows && prepareCellClear(state, selection)?.docChanged === false;
+};
 
 const moveToNextRow = (
     $pos: ResolvedPos,
