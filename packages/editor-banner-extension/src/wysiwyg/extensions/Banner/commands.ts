@@ -204,30 +204,6 @@ function buttonRowPos(banner: Node, pos: number) {
 const isSpace = (node: Node | null | undefined): node is Node =>
     Boolean(node?.isText && !node.text?.trim());
 
-/** Adds or removes a part; `restored` brings back removed nodes. */
-export const setBannerPart = (
-    pos: number,
-    part: BannerPart,
-    enabled: boolean,
-    restored?: readonly Node[],
-): Command =>
-    bannerCommand(pos, ({tr, banner, parts}) => {
-        if (parts[part].length > 0 === enabled) return false;
-        if (!enabled) {
-            removeChildren(tr, banner, pos, parts[part]);
-            return true;
-        }
-        const only = onlyParagraph(banner);
-        const adopted = !restored && only && partFromParagraph(part, only);
-        if (adopted) {
-            tr.replaceWith(pos + 1, pos + banner.nodeSize - 1, adopted);
-            return true;
-        }
-        const node = restored ?? partType(tr.doc.type.schema, part).createAndFill()!;
-        insertChild(tr, banner, pos, partPos(banner, pos, parts, part), node);
-        return true;
-    });
-
 /**
  * The parts and the buttons removed by the settings of each banner, to bring them back unchanged.
  * A button is stored under its index.
@@ -235,73 +211,65 @@ export const setBannerPart = (
  */
 export type RemovedParts = Map<BannerPart | number, readonly Node[]>;
 
-export const toggleBannerPart =
-    (pos: number, part: BannerPart, enabled: boolean, removed: RemovedParts): Command =>
-    (state, dispatch, view) => {
-        const banner = bannerAt(state, pos);
-        if (!banner) return false;
-        const found = findParts(banner, pos)[part].map(({node}) => node);
-        if (!setBannerPart(pos, part, enabled, removed.get(part))(state, dispatch, view)) {
-            return false;
+export const toggleBannerPart = (
+    pos: number,
+    part: BannerPart,
+    enabled: boolean,
+    removed: RemovedParts,
+): Command =>
+    bannerCommand(pos, ({tr, banner, parts}) => {
+        const found = parts[part];
+        if (found.length > 0 === enabled) return false;
+        if (!enabled) {
+            removed.set(part, found.map(({node}) => node));
+            removeChildren(tr, banner, pos, found);
+            return true;
         }
-        if (dispatch && !enabled) removed.set(part, found);
+        const restored = removed.get(part);
+        const only = onlyParagraph(banner);
+        const adopted = !restored && only && partFromParagraph(part, only);
+        if (adopted) {
+            tr.replaceWith(pos + 1, pos + banner.nodeSize - 1, adopted);
+        } else {
+            const node = restored ?? partType(tr.doc.type.schema, part).createAndFill()!;
+            insertChild(tr, banner, pos, partPos(banner, pos, parts, part), node);
+        }
         return true;
-    };
+    });
 
 /**
- * Adds the next button: to the last row of buttons after a space, or as a new row after the text.
- * `restored` brings back a removed button.
+ * Turns the last button on or off. A new button goes to the last row after a space,
+ * or to a new row after the text; a row left without buttons is removed.
  */
-export const addBannerButton = (pos: number, restored?: Node): Command =>
-    bannerCommand(pos, ({tr, banner, parts}) => {
-        const {buttons} = parts;
+export const toggleBannerButton = (
+    pos: number,
+    enabled: boolean,
+    removed: RemovedParts,
+): Command =>
+    bannerCommand(pos, ({tr, banner, parts: {buttons}}) => {
         const {schema} = tr.doc.type;
+        const last = buttons[buttons.length - 1];
+        if (!enabled) {
+            if (!last) return false;
+            removed.set(buttons.length - 1, [last.node]);
+            if (buttons.some((item) => item !== last && item.row.pos === last.row.pos)) {
+                const before = tr.doc.resolve(last.pos).nodeBefore;
+                tr.delete(last.pos - (isSpace(before) ? before.nodeSize : 0), endOf(last));
+            } else {
+                removeChildren(tr, banner, pos, [last.row]);
+            }
+            return true;
+        }
         if (buttons.length >= bannerButtonStyles.length) return false;
         const button =
-            restored ?? buttonNodeType(schema).create(bannerButtonStyles[buttons.length]);
-        const last = buttons[buttons.length - 1];
+            removed.get(buttons.length)?.[0] ??
+            buttonNodeType(schema).create(bannerButtonStyles[buttons.length]);
         if (last) {
             const gap = isSpace(last.row.node.lastChild) ? [] : [schema.text(' ')];
             tr.insert(endOf(last.row) - 1, [...gap, button]);
         } else {
-            insertChild(
-                tr,
-                banner,
-                pos,
-                buttonRowPos(banner, pos),
-                pType(schema).create(null, button),
-            );
+            const row = pType(schema).create(null, button);
+            insertChild(tr, banner, pos, buttonRowPos(banner, pos), row);
         }
         return true;
     });
-
-/** Removes the last button and the space before it; a row without buttons goes too. */
-export const removeBannerButton = (pos: number): Command =>
-    bannerCommand(pos, ({tr, banner, parts: {buttons}}) => {
-        const last = buttons[buttons.length - 1];
-        if (!last) return false;
-        if (buttons.some((item) => item !== last && item.row.pos === last.row.pos)) {
-            const before = tr.doc.resolve(last.pos).nodeBefore;
-            const gap = isSpace(before) ? before.nodeSize : 0;
-            tr.delete(last.pos - gap, endOf(last));
-        } else {
-            removeChildren(tr, banner, pos, [last.row]);
-        }
-        return true;
-    });
-
-export const toggleBannerButton =
-    (pos: number, enabled: boolean, removed: RemovedParts): Command =>
-    (state, dispatch, view) => {
-        const banner = bannerAt(state, pos);
-        if (!banner) return false;
-        const {buttons} = findParts(banner, pos);
-        if (enabled) {
-            const restored = removed.get(buttons.length)?.[0];
-            return addBannerButton(pos, restored)(state, dispatch, view);
-        }
-        if (!removeBannerButton(pos)(state, dispatch, view)) return false;
-        const index = buttons.length - 1;
-        if (dispatch) removed.set(index, [buttons[index].node]);
-        return true;
-    };
