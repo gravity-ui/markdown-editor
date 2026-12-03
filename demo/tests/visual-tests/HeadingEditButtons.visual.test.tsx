@@ -26,7 +26,7 @@ test.describe('MarkdownViewer heading edit buttons', () => {
         );
         const heading = page
             .getByTestId('demo-md-preview')
-            .getByRole('heading', {name: headingText});
+            .getByRole('heading', {name: headingText, exact: true});
         const button = heading.getByRole('button', {name: 'Edit'});
         await button.focus();
         await expect(button.locator('..')).toHaveCSS('opacity', '1');
@@ -73,7 +73,7 @@ test.describe('MarkdownViewer heading edit buttons', () => {
         await expect(page.locator('.cm-content')).toHaveCount(0);
         await page
             .getByTestId('demo-md-preview')
-            .getByRole('heading', {name: headingText})
+            .getByRole('heading', {name: headingText, exact: true})
             .getByRole('button', {name: 'Edit'})
             .click();
 
