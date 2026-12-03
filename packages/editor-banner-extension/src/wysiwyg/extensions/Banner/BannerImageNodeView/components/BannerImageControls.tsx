@@ -11,7 +11,7 @@ import {closeOnTabOut, closeUnlessAnchor} from 'src/wysiwyg/utils/popup';
 
 const b = cn('banner-image-nodeview');
 
-const PLACEHOLDER_ICON_SIZE = 64;
+const PLACEHOLDER_ICON_SIZE = 118;
 const REMOVE_ICON_SIZE = 16;
 
 type BannerImageControlsProps = {

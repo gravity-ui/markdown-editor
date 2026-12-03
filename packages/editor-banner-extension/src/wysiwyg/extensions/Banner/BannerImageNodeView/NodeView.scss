@@ -28,10 +28,10 @@
         color: var(--g-color-text-hint);
         border: none;
         border-radius: var(--g-border-radius-xl);
-        background-color: var(--g-color-base-generic);
+        background-color: var(--g-color-base-float-hover);
 
         &:hover {
-            background-color: var(--g-color-base-generic-hover);
+            color: var(--g-color-text-secondary);
         }
 
         &:focus-visible {
