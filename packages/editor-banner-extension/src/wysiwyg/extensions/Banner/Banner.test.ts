@@ -41,6 +41,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import {insertBanner as insertBannerMarkup} from '../../../markup/commands/insertBanner';
 import {nodeUploadPlugin, uploadNodeFile} from '../../plugins/NodeUploadPlugin';
+import {ButtonSpecs} from '../Button/ButtonSpecs';
 
 import {BannerSpecs, bannerNodeName} from './BannerSpecs';
 import {
@@ -66,7 +67,8 @@ const {schema, markupParser, serializer} = new ExtensionsManager({
             .use(ListsSpecs)
             .use(CodeBlockSpecs, {})
             .use(HeadingSpecs, {})
-            .use(BannerSpecs),
+            .use(BannerSpecs)
+            .use(ButtonSpecs),
 }).buildDeps();
 
 let view: EditorView | undefined;
@@ -285,7 +287,7 @@ describe('Banner extension', () => {
         expect(serializer.serialize(markupParser.parse(source))).toBe(source);
     });
 
-    it('should insert the same dimensions in both editor modes', () => {
+    it('should insert the same banner in both editor modes', () => {
         const state = MarkupEditorState.create();
         let markup = '';
         insertBannerMarkup({
@@ -294,8 +296,11 @@ describe('Banner extension', () => {
                 markup = tr.state.doc.toString();
             },
         });
-        expect(markupParser.parse(markup).firstChild?.attrs).toEqual(
-            schema.nodes.banner.create().attrs,
+        const editor = createView('');
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 1)));
+        run(editor, insertBanner);
+        expect(serializer.serialize(markupParser.parse(markup))).toBe(
+            serializer.serialize(editor.state.doc),
         );
     });
 

@@ -229,7 +229,9 @@ Read the **guide** and open the [portal](/portal).
         await editor.clickMainToolbarButton('Banner');
         await expect
             .poll(() => page.evaluate(() => window.mdEditor?.getValue()))
-            .toMatch(/:::banner\{height="\w+" width="\w+"\}\n\n:::/);
+            .toMatch(
+                /:::banner\{height="\w+" width="\w+"\}\n\n::banner-title\[.+\]\n\n:::banner-content\n.+\n:::\n\n:button\[.+\]\{view="action" color="blue"\}\n\n::banner-image\[\]\(\)\n\n:::/,
+            );
     });
 
     test('should render dimensions @wysiwyg', async ({mount, editor, banner, expectScreenshot}) => {

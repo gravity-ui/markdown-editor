@@ -39,10 +39,12 @@ export const insertBanner: Command = (state, dispatch) => {
     }
     if (dispatch) {
         const {schema} = state;
+        // The button node exists only with the `Button` extension.
+        const button = buttonNodeType(schema)?.create(bannerButtonStyles[0]);
         const banner = type.create(null, [
             schema.nodes[bannerTitleTokenName].create(),
             schema.nodes[bannerContentTokenName].createAndFill()!,
-            pType(schema).create(null, buttonNodeType(schema).create(bannerButtonStyles[0])),
+            ...(button ? [pType(schema).create(null, button)] : []),
             schema.nodes[bannerImageTokenName].create(),
         ]);
         const tr = state.tr.replaceSelectionWith(banner);
