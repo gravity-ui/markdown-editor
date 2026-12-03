@@ -35,7 +35,8 @@ export function HeadingAnchors({
             selector={selector}
             slotKey={HEADING_ANCHOR_SLOT_KEY}
             className={b('slot')}
-            slotProps={{role: 'group'}}
+            // TODO: Keep toolbar button labels out of the heading name in WebKit.
+            slotProps={{role: 'toolbar'}}
         >
             {(heading) => <HeadingAnchor heading={heading} getHref={getHref} onClick={onClick} />}
         </ViewerTargets>

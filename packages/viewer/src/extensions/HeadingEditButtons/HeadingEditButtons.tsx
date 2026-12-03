@@ -38,7 +38,8 @@ export function HeadingEditButtons({
             selector={selector}
             slotKey={HEADING_EDIT_SLOT_KEY}
             className={b('slot')}
-            slotProps={{role: 'group'}}
+            // TODO: Keep toolbar button labels out of the heading name in WebKit.
+            slotProps={{role: 'toolbar'}}
         >
             {(heading) => {
                 const value = heading.dataset.line?.trim();
