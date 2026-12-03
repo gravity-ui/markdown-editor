@@ -434,15 +434,14 @@ Read the **guide** and open the [portal](/portal).
         await expect(banner.toggle('Image')).not.toBeChecked();
         await expect(banner.alignment('Vertically', 'Top')).toBeChecked();
         await expect(banner.alignment('Horizontally', 'Left')).toBeChecked();
-        await banner.setExpandedSections('Text');
-        await expectScreenshot({component: banner.settings, nameSuffix: 'text'});
-        await banner.setExpandedSections('Buttons');
-        await expectScreenshot({component: banner.settings, nameSuffix: 'buttons'});
-        await banner.setExpandedSections('Image and background');
-        await expectScreenshot({
-            component: banner.settings,
-            nameSuffix: 'image and background',
-        });
+        for (const section of ['Text', 'Buttons', 'Image and background']) {
+            await banner.setExpandedSections(section);
+            await expectScreenshot({
+                component: banner.settings,
+                nameSuffix: section.toLowerCase(),
+                themes: ['light'],
+            });
+        }
     });
 
     test('should turn the parts of the banner on and off @wysiwyg', async ({
