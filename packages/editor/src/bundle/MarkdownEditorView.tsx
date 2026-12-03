@@ -31,6 +31,7 @@ import {cnEditorComponent} from './editor-classname';
 import type {MarkdownEditorInstance} from './editor-public-types';
 import {EditorSettings, type EditorSettingsProps, type SettingItems} from './settings';
 import {resolveContenteditableAttributes} from './shared/contenteditable-attributes';
+import {localizeErrorMessage} from './shared/localize-error-message';
 import {stickyCn} from './sticky';
 import type {ToolbarConfigs} from './toolbar/types';
 import {getContextualToolbarsConfig, getToolbarsConfigs} from './toolbar/utils/toolbarsConfigs';
@@ -374,7 +375,7 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
                         theme: 'danger',
                         name: 'g-md-editor-error',
                         title: i18n('error-title'),
-                        content: error.message,
+                        content: localizeErrorMessage(error.message),
                     });
                     setTimeout(() => {
                         resetErrorBoundary();
