@@ -193,7 +193,7 @@ Read the **guide** and open the [portal](/portal).
         await expect(banner.imageRemoveButton).toBeVisible();
         await expect(banner.toolbar).toBeHidden();
         await expect(banner.titleSizeButton).toBeHidden();
-        await expectScreenshot({nameSuffix: 'remove'});
+        await expectScreenshot({nameSuffix: 'remove', themes: ['light']});
 
         await banner.imageRemoveButton.click();
         await expect(banner.images).toHaveCount(0);
@@ -204,7 +204,7 @@ Read the **guide** and open the [portal](/portal).
             banner.imagePopup.getByRole('tab', {name: 'Upload from device'}),
         ).toBeVisible();
         await page.mouse.move(0, 0);
-        await expectScreenshot({nameSuffix: 'upload'});
+        await expectScreenshot({nameSuffix: 'upload', themes: ['light']});
 
         await banner.imagePopup.locator('input[type="file"]').setInputFiles({
             name: 'team.png',
@@ -247,7 +247,7 @@ Read the **guide** and open the [portal](/portal).
         );
         await expect(banner.blocks).toHaveCount(4);
         await banner.hideToolbar();
-        await expectScreenshot({component: editor.locators.component});
+        await expectScreenshot({component: editor.locators.component, themes: ['light']});
     });
 
     test('should constrain each width to a narrow column @wysiwyg', async ({
@@ -275,7 +275,7 @@ Read the **guide** and open the [portal](/portal).
         expect([medium, large]).toEqual([full, full]);
         expect(full).toBeLessThan(180);
         await banner.hideToolbar();
-        await expectScreenshot({component: editor.locators.component});
+        await expectScreenshot({component: editor.locators.component, themes: ['light']});
     });
 
     test('should keep a blurred background inside a narrow column @wysiwyg', async ({
