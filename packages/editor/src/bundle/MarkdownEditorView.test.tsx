@@ -245,6 +245,40 @@ describe('MarkdownEditorView', () => {
         },
     );
 
+    it('should replace fullscreen preview with the source and one split preview', () => {
+        document.body.appendChild(container);
+        renderEditor({
+            options: {
+                initial: {mode: 'markup', markup: 'source', toolbarVisible: false},
+                markupConfig: {
+                    renderPreview: ({mode}) => <output>{mode}</output>,
+                    splitMode: 'vertical',
+                },
+            },
+            view: {settingsVisible: ['split']},
+        });
+        act(() => testEditor.changePreviewVisible(true));
+        expect(container.querySelector('output')?.textContent).toBe('preview');
+        const changes = vi.fn();
+        testEditor.on('change-preview-visible', changes);
+        testEditor.on('change-split-mode-enabled', changes);
+
+        act(() =>
+            container.querySelector<HTMLButtonElement>('[data-qa="g-md-settings-button"]')?.click(),
+        );
+        act(() =>
+            document
+                .querySelector<HTMLInputElement>('.g-md-settings-content__split-mode input')
+                ?.click(),
+        );
+
+        expect(changes.mock.calls).toEqual([[{visible: false}], [{splitModeEnabled: true}]]);
+        expect(getContent().textContent).toBe('source');
+        expect(
+            Array.from(container.querySelectorAll('output'), (node) => node.textContent),
+        ).toEqual(['split']);
+    });
+
     it('should keep preview open when the submit shortcut is pressed on a preview button', () => {
         const button = createRef<HTMLButtonElement>();
         const options: MarkdownEditorOptions = {

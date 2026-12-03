@@ -1,8 +1,8 @@
-import {createContext, useContext} from 'react';
+import {useContext} from 'react';
+
+import {WysiwygEditorContext} from '../../shared/ModeEditorProvider';
 
 import type {MarkdownWysiwygEditorInstance} from './types';
-
-const WysiwygEditorContext = createContext<MarkdownWysiwygEditorInstance | null>(null);
 
 /**
  * Pass the WYSIWYG instance from the editor hook or context, or null.

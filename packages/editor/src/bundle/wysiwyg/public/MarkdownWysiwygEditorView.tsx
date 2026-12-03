@@ -8,6 +8,7 @@ import {WysiwygEditorView} from '../../WysiwygEditorView';
 import {cnEditorComponent} from '../../editor-classname';
 import type {SettingItems} from '../../settings';
 import {SettingsLayout} from '../../settings/SettingsLayout';
+import {ModeEditorProvider} from '../../shared/ModeEditorProvider';
 import {StandaloneEditorErrorBoundary} from '../../shared/StandaloneEditorErrorBoundary';
 import {TabFocusModeAnnouncer} from '../../shared/TabFocusModeAnnouncer';
 import {useStandaloneEditorView} from '../../shared/useStandaloneEditorView';
@@ -18,7 +19,7 @@ import type {WysiwygContenteditableAttributes} from '../../types';
 import {type WysiwygEditorBinding, getWysiwygBinding} from '../binding';
 import {useContextualToolbars} from '../useContextualToolbars';
 
-import {MarkdownWysiwygEditorProvider, useMarkdownWysiwygEditorContext} from './context';
+import {useMarkdownWysiwygEditorContext} from './context';
 import type {MarkdownWysiwygEditorInstance} from './types';
 
 import '../../../styles/styles.scss';
@@ -58,7 +59,7 @@ export const MarkdownWysiwygEditorView = forwardRef<HTMLDivElement, MarkdownWysi
         const areSettingsVisible = Boolean(settings && settings.length);
 
         return (
-            <MarkdownWysiwygEditorProvider value={editor}>
+            <ModeEditorProvider wysiwyg={editor}>
                 <StandaloneEditorErrorBoundary
                     editor={editor}
                     logger={binding.logger}
@@ -82,7 +83,7 @@ export const MarkdownWysiwygEditorView = forwardRef<HTMLDivElement, MarkdownWysi
                         />
                     )}
                 </StandaloneEditorErrorBoundary>
-            </MarkdownWysiwygEditorProvider>
+            </ModeEditorProvider>
         );
     },
 );

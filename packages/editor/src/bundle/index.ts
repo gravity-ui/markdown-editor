@@ -14,3 +14,4 @@ export {markupToolbarConfigs, wysiwygToolbarConfigs};
 export * from './config';
 
 export * from './wysiwyg';
+export * from './markup';
