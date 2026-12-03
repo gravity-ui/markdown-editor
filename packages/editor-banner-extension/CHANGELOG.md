@@ -1,0 +1,33 @@
+# Changelog
+
+## [0.1.1](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-banner-extension-v0.1.0...markdown-editor-banner-extension-v0.1.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* use explicit file extensions in banner editor imports ([#1574](https://github.com/gravity-ui/markdown-editor/issues/1574)) ([a664e50](https://github.com/gravity-ui/markdown-editor/commit/a664e50ee8864f1128d3a68a17fc436e90546558))
+
+## 0.1.0 (2026-11-30)
+
+
+### Features
+
+* **banner:** add the banner background ([#1541](https://github.com/gravity-ui/markdown-editor/issues/1541)) ([8127eaf](https://github.com/gravity-ui/markdown-editor/commit/8127eafaf74a7bca7d365703a8bce6c096c30f77))
+* **banner:** add the inner padding and place the image on the right ([#1476](https://github.com/gravity-ui/markdown-editor/issues/1476)) ([4f55b0c](https://github.com/gravity-ui/markdown-editor/commit/4f55b0cf15540bdbf053be9a200611533ed7ee93))
+* **banner:** disable the banner settings that do not work yet ([#1534](https://github.com/gravity-ui/markdown-editor/issues/1534)) ([7bc858a](https://github.com/gravity-ui/markdown-editor/commit/7bc858abd3c69345a963b500e386f2ff1ec8976b))
+* **banner:** edit the title size and color in the visual editor ([#1375](https://github.com/gravity-ui/markdown-editor/issues/1375)) ([ee814a1](https://github.com/gravity-ui/markdown-editor/commit/ee814a1d392d68454967f973ead33f15ad8bf0cd))
+* **banner:** set the banner image by address or upload ([#1488](https://github.com/gravity-ui/markdown-editor/issues/1488)) ([5c556d5](https://github.com/gravity-ui/markdown-editor/commit/5c556d55f11a0fc507b7ebfd79d3cbfb2aba07bf))
+* **banner:** share settings dialogs ([#1475](https://github.com/gravity-ui/markdown-editor/issues/1475)) ([705fdcf](https://github.com/gravity-ui/markdown-editor/commit/705fdcf7dfa29e9a50a0257b03fa2a44ac3bd439))
+
+
+### Bug Fixes
+
+* **Banner:** copy the block to the clipboard with the Gravity UI button ([#1521](https://github.com/gravity-ui/markdown-editor/issues/1521)) ([67e0557](https://github.com/gravity-ui/markdown-editor/commit/67e055780ee5e46a627c436b69223a74c3ab2198))
+* **banner:** match the banner sizes and windows to the mockup ([#1555](https://github.com/gravity-ui/markdown-editor/issues/1555)) ([19536fb](https://github.com/gravity-ui/markdown-editor/commit/19536fbc3b05db5344b6485556722ae0e308eaf5))
+* **banner:** preserve banner directives in the visual editor ([#1559](https://github.com/gravity-ui/markdown-editor/issues/1559)) ([23cab6d](https://github.com/gravity-ui/markdown-editor/commit/23cab6d39960f7ba79b710baec3894b8d8d2c90a))
+
+
+### Refactoring
+
+* **banner:** share the attribute helpers of the banner and the button ([#1229](https://github.com/gravity-ui/markdown-editor/issues/1229)) ([d07213f](https://github.com/gravity-ui/markdown-editor/commit/d07213f6f968b90ca1519c0fb7f75d349050ea3c))
+* rename the header blocks to banner ([#1516](https://github.com/gravity-ui/markdown-editor/issues/1516)) ([9061c2e](https://github.com/gravity-ui/markdown-editor/commit/9061c2ebd96c654c6573d192320d35c345c439cd))

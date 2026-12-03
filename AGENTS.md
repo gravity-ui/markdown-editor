@@ -332,20 +332,19 @@ packages/
 
 ## Documentation
 
-Choose the relevant guide in the [documentation directory](docs).
+Project docs live in `docs/`. Use the guide, skill, or command listed for your task before you start.
 
-```text
-docs/
-  how-to-add-visual-test.md                         # Visual / Playwright tests
-  how-to-create-extension.md                        # Creating a new extension
-  core-exporters.md                                 # Core exporters
-  how-to-add-text-binding-extension-in-markdown.md  # Adding Markdown text bindings
-  how-to-customize-toolbars.md                      # Customizing toolbars
-  how-to-customize-the-editor.md                    # Customizing the editor
-  how-to-add-preview.md                             # Adding preview
-  how-to-connect-gpt-extensions.md                  # GPT / AI extensions
-  guidelines-contributions.md                       # Contributing guidelines
-```
+| When you're working on… | Use |
+|--------------------------|-----|
+| Visual / Playwright tests | [`docs/how-to-add-visual-test.md`](docs/how-to-add-visual-test.md) |
+| Creating a new extension | [`docs/how-to-create-extension.md`](docs/how-to-create-extension.md) |
+| Core exporters | [`docs/core-exporters.md`](docs/core-exporters.md) |
+| Adding Markdown text bindings | [`docs/how-to-add-text-binding-extension-in-markdown.md`](docs/how-to-add-text-binding-extension-in-markdown.md) |
+| Customizing toolbars | [`docs/how-to-customize-toolbars.md`](docs/how-to-customize-toolbars.md) |
+| Customizing the editor | [`docs/how-to-customize-the-editor.md`](docs/how-to-customize-the-editor.md) |
+| Adding preview | [`docs/how-to-add-preview.md`](docs/how-to-add-preview.md) |
+| GPT / AI extensions | [`docs/how-to-connect-gpt-extensions.md`](docs/how-to-connect-gpt-extensions.md) |
+| Contributing guidelines | [`docs/guidelines-contributions.md`](docs/guidelines-contributions.md) |
 
 ## Stack
 
@@ -354,6 +353,11 @@ docs/
 - Vitest (unit), Playwright (visual/e2e)
 - pnpm + nx monorepo
 - Podman / Docker for containerized test runs
+
+## Agent skills
+
+- Store agent skills in `skills/<area>/<name>/SKILL.md`, using `docs` as the area for skills that write documentation.
+- When adding a skill, add a row for its task to the [Documentation](#documentation) table. Link to its `SKILL.md` or list the command that runs it.
 
 ## Commits and pull requests
 

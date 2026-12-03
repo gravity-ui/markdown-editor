@@ -1,0 +1,132 @@
+import {Heading1, Heading2, Heading3, Heading4, Heading5, Heading6} from '@gravity-ui/icons';
+import {
+    type BaseTooltipPlugin,
+    Toolbar,
+    ToolbarDataType,
+    type WToolbarBaseProps,
+    type WToolbarData,
+    type WToolbarItemData,
+    cn,
+} from '@gravity-ui/markdown-editor';
+import {ToolbarSelect} from '@gravity-ui/markdown-editor/_/bundle/toolbar/ToolbarSelect.js';
+import {ToolbarColors} from '@gravity-ui/markdown-editor/_/bundle/toolbar/custom/ToolbarColors.js';
+import type {ActionStorage} from '@gravity-ui/markdown-editor/core';
+import {closeHistory} from '@gravity-ui/markdown-editor/pm/history.js';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
+import {
+    type BannerTitle,
+    bannerTitleDefaults,
+    bannerTitleFromAttrs,
+    bannerTitleSizes,
+    bannerTitleTokenName,
+} from '@gravity-ui/markdown-plugin-banner';
+
+import {i18n} from '../../../../../i18n';
+
+import './BannerToolbar.scss';
+
+const b = cn('banner-toolbar');
+const headingIcons = [Heading1, Heading2, Heading3, Heading4, Heading5, Heading6];
+
+export const bannerTitleToolbars = new WeakMap<EditorView, HTMLDivElement>();
+
+type BannerTitleToolbarProps = Pick<BaseTooltipPlugin.BaseTooltipNode, 'node' | 'pos'> & {
+    view: EditorView;
+    actions: ActionStorage;
+};
+
+type BannerTitleSizeProps = {sizes: WToolbarItemData[]};
+
+type BannerTitleColorProps = {
+    color: BannerTitle['color'];
+    setColor: (value: string) => void;
+};
+
+export function BannerTitleToolbar({view, actions, node, pos}: BannerTitleToolbarProps) {
+    const {color, size} = node.attrs as BannerTitle;
+
+    const setToolbar = (element: HTMLDivElement | null) => {
+        if (element) bannerTitleToolbars.set(view, element);
+        else bannerTitleToolbars.delete(view);
+    };
+    const focusEditor = () => view.focus();
+    const setTitleAttr = <Key extends keyof BannerTitle>(name: Key, value: BannerTitle[Key]) => {
+        const current = view.state.doc.nodeAt(pos);
+        if (current?.type.name === bannerTitleTokenName && current.attrs[name] !== value) {
+            view.dispatch(closeHistory(view.state.tr.setNodeAttribute(pos, name, value)));
+        }
+    };
+    const setColor = (value: string) => {
+        const next = bannerTitleFromAttrs((name) => (name === 'data-color' ? value : null)).color;
+        setTitleAttr('color', next);
+    };
+    const sizes = bannerTitleSizes.map<WToolbarItemData>((headingSize) => ({
+        id: `banner-title-size-${headingSize}`,
+        icon: {data: headingIcons[headingSize - 1]},
+        title: i18n('heading-size', {size: headingSize}),
+        isActive: () => headingSize === size,
+        isEnable: () => true,
+        exec: () => setTitleAttr('size', headingSize),
+    }));
+
+    // The same toolbar as the selection menu: a select with the full name of the level, then the color.
+    const data: WToolbarData = [
+        [
+            {
+                id: 'banner-title-size',
+                type: ToolbarDataType.ReactComponent,
+                width: 0,
+                component: BannerTitleSize,
+                props: {sizes} satisfies BannerTitleSizeProps,
+            },
+        ],
+        [
+            {
+                id: 'banner-title-color',
+                type: ToolbarDataType.ReactComponent,
+                width: 42,
+                component: BannerTitleColor,
+                props: {color, setColor} satisfies BannerTitleColorProps,
+            },
+        ],
+    ];
+
+    return (
+        <div
+            ref={setToolbar}
+            className={b()}
+            role="toolbar"
+            aria-label={i18n('heading')}
+            data-qa="g-md-toolbar-banner-title"
+        >
+            <Toolbar editor={actions} data={data} focus={focusEditor} />
+        </div>
+    );
+}
+
+function BannerTitleSize(props: WToolbarBaseProps) {
+    const {sizes, editor, focus, onClick} = props as WToolbarBaseProps & BannerTitleSizeProps;
+    return (
+        <ToolbarSelect
+            qa="g-md-banner-title-size"
+            items={sizes}
+            editor={editor}
+            focus={focus}
+            onClick={onClick}
+            disablePortal
+        />
+    );
+}
+
+function BannerTitleColor(props: WToolbarBaseProps) {
+    const {color, setColor, focus} = props as WToolbarBaseProps & BannerTitleColorProps;
+    return (
+        <ToolbarColors
+            currentColor={color === bannerTitleDefaults.color ? undefined : color}
+            enable
+            withDefault
+            focus={focus}
+            exec={setColor}
+        />
+    );
+}

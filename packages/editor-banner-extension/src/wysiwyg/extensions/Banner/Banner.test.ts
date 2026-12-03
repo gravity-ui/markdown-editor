@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {EditorState as MarkupEditorState} from '@gravity-ui/markdown-editor/cm/state';
+import {EditorState as MarkupEditorState} from '@gravity-ui/markdown-editor/cm/state.js';
 import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
 import {
     BaseKeymap,
@@ -7,17 +7,17 @@ import {
     ReactRenderStorage,
     ReactRendererExtension,
 } from '@gravity-ui/markdown-editor/extensions';
-import {history, redo, undo} from '@gravity-ui/markdown-editor/pm/history';
-import {DOMParser, DOMSerializer} from '@gravity-ui/markdown-editor/pm/model';
+import {history, redo, undo} from '@gravity-ui/markdown-editor/pm/history.js';
+import {DOMParser, DOMSerializer} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
     AllSelection,
     type Command,
     EditorState,
     NodeSelection,
     TextSelection,
-} from '@gravity-ui/markdown-editor/pm/state';
-import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+} from '@gravity-ui/markdown-editor/pm/state.js';
+import {builders} from '@gravity-ui/markdown-editor/pm/test-builder.js';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {
     BaseNode,
     BaseSchemaSpecs,
@@ -44,10 +44,12 @@ import {nodeUploadPlugin, uploadNodeFile} from '../../plugins/NodeUploadPlugin';
 import {BannerSpecs, bannerNodeName} from './BannerSpecs';
 import {
     bannerBackgroundSources,
+    bannerImageSources,
     insertBanner,
     removeBanner,
     setBannerBackground,
     setBannerDimension,
+    setBannerImage,
 } from './commands';
 
 import {Banner} from '.';
@@ -417,6 +419,43 @@ describe('Banner extension', () => {
         resolve('https://example.com/b.png');
         expect(await upload).toBe(true);
         expect(editor.state.doc.firstChild?.attrs['bg-image']).toBe('https://example.com/b.png');
+    });
+
+    it('should set the banner image address and leave other nodes unchanged', () => {
+        const editor = createView(':::banner\n\n::banner-image[Team](/a.png)\n\n:::');
+        expect(run(editor, setBannerImage(1, '/b.png'))).toBe(true);
+        expect(editor.state.doc.firstChild?.firstChild?.attrs.src).toBe('/b.png');
+        expect(run(editor, setBannerImage(0, '/c.png'))).toBe(false);
+        expect(run(editor, undo)).toBe(true);
+        expect(editor.state.doc.firstChild?.firstChild?.attrs.src).toBe('/a.png');
+    });
+
+    it('should remove the banner image and keep its empty slot in the markup', () => {
+        const editor = createView(':::banner\n\n::banner-image[Team](/a.png)\n\n:::');
+        expect(run(editor, setBannerImage(1, null))).toBe(true);
+        const markup = serializer.serialize(editor.state.doc);
+        expect(markup).toContain('\n::banner-image[Team]()\n');
+        expect(markupParser.parse(markup).firstChild?.firstChild?.attrs).toMatchObject({
+            src: null,
+            alt: 'Team',
+        });
+    });
+
+    it('should drop an image upload when the image address changes', async () => {
+        const editor = createView(':::banner\n\n::banner-image[Team](/a.png)\n\n:::');
+        const {promise, resolve} = Promise.withResolvers<string>();
+        const upload = uploadNodeFile(
+            editor,
+            1,
+            new File(['image'], 'b.png', {type: 'image/png'}),
+            () => promise,
+            setBannerImage,
+            {attrs: bannerImageSources},
+        );
+        expect(run(editor, setBannerImage(1, '/c.png'))).toBe(true);
+        resolve('https://example.com/b.png');
+        expect(await upload).toBe(false);
+        expect(editor.state.doc.firstChild?.firstChild?.attrs.src).toBe('/c.png');
     });
 
     it('should cancel its own upload after the banner moves', async () => {

@@ -1,10 +1,15 @@
 import {get$Cursor, pType, removeNode} from '@gravity-ui/markdown-editor';
-import {closeHistory} from '@gravity-ui/markdown-editor/pm/history';
-import {type Command, type EditorState, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {closeHistory} from '@gravity-ui/markdown-editor/pm/history.js';
+import {
+    type Command,
+    type EditorState,
+    TextSelection,
+} from '@gravity-ui/markdown-editor/pm/state.js';
 import {
     type BannerBackground,
     type BannerDimensions,
     bannerBackground,
+    bannerImageTokenName,
 } from '@gravity-ui/markdown-plugin-banner';
 
 import {dropNodeUploads, hasNodeUploads} from '../../plugins/NodeUploadPlugin';
@@ -82,5 +87,18 @@ export const removeBanner =
         const node = bannerAt(state, pos);
         if (!node) return false;
         if (dispatch) removeNode({node, pos, tr: state.tr, dispatch});
+        return true;
+    };
+
+export const bannerImageSources = ['src'] as const;
+
+export const setBannerImage =
+    (pos: number, src: string | null): Command =>
+    (state, dispatch) => {
+        const node = state.doc.nodeAt(pos);
+        if (node?.type.name !== bannerImageTokenName) return false;
+        if (dispatch && node.attrs.src !== src) {
+            dispatch(closeHistory(state.tr.setNodeAttribute(pos, 'src', src)));
+        }
         return true;
     };

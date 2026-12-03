@@ -27,12 +27,23 @@ class ShortCutFormatter {
     toCM(name: string): string | null {
         const defs = this.#map.get(name);
         if (!defs) return null;
-        return defs.sort((a) => (a === MK.Shift ? -1 : 0)).join('-');
+        return [...defs].sort((a) => (a === MK.Shift ? -1 : 0)).join('-');
     }
 
     toView(name: string): string | undefined {
         const defs = this.#map.get(name);
         return defs?.join('+');
+    }
+
+    toAriaKey(name: string): string | undefined {
+        const defs = this.#map.get(name);
+        return defs
+            ?.map((key) => {
+                if (key === MK.Ctrl) return 'Control';
+                if (key === MK.Cmd) return 'Meta';
+                return key[0].toUpperCase() + key.slice(1);
+            })
+            .join('+');
     }
 }
 

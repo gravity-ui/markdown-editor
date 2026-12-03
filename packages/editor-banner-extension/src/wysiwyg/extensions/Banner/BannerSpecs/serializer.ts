@@ -1,5 +1,5 @@
 import type {ExtensionAuto, SerializerState} from '@gravity-ui/markdown-editor/core';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
     bannerBackground,
     bannerBackgroundValues,
