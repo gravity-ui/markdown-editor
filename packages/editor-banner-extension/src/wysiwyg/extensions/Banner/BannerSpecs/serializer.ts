@@ -9,6 +9,7 @@ import {
     bannerDimensions,
     bannerImageTokenName,
     bannerImageValues,
+    bannerLayoutValues,
     bannerTitleTokenName,
     bannerTitleValues,
 } from '@gravity-ui/markdown-plugin-banner';
@@ -27,6 +28,7 @@ export const BannerSerializerSpecs: ExtensionAuto = (builder) => {
     builder.addNodeSerializerSpec(bannerNodeName, () => (state, node) => {
         const attrs = {
             ...bannerDimensions(node.attrs),
+            ...bannerLayoutValues(node.attrs),
             ...bannerBackgroundValues(bannerBackground(node.attrs)),
         };
         writeContainer(state, node, `:::banner${directiveAttrs(attrs)}`);

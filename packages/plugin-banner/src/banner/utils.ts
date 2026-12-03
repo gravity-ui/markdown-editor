@@ -7,17 +7,21 @@ import {
     type BannerDimensions,
     type BannerHeight,
     type BannerImage,
+    type BannerLayout,
     type BannerTitle,
     type BannerWidth,
     bannerBackgroundDefaults,
     bannerBgColors,
     bannerBgThemes,
     bannerDefaults,
+    bannerHaligns,
     bannerHeights,
     bannerImageDefaults,
+    bannerLayoutDefaults,
     bannerTitleColors,
     bannerTitleDefaults,
     bannerTitleSizes,
+    bannerValigns,
     bannerWidths,
 } from './const';
 
@@ -37,6 +41,19 @@ export function bannerDimensions(attrs: {height?: unknown; width?: unknown}): Ba
         height: isBannerHeight(attrs.height) ? attrs.height : bannerDefaults.height,
         width: isBannerWidth(attrs.width) ? attrs.width : bannerDefaults.width,
     };
+}
+
+type BannerLayoutAttrs = {halign?: unknown; valign?: unknown};
+
+export function bannerLayout(attrs: BannerLayoutAttrs): BannerLayout {
+    return {
+        halign: includes(bannerHaligns, attrs.halign) ? attrs.halign : bannerLayoutDefaults.halign,
+        valign: includes(bannerValigns, attrs.valign) ? attrs.valign : bannerLayoutDefaults.valign,
+    };
+}
+
+export function bannerLayoutValues(attrs: BannerLayoutAttrs): Record<string, string> {
+    return valuesOtherThan(bannerLayout(attrs), bannerLayoutDefaults);
 }
 
 export function bannerBackground(

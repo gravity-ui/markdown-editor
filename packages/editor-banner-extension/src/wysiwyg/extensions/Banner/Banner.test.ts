@@ -37,6 +37,7 @@ import {
     bannerContentTokenName,
     bannerDefaults,
     bannerImageTokenName,
+    bannerLayoutDefaults,
     bannerTitleTokenName,
 } from '@gravity-ui/markdown-plugin-banner';
 import {afterEach, describe, expect, it, vi} from 'vitest';
@@ -56,6 +57,7 @@ import {
     setBannerBackground,
     setBannerDimension,
     setBannerImage,
+    setBannerLayout,
     toggleBannerButton,
 } from './commands';
 import {bannerParts} from './parts';
@@ -127,7 +129,12 @@ describe('Banner extension', () => {
     ])('should round trip %j', ({height, width}) => {
         const source = `:::banner{height="${height}" width="${width}"}\n\n:::`;
         const doc = markupParser.parse(source);
-        expect(doc.firstChild?.attrs).toEqual({height, width, ...bannerBackgroundDefaults});
+        expect(doc.firstChild?.attrs).toEqual({
+            height,
+            width,
+            ...bannerLayoutDefaults,
+            ...bannerBackgroundDefaults,
+        });
         expect(serializer.serialize(doc)).toBe(source);
         const container = document.createElement('div');
         container.append(DOMSerializer.fromSchema(schema).serializeFragment(doc.content));
@@ -551,8 +558,27 @@ describe('Banner extension', () => {
         expect(markupParser.parse(serializer.serialize(doc)).eq(doc)).toBe(true);
     });
 
+    it('should preserve alignment through Markdown and undo each change separately', () => {
+        const editor = createView(':::banner\n\nText\n\n:::');
+        const initial = editor.state.doc;
+        run(editor, setBannerLayout(0, 'halign', 'end'));
+        const horizontal = editor.state.doc;
+        run(editor, setBannerLayout(0, 'valign', 'bottom'));
+        const aligned = editor.state.doc;
+        const markup = serializer.serialize(aligned);
+        expect(markup).toContain('halign="end" valign="bottom"');
+        expect(markupParser.parse(markup).eq(aligned)).toBe(true);
+        run(editor, undo);
+        expect(editor.state.doc.eq(horizontal)).toBe(true);
+        run(editor, undo);
+        expect(editor.state.doc.eq(initial)).toBe(true);
+        run(editor, redo);
+        run(editor, redo);
+        expect(editor.state.doc.eq(aligned)).toBe(true);
+    });
+
     it('should use the same defaults in the schema and parser', () => {
-        const defaults = {...bannerDefaults, ...bannerBackgroundDefaults};
+        const defaults = {...bannerDefaults, ...bannerLayoutDefaults, ...bannerBackgroundDefaults};
         expect(schema.nodes.banner.create().attrs).toEqual(defaults);
         expect(markupParser.parse(':::banner\n:::').firstChild?.attrs).toEqual(defaults);
     });
@@ -629,6 +655,7 @@ describe('Banner extension', () => {
         expect(doc.firstChild?.attrs).toEqual({
             height: 'l',
             width: 'full',
+            ...bannerLayoutDefaults,
             ...bannerBackgroundDefaults,
         });
     });

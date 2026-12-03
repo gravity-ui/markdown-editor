@@ -460,6 +460,32 @@ Read the **guide** and open the [portal](/portal).
         }
     });
 
+    test('should apply all six alignment settings @wysiwyg', async ({mount, banner}) => {
+        await mount(<BannerStories.Banner initial={filledBanner} />);
+        await banner.openSettings();
+        for (const [axis, value, data, css] of [
+            ['Vertically', 'Center', 'center', {'align-content': 'center'}],
+            ['Vertically', 'Bottom', 'bottom', {'align-content': 'end'}],
+            ['Vertically', 'Top', '', {'align-content': 'start'}],
+            ['Horizontally', 'Center', 'center', {'text-align': 'center'}],
+            ['Horizontally', 'Right', 'end', {'text-align': 'start', 'justify-content': 'end'}],
+            ['Horizontally', 'Left', '', {'text-align': 'start', 'justify-content': 'normal'}],
+        ] as const) {
+            const radio = banner.alignment(axis, value);
+            await radio.press('Space');
+            await expect(radio).toBeChecked();
+            for (const [name, cssValue] of Object.entries(css)) {
+                await expect(banner.blocks).toHaveCSS(name, cssValue);
+            }
+            const attr = axis === 'Vertically' ? 'data-valign' : 'data-halign';
+            if (data) {
+                await expect(banner.blocks).toHaveAttribute(attr, data);
+            } else {
+                await expect(banner.blocks).not.toHaveAttribute(attr, /.+/);
+            }
+        }
+    });
+
     test('should turn the parts of the banner on and off @wysiwyg', async ({
         mount,
         page,
@@ -472,13 +498,6 @@ Read the **guide** and open the [portal](/portal).
         await editor.press('ControlOrMeta+Home');
         await banner.openSettings();
         const markup = () => page.evaluate(() => window.mdEditor?.getValue() ?? '');
-
-        // The alignment does not work yet.
-        for (const radio of await banner.settings.getByRole('radio').all()) {
-            await expect(radio).toBeDisabled();
-        }
-        await expect(banner.alignment('Vertically', 'Top')).toBeChecked();
-        await expect(banner.alignment('Horizontally', 'Left')).toBeChecked();
 
         await expect(banner.toggle('Title')).not.toBeChecked();
         await banner.clickToggle('Title');
@@ -783,6 +802,8 @@ type LayoutCase = [name: string, attrs: string, parts: string[], theme: 'light' 
 
 // The scenarios add one part at a time: in the light theme on a fill, then on a background image;
 // the full banner is also checked in the dark theme, with the page theme and with a fixed one.
+// Each non-default alignment gets a light screenshot of the text, buttons and image;
+// the horizontal ones also without the image.
 const layoutCases: LayoutCase[] = [
     ['the title on a fill', layoutFill, [layoutTitle], 'light'],
     ['the title and the description on a fill', layoutFill, [layoutTitle, layoutContent], 'light'],
@@ -812,6 +833,42 @@ const layoutCases: LayoutCase[] = [
         `${layoutBlur} bg-theme="light"`,
         layoutAll,
         'dark',
+    ],
+    [
+        'the text, buttons and image centered vertically',
+        `${layoutFill} valign="center"`,
+        layoutAll,
+        'light',
+    ],
+    [
+        'the text, buttons and image aligned to the bottom',
+        `${layoutFill} valign="bottom"`,
+        layoutAll,
+        'light',
+    ],
+    [
+        'the text, buttons and image centered horizontally',
+        `${layoutFill} halign="center"`,
+        layoutAll,
+        'light',
+    ],
+    [
+        'the text and buttons centered horizontally',
+        `${layoutFill} halign="center"`,
+        [layoutTitle, layoutContent, layoutButtons],
+        'light',
+    ],
+    [
+        'the text, buttons and image aligned to the right',
+        `${layoutFill} halign="end"`,
+        layoutAll,
+        'light',
+    ],
+    [
+        'the text and buttons aligned to the right',
+        `${layoutFill} halign="end"`,
+        [layoutTitle, layoutContent, layoutButtons],
+        'light',
     ],
 ];
 

@@ -9,6 +9,15 @@ export type BannerDimensions = {height: BannerHeight; width: BannerWidth};
 
 export const bannerDefaults: Readonly<BannerDimensions> = {height: 's', width: 'm'};
 
+export const bannerHaligns = ['start', 'center', 'end'] as const;
+export const bannerValigns = ['top', 'center', 'bottom'] as const;
+export type BannerLayout = {
+    halign: (typeof bannerHaligns)[number];
+    valign: (typeof bannerValigns)[number];
+};
+
+export const bannerLayoutDefaults: Readonly<BannerLayout> = {halign: 'start', valign: 'top'};
+
 export const bannerBgColorFamilies = ['gray', 'green', 'yellow', 'blue', 'red', 'violet'] as const;
 export const bannerBgColorSaturations = ['light', 'medium', 'heavy'] as const;
 export type BannerBgColorFamily = (typeof bannerBgColorFamilies)[number];

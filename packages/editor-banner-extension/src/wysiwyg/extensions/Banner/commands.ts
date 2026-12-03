@@ -20,6 +20,7 @@ import {
 import {
     type BannerBackground,
     type BannerDimensions,
+    type BannerLayout,
     bannerBackground,
     bannerContentTokenName,
     bannerImageTokenName,
@@ -83,6 +84,17 @@ export const setBannerDimension =
 
 /** Attributes that set the source of the background; a change of either drops a pending upload. */
 export const bannerBackgroundSources = ['bg-image', 'bg-color'] as const;
+
+export const setBannerLayout =
+    <K extends keyof BannerLayout>(pos: number, name: K, value: BannerLayout[K]): Command =>
+    (state, dispatch) => {
+        const node = bannerAt(state, pos);
+        if (!node) return false;
+        if (dispatch && node.attrs[name] !== value) {
+            dispatch(closeHistory(state.tr.setNodeAttribute(pos, name, value)));
+        }
+        return true;
+    };
 
 export const setBannerBackground =
     (pos: number, background: Partial<BannerBackground>): Command =>
