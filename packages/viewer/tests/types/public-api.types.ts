@@ -1,4 +1,10 @@
-import {type DependencyList, createElement, createRef} from 'react';
+import {
+    type DependencyList,
+    type HTMLAttributes,
+    type MouseEvent,
+    createElement,
+    createRef,
+} from 'react';
 
 import {expectTypeOf} from 'vitest';
 
@@ -111,6 +117,40 @@ export const invalidSlot = createElement(ViewerTargets, {
     as: 'button',
     children: () => null,
 });
+
+export function shouldInferSlotElements(as: 'div' | 'span', render: typeof ViewerTargets) {
+    const props = {selector: 'section', children: () => null};
+    render({
+        ...props,
+        as: 'div',
+        slotProps: {onClick: (e) => expectTypeOf(e).toEqualTypeOf<MouseEvent<HTMLDivElement>>()},
+    });
+    render({
+        ...props,
+        slotProps: {onClick: (e) => expectTypeOf(e).toEqualTypeOf<MouseEvent<HTMLSpanElement>>()},
+    });
+    render({
+        ...props,
+        as,
+        slotProps: {
+            onClick: (e) =>
+                expectTypeOf(e).toEqualTypeOf<MouseEvent<HTMLDivElement | HTMLSpanElement>>(),
+        },
+    });
+    // @ts-expect-error A div slot needs an explicit tag.
+    render<'div'>(props);
+}
+
+export function shouldAcceptNativeSlotAttributes(
+    attrs: HTMLAttributes<HTMLDivElement>,
+): ViewerTargetsProps<'div'>['slotProps'] {
+    return attrs;
+}
+
+export const invalidSlotMarker: ViewerTargetsProps['slotProps'] = {
+    // @ts-expect-error The viewer owns its slot marker.
+    [VIEWER_SLOT_ATTRIBUTE]: 'override',
+};
 
 export function shouldRejectInvalidSlotKey(props: ViewerTargetsProps) {
     // @ts-expect-error Named slots use string keys.
