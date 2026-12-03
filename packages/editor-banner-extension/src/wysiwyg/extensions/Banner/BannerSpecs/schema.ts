@@ -25,18 +25,16 @@ import {
 
 import {bannerActions, bannerContentActions, bannerNodeName} from './const';
 
-const required = (part: string) => (part === BaseNode.Paragraph ? `${part}+` : part);
-const optional = (part: string) => (part === BaseNode.Paragraph ? `${part}*` : `${part}?`);
-
-// At least one part, in the order of `bannerParts`. `createAndFill` takes the first alternative,
-// so an empty banner gets an empty paragraph where the cursor can stand.
+// At least one part, in the order of `bannerParts`; the paragraph is the button row.
+// `createAndFill` takes the first alternative, so an empty banner gets an empty button row
+// where the cursor can stand.
 const alternatives = bannerParts.map((part, start) =>
-    [required(part), ...bannerParts.slice(start + 1).map(optional)].join(' '),
+    [part, ...bannerParts.slice(start + 1).map((next) => `${next}?`)].join(' '),
 );
-const paragraphFirst = bannerParts.indexOf(BaseNode.Paragraph);
+const rowFirst = bannerParts.indexOf(BaseNode.Paragraph);
 const bannerContent = [
-    alternatives[paragraphFirst],
-    ...alternatives.filter((_, start) => start !== paragraphFirst),
+    alternatives[rowFirst],
+    ...alternatives.filter((_, start) => start !== rowFirst),
 ].join(' | ');
 
 export const BannerSchemaSpecs: ExtensionAuto = (builder) => {

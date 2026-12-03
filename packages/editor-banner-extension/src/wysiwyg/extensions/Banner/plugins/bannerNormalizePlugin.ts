@@ -1,16 +1,36 @@
+import {Fragment, type Node} from '@gravity-ui/markdown-editor/pm/model.js';
 import {Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
-import {BreakNodeName, YfmHeadingAttr} from '@gravity-ui/markdown-editor/specs';
-import {bannerContentTokenName} from '@gravity-ui/markdown-plugin-banner';
+import {BaseNode, BreakNodeName, YfmHeadingAttr} from '@gravity-ui/markdown-editor/specs';
+import {bannerButtonLimit, bannerContentTokenName} from '@gravity-ui/markdown-plugin-banner';
 
-import {bannerContentMarks} from '../BannerSpecs/const';
+import {buttonNodeName} from '../../Button/ButtonSpecs';
+import {bannerContentMarks, bannerNodeName} from '../BannerSpecs/const';
 
 const inlineNodes: string[] = [BreakNodeName.HardBreak, BreakNodeName.SoftBreak];
 
-export const bannerContentNormalizePlugin = () =>
+// The form the parser gives a button row: its first buttons separated by spaces.
+const buttonRow = (paragraph: Node) =>
+    Fragment.from(
+        paragraph.content.content
+            .filter((child) => child.type.name === buttonNodeName)
+            .slice(0, bannerButtonLimit)
+            .map((button) => button.mark([]))
+            .flatMap((button, idx) => (idx ? [paragraph.type.schema.text(' '), button] : [button])),
+    );
+
+export const bannerNormalizePlugin = () =>
     new Plugin({
         appendTransaction: (transactions, _oldState, {doc, tr}) => {
             if (!transactions.some((change) => change.docChanged)) return null;
-            doc.descendants((node, pos) => {
+            doc.descendants((node, pos, parent) => {
+                if (parent?.type.name === bannerNodeName && node.type.name === BaseNode.Paragraph) {
+                    const row = buttonRow(node);
+                    if (!row.eq(node.content)) {
+                        const from = tr.mapping.map(pos + 1);
+                        tr.replaceWith(from, tr.mapping.map(pos + 1 + node.content.size), row);
+                    }
+                    return false;
+                }
                 if (node.type.name !== bannerContentTokenName) return !node.isTextblock;
                 node.descendants((child, offset) => {
                     const from = tr.mapping.map(pos + 1 + offset);

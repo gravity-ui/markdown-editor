@@ -8,11 +8,13 @@ import type {PluginSimple} from 'markdown-it';
 import type Core from 'markdown-it/lib/parser_core';
 import type Renderer from 'markdown-it/lib/renderer';
 
-import {type SlotMatch, outsideRule, slotsRule} from '../slots';
+import {buttonTokenName} from '../button/const';
+import {type SlotMatch, groupEnd, outsideRule, slotsRule} from '../slots';
 import {normalizeLinkUrl} from '../url';
 
 import {bannerAttrs, bannerImageAttrs, bannerTitleAttrs} from './attrs';
 import {
+    bannerButtonLimit,
     bannerContentClassName,
     bannerContentFormats,
     bannerContentTokenName,
@@ -118,6 +120,7 @@ const isPart =
     ([open]) =>
         parts.includes(open.type.replace(/_open$/, ''));
 
+// Every paragraph stays until `mergeButtonRows` joins their buttons into one row.
 const keepBannerParts = slotsRule(
     bannerTokenName,
     bannerParts.map((part) => ({match: isPart(part), limit: part === 'paragraph' ? Infinity : 1})),
@@ -127,6 +130,33 @@ const dropPartsOutsideBanner = outsideRule(
     bannerTokenName,
     isPart(...bannerParts.filter((part) => part !== 'paragraph')),
 );
+
+const mergeButtonRows: Core.RuleCore = (state) => {
+    const {tokens} = state;
+    for (let open = tokens.length - 1; open >= 0; open--) {
+        if (tokens[open].type !== `${bannerTokenName}_open`) continue;
+        const close = groupEnd(tokens, open);
+        const rows: number[] = [];
+        for (let i = open + 1; i < close; i = groupEnd(tokens, i) + 1) {
+            if (tokens[i].type === 'paragraph_open') rows.push(i);
+        }
+        const buttons = rows
+            .flatMap((row) => tokens[row + 1].children ?? [])
+            .filter(({type}) => type === buttonTokenName)
+            .slice(0, bannerButtonLimit);
+        for (const row of rows.slice(buttons.length ? 1 : 0).reverse()) {
+            tokens.splice(row, groupEnd(tokens, row) - row + 1);
+        }
+        if (!buttons.length) continue;
+        const inline = tokens[rows[0] + 1];
+        inline.children = buttons.flatMap((button, idx) => {
+            if (!idx) return [button];
+            const space = new state.Token('text', '', 0);
+            space.content = ' ';
+            return [space, button];
+        });
+    }
+};
 
 export const bannerPlugin: PluginSimple = (md) => {
     md.use(directiveParser());
@@ -153,6 +183,7 @@ export const bannerPlugin: PluginSimple = (md) => {
     registerLeafBlockDirective(md, 'banner-image', bannerImageHandler);
     md.core.ruler.push(`${bannerTokenName}_outside`, dropPartsOutsideBanner);
     md.core.ruler.push(`${bannerTokenName}_parts`, keepBannerParts);
+    md.core.ruler.push(`${bannerTokenName}_button_row`, mergeButtonRows);
     md.core.ruler.push(`${bannerContentTokenName}_formats`, keepContentFormats);
     md.core.ruler.push(`${bannerContentTokenName}_blocks`, keepContentBlocks);
     md.core.ruler.push(`${bannerContentTokenName}_hide_empty`, hideEmptyContent);

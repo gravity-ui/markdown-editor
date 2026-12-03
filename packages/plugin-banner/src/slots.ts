@@ -62,7 +62,7 @@ function route(body: readonly Token[], rules: readonly SlotRule[]): Token[] {
     return slots.flat(2);
 }
 
-function groupEnd(tokens: readonly Token[], start: number): number {
+export function groupEnd(tokens: readonly Token[], start: number): number {
     let end = start;
     for (let depth = tokens[start].nesting; depth > 0 && end + 1 < tokens.length; ) {
         depth += tokens[++end].nesting;

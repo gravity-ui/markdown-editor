@@ -14,8 +14,8 @@ import {
     bannerTitleTooltipPlugin,
     bannerTooltipPlugin,
 } from './plugins/BannerTooltipPlugin';
-import {bannerContentNormalizePlugin} from './plugins/bannerContentNormalizePlugin';
 import {bannerInputPlugin} from './plugins/bannerInputPlugin';
+import {bannerNormalizePlugin} from './plugins/bannerNormalizePlugin';
 import {bannerSplitGuardPlugin} from './plugins/bannerSplitGuardPlugin';
 
 import '@gravity-ui/markdown-plugin-banner/styles.css';
@@ -44,7 +44,7 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
         )
         .addPlugin(bannerTitleTooltipPlugin)
         .addPlugin(bannerSplitGuardPlugin)
-        .addPlugin(bannerContentNormalizePlugin)
+        .addPlugin(bannerNormalizePlugin)
         .addPlugin(bannerInputPlugin, builder.Priority.Highest)
         .addPlugin(nodeUploadPlugin)
         .addAction(insertBannerAction, () => ({isEnable: insertBanner, run: insertBanner}))

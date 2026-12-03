@@ -3,10 +3,12 @@ import {GapCursorSelection} from '@gravity-ui/markdown-editor';
 import {EditorState as MarkupEditorState} from '@gravity-ui/markdown-editor/cm/state.js';
 import {ExtensionsManager, bindActions} from '@gravity-ui/markdown-editor/core';
 import {
+    Autocomplete,
     BaseKeymap,
     Blockquote,
     Bold,
     Clipboard,
+    CommandMenu,
     History,
     HorizontalRule,
     Link,
@@ -17,7 +19,7 @@ import {
 } from '@gravity-ui/markdown-editor/extensions';
 import {FoldingHeading} from '@gravity-ui/markdown-editor/extensions/additional/FoldingHeading/index.js';
 import {baseKeymap, lift} from '@gravity-ui/markdown-editor/pm/commands.js';
-import {history, redo, undo} from '@gravity-ui/markdown-editor/pm/history.js';
+import {history, redo, undo, undoDepth} from '@gravity-ui/markdown-editor/pm/history.js';
 import {DOMParser, DOMSerializer} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
     AllSelection,
@@ -67,6 +69,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import {insertBanner as insertBannerMarkup} from '../../../markup/commands/insertBanner';
 import {nodeUploadPlugin, uploadNodeFile} from '../../plugins/NodeUploadPlugin';
+import {Button} from '../Button';
 import {ButtonSpecs} from '../Button/ButtonSpecs';
 
 import {BannerSpecs, bannerNodeName} from './BannerSpecs';
@@ -92,7 +95,8 @@ const {schema, markupParser, serializer} = new ExtensionsManager({
             .use(ListsSpecs)
             .use(CodeBlockSpecs, {})
             .use(HeadingSpecs, {})
-            .use(BannerSpecs),
+            .use(BannerSpecs)
+            .use(ButtonSpecs),
 }).buildDeps();
 
 let view: EditorView | undefined;
@@ -165,14 +169,19 @@ describe('Banner extension', () => {
     });
 
     it('should parse and serialize the document tree', () => {
-        const {doc, p, b, banner} = builders<'doc' | 'p' | 'banner', 'b'>(schema, {
-            doc: {nodeType: BaseNode.Doc},
-            p: {nodeType: BaseNode.Paragraph},
-            b: {markType: boldMarkName},
-            banner: {nodeType: bannerNodeName, height: 'm', width: 's'},
-        });
-        const markup = ':::banner{height="m" width="s"}\n\nKeep **text**\n\n:::\n\nAfter';
-        const expected = doc(banner(p('Keep ', b('text'))), p('After'));
+        const {doc, p, b, banner, content} = builders<'doc' | 'p' | 'banner' | 'content', 'b'>(
+            schema,
+            {
+                doc: {nodeType: BaseNode.Doc},
+                p: {nodeType: BaseNode.Paragraph},
+                b: {markType: boldMarkName},
+                banner: {nodeType: bannerNodeName, height: 'm', width: 's'},
+                content: {nodeType: bannerContentTokenName},
+            },
+        );
+        const markup =
+            ':::banner{height="m" width="s"}\n\n:::banner-content\n\nKeep **text**\n\n:::\n\n:::\n\nAfter';
+        const expected = doc(banner(content(p('Keep ', b('text')))), p('After'));
         expect(markupParser.parse(markup).toJSON()).toEqual(expected.toJSON());
         expect(serializer.serialize(expected)).toBe(markup);
     });
@@ -320,10 +329,10 @@ describe('Banner extension', () => {
     });
 
     it.each([
-        ':::banner\nText **with formatting**\n:::',
-        ':::banner\nText!\n[link](url)\n\n:::',
-        '> :::banner\n> Text\n> :::',
-        '- :::banner\n  Text\n  :::',
+        ':::banner\n:::banner-content\nText **with formatting**\n:::\n:::',
+        ':::banner\n:::banner-content\nText!\n[link](url)\n:::\n:::',
+        '> :::banner\n> :button[Text]\n> :::',
+        '- :::banner\n  :button[Text]\n  :::',
     ])('should round trip child blocks in %j', (markup) => {
         const doc = markupParser.parse(markup);
         expect(markupParser.parse(serializer.serialize(doc)).toJSON()).toEqual(doc.toJSON());
@@ -344,7 +353,7 @@ describe('Banner extension', () => {
         const parts = [
             '::banner-title[Title]',
             ':::banner-content\n\nDescription\n\n:::',
-            'Buttons',
+            ':button[Buttons]{view="action" color="standard"}',
             '::banner-image[Team](/team.png)',
         ];
         const doc = markupParser.parse(inBanner([...parts].reverse().join('\n\n')));
@@ -361,7 +370,7 @@ describe('Banner extension', () => {
 
     it('should drop the blocks of a banner other than its parts', () => {
         const doc = markupParser.parse(
-            inBanner('# Heading\n\n- item\n\n> quote\n\n```\ncode\n```\n\nText'),
+            inBanner('# Heading\n\n- item\n\n> quote\n\n```\ncode\n```\n\n:button[Text]'),
         );
         expect(doc.firstChild?.childCount).toBe(1);
         expect(doc.firstChild?.textContent).toBe('Text');
@@ -395,6 +404,10 @@ describe('Banner extension', () => {
                 schema.nodes[bannerImageTokenName].create(),
             ],
         ],
+        [
+            'two button rows',
+            () => [schema.nodes.paragraph.create(), schema.nodes.paragraph.create()],
+        ],
     ])('should reject %s in the banner schema', (_, content) => {
         expect(() => schema.nodes.banner.createChecked(null, content())).toThrow(RangeError);
     });
@@ -416,19 +429,25 @@ describe('Banner extension', () => {
         ],
         [
             'Backspace at the start of the banner',
-            inBanner('Text'),
+            inBanner(':::banner-content\nText\n:::'),
             'Text',
             'start',
             [baseKeymap.Backspace],
         ],
         [
-            'Enter in an empty banner paragraph',
-            inBanner('A\n\nB'),
+            'Enter in an empty description paragraph',
+            inBanner(':::banner-content\nA\n\nB\n:::'),
             'A',
             'end',
             [baseKeymap.Enter, baseKeymap.Enter],
         ],
-        ['lift in a banner paragraph', inBanner('Text'), 'Text', 'start', [lift]],
+        [
+            'lift in a description paragraph',
+            inBanner(':::banner-content\nText\n:::'),
+            'Text',
+            'start',
+            [lift],
+        ],
     ])('should keep the banner whole on %s', (_, markup, text, side, commands) => {
         const editor = createView(markup);
         const bannerTexts = () => {
@@ -469,7 +488,7 @@ describe('Banner extension', () => {
     });
 
     it('should preserve child blocks when changing dimensions', () => {
-        const editor = createView(':::banner\nKeep **text**\n:::');
+        const editor = createView(':::banner\n:::banner-content\nKeep **text**\n:::\n:::');
         const content = editor.state.doc.child(0).content;
         expect(run(editor, setBannerDimension(0, 'height', 'l'))).toBe(true);
         expect(editor.state.doc.child(0).content.eq(content)).toBe(true);
@@ -727,13 +746,15 @@ describe('Banner extension', () => {
         const editor = new EditorView(document.createElement('div'), {
             state: EditorState.create({
                 schema: deps.schema,
-                doc: deps.markupParser.parse(':::banner\nOne\n\nTwo\n:::'),
+                doc: deps.markupParser.parse(':::banner\n:::banner-content\nOne\n\nTwo\n:::\n:::'),
                 plugins: deps.plugins,
             }),
         });
         view = editor;
         // From "ne" in the first paragraph to "Tw" in the second one.
-        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 3, 9)));
+        editor.dispatch(
+            editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 4, 10)),
+        );
         const data = new Map<string, string>();
         const clipboardData = {
             clearData: () => data.clear(),
@@ -819,15 +840,18 @@ describe('Banner extension', () => {
                     .use(Bold, {})
                     .use(Mark)
                     .use(Blockquote, {})
-                    .use(Banner),
+                    .use(Banner)
+                    .use(Button),
         }).build();
         const doc = deps.markupParser.parse(
             'Before\n\n' +
-                inBanner('::banner-title[Title]\n\n:::banner-content\nDescription\n:::\n\nButtons'),
+                inBanner(
+                    '::banner-title[Title]\n\n:::banner-content\nDescription\n:::\n\n:button[Buttons]',
+                ),
         );
         let pos = 0;
         doc.descendants((node, nodePos) => {
-            if (node.isText && node.text === text) pos = nodePos + 1;
+            if ((node.text ?? node.attrs.label) === text) pos = nodePos + 1;
         });
         view = new EditorView(document.createElement('div'), {
             state: EditorState.create({
@@ -896,7 +920,7 @@ describe('Banner extension', () => {
                     ),
                 );
             },
-            'paragraph("Pasted")',
+            BaseNode.Paragraph,
         ],
     ])('should keep the banner whole on %s over the selected banner image', (_, command, last) => {
         const {editor} = selectBannerPart(
@@ -1166,9 +1190,89 @@ describe('Banner extension', () => {
         expect(editor.state.doc.eq(before)).toBe(true);
     });
 
+    function createButtonRowView(buttons: string) {
+        const deps = new ExtensionsManager({
+            extensions: (builder) =>
+                builder
+                    .use(BaseSchemaSpecs, {})
+                    .use(ReactRendererExtension, new ReactRenderStorage())
+                    .use(History, {})
+                    .use(HorizontalRule, {})
+                    .use(BoldSpecs)
+                    .use(Autocomplete)
+                    .use(CommandMenu, {actions: []})
+                    .use(BaseKeymap)
+                    .use(Banner)
+                    .use(Button),
+        }).build();
+        const doc = deps.markupParser.parse(inBanner(buttons));
+        view = new EditorView(document.createElement('div'), {
+            state: EditorState.create({
+                schema: deps.schema,
+                doc,
+                plugins: deps.plugins,
+                // After the first button.
+                selection: TextSelection.create(doc, 3),
+            }),
+        });
+        return view;
+    }
+
+    const rowLabels = (editor: EditorView) => {
+        const labels: string[] = [];
+        editor.state.doc.firstChild?.lastChild?.forEach((child) =>
+            labels.push(child.isText ? JSON.stringify(child.text) : child.attrs.label),
+        );
+        return labels;
+    };
+
+    it.each([
+        ['a letter', 'x'],
+        ['the command menu trigger', ' /'],
+        ['a block input rule', '---'],
+    ])('should drop %s typed in the banner button row', (_, typed) => {
+        const editor = createButtonRowView(':button[A] :button[B]');
+        const doc = editor.state.doc;
+        typeText(editor, typed);
+        expect(editor.state.doc.eq(doc)).toBe(true);
+    });
+
+    it('should add no undo step when the command menu trigger is typed in the button row', () => {
+        const editor = createButtonRowView(':button[A] :button[B]');
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 4)));
+        typeText(editor, '/');
+        expect(undoDepth(editor.state)).toBe(0);
+    });
+
+    it('should keep the banner button row when pressing Enter in it', () => {
+        const editor = createButtonRowView(':button[A] :button[B]');
+        const doc = editor.state.doc;
+        editor.dom.dispatchEvent(
+            new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true}),
+        );
+        expect(editor.state.doc.eq(doc)).toBe(true);
+    });
+
+    it('should drop marks from the banner button row', () => {
+        const editor = createButtonRowView(':button[A] :button[B]');
+        const doc = editor.state.doc;
+        editor.dispatch(editor.state.tr.addMark(2, 5, editor.state.schema.marks.strong.create()));
+        expect(editor.state.doc.eq(doc)).toBe(true);
+    });
+
+    it('should keep the first three buttons of the button row separated by spaces', () => {
+        const editor = createButtonRowView(':button[A] :button[B]');
+        const button = (label: string) => editor.state.schema.nodes.button.create({label});
+        const end = editor.state.doc.resolve(3).end();
+        editor.dispatch(
+            editor.state.tr.insert(end, [button('C'), button('D')]).insertText('x ', 3),
+        );
+        expect(rowLabels(editor)).toEqual(['A', '" "', 'B', '" "', 'C']);
+    });
+
     it('should apply content DOM edits to the document', async () => {
-        const editor = createNodeView(':::banner\nBefore\n:::');
-        const paragraph = (editor.nodeDOM(0) as HTMLElement).querySelector(':scope > p');
+        const editor = createNodeView(':::banner\n:::banner-content\nBefore\n:::\n:::');
+        const paragraph = (editor.nodeDOM(0) as HTMLElement).querySelector('p');
         expect(paragraph).not.toBeNull();
         paragraph?.replaceChildren(document.createTextNode('After'));
         await expect.poll(() => editor.state.doc.firstChild?.textContent).toBe('After');

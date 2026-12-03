@@ -9,6 +9,7 @@ export class BannerBlock {
     readonly titleSizeButton: Locator;
     readonly titleColorButton: Locator;
     readonly content: Locator;
+    readonly buttonRow: Locator;
     readonly selectionColorButton: Locator;
     readonly imageRemoveButton: Locator;
     readonly imagePlaceholder: Locator;
@@ -35,6 +36,7 @@ export class BannerBlock {
         this.titleSizeButton = titleToolbar.getByTestId('g-md-banner-title-size');
         this.titleColorButton = titleToolbar.getByRole('button', {name: 'Text color'});
         this.content = this.blocks.locator('.g-md-banner-content-plugin');
+        this.buttonRow = this.blocks.locator(':scope > p');
         this.selectionColorButton = page
             .getByTestId('g-md-toolbar-selection')
             .getByRole('button', {name: 'Text color'});

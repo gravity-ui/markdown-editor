@@ -124,6 +124,22 @@ test.describe('Banner', () => {
         await expect(editor.locators.toolbars.commandMenu).toBeHidden();
     });
 
+    test('should keep the command menu closed in the banner button row @wysiwyg', async ({
+        mount,
+        page,
+        editor,
+        banner,
+    }) => {
+        await mount(
+            <BannerStories.Banner width={660} initial={':::banner\n\n:button[Open]\n\n:::'} />,
+        );
+        await editor.focus();
+        await editor.press('ControlOrMeta+Home');
+        await page.keyboard.type('/');
+        await expect(banner.buttonRow).toHaveText('Open');
+        await expect(editor.locators.toolbars.commandMenu).toBeHidden();
+    });
+
     test('should color the banner description text @wysiwyg', async ({
         mount,
         page,
@@ -612,7 +628,7 @@ Read the **guide** and open the [portal](/portal).
             <BannerStories.Banner
                 mode="markup"
                 width={660}
-                initial={':::banner{width="s"}\nKeep **text**\n:::'}
+                initial={':::banner{width="s"}\n:::banner-content\nKeep **text**\n:::\n:::'}
             />,
         );
         await editor.switchMode('wysiwyg');
