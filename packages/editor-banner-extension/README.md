@@ -40,6 +40,7 @@ The toolbars of the block have the height of the selection menu of the editor.
 With the block selected or the cursor inside or next to it, Tab and Shift+Tab focus its controls; lists, tables, and code blocks inside the block handle these keys first.
 The settings panel opens inside the block, 16 px from its top and right edges, and stays within the viewport.
 The alignment controls set `valign` and `halign`. Each change is a separate undo step. Markdown omits the default values.
+The editor and preview use the same layout. Below 600 px the image appears above the text.
 Opening the panel focuses the height select; Escape or the close button closes it and returns focus to the settings button.
 Each height or width change is a separate undo step.
 The switches of the panel turn the title, the description, the buttons, and the image on and off; each switch is one undo step.

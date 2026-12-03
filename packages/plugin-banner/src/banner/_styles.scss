@@ -1,3 +1,6 @@
+$image: '.g-md-banner-plugin__image';
+$body: '.g-md-banner-plugin__body';
+
 $bg-colors: (
     'gray-light': var(--g-color-base-neutral-light),
     'gray-medium': var(--g-color-base-neutral-medium),
@@ -26,35 +29,37 @@ $bg-colors: (
     }
 }
 
+.g-md-banner-plugin__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    margin-block: var(--g-md-banner-plugin-margin-block, 0 var(--g-spacing-5, 20px));
+}
+
 .g-md-banner-plugin {
-    $image: '#{&}__image';
-
     --_--padding: var(--g-md-banner-plugin-padding, var(--g-spacing-8, 32px));
+    --_--narrow-padding: var(--g-spacing-4, 16px);
     --_--image-padding: var(--g-md-banner-plugin-image-padding, var(--g-spacing-2, 8px));
-
     // `initial` stops inheritance and selects the fallback of `var()`.
     --_--bg-color: initial;
 
     position: relative;
 
-    // The parts of the block stack in the `text` column. The vertical alignment goes to
-    // `align-content`, the horizontal one to `text-align` and the place of the column.
+    // One cell: the body stretches to the minimum height of the block.
     display: grid;
-    align-content: start;
-    grid-template-columns: [text] minmax(0, 1fr);
-    column-gap: var(--_--padding);
+    grid-template-columns: minmax(0, 1fr);
 
     box-sizing: border-box;
     max-width: var(--_--width);
     min-height: var(--_--height);
-    margin-block: var(--g-md-banner-plugin-margin-block, 0 var(--g-spacing-5, 20px));
     margin-inline: var(--g-md-banner-plugin-margin-inline, 0);
-    padding: var(--_--padding);
 
     text-align: start;
 
     border-radius: var(--g-border-radius-2xl, 16px);
     background-color: var(--_--bg-color, transparent);
+    container: g-md-banner-plugin / inline-size;
+    contain-intrinsic-inline-size: var(--g-md-banner-plugin-width-l, 1200px);
 
     @each $name, $_ in $bg-colors {
         &_bg-color_#{$name} {
@@ -92,61 +97,6 @@ $bg-colors: (
 
     &_halign_center {
         text-align: center;
-    }
-
-    // The lines keep the start alignment: the column takes the width of the widest part
-    // and moves to the end.
-    &_halign_end {
-        justify-content: end;
-        grid-template-columns: [text] minmax(0, max-content);
-    }
-
-    &_valign_center {
-        align-content: center;
-    }
-
-    &_valign_bottom {
-        align-content: end;
-    }
-
-    > * {
-        grid-column: text;
-    }
-
-    // The padding of the block ends the text: the last part has no margin.
-    // The image frame is absolute and does not count.
-    > :nth-last-child(1 of :not(#{$image})) {
-        margin-block-end: 0;
-    }
-
-    &:has(> #{$image}) {
-        grid-template-columns: [text] minmax(0, 1fr) [image] minmax(0, 1fr);
-    }
-
-    &_halign_end:has(> #{$image}) {
-        grid-template-columns: [image] minmax(0, 1fr) [text] minmax(0, 1fr);
-    }
-
-    // The frame lies over the whole height of the block, with its own small inset.
-    // `grid-column: auto` places it by the padding box of the block, not by a column.
-    // The frame has no padding: it is the box of the image, with its rounded corners.
-    &__image {
-        position: absolute;
-        inset-block: 0;
-        inset-inline: 50% 0;
-
-        grid-column: auto;
-
-        margin: var(--_--image-padding);
-
-        border-radius: var(
-            --g-md-banner-image-plugin-border-radius,
-            var(--g-border-radius-xl, 10px)
-        );
-    }
-
-    &_halign_end > #{$image} {
-        inset-inline: 0 50%;
     }
 
     // Doubled class: the `background` shorthand of `.g-root` resets these in a fixed theme.
@@ -187,5 +137,104 @@ $bg-colors: (
         font: inherit;
 
         background-color: var(--_--bg-color, var(--g-color-base-background));
+    }
+}
+
+// The parts of the block stack in the `text` column. The vertical alignment goes to
+// `align-content`, the horizontal one to `text-align` and the place of the column.
+#{$body} {
+    position: relative;
+
+    display: grid;
+    reading-flow: source-order;
+
+    align-content: start;
+    grid-template-columns: [text] minmax(0, 1fr);
+    column-gap: var(--_--padding);
+
+    padding: var(--_--padding);
+
+    > * {
+        grid-column: text;
+    }
+
+    // The padding ends the text: the last part has no margin. The image frame does not count:
+    // it is absolute in the wide layout and stands above the text in the narrow one.
+    > :nth-last-child(1 of :not(#{$image})) {
+        margin-block-end: 0;
+    }
+
+    &:has(> #{$image}) {
+        grid-template-columns: [text] minmax(0, 1fr) [image] minmax(0, 1fr);
+    }
+
+    // The frame lies over the whole height of the block, with its own small inset.
+    // `grid-column: auto` places it by the padding box of the body, not by a column.
+    // The frame has no padding: it is the box of the image, with its rounded corners.
+    > #{$image} {
+        position: absolute;
+        inset-block: 0;
+        inset-inline: 50% 0;
+
+        grid-column: auto;
+
+        margin: var(--_--image-padding);
+
+        border-radius: var(
+            --g-md-banner-image-plugin-border-radius,
+            var(--g-border-radius-xl, 10px)
+        );
+    }
+}
+
+.g-md-banner-plugin_valign_center > #{$body} {
+    align-content: center;
+}
+
+.g-md-banner-plugin_valign_bottom > #{$body} {
+    align-content: end;
+}
+
+// The lines keep the start alignment: the column takes the width of the widest part
+// and moves to the end.
+.g-md-banner-plugin_halign_end > #{$body} {
+    justify-content: end;
+    grid-template-columns: [text] minmax(0, max-content);
+
+    &:has(> #{$image}) {
+        grid-template-columns: [image] minmax(0, 1fr) [text] minmax(0, 1fr);
+    }
+
+    > #{$image} {
+        inset-inline: 0 50%;
+    }
+}
+
+@container g-md-banner-plugin (width < 600px) {
+    #{$body} {
+        padding: var(--_--narrow-padding);
+
+        > * {
+            grid-column: 1 / -1;
+        }
+    }
+
+    // The block class outweighs the column of the image with right alignment.
+    .g-md-banner-plugin > #{$body} > #{$image} {
+        position: relative;
+        inset: auto;
+
+        order: -1;
+        reading-order: -1;
+
+        grid-column: 1 / -1;
+
+        justify-self: stretch;
+
+        // The frame keeps its inset from the edge of the block, not from the padding.
+        margin: calc(var(--_--image-padding) - var(--_--narrow-padding));
+        margin-block-end: calc(var(--_--image-padding) + var(--_--narrow-padding));
+
+        aspect-ratio: 16 / 10;
     }
 }

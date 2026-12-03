@@ -2,7 +2,11 @@ import {BaseTooltipPlugin} from '@gravity-ui/markdown-editor';
 import type {ExtensionDeps} from '@gravity-ui/markdown-editor/core';
 import type {NodeType} from '@gravity-ui/markdown-editor/pm/model.js';
 import {NodeSelection, Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
-import {bannerImageTokenName, bannerTitleTokenName} from '@gravity-ui/markdown-plugin-banner';
+import {
+    bannerClassName,
+    bannerImageTokenName,
+    bannerTitleTokenName,
+} from '@gravity-ui/markdown-plugin-banner';
 
 import {bannerNodeType} from '../../BannerSpecs';
 
@@ -22,6 +26,11 @@ class BannerTooltipView extends BaseTooltipPlugin.BaseTooltipPluginView {
             return;
         }
         super.setCurrentNode(nodeType);
+    }
+
+    protected renderContent(currentNode: BaseTooltipPlugin.BaseTooltipNode) {
+        const banner = currentNode.dom?.querySelector<HTMLElement>(`.${bannerClassName}`);
+        return super.renderContent({...currentNode, dom: banner ?? currentNode.dom});
     }
 }
 

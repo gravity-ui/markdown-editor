@@ -82,6 +82,33 @@ test.describe('Banner', () => {
         ]);
     });
 
+    test('should center a banner with a custom percentage width @wysiwyg', async ({
+        mount,
+        page,
+        banner,
+    }) => {
+        await mount(<BannerStories.Banner initial={bannerMarkup('s', 's')} />);
+        await page.addStyleTag({
+            content: `
+                .ProseMirror.yfm { --g-md-banner-plugin-width-s: 80%; width: 1000px; padding: 0; }
+                .g-md-banner-plugin { --g-md-banner-plugin-margin-inline: auto; }
+            `,
+        });
+        await expect(banner.blocks).toHaveCSS('width', '800px');
+        const block = await banner.blocks.boundingBox();
+        const editor = await page.locator('.ProseMirror').boundingBox();
+        if (!block || !editor) throw new Error('Missing banner or editor bounds');
+        expect(block.x - editor.x).toBe(100);
+
+        await banner.blocks.click({position: {x: 4, y: 4}});
+        await expect(banner.blocks).toHaveClass(/ProseMirror-selectednode/);
+        await banner.expectSelectionFrame();
+
+        await page.keyboard.press('ControlOrMeta+a');
+        await expect(banner.blocks).not.toHaveClass(/ProseMirror-selectednode/);
+        await banner.expectSelectionFrame();
+    });
+
     test('should change the banner title size and color @wysiwyg', async ({
         mount,
         page,
@@ -476,7 +503,7 @@ Read the **guide** and open the [portal](/portal).
             await radio.press('Space');
             await expect(radio).toBeChecked();
             for (const [name, cssValue] of Object.entries(css)) {
-                await expect(banner.blocks).toHaveCSS(name, cssValue);
+                await expect(banner.bodies).toHaveCSS(name, cssValue);
             }
             const attr = axis === 'Vertically' ? 'data-valign' : 'data-halign';
             if (data) {
@@ -799,12 +826,19 @@ const layoutBackground = 'bg-image="/assets/banner-background.webp"';
 const layoutBlur = `${layoutBackground} bg-image-blur="true"`;
 const layoutAll = [layoutTitle, layoutContent, layoutButtons, layoutImage];
 
-type LayoutCase = [name: string, attrs: string, parts: string[], theme: 'light' | 'dark'];
+type LayoutCase = [
+    name: string,
+    attrs: string,
+    parts: string[],
+    theme: 'light' | 'dark',
+    width?: number,
+];
 
 // The scenarios add one part at a time: in the light theme on a fill, then on a background image;
 // the full banner is also checked in the dark theme, with the page theme and with a fixed one.
 // Each non-default alignment gets a light screenshot of the text, buttons and image;
 // the horizontal ones also without the image.
+// The narrow layout gets one screenshot in the light theme.
 const layoutCases: LayoutCase[] = [
     ['the title on a fill', layoutFill, [layoutTitle], 'light'],
     ['the title and the description on a fill', layoutFill, [layoutTitle, layoutContent], 'light'],
@@ -871,10 +905,11 @@ const layoutCases: LayoutCase[] = [
         [layoutTitle, layoutContent, layoutButtons],
         'light',
     ],
+    ['the text, buttons and image in a narrow banner', layoutFill, layoutAll, 'light', 400],
 ];
 
 test.describe('Banner layout', () => {
-    for (const [name, attrs, parts, theme] of layoutCases) {
+    for (const [name, attrs, parts, theme, width = 740] of layoutCases) {
         test(`should show ${name} @wysiwyg`, async ({
             mount,
             page,
@@ -884,7 +919,7 @@ test.describe('Banner layout', () => {
         }) => {
             await mount(
                 <BannerStories.Banner
-                    width={740}
+                    width={width}
                     initial={[`:::banner{width="full" ${attrs}}`, ...parts, ':::'].join('\n\n')}
                 />,
             );

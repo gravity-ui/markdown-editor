@@ -172,9 +172,10 @@ describe('Banner extension', () => {
         container.append(
             DOMSerializer.fromSchema(schema).serializeFragment(editor.state.doc.content),
         );
-        expect(container.querySelector('h1.g-md-banner-title-plugin')?.textContent).toBe(
-            'Portal [A]',
-        );
+        expect(
+            container.querySelector('.g-md-banner-plugin__body > h1.g-md-banner-title-plugin')
+                ?.textContent,
+        ).toBe('Portal [A]');
         expect(DOMParser.fromSchema(schema).parse(container).eq(editor.state.doc)).toBe(true);
     });
 
@@ -927,20 +928,23 @@ describe('Banner extension', () => {
         editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, pos)));
         expect(run(editor, setBannerDimension(pos, 'height', 'l'))).toBe(true);
         expect(
-            (editor.nodeDOM(pos) as HTMLElement).classList.contains('ProseMirror-selectednode'),
-        ).toBe(true);
+            (editor.nodeDOM(pos) as HTMLElement).querySelector(
+                '.g-md-banner-plugin.ProseMirror-selectednode',
+            ),
+        ).not.toBeNull();
         expect(editor.state.selection).toBeInstanceOf(NodeSelection);
     });
 
     it('should keep the styles of node decorations when the image changes', () => {
         const editor = createNodeView(':::banner\n:::');
         const dom = editor.nodeDOM(0) as HTMLElement;
+        const banner = dom.querySelector<HTMLElement>('.g-md-banner-plugin');
         dom.style.outline = '2px solid red';
         const image = 'https://example.com/a.png';
         expect(run(editor, setBannerBackground(0, {'bg-image': image}))).toBe(true);
-        expect(dom.style.backgroundImage).toContain(image);
+        expect(banner?.style.backgroundImage).toContain(image);
         expect(run(editor, setBannerBackground(0, {'bg-image': null}))).toBe(true);
-        expect(dom.style.backgroundImage).toBe('');
+        expect(banner?.style.backgroundImage).toBe('');
         expect(dom.style.outline).toBe('2px solid red');
     });
 
@@ -969,7 +973,9 @@ describe('Banner extension', () => {
 
     it('should apply content DOM edits to the document', async () => {
         const editor = createNodeView(':::banner\nBefore\n:::');
-        const paragraph = (editor.nodeDOM(0) as HTMLElement).querySelector(':scope > p');
+        const paragraph = (editor.nodeDOM(0) as HTMLElement).querySelector(
+            '.g-md-banner-plugin__body > p',
+        );
         expect(paragraph).not.toBeNull();
         paragraph?.replaceChildren(document.createTextNode('After'));
         await expect.poll(() => editor.state.doc.firstChild?.textContent).toBe('After');

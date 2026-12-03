@@ -12,10 +12,12 @@ import {normalizeLinkUrl} from '../url';
 
 import {bannerAttrs, bannerImageAttrs, bannerTitleAttrs} from './attrs';
 import {
+    bannerBodyClassName,
     bannerContentClassName,
     bannerContentTokenName,
     bannerImageFrameClassName,
     bannerImageTokenName,
+    bannerLayoutClassName,
     bannerTitleTokenName,
     bannerTokenName,
 } from './const';
@@ -55,6 +57,12 @@ const bannerImageHandler: LeafBlockDirectiveHandler = (state, params) => {
     token.hidden = !src;
     return true;
 };
+
+const renderBannerOpen: Renderer.RenderRule = (tokens, idx, options, _env, self) =>
+    `<div class="${bannerLayoutClassName}">${self.renderToken(tokens, idx, options)}<div class="${bannerBodyClassName}">`;
+
+const renderBannerClose: Renderer.RenderRule = (tokens, idx, options, _env, self) =>
+    `</div>${self.renderToken(tokens, idx, options)}</div>\n`;
 
 // A part without an image keeps its empty frame, as in the editor.
 const renderBannerImage: Renderer.RenderRule = (tokens, idx, options, _env, self) =>
@@ -98,5 +106,7 @@ export const bannerPlugin: PluginSimple = (md) => {
     registerLeafBlockDirective(md, 'banner-image', bannerImageHandler);
     md.core.ruler.push(`${bannerContentTokenName}_hide_empty`, hideEmptyContent);
     const {rules} = md.renderer;
+    rules[`${bannerTokenName}_open`] = renderBannerOpen;
+    rules[`${bannerTokenName}_close`] = renderBannerClose;
     rules[bannerImageTokenName] = renderBannerImage;
 };

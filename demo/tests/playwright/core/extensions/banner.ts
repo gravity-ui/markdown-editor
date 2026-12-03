@@ -4,6 +4,8 @@ import {test as base, expect} from '../index';
 
 export class BannerBlock {
     readonly blocks: Locator;
+    readonly layouts: Locator;
+    readonly bodies: Locator;
     readonly toolbar: Locator;
     readonly title: Locator;
     readonly titleSizeButton: Locator;
@@ -29,6 +31,8 @@ export class BannerBlock {
         this.page = page;
         this.expect = expect;
         this.blocks = page.locator('.ProseMirror .g-md-banner-plugin');
+        this.layouts = page.locator('.ProseMirror .g-md-banner-plugin__layout');
+        this.bodies = this.blocks.locator('.g-md-banner-plugin__body');
         this.toolbar = page.getByTestId('g-md-toolbar-banner');
         this.title = this.blocks.getByRole('heading');
         const titleToolbar = page.getByTestId('g-md-toolbar-banner-title');
@@ -130,6 +134,13 @@ export class BannerBlock {
         await this.expect(this.toolbar).toBeVisible();
         await this.page.keyboard.press('Escape');
         await this.expect(this.toolbar).toBeHidden();
+    }
+
+    /** The selection frame lies on the banner, not on its full-width layout. */
+    async expectSelectionFrame() {
+        await this.expect(this.layouts).toHaveClass(/pm-node-selected/);
+        await this.expect(this.layouts).toHaveCSS('box-shadow', 'none');
+        await this.expect(this.blocks).not.toHaveCSS('box-shadow', 'none');
     }
 
     async openSettings() {

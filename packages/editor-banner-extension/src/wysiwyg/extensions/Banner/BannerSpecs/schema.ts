@@ -2,6 +2,7 @@ import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
 import {
     bannerAttrs,
     bannerBackgroundDefaults,
+    bannerBodyClassName,
     bannerClassName,
     bannerContentClassName,
     bannerContentTokenName,
@@ -13,6 +14,7 @@ import {
     bannerImageFrameClassName,
     bannerImageFromAttrs,
     bannerImageTokenName,
+    bannerLayoutClassName,
     bannerLayoutDefaults,
     bannerTitleAttrs,
     bannerTitleClassName,
@@ -51,9 +53,14 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
             {
                 tag: `div.${bannerClassName}`,
                 getAttrs: (dom) => bannerFromAttrs((name) => dom.getAttribute(name)),
+                contentElement: (dom) => bannerBody(dom as HTMLElement),
             },
         ],
-        toDOM: (node) => ['div', bannerAttrs(node.attrs), 0],
+        toDOM: (node) => [
+            'div',
+            {class: bannerLayoutClassName},
+            ['div', bannerAttrs(node.attrs), ['div', {class: bannerBodyClassName}, 0]],
+        ],
     }));
 
     builder.addNodeSpec(bannerTitleTokenName, () => ({
@@ -111,3 +118,8 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
         ],
     }));
 };
+
+/** HTML without the body element holds the parts in the banner itself. */
+function bannerBody(dom: HTMLElement): HTMLElement {
+    return dom.querySelector<HTMLElement>(`:scope > .${bannerBodyClassName}`) ?? dom;
+}

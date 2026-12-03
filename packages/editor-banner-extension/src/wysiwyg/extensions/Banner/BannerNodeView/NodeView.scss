@@ -14,3 +14,14 @@
         margin: -2px;
     }
 }
+
+// The node decoration of the selection lands on the full-width layout wrapper:
+// the frame moves to the banner and follows its corners.
+
+.g-md-editor.ProseMirror-focused .g-md-banner-plugin__layout.pm-node-selected {
+    box-shadow: none;
+
+    > .g-md-banner-nodeview {
+        box-shadow: var(--g-color-text-info) 0 0 0 1px;
+    }
+}

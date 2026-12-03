@@ -1,4 +1,6 @@
 export const bannerClassName = 'g-md-banner-plugin';
+export const bannerLayoutClassName = `${bannerClassName}__layout`;
+export const bannerBodyClassName = `${bannerClassName}__body`;
 export const bannerTokenName = 'g_md_banner';
 
 export const bannerHeights = ['s', 'm', 'l'] as const;
