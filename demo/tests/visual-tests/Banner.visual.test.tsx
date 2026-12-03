@@ -471,6 +471,7 @@ Read the **guide** and open the [portal](/portal).
     test('should apply all six alignment settings @wysiwyg', async ({mount, banner}) => {
         await mount(<BannerStories.Banner initial={filledBanner} />);
         await banner.openSettings();
+        await expect(banner.height).toBeFocused();
         for (const [axis, value, data, css] of [
             ['Vertically', 'Center', 'center', {'align-content': 'center'}],
             ['Vertically', 'Bottom', 'bottom', {'align-content': 'end'}],
