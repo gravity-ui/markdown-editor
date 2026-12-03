@@ -1,5 +1,7 @@
 import type {Node} from 'prosemirror-model';
 
+import {wysiwygToolbarsPresets} from 'src/modules/toolbars/wysiwyg/presets';
+
 import type {ExtensionAuto} from '../core';
 import {BehaviorPreset, type BehaviorPresetOptions} from '../extensions/behavior';
 import {
@@ -25,7 +27,7 @@ import {getTabFocusModeAttributes} from './shared/tab-focus-mode-attributes';
 import {
     createSelectionToolbarConfig,
     createSlashToolbarConfig,
-} from './toolbar/utils/toolbarsConfigs';
+} from './toolbar/utils/createToolbarConfig';
 
 const DEFAULT_IGNORED_KEYS = ['Tab', 'Shift-Tab'] as const;
 
@@ -70,6 +72,7 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
         width: 2,
     };
 
+    const toolbarsPreset = wysiwygToolbarsPresets[opts.preset] ?? wysiwygToolbarsPresets.full;
     const zeroOptions: BehaviorPresetOptions & ZeroPresetOptions = {
         ...opts,
         baseStyles: {
@@ -89,8 +92,14 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
               }
             : undefined,
         clipboard: {pasteFileHandler: opts.fileUploadHandler, ...opts.clipboard},
-        selectionContext: {config: createSelectionToolbarConfig('zero'), ...opts.selectionContext},
-        commandMenu: {actions: createSlashToolbarConfig('zero'), ...opts.commandMenu},
+        selectionContext: {
+            config: createSelectionToolbarConfig(toolbarsPreset),
+            ...opts.selectionContext,
+        },
+        commandMenu: {
+            actions: createSlashToolbarConfig(toolbarsPreset),
+            ...opts.commandMenu,
+        },
         history: {undoKey: f.toPM(A.Undo), redoKey: f.toPM(A.Redo), ...opts.history},
         baseSchema: {
             paragraphKey: f.toPM(A.Text),
@@ -118,11 +127,6 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
     };
     const commonMarkOptions: BehaviorPresetOptions & CommonMarkPresetOptions = {
         ...zeroOptions,
-        selectionContext: {
-            config: createSelectionToolbarConfig('commonmark'),
-            ...opts.selectionContext,
-        },
-        commandMenu: {actions: createSlashToolbarConfig('commonmark'), ...opts.commandMenu},
         breaks: {
             preferredBreak: (opts.mdBreaks ? 'soft' : 'hard') as 'soft' | 'hard',
             ...opts.breaks,
@@ -148,18 +152,11 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
     };
     const defaultOptions: BehaviorPresetOptions & DefaultPresetOptions = {
         ...commonMarkOptions,
-        selectionContext: {
-            config: createSelectionToolbarConfig('default'),
-            ...opts.selectionContext,
-        },
-        commandMenu: {actions: createSlashToolbarConfig('default'), ...opts.commandMenu},
         strike: {strikeKey: f.toPM(A.Strike), ...opts.strike},
     };
     const yfmOptions: BehaviorPresetOptions & YfmPresetOptions = {
         ...defaultOptions,
         yfmConfigs: {disableAttrs: opts.disableMdAttrs, ...opts.yfmConfigs},
-        selectionContext: {config: createSelectionToolbarConfig('yfm'), ...opts.selectionContext},
-        commandMenu: {actions: createSlashToolbarConfig('yfm'), ...opts.commandMenu},
         underline: {underlineKey: f.toPM(A.Underline), ...opts.underline},
         imgSize: {
             imageUploadHandler: opts.fileUploadHandler,
@@ -210,8 +207,6 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
     };
     const fullOptions: BehaviorPresetOptions & FullPresetOptions = {
         ...yfmOptions,
-        selectionContext: {config: createSelectionToolbarConfig('full'), ...opts.selectionContext},
-        commandMenu: {actions: createSlashToolbarConfig('full'), ...opts.commandMenu},
         emoji: {defs: emojiDefs, ...opts.emoji},
     };
 

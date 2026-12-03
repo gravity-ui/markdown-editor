@@ -2,14 +2,14 @@ import {useEffect, useLayoutEffect, useRef} from 'react';
 
 import type {QAProps} from '@gravity-ui/uikit';
 
-import type {EditorInt} from './Editor';
 import type {WysiwygContenteditableAttributes} from './types';
+import type {WysiwygEditorHost} from './wysiwyg/editor-host';
 
 export type WysiwygEditorComponentProps = QAProps & {
     className?: string;
     autofocus?: boolean;
     contenteditableAttributes?: WysiwygContenteditableAttributes;
-    editor: EditorInt;
+    editor: WysiwygEditorHost;
     children?: React.ReactNode;
 };
 
@@ -31,12 +31,18 @@ export const WysiwygEditorComponent: React.FC<WysiwygEditorComponentProps> =
 
         useEffect(() => {
             const {current} = ref;
+            const {dom} = editor.wysiwygEditor;
             if (current) {
-                current.appendChild(editor.wysiwygEditor.dom);
+                current.appendChild(dom);
                 if (autofocus) {
                     editor.focus();
                 }
             }
+            return () => {
+                if (current && dom.parentNode === current) {
+                    dom.remove();
+                }
+            };
         }, [editor]);
 
         return (

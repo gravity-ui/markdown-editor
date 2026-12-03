@@ -1,0 +1,10 @@
+{
+  "name": "@markdown-editor-tests/react19",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "jsdom": "catalog:testing",
+    "react": "catalog:react19",
+    "react-dom": "catalog:react19"
+  }
+}

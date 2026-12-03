@@ -19,18 +19,18 @@ import {
     sp,
 } from '@gravity-ui/uikit';
 
+import {type ClassNameProps, cn} from 'src/classname';
 import {LAYOUT} from 'src/common/layout';
+import {i18n} from 'src/i18n/bundle';
+import WysiwygModeIcon from 'src/icons/WysiwygMode';
+import {noop} from 'src/lodash';
+import {useTargetZIndex} from 'src/react-utils';
+import {useBooleanState} from 'src/react-utils/hooks';
 import {Action, formatter} from 'src/shortcuts';
+import {ToolbarTooltipDelay} from 'src/toolbar';
+import type {TabFocusMode} from 'src/utils/tab-focus-mode';
+import {VERSION} from 'src/version';
 
-import {type ClassNameProps, cn} from '../../classname';
-import {i18n} from '../../i18n/bundle';
-import WysiwygModeIcon from '../../icons/WysiwygMode';
-import {noop} from '../../lodash';
-import {useTargetZIndex} from '../../react-utils';
-import {useBooleanState} from '../../react-utils/hooks';
-import {ToolbarTooltipDelay} from '../../toolbar';
-import type {TabFocusMode} from '../../utils/tab-focus-mode';
-import {VERSION} from '../../version';
 import type {MarkdownEditorMode, MarkdownEditorSplitMode} from '../types';
 
 import {MarkdownHints} from './MarkdownHints';
@@ -124,8 +124,8 @@ type SettingsContentProps = ClassNameProps &
     QAProps & {
         mode: MarkdownEditorMode;
         onClose: () => void;
-        onModeChange: (mode: MarkdownEditorMode) => void;
-        onShowPreviewChange: (showPreview: boolean) => void;
+        onModeChange?: (mode: MarkdownEditorMode) => void;
+        onShowPreviewChange?: (showPreview: boolean) => void;
         showPreview: boolean;
         toolbarVisibility: boolean;
         settingsVisible?: SettingItems[] | boolean;
@@ -176,7 +176,7 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
                         qa="g-md-settings-mode-wysiwyg"
                         active={mode === 'wysiwyg'}
                         onClick={() => {
-                            onModeChange('wysiwyg');
+                            onModeChange?.('wysiwyg');
                             onClose();
                         }}
                         iconStart={<Icon data={WysiwygModeIcon} />}
@@ -187,7 +187,7 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
                         qa="g-md-settings-mode-markup"
                         active={mode === 'markup'}
                         onClick={() => {
-                            onModeChange('markup');
+                            onModeChange?.('markup');
                             onClose();
                         }}
                         iconStart={<Icon data={LogoMarkdown} />}

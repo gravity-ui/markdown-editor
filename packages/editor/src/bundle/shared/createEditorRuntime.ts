@@ -4,10 +4,10 @@ import {DirectiveSyntaxContext} from 'src/utils/directive';
 import {SafeEventEmitter} from 'src/utils/event-emitter';
 import {TabFocusModeState} from 'src/utils/tab-focus-mode';
 
-import type {EditorOptions} from './Editor';
-import type {EditorEventMap} from './shared/events';
-import type {EditorMarkupState} from './shared/types';
-import type {MarkdownEditorOptions} from './types';
+import type {MarkdownEditorOptions} from '../types';
+
+import type {EditorEventMap} from './events';
+import type {EditorMarkupState, ModeCoreOptions} from './types';
 
 /** @internal */
 export function createEditorRuntime(props: MarkdownEditorOptions) {
@@ -25,14 +25,14 @@ export function createEditorRuntime(props: MarkdownEditorOptions) {
                   runtimeEvents.emit('rerender', null);
               })
             : undefined;
-    const options: EditorOptions = {
+    const options = {
         ...props,
         logger,
         preset: props.preset ?? 'full',
         renderStorage: new ReactRenderStorage(),
         directiveSyntax: new DirectiveSyntaxContext(props.experimental?.directiveSyntax),
         tabFocusMode: tabFocus,
-    };
+    } satisfies ModeCoreOptions;
     const markupState: EditorMarkupState = {markup: props.initial?.markup ?? ''};
     return {
         options,

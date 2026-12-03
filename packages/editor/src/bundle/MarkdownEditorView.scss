@@ -26,6 +26,30 @@
         width: 100%;
     }
 
+    &__recovery-action {
+        align-items: center;
+
+        max-width: 100%;
+        height: auto;
+        min-height: 36px;
+        padding-block: 4px;
+
+        text-align: start;
+    }
+
+    &__recovery-action-label {
+        display: block;
+
+        line-height: var(--g-text-body-1-line-height);
+        white-space: normal;
+    }
+
+    &__recovery-diagnostic {
+        overflow-wrap: anywhere;
+
+        white-space: pre-wrap;
+    }
+
     &__preview-wrapper {
         overflow-y: auto;
 
