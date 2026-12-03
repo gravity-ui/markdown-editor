@@ -26,6 +26,7 @@ import ins from '@gravity-ui/markdown-editor/markdown-it/ins';
 import mark from '@gravity-ui/markdown-editor/markdown-it/mark';
 import sub from '@gravity-ui/markdown-editor/markdown-it/sub';
 import {bannerPlugin, buttonPlugin} from '@gravity-ui/markdown-plugin-banner';
+import {columnsPlugin} from '@gravity-ui/markdown-plugin-columns';
 import type {PluginWithParams} from 'markdown-it/lib';
 
 export const LATEX_RUNTIME = 'extension:latex';
@@ -85,6 +86,7 @@ export function getPlugins({
     const extendedPlugins = defaultPlugins.concat(
         bannerPlugin,
         buttonPlugin,
+        columnsPlugin,
         (md) => md.use(emoji, {defs: emojiDefs}),
         checkbox,
         (md) => md.use(color, {escape: true, defaultClassName: colorClassName}),
