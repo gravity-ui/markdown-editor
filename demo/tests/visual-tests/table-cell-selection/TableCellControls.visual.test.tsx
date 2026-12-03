@@ -88,6 +88,7 @@ test.describe('Table cell controls @wysiwyg', () => {
     test('should merge and split nested cells without the background palette', async ({
         mount,
         editor,
+        expectScreenshot,
     }) => {
         await mount(
             <TableCellSelection
@@ -100,11 +101,17 @@ test.describe('Table cell controls @wysiwyg', () => {
         const cells = controls.getCells(inner);
         await controls.selectCells(cells.first(), cells.last());
         await controls.openSelectionMenu();
-        const items = controls.getSelectionMenuItems();
-        await expect(controls.getSelectionAction('cell-bg')).toHaveCount(0);
-        await expect(items.first()).toHaveText('Merge cells');
-        await expect(items.nth(1)).toHaveText('Split cells');
-        await expect(controls.getSelectionAction('clear-cells')).toHaveText('Clear cells');
+        await expect(controls.getSelectionMenuItems()).toHaveText([
+            'Merge cells',
+            'Split cells',
+            'Add row before',
+            'Add column before',
+            'Add row after',
+            'Add column after',
+            'Clear cells',
+            'Remove table',
+        ]);
+        await expectScreenshot({component: controls.selectionMenu, themes: ['light']});
         await controls.getSelectionAction('merge-cells').click();
         await controls.openSelectionMenu();
         await expect(controls.getSelectionAction('merge-cells')).toHaveCount(0);
