@@ -1,3 +1,4 @@
+import {transform as foldingHeadings} from '@diplodoc/folding-headings-extension';
 import MarkdownIt from 'markdown-it';
 import {describe, expect, it} from 'vitest';
 
@@ -120,6 +121,59 @@ describe('Banner content Markdown', () => {
         ]);
         expect(tokens.every((token) => token.hidden)).toBe(true);
         expect(md.render(inBanner(markup))).not.toContain(bannerContentClassName);
+    });
+
+    it('should keep only the paragraphs and headings of the description', () => {
+        const tokens = bodyTokens(
+            ':::banner-content\n# Heading\n\n- item\n\n> quote\n\n```\ncode\n```\n\n| a |\n| - |\n| b |\n\nText\n:::',
+        );
+        expect(types(tokens)).toEqual([
+            `${bannerContentTokenName}_open`,
+            'heading_open',
+            'inline',
+            'heading_close',
+            'paragraph_open',
+            'inline',
+            'paragraph_close',
+            `${bannerContentTokenName}_close`,
+        ]);
+        expect(texts(tokens)).toEqual(['Heading', 'Text']);
+    });
+
+    it.each([
+        ['before', new MarkdownIt().use(foldingHeadings({bundle: false})).use(bannerPlugin)],
+        ['after', new MarkdownIt().use(bannerPlugin).use(foldingHeadings({bundle: false}))],
+    ])(
+        'should drop a folding heading from the description with the folding plugin %s',
+        (_, markdown) => {
+            const rendered = markdown.render(
+                inBanner(':::banner-content\n#+ Folding\n\nText\n\n## Heading\n:::'),
+            );
+            expect(rendered).not.toContain('Folding');
+            expect(rendered).not.toContain('<section');
+            expect(rendered).toContain('<p>Text</p>');
+            expect(rendered).toContain('Heading</h2>');
+        },
+    );
+
+    it.each([
+        '::banner-image[Team](/team.png)',
+        '> ::banner-image[Team](/team.png)',
+        '- ::banner-image[Team](/team.png)',
+        ':::banner-content\nNested\n:::',
+    ])('should drop %j nested in the description', (markup) => {
+        const tokens = bodyTokens(`:::banner-content\n${markup}\n\nText\n:::`);
+        expect(types(tokens)).not.toContain(bannerImageTokenName);
+        expect(texts(tokens)).toEqual(['Text']);
+    });
+
+    it('should keep the allowed formats of the description and drop its images', () => {
+        const rendered = md.render(
+            inBanner(':::banner-content\n**b** *i* ~~s~~ [l](/l) `c` ![img](/i.png) end\n:::'),
+        );
+        expect(rendered).toContain(
+            '<p><strong>b</strong> <em>i</em> <s>s</s> <a href="/l">l</a> <code>c</code>  end</p>',
+        );
     });
 
     it.each([':::banner-content[Title]', ':::banner-content(link)', ':::banner-content Title'])(

@@ -52,6 +52,7 @@
     "tslib": "catalog:ts"
   },
   "devDependencies": {
+    "@diplodoc/folding-headings-extension": "catalog:peer-diplodoc",
     "@markdown-editor/gulp-tasks": "workspace:*",
     "@markdown-editor/linters": "workspace:*",
     "@markdown-editor/tsconfig": "workspace:*",
