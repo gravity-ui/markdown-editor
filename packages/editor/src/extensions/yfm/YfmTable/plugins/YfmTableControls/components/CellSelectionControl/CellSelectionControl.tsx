@@ -11,7 +11,7 @@ import type {TableCellSelection} from 'src/table-utils/cell-selection/selection'
 import {useRafThrottle} from '../../hooks/use-raf-throttle';
 import {CellBgMenuItem} from '../CellBgMenuItem';
 import {FloatingPopup, type FloatingPopupRef} from '../FloatingPopup';
-import {ClearMenuItem, InsertMenuItems, RemoveMenuItem} from '../TableMenuItems';
+import {ClearMenuItem, InsertMenuItem, RemoveMenuItem} from '../TableMenuItems';
 
 import {type SelectionRect, getSelectionControlPosition} from './selection-geometry';
 
@@ -154,9 +154,14 @@ export function CellSelectionControl({
                         </Menu.Group>
                     )}
                     <Menu.Group>
-                        <InsertMenuItems type="row" onClick={onInsertRow} />
-                        <InsertMenuItems type="column" onClick={onInsertColumn} />
-                        <ClearMenuItem onClick={onClearCellsClick} />
+                        <InsertMenuItem type="row" position="before" onClick={onInsertRow} />
+                        <InsertMenuItem type="column" position="before" onClick={onInsertColumn} />
+                        <InsertMenuItem type="row" position="after" onClick={onInsertRow} />
+                        <InsertMenuItem type="column" position="after" onClick={onInsertColumn} />
+                        <ClearMenuItem
+                            multiple={selection.ranges.length > 1}
+                            onClick={onClearCellsClick}
+                        />
                     </Menu.Group>
                     <Menu.Group>
                         {onRemoveRowsClick && (
