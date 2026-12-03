@@ -1,4 +1,5 @@
 {
   "math_hint": "При создании формул используется",
-  "math_hint_katex": "синтаксис Katex"
+  "math_hint_katex": "синтаксис Katex",
+  "math_error": "(ошибка) {{content}}"
 }

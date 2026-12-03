@@ -217,6 +217,65 @@ describe('MarkdownEditorView', () => {
         expect(modes).toEqual([]);
     });
 
+    it.each([
+        {
+            lang: 'en',
+            title: 'Error in YFM editor',
+            message: 'Unable to parse your markup. Please check for errors.',
+        },
+        {
+            lang: 'ru',
+            title: 'Ошибка в редакторе YFM',
+            message: 'Не удалось разобрать разметку. Проверьте её на ошибки.',
+        },
+    ] as const)(
+        'should show a parser error notification in the current $lang language and recover markup',
+        async ({lang, title, message}) => {
+            vi.useFakeTimers();
+            configure({lang: lang === 'en' ? 'ru' : 'en'});
+            const diagnostic = 'plugin diagnostic';
+            const handleError = (event: ErrorEvent) => {
+                if (event.error?.message.endsWith(diagnostic)) event.preventDefault();
+            };
+            window.addEventListener('error', handleError);
+            onTestFinished(() => window.removeEventListener('error', handleError));
+            vi.spyOn(console, 'error').mockImplementation(() => undefined);
+            const addToast = vi.spyOn(Toaster.prototype, 'add').mockImplementation(() => undefined);
+            renderEditor({
+                options: {
+                    initial: {mode: 'markup', markup: 'source', toolbarVisible: false},
+                    wysiwygConfig: {
+                        extensions: (builder) =>
+                            builder.configureMd((md) => {
+                                md.core.ruler.push('test-parser-error', () => {
+                                    throw new Error(diagnostic);
+                                });
+                                return md;
+                            }),
+                    },
+                },
+            });
+
+            configure({lang});
+            act(() => testEditor.setEditorMode('wysiwyg'));
+
+            expect(addToast).toHaveBeenCalledWith({
+                theme: 'danger',
+                name: 'g-md-editor-error',
+                title,
+                content: `${message} ${diagnostic}`,
+            });
+
+            await act(async () => {
+                await vi.advanceTimersByTimeAsync(1);
+            });
+
+            expect(testEditor.currentMode).toBe('markup');
+            expect(testEditor.getValue()).toBe('source');
+            expect(container.querySelector('.cm-content')?.textContent).toBe('source');
+        },
+    );
+
     it.each([true, false])(
         'should preserve markup search notification behavior with emit %s',
         async (emit) => {
