@@ -177,6 +177,7 @@ Project docs live in `docs/`. Use the guide, skill, or command listed for your t
 | Adding preview | [`docs/how-to-add-preview.md`](docs/how-to-add-preview.md) |
 | GPT / AI extensions | [`docs/how-to-connect-gpt-extensions.md`](docs/how-to-connect-gpt-extensions.md) |
 | Contributing guidelines | [`docs/guidelines-contributions.md`](docs/guidelines-contributions.md) |
+| Writing the specification of an extension's syntax | [`skills/docs/markup-spec/SKILL.md`](skills/docs/markup-spec/SKILL.md) |
 
 ## Stack
 
