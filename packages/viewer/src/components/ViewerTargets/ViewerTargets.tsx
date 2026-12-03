@@ -35,12 +35,10 @@ type TargetModeProps =
 
 type SlotTag = 'span' | 'div';
 
-interface NativeSlotProps<Tag extends SlotTag> extends Omit<
+type NativeSlotProps<Tag extends SlotTag> = Omit<
     HTMLAttributes<HTMLElementTagNameMap[Tag]>,
     'children' | 'dangerouslySetInnerHTML'
-> {
-    [VIEWER_SLOT_ATTRIBUTE]?: never;
-}
+>;
 
 // React's native props do not have a data-* index signature.
 type SlotProps<Tag extends SlotTag> =
@@ -55,7 +53,7 @@ export type ViewerTargetsProps<Tag extends SlotTag = SlotTag> = DOMProps &
     TargetModeProps &
     ('span' extends Tag ? {as?: Tag} : {as: Tag}) & {
         selector: string;
-        /** Optional DOM props for each slot. Top-level className and style take precedence. */
+        /** Extra DOM props for each slot. Defaults to none. Top-level className and style take precedence. */
         slotProps?: SlotProps<Tag>;
         children: (target: HTMLElement) => ReactNode;
     };

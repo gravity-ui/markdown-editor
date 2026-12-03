@@ -60,8 +60,8 @@ describe('ViewerTargets', () => {
         };
         act(() =>
             root.render(
-                <MarkdownViewer html="<p>Text</p>">
-                    <ViewerTargets selector="p" as="div" slotProps={attrs}>
+                <MarkdownViewer html="<section>Text</section>">
+                    <ViewerTargets selector="section" as="div" slotProps={attrs}>
                         {() => <button>Copy</button>}
                     </ViewerTargets>
                 </MarkdownViewer>,

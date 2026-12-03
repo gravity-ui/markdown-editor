@@ -147,11 +147,6 @@ export function shouldAcceptNativeSlotAttributes(
     return attrs;
 }
 
-export const invalidSlotMarker: ViewerTargetsProps['slotProps'] = {
-    // @ts-expect-error The viewer owns its slot marker.
-    [VIEWER_SLOT_ATTRIBUTE]: 'override',
-};
-
 export function shouldRejectInvalidSlotKey(props: ViewerTargetsProps) {
     // @ts-expect-error Named slots use string keys.
     return createElement(ViewerTargets, {...props, slotKey: 1});
