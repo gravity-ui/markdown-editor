@@ -1,4 +1,5 @@
-import type {Emitter, Receiver} from 'src/utils/event-emitter';
+import {type Logger2, globalLogger} from 'src/logger';
+import {type Emitter, type Receiver, SafeEventEmitter} from 'src/utils/event-emitter';
 
 import type {EventMap} from '../events';
 
@@ -11,3 +12,15 @@ export interface EditorEventMap extends EventMap {
 
 /** @internal */
 export type ModeEvents = Emitter<EditorEventMap> & Receiver<EditorEventMap>;
+
+/** @internal */
+export class EditorEvents extends SafeEventEmitter<EditorEventMap> {
+    constructor(logger: Logger2.ILogger) {
+        super({
+            onError: (error) => {
+                logger.error(error);
+                globalLogger.error(error);
+            },
+        });
+    }
+}

@@ -3,9 +3,10 @@ import {describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {BaseSchemaSpecs} from 'src/extensions/base/BaseSchema/BaseSchemaSpecs';
 
+import {DualModeEvents} from './DualModeEvents';
 import {EditorImpl} from './Editor';
 import {MarkupCore} from './markup/MarkupCore';
-import {createEditorRuntime} from './shared/createEditorRuntime';
+import {createRuntimeWithEvents} from './shared/createEditorRuntime';
 import type {MarkdownEditorOptions} from './types';
 import {WysiwygCore} from './wysiwyg/WysiwygCore';
 
@@ -151,6 +152,27 @@ describe('EditorImpl: mode changes', () => {
 });
 
 describe('EditorImpl: events', () => {
+    it('should report each Tab mode before a preview listener changes it again', () => {
+        const editor = createModeEditor({
+            experimental: {tabFocusMode: true},
+            markupConfig: {renderPreview: () => null},
+        });
+        const {markupApi, wysiwygApi} = editor;
+        const markup: string[] = [];
+        const wysiwyg: string[] = [];
+        markupApi.on('change-tab-focus-mode', () => markup.push(markupApi.tabFocusMode));
+        wysiwygApi.on('change-tab-focus-mode', () => wysiwyg.push(wysiwygApi.tabFocusMode));
+        markupApi.on('change-preview-visible', () => {
+            editor.setTabFocusMode('focus');
+            editor.setTabFocusMode('indent');
+        });
+
+        editor.changePreviewVisible(true);
+
+        expect(markup).toEqual(['focus', 'indent']);
+        expect(wysiwyg).toEqual(markup);
+    });
+
     it('should count listeners after subscribing and unsubscribing', () => {
         const editor = createModeEditor();
         const listener = vi.fn();
@@ -164,12 +186,15 @@ describe('EditorImpl: events', () => {
 });
 
 function createEditor(overrides: MarkdownEditorOptions = {}) {
-    const {options, events, markupState, getInitialMarkup} = createEditorRuntime(overrides);
+    const {options, events, markupState, getInitialMarkup} = createRuntimeWithEvents(
+        DualModeEvents,
+        overrides,
+    );
     return new EditorImpl(options, {
         events,
         markupState,
-        wysiwyg: new WysiwygCore(options, events, getInitialMarkup),
-        markup: new MarkupCore(options, events, getInitialMarkup),
+        wysiwyg: new WysiwygCore(options, events.wysiwyg.core, getInitialMarkup),
+        markup: new MarkupCore(options, events.markup.core, getInitialMarkup),
     });
 }
 
@@ -208,12 +233,45 @@ describe('EditorImpl: markup emoji configuration', () => {
 });
 
 describe('EditorImpl: changePreviewVisible', () => {
+    it.each(['rerender', 'change-preview-visible'] as const)(
+        'should report preview changes in order to markup when an owner %s listener closes it',
+        (event) => {
+            const editor = createEditorWithPreview();
+            const owner: boolean[] = [];
+            const markup: boolean[] = [];
+            editor.on(event, () => editor.markupApi.changePreviewVisible(false));
+            editor.on('change-preview-visible', ({visible}) => owner.push(visible));
+            editor.markupApi.on('change-preview-visible', ({visible}) => markup.push(visible));
+
+            editor.markupApi.changePreviewVisible(true);
+
+            expect(editor.previewVisible).toBe(false);
+            expect(owner).toEqual([false, true]);
+            expect(markup).toEqual([true, false]);
+        },
+    );
+
+    it('should publish each document value during edits from a preview listener', () => {
+        const {markupApi} = createModeEditor({markupConfig: {renderPreview: () => null}});
+        const values: string[] = [];
+        markupApi.on('change', () => values.push(markupApi.getValue()));
+        markupApi.on('change-preview-visible', () => {
+            markupApi.replace('first');
+            markupApi.replace('second');
+        });
+
+        markupApi.changePreviewVisible(true);
+
+        expect(values).toEqual(['first', 'second']);
+    });
+
     it('should be a no-op when renderPreview is not configured', () => {
         const editor = createEditor();
         const listener = vi.fn();
         editor.on('change-preview-visible', listener);
+        editor.markupApi.on('change-preview-visible', listener);
 
-        editor.changePreviewVisible(true);
+        editor.markupApi.changePreviewVisible(true);
 
         expect(editor.previewVisible).toBe(false);
         expect(listener).not.toHaveBeenCalled();
@@ -295,6 +353,49 @@ describe('EditorImpl: mutual exclusion between preview and split mode', () => {
 
         expect(previewListener).not.toHaveBeenCalled();
         expect(splitListener).not.toHaveBeenCalled();
+    });
+});
+
+describe('EditorImpl: mode UI events during rerender', () => {
+    it('should report both toolbar transitions to each mode', () => {
+        const editor = createModeEditor();
+        const wysiwyg: boolean[] = [];
+        const markup: boolean[] = [];
+        editor.wysiwygApi.on('change-toolbar-visibility', ({visible}) => wysiwyg.push(visible));
+        editor.markupApi.on('change-toolbar-visibility', ({visible}) => markup.push(visible));
+        editor.on('rerender', () => {
+            if (!editor.toolbarVisible) editor.changeToolbarVisibility({visible: true});
+        });
+
+        editor.changeToolbarVisibility({visible: false});
+
+        expect(wysiwyg).toEqual([false, true]);
+        expect(markup).toEqual(wysiwyg);
+    });
+
+    it('should close preview before reporting both split transitions to markup', () => {
+        const editor = createModeEditor({
+            markupConfig: {renderPreview: () => null, splitMode: 'vertical'},
+        });
+        editor.changePreviewVisible(true);
+        const owner: (boolean | 'preview')[] = [];
+        const markup: (boolean | 'preview')[] = [];
+        editor.on('change-preview-visible', () => owner.push('preview'));
+        editor.on('change-split-mode-enabled', ({splitModeEnabled}) =>
+            owner.push(splitModeEnabled),
+        );
+        editor.markupApi.on('change-preview-visible', () => markup.push('preview'));
+        editor.markupApi.on('change-split-mode-enabled', ({splitModeEnabled}) =>
+            markup.push(splitModeEnabled),
+        );
+        editor.on('rerender', () => {
+            if (editor.splitModeEnabled) editor.changeSplitModeEnabled({splitModeEnabled: false});
+        });
+
+        editor.changeSplitModeEnabled({splitModeEnabled: true});
+
+        expect(owner).toEqual([false, 'preview', true]);
+        expect(markup).toEqual(['preview', true, false]);
     });
 });
 
