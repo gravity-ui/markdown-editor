@@ -476,7 +476,7 @@ import {MarkdownViewer, ViewerTargets} from '@gravity-ui/markdown-viewer';
 export function Document({html, label}: {html: string; label: string}) {
   return (
     <MarkdownViewer html={html}>
-      <ViewerTargets selector="h2[id]">
+      <ViewerTargets selector="h2[id]" slotProps={{role: 'toolbar'}}>
         {(heading) => <HeadingAction heading={heading} label={label} />}
       </ViewerTargets>
     </MarkdownViewer>
@@ -510,8 +510,6 @@ Use `ViewerTargets` inside `MarkdownViewer`. The package exports the `ViewerTarg
 | `className` | `string`                             | CSS class for each slot.                                                 |
 | `style`     | `CSSProperties`                      | Inline styles for each slot.                                             |
 | `children`  | `(target: HTMLElement) => ReactNode` | Returns React content for each target.                                   |
-
-For example, use `slotProps={{role: 'group', 'data-qa': 'heading-actions'}}` or pass an existing React DOM props object. Top-level `className` and `style` take precedence. The viewer renders `children(target)` even if the object contains `dangerouslySetInnerHTML`.
 
 In event handlers, `event.currentTarget` is the slot element selected by `as` (a `span` by default).
 
