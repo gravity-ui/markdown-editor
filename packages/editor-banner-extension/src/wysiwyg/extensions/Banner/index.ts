@@ -14,6 +14,8 @@ import {
     bannerTitleTooltipPlugin,
     bannerTooltipPlugin,
 } from './plugins/BannerTooltipPlugin';
+import {bannerInputPlugin} from './plugins/bannerInputPlugin';
+import {bannerSplitGuardPlugin} from './plugins/bannerSplitGuardPlugin';
 
 import '@gravity-ui/markdown-plugin-banner/styles.css';
 
@@ -40,6 +42,8 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
             }),
         )
         .addPlugin(bannerTitleTooltipPlugin)
+        .addPlugin(bannerSplitGuardPlugin)
+        .addPlugin(bannerInputPlugin, builder.Priority.Highest)
         .addPlugin(nodeUploadPlugin)
         .addAction(insertBannerAction, () => ({isEnable: insertBanner, run: insertBanner}))
         // Blocks inside the banner handle Tab first.
