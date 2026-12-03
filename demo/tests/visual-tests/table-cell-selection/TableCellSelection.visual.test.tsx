@@ -1,8 +1,18 @@
 import {expect, test} from 'playwright/core';
 
-import {TableCellSelectionStories} from './TableCellSelection.helpers';
+import {TableCellSelection} from './TableCellSelection.helpers';
 
 const mixedColorsMarkup = '#|\n|| A | B ||\n|| {red}(First) | {blue}(Second) ||\n|#';
+
+const nestedMarkup = `#|
+|| Outer A |
+
+#|
+|| Inner A | Inner B ||
+|#
+
+| Outer B ||
+|#`;
 
 test.describe('Table cell selection @wysiwyg', () => {
     for (const kind of ['markdown', 'yfm'] as const) {
@@ -18,7 +28,7 @@ test.describe('Table cell selection @wysiwyg', () => {
                 }),
             );
             await mount(
-                <TableCellSelectionStories.BothTables
+                <TableCellSelection
                     initialMarkup={`${tableMarkup(kind)}\n\n![Image](/table-drag-image.svg)\n\nDrop here`}
                 />,
             );
@@ -53,7 +63,7 @@ test.describe('Table cell selection @wysiwyg', () => {
             page,
             editor,
         }) => {
-            await mount(<TableCellSelectionStories.BothTables initialMarkup={tableMarkup(kind)} />);
+            await mount(<TableCellSelection initialMarkup={tableMarkup(kind)} />);
             const table = editor.tableCellSelection.getTable(kind);
             const cells = editor.tableCellSelection.getCells(table);
             const contents = await cells.allTextContents();
@@ -90,9 +100,7 @@ test.describe('Table cell selection @wysiwyg', () => {
                 page,
                 editor,
             }) => {
-                await mount(
-                    <TableCellSelectionStories.BothTables initialMarkup={tableMarkup(kind)} />,
-                );
+                await mount(<TableCellSelection initialMarkup={tableMarkup(kind)} />);
                 const table = editor.tableCellSelection.getTable(kind);
                 const cell = editor.tableCellSelection.getCells(table).first();
                 const rect = await editor.tableCellSelection.getTextRect(cell);
@@ -120,7 +128,7 @@ test.describe('Table cell selection @wysiwyg', () => {
             page,
             editor,
         }) => {
-            await mount(<TableCellSelectionStories.BothTables initialMarkup={tableMarkup(kind)} />);
+            await mount(<TableCellSelection initialMarkup={tableMarkup(kind)} />);
             const table = editor.tableCellSelection.getTable(kind);
             const cells = editor.tableCellSelection.getCells(table);
             const contents = await cells.allTextContents();
@@ -151,7 +159,7 @@ test.describe('Table cell selection @wysiwyg', () => {
                     kind === 'markdown'
                         ? `| A | B |\n| --- | --- |\n| before | ${content} |`
                         : `#|\n|| before | ${content} ||\n|#`;
-                await mount(<TableCellSelectionStories.BothTables initialMarkup={initialMarkup} />);
+                await mount(<TableCellSelection initialMarkup={initialMarkup} />);
                 const table = editor.tableCellSelection.getTable(kind);
                 const cells = editor.tableCellSelection.getBodyCells(table);
                 const head = cells.nth(1);
@@ -176,7 +184,7 @@ test.describe('Table cell selection @wysiwyg', () => {
             page,
             editor,
         }) => {
-            await mount(<TableCellSelectionStories.BothTables initialMarkup={tableMarkup(kind)} />);
+            await mount(<TableCellSelection initialMarkup={tableMarkup(kind)} />);
             const table = editor.tableCellSelection.getTable(kind);
             const cells = editor.tableCellSelection.getCells(table);
             await editor.tableCellSelection.clickCell(cells.first());
@@ -208,7 +216,7 @@ test.describe('Table cell selection @wysiwyg', () => {
                 kind === 'markdown'
                     ? '| word tail | next |\n| --- | --- |\n| a | b |'
                     : '#|\n|| word tail | next ||\n|#';
-            await mount(<TableCellSelectionStories.BothTables initialMarkup={initialMarkup} />);
+            await mount(<TableCellSelection initialMarkup={initialMarkup} />);
             const table = editor.tableCellSelection.getTable(kind);
             const cell = editor.tableCellSelection.getCells(table).first();
             await editor.tableCellSelection.clickCell(cell);
@@ -229,12 +237,7 @@ test.describe('Table cell selection @wysiwyg', () => {
             page,
             editor,
         }) => {
-            await mount(
-                <TableCellSelectionStories.BothTables
-                    enabled={false}
-                    initialMarkup={tableMarkup(kind)}
-                />,
-            );
+            await mount(<TableCellSelection enabled={false} initialMarkup={tableMarkup(kind)} />);
             const table = editor.tableCellSelection.getTable(kind);
             const cells = editor.tableCellSelection.getCells(table);
             await cells.first().click();
@@ -249,7 +252,7 @@ test.describe('Table cell selection @wysiwyg', () => {
         });
 
         test(`should preserve ${kind} content in read-only mode`, async ({mount, page, editor}) => {
-            await mount(<TableCellSelectionStories.BothTables initialMarkup={tableMarkup(kind)} />);
+            await mount(<TableCellSelection initialMarkup={tableMarkup(kind)} />);
             const table = editor.tableCellSelection.getTable(kind);
             const cells = editor.tableCellSelection.getCells(table);
             const contents = await cells.allTextContents();
@@ -269,7 +272,7 @@ test.describe('Table cell selection @wysiwyg', () => {
         mount,
         editor,
     }) => {
-        await mount(<TableCellSelectionStories.BothTables initialMarkup={mixedColorsMarkup} />);
+        await mount(<TableCellSelection initialMarkup={mixedColorsMarkup} />);
         const table = editor.tableCellSelection.getTable('yfm');
         const cells = editor.tableCellSelection.getCells(table);
         await cells.nth(2).click();
@@ -282,7 +285,7 @@ test.describe('Table cell selection @wysiwyg', () => {
     });
 
     test(`should clear mixed colors through the yfm toolbar`, async ({mount, editor}) => {
-        await mount(<TableCellSelectionStories.BothTables initialMarkup={mixedColorsMarkup} />);
+        await mount(<TableCellSelection initialMarkup={mixedColorsMarkup} />);
         const cells = editor.tableCellSelection.getCells(editor.tableCellSelection.getTable('yfm'));
         await cells.nth(2).click();
         await cells.nth(3).click({modifiers: ['Shift']});
@@ -295,7 +298,7 @@ test.describe('Table cell selection @wysiwyg', () => {
         page,
         editor,
     }) => {
-        await mount(<TableCellSelectionStories.BothTables initialMarkup={tableMarkup('yfm')} />);
+        await mount(<TableCellSelection initialMarkup={tableMarkup('yfm')} />);
         const table = editor.tableCellSelection.getTable('yfm');
         const cells = editor.tableCellSelection.getCells(table);
         await editor.tableCellSelection.clickCell(cells.nth(5));
@@ -311,9 +314,7 @@ test.describe('Table cell selection @wysiwyg', () => {
     });
 
     test('should handle native IME with a text cursor', async ({mount, page, editor}) => {
-        await mount(
-            <TableCellSelectionStories.BothTables initialMarkup={tableMarkup('markdown')} />,
-        );
+        await mount(<TableCellSelection initialMarkup={tableMarkup('markdown')} />);
         const cell = editor.tableCellSelection
             .getBodyCells(editor.tableCellSelection.getTable('markdown'))
             .first();
@@ -330,9 +331,7 @@ test.describe('Table cell selection @wysiwyg', () => {
                 page,
                 editor,
             }) => {
-                await mount(
-                    <TableCellSelectionStories.BothTables initialMarkup={tableMarkup(kind)} />,
-                );
+                await mount(<TableCellSelection initialMarkup={tableMarkup(kind)} />);
                 const table = editor.tableCellSelection.getTable(kind);
                 const cells = editor.tableCellSelection.getCells(table);
                 const contents = await cells.allTextContents();
@@ -360,9 +359,7 @@ test.describe('Table cell selection @wysiwyg', () => {
             page,
             editor,
         }) => {
-            await mount(
-                <TableCellSelectionStories.WithoutYfmControls initialMarkup={tableMarkup('yfm')} />,
-            );
+            await mount(<TableCellSelection controls={false} initialMarkup={tableMarkup('yfm')} />);
             const table = editor.tableCellSelection.tableWithoutControls;
             const cells = editor.tableCellSelection.getCells(table);
             const contents = await cells.allTextContents();
@@ -391,9 +388,7 @@ test.describe('Table cell selection @wysiwyg', () => {
         mount,
         editor,
     }) => {
-        await mount(
-            <TableCellSelectionStories.BothTables initialMarkup={tableMarkup('markdown')} />,
-        );
+        await mount(<TableCellSelection initialMarkup={tableMarkup('markdown')} />);
         const table = editor.tableCellSelection.getTable('markdown');
         await editor.tableCellSelection.drag(
             editor.tableCellSelection.getCells(table).first(),
@@ -406,8 +401,8 @@ test.describe('Table cell selection @wysiwyg', () => {
         mount,
         editor,
     }) => {
-        await mount(<TableCellSelectionStories.MergedAndNested />);
-        const table = editor.tableCellSelection.getTable('yfm', 1);
+        await mount(<TableCellSelection initialMarkup={nestedMarkup} />);
+        const table = editor.tableCellSelection.getTable('yfm');
         const cells = editor.tableCellSelection.getCells(table);
         const inner = editor.tableCellSelection.getNestedTable(table);
         await editor.tableCellSelection.drag(
@@ -428,7 +423,7 @@ test.describe('Table cell selection @wysiwyg', () => {
             await page.setViewportSize({width: 360, height: 300});
             await page.emulateMedia({colorScheme: theme});
             await mount(
-                <TableCellSelectionStories.BothTables
+                <TableCellSelection
                     viewWidth={320}
                     initialMarkup={
                         '#|\n||::{bg="yellow"} A | B | C | D ||\n|| E | F | G | H ||\n|#'
