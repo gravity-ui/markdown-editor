@@ -23,10 +23,10 @@ test.describe('Table cell controls @wysiwyg', () => {
         await expect(editor.tableCellSelection.getSelectionMenuItems()).toHaveText([
             'Background color',
             'Add row before',
-            'Add row after',
             'Add column before',
+            'Add row after',
             'Add column after',
-            'Clear cells',
+            'Clear cell',
             'Remove row',
             'Remove column',
         ]);
@@ -35,6 +35,18 @@ test.describe('Table cell controls @wysiwyg', () => {
             component: editor.tableCellSelection.selectionMenu,
             themes: ['light'],
         });
+    });
+
+    test('should use the singular clear label for one merged cell', async ({mount, editor}) => {
+        await mount(<TableCellSelection initialMarkup={'#|\n|| A | B ||\n|| ^ | C ||\n|#'} />);
+        const table = editor.tableCellSelection.getTable('yfm');
+        const cell = editor.tableCellSelection.getCells(table).first();
+        await expect(cell).toHaveAttribute('rowspan', '2');
+        await editor.tableCellSelection.selectCell(cell);
+        await editor.tableCellSelection.openSelectionMenu();
+        await expect(editor.tableCellSelection.getSelectionAction('clear-cells')).toHaveText(
+            'Clear cell',
+        );
     });
 
     for (const selection of [
@@ -82,6 +94,9 @@ test.describe('Table cell controls @wysiwyg', () => {
             'Add row before',
         );
         await expect(editor.tableCellSelection.getSelectionMenuItems()).toHaveCount(7);
+        await expect(editor.tableCellSelection.getSelectionAction('clear-cells')).toHaveText(
+            'Clear cells',
+        );
     });
 
     test('should show mixed backgrounds and preserve selection after a color change', async ({

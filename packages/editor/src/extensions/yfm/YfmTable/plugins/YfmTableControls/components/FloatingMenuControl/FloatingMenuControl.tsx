@@ -9,7 +9,7 @@ import {i18n} from 'src/i18n/yfm-table';
 import type {DnDControlHandler} from '../../dnd/dnd';
 import {CellBgMenuItem} from '../CellBgMenuItem';
 import {FloatingMenu, type FloatingMenuProps} from '../FloatingMenu/FloatingMenu';
-import {ClearMenuItem, InsertMenuItems, RemoveMenuItem} from '../TableMenuItems';
+import {ClearMenuItem, InsertMenuItem, RemoveMenuItem} from '../TableMenuItems';
 
 type ControlType = FloatingMenuProps['dirtype'];
 
@@ -88,12 +88,8 @@ export const FloatingMenuControl: React.FC<FloatingMenuControlProps> =
                 )}
 
                 <Menu.Group>
-                    <InsertMenuItems
-                        type={type}
-                        onClick={(position) =>
-                            position === 'after' ? onInsertAfterClick() : onInsertBeforeClick()
-                        }
-                    />
+                    <InsertMenuItem type={type} position="before" onClick={onInsertBeforeClick} />
+                    <InsertMenuItem type={type} position="after" onClick={onInsertAfterClick} />
                     {onDuplicateRangeClick && (
                         <DropdownMenu.Item
                             qa={`g-md-yfm-table-action-duplicate-${type}`}

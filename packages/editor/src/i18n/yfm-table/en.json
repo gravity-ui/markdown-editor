@@ -10,6 +10,7 @@
   "row.remove": "Remove row",
   "row.remove.multiple": "Remove rows",
   "cells.actions": "Cell actions",
+  "cell.clear": "Clear cell",
   "cells.clear": "Clear cells",
   "range.duplicate": "Duplicate",
   "cells.bg": "Background color",
