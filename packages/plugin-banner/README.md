@@ -34,6 +34,7 @@ The `data-height` and `data-width` attributes of the element and of the opening 
 A `halign` or `valign` value other than the default adds the `_halign_<value>` or `_valign_<value>` modifier and the `data-halign` or `data-valign` attribute of the element and of the opening token.
 The block is left-aligned; the width is a `max-width`, so the block never exceeds its container.
 Sizes are set by `--g-md-banner-plugin-height-{s,m,l}` and `--g-md-banner-plugin-width-{s,m,l}`.
+A host that changes them also sets the proportion of the image in a narrow block with the unitless `--g-md-banner-plugin-image-ratio-width-{s,m,l}` and `--g-md-banner-plugin-image-ratio-height-{s,m,l}`: half of the width and the height, less 16 each by default.
 Margins are set by `--g-md-banner-plugin-margin-block` (`0 var(--g-spacing-5)` by default) and `--g-md-banner-plugin-margin-inline` (`0` by default).
 The corner radius uses `--g-border-radius-2xl` (16 px by default).
 
@@ -44,7 +45,7 @@ Below 600 px the inner padding is `var(--g-spacing-4)` regardless of `--g-md-ban
 By default the title and description sit at the top of the block and are aligned to the start.
 An image is rendered in the `g-md-banner-plugin__image` frame. The frame takes the right half of the block with an inset of `--g-md-banner-plugin-image-padding` (`var(--g-spacing-2)`, 8 px by default), the image covers the frame (the frame has no padding and the same rounded corners as the image), and the text keeps to the other half with the inner padding on both sides. Center alignment centers each line of the text. With end alignment the lines keep the start alignment: the image moves to the start column, and without an image the text block moves to the end.
 
-Below 600 px the image appears above the text.
+Below 600 px the image appears above the text and keeps the proportion of its frame in the wide layout. Buttons take the XL size and the full width: two share a row while their labels fit, three and more stack.
 The renderer wraps `.g-md-banner-plugin` in a sizing grid. The title, text and image frame are direct children of `.g-md-banner-plugin__body`, which holds the inner padding.
 
 ### Background
@@ -55,6 +56,7 @@ The fill colors are Gravity UI tokens, declared on `.g-root` as `--g-md-banner-p
 
 The image is the `background-image` of the block: the `_bg-image` modifier centers and scales it to cover the block, and the address is written into the `style` attribute as `url("…")`: quotes, parentheses, `*` and `\` become CSS escapes.
 In the `style` attribute a relative address resolves against the page.
+Below 600 px an `::after` layer repeats the image at the width from the `_width_<value>` modifier and at least the width of the block, anchored by the text alignment: the block shows the part of the image that lay under the text in the wide layout. A full-width block keeps the cover. The `_bg-image` block clips its content to its bounds.
 `bg-image-blur` adds the `_bg-image-blur` modifier: a `::before` layer under the content blurs the background of the block by 12 px within the block bounds.
 `bg-theme` other than `system` adds `g-root g-root_theme_<theme>` to the block and sets the YFM text, link and inline code colors with Gravity UI tokens: text, links, inline code, and buttons use the fixed theme, and the image stays the same.
 Without a fill, the page background of the fixed theme lies under the image.

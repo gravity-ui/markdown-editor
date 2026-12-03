@@ -1,3 +1,6 @@
+@use 'sass:map';
+@use 'sass:math';
+
 $image: '.g-md-banner-plugin__image';
 $body: '.g-md-banner-plugin__body';
 
@@ -21,6 +24,22 @@ $bg-colors: (
     'violet-medium': var(--g-color-base-utility-medium),
     'violet-heavy': var(--g-color-base-utility-heavy),
 );
+
+$heights: (
+    's': 236,
+    'm': 300,
+    'l': 420,
+);
+
+$widths: (
+    's': 740,
+    'm': 900,
+    'l': 1200,
+);
+
+// The image frame of the wide layout: half of the block and its full height, less the inset
+// of 8 px on both sides. Unitless for `aspect-ratio`.
+$image-insets: 16;
 
 .g-root {
     // Declared on every theme root, so a fixed theme resolves its own colors.
@@ -67,32 +86,33 @@ $bg-colors: (
         }
     }
 
-    &_height_s {
-        --_--height: var(--g-md-banner-plugin-height-s, 236px);
+    @each $name, $height in $heights {
+        &_height_#{$name} {
+            --_--height: var(--g-md-banner-plugin-height-#{$name}, #{$height}px);
+            --_--image-ratio-height: var(
+                --g-md-banner-plugin-image-ratio-height-#{$name},
+                #{$height - $image-insets}
+            );
+        }
     }
 
-    &_height_m {
-        --_--height: var(--g-md-banner-plugin-height-m, 300px);
+    @each $name, $width in $widths {
+        &_width_#{$name} {
+            --_--width: var(--g-md-banner-plugin-width-#{$name}, #{$width}px);
+            --_--image-ratio-width: var(
+                --g-md-banner-plugin-image-ratio-width-#{$name},
+                #{math.div($width, 2) - $image-insets}
+            );
+        }
     }
 
-    &_height_l {
-        --_--height: var(--g-md-banner-plugin-height-l, 420px);
-    }
-
-    &_width_s {
-        --_--width: var(--g-md-banner-plugin-width-s, 740px);
-    }
-
-    &_width_m {
-        --_--width: var(--g-md-banner-plugin-width-m, 900px);
-    }
-
-    &_width_l {
-        --_--width: var(--g-md-banner-plugin-width-l, 1200px);
-    }
-
+    // A full-width block takes the proportion of the widest one.
     &_width_full {
         --_--width: none;
+        --_--image-ratio-width: var(
+            --g-md-banner-plugin-image-ratio-width-l,
+            #{math.div(map.get($widths, 'l'), 2) - $image-insets}
+        );
     }
 
     &_halign_center {
@@ -100,18 +120,20 @@ $bg-colors: (
     }
 
     // Doubled class: the `background` shorthand of `.g-root` resets these in a fixed theme.
+    // The block clips the background layer of the narrow layout.
     &#{&}_bg-image {
+        isolation: isolate;
+
+        overflow: clip;
+
         background-repeat: no-repeat;
         background-position: center;
         background-size: cover;
     }
 
     // The sanitizer removes `filter` from the `style` attribute, so blur stays here.
-    // The layer blurs the background of the block within the block bounds:
-    // nothing overflows the block, and its content is not clipped.
+    // The layer blurs the background of the block within the block bounds.
     &#{&}_bg-image-blur {
-        isolation: isolate;
-
         &::before {
             position: absolute;
             z-index: -1;
@@ -241,6 +263,67 @@ $bg-colors: (
         margin: calc(var(--_--image-padding) - var(--_--narrow-padding));
         margin-block-end: calc(var(--_--image-padding) + var(--_--narrow-padding));
 
-        aspect-ratio: 16 / 10;
+        aspect-ratio: var(--_--image-ratio-width) / var(--_--image-ratio-height);
+    }
+
+    // The background keeps its size of the wide layout: the block shows the part of it
+    // that lay under the text. A full-width block has no wide size and keeps the cover.
+    .g-md-banner-plugin_bg-image:not(.g-md-banner-plugin_width_full)::after {
+        position: absolute;
+        z-index: -2;
+        inset-block: 0;
+        inset-inline-start: 0;
+
+        width: var(--_--width);
+        min-width: 100%;
+
+        content: '';
+        pointer-events: none;
+
+        background: inherit;
+    }
+
+    .g-md-banner-plugin_bg-image.g-md-banner-plugin_halign_end::after {
+        inset-inline: auto 0;
+    }
+
+    // In RTL the inline start of the layer is `right`.
+    .g-md-banner-plugin_bg-image.g-md-banner-plugin_halign_center::after {
+        right: auto;
+        left: 50%;
+
+        translate: -50%;
+    }
+
+    // Two buttons share a row while their labels fit; three and more stack.
+    #{$body} > p:has(> .g-md-button-plugin) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--g-spacing-4, 16px);
+
+        > .g-md-button-plugin {
+            --_--height: var(--g-md-button-plugin-height, 44px);
+            --_--padding: var(--g-md-button-plugin-padding, var(--g-spacing-6, 24px));
+            --_--padding-block: var(--g-md-button-plugin-padding-block, var(--g-spacing-3, 12px));
+            --_--border-radius: var(
+                --g-md-button-plugin-border-radius,
+                var(--g-border-radius-xl, 10px)
+            );
+            --_--font-size: var(
+                --g-md-button-plugin-font-size,
+                var(--g-text-body-2-font-size, 15px)
+            );
+            --_--line-height: var(
+                --g-md-button-plugin-line-height,
+                var(--g-text-body-2-line-height, 20px)
+            );
+
+            flex: 1 1 auto;
+            justify-content: center;
+        }
+    }
+
+    #{$body} > p:has(> .g-md-button-plugin:nth-of-type(3)) {
+        flex-direction: column;
     }
 }

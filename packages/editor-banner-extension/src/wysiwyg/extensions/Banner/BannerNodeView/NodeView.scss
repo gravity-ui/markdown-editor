@@ -22,3 +22,18 @@
         outline: none;
     }
 }
+
+// In a narrow banner the button row is a flex container: the caret nodes of ProseMirror
+// after the last button stay out of the row and its gaps. Chrome ignores `position` on `br`.
+
+@container g-md-banner-plugin (width < 600px) {
+    .g-md-banner-plugin__body > p:has(> .g-md-button-plugin) {
+        > .ProseMirror-separator {
+            position: absolute;
+        }
+
+        > .ProseMirror-trailingBreak {
+            display: none;
+        }
+    }
+}

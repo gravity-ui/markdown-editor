@@ -814,11 +814,13 @@ Read the **guide** and open the [portal](/portal).
 const layoutTitle = '::banner-title[Team portal]{size="2"}';
 const layoutContent =
     ':::banner-content\nRead the **guide** and open the [portal](/portal).\n\nAsk the team in the chat.\n:::';
-const layoutButtons = [
+const layoutButtonList = [
     ':button[Open](/portal){view="action" color="standard"}',
     ':button[Guide](/guide){view="normal" color="gray"}',
     ':button[Chat](/chat){view="flat" color="standard"}',
-].join(' ');
+];
+const layoutButtons = layoutButtonList.join(' ');
+const layoutTwoButtons = layoutButtonList.slice(0, 2).join(' ');
 const layoutImage = '::banner-image[Abstract illustration](/assets/banner-image.webp)';
 
 const layoutFill = 'bg-color="yellow-light"';
@@ -838,7 +840,9 @@ type LayoutCase = [
 // the full banner is also checked in the dark theme, with the page theme and with a fixed one.
 // Each non-default alignment gets a light screenshot of the text, buttons and image;
 // the horizontal ones also without the image.
-// The narrow layout gets one screenshot in the light theme.
+// The narrow layout gets light screenshots of all parts on a fill and of the text with two buttons
+// on a background image: of a medium block aligned to the left, to the center and to the right,
+// and of a full-width block.
 const layoutCases: LayoutCase[] = [
     ['the title on a fill', layoutFill, [layoutTitle], 'light'],
     ['the title and the description on a fill', layoutFill, [layoutTitle, layoutContent], 'light'],
@@ -906,6 +910,34 @@ const layoutCases: LayoutCase[] = [
         'light',
     ],
     ['the text, buttons and image in a narrow banner', layoutFill, layoutAll, 'light', 400],
+    [
+        'the text and two buttons on a background image in a narrow banner',
+        `width="m" ${layoutBackground}`,
+        [layoutTitle, layoutContent, layoutTwoButtons],
+        'light',
+        400,
+    ],
+    [
+        'the text and two buttons centered on a background image in a narrow banner',
+        `width="m" halign="center" ${layoutBackground}`,
+        [layoutTitle, layoutContent, layoutTwoButtons],
+        'light',
+        400,
+    ],
+    [
+        'the text and two buttons aligned to the right on a background image in a narrow banner',
+        `width="m" halign="end" ${layoutBackground}`,
+        [layoutTitle, layoutContent, layoutTwoButtons],
+        'light',
+        400,
+    ],
+    [
+        'the text and two buttons on a background image in a narrow full-width banner',
+        layoutBackground,
+        [layoutTitle, layoutContent, layoutTwoButtons],
+        'light',
+        400,
+    ],
 ];
 
 test.describe('Banner layout', () => {
@@ -917,10 +949,11 @@ test.describe('Banner layout', () => {
             banner,
             expectScreenshot,
         }) => {
+            const blockAttrs = attrs.includes('width=') ? attrs : `width="full" ${attrs}`;
             await mount(
                 <BannerStories.Banner
                     width={width}
-                    initial={[`:::banner{width="full" ${attrs}}`, ...parts, ':::'].join('\n\n')}
+                    initial={[`:::banner{${blockAttrs}}`, ...parts, ':::'].join('\n\n')}
                 />,
             );
             await expect(banner.blocks).toBeVisible();
