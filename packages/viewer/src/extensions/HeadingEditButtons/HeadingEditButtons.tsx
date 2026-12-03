@@ -34,7 +34,12 @@ export function HeadingEditButtons({
     onClick,
 }: HeadingEditButtonsProps) {
     return (
-        <ViewerTargets selector={selector} slotKey={HEADING_EDIT_SLOT_KEY} className={b('slot')}>
+        <ViewerTargets
+            selector={selector}
+            slotKey={HEADING_EDIT_SLOT_KEY}
+            className={b('slot')}
+            slotProps={{role: 'group'}}
+        >
             {(heading) => {
                 const value = heading.dataset.line?.trim();
                 if (!value) return null;

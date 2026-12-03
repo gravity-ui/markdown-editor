@@ -2,9 +2,20 @@ import type {Page} from '@playwright/test';
 
 import {expect, test} from 'playwright/core';
 
-import {HeadingAliasViewer, ViewerStories} from './MarkdownViewer.helpers';
+import {HeadingActionsViewer, HeadingAliasViewer, ViewerStories} from './MarkdownViewer.helpers';
 
 test.describe('MarkdownViewer heading anchors', () => {
+    test('should keep the heading and both action buttons accessible by name', async ({
+        mount,
+        page,
+    }) => {
+        await mount(<HeadingActionsViewer />);
+        const heading = page.getByRole('heading', {name: 'Install Guide', exact: true});
+
+        await expect(heading.getByRole('button', {name: 'Copy link', exact: true})).toBeVisible();
+        await expect(heading.getByRole('button', {name: 'Edit', exact: true})).toBeVisible();
+    });
+
     for (const [variant, attribute] of [
         ['button-id', 'id'],
         ['link-name', 'name'],
@@ -19,7 +30,7 @@ test.describe('MarkdownViewer heading anchors', () => {
             });
             await mount(<HeadingAliasViewer variant={variant} />, {width: 700});
             const heading = page.locator('h2#heading');
-            await expect(heading).toBeAttached();
+            await expect(heading).toHaveAccessibleName('Heading');
             await expect(heading).not.toBeInViewport();
 
             await page.getByRole('link', {name: 'Go to heading'}).click();
@@ -92,13 +103,17 @@ test.describe('MarkdownViewer heading anchors', () => {
         const heading = page.getByTestId('demo-markdown-viewer').locator('h2');
         const copy = heading.getByRole('button', {name: 'Copy link'});
         const expected = new URL(page.url());
-        expected.hash = await heading.evaluate((element) => element.id);
+        const id = await heading.evaluate((element) => element.id);
+        expected.hash = id;
+        const headingName = `Heading 2 Show ID ${id}`;
         await copy.hover();
         await expect(page.getByText('Copy link', {exact: true})).toBeVisible();
+        await expect(heading).toHaveAccessibleName(headingName);
 
         await copy.click();
 
         await expect(page.getByText('Copied', {exact: true})).toBeVisible();
+        await expect(heading).toHaveAccessibleName(headingName);
         await expect(page).toHaveURL(expected.href);
         await expect(copy).toBeFocused();
     });

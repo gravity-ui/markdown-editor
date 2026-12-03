@@ -31,7 +31,12 @@ export function HeadingAnchors({
     onClick,
 }: HeadingAnchorsProps) {
     return (
-        <ViewerTargets selector={selector} slotKey={HEADING_ANCHOR_SLOT_KEY} className={b('slot')}>
+        <ViewerTargets
+            selector={selector}
+            slotKey={HEADING_ANCHOR_SLOT_KEY}
+            className={b('slot')}
+            slotProps={{role: 'group'}}
+        >
             {(heading) => <HeadingAnchor heading={heading} getHref={getHref} onClick={onClick} />}
         </ViewerTargets>
     );
