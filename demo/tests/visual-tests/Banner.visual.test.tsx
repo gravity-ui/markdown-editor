@@ -220,7 +220,7 @@ Read the **guide** and open the [portal](/portal).
         await editor.clickMainToolbarButton('Banner');
         await expect
             .poll(() => page.evaluate(() => window.mdEditor?.getValue()))
-            .toMatch(/:::banner\{height="\w+" width="\w+"\}\n\n:::/);
+            .toMatch(/:::banner\{height="\w+" width="\w+"\}\n\n::banner-title\[/);
     });
 
     test('should render dimensions @wysiwyg', async ({mount, editor, banner, expectScreenshot}) => {
@@ -300,6 +300,53 @@ Read the **guide** and open the [portal](/portal).
         await editor.press('ControlOrMeta+Home');
         await expect(banner.toolbar).toBeVisible();
         await expectScreenshot({component: editor.locators.component});
+    });
+
+    test('should move the cursor out of and into the banner title with arrow keys @wysiwyg', async ({
+        mount,
+        page,
+        banner,
+    }) => {
+        const part = (title: string) =>
+            `:::banner{width="full"}\n\n::banner-image[Image](/assets/banner-image.webp)\n\n::banner-title[${title}]\n\n:::`;
+        await mount(
+            <BannerStories.Banner
+                width={900}
+                initial={['Before', part('First'), part('Second')].join('\n\n')}
+            />,
+        );
+        const gapCursor = page.locator('.ProseMirror > .g-md-gapcursor');
+        const selectedNode = page.locator('.ProseMirror-selectednode');
+        const cursor = page.getByText(/Cursor: \d+/);
+        const caretBlock = () =>
+            page.evaluate(() => {
+                const node = getSelection()?.focusNode;
+                const element = node instanceof Element ? node : node?.parentElement;
+                return element?.closest('h1, h2, h3, h4, h5, h6, p')?.textContent;
+            });
+
+        await page.getByText('Before', {exact: true}).click();
+        await page.keyboard.press('End');
+        await expect(cursor).toHaveText(/Cursor: 7$/);
+        await page.keyboard.press('ArrowDown');
+        await expect.poll(caretBlock).toBe('First');
+        await page.keyboard.press('Home');
+        await page.keyboard.press('ArrowUp');
+        await expect.poll(caretBlock).toBe('Before');
+        await expect(selectedNode).toHaveCount(0);
+
+        await banner.title.nth(1).click();
+        await page.keyboard.press('Home');
+        await expect(cursor).toHaveText(/Cursor: 20$/);
+        await page.keyboard.press('ArrowUp');
+        await expect(gapCursor).toBeVisible();
+        await page.keyboard.press('ArrowDown');
+        await expect.poll(caretBlock).toBe('Second');
+        await page.keyboard.press('ArrowLeft');
+        await expect(gapCursor).toBeVisible();
+        await page.keyboard.press('ArrowRight');
+        await expect.poll(caretBlock).toBe('Second');
+        await expect(selectedNode).toHaveCount(0);
     });
 
     test('should change dimensions in the settings panel @wysiwyg', async ({
