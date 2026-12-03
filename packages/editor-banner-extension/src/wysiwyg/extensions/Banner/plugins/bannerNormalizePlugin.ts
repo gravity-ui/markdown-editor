@@ -1,15 +1,32 @@
-import {Fragment, type Node} from '@gravity-ui/markdown-editor/pm/model.js';
+import {isFoldingHeading} from '@gravity-ui/markdown-editor/_/extensions/additional/FoldingHeading/utils.js';
+import {Fragment, type Mark, type Node} from '@gravity-ui/markdown-editor/pm/model.js';
 import {Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
-import {BaseNode, BreakNodeName, YfmHeadingAttr} from '@gravity-ui/markdown-editor/specs';
-import {bannerButtonLimit, bannerContentTokenName} from '@gravity-ui/markdown-plugin-banner';
+import {BaseNode, BreakNodeName} from '@gravity-ui/markdown-editor/specs';
+import {
+    bannerButtonLimit,
+    bannerContentTokenName,
+    bannerParts,
+} from '@gravity-ui/markdown-plugin-banner';
 
 import {buttonNodeName} from '../../Button/ButtonSpecs';
 import {bannerContentMarks, bannerNodeName} from '../BannerSpecs/const';
 
 const inlineNodes: string[] = [BreakNodeName.HardBreak, BreakNodeName.SoftBreak];
+export const partNames = bannerParts.filter((part) => part !== BaseNode.Paragraph);
+
+const isContentInline = (node: Node) => node.isText || inlineNodes.includes(node.type.name);
+const isContentMark = (mark: Mark) => bannerContentMarks.includes(mark.type.name);
+
+export const contentInline = (block: Node) => {
+    const kept: Node[] = [];
+    block.forEach((child) => {
+        if (isContentInline(child)) kept.push(child.mark(child.marks.filter(isContentMark)));
+    });
+    return Fragment.from(kept);
+};
 
 // The form the parser gives a button row: its first buttons separated by spaces.
-const buttonRow = (paragraph: Node) =>
+export const buttonRow = (paragraph: Node) =>
     Fragment.from(
         paragraph.content.content
             .filter((child) => child.type.name === buttonNodeName)
@@ -23,7 +40,12 @@ export const bannerNormalizePlugin = () =>
         appendTransaction: (transactions, _oldState, {doc, tr}) => {
             if (!transactions.some((change) => change.docChanged)) return null;
             doc.descendants((node, pos, parent) => {
-                if (parent?.type.name === bannerNodeName && node.type.name === BaseNode.Paragraph) {
+                const inBanner = parent?.type.name === bannerNodeName;
+                if (!inBanner && partNames.includes(node.type.name)) {
+                    tr.delete(tr.mapping.map(pos), tr.mapping.map(pos + node.nodeSize));
+                    return false;
+                }
+                if (inBanner && node.type.name === BaseNode.Paragraph) {
                     const row = buttonRow(node);
                     if (!row.eq(node.content)) {
                         const from = tr.mapping.map(pos + 1);
@@ -35,19 +57,17 @@ export const bannerNormalizePlugin = () =>
                 node.descendants((child, offset) => {
                     const from = tr.mapping.map(pos + 1 + offset);
                     const to = tr.mapping.map(pos + 1 + offset + child.nodeSize);
-                    if (typeof child.attrs[YfmHeadingAttr.Folding] === 'boolean') {
+                    if (isFoldingHeading(child)) {
                         tr.delete(from, to);
                         return false;
                     }
                     if (child.isBlock) return true;
-                    if (!child.isText && !inlineNodes.includes(child.type.name)) {
-                        tr.delete(from, to);
-                    } else {
+                    if (isContentInline(child)) {
                         for (const mark of child.marks) {
-                            if (!bannerContentMarks.includes(mark.type.name)) {
-                                tr.removeMark(from, to, mark.type);
-                            }
+                            if (!isContentMark(mark)) tr.removeMark(from, to, mark.type);
                         }
+                    } else {
+                        tr.delete(from, to);
                     }
                     return false;
                 });
