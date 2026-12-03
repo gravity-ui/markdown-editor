@@ -1,5 +1,6 @@
-import {EditorState} from 'prosemirror-state';
-import {schema} from 'prosemirror-test-builder';
+import {Schema} from 'prosemirror-model';
+import {EditorState, TextSelection} from 'prosemirror-state';
+import {builders, schema} from 'prosemirror-test-builder';
 import {EditorView} from 'prosemirror-view';
 import {describe, expect, it, vi} from 'vitest';
 
@@ -52,5 +53,46 @@ describe('bindActions', () => {
         expect(typeof run1.mock.calls[0][1] === 'function').toBe(true);
         expect(run1.mock.calls[0][2] instanceof EditorView).toBe(true);
         expect(run1.mock.calls[0][3]).toBe('test');
+    });
+
+    const container = {group: 'block', content: 'block+', toDOM: () => ['div', 0] as const};
+    const restrictedSchema = new Schema({
+        nodes: {
+            doc: {content: 'block+'},
+            paragraph: {group: 'block', content: 'text*', toDOM: () => ['p', 0]},
+            outer: {...container, allowedActions: ['bold', 'strike']},
+            inner: {...container, allowedActions: ['italic']},
+            text: {},
+        },
+    });
+    const {doc, paragraph, outer, inner} = builders(restrictedSchema);
+    const restrictedDoc = doc(
+        paragraph('<a>a'),
+        outer(paragraph('<b>b<d>'), inner(paragraph('<c>c'))),
+    );
+
+    it.each([
+        ['outside nodes with allowedActions', 'a', 'a', ['bold', 'italic']],
+        ['inside a node with allowedActions', 'b', 'b', ['bold']],
+        ['inside nested nodes with allowedActions', 'c', 'c', ['italic']],
+        ['started outside a node with allowedActions', 'a', 'd', ['bold', 'italic']],
+    ])('should enable only allowed actions when the selection is %s', (_, from, to, expected) => {
+        const {tag} = restrictedDoc;
+        const view = new EditorView(null, {
+            state: EditorState.create({
+                doc: restrictedDoc,
+                selection: TextSelection.create(restrictedDoc, tag[from], tag[to]),
+            }),
+        });
+        const actions = bindActions({
+            bold: {isEnable: () => true, run: () => {}},
+            italic: {isEnable: () => true, run: () => {}},
+            strike: {isEnable: () => false, run: () => {}},
+        })(view);
+
+        const enabled = Object.entries(actions)
+            .filter(([, action]) => action.isEnable())
+            .map(([name]) => name);
+        expect(enabled).toEqual(expected);
     });
 });

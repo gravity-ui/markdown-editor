@@ -21,6 +21,13 @@ declare module 'prosemirror-model' {
          * @default true
          */
         gapcursor?: boolean;
+
+        /**
+         * Keys of the bound actions that can stay enabled while `selection.$from` is inside
+         * this node; `isEnable` of every other action returns `false`.
+         * The closest node with this list applies. `run`, keymaps, input rules and paste ignore it.
+         */
+        allowedActions?: readonly string[];
     }
 
     interface MarkSpec {
