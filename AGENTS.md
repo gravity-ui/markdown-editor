@@ -1,11 +1,6 @@
 # AGENTS.md — gravity-ui/markdown-editor
 
-## Scope of changes
-
-Implement only the changes needed to complete the request. Record each out-of-scope finding in a short English comment next to the relevant code.
-
-- Use `FIXME:` for an existing bug. Describe what fails and when.
-- Use `TODO:` for a follow-up, cleanup, or improvement. State the concrete change to make.
+Make only the changes the task requires. Record each out-of-scope finding in a short English comment next to the relevant code. Use `FIXME:` to describe what fails and when, or `TODO:` to state the next concrete change.
 
 ## Following existing code
 
