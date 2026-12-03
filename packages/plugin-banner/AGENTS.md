@@ -98,4 +98,5 @@ A color change is checked in the light and the dark theme.
 ## Comments
 
 No TSDoc and no comments. A comment stays only in a rare case that the code cannot express.
+Use `FIXME:` and `TODO:` for out-of-scope findings as required by the [root instructions](../../AGENTS.md).
 Fields of a public options type follow [the root rule](../../AGENTS.md#extensions): a short TSDoc with the behavior and the default.
