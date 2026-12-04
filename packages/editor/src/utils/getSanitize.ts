@@ -1,5 +1,5 @@
-import type {SanitizeOptions} from '@diplodoc/transform/lib/sanitize.js';
-import * as sanitizeModule from '@diplodoc/transform/lib/sanitize.js';
+import type {SanitizeOptions} from '@diplodoc/transform/sanitize';
+import * as sanitizeModule from '@diplodoc/transform/sanitize';
 
 type SanitizeFn = (
     html: string,

@@ -1,3 +1,5 @@
+##### Getting started / UIkit 8 migration
+
 # UIkit 8 migration
 
 The editor requires `@gravity-ui/uikit` 8, `@gravity-ui/components` 5, and React and React DOM 18 or 19. Update these dependencies together. UIkit 7, components 4, and React 16/17 are no longer supported.
@@ -7,6 +9,8 @@ npm install @gravity-ui/uikit@^8 @gravity-ui/components@^5
 ```
 
 The updated extension packages require editor 16. Their previous peer range, `^15.38.1`, excludes this major. Keep the previous extension releases when using editor 15.
+
+The editor uses Transform 5 and markdown-it 15.0.3 or later in the 15.x series. Transform 5 requires Node.js 24 or later.
 
 ## Integration changes
 
@@ -22,6 +26,10 @@ See the [UIkit migration guide](https://github.com/gravity-ui/uikit/blob/main/do
 
 ## Page Constructor integration
 
-This step keeps the published Page Constructor 7 and Diplodoc extension 0.13 used on main. Page Constructor 7 declares a UIkit 7 peer. Full Page Constructor support with UIkit 8 requires the next migration step to Transform 5 and Page Constructor 9.
+Use Page Constructor 9 with the Diplodoc Page Constructor extension 1. This integration requires React and React DOM 18.
 
-The editor Page Constructor extension requires Node.js 24 or later.
+In dark YFM content, the link color overrides the text color of a Page Constructor `normal-contrast` button with a URL. This reduces contrast on its light background. Fixing the button colors in the Page Constructor integration is a follow-up.
+
+## YFM table alignment
+
+With `newCellAlignSyntax` enabled, the editor continues to write `align`. It preserves `align="bottom-center"` when opening and saving a document. Transform 5.0.0 ignores that value in rendered HTML. A follow-up will migrate the editor to the separate `halign` and `valign` attributes.

@@ -1,4 +1,4 @@
-import type Token from 'markdown-it/lib/token';
+import type {Token} from 'markdown-it';
 
 export function matchLinkAtInlineStart(inlineToken: Token) {
     if (inlineToken.type !== 'inline' || !inlineToken.children?.length) {

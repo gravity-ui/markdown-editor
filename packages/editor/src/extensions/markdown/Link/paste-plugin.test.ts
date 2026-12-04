@@ -44,7 +44,7 @@ describe('link paste plugin', () => {
         expect(match?.[0]?.raw).toBe('http://example.com');
     });
 
-    it('pastes bare hostname: text without scheme, href with http', () => {
+    it('should paste a bare hostname as a link with an HTTP href', () => {
         const startDoc = doc(p('<a>'));
         const state = EditorState.create({
             schema,

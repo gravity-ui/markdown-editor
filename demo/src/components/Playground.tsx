@@ -62,7 +62,6 @@ export type PlaygroundProps = {
     linkify?: boolean;
     linkifyTlds?: string | string[];
     placeholderOptions?: WysiwygPlaceholderOptions;
-    sanitizeHtml?: boolean;
     prepareRawMarkup?: boolean;
     splitModeOrientation?: 'horizontal' | 'vertical' | false;
     searchPanel?: boolean;
@@ -113,7 +112,6 @@ export const Playground = memo<PlaygroundProps>((props) => {
         linkify,
         preserveEmptyRows,
         linkifyTlds,
-        sanitizeHtml,
         prepareRawMarkup,
         splitModeOrientation,
         searchPanel,
@@ -163,7 +161,6 @@ export const Playground = memo<PlaygroundProps>((props) => {
                 linkify={md.linkify}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
-                needToSanitizeHtml={sanitizeHtml}
                 pluginsOptions={{
                     directiveSyntax,
                     table_ignoreSplittersInBlockMath: true,
@@ -174,7 +171,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
                 onHeadingEdit={(line, source) => setHeadingEdit({line, source})}
             />
         ),
-        [sanitizeHtml, htmlRuntimeConfig, disableMarkdownItAttrs],
+        [htmlRuntimeConfig, disableMarkdownItAttrs],
     );
 
     const logger = useMemo(() => new Logger2().nested({env: 'playground'}), []);

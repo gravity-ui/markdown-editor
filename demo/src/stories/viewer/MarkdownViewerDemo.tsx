@@ -2,12 +2,11 @@ import {useMemo, useState} from 'react';
 
 import {transform as foldingHeadings} from '@diplodoc/folding-headings-extension';
 import '@diplodoc/folding-headings-extension/runtime';
-import {buildYfmHtmlBlockOptions, transform as htmlBlock} from '@diplodoc/html-extension';
+import {transform as htmlBlock} from '@diplodoc/html-extension';
 import {transform as latex} from '@diplodoc/latex-extension';
 import {transform as mermaid} from '@diplodoc/mermaid-extension';
 import {transform as pageConstructor} from '@diplodoc/page-constructor-extension/plugin/csr';
-import transform from '@diplodoc/transform';
-import defaultPlugins from '@diplodoc/transform/lib/plugins';
+import transform from '@diplodoc/transform/browser';
 import {type GalleryItemProps, GalleryProvider} from '@gravity-ui/components';
 import {MarkdownViewer, cnYFM} from '@gravity-ui/markdown-viewer';
 import {
@@ -25,6 +24,12 @@ import {
 import {YfmPageConstructor} from '@gravity-ui/markdown-viewer-yfm-page-constructor-extension';
 import {Button, Flex, SegmentedRadioGroup, Text, sp} from '@gravity-ui/uikit';
 
+import '../../defaults/preview-assets';
+import {
+    configurePreviewPlugins,
+    previewHighlighter,
+    previewPreset,
+} from '../../defaults/preview-options';
 import useYfmHtmlBlockStyles from '../../hooks/useYfmHtmlBlockStyles';
 
 import {cn} from './cn';
@@ -36,18 +41,14 @@ import {getHeadingHref, navigateToHeading} from './heading-links';
 
 import './MarkdownViewerDemo.scss';
 import '@diplodoc/folding-headings-extension/runtime/styles.css';
-import '@diplodoc/transform/dist/css/yfm.css';
 
-const plugins = [
-    ...defaultPlugins,
+const plugins = configurePreviewPlugins([
     foldingHeadings({bundle: false}),
-    latex({bundle: false, validate: false}),
+    (md) => md.use(latex({bundle: false, validate: false}), {output: ''}),
     pageConstructor({bundle: false}),
-    mermaid({bundle: false}),
-    htmlBlock({bundle: false}),
-];
-// Keep the iframe content created by HTML blocks after the outer sanitizer runs.
-const sanitizeOptions = buildYfmHtmlBlockOptions({allowedAttributes: {iframe: ['srcdoc']}});
+    (md) => md.use(mermaid({bundle: false}), {output: ''}),
+    htmlBlock({bundle: false, sandbox: 'allow-same-origin'}),
+]);
 
 interface MarkdownViewerDemoProps {
     documents?: readonly {label: string; source: string}[];
@@ -68,9 +69,13 @@ export function MarkdownViewerDemo({
         () =>
             transform(document.source, {
                 allowHTML: true,
-                codeLineWrapping: true,
-                plugins,
-                sanitizeOptions,
+                enableMarkdownAttrs: true,
+                highlighter: previewHighlighter,
+                pluginConfiguration: {
+                    ...previewPreset,
+                    options: {...previewPreset.options, code: {codeLineWrapping: true}},
+                    plugins,
+                },
             }).result,
         [document.source],
     );

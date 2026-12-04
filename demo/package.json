@@ -45,6 +45,7 @@
     "@gravity-ui/markdown-viewer-yfm-page-constructor-extension": "workspace:*",
     "@gravity-ui/page-constructor": "catalog:peer-gravity",
     "@gravity-ui/uikit": "catalog:peer-gravity",
+    "highlight.js": "^11.11.1",
     "markdown-it": "catalog:peers"
   },
   "devDependencies": {
@@ -62,7 +63,6 @@
     "@storybook/preset-scss": "1.0.3",
     "@storybook/react": "10.6.3",
     "@storybook/react-webpack5": "10.6.3",
-    "@types/markdown-it": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",

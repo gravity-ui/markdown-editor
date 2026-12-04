@@ -13,7 +13,7 @@ export {yfmPageConstructorNodeName, YfmPageConstructorConsts} from './const';
 
 const YfmPageConstructorSpecsExtensionFn: ExtensionAuto = (builder) => {
     builder
-        .configureMd((md) => md.use(transform({bundle: false}), {}))
+        .configureMd((md) => md.use(transform({bundle: false})))
         .addNodeSpec(yfmPageConstructorNodeName, () => ({
             selectable: true,
             atom: true,

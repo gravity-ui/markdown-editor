@@ -1,5 +1,7 @@
-import '@diplodoc/transform/dist/js/base.js';
-import '@diplodoc/transform/dist/js/_yfm-only.js'; // eslint-disable-line import/order
+import '@diplodoc/transform/runtime/base';
+import '@diplodoc/transform/runtime/yfm-only';
+import '@diplodoc/transform/styles/base';
+import '@diplodoc/transform/styles/yfm-only';
 import {Plugin} from 'prosemirror-state';
 
 import type {ExtensionAuto} from '#core';
@@ -7,9 +9,7 @@ import {type YfmMods, b} from 'src/view/components/YfmHtml/YfmStaticView';
 
 import {YfmConfigsSpecs, type YfmConfigsSpecsOptions} from './YfmConfigsSpecs';
 
-import '@diplodoc/transform/dist/css/base.css';
-import '@diplodoc/transform/dist/css/_yfm-only.css'; // eslint-disable-line import/order
-import './yfm.scss'; // eslint-disable-line import/order
+import './yfm.scss';
 
 export type YfmConfigsOptions = YfmConfigsSpecsOptions & {
     mods?: YfmMods;

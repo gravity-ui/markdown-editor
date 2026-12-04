@@ -2,71 +2,39 @@
 
 ## How to Add Preview for Markup Mode
 
-### Add a Preview component
+Use the browser entry point of Transform 5 to render the editor's current Markdown. It sanitizes the HTML before the preview displays it. The editor calls `renderPreview` when the source changes.
 
-You can create your own component or use the component `YfmStaticView` that [provides the editor bundle](https://github.com/gravity-ui/markdown-editor/blob/main/src/view/components/YfmHtml/YfmStaticView.tsx)
+```tsx
+import transform from '@diplodoc/transform/browser';
+import {MarkdownEditorView, type RenderPreview, useMarkdownEditor} from '@gravity-ui/markdown-editor';
+import {YfmStaticView} from '@gravity-ui/markdown-editor/view';
 
-### Add a handler for re-renders
+import '@diplodoc/transform/styles';
 
-```ts
-const {plugins, getValue, allowHTML, breaks, linkify, linkifyTlds, needToSanitizeHtml} = props;
-const [html, setHtml] = useState('');
-const [meta, setMeta] = useState<object | undefined>({});
-const divRef = useRef<HTMLDivElement>(null);
-
-const theme = useThemeValue();
-
-const render = useMemo(
-    () =>
-        debounce(() => {
-            const res = transform(getValue(), {
-                allowHTML,
-                breaks,
-                plugins,
-                linkify,
-                linkifyTlds,
-                needToSanitizeHtml,
-            }).result;
-            setHtml(res.html);
-            setMeta(res.meta);
-        }, 200),
-        [getValue, allowHTML, breaks, plugins, linkify, linkifyTlds, needToSanitizeHtml, theme],
-    );
-
-    useEffect(() => {
-        render();
-    }, [props, render]);
-
-    return (
-        <YfmStaticView
-            ref={divRef}
-            html={html}
-            noListReset
-            className="demo-preview"
-        />
-    );
+const renderPreview: RenderPreview = ({getValue, md}) => {
+    const source = getValue();
+    try {
+        const {html} = transform(source, {
+            allowHTML: md.html,
+            breaks: md.breaks,
+            linkify: md.linkify,
+            linkifyTlds: md.linkifyTlds,
+        }).result;
+        return <YfmStaticView html={html} mods={{'no-list-reset': true}} />;
+    } catch (error) {
+        console.error(error);
+        return <pre>{source}</pre>;
+    }
 };
+
+export function Editor() {
+    const editor = useMarkdownEditor({
+        initial: {mode: 'markup', splitModeEnabled: true},
+        markupConfig: {renderPreview, splitMode: 'horizontal'},
+    });
+
+    return <MarkdownEditorView editor={editor} />;
+}
 ```
-### Pass additional properties to useMarkdownEditor
 
-```ts
-// ...
-const renderPreview = useCallback<RenderPreview>(
-    ({getValue}) => (
-        <SplitModePreview
-            getValue={getValue}
-        />
-    ),
-    [],
-);
-
-const editor = useMarkdownEditor({allowHTML: false,
-    renderPreview,
-    initialEditorMode: 'wysiwyg',
-    initialSplitModeEnabled: true,
-    initialToolbarVisible: true,
-    splitMode: 'horizontal',
-
-});
-// ...
-```
+The browser parser expects includes to be expanded by the host. For syntax highlighting, additional Markdown plugins and their runtimes, see the [split preview in the demo](https://github.com/gravity-ui/markdown-editor/blob/main/demo/src/components/SplitModePreview.tsx).

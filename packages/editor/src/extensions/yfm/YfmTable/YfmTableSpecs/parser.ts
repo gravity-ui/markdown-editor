@@ -1,6 +1,6 @@
-import {log} from '@diplodoc/transform/lib/log.js';
-import yfmTable from '@diplodoc/transform/lib/plugins/table/index.js';
-import type {YfmTablePluginOptions} from '@diplodoc/transform/lib/plugins/table/types.js';
+import {log} from '@diplodoc/transform/log';
+import yfmTable from '@diplodoc/transform/plugins/table';
+import type {TableAttrs, YfmTablePluginOptions} from '@diplodoc/transform/plugins/table/types';
 
 import type {ExtensionAuto, ParserToken} from '#core';
 
@@ -26,7 +26,12 @@ const parserTokens: Record<YfmTableNode, ParserToken> = {
         type: 'block',
         getAttrs: (token) => {
             const attrs = Object.fromEntries(token.attrs || []);
-            const align = token.attrGet('class')?.match(/cell-align-[a-z-]*/)?.[0];
+            const rawAttrs = token.meta?.rawAttrs as TableAttrs | undefined;
+            // Transform 5 keeps this legacy alignment only in the raw attributes.
+            const align =
+                rawAttrs?.align === 'bottom-center'
+                    ? 'cell-align-bottom-center'
+                    : String(token.attrGet('class') ?? '').match(/cell-align-[a-z-]*/)?.[0];
             if (align) attrs[YfmTableAttr.CellAlign] = align;
             return attrs;
         },

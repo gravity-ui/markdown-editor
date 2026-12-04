@@ -1,5 +1,5 @@
 // MAJOR: delete this file, use `htmlBlockDefaultSanitizer` from `@diplodoc/html-extension`
-import type {SanitizeOptions} from '@diplodoc/transform/lib/sanitize.js';
+import type {SanitizeOptions} from '@diplodoc/transform/sanitize';
 
 import {getSanitize} from 'src/utils/getSanitize';
 

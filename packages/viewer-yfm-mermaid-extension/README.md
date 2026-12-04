@@ -9,7 +9,7 @@ pnpm add @gravity-ui/markdown-viewer-yfm-mermaid-extension @gravity-ui/markdown-
 ```
 
 Requires React 18 or 19, MarkdownViewer `^0.1.0`, UIKit `^7.39.0 || ^8.0.0`, and Diplodoc
-Mermaid extension `^2.0.0`. Your bundler must support dynamic JavaScript imports
+Mermaid extension `^2.0.0 || ^3.0.0`. Your bundler must support dynamic JavaScript imports
 and handle CSS imports during both client and server builds.
 
 ## Usage

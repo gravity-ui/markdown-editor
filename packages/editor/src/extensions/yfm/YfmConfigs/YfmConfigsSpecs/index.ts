@@ -1,7 +1,19 @@
-import attrsPlugin, {type AttrsOptions} from 'markdown-it-attrs';
+import attrsPlugin from 'markdown-it-attrs';
 
 import type {ExtensionAuto} from '#core';
 import {noop} from 'src/lodash';
+
+type AttrsOptions = {
+    /** @default '{' */
+    leftDelimiter?: string;
+    /** @default '}' */
+    rightDelimiter?: string;
+    /**
+     * empty array = all attributes are allowed
+     * @default []
+     */
+    allowedAttributes?: (string | RegExp)[];
+};
 
 const defaultAttrsOpts: AttrsOptions = {
     allowedAttributes: ['id'],
@@ -19,7 +31,7 @@ export const YfmConfigsSpecs: ExtensionAuto<YfmConfigsSpecsOptions> = (builder, 
 
     // MAJOR: remove markdown-it-attrs
     if (!opts.disableAttrs) {
-        builder.configureMd((md) => md.use<AttrsOptions>(attrsPlugin, attrsOpts), {text: false});
+        builder.configureMd((md) => md.use(attrsPlugin, attrsOpts), {text: false});
     }
 
     // ignore yfm lint token

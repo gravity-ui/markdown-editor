@@ -43,7 +43,6 @@ export const PreserveEmptyRowsDemo = memo<PreserveEmptyRowsDemoProps>((props) =>
                 linkify={md.linkify}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
-                needToSanitizeHtml
             />
         ),
         [],

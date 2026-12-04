@@ -1,5 +1,5 @@
 import {parseMdAttrs} from '@diplodoc/utils';
-import type MarkdownIt from 'markdown-it';
+import type {MarkdownIt} from 'markdown-it';
 
 export type HeadingAttrsOptions = {
     /** Default – `['id']` */
@@ -11,7 +11,7 @@ const defaultAllowedAttributes = ['id'];
 /**
  * MarkdownIt plugin for parsing attributes in headings
  */
-export const headingAttrsPlugin: MarkdownIt.PluginWithOptions<HeadingAttrsOptions> = (md, opts) => {
+export const headingAttrsPlugin = (md: MarkdownIt, opts?: HeadingAttrsOptions) => {
     const allowedAttributes = opts?.allowedAttributes || defaultAllowedAttributes;
 
     md.core.ruler.push('heading-attrs', (state) => {

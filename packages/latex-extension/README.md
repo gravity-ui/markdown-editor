@@ -33,13 +33,13 @@ const editor = new useMarkdownEditor({
 
 ## Peer Dependencies
 
-- `@gravity-ui/markdown-editor` (^15.38.1)
-- `@gravity-ui/uikit` (^7.1.0)
-- `@diplodoc/latex-extension` (^1.0.3)
+- `@gravity-ui/markdown-editor` (^16.0.0)
+- `@gravity-ui/uikit` (^8.0.0)
+- `@diplodoc/latex-extension` (^3.0.0)
 - `katex` (^0.16.9)
-- `markdown-it` (^13.0.0)
-- `react` (^16.14.0 || ^17.0.0 || ^18.0.0 || ^19.0.0)
-- `react-dom` (^16.14.0 || ^17.0.0 || ^18.0.0 || ^19.0.0)
+- `markdown-it` (^15.0.3)
+- `react` (^18.0.0 || ^19.0.0)
+- `react-dom` (^18.0.0 || ^19.0.0)
 
 ## License
 

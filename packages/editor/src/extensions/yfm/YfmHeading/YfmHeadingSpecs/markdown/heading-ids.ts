@@ -1,4 +1,4 @@
-import type MarkdownIt from 'markdown-it';
+import type {MarkdownIt} from 'markdown-it';
 
 import {getCustomIds, removeCustomIds} from './utils/custom-id';
 
@@ -7,7 +7,7 @@ import {getCustomIds, removeCustomIds} from './utils/custom-id';
  * It replicates the logic of '@diplodoc/transform'.
  * @see https://github.com/diplodoc-platform/transform/blob/master/src/transform/plugins/anchors/index.ts
  */
-export const headingIdsPlugin: MarkdownIt.PluginSimple = (md) => {
+export const headingIdsPlugin = (md: MarkdownIt) => {
     md.core.ruler.push('heading-attrs', (state) => {
         const {tokens} = state;
 

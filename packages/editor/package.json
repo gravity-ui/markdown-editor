@@ -144,14 +144,24 @@
         "default": "./build/cjs/pm/*"
       }
     },
-    "./markdown-it/*": {
+    "./markdown-it/*.js": {
       "import": {
         "types": "./build/esm/markdown-it/*.d.ts",
-        "default": "./build/esm/markdown-it/*"
+        "default": "./build/esm/markdown-it/*.js"
       },
       "require": {
         "types": "./build/cjs/markdown-it/*.d.ts",
-        "default": "./build/cjs/markdown-it/*"
+        "default": "./build/cjs/markdown-it/*.js"
+      }
+    },
+    "./markdown-it/*": {
+      "import": {
+        "types": "./build/esm/markdown-it/*.d.ts",
+        "default": "./build/esm/markdown-it/*.js"
+      },
+      "require": {
+        "types": "./build/cjs/markdown-it/*.d.ts",
+        "default": "./build/cjs/markdown-it/*.js"
       }
     },
     "./_/*": {
@@ -183,8 +193,8 @@
     "@codemirror/search": "^6.5.8",
     "@codemirror/state": "^6.5.1",
     "@codemirror/view": "^6.36.2",
-    "@diplodoc/color-extension": "0.1.1",
-    "@diplodoc/utils": "^2.1.0",
+    "@diplodoc/color-extension": "2.0.0",
+    "@diplodoc/utils": "^3.0.0",
     "@floating-ui/react": "^0.27.16",
     "@gravity-ui/i18n": "^1.7.0",
     "@gravity-ui/icons": "^2.12.0",
@@ -193,15 +203,14 @@
     "@lezer/markdown": "^1.4.0",
     "@tanstack/react-virtual": "^3.13.12",
     "@types/is-number": "^7.0.1",
-    "@types/markdown-it": "catalog:",
     "base64-arraybuffer": "1.0.2",
     "is-number": "^7.0.0",
     "lodash": "^4.18.1",
-    "markdown-it-attrs": "^4.2.0",
-    "markdown-it-emoji": "2.0.2",
+    "markdown-it-attrs": "^4.3.1",
+    "markdown-it-emoji": "3.1.0",
     "markdown-it-ins": "^4.0.0",
-    "markdown-it-mark": "^3.0.1",
-    "markdown-it-sub": "^1.0.0",
+    "markdown-it-mark": "^4.0.0",
+    "markdown-it-sub": "^2.0.0",
     "orderedmap": "^2.1.1",
     "prosemirror-autocomplete": "^0.4.3",
     "prosemirror-codemark": "^0.4.2",
@@ -245,7 +254,6 @@
     "@types/jsdom": "21.1.7",
     "@types/katex": "0.16.7",
     "@types/lodash": "^4.14.177",
-    "@types/markdown-it-emoji": "2.0.2",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
     "@types/rimraf": "3.0.2",
@@ -299,21 +307,21 @@
     }
   },
   "peerDependencies": {
-    "@diplodoc/cut-extension": "^0.5.0 || ^0.6.1 || ^0.7.1 || ^1.0.0",
-    "@diplodoc/file-extension": "^0.2.1",
-    "@diplodoc/folding-headings-extension": "^0.1.0",
-    "@diplodoc/html-extension": "^2.3.2",
-    "@diplodoc/latex-extension": "^1.0.3 || ^2.0.0",
-    "@diplodoc/mermaid-extension": "^1.0.0 || ^2.0.0",
-    "@diplodoc/quote-link-extension": "^0.1.3",
-    "@diplodoc/tabs-extension": "^3.5.1",
-    "@diplodoc/transform": "^4.43.0",
+    "@diplodoc/cut-extension": "^2.0.0",
+    "@diplodoc/file-extension": "^1.0.0",
+    "@diplodoc/folding-headings-extension": "^1.0.0",
+    "@diplodoc/html-extension": "^3.0.0",
+    "@diplodoc/latex-extension": "^3.0.0",
+    "@diplodoc/mermaid-extension": "^3.0.0",
+    "@diplodoc/quote-link-extension": "^1.0.0",
+    "@diplodoc/tabs-extension": "^4.0.0",
+    "@diplodoc/transform": "^5.0.0",
     "@gravity-ui/components": "^5.0.0",
     "@gravity-ui/uikit": "^8.0.0",
     "highlight.js": "^11.8.0",
     "katex": "^0.16.9",
     "lowlight": "^3.0.0",
-    "markdown-it": "^13.0.0",
+    "markdown-it": "^15.0.3",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
   },
