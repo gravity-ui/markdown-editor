@@ -432,7 +432,7 @@ Read the **guide** and open the [portal](/portal).
         await expect(banner.toggle('Button 2')).not.toBeChecked();
         await expect(banner.toggle('Button 2')).toBeEnabled();
         await expect(banner.toggle('Button 3')).not.toBeChecked();
-        await expect(banner.toggle('Button 3')).toBeDisabled();
+        await expect(banner.toggle('Button 3')).toBeEnabled();
         await expect(banner.toggle('Image')).not.toBeChecked();
         await expect(banner.alignment('Vertically', 'Top')).toBeChecked();
         await expect(banner.alignment('Horizontally', 'Left')).toBeChecked();
@@ -474,26 +474,23 @@ Read the **guide** and open the [portal](/portal).
         await expect(banner.toggle('Description')).toBeChecked();
         await expect.poll(markup).toContain(':::banner-content');
 
-        // The buttons go in order: only the next one can be added.
-        await expect(banner.toggle('Button 2')).toBeDisabled();
+        // Each switch turns its own button on and off; the other buttons stay in place.
         await banner.clickToggle('Button 1');
         await expect(banner.toggle('Button 1')).toBeChecked();
-        await expect(banner.toggle('Button 2')).toBeEnabled();
-        await banner.toggle('Button 2').press('Space');
-        await expect(banner.toggle('Button 2')).toBeChecked();
-        await expect(banner.toggle('Button 3')).toBeEnabled();
+        await banner.toggle('Button 3').press('Space');
+        await expect(banner.toggle('Button 3')).toBeChecked();
+        await expect(banner.toggle('Button 2')).not.toBeChecked();
         await expect
             .poll(markup)
             .toContain(
-                ':button[Button]{view="action" color="blue"} :button[Button]{view="normal" color="gray"}',
+                ':button[Button]{view="action" color="blue"} :button[Button]{view="flat" color="standard"}',
             );
-        // Any button can be removed: the buttons after it move up.
-        await banner.clickToggle('Button 1');
-        await expect(banner.toggle('Button 1')).toBeChecked();
-        await expect(banner.toggle('Button 2')).not.toBeChecked();
-        await expect.poll(markup).not.toContain('view="action"');
         await banner.clickToggle('Button 1');
         await expect(banner.toggle('Button 1')).not.toBeChecked();
+        await expect(banner.toggle('Button 3')).toBeChecked();
+        await expect.poll(markup).not.toContain('view="action"');
+        await banner.clickToggle('Button 3');
+        await expect(banner.toggle('Button 3')).not.toBeChecked();
         await expect.poll(markup).not.toContain(':button');
 
         await banner.clickToggle('Image');

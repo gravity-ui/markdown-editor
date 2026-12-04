@@ -47,6 +47,7 @@ import {BannerSpecs, bannerNodeName} from './BannerSpecs';
 import {
     bannerBackgroundSources,
     bannerImageSources,
+    createBannerSession,
     insertBanner,
     removeBanner,
     setBannerBackground,
@@ -213,7 +214,10 @@ describe('Banner extension', () => {
         });
         editor.dom.dispatchEvent(event);
         expect(event.defaultPrevented).toBe(true);
-        const children = editor.state.doc.children.map(({type, textContent}) => [type.name, textContent]);
+        const children = editor.state.doc.children.map(({type, textContent}) => [
+            type.name,
+            textContent,
+        ]);
         expect(children).toEqual(expected);
         expect(editor.state.selection.head).toBe(1);
     });
@@ -536,7 +540,7 @@ describe('Banner extension', () => {
             title: true,
             content: true,
             image: true,
-            buttons: 1,
+            buttons: [0],
         });
         expect(editor.state.selection.$from.parent.type.name).toBe(bannerTitleTokenName);
         expect(undo(editor.state, editor.dispatch)).toBe(true);
@@ -551,13 +555,13 @@ describe('Banner extension', () => {
             title: true,
             content: true,
             image: true,
-            buttons: 0,
+            buttons: [],
         });
     });
 
     it('should not add a button without the Button extension', () => {
         const editor = createNodeView(':::banner\n:::');
-        expect(run(editor, toggleBannerButton(0, 0, true, new Map()))).toBe(false);
+        expect(run(editor, toggleBannerButton(0, 0, true, createBannerSession()))).toBe(false);
     });
 
     it('should keep the typed text inside a banner inserted into an empty document', () => {

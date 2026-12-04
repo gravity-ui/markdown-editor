@@ -38,8 +38,8 @@ The settings panel opens inside the block, 16 px from its top and right edges, a
 Opening the panel focuses the height select; Escape or the close button closes it and returns focus to the settings button.
 Each height or width change is a separate undo step.
 The switches of the panel turn the title, the description, the buttons, and the image on and off; each switch is one undo step.
-Only the next button can be turned on, and any button can be turned off: the buttons after it move up; without the `Button` extension the button switches are disabled.
-A part or the last button turned off and on again comes back unchanged until the block is rendered again; after a button that is not the last one is turned off, the switches add new buttons.
+Each button switch turns its own button on and off, and the other buttons stay in place; without the `Button` extension the button switches are disabled.
+A part or a button turned off and on again comes back unchanged until the block is rendered again; after an undo or another change of the number of buttons, the switches match the buttons in order.
 The Background field of the panel opens the Background popup with the Fill and Image tabs and the Reset button.
 When an image is set, the Blur background checkbox appears below the Background field in the settings panel.
 Choosing a color removes `bg-image`, `bg-theme`, and `bg-image-blur`; setting an image keeps the color; Reset and the clear button of the field remove all `bg-*` attributes.

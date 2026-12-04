@@ -34,7 +34,7 @@ import {bannerParts} from '../../parts';
 import type {BackgroundControls} from './Settings/BackgroundField';
 import {BannerSettings} from './Settings/BannerSettings';
 import type {PartsControls} from './Settings/SettingsFields';
-import {removedPartsOf} from './utils';
+import {bannerSessionOf} from './utils';
 
 import './BannerToolbar.scss';
 
@@ -70,12 +70,13 @@ export function BannerToolbar({
 }: BannerToolbarProps) {
     const run = (command: Command) => command(view.state, view.dispatch, view);
     const uploadImage = fileUploadHandler && imageUploader(fileUploadHandler, parser);
+    const session = bannerSessionOf(block);
     const handlePartChange: PartsControls['onPartChange'] = (part, enabled) =>
-        run(toggleBannerPart(pos, part, enabled, removedPartsOf(block)));
+        run(toggleBannerPart(pos, part, enabled, session));
     const handleButtonChange: PartsControls['onButtonChange'] = (index, enabled) =>
-        run(toggleBannerButton(pos, index, enabled, removedPartsOf(block)));
+        run(toggleBannerButton(pos, index, enabled, session));
     const parts: PartsControls = {
-        value: bannerParts(node),
+        value: bannerParts(node, session.buttons),
         onPartChange: handlePartChange,
         onButtonChange: buttonNodeType(view.state.schema) ? handleButtonChange : undefined,
     };

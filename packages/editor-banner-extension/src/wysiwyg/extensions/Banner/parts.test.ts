@@ -9,7 +9,12 @@ import {afterEach, describe, expect, it} from 'vitest';
 import {ButtonSpecs} from '../Button/ButtonSpecs';
 
 import {BannerSpecs} from './BannerSpecs';
-import {type RemovedParts, toggleBannerButton, toggleBannerPart} from './commands';
+import {
+    type BannerSession,
+    createBannerSession,
+    toggleBannerButton,
+    toggleBannerPart,
+} from './commands';
 import {type BannerPart, bannerParts} from './parts';
 
 const {markupParser, serializer} = new ExtensionsManager({
@@ -18,7 +23,7 @@ const {markupParser, serializer} = new ExtensionsManager({
 }).buildDeps();
 
 let view: EditorView;
-let removed: RemovedParts;
+let session: BannerSession;
 afterEach(() => view.destroy());
 
 function createView(markup: string) {
@@ -26,16 +31,18 @@ function createView(markup: string) {
     view = new EditorView(document.createElement('div'), {
         state: EditorState.create({schema: doc.type.schema, doc, plugins: [history()]}),
     });
-    removed = new Map();
+    session = createBannerSession();
 }
 
-/** A button is added as the next one and removed from the end, or at `index`. */
+const switches = () => bannerParts(view.state.doc.child(0), session.buttons).buttons;
+
+/** A button is added after the last one and removed from the end, or at the switch `index`. */
 function toggle(part: BannerPart | 'button', enabled = true, index?: number) {
-    const {buttons} = bannerParts(view.state.doc.child(0));
+    const {length} = switches();
     const command =
         part === 'button'
-            ? toggleBannerButton(0, index ?? (enabled ? buttons : buttons - 1), enabled, removed)
-            : toggleBannerPart(0, part, enabled, removed);
+            ? toggleBannerButton(0, index ?? (enabled ? length : length - 1), enabled, session)
+            : toggleBannerPart(0, part, enabled, session);
     return command(view.state, view.dispatch, view);
 }
 
@@ -141,18 +148,35 @@ describe('Banner parts', () => {
         expect(toggle('button', false)).toBe(false);
     });
 
-    it('should remove any button and bring back only the last one', () => {
+    it('should turn any button off and on in its place', () => {
         const source = banner(title, `${button1} ${button2} ${customButton}`);
         createView(source);
         expect(toggle('button', true, 0)).toBe(false);
-        toggle('button', false);
-        toggle('button');
-        expect(markup()).toBe(source);
-        // A button turned off out of order moves the next ones up, and the switch adds a new one.
         toggle('button', false, 0);
         expect(markup()).toBe(banner(title, `${button2} ${customButton}`));
-        toggle('button');
-        expect(markup()).toBe(banner(title, `${button2} ${customButton} ${button3}`));
+        expect(switches()).toEqual([1, 2]);
+        toggle('button', false, 2);
+        toggle('button', true, 0);
+        expect(markup()).toBe(banner(title, `${button1} ${button2}`));
+        toggle('button', true, 2);
+        expect(markup()).toBe(source);
+    });
+
+    it('should add a new button in the place of its switch', () => {
+        createView(banner(title, button1));
+        toggle('button', true, 2);
+        expect(markup()).toBe(banner(title, `${button1} ${button3}`));
+        toggle('button', false, 0);
+        toggle('button', true, 1);
+        expect(markup()).toBe(banner(title, `${button2} ${button3}`));
+        expect(switches()).toEqual([1, 2]);
+    });
+
+    it('should take the first switches after an undo changes the number of buttons', () => {
+        createView(banner(title, `${button1} ${button2}`));
+        toggle('button', false, 0);
+        undoLast();
+        expect(switches()).toEqual([0, 1]);
     });
 
     it('should bring back a removed button with its label, link and style', () => {

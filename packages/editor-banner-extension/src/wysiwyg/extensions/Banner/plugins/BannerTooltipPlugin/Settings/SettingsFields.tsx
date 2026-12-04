@@ -94,14 +94,12 @@ export function SettingsFields({parts, background}: SettingsFieldsProps) {
             </SettingsSection>
             <Divider />
             <SettingsSection title={i18n('buttons')}>
-                {/* A switch matches a button by its position: only the next one is added,
-                    and the buttons after a removed one move up. */}
                 {buttonLabels.map((label, index) => (
                     <SettingsSwitch
                         key={label}
                         label={i18n(label)}
-                        checked={index < value.buttons}
-                        disabled={!onButtonChange || index > value.buttons}
+                        checked={value.buttons.includes(index)}
+                        disabled={!onButtonChange}
                         onUpdate={handleButtonUpdate(index)}
                     />
                 ))}

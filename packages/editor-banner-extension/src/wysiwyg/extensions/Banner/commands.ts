@@ -23,7 +23,7 @@ import {buttonNodeType, isButtonRow} from '../Button/ButtonSpecs';
 
 import {bannerNodeType} from './BannerSpecs';
 import {bannerButtonStyles} from './const';
-import {type BannerPart, type FoundNode, type FoundParts, findParts} from './parts';
+import {type BannerPart, type FoundNode, type FoundParts, buttonSwitches, findParts} from './parts';
 
 function bannerAt(state: EditorState, pos: number) {
     const node = state.doc.nodeAt(pos);
@@ -200,17 +200,20 @@ const isSpace = (node: Node | null | undefined): node is Node =>
     Boolean(node?.isText && !node.text?.trim());
 
 /**
- * The parts and the buttons removed by the settings of each banner, to bring them back unchanged.
- * A button is stored under its index; a button turned off out of order clears the stored ones.
- * An entry stays after a restore, so the part also comes back after an undo of the restore.
+ * What the settings keep for one banner during the session. `removed` holds the parts and the
+ * buttons turned off, a button under the index of its switch; an entry stays after a restore,
+ * so the part also comes back after an undo of the restore. `buttons` holds the switch of each
+ * button in the banner.
  */
-export type RemovedParts = Map<BannerPart | number, readonly Node[]>;
+export type BannerSession = {removed: Map<BannerPart | number, readonly Node[]>; buttons: number[]};
+
+export const createBannerSession = (): BannerSession => ({removed: new Map(), buttons: []});
 
 export const toggleBannerPart = (
     pos: number,
     part: BannerPart,
     enabled: boolean,
-    removed: RemovedParts,
+    {removed}: BannerSession,
 ): Command =>
     bannerCommand(pos, ({tr, banner, parts}) => {
         const found = parts[part];
@@ -237,27 +240,44 @@ export const toggleBannerPart = (
     });
 
 /**
- * Turns the button at `index` on or off. Only the next button is turned on: it goes to the last
- * row after a space, or to a new row after the text. Any button is turned off, with the space
- * that separates it; a row left without buttons is removed. Only the last button turned off
- * comes back: after another one the buttons move up, and the next switch adds a new button.
+ * Turns the button of the switch `index` on or off; the other buttons stay in place. A button
+ * goes between the buttons of the switches around it, or to a new row after the text, and is
+ * turned off with the space that separates it; a row left without buttons is removed.
  */
 export const toggleBannerButton = (
     pos: number,
     index: number,
     enabled: boolean,
-    removed: RemovedParts,
+    session: BannerSession,
 ): Command =>
     bannerCommand(pos, ({tr, banner, parts: {buttons, image}}) => {
         const {schema} = tr.doc.type;
-        if (!enabled) {
-            const button = buttons[index];
-            if (!button) return false;
-            if (index === buttons.length - 1) {
-                removed.set(index, [button.node]);
-            } else {
-                for (const key of removed.keys()) if (typeof key === 'number') removed.delete(key);
+        const switches = buttonSwitches(buttons.length, session.buttons);
+        const at = switches.indexOf(index);
+        if (enabled) {
+            if (at >= 0 || index >= bannerButtonStyles.length || !buttonNodeType(schema)) {
+                return false;
             }
+            const button =
+                session.removed.get(index)?.[0] ??
+                buttonNodeType(schema).create(bannerButtonStyles[index]);
+            const before = switches.filter((item) => item < index).length;
+            switches.splice(before, 0, index);
+            const previous = buttons[before - 1];
+            const next = buttons[before];
+            if (previous) {
+                tr.insert(endOf(previous), [schema.text(' '), button]);
+            } else if (next) {
+                tr.insert(next.pos, [button, schema.text(' ')]);
+            } else {
+                const row = pType(schema).create(null, button);
+                insertChild(tr, banner, pos, image[0]?.pos ?? pos + banner.nodeSize - 1, row);
+            }
+        } else {
+            const button = buttons[at];
+            if (!button) return false;
+            session.removed.set(index, [button.node]);
+            switches.splice(at, 1);
             if (buttons.some((item) => item !== button && item.row.pos === button.row.pos)) {
                 const before = tr.doc.resolve(button.pos).nodeBefore;
                 const after = tr.doc.resolve(endOf(button)).nodeAfter;
@@ -269,25 +289,8 @@ export const toggleBannerButton = (
             } else {
                 removeChildren(tr, banner, pos, [button.row]);
             }
-            return true;
         }
-        if (
-            index !== buttons.length ||
-            index >= bannerButtonStyles.length ||
-            !buttonNodeType(schema)
-        ) {
-            return false;
-        }
-        const button =
-            removed.get(index)?.[0] ?? buttonNodeType(schema).create(bannerButtonStyles[index]);
-        const last = buttons[index - 1];
-        if (last) {
-            const gap = isSpace(last.row.node.lastChild) ? [] : [schema.text(' ')];
-            tr.insert(endOf(last.row) - 1, [...gap, button]);
-        } else {
-            const row = pType(schema).create(null, button);
-            insertChild(tr, banner, pos, image[0]?.pos ?? pos + banner.nodeSize - 1, row);
-        }
+        session.buttons.splice(0, session.buttons.length, ...switches);
         return true;
     });
 

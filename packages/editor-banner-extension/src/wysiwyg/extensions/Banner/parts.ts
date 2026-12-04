@@ -10,7 +10,8 @@ import {isButton, isButtonRow} from '../Button/ButtonSpecs';
 /** The parts that the settings turn on and off as whole nodes. */
 export type BannerPart = 'title' | 'content' | 'image';
 
-export type BannerParts = Record<BannerPart, boolean> & {buttons: number};
+/** `buttons` holds the switches turned on. */
+export type BannerParts = Record<BannerPart, boolean> & {buttons: readonly number[]};
 
 export type FoundNode = {node: Node; pos: number};
 
@@ -39,12 +40,20 @@ export function findParts(banner: Node, pos: number): FoundParts {
     return parts;
 }
 
-export function bannerParts(banner: Node): BannerParts {
+/**
+ * The switch of each button: the stored ones while the number of buttons stays the same,
+ * otherwise the first switches, as after an undo or a reload.
+ */
+export function buttonSwitches(count: number, stored: readonly number[]): number[] {
+    return stored.length === count ? [...stored] : Array.from({length: count}, (_, index) => index);
+}
+
+export function bannerParts(banner: Node, switches: readonly number[] = []): BannerParts {
     const {title, content, image, buttons} = findParts(banner, 0);
     return {
         title: title.length > 0,
         content: content.length > 0,
         image: image.length > 0,
-        buttons: buttons.length,
+        buttons: buttonSwitches(buttons.length, switches),
     };
 }

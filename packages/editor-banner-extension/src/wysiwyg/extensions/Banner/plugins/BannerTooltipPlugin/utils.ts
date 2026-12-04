@@ -1,11 +1,11 @@
-import type {RemovedParts} from '../../commands';
+import {type BannerSession, createBannerSession} from '../../commands';
 
 // Kept per banner element, so a part or a button turned off and on again stays unchanged.
-const removedParts = new WeakMap<HTMLElement, RemovedParts>();
+const sessions = new WeakMap<HTMLElement, BannerSession>();
 
-export function removedPartsOf(block: HTMLElement | null): RemovedParts {
-    if (!block) return new Map();
-    const removed = removedParts.get(block) ?? new Map();
-    removedParts.set(block, removed);
-    return removed;
+export function bannerSessionOf(block: HTMLElement | null): BannerSession {
+    if (!block) return createBannerSession();
+    const session = sessions.get(block) ?? createBannerSession();
+    sessions.set(block, session);
+    return session;
 }
