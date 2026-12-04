@@ -204,7 +204,7 @@ Read the **guide** and open the [portal](/portal).
             banner.imagePopup.getByRole('tab', {name: 'Upload from device'}),
         ).toBeVisible();
         await page.mouse.move(0, 0);
-        await expectScreenshot({nameSuffix: 'upload', themes: ['light']});
+        await expectScreenshot({nameSuffix: 'upload'});
 
         await banner.imagePopup.locator('input[type="file"]').setInputFiles({
             name: 'team.png',
