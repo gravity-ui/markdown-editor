@@ -36,6 +36,9 @@ With the block selected or the cursor inside or next to it, Tab and Shift+Tab fo
 The settings panel opens inside the block, 16 px from its top and right edges, and stays within the viewport.
 Opening the panel focuses the height select; Escape or the close button closes it and returns focus to the settings button.
 Each height or width change is a separate undo step.
+The switches of the panel turn the title, the description, the buttons, and the image on and off; each switch is one undo step.
+Only the next button can be turned on and only the last one turned off; without the `Button` extension the button switches are disabled.
+A part or a button turned off and on again comes back unchanged until the block is rendered again.
 The Background field of the panel opens the Background popup with the Fill and Image tabs and the Reset button.
 When an image is set, the Blur background checkbox appears below the Background field in the settings panel.
 Choosing a color removes `bg-image`, `bg-theme`, and `bg-image-blur`; setting an image keeps the color; Reset and the clear button of the field remove all `bg-*` attributes.
