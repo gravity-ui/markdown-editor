@@ -2,7 +2,7 @@
 
 ## Following existing code
 
-When adding an editor extension, start with the private [reference editor package](packages/editor-example-extension). For new Markdown syntax, use its [companion markdown-it package](packages/plugin-example). Copy the parts your block needs and rename the example. Before publishing a copy, set its name and release version, remove `private`, configure the published files, repository and release tooling, and document the CSS import in its README. Register the new package in the [release configuration](.release-please/config.json). Verify the JavaScript and TypeScript entry points for every supported consumer.
+When adding an editor extension, start with the private [reference editor package](examples/editor-example-extension). For new Markdown syntax, use its [companion markdown-it package](examples/plugin-example). Copy the parts your block needs and rename the example. Before publishing a copy, set its name and release version, remove `private`, configure the published files, repository and release tooling, and document the CSS import in its README. Register the new package in the [release configuration](.release-please/config.json). Verify the JavaScript and TypeScript entry points for every supported consumer.
 
 Where this file says nothing, copy the closest existing example in the repository: folder structure, file names, names of variables, functions, types and constants, class structure, React components and hooks, styles and CSS class names, i18n keys, exports, tests, demo stories. Add a new kind of file only if the repository already has one like it.
 
@@ -129,7 +129,7 @@ eslint.config.mjs            # Package overrides
 
 ## Extensions
 
-The private [editor extension](packages/editor-example-extension/src/wysiwyg/extensions/Example/Example.ts) registers its specs, node view and selection plugin. Its [markup command](packages/editor-example-extension/src/markup/commands/insertExample.ts) inserts a `:::example` container directive. The [markdown-it plugin](packages/plugin-example/src/example/plugin.ts) parses the Markdown between its opening and closing fences.
+The private [editor extension](examples/editor-example-extension/src/wysiwyg/extensions/Example/Example.ts) registers its specs, node view and selection plugin. Its [markup command](examples/editor-example-extension/src/markup/commands/insertExample.ts) inserts a `:::example` container directive. The [markdown-it plugin](examples/plugin-example/src/example/plugin.ts) parses the Markdown between its opening and closing fences.
 
 Use the same block layout for built-in and standalone WYSIWYG extensions.
 
@@ -258,7 +258,7 @@ Public import paths relative to the package name:
     utils                     # Same external-use condition
 ```
 
-Start an empty markup entry with `export {};`. Give each markup command its own file. For block insertion reuse `replaceOrInsertAfter()` from the editor's mode-specific module, as in the [reference command](packages/editor-example-extension/src/markup/commands/insertExample.ts).
+Start an empty markup entry with `export {};`. Give each markup command its own file. For block insertion reuse `replaceOrInsertAfter()` from the editor's mode-specific module, as in the [reference command](examples/editor-example-extension/src/markup/commands/insertExample.ts).
 
 ### Shared files
 
