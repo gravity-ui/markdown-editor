@@ -10,7 +10,8 @@ import {Decoration, DecorationSet} from '@gravity-ui/markdown-editor/pm/view.js'
 import {buttonNodeType} from '../../ButtonSpecs';
 
 const key = new PluginKey<DecorationSet>('button-settings');
-const decorationSpec = {buttonSettings: true};
+
+export type ButtonSettingsWindow = {focus: boolean};
 
 const selectedButton = ({selection, schema}: EditorState) =>
     selection instanceof NodeSelection && selection.node.type === buttonNodeType(schema)
@@ -19,24 +20,29 @@ const selectedButton = ({selection, schema}: EditorState) =>
 
 const isSettingsOpen = (state: EditorState) => Boolean(key.getState(state)?.find().length);
 
+/** `true` opens the window with the focus inside; `false` closes it. */
 export const setButtonSettingsOpen = (tr: Transaction, open: boolean) => tr.setMeta(key, open);
 
-/** The button view opens its settings window by this decoration. */
-export const hasButtonSettings = (decorations: readonly Decoration[]) =>
-    decorations.some((decoration) => decoration.spec.buttonSettings === true);
+/** The button view shows its settings window by this decoration. */
+export const buttonSettingsWindow = (
+    decorations: readonly Decoration[],
+): ButtonSettingsWindow | undefined =>
+    decorations.find((decoration) => decoration.spec.buttonSettings)?.spec.buttonSettings;
 
 export const buttonSettingsPlugin = () =>
     new Plugin<DecorationSet>({
         key,
         state: {
             init: () => DecorationSet.empty,
-            apply(tr, decorations, _oldState, state) {
+            apply(tr, decorations, oldState, state) {
                 const selection = selectedButton(state);
                 const open: boolean | undefined = tr.getMeta(key);
                 if (!selection || open === false) return DecorationSet.empty;
-                if (open) {
+                // A newly selected button shows the window and leaves the focus in the editor.
+                if (open || (tr.selectionSet && !oldState.selection.eq(selection))) {
+                    const buttonSettings: ButtonSettingsWindow = {focus: Boolean(open)};
                     return DecorationSet.create(state.doc, [
-                        Decoration.node(selection.from, selection.to, {}, decorationSpec),
+                        Decoration.node(selection.from, selection.to, {}, {buttonSettings}),
                     ]);
                 }
                 const mapped = decorations.map(tr.mapping, tr.doc);
@@ -49,12 +55,11 @@ export const buttonSettingsPlugin = () =>
         props: {
             decorations: (state) => key.getState(state),
             handleKeyDown(view, event) {
-                const open = isSettingsOpen(view.state);
-                if (event.key === 'Enter' && !open && selectedButton(view.state)) {
+                if (event.key === 'Enter' && selectedButton(view.state)) {
                     view.dispatch(setButtonSettingsOpen(view.state.tr, true));
                     return true;
                 }
-                if (event.key === 'Escape' && open) {
+                if (event.key === 'Escape' && isSettingsOpen(view.state)) {
                     view.dispatch(setButtonSettingsOpen(view.state.tr, false));
                     return true;
                 }
