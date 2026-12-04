@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-banner-extension-v0.1.1...markdown-editor-banner-extension-v0.1.2) (2026-12-04)
+
+
+### Features
+
+* **banner:** raise the minimum editor version to 15.51.0 ([#1593](https://github.com/gravity-ui/markdown-editor/issues/1593)) ([ad26384](https://github.com/gravity-ui/markdown-editor/commit/ad26384222474e70489ba8da57d45eb7170d7fa1))
+
 ## [0.1.1](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-banner-extension-v0.1.0...markdown-editor-banner-extension-v0.1.1) (2026-12-01)
 
 
