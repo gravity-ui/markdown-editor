@@ -1,3 +1,6 @@
+import {closeHistory} from 'prosemirror-history';
+import type {Command} from 'prosemirror-state';
+
 import {getLoggerFromState} from '#core';
 import type {Node} from '#pm/model';
 import {findParentNodeClosestToPos} from '#pm/utils';
@@ -17,6 +20,7 @@ import {
 import {YfmTableAttr} from '../../../const';
 import {removeYfmTable} from '../actions';
 import {clearCells} from '../commands/clear-cells';
+import {duplicateRange} from '../commands/duplicate-range';
 import {insertEmptyColumn} from '../commands/insert-empty-column';
 import {insertEmptyRow} from '../commands/insert-empty-row';
 import {removeColumnRange} from '../commands/remove-column-range';
@@ -135,6 +139,11 @@ class YfmTableCellView implements NodeView {
                                 dndHandler={this._dndHandler?.row}
                                 multiple={rowRange.rowsCount > 1}
                                 onMenuOpenToggle={this._onRowControlOpenToggle}
+                                onDuplicateRangeClick={
+                                    this._getDuplicateCommand('row')?.(this._view.state)
+                                        ? this._onRowDuplicateClick
+                                        : undefined
+                                }
                                 onClearCellsClick={this._onRowClearCellsClick}
                                 onInsertBeforeClick={this._onRowInsertBeforeClick}
                                 onInsertAfterClick={this._onRowInsertAfterClick}
@@ -160,6 +169,11 @@ class YfmTableCellView implements NodeView {
                                 dndHandler={this._dndHandler?.column}
                                 multiple={columnRange.columnsCount > 1}
                                 onMenuOpenToggle={this._onColumnControlOpenToggle}
+                                onDuplicateRangeClick={
+                                    this._getDuplicateCommand('column')?.(this._view.state)
+                                        ? this._onColumnDuplicateClick
+                                        : undefined
+                                }
                                 onClearCellsClick={this._onColumnClearCellsClick}
                                 onInsertBeforeClick={this._onColumnInsertBeforeClick}
                                 onInsertAfterClick={this._onColumnInsertAfterClick}
@@ -331,6 +345,30 @@ class YfmTableCellView implements NodeView {
         this._view.dispatch(tr);
     };
 
+    private _onRowDuplicateClick = () => this._duplicateRange('row');
+
+    private _onColumnDuplicateClick = () => this._duplicateRange('column');
+
+    private _duplicateRange(type: 'row' | 'column') {
+        const view = this._view;
+        const command = this._getDuplicateCommand(type);
+        if (command?.(view.state, view.dispatch, view)) {
+            view.dispatch(closeHistory(view.state.tr));
+            this._logger.event({event: `${type}-duplicate`, source: `${type}-menu`});
+        }
+        view.focus();
+    }
+
+    private _getDuplicateCommand(type: 'row' | 'column'): Command | undefined {
+        const info = this._getCellInfo();
+        if (!info) return undefined;
+        const rangeIdx =
+            type === 'row'
+                ? info.tableDesc.base.getRowRangeIdxByRowIdx(info.cell.row)
+                : info.tableDesc.base.getColumnRangeIdxByColumnIdx(info.cell.column);
+        return duplicateRange({tablePos: info.table.pos, type, rangeIdx});
+    }
+
     private _onRowClearCellsClick = () => {
         this._logger.event({event: 'row-clear-cells', source: 'row-menu'});
 
@@ -410,7 +448,7 @@ class YfmTableCellView implements NodeView {
     };
 
     private _onRowInsertAfterClick = () => {
-        this._logger.event({event: 'row-insert-after', source: 'column-menu'});
+        this._logger.event({event: 'row-insert-after', source: 'row-menu'});
 
         const info = this._getCellInfo();
         if (info) {
