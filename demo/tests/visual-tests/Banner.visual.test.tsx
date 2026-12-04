@@ -568,6 +568,31 @@ Read the **guide** and open the [portal](/portal).
         await expect(banner.settings).toBeVisible();
     });
 
+    for (const key of ['Backspace', 'Delete']) {
+        test(`should remove the picture, then the selected banner image on ${key} @wysiwyg`, async ({
+            mount,
+            page,
+            editor,
+            banner,
+        }) => {
+            await mount(
+                <BannerStories.Banner
+                    initial={`:::banner\n\n::banner-title[Team portal]\n\n::banner-image[Abstract illustration](/assets/banner-image.webp)\n\n:::`}
+                />,
+            );
+            const markup = () => page.evaluate(() => window.mdEditor?.getValue() ?? '');
+            await banner.images.click();
+            await editor.press(key);
+            await expect(banner.images).toHaveCount(0);
+            await expect(banner.imagePlaceholder).toBeVisible();
+            await expect.poll(markup).toContain('::banner-image[Abstract illustration]()');
+            await editor.press(key);
+            await expect(banner.imagePlaceholder).toHaveCount(0);
+            await expect.poll(markup).not.toContain('::banner-image');
+            await expect.poll(markup).toContain('::banner-title[Team portal]');
+        });
+    }
+
     test('should select the banner on Delete before it and remove it on the next Delete @wysiwyg', async ({
         mount,
         page,

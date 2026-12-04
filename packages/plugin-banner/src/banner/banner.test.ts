@@ -181,8 +181,14 @@ describe('Banner image Markdown', () => {
         expect(md.render('::banner-image[Team](/team.png)')).toBe(
             '<div class="g-md-banner-plugin__image"><img class="g-md-banner-image-plugin" data-files-gallery-exclude="true" src="/team.png" alt="Team">\n</div>\n',
         );
-        expect(md.render(`::banner-image[Team](${scriptUrl})`)).toBe('');
     });
+
+    it.each(['::banner-image', `::banner-image[Team](${scriptUrl})`])(
+        'should render an empty frame for %s without an image',
+        (markup) => {
+            expect(md.render(markup)).toBe('<div class="g-md-banner-plugin__image"></div>\n');
+        },
+    );
 
     it('should render decorative images with an empty alternative text', () => {
         const [token] = md.parse('::banner-image{src="/team.png"}', {});

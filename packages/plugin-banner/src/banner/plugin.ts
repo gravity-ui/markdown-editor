@@ -56,10 +56,9 @@ const bannerImageHandler: LeafBlockDirectiveHandler = (state, params) => {
     return true;
 };
 
+// A part without an image keeps its empty frame, as in the editor.
 const renderBannerImage: Renderer.RenderRule = (tokens, idx, options, _env, self) =>
-    tokens[idx].hidden
-        ? ''
-        : `<div class="${bannerImageFrameClassName}">${self.renderToken(tokens, idx, options)}</div>\n`;
+    `<div class="${bannerImageFrameClassName}">${self.renderToken(tokens, idx, options)}</div>\n`;
 
 const contentOpenTokenName = `${bannerContentTokenName}_open`;
 const contentCloseTokenName = `${bannerContentTokenName}_close`;

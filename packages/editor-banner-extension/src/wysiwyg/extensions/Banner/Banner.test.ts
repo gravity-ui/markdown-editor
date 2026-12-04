@@ -335,6 +335,41 @@ describe('Banner extension', () => {
         expect(isGapCursorSelection(selection) ? selection.pos : null).toBe(gap);
     });
 
+    const imageBanner = (src: string) =>
+        `:::banner\n::banner-title[Title]\n::banner-image{src="${src}"}\n:::\n\nAfter`;
+    const pressKey = (editor: EditorView, key: string, ctrlKey = false) => {
+        const event = new KeyboardEvent('keydown', {key, ctrlKey, bubbles: true, cancelable: true});
+        editor.dom.dispatchEvent(event);
+        return event.defaultPrevented;
+    };
+
+    it.each(['/a.png', ''])('should select the banner image %j on Delete before it', (src) => {
+        const editor = createNodeView(imageBanner(src));
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 7)));
+        expect(pressKey(editor, 'Delete')).toBe(true);
+        const {selection} = editor.state;
+        expect(selection instanceof NodeSelection && selection.node.type.name).toBe(
+            bannerImageTokenName,
+        );
+    });
+
+    it.each([
+        ['Backspace', false],
+        ['Delete', false],
+        ['Backspace', true],
+    ])('should remove the picture, then the selected banner image on %s', (key, ctrlKey) => {
+        const editor = createNodeView(imageBanner('/a.png'));
+        editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 8)));
+        expect(pressKey(editor, key, ctrlKey)).toBe(true);
+        const {selection} = editor.state;
+        expect(selection instanceof NodeSelection && selection.node.attrs.src).toBeNull();
+        expect(selection.from).toBe(8);
+        pressKey(editor, key, ctrlKey);
+        expect(editor.state.doc.toString()).toBe(
+            'doc(banner(g_md_banner_title("Title")), paragraph("After"))',
+        );
+    });
+
     it('should remove the buttons one by one and leave the row on Ctrl-Backspace', () => {
         const deps = new ExtensionsManager({
             extensions: (builder) =>

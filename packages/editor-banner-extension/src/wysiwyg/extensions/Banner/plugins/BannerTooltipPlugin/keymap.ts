@@ -11,6 +11,7 @@ import {
     selectButtonBefore,
 } from '../../../Button/commands';
 import {
+    clearBannerImage,
     crossBannerEdge,
     deleteSelectedBanner,
     leaveBanner,
@@ -32,8 +33,13 @@ const focusToolbar =
         return true;
     };
 
-const backspace = chainCommands(deleteSelectedBanner, removeBannerBackward, crossBannerEdge(-1));
-const deleteForward = chainCommands(deleteSelectedBanner, crossBannerEdge(1));
+const backspace = chainCommands(
+    deleteSelectedBanner,
+    clearBannerImage,
+    removeBannerBackward,
+    crossBannerEdge(-1),
+);
+const deleteForward = chainCommands(deleteSelectedBanner, clearBannerImage, crossBannerEdge(1));
 // The Button extension handles the keys without a modifier.
 const backspaceWithModifier = chainCommands(
     backspace,

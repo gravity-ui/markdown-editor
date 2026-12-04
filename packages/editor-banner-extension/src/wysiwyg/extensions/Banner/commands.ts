@@ -343,10 +343,15 @@ function bannerDepthOf($pos: ResolvedPos, type: NodeType) {
     return depth;
 }
 
+/** Delete right before a banner selects it, and inside the banner, right before its image. */
+const selectedByDelete = (node: Node | null, inside: boolean) =>
+    !inside || node?.type.name === bannerImageTokenName;
+
 /**
  * Backspace (`dir` -1) and Delete (`dir` 1) at the edge of a banner part or of the banner move
  * the cursor to the nearest text in their direction and move no content; Delete right before
- * the banner selects it, as a note. An empty line next to the banner is removed.
+ * the banner selects it, as a note, and right before its image selects the image, as a button.
+ * An empty line next to the banner is removed.
  */
 export const crossBannerEdge =
     (dir: -1 | 1): Command =>
@@ -371,13 +376,26 @@ export const crossBannerEdge =
             if (emptyLine) tr.delete($cursor.before(), $cursor.after());
             const $pos = tr.doc.resolve(tr.mapping.map($cut.pos));
             const selection =
-                !inside && dir > 0
+                dir > 0 && selectedByDelete($cut.nodeAfter, inside)
                     ? NodeSelection.create(tr.doc, $pos.pos)
                     : (Selection.findFrom($pos, dir, true) ?? Selection.near($pos, dir));
             dispatch(tr.setSelection(selection).scrollIntoView());
         }
         return true;
     };
+
+/**
+ * Backspace and Delete on a selected banner image remove its picture first, as its delete button;
+ * the image stays selected, and the next press removes the empty image.
+ */
+export const clearBannerImage: Command = (state, dispatch) => {
+    const {selection} = state;
+    return (
+        selection instanceof NodeSelection &&
+        Boolean(selection.node.attrs.src) &&
+        setBannerImage(selection.from, null)(state, dispatch)
+    );
+};
 
 /**
  * The core tooltip turns a selected banner into a selection of all its text, which the default

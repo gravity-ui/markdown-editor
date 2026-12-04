@@ -108,7 +108,7 @@ The description uses the same Markdown parser as the page. Underlining with `++`
 :::
 ```
 
-A missing or rejected `src` hides the image. Provide `alt` text for an informative image. Leave it empty for a decorative image. The quoted tooltip is optional. Existing `::banner-image{src="…" alt="…" title="…"}` directives are also supported.
+A missing or rejected `src` leaves an empty image frame. Provide `alt` text for an informative image. Leave it empty for a decorative image. The quoted tooltip is optional. Existing `::banner-image{src="…" alt="…" title="…"}` directives are also supported.
 
 Use an absolute URL in Diplodoc builds. The asset pipeline skips banner images.
 
