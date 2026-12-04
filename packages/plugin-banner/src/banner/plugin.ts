@@ -8,6 +8,7 @@ import type {PluginSimple} from 'markdown-it';
 import type Core from 'markdown-it/lib/parser_core';
 import type Renderer from 'markdown-it/lib/renderer';
 
+import {type SlotMatch, outsideRule, slotsRule} from '../slots';
 import {normalizeLinkUrl} from '../url';
 
 import {bannerAttrs, bannerImageAttrs, bannerTitleAttrs} from './attrs';
@@ -16,6 +17,7 @@ import {
     bannerContentTokenName,
     bannerImageFrameClassName,
     bannerImageTokenName,
+    bannerParts,
     bannerTitleTokenName,
     bannerTokenName,
 } from './const';
@@ -74,6 +76,21 @@ const hideEmptyContent: Core.RuleCore = ({tokens}) => {
     });
 };
 
+const isPart =
+    (...parts: readonly string[]): SlotMatch =>
+    ([open]) =>
+        parts.includes(open.type.replace(/_open$/, ''));
+
+const keepBannerParts = slotsRule(
+    bannerTokenName,
+    bannerParts.map((part) => ({match: isPart(part), limit: part === 'paragraph' ? Infinity : 1})),
+);
+
+const dropPartsOutsideBanner = outsideRule(
+    bannerTokenName,
+    isPart(...bannerParts.filter((part) => part !== 'paragraph')),
+);
+
 export const bannerPlugin: PluginSimple = (md) => {
     md.use(directiveParser());
     registerContainerDirective(md, {
@@ -97,6 +114,8 @@ export const bannerPlugin: PluginSimple = (md) => {
         },
     });
     registerLeafBlockDirective(md, 'banner-image', bannerImageHandler);
+    md.core.ruler.push(`${bannerTokenName}_outside`, dropPartsOutsideBanner);
+    md.core.ruler.push(`${bannerTokenName}_parts`, keepBannerParts);
     md.core.ruler.push(`${bannerContentTokenName}_hide_empty`, hideEmptyContent);
     const {rules} = md.renderer;
     rules[bannerImageTokenName] = renderBannerImage;
