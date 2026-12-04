@@ -8,6 +8,8 @@ type YfmTableActionKind =
     | 'remove-table'
     | 'remove-column'
     | 'remove-row'
+    | 'duplicate-row'
+    | 'duplicate-column'
     | 'add-column-before'
     | 'add-column-after'
     | 'add-row-before'
@@ -175,6 +177,8 @@ class YfmTable {
             'add-row-before': page.getByTestId('g-md-yfm-table-action-add-row-before'),
             'remove-column': page.getByTestId('g-md-yfm-table-action-remove-column'),
             'remove-row': page.getByTestId('g-md-yfm-table-action-remove-row'),
+            'duplicate-row': page.getByTestId('g-md-yfm-table-action-duplicate-row'),
+            'duplicate-column': page.getByTestId('g-md-yfm-table-action-duplicate-column'),
             'remove-table': page.getByTestId('g-md-yfm-table-action-remove-table'),
             'header-toggle': page.getByTestId('g-md-yfm-table-row-header-toggle'),
             'row-cell-bg-open': page.getByTestId('g-md-yfm-table-row-cell-bg'),
@@ -269,13 +273,13 @@ class YfmTable {
         await menu.waitFor({state: 'visible'});
         const actionKey: YfmTableActionKind =
             menuType === 'row' ? 'row-cell-bg-open' : 'column-cell-bg-open';
-        await menu.locator(this.cellMenuActions[actionKey]).hover();
+        await menu.locator(this.cellMenuActions[actionKey]).hover({scroll: 'none'});
         await this.cellBgPaletteLocator.waitFor({state: 'visible'});
     }
 
     async selectCellBg(menuType: YfmTableCellMenuType, swatchLabel: string) {
         await this.openCellBgPalette(menuType);
-        await this.getCellBgSwatchLocator(swatchLabel).click();
+        await this.getCellBgSwatchLocator(swatchLabel).click({scroll: 'none'});
     }
 
     async closeMenu(menuType: YfmTableCellMenuType) {
