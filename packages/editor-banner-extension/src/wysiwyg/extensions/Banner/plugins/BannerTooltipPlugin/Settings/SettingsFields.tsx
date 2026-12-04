@@ -21,7 +21,7 @@ const buttonLabels = ['button-1', 'button-2', 'button-3'] as const;
 export type PartsControls = {
     value: BannerParts;
     onPartChange: (part: BannerPart, enabled: boolean) => void;
-    onButtonChange?: (enabled: boolean) => void;
+    onButtonChange?: (index: number, enabled: boolean) => void;
 };
 
 type SettingsFieldsProps = {parts: PartsControls; background: BackgroundControls};
@@ -29,11 +29,11 @@ type SettingsFieldsProps = {parts: PartsControls; background: BackgroundControls
 // The alignment does not work yet, so it is disabled.
 export function SettingsFields({parts, background}: SettingsFieldsProps) {
     const {value, onPartChange, onButtonChange} = parts;
-    // A loaded banner can have more buttons than switches; the last switch removes the last button.
-    const lastButton = Math.min(value.buttons, buttonLabels.length) - 1;
     const handleTitleUpdate = (enabled: boolean) => onPartChange('title', enabled);
     const handleContentUpdate = (enabled: boolean) => onPartChange('content', enabled);
     const handleImageUpdate = (enabled: boolean) => onPartChange('image', enabled);
+    const handleButtonUpdate = (index: number) => (enabled: boolean) =>
+        onButtonChange?.(index, enabled);
     return (
         <>
             <Divider />
@@ -94,14 +94,15 @@ export function SettingsFields({parts, background}: SettingsFieldsProps) {
             </SettingsSection>
             <Divider />
             <SettingsSection title={i18n('buttons')}>
-                {/* Buttons go in order: only the next one is added, only the last one removed. */}
+                {/* A switch matches a button by its position: only the next one is added,
+                    and the buttons after a removed one move up. */}
                 {buttonLabels.map((label, index) => (
                     <SettingsSwitch
                         key={label}
                         label={i18n(label)}
                         checked={index < value.buttons}
-                        disabled={!onButtonChange || index > value.buttons || index < lastButton}
-                        onUpdate={onButtonChange}
+                        disabled={!onButtonChange || index > value.buttons}
+                        onUpdate={handleButtonUpdate(index)}
                     />
                 ))}
             </SettingsSection>

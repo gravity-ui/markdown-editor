@@ -10,7 +10,7 @@ import {ButtonSpecs} from '../Button/ButtonSpecs';
 
 import {BannerSpecs} from './BannerSpecs';
 import {type RemovedParts, toggleBannerButton, toggleBannerPart} from './commands';
-import type {BannerPart} from './parts';
+import {type BannerPart, bannerParts} from './parts';
 
 const {markupParser, serializer} = new ExtensionsManager({
     extensions: (builder) =>
@@ -29,10 +29,12 @@ function createView(markup: string) {
     removed = new Map();
 }
 
-function toggle(part: BannerPart | 'button', enabled = true) {
+/** A button is added as the next one and removed from the end, or at `index`. */
+function toggle(part: BannerPart | 'button', enabled = true, index?: number) {
+    const {buttons} = bannerParts(view.state.doc.child(0));
     const command =
         part === 'button'
-            ? toggleBannerButton(0, enabled, removed)
+            ? toggleBannerButton(0, index ?? (enabled ? buttons : buttons - 1), enabled, removed)
             : toggleBannerPart(0, part, enabled, removed);
     return command(view.state, view.dispatch, view);
 }
@@ -137,6 +139,20 @@ describe('Banner parts', () => {
         toggle('button', false);
         expect(markup()).toBe(banner(title));
         expect(toggle('button', false)).toBe(false);
+    });
+
+    it('should remove any button and bring back only the last one', () => {
+        const source = banner(title, `${button1} ${button2} ${customButton}`);
+        createView(source);
+        expect(toggle('button', true, 0)).toBe(false);
+        toggle('button', false);
+        toggle('button');
+        expect(markup()).toBe(source);
+        // A button turned off out of order moves the next ones up, and the switch adds a new one.
+        toggle('button', false, 0);
+        expect(markup()).toBe(banner(title, `${button2} ${customButton}`));
+        toggle('button');
+        expect(markup()).toBe(banner(title, `${button2} ${customButton} ${button3}`));
     });
 
     it('should bring back a removed button with its label, link and style', () => {

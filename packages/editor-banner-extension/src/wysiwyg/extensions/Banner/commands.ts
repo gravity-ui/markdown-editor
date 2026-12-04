@@ -201,7 +201,7 @@ const isSpace = (node: Node | null | undefined): node is Node =>
 
 /**
  * The parts and the buttons removed by the settings of each banner, to bring them back unchanged.
- * A button is stored under its index.
+ * A button is stored under its index; a button turned off out of order clears the stored ones.
  * An entry stays after a restore, so the part also comes back after an undo of the restore.
  */
 export type RemovedParts = Map<BannerPart | number, readonly Node[]>;
@@ -237,28 +237,50 @@ export const toggleBannerPart = (
     });
 
 /**
- * Turns the last button on or off. A new button goes to the last row after a space,
- * or to a new row after the text; a row left without buttons is removed.
+ * Turns the button at `index` on or off. Only the next button is turned on: it goes to the last
+ * row after a space, or to a new row after the text. Any button is turned off, with the space
+ * that separates it; a row left without buttons is removed. Only the last button turned off
+ * comes back: after another one the buttons move up, and the next switch adds a new button.
  */
-export const toggleBannerButton = (pos: number, enabled: boolean, removed: RemovedParts): Command =>
+export const toggleBannerButton = (
+    pos: number,
+    index: number,
+    enabled: boolean,
+    removed: RemovedParts,
+): Command =>
     bannerCommand(pos, ({tr, banner, parts: {buttons, image}}) => {
         const {schema} = tr.doc.type;
-        const last = buttons[buttons.length - 1];
         if (!enabled) {
-            if (!last) return false;
-            removed.set(buttons.length - 1, [last.node]);
-            if (buttons.some((item) => item !== last && item.row.pos === last.row.pos)) {
-                const before = tr.doc.resolve(last.pos).nodeBefore;
-                tr.delete(last.pos - (isSpace(before) ? before.nodeSize : 0), endOf(last));
+            const button = buttons[index];
+            if (!button) return false;
+            if (index === buttons.length - 1) {
+                removed.set(index, [button.node]);
             } else {
-                removeChildren(tr, banner, pos, [last.row]);
+                for (const key of removed.keys()) if (typeof key === 'number') removed.delete(key);
+            }
+            if (buttons.some((item) => item !== button && item.row.pos === button.row.pos)) {
+                const before = tr.doc.resolve(button.pos).nodeBefore;
+                const after = tr.doc.resolve(endOf(button)).nodeAfter;
+                if (isSpace(before)) {
+                    tr.delete(button.pos - before.nodeSize, endOf(button));
+                } else {
+                    tr.delete(button.pos, endOf(button) + (isSpace(after) ? after.nodeSize : 0));
+                }
+            } else {
+                removeChildren(tr, banner, pos, [button.row]);
             }
             return true;
         }
-        if (buttons.length >= bannerButtonStyles.length || !buttonNodeType(schema)) return false;
+        if (
+            index !== buttons.length ||
+            index >= bannerButtonStyles.length ||
+            !buttonNodeType(schema)
+        ) {
+            return false;
+        }
         const button =
-            removed.get(buttons.length)?.[0] ??
-            buttonNodeType(schema).create(bannerButtonStyles[buttons.length]);
+            removed.get(index)?.[0] ?? buttonNodeType(schema).create(bannerButtonStyles[index]);
+        const last = buttons[index - 1];
         if (last) {
             const gap = isSpace(last.row.node.lastChild) ? [] : [schema.text(' ')];
             tr.insert(endOf(last.row) - 1, [...gap, button]);

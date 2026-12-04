@@ -482,14 +482,16 @@ Read the **guide** and open the [portal](/portal).
         await banner.toggle('Button 2').press('Space');
         await expect(banner.toggle('Button 2')).toBeChecked();
         await expect(banner.toggle('Button 3')).toBeEnabled();
-        // Only the last button can be removed.
-        await expect(banner.toggle('Button 1')).toBeDisabled();
         await expect
             .poll(markup)
             .toContain(
                 ':button[Button]{view="action" color="blue"} :button[Button]{view="normal" color="gray"}',
             );
-        await banner.clickToggle('Button 2');
+        // Any button can be removed: the buttons after it move up.
+        await banner.clickToggle('Button 1');
+        await expect(banner.toggle('Button 1')).toBeChecked();
+        await expect(banner.toggle('Button 2')).not.toBeChecked();
+        await expect.poll(markup).not.toContain('view="action"');
         await banner.clickToggle('Button 1');
         await expect(banner.toggle('Button 1')).not.toBeChecked();
         await expect.poll(markup).not.toContain(':button');

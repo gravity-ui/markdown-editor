@@ -72,8 +72,8 @@ export function BannerToolbar({
     const uploadImage = fileUploadHandler && imageUploader(fileUploadHandler, parser);
     const handlePartChange: PartsControls['onPartChange'] = (part, enabled) =>
         run(toggleBannerPart(pos, part, enabled, removedPartsOf(block)));
-    const handleButtonChange = (enabled: boolean) =>
-        run(toggleBannerButton(pos, enabled, removedPartsOf(block)));
+    const handleButtonChange: PartsControls['onButtonChange'] = (index, enabled) =>
+        run(toggleBannerButton(pos, index, enabled, removedPartsOf(block)));
     const parts: PartsControls = {
         value: bannerParts(node),
         onPartChange: handlePartChange,

@@ -539,7 +539,7 @@ describe('Banner extension', () => {
 
     it('should not add a button without the Button extension', () => {
         const editor = createNodeView(':::banner\n:::');
-        expect(run(editor, toggleBannerButton(0, true, new Map()))).toBe(false);
+        expect(run(editor, toggleBannerButton(0, 0, true, new Map()))).toBe(false);
     });
 
     it('should keep the typed text inside a banner inserted into an empty document', () => {
