@@ -8,6 +8,7 @@ import {
     Bold,
     Clipboard,
     History,
+    HorizontalRule,
     ReactRenderStorage,
     ReactRendererExtension,
     Selection as SelectionExtension,
@@ -93,6 +94,15 @@ function createView(markup = ':::banner\n:::') {
 }
 
 const inBanner = (markup: string) => `:::banner{height="s" width="m"}\n\n${markup}\n\n:::`;
+
+function typeText(editor: EditorView, typed: string) {
+    for (const text of typed) {
+        const {from, to} = editor.state.selection;
+        if (!editor.someProp('handleTextInput', (handle) => handle(editor, from, to, text))) {
+            editor.dispatch(editor.state.tr.insertText(text, from, to));
+        }
+    }
+}
 
 function run(editor: EditorView, command: Command) {
     return command(editor.state, editor.dispatch, editor);
@@ -356,6 +366,20 @@ describe('Banner extension', () => {
             () => [
                 schema.nodes[bannerTitleTokenName].create(),
                 schema.nodes[bannerTitleTokenName].create(),
+            ],
+        ],
+        [
+            'an image before the title',
+            () => [
+                schema.nodes[bannerImageTokenName].create(),
+                schema.nodes[bannerTitleTokenName].create(),
+            ],
+        ],
+        [
+            'two images',
+            () => [
+                schema.nodes[bannerImageTokenName].create(),
+                schema.nodes[bannerImageTokenName].create(),
             ],
         ],
     ])('should reject %s in the banner schema', (_, content) => {
@@ -802,6 +826,97 @@ describe('Banner extension', () => {
         expect(['undo', 'bold', 'quote'].filter((name) => actions[name].isEnable())).toEqual(
             expected,
         );
+    });
+
+    function selectBannerPart(markup: string, part = bannerImageTokenName) {
+        const deps = new ExtensionsManager({
+            extensions: (builder) =>
+                builder
+                    .use(BaseSchemaSpecs, {})
+                    .use(ReactRendererExtension, new ReactRenderStorage())
+                    .use(History, {})
+                    .use(HorizontalRule, {})
+                    .use(Clipboard, {})
+                    .use(Banner),
+        }).build();
+        view = new EditorView(document.createElement('div'), {
+            state: EditorState.create({
+                schema: deps.schema,
+                doc: deps.markupParser.parse(inBanner(markup)),
+                plugins: deps.plugins,
+            }),
+        });
+        // A history entry for `undo`.
+        run(view, setBannerDimension(0, 'height', 'l'));
+        let pos = 0;
+        view.state.doc.descendants((node, nodePos) => {
+            if (node.type.name === part) pos = nodePos;
+        });
+        view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)));
+        return {editor: view, rawActions: deps.rawActions};
+    }
+
+    it('should disable the actions that replace the selected banner image with a block', () => {
+        const {editor, rawActions} = selectBannerPart('::banner-image[Team](/team.png)');
+        const actions = bindActions(rawActions)(editor);
+        expect(['undo', 'hRule'].filter((name) => actions[name].isEnable())).toEqual(['undo']);
+    });
+
+    it.each<[string, Command, string]>([
+        ['Enter', baseKeymap.Enter, bannerImageTokenName],
+        [
+            'paste',
+            (_state, _dispatch, editor) => {
+                const clipboardData = {
+                    getData: (type: string) => (type === 'text/plain' ? 'Pasted' : ''),
+                    types: ['text/plain'],
+                    files: [],
+                    items: [],
+                };
+                const event = {clipboardData, preventDefault() {}} as unknown as ClipboardEvent;
+                return Boolean(
+                    editor?.someProp('handleDOMEvents', (handlers) =>
+                        handlers.paste?.(editor, event),
+                    ),
+                );
+            },
+            'paragraph("Pasted")',
+        ],
+    ])('should keep the banner whole on %s over the selected banner image', (_, command, last) => {
+        const {editor} = selectBannerPart(
+            '::banner-image[Team](/team.png)\n\n::banner-title[Title]',
+        );
+        run(editor, command);
+        expect(editor.state.doc.toString()).toBe(
+            `doc(banner(${bannerTitleTokenName}("Title"), ${last}))`,
+        );
+    });
+
+    it('should ignore typing over the selected banner image', () => {
+        const {editor} = selectBannerPart(
+            '::banner-image[Team](/team.png)\n\n::banner-title[Title]',
+        );
+        const before = editor.state.doc;
+        typeText(editor, 'x');
+        expect(editor.state.doc.eq(before)).toBe(true);
+    });
+
+    it('should keep the banner whole on typing over the selected banner title', () => {
+        const {editor} = selectBannerPart(
+            '::banner-title[Title]\n\n:::banner-content\nDescription\n:::',
+            bannerTitleTokenName,
+        );
+        const before = editor.state.doc;
+        editor.dispatch(editor.state.tr.insertText('x'));
+        expect(editor.state.doc.eq(before)).toBe(true);
+    });
+
+    it('should delete the selected banner image on Backspace', () => {
+        const {editor} = selectBannerPart(
+            '::banner-image[Team](/team.png)\n\n::banner-title[Title]',
+        );
+        run(editor, baseKeymap.Backspace);
+        expect(editor.state.doc.toString()).toBe(`doc(banner(${bannerTitleTokenName}("Title")))`);
     });
 
     it('should apply content DOM edits to the document', async () => {
