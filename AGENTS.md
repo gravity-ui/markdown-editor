@@ -1,5 +1,7 @@
 # AGENTS.md — gravity-ui/markdown-editor
 
+Make only the changes the task requires. Record each out-of-scope finding in a short English comment next to the relevant code. Use `FIXME:` to describe what fails and when, or `TODO:` to state the next concrete change.
+
 ## Following existing code
 
 Where this file says nothing, copy the closest existing example in the repository: folder structure, file names, names of variables, functions, types and constants, class structure, React components and hooks, styles and CSS class names, i18n keys, exports, tests, demo stories. Add a new kind of file only if the repository already has one like it.

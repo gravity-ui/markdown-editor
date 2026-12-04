@@ -10,6 +10,7 @@
   "row.remove": "Удалить строку",
   "row.remove.multiple": "Удалить строки",
   "cells.clear": "Очистить ячейки",
+  "range.duplicate": "Дублировать",
   "cells.bg": "Цвет фона",
   "cells.bg.none": "Без цвета",
   "cells.bg.grey": "Серый",
