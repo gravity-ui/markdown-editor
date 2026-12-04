@@ -524,6 +524,18 @@ describe('Banner extension', () => {
         expect(editor.state.doc.firstChild?.type.name).toBe('paragraph');
     });
 
+    it('should leave the button out of a banner inserted without the Button extension', () => {
+        const editor = createNodeView('');
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 1)));
+        expect(run(editor, insertBanner)).toBe(true);
+        expect(bannerParts(editor.state.doc.child(0))).toEqual({
+            title: true,
+            content: true,
+            image: true,
+            buttons: 0,
+        });
+    });
+
     it('should keep the typed text inside a banner inserted into an empty document', () => {
         const editor = createView('');
         editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 1)));
