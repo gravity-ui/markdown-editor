@@ -1,9 +1,15 @@
 import {isMac} from '@gravity-ui/markdown-editor';
 import type {Keymap} from '@gravity-ui/markdown-editor/core';
-import {chainCommands} from '@gravity-ui/markdown-editor/pm/commands.js';
+import {chainCommands, deleteSelection} from '@gravity-ui/markdown-editor/pm/commands.js';
 import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
 import {bannerTitleTokenName} from '@gravity-ui/markdown-plugin-banner';
 
+import {
+    deleteCharAfterInButtonRow,
+    deleteCharBeforeInButtonRow,
+    selectButtonAfter,
+    selectButtonBefore,
+} from '../../../Button/commands';
 import {crossBannerEdge, removeBannerBackward} from '../../commands';
 
 import {bannerTitleToolbars} from './BannerTitleToolbar';
@@ -23,15 +29,30 @@ const focusToolbar =
 
 const backspace = chainCommands(removeBannerBackward, crossBannerEdge(-1));
 const deleteForward = crossBannerEdge(1);
+// The Button extension handles the keys without a modifier.
+const backspaceWithModifier = chainCommands(
+    deleteSelection,
+    backspace,
+    selectButtonBefore,
+    deleteCharBeforeInButtonRow,
+);
+const deleteWithModifier = chainCommands(
+    deleteSelection,
+    deleteForward,
+    selectButtonAfter,
+    deleteCharAfterInButtonRow,
+);
 
 /** Every key that deletes, so the browser never deletes across the edge of a part on its own. */
 function deleteKeys(): Keymap {
-    const keys: Keymap = {};
-    for (const modifier of ['', 'Shift-', 'Mod-', 'Alt-', 'Ctrl-', 'Ctrl-Alt-']) {
-        keys[`${modifier}Backspace`] = backspace;
-        keys[`${modifier}Delete`] = deleteForward;
+    const keys: Keymap = {Backspace: backspace, Delete: deleteForward};
+    for (const modifier of ['Shift-', 'Mod-', 'Alt-', 'Ctrl-', 'Ctrl-Alt-']) {
+        keys[`${modifier}Backspace`] = backspaceWithModifier;
+        keys[`${modifier}Delete`] = deleteWithModifier;
     }
-    if (isMac()) Object.assign(keys, {'Ctrl-h': backspace, 'Ctrl-d': deleteForward});
+    if (isMac()) {
+        Object.assign(keys, {'Ctrl-h': backspaceWithModifier, 'Ctrl-d': deleteWithModifier});
+    }
     return keys;
 }
 

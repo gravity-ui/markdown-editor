@@ -41,6 +41,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import {insertBanner as insertBannerMarkup} from '../../../markup/commands/insertBanner';
 import {nodeUploadPlugin, uploadNodeFile} from '../../plugins/NodeUploadPlugin';
+import {Button} from '../Button';
 import {ButtonSpecs} from '../Button/ButtonSpecs';
 
 import {BannerSpecs, bannerNodeName} from './BannerSpecs';
@@ -230,6 +231,43 @@ describe('Banner extension', () => {
         expect(event.defaultPrevented).toBe(true);
         expect(editor.state.doc.eq(doc)).toBe(true);
         expect(editor.state.selection.head).toBe(next);
+    });
+
+    it('should remove the buttons one by one and leave the row on Ctrl-Backspace', () => {
+        const deps = new ExtensionsManager({
+            extensions: (builder) =>
+                builder
+                    .use(BaseSchemaSpecs, {})
+                    .use(ReactRendererExtension, new ReactRenderStorage())
+                    .use(Banner)
+                    .use(Button)
+                    .use(BaseKeymap),
+        }).build();
+        const markup =
+            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:button[A]{view="action" color="blue"} :button[B]{view="normal" color="gray"}\n:::';
+        view = new EditorView(document.createElement('div'), {
+            state: EditorState.create({
+                schema: deps.schema,
+                doc: deps.markupParser.parse(markup),
+                plugins: deps.plugins,
+            }),
+            nodeViews: deps.nodeViews,
+        });
+        const editor = view;
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 27)));
+        for (let press = 0; press < 6; press++) {
+            const event = new KeyboardEvent('keydown', {
+                key: 'Backspace',
+                ctrlKey: true,
+                bubbles: true,
+                cancelable: true,
+            });
+            editor.dom.dispatchEvent(event);
+            expect(event.defaultPrevented).toBe(true);
+        }
+        expect(deps.serializer.serialize(editor.state.doc)).not.toContain(':button');
+        expect(editor.state.doc.textContent).toBe('TitleDescription');
+        expect(editor.state.selection.head).toBe(21);
     });
 
     it('should remove an empty line after a banner on Backspace', () => {

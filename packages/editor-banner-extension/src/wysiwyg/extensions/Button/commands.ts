@@ -4,7 +4,7 @@ import type {ButtonModel} from '@gravity-ui/markdown-plugin-banner';
 
 import {changedAttrs} from '../../utils/attrs';
 
-import {buttonNodeType} from './ButtonSpecs';
+import {buttonNodeType, isButtonRow} from './ButtonSpecs';
 
 export const setButtonAttrs =
     (pos: number, attrs: Partial<ButtonModel & {label: string}>): Command =>
@@ -38,3 +38,23 @@ const selectButtonNear =
 
 export const selectButtonBefore = selectButtonNear(-1);
 export const selectButtonAfter = selectButtonNear(1);
+
+/**
+ * Backspace and Delete with a modifier remove one character in a row of buttons, as without it:
+ * the browser deletes a word or a line next to a button unreliably.
+ */
+const deleteCharInButtonRow =
+    (dir: -1 | 1): Command =>
+    (state, dispatch) => {
+        const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
+        if (!$cursor || !isButtonRow($cursor.parent)) return false;
+        if (!(dir < 0 ? $cursor.nodeBefore : $cursor.nodeAfter)?.isText) return false;
+        if (dispatch) {
+            const from = dir < 0 ? $cursor.pos - 1 : $cursor.pos;
+            dispatch(state.tr.delete(from, from + 1).scrollIntoView());
+        }
+        return true;
+    };
+
+export const deleteCharBeforeInButtonRow = deleteCharInButtonRow(-1);
+export const deleteCharAfterInButtonRow = deleteCharInButtonRow(1);
