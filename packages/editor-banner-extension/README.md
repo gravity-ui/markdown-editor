@@ -82,7 +82,7 @@ const editor = useMarkdownEditor({
 Register `buttonPlugin` from `@gravity-ui/markdown-plugin-banner` in the Markdown preview.
 
 A button is an inline node: `:button[Read more](/page){view="action" color="blue"}`.
-The button is an atom: a click on it, or Enter while it is selected, opens the settings window under it.
+The button is an atom: its selection shows the settings window under it, and the focus stays in the editor. A click on the button, or Enter while it is selected, moves the focus into the window.
 The window holds the label field, the style list with a preview of the style under the pointer, the link field, and the "Open in a new tab" switch.
 The label is plain text without formatting. Each change is a separate undo step.
 The link field shows an error for an address that the Markdown parser of the editor rejects, such as `javascript:`, and keeps the previous address.

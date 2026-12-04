@@ -7,7 +7,11 @@ import {type LinkParser, buttonAttrs} from '@gravity-ui/markdown-plugin-banner';
 import {syncDomAttrs} from '../../../utils/nodeview';
 import {ButtonNodeAttr} from '../ButtonSpecs';
 import {buttonLabel} from '../ButtonSpecs/utils';
-import {hasButtonSettings, setButtonSettingsOpen} from '../plugins/ButtonSettingsPlugin';
+import {
+    type ButtonSettingsWindow,
+    buttonSettingsWindow,
+    setButtonSettingsOpen,
+} from '../plugins/ButtonSettingsPlugin';
 
 import {ButtonSettings} from './components/ButtonSettings';
 
@@ -26,7 +30,7 @@ export class WButtonNodeView implements NodeView {
     private readonly getPos: GetPos;
     private readonly parser: LinkParser;
     private attrs: DomAttrs = {};
-    private settingsOpen = false;
+    private settingsWindow: ButtonSettingsWindow | undefined;
     private settings: RenderItem | null = null;
 
     constructor(
@@ -109,8 +113,8 @@ export class WButtonNodeView implements NodeView {
     };
 
     private renderSettings(decorations: readonly Decoration[]) {
-        this.settingsOpen = hasButtonSettings(decorations);
-        if (this.settingsOpen && !this.settings) {
+        this.settingsWindow = buttonSettingsWindow(decorations);
+        if (this.settingsWindow && !this.settings) {
             this.settings = getReactRendererFromState(this.view.state).createItem(
                 'button-settings',
                 () => this.renderSettingsWindow(),
@@ -120,7 +124,7 @@ export class WButtonNodeView implements NodeView {
     }
 
     private renderSettingsWindow() {
-        if (!this.settingsOpen) return null;
+        if (!this.settingsWindow) return null;
         return (
             <ErrorLoggerBoundary>
                 <ButtonSettings
@@ -129,6 +133,7 @@ export class WButtonNodeView implements NodeView {
                     getPos={this.getPos}
                     anchor={this.dom}
                     parser={this.parser}
+                    focus={this.settingsWindow.focus}
                     onClose={this.handleSettingsClose}
                 />
             </ErrorLoggerBoundary>
