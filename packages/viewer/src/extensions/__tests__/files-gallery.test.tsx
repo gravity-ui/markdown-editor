@@ -1,7 +1,7 @@
 import {type ReactNode, StrictMode} from 'react';
 
 import {type GalleryItemProps, GalleryProvider} from '@gravity-ui/components';
-import {MobileProvider, ThemeProvider} from '@gravity-ui/uikit';
+import {Provider} from '@gravity-ui/uikit';
 import {createPortal} from 'react-dom';
 import {type Root, createRoot} from 'react-dom/client';
 import {afterEach, assert, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -169,9 +169,9 @@ describe('FilesGallery', () => {
             render(
                 <MarkdownViewer html={html}>
                     {first && <FilesGallery />}
-                    <ThemeProvider lang="ru">
+                    <Provider lang="ru">
                         <FilesGallery />
-                    </ThemeProvider>
+                    </Provider>
                 </MarkdownViewer>,
             );
 
@@ -786,11 +786,9 @@ describe('FilesGallery', () => {
     async function render(children: ReactNode, {mobile = false, lang = 'en'} = {}) {
         await act(async () => {
             root.render(
-                <ThemeProvider lang={lang}>
-                    <MobileProvider mobile={mobile}>
-                        <GalleryProvider>{children}</GalleryProvider>
-                    </MobileProvider>
-                </ThemeProvider>,
+                <Provider lang={lang} mobile={mobile}>
+                    <GalleryProvider>{children}</GalleryProvider>
+                </Provider>,
             );
         });
     }

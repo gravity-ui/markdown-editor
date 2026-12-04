@@ -22,8 +22,6 @@ See the [UIkit migration guide](https://github.com/gravity-ui/uikit/blob/main/do
 
 ## Page Constructor integration
 
-Page Constructor support is retained with Page Constructor 9 and the Diplodoc Page Constructor extension 0.14. These compatible releases must be published before the dependency locks can be refreshed for this migration.
+This step keeps the published Page Constructor 7 and Diplodoc extension 0.13 used on main. Page Constructor 7 declares a UIkit 7 peer. Full Page Constructor support with UIkit 8 requires the next migration step to Transform 5 and Page Constructor 9.
 
-The Page Constructor extension requires Node.js 24 or later. Its previous Diplodoc dependency supported Node.js 18; Node.js 18 through 23 are no longer supported for this integration.
-
-Update the dependencies together with UIKit 8. Previous Page Constructor releases require UIKit 7 and components 4, which imports the removed legacy Popover. Existing page content, contrast button themes, WYSIWYG editing, and split preview remain supported.
+The editor Page Constructor extension requires Node.js 24 or later.
