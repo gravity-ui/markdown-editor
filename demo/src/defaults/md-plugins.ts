@@ -6,18 +6,19 @@ import {transform as latex} from '@diplodoc/latex-extension';
 import {transform as mermaid} from '@diplodoc/mermaid-extension';
 import {transform as yfmPageConstructor} from '@diplodoc/page-constructor-extension/plugin/csr';
 import {transform as yfmTabs} from '@diplodoc/tabs-extension';
-import anchors from '@diplodoc/transform/lib/plugins/anchors';
-import checkbox from '@diplodoc/transform/lib/plugins/checkbox';
-import code from '@diplodoc/transform/lib/plugins/code';
-import deflist from '@diplodoc/transform/lib/plugins/deflist';
-import imsize from '@diplodoc/transform/lib/plugins/imsize';
-import meta from '@diplodoc/transform/lib/plugins/meta';
-import monospace from '@diplodoc/transform/lib/plugins/monospace';
-import notes from '@diplodoc/transform/lib/plugins/notes';
-import sup from '@diplodoc/transform/lib/plugins/sup';
-import yfmTable from '@diplodoc/transform/lib/plugins/table';
-import type {YfmTablePluginOptions} from '@diplodoc/transform/lib/plugins/table/types';
-import video from '@diplodoc/transform/lib/plugins/video';
+import anchors from '@diplodoc/transform/plugins/anchors';
+import checkbox from '@diplodoc/transform/plugins/checkbox';
+import code from '@diplodoc/transform/plugins/code';
+import deflist from '@diplodoc/transform/plugins/deflist';
+import imsize from '@diplodoc/transform/plugins/imsize';
+import meta from '@diplodoc/transform/plugins/meta';
+import monospace from '@diplodoc/transform/plugins/monospace';
+import notes from '@diplodoc/transform/plugins/notes';
+import sup from '@diplodoc/transform/plugins/sup';
+import yfmTable from '@diplodoc/transform/plugins/table';
+import type {YfmTablePluginOptions} from '@diplodoc/transform/plugins/table/types';
+import video from '@diplodoc/transform/plugins/video';
+import type {MarkdownItPluginCb} from '@diplodoc/transform/types';
 import {type RenderPreviewParams, colorClassName} from '@gravity-ui/markdown-editor';
 import {emojiDefs} from '@gravity-ui/markdown-editor/_/bundle/emoji.js';
 import color from '@gravity-ui/markdown-editor/markdown-it/color';
@@ -26,7 +27,6 @@ import ins from '@gravity-ui/markdown-editor/markdown-it/ins';
 import mark from '@gravity-ui/markdown-editor/markdown-it/mark';
 import sub from '@gravity-ui/markdown-editor/markdown-it/sub';
 import {bannerPlugin, buttonPlugin} from '@gravity-ui/markdown-plugin-banner';
-import type {PluginWithParams} from 'markdown-it/lib';
 
 export const LATEX_RUNTIME = 'extension:latex';
 export const MERMAID_RUNTIME = 'extension:mermaid';
@@ -43,9 +43,9 @@ export type GetPluginsOptions = {
 export function getPlugins({
     directiveSyntax,
     ...options
-}: GetPluginsOptions = {}): markdownit.PluginWithParams[] {
-    const defaultPlugins: PluginWithParams[] = [
-        anchors,
+}: GetPluginsOptions = {}): MarkdownItPluginCb[] {
+    const defaultPlugins: MarkdownItPluginCb[] = [
+        (md, opts) => anchors(md, {...opts, transformLink: (url) => url}),
         code,
         yfmCut({
             bundle: false,
@@ -59,7 +59,7 @@ export function getPlugins({
         (md) => md.use(imsize, {enableInlineStyling: true}),
         meta,
         monospace,
-        notes,
+        (md, opts) => notes(md, {...opts, notesAutotitle: true}),
         sup,
         yfmTabs({
             bundle: false,
@@ -72,7 +72,7 @@ export function getPlugins({
                 },
             },
         }),
-        video,
+        (md) => video(md),
         (md, opts) =>
             yfmTable(md, {
                 ...opts,
@@ -82,20 +82,23 @@ export function getPlugins({
                 table_ignoreSplittersInInlineMath: options.table_ignoreSplittersInInlineMath,
             }),
     ];
-    const extendedPlugins = defaultPlugins.concat(
+    const extendedPlugins: MarkdownItPluginCb[] = [
+        ...defaultPlugins,
         bannerPlugin,
         buttonPlugin,
         (md) => md.use(emoji, {defs: emojiDefs}),
-        checkbox,
+        (md) => checkbox(md),
         (md) => md.use(color, {escape: true, defaultClassName: colorClassName}),
         ins,
-        latex({bundle: false, validate: false, runtime: LATEX_RUNTIME}),
+        (md) =>
+            md.use(latex({bundle: false, validate: false, runtime: LATEX_RUNTIME}), {output: ''}),
         mark,
-        mermaid({bundle: false, runtime: MERMAID_RUNTIME}),
+        (md) => md.use(mermaid({bundle: false, runtime: MERMAID_RUNTIME}), {output: ''}),
         yfmPageConstructor({bundle: false, runtime: PAGE_CONSTRUCTOR_RUNTIME}),
         sub,
         yfmHtmlBlock({
             bundle: false,
+            sandbox: 'allow-same-origin',
             runtimeJsPath: YFM_HTML_BLOCK_RUNTIME,
             head: `
                         <base target="_blank" />
@@ -104,11 +107,11 @@ export function getPlugins({
                                 margin: 0;
                                 padding: 0;
                             }
-                        </style
+                        </style>
                     `,
         }),
         foldingHeadings({bundle: false}),
-    );
+    ];
 
     return extendedPlugins;
 }

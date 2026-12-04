@@ -132,7 +132,7 @@ export const CodeBlockSpecs: ExtensionAuto<CodeBlockSpecsOptions> = (builder, op
         type: 'block',
         noCloseToken: true,
         getAttrs: (tok) => {
-            const attrs: Record<string, string | null> = {
+            const attrs: Record<string, string | number | null> = {
                 [CodeBlockNodeAttr.Markup]: tok.markup,
                 [CodeBlockNodeAttr.Line]: tok.attrGet('data-line'),
             };

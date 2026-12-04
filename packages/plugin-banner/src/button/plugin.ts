@@ -1,12 +1,12 @@
 import {directiveParser, registerInlineDirective} from '@diplodoc/directive';
-import type {PluginSimple} from 'markdown-it';
+import type {MarkdownIt} from 'markdown-it';
 
 import {normalizeLinkUrl} from '../url';
 
 import {buttonAttrs} from './attrs';
 import {buttonTokenName} from './const';
 
-export const buttonPlugin: PluginSimple = (md) => {
+export const buttonPlugin = (md: MarkdownIt) => {
     md.use(directiveParser());
     // TODO: markdown-it-directive 2.0.6 reads the label of `:button` without `[` up to a later `]`
     // and breaks `[Press the :button now](/help)`. Waiting for the package update:

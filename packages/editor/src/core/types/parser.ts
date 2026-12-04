@@ -1,6 +1,7 @@
-import type MarkdownIt from 'markdown-it';
-import type Token from 'markdown-it/lib/token';
+import type {MarkdownIt, Token} from 'markdown-it';
 import type {Node} from 'prosemirror-model';
+
+export type MarkdownItPresetName = Extract<Parameters<MarkdownIt['configure']>[0], string>;
 
 export type LinkMatch = Readonly<NonNullable<ReturnType<MarkdownIt['linkify']['match']>>[number]>;
 

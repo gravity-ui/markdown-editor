@@ -1,5 +1,4 @@
-import MarkdownIt from 'markdown-it';
-import type Token from 'markdown-it/lib/token';
+import MarkdownIt, {type MarkdownIt as MarkdownItInstance, type Token} from 'markdown-it';
 import {type Node, Schema} from 'prosemirror-model';
 import {
     schema as baseSchema,
@@ -30,7 +29,7 @@ const createTestParser = (
     }: {
         dynamicModifier?: MarkdownParserDynamicModifier;
         tokens?: Record<string, ParserToken>;
-        tokenizer?: MarkdownIt;
+        tokenizer?: MarkdownItInstance;
     } = {},
 ): Parser =>
     new MarkdownParser(

@@ -1,4 +1,4 @@
-import {generateID} from '@diplodoc/transform/lib/plugins/utils.js';
+import {generateID} from '@diplodoc/transform/plugins/utils';
 import type {Node} from 'prosemirror-model';
 import {type Command, Plugin, type PluginView, TextSelection} from 'prosemirror-state';
 import {

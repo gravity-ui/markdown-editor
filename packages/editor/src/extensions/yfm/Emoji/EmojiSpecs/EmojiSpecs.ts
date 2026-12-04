@@ -1,5 +1,4 @@
-import type {Options} from 'markdown-it-emoji';
-import emojiPlugin from 'markdown-it-emoji/bare.js';
+import {bare as emojiPlugin} from 'markdown-it-emoji';
 
 import type {ExtensionAuto} from '#core';
 
@@ -13,7 +12,7 @@ export type EmojiSpecsOptions = {
 };
 
 const EmojiSpecsExtension: ExtensionAuto<EmojiSpecsOptions> = (builder, opts) => {
-    builder.configureMd((md) => md.use<Options>(emojiPlugin, opts));
+    builder.configureMd((md) => md.use(emojiPlugin, opts));
     builder
         .addNodeSpec(EmojiConsts.NodeName, () => ({
             attrs: {[EmojiConsts.NodeAttrs.Markup]: {}},

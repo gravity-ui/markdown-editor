@@ -1,4 +1,4 @@
-import {ImsizeAttr} from '@diplodoc/transform/lib/plugins/imsize/const.js';
+import {ImsizeAttr} from '@diplodoc/transform/plugins/imsize/const';
 
 import {ImageAttr} from '../../../markdown/Image/ImageSpecs/const';
 

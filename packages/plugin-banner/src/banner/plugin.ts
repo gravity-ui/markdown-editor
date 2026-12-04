@@ -4,9 +4,7 @@ import {
     registerContainerDirective,
     registerLeafBlockDirective,
 } from '@diplodoc/directive';
-import type {PluginSimple} from 'markdown-it';
-import type Core from 'markdown-it/lib/parser_core';
-import type Renderer from 'markdown-it/lib/renderer';
+import type {MarkdownIt, RendererRule, StateCore} from 'markdown-it';
 
 import {normalizeLinkUrl} from '../url';
 
@@ -56,7 +54,7 @@ const bannerImageHandler: LeafBlockDirectiveHandler = (state, params) => {
     return true;
 };
 
-const renderBannerImage: Renderer.RenderRule = (tokens, idx, options, _env, self) =>
+const renderBannerImage: RendererRule = (tokens, idx, options, _env, self) =>
     tokens[idx].hidden
         ? ''
         : `<div class="${bannerImageFrameClassName}">${self.renderToken(tokens, idx, options)}</div>\n`;
@@ -64,7 +62,7 @@ const renderBannerImage: Renderer.RenderRule = (tokens, idx, options, _env, self
 const contentOpenTokenName = `${bannerContentTokenName}_open`;
 const contentCloseTokenName = `${bannerContentTokenName}_close`;
 
-const hideEmptyContent: Core.RuleCore = ({tokens}) => {
+const hideEmptyContent = ({tokens}: StateCore) => {
     tokens.forEach((token, idx) => {
         const close = tokens[idx + 1];
         if (token.type === contentOpenTokenName && close?.type === contentCloseTokenName) {
@@ -74,7 +72,7 @@ const hideEmptyContent: Core.RuleCore = ({tokens}) => {
     });
 };
 
-export const bannerPlugin: PluginSimple = (md) => {
+export const bannerPlugin = (md: MarkdownIt) => {
     md.use(directiveParser());
     registerContainerDirective(md, {
         name: 'banner',

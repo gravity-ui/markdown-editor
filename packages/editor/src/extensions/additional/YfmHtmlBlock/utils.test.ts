@@ -1,4 +1,4 @@
-import type {SanitizeOptions} from '@diplodoc/transform/lib/sanitize.js';
+import type {SanitizeOptions} from '@diplodoc/transform/sanitize';
 import {describe, expect, it} from 'vitest';
 
 import {getSanitizeYfmHtmlBlock, getYfmHtmlBlockOptions} from './utils'; // update the path accordingly

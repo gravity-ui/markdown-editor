@@ -1,10 +1,10 @@
-import type {PluginSimple} from 'markdown-it';
+import type {MarkdownIt} from 'markdown-it';
 
 import {matchLinkAtInlineStart} from 'src/extensions/additional/QuoteLink/QuoteLinkSpecs/md/utils';
 
 import {QuoteLinkAttr} from '..';
 
-export const moveLinkToQuoteAttributes: PluginSimple = (md) => {
+export const moveLinkToQuoteAttributes = (md: MarkdownIt) => {
     md.core.ruler.push('move-link-to-quote-attributes', (state) => {
         const {tokens} = state;
 

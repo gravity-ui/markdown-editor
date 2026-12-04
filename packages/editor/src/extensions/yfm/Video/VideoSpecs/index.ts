@@ -1,4 +1,4 @@
-import {log} from '@diplodoc/transform/lib/log.js';
+import {log} from '@diplodoc/transform/log';
 
 import type {ExtensionAuto} from '#core';
 

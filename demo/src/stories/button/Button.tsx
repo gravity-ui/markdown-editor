@@ -22,7 +22,7 @@ export function ButtonExample({
     width?: number;
 }) {
     const renderPreview = useCallback<RenderPreview>(
-        ({getValue}) => <SplitModePreviewLazy getValue={getValue} needToSanitizeHtml />,
+        ({getValue}) => <SplitModePreviewLazy getValue={getValue} />,
         [],
     );
     const editor = useMarkdownEditor({

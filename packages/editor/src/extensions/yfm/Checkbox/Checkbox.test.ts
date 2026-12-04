@@ -2,7 +2,7 @@ import {DOMParser, DOMSerializer} from 'prosemirror-model';
 import {TextSelection} from 'prosemirror-state';
 import {builders} from 'prosemirror-test-builder';
 import dd from 'ts-dedent';
-import {describe, it} from 'vitest';
+import {describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
 import {BaseNode, BaseSchemaSpecs} from 'src/extensions/base/specs';
@@ -26,32 +26,8 @@ const {
             .use(CheckboxSpecs, {checkboxLabelPlaceholder: 'checkbox-placeholder'}),
 }).buildDeps();
 
-const {
-    doc,
-    p,
-    b,
-    checkbox,
-    cbInput,
-    cbLabel,
-    checkboxInput0,
-    checkboxInput1,
-    checkboxInput2,
-    checkboxLabel0,
-    checkboxLabel1,
-    checkboxLabel2,
-} = builders<
-    | 'doc'
-    | 'p'
-    | 'b'
-    | 'checkbox'
-    | 'cbInput'
-    | 'cbLabel'
-    | 'checkboxInput0'
-    | 'checkboxInput1'
-    | 'checkboxInput2'
-    | 'checkboxLabel0'
-    | 'checkboxLabel1'
-    | 'checkboxLabel2'
+const {doc, p, b, checkbox, cbInput, cbLabel} = builders<
+    'doc' | 'p' | 'b' | 'checkbox' | 'cbInput' | 'cbLabel'
 >(schema, {
     doc: {nodeType: BaseNode.Doc},
     p: {nodeType: BaseNode.Paragraph},
@@ -59,37 +35,63 @@ const {
     checkbox: {nodeType: CheckboxNode.Checkbox},
     cbInput: {nodeType: CheckboxNode.Input},
     cbLabel: {nodeType: CheckboxNode.Label},
-    checkboxInput0: {nodeType: CheckboxNode.Input, id: 'yfm-editor-checkbox0'},
-    checkboxInput1: {
-        nodeType: CheckboxNode.Input,
-        id: 'yfm-editor-checkbox1',
-        checked: 'true',
-    },
-    checkboxInput2: {nodeType: CheckboxNode.Input, id: 'yfm-editor-checkbox2'},
-    checkboxLabel0: {nodeType: CheckboxNode.Label, for: 'yfm-editor-checkbox0'},
-    checkboxLabel1: {nodeType: CheckboxNode.Label, for: 'yfm-editor-checkbox1'},
-    checkboxLabel2: {nodeType: CheckboxNode.Label, for: 'yfm-editor-checkbox2'},
 });
 
-const {same, serialize} = createMarkupChecker({parser, serializer});
+const markdownEnv = {checkboxIdPrefix: 'yfm-editor-checkbox'};
+const {same, serialize} = createMarkupChecker({parser, serializer, markdownEnv});
 
 describe('Checkbox extension', () => {
+    it('should link each label to a unique checkbox across parsed documents', () => {
+        const first = parser.parse('[ ] first').child(0);
+        const second = parser.parse('[ ] second').child(0);
+
+        expect(first.child(0).attrs.id).toBeTruthy();
+        expect(second.child(0).attrs.id).toBeTruthy();
+        expect(first.child(0).attrs.id).not.toBe(second.child(0).attrs.id);
+        expect(first.child(1).attrs.for).toBe(first.child(0).attrs.id);
+        expect(second.child(1).attrs.for).toBe(second.child(0).attrs.id);
+    });
+
     it('should parse unchecked checkbox', () =>
-        same('[ ] checkbox', doc(checkbox(checkboxInput0(), checkboxLabel0('checkbox')))));
+        same(
+            '[ ] checkbox',
+            doc(
+                checkbox(
+                    cbInput({id: 'yfm-editor-checkbox0'}),
+                    cbLabel({for: 'yfm-editor-checkbox0'}, 'checkbox'),
+                ),
+            ),
+        ));
 
     it('should parse checked checkbox', () =>
-        same('[X] checkbox', doc(checkbox(checkboxInput1(), checkboxLabel1('checkbox')))));
+        same(
+            '[X] checkbox',
+            doc(
+                checkbox(
+                    cbInput({checked: 'true', id: 'yfm-editor-checkbox0'}),
+                    cbLabel({for: 'yfm-editor-checkbox0'}, 'checkbox'),
+                ),
+            ),
+        ));
 
     it('should not escape characters', () =>
-        same('[ ] abobo +', doc(checkbox(checkboxInput2(), checkboxLabel2('abobo +')))));
+        same(
+            '[ ] abobo +',
+            doc(
+                checkbox(
+                    cbInput({id: 'yfm-editor-checkbox0'}),
+                    cbLabel({for: 'yfm-editor-checkbox0'}, 'abobo +'),
+                ),
+            ),
+        ));
 
     it('should parse and serialize inline markup in label', () =>
         same(
             '[X] **bold** text',
             doc(
                 checkbox(
-                    cbInput({checked: 'true', id: 'yfm-editor-checkbox3'}),
-                    cbLabel({for: 'yfm-editor-checkbox3'}, b('bold'), ' text'),
+                    cbInput({checked: 'true', id: 'yfm-editor-checkbox0'}),
+                    cbLabel({for: 'yfm-editor-checkbox0'}, b('bold'), ' text'),
                 ),
             ),
         ));
@@ -240,7 +242,7 @@ describe('Checkbox extension', () => {
             chLabel: {nodeType: CheckboxNode.Label},
         });
 
-        const checker = createMarkupChecker({parser, serializer});
+        const checker = createMarkupChecker({parser, serializer, markdownEnv});
 
         it('should parse multiline checkbox', () => {
             checker.same(
@@ -281,29 +283,29 @@ describe('Checkbox extension', () => {
                 doc(
                     chBox(
                         {[CheckboxAttr.Tight]: true},
-                        chInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox1'}),
-                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox1'}, 'one'),
+                        chInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox0'}),
+                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox0'}, 'one'),
                     ),
                     chBox(
                         {[CheckboxAttr.Tight]: false},
-                        chInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox2'}),
-                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox2'}, 'two'),
+                        chInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox1'}),
+                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox1'}, 'two'),
                     ),
                     chBox(
                         {[CheckboxAttr.Tight]: true},
                         chInput({
                             [CheckboxAttr.Checked]: 'true',
-                            [CheckboxAttr.Id]: 'yfm-editor-checkbox3',
+                            [CheckboxAttr.Id]: 'yfm-editor-checkbox2',
                         }),
-                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox3'}, 'three', soft(), '3'),
+                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox2'}, 'three', soft(), '3'),
                     ),
                     chBox(
                         {[CheckboxAttr.Tight]: null},
                         chInput({
                             [CheckboxAttr.Checked]: 'true',
-                            [CheckboxAttr.Id]: 'yfm-editor-checkbox4',
+                            [CheckboxAttr.Id]: 'yfm-editor-checkbox3',
                         }),
-                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox4'}, 'four', soft(), '4'),
+                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox3'}, 'four', soft(), '4'),
                     ),
                     p('five'),
                 ),

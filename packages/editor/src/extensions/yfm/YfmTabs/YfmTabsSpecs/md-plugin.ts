@@ -1,16 +1,18 @@
-import type MarkdownIt from 'markdown-it';
+import type {MarkdownIt} from 'markdown-it';
 
 const prefix = 'r-';
 
 // prefix is added to token types of radio tabs tokens in order to use other nodes in prosemirror
-export const tabsPostPlugin: MarkdownIt.PluginSimple = (md) => {
+export const tabsPostPlugin = (md: MarkdownIt) => {
     md.core.ruler.push('me_tabs_after', (state) => {
         const stack: {vertical?: boolean}[] = [];
 
         for (const token of state.tokens) {
             switch (token.type) {
                 case 'tabs_open': {
-                    const vertical = token.attrGet('class')?.includes('yfm-tabs-vertical');
+                    const className = token.attrGet('class');
+                    const vertical =
+                        typeof className === 'string' && className.includes('yfm-tabs-vertical');
                     stack.push({vertical});
                     if (vertical) token.type = prefix + token.type;
 

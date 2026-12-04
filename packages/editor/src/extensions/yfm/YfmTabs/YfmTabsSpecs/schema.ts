@@ -1,4 +1,4 @@
-import {generateID} from '@diplodoc/transform/lib/plugins/utils.js';
+import {generateID} from '@diplodoc/transform/plugins/utils';
 import type {Node, NodeSpec} from 'prosemirror-model';
 
 import type {ExtensionAuto} from '#core';

@@ -1,6 +1,7 @@
 import {memo, useCallback} from 'react';
 
 import {transform as quoteLink} from '@diplodoc/quote-link-extension';
+import type {MarkdownItPluginCb} from '@diplodoc/transform/types';
 import {
     MarkdownEditorView,
     type RenderPreview,
@@ -16,13 +17,12 @@ import {
     quoteLinkItemView,
     quoteLinkItemWysiwyg,
 } from '@gravity-ui/markdown-editor/toolbars';
-import type {PluginWithParams} from 'markdown-it/lib';
 
 import {PlaygroundLayout} from '../../components/PlaygroundLayout';
 import {SplitModePreviewLazy} from '../../components/SplitModePreviewLazy';
 import {useLogs} from '../../hooks/useLogs';
 
-const extraPlugins: PluginWithParams[] = [quoteLink({bundle: false})];
+const extraPlugins: MarkdownItPluginCb[] = [quoteLink({bundle: false})];
 
 const toolbarsPreset: ToolbarsPreset = {
     items: {
@@ -48,7 +48,6 @@ export const QuoteLink = memo(() => {
                 linkify={md.linkify}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
-                needToSanitizeHtml
                 extraPlugins={extraPlugins}
             />
         ),

@@ -1,4 +1,3 @@
-import type {PresetName} from 'markdown-it';
 import type {Node, Schema} from 'prosemirror-model';
 import {EditorState} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
@@ -18,7 +17,7 @@ import {MarkdownSerializerDynamicModifier} from './markdown/MarkdownSerializer';
 import type {TransformFn} from './markdown/ProseMirrorTransformer';
 import type {ActionStorage} from './types/actions';
 import type {DynamicModifiers} from './types/dynamicModifiers';
-import type {Parser} from './types/parser';
+import type {MarkdownItPresetName, Parser} from './types/parser';
 import type {Serializer} from './types/serializer';
 import {bindActions} from './utils/actions';
 import {convertDynamicModifiersConfigs} from './utils/dynamicModifiers';
@@ -41,7 +40,7 @@ export type WysiwygEditorOptions = {
     extensions?: Extension;
     exporters?: readonly ExporterRegistration[];
     /** @default 'default' */
-    mdPreset?: PresetName;
+    mdPreset?: MarkdownItPresetName;
     allowHTML?: boolean;
     linkify?: boolean;
     pmTransformers?: TransformFn[];

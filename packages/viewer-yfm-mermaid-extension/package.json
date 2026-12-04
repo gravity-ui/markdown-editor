@@ -53,7 +53,7 @@
     "tslib": "catalog:ts"
   },
   "devDependencies": {
-    "@diplodoc/mermaid-extension": "2.0.0",
+    "@diplodoc/mermaid-extension": "catalog:peer-diplodoc",
     "@gravity-ui/markdown-viewer": "workspace:*",
     "@gravity-ui/uikit": "catalog:peer-gravity",
     "@markdown-editor/gulp-tasks": "workspace:*",
@@ -72,7 +72,7 @@
     "vitest": "catalog:testing"
   },
   "peerDependencies": {
-    "@diplodoc/mermaid-extension": "^2.0.0",
+    "@diplodoc/mermaid-extension": "^2.0.0 || ^3.0.0",
     "@gravity-ui/markdown-viewer": "^0.1.0",
     "@gravity-ui/uikit": "^7.39.0 || ^8.0.0",
     "react": "^18.0.0 || ^19.0.0"

@@ -29,12 +29,12 @@ export const YfmPageConstructorPreview: React.FC<{
             return undefined;
         }
         if (transformerOptions === false) {
-            return loadResult.content as PageContent;
+            return loadResult.content;
         }
         return {
             ...loadResult.content,
             ...contentTransformer({
-                content: loadResult.content as PageContent,
+                content: loadResult.content,
                 options: transformerOptions,
             }),
         };

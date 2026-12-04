@@ -1,5 +1,4 @@
-import {log} from '@diplodoc/transform/lib/log.js';
-import yfmPlugin from '@diplodoc/transform/lib/plugins/monospace.js';
+import yfmPlugin from '@diplodoc/transform/plugins/monospace';
 
 import type {ExtensionAuto} from '#core';
 import {markTypeFactory} from 'src/utils/schema';
@@ -9,7 +8,7 @@ export const monospaceType = markTypeFactory(monospaceMarkName);
 
 export const MonospaceSpecs: ExtensionAuto = (builder) => {
     builder
-        .configureMd((md) => md.use(yfmPlugin, {log}))
+        .configureMd((md) => md.use(yfmPlugin))
         .addMarkSpec(monospaceMarkName, () => ({
             parseDOM: [{tag: 'samp'}],
             toDOM() {

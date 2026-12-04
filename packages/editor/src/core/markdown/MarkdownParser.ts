@@ -1,5 +1,4 @@
-import type MarkdownIt from 'markdown-it';
-import type Token from 'markdown-it/lib/token';
+import type {Env, MarkdownIt, Token} from 'markdown-it';
 import {Mark, type MarkType, type Node, type NodeType, type Schema} from 'prosemirror-model';
 
 import {type Logger2, logger} from '../../logger';
@@ -70,7 +69,7 @@ export class MarkdownParser implements Parser {
 
     parse(src: string, markdownEnv?: object): Node;
     parse(tokens: Token[]): Node;
-    parse(src: string | Token[], markdownEnv: object = {}) {
+    parse(src: string | Token[], markdownEnv: Env = {}) {
         const time = Date.now();
 
         try {
