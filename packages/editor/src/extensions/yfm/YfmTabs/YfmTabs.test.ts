@@ -280,7 +280,7 @@ describe('YfmTabs extension', () => {
                         },
                         tab(
                             {
-                                id: 'unknown',
+                                id: `regular-${generatedId}-tab`,
                                 class: 'yfm-tab yfm-tab-group active',
                                 role: 'tab',
                                 'aria-controls': `regular-${generatedId}`,
@@ -288,13 +288,13 @@ describe('YfmTabs extension', () => {
                                 tabindex: '0',
                                 'data-diplodoc-is-active': 'true',
                                 'data-diplodoc-id': 'panel-title-1',
-                                'data-diplodoc-key': 'panel%20title%201',
+                                'data-diplodoc-key': 'panel-title-1',
                             },
                             'panel title 1',
                         ),
                         tab(
                             {
-                                id: 'unknown',
+                                id: `regular-${generatedId}-tab`,
                                 class: 'yfm-tab yfm-tab-group',
                                 role: 'tab',
                                 'aria-controls': `regular-${generatedId}`,
@@ -302,7 +302,7 @@ describe('YfmTabs extension', () => {
                                 tabindex: '-1',
                                 'data-diplodoc-is-active': 'false',
                                 'data-diplodoc-id': 'panel-title-2',
-                                'data-diplodoc-key': 'panel%20title%202',
+                                'data-diplodoc-key': 'panel-title-2',
                             },
                             'panel title 2',
                         ),
@@ -313,7 +313,7 @@ describe('YfmTabs extension', () => {
                             class: 'yfm-tab-panel active',
                             role: 'tabpanel',
                             'data-title': 'panel title 1',
-                            'aria-labelledby': 'panel-title-1',
+                            'aria-labelledby': `regular-${generatedId}-tab`,
                         },
                         p('panel content 1'),
                     ),
@@ -323,7 +323,7 @@ describe('YfmTabs extension', () => {
                             class: 'yfm-tab-panel',
                             role: 'tabpanel',
                             'data-title': 'panel title 2',
-                            'aria-labelledby': 'panel-title-2',
+                            'aria-labelledby': `regular-${generatedId}-tab`,
                         },
                         p('panel content 2'),
                     ),
@@ -358,7 +358,7 @@ describe('YfmTabs extension', () => {
                             },
                             tab(
                                 {
-                                    id: 'unknown',
+                                    id: `regular-${generatedId}-tab`,
                                     class: 'yfm-tab yfm-tab-group active',
                                     role: 'tab',
                                     'aria-controls': `regular-${generatedId}`,
@@ -377,7 +377,7 @@ describe('YfmTabs extension', () => {
                                 class: 'yfm-tab-panel active',
                                 role: 'tabpanel',
                                 'data-title': 'Tab',
-                                'aria-labelledby': 'tab',
+                                'aria-labelledby': `regular-${generatedId}-tab`,
                             },
                             p('Content'),
                         ),
@@ -426,7 +426,7 @@ ${'  '}
                     },
                     rtab(
                         {
-                            id: null,
+                            id: `radio-${generatedId}-tab`,
                             class: 'yfm-tab yfm-tab-group yfm-vertical-tab',
                             role: 'tab',
                             'aria-controls': `radio-${generatedId}`,
@@ -434,7 +434,7 @@ ${'  '}
                             tabindex: '0',
                             'data-diplodoc-is-active': 'false',
                             'data-diplodoc-id': 'radio-button-1',
-                            'data-diplodoc-key': 'radio%20button%201',
+                            'data-diplodoc-key': 'radio-button-1',
                         },
                         rtabInput({
                             class: 'radio',
@@ -449,7 +449,7 @@ ${'  '}
                             class: 'yfm-tab-panel',
                             role: 'tabpanel',
                             'data-title': 'Radio button 1',
-                            'aria-labelledby': 'radio-button-1',
+                            'aria-labelledby': `radio-${generatedId}-tab`,
                         },
                         p('Text of radio button 1'),
                         p('You can paste nested radio tabs'),
@@ -460,7 +460,7 @@ ${'  '}
                             },
                             rtab(
                                 {
-                                    id: null,
+                                    id: `radio-${generatedId}-tab`,
                                     class: 'yfm-tab yfm-tab-group yfm-vertical-tab',
                                     role: 'tab',
                                     'aria-controls': `radio-${generatedId}`,
@@ -468,7 +468,7 @@ ${'  '}
                                     tabindex: '0',
                                     'data-diplodoc-is-active': 'false',
                                     'data-diplodoc-id': 'nested-radio-button-1',
-                                    'data-diplodoc-key': 'nested%20radio%20button%201',
+                                    'data-diplodoc-key': 'nested-radio-button-1',
                                 },
                                 rtabInput({
                                     class: 'radio',
@@ -483,13 +483,13 @@ ${'  '}
                                     class: 'yfm-tab-panel',
                                     role: 'tabpanel',
                                     'data-title': 'Nested radio button 1',
-                                    'aria-labelledby': 'nested-radio-button-1',
+                                    'aria-labelledby': `radio-${generatedId}-tab`,
                                 },
                                 p('Text of nested radio button 1'),
                             ),
                             rtab(
                                 {
-                                    id: null,
+                                    id: `radio-${generatedId}-tab`,
                                     class: 'yfm-tab yfm-tab-group yfm-vertical-tab',
                                     role: 'tab',
                                     'aria-controls': `radio-${generatedId}`,
@@ -497,7 +497,7 @@ ${'  '}
                                     tabindex: '-1',
                                     'data-diplodoc-is-active': 'false',
                                     'data-diplodoc-id': 'nested-radio-button-2',
-                                    'data-diplodoc-key': 'nested%20radio%20button%202',
+                                    'data-diplodoc-key': 'nested-radio-button-2',
                                 },
                                 rtabInput({
                                     class: 'radio',
@@ -512,7 +512,7 @@ ${'  '}
                                     class: 'yfm-tab-panel',
                                     role: 'tabpanel',
                                     'data-title': 'Nested radio button 2',
-                                    'aria-labelledby': 'nested-radio-button-2',
+                                    'aria-labelledby': `radio-${generatedId}-tab`,
                                 },
                                 p('Text of nested radio button 2'),
                             ),
@@ -520,7 +520,7 @@ ${'  '}
                     ),
                     rtab(
                         {
-                            id: null,
+                            id: `radio-${generatedId}-tab`,
                             class: 'yfm-tab yfm-tab-group yfm-vertical-tab',
                             role: 'tab',
                             'aria-controls': `radio-${generatedId}`,
@@ -528,7 +528,7 @@ ${'  '}
                             tabindex: '-1',
                             'data-diplodoc-is-active': 'false',
                             'data-diplodoc-id': 'radio-button-2',
-                            'data-diplodoc-key': 'radio%20button%202',
+                            'data-diplodoc-key': 'radio-button-2',
                         },
                         rtabInput({
                             class: 'radio',
@@ -543,7 +543,7 @@ ${'  '}
                             class: 'yfm-tab-panel',
                             role: 'tabpanel',
                             'data-title': 'Radio button 2',
-                            'aria-labelledby': 'radio-button-2',
+                            'aria-labelledby': `radio-${generatedId}-tab`,
                         },
                         p('Text of radio button 2'),
                     ),

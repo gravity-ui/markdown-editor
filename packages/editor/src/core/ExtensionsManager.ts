@@ -1,4 +1,7 @@
-import MarkdownIt, {type PresetName} from 'markdown-it';
+import MarkdownIt, {
+    type MarkdownIt as MarkdownItInstance,
+    type MarkdownItOptions,
+} from 'markdown-it';
 import type {Schema} from 'prosemirror-model';
 import type {Plugin} from 'prosemirror-state';
 
@@ -24,6 +27,7 @@ import type {MarkdownSerializerDynamicModifier} from './markdown/MarkdownSeriali
 import type {TransformFn} from './markdown/ProseMirrorTransformer';
 import type {ActionSpec} from './types/actions';
 import type {MarkViewConstructor, NodeViewConstructor} from './types/node-views';
+import type {MarkdownItPresetName} from './types/parser';
 
 type ExtensionsManagerParams = {
     logger?: Logger2.ILogger;
@@ -33,7 +37,7 @@ type ExtensionsManagerParams = {
 
 type ExtensionsManagerOptions = {
     exporters?: readonly ExporterRegistration[];
-    mdOpts?: MarkdownIt.Options & {preset?: PresetName};
+    mdOpts?: MarkdownItOptions & {preset?: MarkdownItPresetName};
     linkifyTlds?: string | string[];
     pmTransformers?: TransformFn[];
     dynamicModifiers?: {
@@ -64,8 +68,8 @@ export class ExtensionsManager {
 
     #pmTransformers: TransformFn[] = [];
 
-    #mdForMarkup: MarkdownIt;
-    #mdForText: MarkdownIt;
+    #mdForMarkup: MarkdownItInstance;
+    #mdForText: MarkdownItInstance;
     #extensions: Extension;
     #builder: ExtensionBuilder;
 
@@ -94,9 +98,11 @@ export class ExtensionsManager {
 
         this.#extensions = extensions;
 
-        const mdPreset: PresetName = options.mdOpts?.preset ?? 'default';
+        const mdPreset = options.mdOpts?.preset ?? 'default';
         this.#mdForMarkup = new MarkdownIt(mdPreset, options.mdOpts ?? {});
         this.#mdForText = new MarkdownIt(mdPreset, options.mdOpts ?? {});
+        this.#mdForMarkup.linkify.set({fuzzyLink: true});
+        this.#mdForText.linkify.set({fuzzyLink: true});
 
         if (options.linkifyTlds) {
             this.#mdForMarkup.linkify.tlds(options.linkifyTlds, true);
@@ -159,7 +165,7 @@ export class ExtensionsManager {
         }
     };
 
-    private createParser(schema: Schema, mdInstance: MarkdownIt) {
+    private createParser(schema: Schema, mdInstance: MarkdownItInstance) {
         return this.#parserRegistry.createParser(
             schema,
             mdInstance,

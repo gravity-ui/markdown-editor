@@ -92,7 +92,6 @@ export const StoreRawMarkupDemo = memo<StoreRawMarkupDemoProps>((props) => {
                 linkify={md.linkify}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
-                needToSanitizeHtml
             />
         ),
         [],

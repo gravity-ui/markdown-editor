@@ -164,7 +164,9 @@ describe('MarkdownSerializer paragraph indentation', () => {
         const markdown = serializer.serialize(input);
 
         expect(markdown).toBe('&#32;   ' + '\u00a0'.repeat(1001) + '\n\ntext');
-        expect(parser.parse(markdown)).toMatchNode(doc(p(' '), p('text')));
+        expect(parser.parse(markdown)).toMatchNode(
+            doc(p('    ' + '\u00a0'.repeat(1001)), p('text')),
+        );
     });
 
     it.each(['---', '--', '# heading', '- item', '1. item', '> quote'])(
@@ -237,7 +239,9 @@ describe('MarkdownSerializer paragraph indentation', () => {
             const {doc, p, parser, serializer} = createFixture();
             const input = doc(p('    \u00a0' + blankLine + 'text'));
 
-            expect(parser.parse(serializer.serialize(input))).toMatchNode(doc(p(' '), p('text')));
+            expect(parser.parse(serializer.serialize(input))).toMatchNode(
+                doc(p('    \u00a0'), p('text')),
+            );
         },
     );
 
@@ -245,7 +249,9 @@ describe('MarkdownSerializer paragraph indentation', () => {
         const {doc, p, img, parser, serializer} = createFixture();
         const input = doc(p('    \u00a0\n\n', img()));
 
-        expect(parser.parse(serializer.serialize(input))).toMatchNode(doc(p(' '), p(img())));
+        expect(parser.parse(serializer.serialize(input))).toMatchNode(
+            doc(p('    \u00a0'), p(img())),
+        );
     });
 
     it('should keep NBSP indentation escaped before a hard break and a raw newline', () => {

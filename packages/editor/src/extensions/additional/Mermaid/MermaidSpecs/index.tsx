@@ -13,7 +13,7 @@ export type MermaidSpecsOptions = {
 
 const MermaidSpecsExtension: ExtensionAuto<MermaidSpecsOptions> = (builder, {nodeView}) => {
     builder
-        .configureMd((md) => md.use(transform({runtime: 'mermaid', bundle: false}), {}))
+        .configureMd((md) => md.use(transform({runtime: 'mermaid', bundle: false}), {output: '.'}))
         .addNodeSpec(mermaidNodeName, () => ({
             selectable: true,
             atom: true,

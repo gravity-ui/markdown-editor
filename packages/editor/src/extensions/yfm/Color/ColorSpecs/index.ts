@@ -1,5 +1,3 @@
-import type MarkdownIt from 'markdown-it';
-
 import type {ExtensionAuto} from '#core';
 import color from 'src/markdown-it/color';
 import {markTypeFactory} from 'src/utils/schema';
@@ -21,11 +19,9 @@ export type ColorSpecsOptions = {
 
 export const ColorSpecs: ExtensionAuto<ColorSpecsOptions> = (builder, opts) => {
     const {validateClassNameColorName, parseStyleColorValue} = opts;
-    const mdPlugin = (md: MarkdownIt) =>
-        md.use(color, {escape: true, defaultClassName: colorClassName});
 
     builder
-        .configureMd((md) => md.use(mdPlugin, {defaultClassName: colorClassName, inline: false}))
+        .configureMd((md) => md.use(color, {escape: true, defaultClassName: colorClassName}))
         .addMarkSpec(colorMarkName, () => ({
             attrs: {[colorMarkName]: {}},
             parseDOM: [

@@ -13,7 +13,7 @@ npm install @gravity-ui/markdown-editor-page-constructor-extension
 ### Required peer dependencies
 
 ```bash
-npm install @gravity-ui/markdown-editor @gravity-ui/uikit @gravity-ui/page-constructor @diplodoc/page-constructor-extension react react-dom
+npm install @gravity-ui/markdown-editor@^16 @gravity-ui/uikit@^8 @gravity-ui/page-constructor@^9 @diplodoc/page-constructor-extension@^1 react@^18 react-dom@^18
 ```
 
 ## Usage

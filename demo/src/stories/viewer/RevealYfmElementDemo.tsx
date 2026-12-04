@@ -1,15 +1,17 @@
 import {useMemo, useState} from 'react';
 
-import transform from '@diplodoc/transform';
+import transform from '@diplodoc/transform/browser';
 import {MarkdownViewer, cnYFM} from '@gravity-ui/markdown-viewer';
 import {RevealYfmElement} from '@gravity-ui/markdown-viewer/extensions';
 import {Button, Flex, SegmentedRadioGroup, Text, sp} from '@gravity-ui/uikit';
 import dd from 'ts-dedent';
 
+import '../../defaults/preview-assets';
+import {previewHighlighter, previewPreset} from '../../defaults/preview-options';
+
 import {cn} from './cn';
 
 import './MarkdownViewerDemo.scss';
-import '@diplodoc/transform/dist/css/yfm.css';
 
 export function RevealYfmElementDemo() {
     const [targetId, setTargetId] = useState<'first' | 'second'>('first');
@@ -18,7 +20,8 @@ export function RevealYfmElementDemo() {
     const [revealCount, setRevealCount] = useState(0);
     const html = useMemo(
         () =>
-            transform(dd`
+            transform(
+                dd`
                 HTML version: ${version}
 
                 {% cut "First section" %}
@@ -36,7 +39,13 @@ export function RevealYfmElementDemo() {
                 ### Second target {#second}
 
                 {% endcut %}
-            `).result.html,
+            `,
+                {
+                    enableMarkdownAttrs: true,
+                    highlighter: previewHighlighter,
+                    pluginConfiguration: previewPreset,
+                },
+            ).result.html,
         [version],
     );
 

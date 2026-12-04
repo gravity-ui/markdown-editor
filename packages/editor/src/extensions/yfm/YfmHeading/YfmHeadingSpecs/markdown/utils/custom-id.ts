@@ -4,7 +4,7 @@
 // TODO [MAJOR]: import directly from '@diplodoc/transform' after bump it in peerDependencies.
 //
 
-import type Token from 'markdown-it/lib/token';
+import type {Token} from 'markdown-it';
 
 export const CUSTOM_ID_REGEXP = /\[?{ ?#(\S+) ?}]?/g;
 export const CUSTOM_ID_EXCEPTION = '[{#T}]';

@@ -7,9 +7,9 @@ import {defineConfig, mergeConfig} from 'vitest/config';
 
 const require = createRequire(import.meta.url);
 const latex =
-    process.env.LATEX_VERSION === '1'
-        ? '@diplodoc/latex-extension-v1'
-        : '@diplodoc/latex-extension';
+    {1: '@diplodoc/latex-extension-v1', 2: '@diplodoc/latex-extension-v2'}[
+        process.env.LATEX_VERSION
+    ] ?? '@diplodoc/latex-extension';
 
 export default mergeConfig(
     common,

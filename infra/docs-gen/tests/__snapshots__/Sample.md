@@ -77,7 +77,7 @@ Defined in the editor: `sampleLocalPlugin`
 
 - `defaults?: object`
 - `marker?: string` — Text that opens a sample block.
-- Shared transform options: `MarkdownItPluginOpts` from `@diplodoc/transform/lib/typings`
+- Shared transform options: `MarkdownItPluginOpts` from `@diplodoc/transform/types`
 
 #### `alphaPlugin`
 

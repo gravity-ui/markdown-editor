@@ -1,3 +1,4 @@
+import {BrowserUnsupportedFeatureError} from '@diplodoc/transform/browser/minimal';
 import {ThemeProvider} from '@gravity-ui/uikit';
 import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
@@ -20,6 +21,89 @@ describe('SplitModePreview', () => {
         await act(async () => root.unmount());
         container.remove();
         vi.useRealTimers();
+        vi.restoreAllMocks();
+    });
+
+    it('should show the source as text after a render error and recover on the next edit', async () => {
+        const error = new Error('Preview plugin failed');
+        const reportError = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const source = '<i data-probe>text</i>';
+        const failingPlugin = () => {
+            throw error;
+        };
+
+        await act(async () => {
+            root.render(
+                <ThemeProvider>
+                    <SplitModePreview getValue={() => source} extraPlugins={[failingPlugin]} />
+                </ThemeProvider>,
+            );
+        });
+        await act(async () => vi.advanceTimersByTime(200));
+
+        expect(container.textContent).toContain(source);
+        expect(container.querySelector('i[data-probe]')).toBeNull();
+        expect(reportError).toHaveBeenCalledWith(error);
+
+        await act(async () => {
+            root.render(
+                <ThemeProvider>
+                    <SplitModePreview getValue={() => '**Recovered**'} />
+                </ThemeProvider>,
+            );
+        });
+        await act(async () => vi.advanceTimersByTime(200));
+
+        expect(container.querySelector('strong')?.textContent).toBe('Recovered');
+    });
+
+    it('should show an unexpanded include and adjacent HTML as text', async () => {
+        const source = '{% include [part](part.md) %}\n\n<i data-probe>text</i>';
+        const reportError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+        await act(async () => {
+            root.render(
+                <ThemeProvider>
+                    <SplitModePreview getValue={() => source} allowHTML />
+                </ThemeProvider>,
+            );
+        });
+        await act(async () => vi.advanceTimersByTime(200));
+
+        expect(container.querySelector('pre')?.textContent).toBe(source);
+        expect(container.querySelector('i[data-probe]')).toBeNull();
+        expect(reportError).toHaveBeenCalledWith(expect.any(BrowserUnsupportedFeatureError));
+    });
+
+    it('should sanitize HTML and preserve image dimensions from the Markdown plugin', async () => {
+        const source = '<form><b>Caption</b></form>\n\n![Image](image.png =100x50)';
+        await act(async () => {
+            root.render(
+                <ThemeProvider>
+                    <SplitModePreview getValue={() => source} allowHTML />
+                </ThemeProvider>,
+            );
+        });
+        await act(async () => vi.advanceTimersByTime(200));
+
+        expect(container.querySelector('form')).toBeNull();
+        expect(container.querySelector('b')?.textContent).toBe('Caption');
+        expect(container.querySelector('img')?.style.aspectRatio).toBe('100 / 50');
+    });
+
+    it('should preserve HTML block content inside a sandboxed iframe', async () => {
+        await act(async () => {
+            root.render(
+                <ThemeProvider>
+                    <SplitModePreview getValue={() => '::: html\n<h2>Preview</h2>\n:::'} />
+                </ThemeProvider>,
+            );
+        });
+        await act(async () => vi.advanceTimersByTime(200));
+
+        const frame = container.querySelector('iframe');
+        expect(frame?.getAttribute('sandbox')).toBe('allow-same-origin');
+        expect(frame?.srcdoc).toContain('<h2>Preview</h2>');
     });
 
     it('should use the source line when a heading defines its own data-line', async () => {
@@ -28,11 +112,7 @@ describe('SplitModePreview', () => {
         await act(async () => {
             root.render(
                 <ThemeProvider>
-                    <SplitModePreview
-                        getValue={() => source}
-                        needToSanitizeHtml
-                        onHeadingEdit={onHeadingEdit}
-                    />
+                    <SplitModePreview getValue={() => source} onHeadingEdit={onHeadingEdit} />
                 </ThemeProvider>,
             );
         });
@@ -71,7 +151,7 @@ describe('SplitModePreview', () => {
         await act(async () => {
             root.render(
                 <ThemeProvider>
-                    <SplitModePreview getValue={() => source} needToSanitizeHtml />
+                    <SplitModePreview getValue={() => source} />
                 </ThemeProvider>,
             );
         });

@@ -75,7 +75,6 @@ export const Preset = memo<PresetDemoProps>((props) => {
                 linkify={md.linkify}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
-                needToSanitizeHtml
             />
         ),
         [],

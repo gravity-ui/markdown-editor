@@ -1,30 +1,37 @@
 declare const __VERSION__: string;
 
 declare module 'markdown-it-deflist' {
-    import type {PluginSimple} from 'markdown-it';
-    declare const plugin: PluginSimple;
+    import type {MarkdownIt} from 'markdown-it';
+    declare const plugin: (md: MarkdownIt) => void;
     export = plugin;
 }
 
 declare module 'markdown-it-mark' {
-    import type {PluginSimple} from 'markdown-it';
-    declare const plugin: PluginSimple;
+    import type {MarkdownIt} from 'markdown-it';
+    declare const plugin: (md: MarkdownIt) => void;
     export = plugin;
 }
 
 declare module 'markdown-it-sub' {
-    import type {PluginSimple} from 'markdown-it';
-    declare const plugin: PluginSimple;
+    import type {MarkdownIt} from 'markdown-it';
+    declare const plugin: (md: MarkdownIt) => void;
     export = plugin;
 }
 
 declare module 'markdown-it-ins' {
-    import type {PluginSimple} from 'markdown-it';
-    declare const plugin: PluginSimple;
+    import type {MarkdownIt} from 'markdown-it';
+    declare const plugin: (md: MarkdownIt) => void;
     export = plugin;
 }
 
 declare module 'uc.micro/categories/P/regex.js' {
     const punctuation: RegExp;
     export = punctuation;
+}
+
+declare module 'markdown-it-emoji' {
+    import type emoji from 'src/markdown-it/emoji';
+    export const full: typeof emoji;
+    export const bare: typeof full;
+    export const light: typeof full;
 }

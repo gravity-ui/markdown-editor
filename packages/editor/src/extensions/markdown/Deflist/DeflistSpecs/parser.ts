@@ -1,4 +1,4 @@
-import deflistPlugin from '@diplodoc/transform/lib/plugins/deflist.js';
+import deflistPlugin from '@diplodoc/transform/plugins/deflist';
 
 import type {ExtensionAuto, ParserToken} from '../../../../core';
 

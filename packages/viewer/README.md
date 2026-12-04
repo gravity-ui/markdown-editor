@@ -30,7 +30,7 @@ For YFM content, install `@diplodoc/transform` and import its CSS. `cnYFM()` add
 ```tsx
 import {MarkdownViewer, cnYFM} from '@gravity-ui/markdown-viewer';
 
-import '@diplodoc/transform/dist/css/yfm.css';
+import '@diplodoc/transform/styles';
 
 export function Document({html}: {html: string}) {
   return <MarkdownViewer html={html} className={cnYFM()} />;
@@ -90,7 +90,7 @@ import {MarkdownViewer, cnYFM} from '@gravity-ui/markdown-viewer';
 import {YfmCodeBlockActions} from '@gravity-ui/markdown-viewer/extensions';
 
 import '@gravity-ui/uikit/styles/styles.css';
-import '@diplodoc/transform/dist/css/yfm.css';
+import '@diplodoc/transform/styles';
 
 export function Document({html}: {html: string}) {
   return (

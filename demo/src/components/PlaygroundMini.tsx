@@ -13,7 +13,6 @@ export type PlaygroundMiniProps = Pick<
     | 'allowHTML'
     | 'linkify'
     | 'linkifyTlds'
-    | 'sanitizeHtml'
     | 'prepareRawMarkup'
     | 'splitModeOrientation'
     | 'searchPanel'

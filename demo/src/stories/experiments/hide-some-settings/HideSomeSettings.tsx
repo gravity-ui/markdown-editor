@@ -25,7 +25,6 @@ export const HideSomeSettingsDemo = memo<HideSomeSettingsDemoProps>((props) => {
                 linkify={md.linkify}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
-                needToSanitizeHtml
             />
         ),
         [],

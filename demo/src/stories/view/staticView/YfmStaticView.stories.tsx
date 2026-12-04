@@ -1,18 +1,22 @@
-import transform from '@diplodoc/transform';
+import transform from '@diplodoc/transform/browser';
 import {YfmStaticView, withCodeBlockActions} from '@gravity-ui/markdown-editor/view';
 import type {StoryObj} from '@storybook/react';
 
 import {markup} from '../../../defaults/content';
+import '../../../defaults/preview-assets';
+import {previewHighlighter, previewPreset} from '../../../defaults/preview-options';
 
 const YFMViewer = withCodeBlockActions({
     lineWrappingButton: true,
-    // change after update @diplodoc/transform
-    codeBlockSelector: '.yfm-clipboard',
 })(YfmStaticView);
 
 export const Story: StoryObj<typeof YFMViewer> = {
     args: {
-        html: transform(markup).result.html,
+        html: transform(markup, {
+            enableMarkdownAttrs: true,
+            highlighter: previewHighlighter,
+            pluginConfiguration: previewPreset,
+        }).result.html,
     },
 };
 Story.storyName = 'Static view';

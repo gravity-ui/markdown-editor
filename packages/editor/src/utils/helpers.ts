@@ -1,4 +1,4 @@
-import type Token from 'markdown-it/lib/token';
+import type {Token} from 'markdown-it';
 
 export const attrsFromEntries = (tok: Token) => {
     if (tok.attrs) return Object.fromEntries(tok.attrs);

@@ -11,7 +11,6 @@ export const args: Meta<PlaygroundMiniProps>['args'] = {
     breaks: true,
     linkify: true,
     linkifyTlds: [],
-    sanitizeHtml: false,
     prepareRawMarkup: false,
     splitModeOrientation: 'horizontal',
     searchPanel: true,

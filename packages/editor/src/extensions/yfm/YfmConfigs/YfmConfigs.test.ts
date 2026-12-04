@@ -1,5 +1,4 @@
 import MarkdownIt from 'markdown-it';
-import Token from 'markdown-it/lib/token';
 import {describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
@@ -13,7 +12,7 @@ describe('YfmConfigs extension', () => {
         const deps = createDeps();
         const markup = 'before\n\nafter';
         const tokens = new MarkdownIt().parse(markup, {});
-        const lint = new Token('__yfm_lint', '', 0);
+        const lint = new MarkdownIt.Token('__yfm_lint', '', 0);
         lint.content = 'lint message';
         tokens.splice(3, 0, lint);
 
