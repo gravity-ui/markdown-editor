@@ -9,6 +9,7 @@ import {
     Clipboard,
     History,
     HorizontalRule,
+    Link,
     ReactRenderStorage,
     ReactRendererExtension,
     Selection as SelectionExtension,
@@ -32,6 +33,7 @@ import {
     BoldSpecs,
     CheckboxSpecs,
     CodeBlockSpecs,
+    CodeSpecs,
     HeadingSpecs,
     LinkSpecs,
     ListsSpecs,
@@ -793,6 +795,7 @@ describe('Banner extension', () => {
 
     it.each([
         ['outside a banner', 'Before', ['undo', 'bold', 'quote']],
+        ['in the banner title', 'Title', ['undo']],
         ['in the banner description', 'Description', ['undo', 'bold']],
         ['in the banner button paragraph', 'Buttons', ['undo']],
     ])('should enable only the allowed actions %s', (_, text, expected) => {
@@ -807,7 +810,8 @@ describe('Banner extension', () => {
                     .use(Banner),
         }).build();
         const doc = deps.markupParser.parse(
-            'Before\n\n' + inBanner(':::banner-content\nDescription\n:::\n\nButtons'),
+            'Before\n\n' +
+                inBanner('::banner-title[Title]\n\n:::banner-content\nDescription\n:::\n\nButtons'),
         );
         let pos = 0;
         doc.descendants((node, nodePos) => {
@@ -909,6 +913,41 @@ describe('Banner extension', () => {
         const before = editor.state.doc;
         editor.dispatch(editor.state.tr.insertText('x'));
         expect(editor.state.doc.eq(before)).toBe(true);
+    });
+
+    it.each([
+        ['---', 2, '---Title'],
+        [' [a](/b) ', 7, 'Title [a](/b) '],
+    ])('should keep %j typed in the banner title as text', (typed, pos, expected) => {
+        const deps = new ExtensionsManager({
+            extensions: (builder) =>
+                builder
+                    .use(BaseSchemaSpecs, {})
+                    .use(CodeSpecs)
+                    .use(ReactRendererExtension, new ReactRenderStorage())
+                    .use(HorizontalRule, {})
+                    .use(Link, {})
+                    .use(Banner),
+        }).build();
+        const doc = deps.markupParser.parse(inBanner('::banner-title[Title]'));
+        const editor = new EditorView(document.createElement('div'), {
+            state: EditorState.create({
+                schema: deps.schema,
+                doc,
+                plugins: deps.plugins,
+                selection: TextSelection.create(doc, pos),
+            }),
+        });
+        view = editor;
+        for (const text of typed) {
+            const {from, to} = editor.state.selection;
+            if (!editor.someProp('handleTextInput', (handle) => handle(editor, from, to, text))) {
+                editor.dispatch(editor.state.tr.insertText(text, from, to));
+            }
+        }
+        expect(editor.state.doc.toString()).toBe(
+            `doc(banner(${bannerTitleTokenName}(${JSON.stringify(expected)})))`,
+        );
     });
 
     it('should delete the selected banner image on Backspace', () => {

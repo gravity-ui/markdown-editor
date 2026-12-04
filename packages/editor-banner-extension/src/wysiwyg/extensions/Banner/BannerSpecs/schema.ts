@@ -70,6 +70,7 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
         content: 'text*',
         isolating: true,
         marks: '',
+        commandMenu: false,
         attrs: {
             size: {default: bannerTitleDefaults.size},
             color: {default: bannerTitleDefaults.color},
