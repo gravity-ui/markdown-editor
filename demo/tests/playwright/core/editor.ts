@@ -273,13 +273,13 @@ class YfmTable {
         await menu.waitFor({state: 'visible'});
         const actionKey: YfmTableActionKind =
             menuType === 'row' ? 'row-cell-bg-open' : 'column-cell-bg-open';
-        await menu.locator(this.cellMenuActions[actionKey]).hover();
+        await menu.locator(this.cellMenuActions[actionKey]).hover({scroll: 'none'});
         await this.cellBgPaletteLocator.waitFor({state: 'visible'});
     }
 
     async selectCellBg(menuType: YfmTableCellMenuType, swatchLabel: string) {
         await this.openCellBgPalette(menuType);
-        await this.getCellBgSwatchLocator(swatchLabel).click();
+        await this.getCellBgSwatchLocator(swatchLabel).click({scroll: 'none'});
     }
 
     async closeMenu(menuType: YfmTableCellMenuType) {
