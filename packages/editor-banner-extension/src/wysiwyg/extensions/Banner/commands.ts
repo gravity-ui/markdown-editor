@@ -197,15 +197,6 @@ function partPos(banner: Node, pos: number, parts: FoundParts, part: BannerPart)
     return part === 'content' && parts.title[0] ? endOf(parts.title[0]) : pos + 1;
 }
 
-// The buttons go after the text, before the image.
-function buttonRowPos(banner: Node, pos: number) {
-    let at = pos + banner.nodeSize - 1;
-    banner.forEach((node, offset) => {
-        if (node.type.name === bannerImageTokenName) at = Math.min(at, pos + 1 + offset);
-    });
-    return at;
-}
-
 const isSpace = (node: Node | null | undefined): node is Node =>
     Boolean(node?.isText && !node.text?.trim());
 
@@ -250,7 +241,7 @@ export const toggleBannerPart = (
  * or to a new row after the text; a row left without buttons is removed.
  */
 export const toggleBannerButton = (pos: number, enabled: boolean, removed: RemovedParts): Command =>
-    bannerCommand(pos, ({tr, banner, parts: {buttons}}) => {
+    bannerCommand(pos, ({tr, banner, parts: {buttons, image}}) => {
         const {schema} = tr.doc.type;
         const last = buttons[buttons.length - 1];
         if (!enabled) {
@@ -273,7 +264,7 @@ export const toggleBannerButton = (pos: number, enabled: boolean, removed: Remov
             tr.insert(endOf(last.row) - 1, [...gap, button]);
         } else {
             const row = pType(schema).create(null, button);
-            insertChild(tr, banner, pos, buttonRowPos(banner, pos), row);
+            insertChild(tr, banner, pos, image[0]?.pos ?? pos + banner.nodeSize - 1, row);
         }
         return true;
     });
