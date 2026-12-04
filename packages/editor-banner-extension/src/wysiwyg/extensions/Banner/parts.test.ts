@@ -14,6 +14,7 @@ import {
     createBannerSession,
     toggleBannerButton,
     toggleBannerPart,
+    unwrapBanner,
 } from './commands';
 import {type BannerPart, bannerParts} from './parts';
 
@@ -186,5 +187,20 @@ describe('Banner parts', () => {
         expect(markup()).toBe(banner(title, button1));
         toggle('button');
         expect(markup()).toBe(source);
+    });
+
+    it.each([
+        [
+            'the text',
+            banner(title, content, `${button1} ${button2}`, image),
+            'Portal\n\nAbout **us**',
+        ],
+        ['an empty paragraph', banner(button1, image), ''],
+    ])('should leave %s after Backspace unwraps the banner', (_name, source, result) => {
+        createView(source);
+        view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2)));
+        expect(unwrapBanner(view.state, view.dispatch)).toBe(true);
+        expect(markup()).toBe(result);
+        expect(view.state.selection.head).toBe(1);
     });
 });

@@ -321,8 +321,8 @@ export const forwardToBannerContent: Command = (state, dispatch) => {
 };
 
 /**
- * Backspace at the start of the banner replaces it with its content, as in a note:
- * the title becomes a paragraph, the image is removed.
+ * Backspace at the start of the banner replaces it with its text, as in a note:
+ * the title becomes a paragraph, the buttons and the image are removed.
  */
 export const unwrapBanner: Command = (state, dispatch) => {
     const $cursor = get$Cursor(state.selection);
@@ -343,10 +343,11 @@ export const unwrapBanner: Command = (state, dispatch) => {
                 children.push(pType(schema).create(null, child.content));
             } else if (child.type.name === bannerContentTokenName) {
                 child.forEach((node) => children.push(node));
-            } else if (child.type.name !== bannerImageTokenName) {
+            } else if (child.type.name !== bannerImageTokenName && !isButtonRow(child)) {
                 children.push(child);
             }
         });
+        if (!children.length) children.push(pType(schema).create());
         const from = $cursor.before(bannerDepth);
         const tr = state.tr.replaceWith(from, from + banner.nodeSize, children);
         dispatch(tr.setSelection(TextSelection.create(tr.doc, from + 1)).scrollIntoView());
