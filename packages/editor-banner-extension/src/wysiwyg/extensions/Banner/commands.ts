@@ -255,7 +255,7 @@ export const toggleBannerButton = (pos: number, enabled: boolean, removed: Remov
             }
             return true;
         }
-        if (buttons.length >= bannerButtonStyles.length) return false;
+        if (buttons.length >= bannerButtonStyles.length || !buttonNodeType(schema)) return false;
         const button =
             removed.get(buttons.length)?.[0] ??
             buttonNodeType(schema).create(bannerButtonStyles[buttons.length]);

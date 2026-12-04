@@ -52,6 +52,7 @@ import {
     setBannerBackground,
     setBannerDimension,
     setBannerImage,
+    toggleBannerButton,
 } from './commands';
 import {bannerParts} from './parts';
 
@@ -534,6 +535,11 @@ describe('Banner extension', () => {
             image: true,
             buttons: 0,
         });
+    });
+
+    it('should not add a button without the Button extension', () => {
+        const editor = createNodeView(':::banner\n:::');
+        expect(run(editor, toggleBannerButton(0, true, new Map()))).toBe(false);
     });
 
     it('should keep the typed text inside a banner inserted into an empty document', () => {
