@@ -1,3 +1,5 @@
+import {countHtmlHeaderRows} from 'src/table-utils/html';
+
 import {
     CELL_ALIGNMENTS,
     CELL_BACKGROUNDS,
@@ -15,9 +17,7 @@ export function getTableAttrs(dom: HTMLElement) {
         return {[YfmTableAttr.HeaderRows]: count};
     }
 
-    let headerRows = 0;
-    while (headerRows < rows.length && isHeaderRow(rows[headerRows])) headerRows++;
-    return {[YfmTableAttr.HeaderRows]: headerRows};
+    return {[YfmTableAttr.HeaderRows]: countHtmlHeaderRows(dom as HTMLTableElement)};
 }
 
 export function getCellAttrs(dom: HTMLElement) {
@@ -30,13 +30,6 @@ export function getCellAttrs(dom: HTMLElement) {
         [YfmTableAttr.CellAlign]: getCellAlign(cell),
         [YfmTableAttr.CellBg]: getCellBackground(cell),
     };
-}
-
-function isHeaderRow(row: HTMLTableRowElement) {
-    return (
-        row.parentElement?.tagName === 'THEAD' ||
-        (row.cells.length > 0 && Array.from(row.cells).every((cell) => cell.tagName === 'TH'))
-    );
 }
 
 function getRowSpan(cell: HTMLTableCellElement): string | null {
