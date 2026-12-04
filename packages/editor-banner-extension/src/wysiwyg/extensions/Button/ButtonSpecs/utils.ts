@@ -12,7 +12,6 @@ export function buttonLabel(node: Node): string {
 
 export const isButton = (node: Node): boolean => node.type === buttonNodeType(node.type.schema);
 
-/** A paragraph of buttons and spaces. */
 export function isButtonRow(node: Node): boolean {
     if (node.type !== pType(node.type.schema)) return false;
     let buttons = 0;

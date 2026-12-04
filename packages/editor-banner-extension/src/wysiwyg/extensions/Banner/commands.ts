@@ -156,7 +156,7 @@ const onlyParagraph = (banner: Node) =>
         ? banner.firstChild
         : null;
 
-/** A new banner holds one empty paragraph; the first part replaces it. */
+/** A banner without parts holds one empty paragraph; the first part replaces it. */
 function insertChild(
     tr: Transaction,
     banner: Node,
@@ -183,7 +183,7 @@ function removeChildren(tr: Transaction, banner: Node, pos: number, children: Fo
     }
 }
 
-/** Text typed into a new banner becomes the part: the description, or the title when it is plain text. */
+/** Text typed into a banner without parts becomes the part: the description, or the title when it is plain text. */
 function partFromParagraph(part: BannerPart, paragraph: Node): Node | undefined {
     if (part === 'image' || !paragraph.childCount || isButtonRow(paragraph)) return undefined;
     const type = partType(paragraph.type.schema, part);
@@ -191,7 +191,6 @@ function partFromParagraph(part: BannerPart, paragraph: Node): Node | undefined 
     return type.validContent(paragraph.content) ? type.create(null, paragraph.content) : undefined;
 }
 
-// The title goes first, the description after the title, the image last.
 function partPos(banner: Node, pos: number, parts: FoundParts, part: BannerPart) {
     if (part === 'image') return pos + banner.nodeSize - 1;
     return part === 'content' && parts.title[0] ? endOf(parts.title[0]) : pos + 1;
