@@ -14,6 +14,7 @@ import {normalizeLinkUrl} from '../url';
 import {bannerAttrs, bannerImageAttrs, bannerTitleAttrs} from './attrs';
 import {
     bannerContentClassName,
+    bannerContentFormats,
     bannerContentTokenName,
     bannerImageFrameClassName,
     bannerImageTokenName,
@@ -76,6 +77,42 @@ const hideEmptyContent: Core.RuleCore = ({tokens}) => {
     });
 };
 
+const contentInlineTypes: readonly string[] = [
+    'text',
+    'softbreak',
+    'hardbreak',
+    ...bannerContentFormats,
+];
+const foldingSectionTypes = [
+    'heading_section_open',
+    'heading_section_close',
+    'heading_section_content_open',
+    'heading_section_content_close',
+];
+
+const isContentInline = ({type}: {type: string}) =>
+    contentInlineTypes.includes(type.replace(/_(open|close)$/, ''));
+
+const keepContentFormats: Core.RuleCore = ({tokens}) => {
+    const kept = [];
+    let depth = 0;
+    for (const token of tokens) {
+        if (token.type === contentOpenTokenName) depth++;
+        if (token.type === contentCloseTokenName) depth--;
+        if (depth) {
+            if (foldingSectionTypes.includes(token.type)) continue;
+            if (token.children) token.children = token.children.filter(isContentInline);
+        }
+        kept.push(token);
+    }
+    tokens.splice(0, tokens.length, ...kept);
+};
+
+const isContentBlock: SlotMatch = ([open]) =>
+    open.type === 'paragraph_open' || (open.type === 'heading_open' && !open.meta?.folding);
+
+const keepContentBlocks = slotsRule(bannerContentTokenName, [{match: isContentBlock}]);
+
 const isPart =
     (...parts: readonly string[]): SlotMatch =>
     ([open]) =>
@@ -116,6 +153,8 @@ export const bannerPlugin: PluginSimple = (md) => {
     registerLeafBlockDirective(md, 'banner-image', bannerImageHandler);
     md.core.ruler.push(`${bannerTokenName}_outside`, dropPartsOutsideBanner);
     md.core.ruler.push(`${bannerTokenName}_parts`, keepBannerParts);
+    md.core.ruler.push(`${bannerContentTokenName}_formats`, keepContentFormats);
+    md.core.ruler.push(`${bannerContentTokenName}_blocks`, keepContentBlocks);
     md.core.ruler.push(`${bannerContentTokenName}_hide_empty`, hideEmptyContent);
     const {rules} = md.renderer;
     rules[bannerImageTokenName] = renderBannerImage;

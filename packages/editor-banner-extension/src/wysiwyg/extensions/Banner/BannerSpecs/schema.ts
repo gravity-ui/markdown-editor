@@ -1,5 +1,5 @@
 import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
-import {BaseNode} from '@gravity-ui/markdown-editor/specs';
+import {BaseNode, headingNodeName} from '@gravity-ui/markdown-editor/specs';
 import {
     bannerAttrs,
     bannerBackgroundDefaults,
@@ -86,7 +86,9 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
 
     builder.addNodeSpec(bannerContentTokenName, () => ({
         group: 'block',
-        content: 'block+',
+        content: builder.hasNodeSpec(headingNodeName)
+            ? `(${BaseNode.Paragraph} | ${headingNodeName})+`
+            : `${BaseNode.Paragraph}+`,
         isolating: true,
         allowedActions: bannerContentActions,
         parseDOM: [{tag: `div.${bannerContentClassName}`}],

@@ -1,21 +1,29 @@
-import {NodeSelection, Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
+import type {ResolvedPos} from '@gravity-ui/markdown-editor/pm/model.js';
+import {Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
 
 import {bannerNodeName} from '../BannerSpecs';
 
-// Typing, Enter or paste over a selected banner part can put a block where the banner
-// schema rejects it; ProseMirror then splits the banner to fit the block.
+const bannerDepth = ($pos: ResolvedPos) => {
+    let depth = $pos.depth;
+    while (depth > 0 && $pos.node(depth).type.name !== bannerNodeName) depth--;
+    return depth;
+};
+
+const bannerPos = ($pos: ResolvedPos) => {
+    const depth = bannerDepth($pos);
+    return depth ? $pos.before(depth) : -1;
+};
+
+// Input that puts a block where the banner schema rejects it, such as typing over a selected
+// part or a block input rule, makes ProseMirror split the banner to fit the block.
 export const bannerSplitGuardPlugin = () =>
     new Plugin({
-        filterTransaction: (tr, {selection}) => {
-            const {$from} = selection;
-            if (
-                !(selection instanceof NodeSelection) ||
-                $from.parent.type.name !== bannerNodeName
-            ) {
-                return true;
-            }
-            const $start = tr.doc.resolve(tr.mapping.map($from.start(), -1));
-            const $end = tr.doc.resolve(tr.mapping.map($from.end()));
-            return $start.sameParent($end);
+        filterTransaction: (tr, {selection: {$from}}) => {
+            const depth = bannerDepth($from);
+            // Undo and redo restore states that existed, such as two banners before a merge.
+            if (!depth || tr.getMeta('history$')) return true;
+            const first = bannerPos(tr.doc.resolve(tr.mapping.map($from.start(depth), -1)));
+            const last = bannerPos(tr.doc.resolve(tr.mapping.map($from.end(depth))));
+            return first < 0 || last < 0 || first === last;
         },
     });

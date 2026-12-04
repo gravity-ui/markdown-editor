@@ -39,6 +39,19 @@ export const bannerBackgroundDefaults: Readonly<BannerBackground> = {
 export const bannerContentTokenName = 'g_md_banner_content';
 export const bannerContentClassName = 'g-md-banner-content-plugin';
 
+// Inline token types of the description formats; plain text and line breaks are kept too.
+export const bannerContentFormats = [
+    'link',
+    'strong',
+    'em',
+    'ins',
+    's',
+    'code_inline',
+    'monospace',
+    'color',
+] as const;
+export type BannerContentFormat = (typeof bannerContentFormats)[number];
+
 export const bannerTitleTokenName = 'g_md_banner_title';
 export const bannerTitleClassName = 'g-md-banner-title-plugin';
 
