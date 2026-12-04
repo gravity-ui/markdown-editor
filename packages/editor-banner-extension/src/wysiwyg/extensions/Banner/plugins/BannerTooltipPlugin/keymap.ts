@@ -2,6 +2,8 @@ import type {Keymap} from '@gravity-ui/markdown-editor/core';
 import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
 import {bannerTitleTokenName} from '@gravity-ui/markdown-plugin-banner';
 
+import {isButtonRow} from '../../BannerSpecs/const';
+
 import {bannerTitleToolbars} from './BannerTitleToolbar';
 import {bannerToolbars} from './BannerToolbar';
 
@@ -19,7 +21,8 @@ const focusToolbar =
 
 export const bannerKeymap = (): Keymap => ({
     Enter: ({selection: {$from, $to}}) =>
-        $from.parent.type.name === bannerTitleTokenName && $from.sameParent($to),
+        $from.sameParent($to) &&
+        ($from.parent.type.name === bannerTitleTokenName || isButtonRow($from)),
     Tab: focusToolbar(false),
     'Shift-Tab': focusToolbar(true),
 });

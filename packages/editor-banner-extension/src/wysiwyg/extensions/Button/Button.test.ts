@@ -33,6 +33,8 @@ const {schema, markupParser, serializer} = new ExtensionsManager({
 }).buildDeps();
 const button =
     ':button[Read more](/page?a=1&b=2 "Read the page"){view="outline" color="blue" target="_blank"}';
+const inBanner = (markup: string) => `:::banner\n${markup}\n:::`;
+const savedRow = (markup: string) => `:::banner{height="s" width="m"}\n\n${markup}\n\n:::`;
 
 const buttonPos = (doc: Node) => {
     let found = -1;
@@ -69,12 +71,12 @@ function createState(markup: string) {
 }
 
 describe('Button extension', () => {
-    it('should parse a button as an inline atom between the texts around it', () => {
-        const paragraph = markupParser.parse(`Press ${button} now`).child(0);
-        expect(paragraph.childCount).toBe(3);
-        expect(paragraph.child(1).type.name).toBe('button');
-        expect(paragraph.child(1).isAtom).toBe(true);
-        expect(paragraph.child(1).attrs).toEqual({
+    it('should parse a button of the banner button row as an inline atom', () => {
+        const paragraph = markupParser.parse(inBanner(button)).child(0).child(0);
+        expect(paragraph.childCount).toBe(1);
+        expect(paragraph.child(0).type.name).toBe('button');
+        expect(paragraph.child(0).isAtom).toBe(true);
+        expect(paragraph.child(0).attrs).toEqual({
             href: '/page?a=1&b=2',
             title: 'Read the page',
             view: 'outline',
@@ -118,16 +120,12 @@ describe('Button extension', () => {
         ],
         [':button[Label]{href="/page"}', ':button[Label]{view="action" color="standard"}'],
     ])('should save %j as %j', (source, expected) => {
-        expect(serializer.serialize(markupParser.parse(source))).toBe(expected);
+        expect(serializer.serialize(markupParser.parse(inBanner(source)))).toBe(savedRow(expected));
     });
     it.each([
-        button,
-        `Press ${button} and read`,
-        `${button} ${button}`,
-        `:::banner\n${button} ${button}\n:::`,
-        `> ${button}`,
-        `- ${button}`,
-        `Text ${button} [link](/page)`,
+        inBanner(button),
+        inBanner(`${button} ${button}`),
+        inBanner(`Press ${button}\n\n${button} and read`),
     ])('should preserve buttons across mode switches in %j', (source) => {
         const doc = markupParser.parse(source);
         const serialized = serializer.serialize(doc);
@@ -135,6 +133,22 @@ describe('Button extension', () => {
         const container = document.createElement('div');
         container.append(DOMSerializer.fromSchema(schema).serializeFragment(doc.content));
         expect(buttons(DOMParser.fromSchema(schema).parse(container))).toEqual(buttons(doc));
+    });
+    it.each([
+        `Press ${button} and read`,
+        `> ${button}`,
+        `- ${button}`,
+        ':button[A] :button[B]',
+        inBanner(`:::banner-content\nPress ${button}\n:::`),
+    ])('should keep the button source of %j as text after saving', (source) => {
+        const doc = markupParser.parse(source);
+        expect(buttons(doc)).toEqual([]);
+        expect(markupParser.parse(serializer.serialize(doc)).eq(doc)).toBe(true);
+    });
+    it('should escape the brackets of a button source on save', () => {
+        expect(serializer.serialize(markupParser.parse('Press :button[Go](/page)'))).toBe(
+            'Press :button\\[Go\\](/page)',
+        );
     });
     it('should save the placeholder as the label of an empty button', () => {
         const doc = schema.node('doc', null, [
@@ -152,41 +166,47 @@ describe('Button extension', () => {
         expect(markupParser.parse(serializer.serialize(state().doc)).eq(state().doc)).toBe(true);
     });
     it('should change attributes in separate undo steps and keep the label', () => {
-        const {state, dispatch} = createState(button);
+        const {state, dispatch} = createState(inBanner(button));
         const original = state().doc;
-        dispatch(state().tr.setSelection(NodeSelection.create(state().doc, 1)));
-        expect(setButtonAttrs(1, {view: 'normal', color: 'green'})(state(), dispatch)).toBe(true);
-        expect(setButtonAttrs(1, {target: '_self', href: ''})(state(), dispatch)).toBe(true);
-        expect(setButtonAttrs(1, {label: 'Open'})(state(), dispatch)).toBe(true);
+        const attrs = () => state().doc.nodeAt(2)?.attrs;
+        dispatch(state().tr.setSelection(NodeSelection.create(state().doc, 2)));
+        expect(setButtonAttrs(2, {view: 'normal', color: 'green'})(state(), dispatch)).toBe(true);
+        expect(setButtonAttrs(2, {target: '_self', href: ''})(state(), dispatch)).toBe(true);
+        expect(setButtonAttrs(2, {label: 'Open'})(state(), dispatch)).toBe(true);
         expect(serializer.serialize(state().doc)).toBe(
-            ':button[Open]{view="normal" color="green"}',
+            savedRow(':button[Open]{view="normal" color="green"}'),
         );
         expect(state().selection).toBeInstanceOf(NodeSelection);
         const changed = state();
-        expect(setButtonAttrs(1, {label: 'Open'})(state(), dispatch)).toBe(true);
+        expect(setButtonAttrs(2, {label: 'Open'})(state(), dispatch)).toBe(true);
         expect(state()).toBe(changed);
         expect(undo(state(), dispatch)).toBe(true);
-        expect(state().doc.child(0).child(0).attrs.label).toBe('Read more');
+        expect(attrs()?.label).toBe('Read more');
         expect(undo(state(), dispatch)).toBe(true);
-        expect(state().doc.child(0).child(0).attrs.view).toBe('normal');
+        expect(attrs()?.view).toBe('normal');
         expect(undo(state(), dispatch)).toBe(true);
         expect(state().doc.eq(original)).toBe(true);
         expect(setButtonAttrs(0, {view: 'flat'})(state(), dispatch)).toBe(false);
     });
     it('should replace a color that the new view lacks', () => {
-        const {state, dispatch} = createState(':button[Open]{view="action" color="standard"}');
-        expect(setButtonAttrs(1, {view: 'normal'})(state(), dispatch)).toBe(true);
-        expect(serializer.serialize(state().doc)).toBe(':button[Open]{view="normal" color="gray"}');
+        const {state, dispatch} = createState(
+            inBanner(':button[Open]{view="action" color="standard"}'),
+        );
+        expect(setButtonAttrs(2, {view: 'normal'})(state(), dispatch)).toBe(true);
+        expect(serializer.serialize(state().doc)).toBe(
+            savedRow(':button[Open]{view="normal" color="gray"}'),
+        );
     });
     it.each([
-        ['Backspace after a button', selectButtonBefore, `Go ${button} now`, 1],
-        ['Delete before a button', selectButtonAfter, `Go ${button} now`, 0],
+        ['Backspace after a button', selectButtonBefore, `${button} ${button}`, 1],
+        ['Delete before a button', selectButtonAfter, `${button} ${button}`, 0],
         ['Backspace at the end of a row', selectButtonBefore, button, 1],
         ['Delete at the start of a row', selectButtonAfter, button, 0],
     ])(
         'should select the button on %s and remove it only as a selected node',
         (_name, command, source, side) => {
-            const {state, dispatch} = createState(source);
+            const {state, dispatch} = createState(inBanner(source));
+            const count = buttons(state().doc).length;
             const pos = buttonPos(state().doc);
             dispatch(state().tr.setSelection(TextSelection.create(state().doc, pos + side)));
             const doc = state().doc;
@@ -196,7 +216,7 @@ describe('Button extension', () => {
             expect(state().selection.from).toBe(pos);
             expect(command(state(), dispatch)).toBe(false);
             expect(deleteSelection(state(), dispatch)).toBe(true);
-            expect(buttons(state().doc)).toHaveLength(0);
+            expect(buttons(state().doc)).toHaveLength(count - 1);
             expect(undo(state(), dispatch)).toBe(true);
             expect(state().doc.eq(doc)).toBe(true);
         },
@@ -204,9 +224,15 @@ describe('Button extension', () => {
     it.each([
         ['Backspace in a text', selectButtonBefore, 'Go now', 3, 3],
         ['Delete in a text', selectButtonAfter, 'Go now', 3, 3],
-        ['Backspace before a button', selectButtonBefore, `${button} now`, 1, 1],
-        ['Delete after a button', selectButtonAfter, `Go ${button}`, 5, 5],
-        ['Backspace with a selected range', selectButtonBefore, `Go ${button} now`, 2, 6],
+        ['Backspace before a button', selectButtonBefore, inBanner(button), 2, 2],
+        ['Delete after a button', selectButtonAfter, inBanner(button), 3, 3],
+        [
+            'Backspace with a selected range',
+            selectButtonBefore,
+            inBanner(`${button} ${button}`),
+            3,
+            4,
+        ],
     ])('should leave %s to the editor', (_name, command, source, from, to) => {
         const {state, dispatch} = createState(source);
         dispatch(state().tr.setSelection(TextSelection.create(state().doc, from, to)));
@@ -219,7 +245,7 @@ describe('Button extension', () => {
         ['', 'Button'],
     ])('should copy the label of %j as plain text', (source, text) => {
         const node = source
-            ? markupParser.parse(source).child(0).child(0)
+            ? markupParser.parse(inBanner(source)).child(0).child(0).child(0)
             : buttonNodeType(schema).create();
         expect(
             schema
@@ -292,15 +318,15 @@ describe('Button extension', () => {
     });
     it('should render a selectable atom without navigation and open its settings', () => {
         const deps = new ExtensionsManager({
-            extensions: (builder) => builder.use(BaseSchemaSpecs, {}).use(Button),
+            extensions: (builder) => builder.use(BaseSchemaSpecs, {}).use(BannerSpecs).use(Button),
         }).build();
-        const doc = deps.markupParser.parse(button);
+        const doc = deps.markupParser.parse(inBanner(button));
         const view = new EditorView(document.createElement('div'), {
             state: EditorState.create({doc, schema: deps.schema}),
             nodeViews: deps.nodeViews,
         });
         try {
-            const dom = view.nodeDOM(1) as HTMLElement;
+            const dom = view.nodeDOM(2) as HTMLElement;
             expect(dom.tagName).toBe('A');
             expect(dom.getAttribute('href')).toBe('/page?a=1&b=2');
             expect(dom.contentEditable).toBe('false');

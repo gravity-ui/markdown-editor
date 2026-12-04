@@ -1,5 +1,6 @@
 export const bannerClassName = 'g-md-banner-plugin';
 export const bannerTokenName = 'g_md_banner';
+export const bannerButtonLimit = 3;
 
 export const bannerHeights = ['s', 'm', 'l'] as const;
 export const bannerWidths = ['s', 'm', 'l', 'full'] as const;

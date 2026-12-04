@@ -114,26 +114,30 @@ Use an absolute URL in Diplodoc builds. The asset pipeline skips banner images.
 
 ## Button
 
-Register `buttonPlugin` independently or together with `bannerPlugin`:
+Register `buttonPlugin` together with `bannerPlugin`:
 
 ```ts
 import MarkdownIt from 'markdown-it';
-import {buttonPlugin} from '@gravity-ui/markdown-plugin-banner';
+import {bannerPlugin, buttonPlugin} from '@gravity-ui/markdown-plugin-banner';
 import '@gravity-ui/markdown-plugin-banner/styles.css';
 
-const md = new MarkdownIt().use(buttonPlugin);
+const md = new MarkdownIt().use(bannerPlugin).use(buttonPlugin);
 ```
 
 ```markdown
-Read the guide :button[Read more](https://example.com "Example link"){view="action" color="blue" target="_blank"} or ask a question.
+:::banner
+
+:button[Read more](https://example.com "Example link"){view="action" color="blue" target="_blank"} :button[Ask](/ask){view="outline" color="gray"}
+
+:::
 ```
 
-The button is an inline directive: it stays in the line of text.
-Buttons inside running text keep the spaces of the text.
+A button is an inline directive of the button row: a paragraph directly inside `:::banner`.
+Anywhere else, including the banner description, the directive stays as its source text.
+The buttons of all paragraphs of a banner form one row, separated by spaces. The row keeps the first `bannerButtonLimit` (3) buttons; text between them and paragraphs without buttons are removed.
 The label in square brackets is plain text; Markdown inside it is shown as written, and `\]` writes a closing bracket.
 The address and the title in parentheses are written and read like those of a Markdown link; the title becomes the `title` attribute.
 A button without parentheses has no address. A button without square brackets or with an empty label renders an empty link.
-Buttons work independently and inside Banner.
 
 | Attribute | Values                                                         | Default                                               |
 | --------- | -------------------------------------------------------------- | ----------------------------------------------------- |

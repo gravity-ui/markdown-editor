@@ -24,6 +24,7 @@ export {
     bannerBackgroundDefaults,
     bannerBgColorFamilies,
     bannerBgColors,
+    bannerButtonLimit,
     bannerClassName,
     bannerContentClassName,
     bannerContentFormats,

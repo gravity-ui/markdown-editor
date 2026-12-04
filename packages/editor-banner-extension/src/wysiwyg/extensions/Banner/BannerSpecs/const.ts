@@ -1,5 +1,6 @@
-import type {Schema} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {ResolvedPos, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
+    BaseNode,
     boldMarkName,
     codeMarkName,
     colorMarkName,
@@ -13,6 +14,9 @@ import {type BannerContentFormat, bannerContentFormats} from '@gravity-ui/markdo
 
 export const bannerNodeName = 'banner';
 export const bannerNodeType = (schema: Schema) => schema.nodes[bannerNodeName];
+
+export const isButtonRow = ($pos: ResolvedPos) =>
+    $pos.parent.type.name === BaseNode.Paragraph && $pos.node(-1).type.name === bannerNodeName;
 
 export const bannerActions = ['undo', 'redo'];
 

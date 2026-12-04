@@ -19,7 +19,7 @@ import {
 } from './const';
 import {bannerTitle} from './utils';
 
-const md = new MarkdownIt().use(bannerPlugin);
+const md = new MarkdownIt().use(bannerPlugin).use(buttonPlugin);
 const bannerOpen = `${bannerTokenName}_open`;
 const bannerClose = `${bannerTokenName}_close`;
 const scriptUrl = ['javascript', 'alert(1)'].join(':');
@@ -289,8 +289,7 @@ describe('Banner Markdown', () => {
     });
 
     it('should parse child blocks in the container token stream', () => {
-        const markup = ':::banner\nText **with formatting**\n:::';
-        const tokens = md.parse(markup, {});
+        const tokens = md.parse(':::banner\n:button[Open](/page)\n:::', {});
         expect(tokens.map((token) => token.type)).toEqual([
             bannerOpen,
             'paragraph_open',
@@ -300,7 +299,6 @@ describe('Banner Markdown', () => {
         ]);
         expect(tokens[0].attrGet('data-height')).toBe('s');
         expect(tokens[0].attrGet('data-width')).toBe('m');
-        expect(md.render(markup)).toContain('<p>Text <strong>with formatting</strong></p>');
     });
 
     it.each([':::banner[Title]{width="s"}\n:::', ':::banner(link)\n:::', ':::banner Title\n:::'])(
@@ -311,7 +309,10 @@ describe('Banner Markdown', () => {
     );
 
     it('should drop a nested banner and keep the paragraph after it', () => {
-        const tokens = md.parse(':::banner\n:::banner\nInner\n:::\nOuter\n:::', {});
+        const tokens = md.parse(
+            ':::banner\n:::banner\n:button[Inner]\n:::\n:button[Outer]\n:::',
+            {},
+        );
         expect(types(tokens)).toEqual([
             bannerOpen,
             'paragraph_open',
@@ -319,7 +320,7 @@ describe('Banner Markdown', () => {
             'paragraph_close',
             bannerClose,
         ]);
-        expect(texts(tokens)).toEqual(['Outer']);
+        expect(texts(tokens)).toEqual([':button[Outer]']);
     });
 
     it.each([
@@ -345,7 +346,7 @@ describe('Banner Markdown', () => {
         const tokens = bodyTokens(
             [
                 '::banner-image[Team](/team.png)',
-                'Buttons',
+                ':button[Buttons]',
                 ':::banner-content\nDescription\n:::',
                 '::banner-title[Title]',
             ].join('\n\n'),
@@ -364,7 +365,7 @@ describe('Banner Markdown', () => {
             'paragraph_close',
             bannerImageTokenName,
         ]);
-        expect(texts(tokens)).toEqual(['Description', 'Buttons']);
+        expect(texts(tokens)).toEqual(['Description', ':button[Buttons]']);
     });
 
     it('should keep the first image, title and description of a banner', () => {
@@ -387,8 +388,30 @@ describe('Banner Markdown', () => {
         expect(texts(tokens)).toEqual(['First']);
     });
 
-    it('should keep the paragraphs of a banner in source order', () => {
-        expect(texts(bodyTokens('One\n\n# Heading\n\nTwo'))).toEqual(['One', 'Two']);
+    const rowButtons = (markup: string) => {
+        const tokens = bodyTokens(markup);
+        expect(types(tokens)).toEqual(['paragraph_open', 'inline', 'paragraph_close']);
+        return tokens[1].children?.map(({type, content}) =>
+            type === buttonTokenName ? content : JSON.stringify(content),
+        );
+    };
+
+    it('should merge the button paragraphs of a banner into one row of three buttons', () => {
+        expect(
+            rowButtons(
+                ':button[One]\n\n# Heading\n\n:button[Two]\n:button[Three]\n\n:button[Four]',
+            ),
+        ).toEqual(['One', '" "', 'Two', '" "', 'Three']);
+    });
+
+    it('should drop the text next to the buttons of a banner', () => {
+        expect(
+            rowButtons('Press :button[One] **or**\n\nText\n\n[link](/a) :button[Two] now'),
+        ).toEqual(['One', '" "', 'Two']);
+    });
+
+    it('should drop the paragraphs of a banner without buttons', () => {
+        expect(bodyTokens('Text\n\n**Bold** [link](/a)')).toEqual([]);
     });
 
     it.each([
@@ -413,7 +436,8 @@ describe('Banner Markdown', () => {
     });
 
     it('should resolve references from child blocks in the document environment', () => {
-        const markup = ':::banner\n[inside][ref]\n:::\n\n[ref]: https://example.com';
+        const markup =
+            ':::banner\n:::banner-content\n[inside][ref]\n:::\n:::\n\n[ref]: https://example.com';
         expect(md.render(markup)).toContain('<a href="https://example.com">inside</a>');
     });
 

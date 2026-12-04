@@ -71,6 +71,8 @@ const editor = useMarkdownEditor({
 Register `buttonPlugin` from `@gravity-ui/markdown-plugin-banner` in the Markdown preview.
 
 A button is an inline node: `:button[Read more](/page){view="action" color="blue"}`.
+It lives in the button row, the last paragraph of a banner. The row does not take typed text or Enter, and after each edit it keeps only its first three buttons, separated by spaces, without formatting.
+Elsewhere the directive is text; WYSIWYG saves it with escaped brackets, such as `:button\[Go\](/page)`.
 The button is an atom: a click on it, or Enter while it is selected, opens the settings window under it.
 The window holds the label field, the style list with a preview of the style under the pointer, the link field, and the "Open in a new tab" switch.
 The label is plain text without formatting. Each change is a separate undo step.
