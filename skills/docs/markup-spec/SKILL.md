@@ -22,6 +22,7 @@ Leave headings unnumbered. The build assigns numbers and anchors. Link to rule h
 ## Choose examples
 
 - Cover every rule with the smallest Markdown input that demonstrates it. Refer to the rule by heading because example numbers change.
+- When an input has two plausible parses, trace the competing rules in the parser. State which match wins, what input it consumes, and where parsing resumes if the match fails. Use a minimal example that distinguishes the parses and a nearby input where the outcome changes (for example, by escaping a delimiter or moving it inside another construct).
 - Show all supported values of an attribute as separate blocks in one example. For a default, pair the omitted attribute with its explicit default for each applicable block type. Combine different attributes only when they interact.
 - Keep limits separate from accepted cases. Group limits of the same kind in one example.
 - For block content, use separate examples for the applicable rules: all supported marks together, a nested link, and unsupported blocks.
