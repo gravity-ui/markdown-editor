@@ -168,10 +168,10 @@ describe('Banner extension', () => {
     });
 
     it.each([
-        ['Enter', 4],
-        ['Delete', 7],
-        ['Backspace', 10],
-    ] as const)('should keep the title and description when pressing %s', (key, cursor) => {
+        ['Enter', 4, 4],
+        ['Delete', 7, 10],
+        ['Backspace', 10, 7],
+    ] as const)('should keep the title and description when pressing %s', (key, cursor, next) => {
         const editor = createNodeView(
             ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::',
         );
@@ -181,15 +181,31 @@ describe('Banner extension', () => {
             new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}),
         );
         expect(editor.state.doc.eq(doc)).toBe(true);
+        expect(editor.state.selection.head).toBe(next);
     });
 
     it.each([
-        ['an empty title', ':::banner\n::banner-title[]\n:::'],
-        ['the start of a title', ':::banner\n::banner-title[Title]\n:::'],
-    ])('should handle Backspace in %s without changes', (_name, markup) => {
+        ['an empty title', ':::banner\n::banner-title[]\n:::', [['paragraph', '']]],
+        [
+            'a title',
+            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n::banner-image{src="/a.png"}\n:::',
+            [
+                ['paragraph', 'Title'],
+                ['paragraph', 'Description'],
+            ],
+        ],
+        [
+            'a description',
+            ':::banner\n:::banner-content\nDescription\n\nMore\n:::\n:::',
+            [
+                ['paragraph', 'Description'],
+                ['paragraph', 'More'],
+            ],
+        ],
+    ])('should unwrap the banner on Backspace at the start of %s', (_name, markup, expected) => {
         const editor = createNodeView(markup);
         const {doc, tr} = editor.state;
-        editor.dispatch(tr.setSelection(TextSelection.create(doc, 2)));
+        editor.dispatch(tr.setSelection(TextSelection.atStart(doc)));
         const event = new KeyboardEvent('keydown', {
             key: 'Backspace',
             bubbles: true,
@@ -197,7 +213,9 @@ describe('Banner extension', () => {
         });
         editor.dom.dispatchEvent(event);
         expect(event.defaultPrevented).toBe(true);
-        expect(editor.state.doc.eq(doc)).toBe(true);
+        const children = editor.state.doc.children.map(({type, textContent}) => [type.name, textContent]);
+        expect(children).toEqual(expected);
+        expect(editor.state.selection.head).toBe(1);
     });
 
     it('should allow typing into an empty description', () => {

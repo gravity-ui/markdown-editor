@@ -290,3 +290,63 @@ export const toggleBannerButton = (
         }
         return true;
     });
+
+/** Backspace at the start of the description moves the cursor to the end of the title. */
+export const backToBannerTitle: Command = (state, dispatch) => {
+    const $cursor = get$Cursor(state.selection);
+    if (!$cursor || $cursor.parentOffset) return false;
+    if ($cursor.node(-1).type.name !== bannerContentTokenName || $cursor.index(-1)) return false;
+    const $content = state.doc.resolve($cursor.before(-1));
+    if ($content.parent.type !== bannerNodeType(state.schema)) return false;
+    if ($content.nodeBefore?.type.name !== bannerTitleTokenName) return false;
+    dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, $content.pos - 1)));
+    return true;
+};
+
+/** Delete at the end of the title moves the cursor to the start of the description. */
+export const forwardToBannerContent: Command = (state, dispatch) => {
+    const $cursor = get$Cursor(state.selection);
+    if ($cursor?.parent.type.name !== bannerTitleTokenName) return false;
+    if ($cursor.parentOffset < $cursor.parent.content.size) return false;
+    const after = $cursor.after();
+    const content = state.doc.resolve(after).nodeAfter;
+    if (content?.type.name !== bannerContentTokenName || !content.firstChild?.isTextblock) {
+        return false;
+    }
+    dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, after + 2)));
+    return true;
+};
+
+/**
+ * Backspace at the start of the banner replaces it with its content, as in a note:
+ * the title becomes a paragraph, the image is removed.
+ */
+export const unwrapBanner: Command = (state, dispatch) => {
+    const $cursor = get$Cursor(state.selection);
+    if (!$cursor || $cursor.parentOffset) return false;
+    const {depth} = $cursor;
+    const bannerDepth =
+        $cursor.node(depth - 1).type.name === bannerContentTokenName ? depth - 2 : depth - 1;
+    const banner = $cursor.node(bannerDepth);
+    if (banner.type !== bannerNodeType(state.schema)) return false;
+    for (let level = bannerDepth; level < depth; level++) {
+        if ($cursor.index(level)) return false;
+    }
+    if (dispatch) {
+        const {schema} = state;
+        const children: Node[] = [];
+        banner.forEach((child) => {
+            if (child.type.name === bannerTitleTokenName) {
+                children.push(pType(schema).create(null, child.content));
+            } else if (child.type.name === bannerContentTokenName) {
+                child.forEach((node) => children.push(node));
+            } else if (child.type.name !== bannerImageTokenName) {
+                children.push(child);
+            }
+        });
+        const from = $cursor.before(bannerDepth);
+        const tr = state.tr.replaceWith(from, from + banner.nodeSize, children);
+        dispatch(tr.setSelection(TextSelection.create(tr.doc, from + 1)).scrollIntoView());
+    }
+    return true;
+};
