@@ -12,8 +12,9 @@ import {
     pre,
     strong,
 } from 'prosemirror-test-builder';
-import {describe, expect, it} from 'vitest';
+import {afterEach, describe, expect, it} from 'vitest';
 
+import {configure} from '../../configure';
 import {Logger2} from '../../logger';
 import type {Parser, ParserToken} from '../types/parser';
 
@@ -57,6 +58,70 @@ function parseWith(parser: Parser) {
 
 describe('MarkdownParser', () => {
     const testParser = createTestParser(baseSchema);
+
+    describe('localized errors', () => {
+        afterEach(() => {
+            configure({lang: 'en'});
+        });
+
+        it.each(['tokenizer', 'modifier'] as const)(
+            'should use the current language for %s errors and preserve the original error',
+            (source) => {
+                const tokenizer = new MarkdownIt('commonmark');
+                const errors: SyntaxError[] = [];
+                const fail = () => {
+                    const error = new SyntaxError('Invalid <markup>');
+                    errors.push(error);
+                    throw error;
+                };
+                if (source === 'tokenizer') tokenizer.core.ruler.push('fail', fail);
+                const parser = createTestParser(baseSchema, {
+                    tokenizer,
+                    dynamicModifier:
+                        source === 'modifier'
+                            ? new MarkdownParserDynamicModifier({
+                                  paragraph: {processToken: [fail]},
+                              })
+                            : undefined,
+                });
+
+                for (const [lang, message] of [
+                    ['en', 'Unable to parse your markup. Please check for errors.'],
+                    ['ru', 'Не удалось разобрать разметку. Проверьте её на ошибки.'],
+                ] as const) {
+                    configure({lang});
+                    let caught;
+                    try {
+                        parser.parse('markup');
+                    } catch (error) {
+                        caught = error;
+                    }
+
+                    expect(caught).toBe(errors.at(-1));
+                    expect(caught).toBeInstanceOf(SyntaxError);
+                    expect(errors.at(-1)?.message).toBe(`${message} Invalid <markup>`);
+                }
+            },
+        );
+
+        it('should use the current language for unsupported tokens and preserve token details', () => {
+            const parser = createTestParser(baseSchema);
+            const tokens = md.parse('markup', {});
+            const token = getInlineTokens(tokens)[0];
+            token.type = 'unsupported';
+
+            for (const [lang, message] of [
+                ['en', 'No token spec for token:'],
+                ['ru', 'Не найдены правила разбора токена:'],
+            ] as const) {
+                configure({lang});
+
+                expect(() => parser.parse(tokens)).toThrow(
+                    new RangeError(`${message} ${JSON.stringify(token)}`),
+                );
+            }
+        });
+    });
 
     it('should ignore a blockquote', () => parseWith(testParser)('> hello!', doc(p('hello!'))));
 

@@ -2,6 +2,7 @@ import type MarkdownIt from 'markdown-it';
 import type Token from 'markdown-it/lib/token';
 import {Mark, type MarkType, type Node, type NodeType, type Schema} from 'prosemirror-model';
 
+import {i18n} from '../../i18n/errors';
 import {type Logger2, logger} from '../../logger';
 import type {LinkMatch, Parser, ParserToken} from '../types/parser';
 
@@ -87,7 +88,7 @@ export class MarkdownParser implements Parser {
                 }
             } catch (err) {
                 const e = err as Error;
-                e.message = 'Unable to parse your markup. Please check for errors. ' + e.message;
+                e.message = i18n('parse-markup', {message: e.message});
                 this.logger.error(e);
                 throw e;
             }
@@ -213,7 +214,7 @@ class MarkdownParseState {
         }
 
         if (!tokenSpec) {
-            throw new RangeError(`No token spec for token: ${JSON.stringify(token)}`);
+            throw new RangeError(i18n('parse-token', {token: JSON.stringify(token)}));
         }
 
         return tokenSpec;
