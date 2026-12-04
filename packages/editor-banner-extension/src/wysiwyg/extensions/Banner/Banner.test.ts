@@ -6,6 +6,8 @@ import {
     Clipboard,
     ReactRenderStorage,
     ReactRendererExtension,
+    findFakeParaPosForTextSelection,
+    isGapCursorSelection,
 } from '@gravity-ui/markdown-editor/extensions';
 import {history, redo, undo} from '@gravity-ui/markdown-editor/pm/history.js';
 import {DOMParser, DOMSerializer} from '@gravity-ui/markdown-editor/pm/model.js';
@@ -290,6 +292,47 @@ describe('Banner extension', () => {
             new KeyboardEvent('keydown', {key: 'Delete', bubbles: true, cancelable: true}),
         );
         expect(editor.state.doc.firstChild?.type.name).toBe(bannerNodeName);
+    });
+
+    it.each([
+        ['the first part', ':::banner\n:::banner-content\nDescription\n:::\n:::', 3, 0],
+        [
+            'the second part',
+            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::',
+            10,
+            null,
+        ],
+    ])(
+        'should put the gap cursor of an arrow key outside the banner from %s',
+        (_name, markup, cursor, gap) => {
+            const editor = createNodeView(markup);
+            const selection = TextSelection.create(editor.state.doc, cursor);
+            expect(findFakeParaPosForTextSelection(selection, 'before')?.pos ?? null).toBe(gap);
+        },
+    );
+
+    it.each([
+        ['Ctrl-ArrowLeft at the start of the first banner', '', 2, {key: 'ArrowLeft'}, 0],
+        ['Ctrl-ArrowUp at the start of the first banner', '', 2, {key: 'ArrowUp'}, 0],
+        ['Ctrl-ArrowRight at the end of the last banner', '', 14, {key: 'ArrowRight'}, 17],
+        ['Ctrl-ArrowLeft after a paragraph', 'Before\n\n', 10, {key: 'ArrowLeft'}, null],
+    ])('should leave the banner on %s', (_name, before, cursor, init, gap) => {
+        const editor = createNodeView(
+            `${before}:::banner\n::banner-title[Title]\n:::banner-content\nText\n:::\n:::`,
+        );
+        editor.dispatch(
+            editor.state.tr.setSelection(TextSelection.create(editor.state.doc, cursor)),
+        );
+        const event = new KeyboardEvent('keydown', {
+            ...init,
+            ctrlKey: true,
+            bubbles: true,
+            cancelable: true,
+        });
+        editor.dom.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(gap !== null);
+        const {selection} = editor.state;
+        expect(isGapCursorSelection(selection) ? selection.pos : null).toBe(gap);
     });
 
     it('should remove the buttons one by one and leave the row on Ctrl-Backspace', () => {

@@ -10,7 +10,12 @@ import {
     selectButtonAfter,
     selectButtonBefore,
 } from '../../../Button/commands';
-import {crossBannerEdge, deleteSelectedBanner, removeBannerBackward} from '../../commands';
+import {
+    crossBannerEdge,
+    deleteSelectedBanner,
+    leaveBanner,
+    removeBannerBackward,
+} from '../../commands';
 
 import {bannerTitleToolbars} from './BannerTitleToolbar';
 import {bannerToolbars} from './BannerToolbar';
@@ -56,10 +61,20 @@ function deleteKeys(): Keymap {
     return keys;
 }
 
+/** Moves by words and paragraphs. */
+function moveKeys(): Keymap {
+    const modifier = isMac() ? 'Alt-' : 'Ctrl-';
+    const keys: Keymap = {};
+    for (const key of ['ArrowLeft', 'ArrowUp']) keys[modifier + key] = leaveBanner('before');
+    for (const key of ['ArrowRight', 'ArrowDown']) keys[modifier + key] = leaveBanner('after');
+    return keys;
+}
+
 export const bannerKeymap = (): Keymap => ({
     Enter: ({selection: {$from, $to}}) =>
         $from.parent.type.name === bannerTitleTokenName && $from.sameParent($to),
     ...deleteKeys(),
+    ...moveKeys(),
     Tab: focusToolbar(false),
     'Shift-Tab': focusToolbar(true),
 });

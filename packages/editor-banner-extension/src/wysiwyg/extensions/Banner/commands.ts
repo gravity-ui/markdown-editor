@@ -1,6 +1,13 @@
-import {get$Cursor, pType, removeNode} from '@gravity-ui/markdown-editor';
+import {
+    type SelectionDirection,
+    createFakeParagraph,
+    findFakeParaPosForTextSelection,
+    get$Cursor,
+    pType,
+    removeNode,
+} from '@gravity-ui/markdown-editor';
 import {closeHistory} from '@gravity-ui/markdown-editor/pm/history.js';
-import type {Node, ResolvedPos, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {Node, NodeType, ResolvedPos, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
     type Command,
     type EditorState,
@@ -329,6 +336,13 @@ function cutAt($pos: ResolvedPos, dir: -1 | 1) {
     return null;
 }
 
+/** The depth of the banner around `$pos`, or 0. */
+function bannerDepthOf($pos: ResolvedPos, type: NodeType) {
+    let depth = $pos.depth - 1;
+    while (depth > 0 && $pos.node(depth).type !== type) depth--;
+    return depth;
+}
+
 /**
  * Backspace (`dir` -1) and Delete (`dir` 1) at the edge of a banner part or of the banner move
  * the cursor to the nearest text in their direction and move no content; Delete right before
@@ -343,8 +357,7 @@ export const crossBannerEdge =
         }
         const $cut = cutAt($cursor, dir);
         const type = bannerNodeType(state.schema);
-        let bannerDepth = $cursor.depth - 1;
-        while (bannerDepth > 0 && $cursor.node(bannerDepth).type !== type) bannerDepth--;
+        const bannerDepth = bannerDepthOf($cursor, type);
         const inside = bannerDepth > 0;
         // Within a part the default command joins the blocks.
         if (inside && $cut && $cut.depth > bannerDepth) return false;
@@ -388,3 +401,25 @@ export const deleteSelectedBanner: Command = (state, dispatch) => {
     }
     return true;
 };
+
+/**
+ * Option or Ctrl with an arrow moves the cursor natively and finds no text before the first banner
+ * or after the last one; at the edge of a banner text it leaves the banner as a plain arrow.
+ */
+export const leaveBanner =
+    (dir: SelectionDirection): Command =>
+    (state, dispatch) => {
+        const {selection} = state;
+        const $cursor = selection instanceof TextSelection && selection.$cursor;
+        if (
+            !$cursor ||
+            $cursor.parentOffset !== (dir === 'before' ? 0 : $cursor.parent.content.size)
+        ) {
+            return false;
+        }
+        if (!bannerDepthOf($cursor, bannerNodeType(state.schema))) return false;
+        const $pos = findFakeParaPosForTextSelection(selection, dir);
+        if (!$pos) return false;
+        dispatch?.(createFakeParagraph(state.tr, $pos, dir).scrollIntoView());
+        return true;
+    };

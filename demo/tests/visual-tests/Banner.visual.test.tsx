@@ -1,5 +1,7 @@
 import type {CSSProperties} from 'react';
 
+import type {Page} from '@playwright/test';
+
 import {expect} from 'playwright/core';
 import {test} from 'playwright/core/extensions/banner';
 
@@ -29,6 +31,18 @@ const smallSizes = {
     '--g-md-banner-plugin-width-m': '180px',
     '--g-md-banner-plugin-width-l': '240px',
 } as CSSProperties;
+
+// A native key moves the cursor before the editor reads the new selection.
+const waitForCursorAt = (page: Page, edge: 'start' | 'end') =>
+    expect
+        .poll(() =>
+            page.evaluate((atEnd) => {
+                // @ts-expect-error Internal view is available in the demo.
+                const {$head} = window.mdEditor?._wysiwygView?.state.selection ?? {};
+                return $head?.parentOffset === (atEnd ? $head?.parent.content.size : 0);
+            }, edge === 'end'),
+        )
+        .toBe(true);
 
 const ONE_PIXEL_PNG =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
@@ -556,18 +570,40 @@ Read the **guide** and open the [portal](/portal).
 
     test('should select the banner on Delete before it and remove it on the next Delete @wysiwyg', async ({
         mount,
+        page,
         editor,
         banner,
     }) => {
         await mount(<BannerStories.Banner initial={`Before\n\n${filledBanner}`} />);
+        // A click in the middle of the line puts the cursor after the word.
         await editor.locators.contenteditable.getByText('Before').click();
-        await editor.press('End');
+        await waitForCursorAt(page, 'end');
         await editor.press('Delete');
         await expect(banner.blocks.locator('.pm-node-selected').first()).toBeVisible();
         await editor.press('Delete');
         await expect(banner.blocks).toHaveCount(0);
         await expect(editor.locators.contenteditable).toHaveText('BeforeAfter');
     });
+
+    for (const key of ['ArrowUp', 'ArrowLeft', 'Word+ArrowLeft']) {
+        test(`should leave the first banner on ${key} @wysiwyg`, async ({mount, page, editor}) => {
+            const description = ':::banner-content\nGuide\n:::';
+            await mount(
+                <BannerStories.Banner
+                    initial={`:::banner{height="s" width="m"}\n\n${description}\n\n:::\n\nAfter`}
+                />,
+            );
+            const word = await page.evaluate(() =>
+                /Mac|iPhone|iPad/.test(navigator.platform) ? 'Alt' : 'Control',
+            );
+            await editor.locators.contenteditable.getByText('Guide').click();
+            await waitForCursorAt(page, 'end');
+            await editor.press('ControlOrMeta+ArrowLeft');
+            await waitForCursorAt(page, 'start');
+            await editor.press(key.replace('Word', word));
+            await expect(page.locator('.ProseMirror > .g-md-gapcursor')).toBeVisible();
+        });
+    }
 
     test('should select a background fill with arrow keys @wysiwyg', async ({
         mount,

@@ -34,6 +34,8 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
         defining: true,
         allowSelection: true,
         selectAll: 'node',
+        // An arrow key leaves the banner instead of a line between its parts.
+        gapcursor: false,
         attrs: {
             height: {default: bannerDefaults.height},
             width: {default: bannerDefaults.width},

@@ -34,6 +34,7 @@ Backspace at the start of the block removes the block with all its content and l
 Delete right before the block selects it, as a note; Backspace or Delete then removes the block, and the cursor goes to the next block.
 Otherwise, at the edge of a part or of the block, Backspace and Delete with any modifier move the cursor to the nearest text, for example from the start of the description to the end of the title, and move no content; an empty line next to the block is removed.
 In a row of buttons of the block, Backspace and Delete with a modifier act as without it: they select the next button, remove the selected one, or remove one space.
+An arrow key at the edge of the block text leaves the block and never stops between its parts; with Option, or with Ctrl outside macOS, it leaves the first or the last block of the document too.
 The toolbars of the block have the height of the selection menu of the editor.
 With the block selected or the cursor inside or next to it, Tab and Shift+Tab focus its controls; lists, tables, and code blocks inside the block handle these keys first.
 The settings panel opens inside the block, 16 px from its top and right edges, and stays within the viewport.
