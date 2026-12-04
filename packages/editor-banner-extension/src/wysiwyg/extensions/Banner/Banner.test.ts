@@ -370,6 +370,18 @@ describe('Banner extension', () => {
         );
     });
 
+    it.each([
+        ['ArrowRight', '\n\nAfter', 11],
+        ['ArrowDown', '', 10],
+        ['ArrowLeft', '', 7],
+    ])('should leave a selected banner image on %s', (key, after, pos) => {
+        const editor = createNodeView(imageBanner('/a.png').replace('\n\nAfter', after));
+        editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 8)));
+        expect(pressKey(editor, key)).toBe(true);
+        expect(editor.state.selection.head).toBe(pos);
+        expect(isGapCursorSelection(editor.state.selection)).toBe(key === 'ArrowDown');
+    });
+
     it('should remove the buttons one by one and leave the row on Ctrl-Backspace', () => {
         const deps = new ExtensionsManager({
             extensions: (builder) =>

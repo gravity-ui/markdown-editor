@@ -1,6 +1,7 @@
 import {
     type SelectionDirection,
     createFakeParagraph,
+    findFakeParaPosClosestToPos,
     findFakeParaPosForTextSelection,
     get$Cursor,
     pType,
@@ -439,5 +440,37 @@ export const leaveBanner =
         const $pos = findFakeParaPosForTextSelection(selection, dir);
         if (!$pos) return false;
         dispatch?.(createFakeParagraph(state.tr, $pos, dir).scrollIntoView());
+        return true;
+    };
+
+/**
+ * An arrow key on a selected part of the banner moves to the nearest text, or out of the banner from
+ * its first or last part; the core arrows stop after the part, inside the banner.
+ */
+export const leaveSelectedBannerPart =
+    (dir: SelectionDirection): Command =>
+    (state, dispatch) => {
+        const {selection} = state;
+        const {$from} = selection;
+        if (
+            !(selection instanceof NodeSelection) ||
+            $from.parent.type !== bannerNodeType(state.schema)
+        ) {
+            return false;
+        }
+        const isEdge = $from.index() === (dir === 'before' ? 0 : $from.parent.childCount - 1);
+        const $gap = isEdge && findFakeParaPosClosestToPos($from, $from.depth, dir);
+        const {tr} = state;
+        if ($gap) {
+            createFakeParagraph(tr, $gap, dir);
+        } else {
+            const next = Selection.findFrom(
+                dir === 'before' ? $from : selection.$to,
+                dir === 'before' ? -1 : 1,
+            );
+            if (!next) return false;
+            tr.setSelection(next);
+        }
+        dispatch?.(tr.scrollIntoView());
         return true;
     };

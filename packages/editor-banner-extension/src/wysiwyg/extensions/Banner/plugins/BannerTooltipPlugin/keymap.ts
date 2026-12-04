@@ -15,6 +15,7 @@ import {
     crossBannerEdge,
     deleteSelectedBanner,
     leaveBanner,
+    leaveSelectedBannerPart,
     removeBannerBackward,
 } from '../../commands';
 
@@ -75,6 +76,14 @@ function moveKeys(): Keymap {
     for (const key of ['ArrowRight', 'ArrowDown']) keys[modifier + key] = leaveBanner('after');
     return keys;
 }
+
+/** Runs ahead of the core arrows. */
+export const bannerArrowKeymap = (): Keymap => ({
+    ArrowLeft: leaveSelectedBannerPart('before'),
+    ArrowUp: leaveSelectedBannerPart('before'),
+    ArrowRight: leaveSelectedBannerPart('after'),
+    ArrowDown: leaveSelectedBannerPart('after'),
+});
 
 export const bannerKeymap = (): Keymap => ({
     Enter: ({selection: {$from, $to}}) =>

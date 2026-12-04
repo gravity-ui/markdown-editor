@@ -610,6 +610,24 @@ Read the **guide** and open the [portal](/portal).
         await expect(editor.locators.contenteditable).toHaveText('BeforeAfter');
     });
 
+    for (const key of ['ArrowRight', 'ArrowDown']) {
+        test(`should leave the banner from a selected image on ${key} @wysiwyg`, async ({
+            mount,
+            page,
+            banner,
+        }) => {
+            await mount(
+                <BannerStories.Banner
+                    initial={`:::banner\n\n::banner-title[Team portal]\n\n::banner-image[Abstract illustration](/assets/banner-image.webp)\n\n:::`}
+                />,
+            );
+            await banner.images.click();
+            await page.keyboard.press(key);
+            await expect(page.locator('.ProseMirror > .g-md-gapcursor')).toBeVisible();
+            await expect(banner.blocks.locator('.g-md-gapcursor')).toHaveCount(0);
+        });
+    }
+
     for (const key of ['ArrowUp', 'ArrowLeft', 'Word+ArrowLeft']) {
         test(`should leave the first banner on ${key} @wysiwyg`, async ({mount, page, editor}) => {
             const description = ':::banner-content\nGuide\n:::';

@@ -10,6 +10,7 @@ import {BannerSpecs, bannerNodeName} from './BannerSpecs';
 import {insertBanner} from './commands';
 import {insertBannerAction} from './const';
 import {
+    bannerArrowKeymap,
     bannerKeymap,
     bannerTitleTooltipPlugin,
     bannerTooltipPlugin,
@@ -43,7 +44,8 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
         .addPlugin(nodeUploadPlugin)
         .addAction(insertBannerAction, () => ({isEnable: insertBanner, run: insertBanner}))
         // Blocks inside the banner handle Tab first.
-        .addKeymap(bannerKeymap, builder.Priority.Low);
+        .addKeymap(bannerKeymap, builder.Priority.Low)
+        .addKeymap(bannerArrowKeymap, builder.Priority.High);
 };
 
 declare global {
