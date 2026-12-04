@@ -513,7 +513,7 @@ describe('Banner extension', () => {
         expect(run(editor, insertBanner)).toBe(true);
         expect(editor.state.doc.firstChild?.type.name).toBe('banner');
         expect(dimensions(editor)).toEqual(bannerDefaults);
-        expect(bannerParts(editor.state.doc.firstChild!)).toEqual({
+        expect(bannerParts(editor.state.doc.child(0))).toEqual({
             title: true,
             content: true,
             image: true,

@@ -90,7 +90,7 @@ describe('Banner parts', () => {
         toggle('title', false);
         expect(markup()).toBe(banner(content));
         toggle('content', false);
-        const {childCount, firstChild} = view.state.doc.firstChild!;
+        const {childCount, firstChild} = view.state.doc.child(0);
         expect([childCount, firstChild?.type.name]).toEqual([1, 'paragraph']);
     });
 
@@ -116,7 +116,7 @@ describe('Banner parts', () => {
         expect(view.state.selection.$from.parent.textContent).not.toBe('');
         toggle('content', false);
         const {selection} = view.state;
-        const size = view.state.doc.firstChild!.nodeSize;
+        const size = view.state.doc.child(0).nodeSize;
         // A node selection of the image closes the toolbar.
         const inside =
             selection instanceof TextSelection && selection.from > 0 && selection.to < size;

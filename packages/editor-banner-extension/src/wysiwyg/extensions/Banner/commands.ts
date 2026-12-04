@@ -43,7 +43,7 @@ export const insertBanner: Command = (state, dispatch) => {
         const button = buttonNodeType(schema)?.create(bannerButtonStyles[0]);
         const banner = type.create(null, [
             schema.nodes[bannerTitleTokenName].create(),
-            schema.nodes[bannerContentTokenName].createAndFill()!,
+            schema.nodes[bannerContentTokenName].create(null, pType(schema).create()),
             ...(button ? [pType(schema).create(null, button)] : []),
             schema.nodes[bannerImageTokenName].create(),
         ]);
@@ -133,7 +133,7 @@ const bannerCommand =
         // A selection in a removed part moves out of the banner or onto its image,
         // and either closes the toolbar.
         const {selection} = tr;
-        const end = pos + tr.doc.nodeAt(pos)!.nodeSize;
+        const end = tr.mapping.map(pos + banner.nodeSize);
         if (!(selection instanceof TextSelection) || selection.from <= pos || selection.to >= end) {
             tr.setSelection(NodeSelection.create(tr.doc, pos));
         }
@@ -230,7 +230,8 @@ export const toggleBannerPart = (
         if (adopted) {
             tr.replaceWith(pos + 1, pos + banner.nodeSize - 1, adopted);
         } else {
-            const node = restored ?? partType(tr.doc.type.schema, part).createAndFill()!;
+            const node = restored ?? partType(tr.doc.type.schema, part).createAndFill();
+            if (!node) return false;
             insertChild(tr, banner, pos, partPos(banner, pos, parts, part), node);
         }
         return true;
