@@ -1,5 +1,12 @@
 # Changelog
 
+## [15.52.0](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-v15.51.0...markdown-editor-v15.52.0) (2026-12-04)
+
+
+### Features
+
+* **YfmTable:** add duplication and update removal icons ([#1590](https://github.com/gravity-ui/markdown-editor/issues/1590)) ([f5ef745](https://github.com/gravity-ui/markdown-editor/commit/f5ef7455750a56e732dd3c57275cf7068792dd52))
+
 ## [15.51.0](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-v15.50.0...markdown-editor-v15.51.0) (2026-12-01)
 
 
