@@ -30,7 +30,7 @@ A cursor in the block opens a toolbar with settings, copy, and delete.
 A cursor in the title opens a toolbar with the heading level and the text color of the title.
 The description has no toolbar of its own: a text selection in it opens the selection menu of the editor, with the text color.
 An empty title or description shows a placeholder, which is written into the Markdown markup.
-Backspace at the start of the block removes the block with all its content.
+Backspace at the start of the block removes the block with all its content and leaves an empty line with the cursor in its place.
 Otherwise, at the edge of a part or of the block, Backspace and Delete with any modifier move the cursor to the nearest text, for example from the start of the description to the end of the title, and move no content; an empty line next to the block is removed.
 In a row of buttons of the block, Backspace and Delete with a modifier act as without it: they select the next button, remove the selected one, or remove one space.
 The toolbars of the block have the height of the selection menu of the editor.

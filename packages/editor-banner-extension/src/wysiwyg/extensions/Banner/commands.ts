@@ -295,7 +295,10 @@ export const toggleBannerButton = (
         return true;
     });
 
-/** Backspace at the start of the banner removes the banner with all its content. */
+/**
+ * Backspace at the start of the banner removes the banner with all its content and leaves an
+ * empty line with the cursor in its place, as a note leaves its title.
+ */
 export const removeBannerBackward: Command = (state, dispatch) => {
     const $cursor = get$Cursor(state.selection);
     if (!$cursor || $cursor.parentOffset) return false;
@@ -309,8 +312,8 @@ export const removeBannerBackward: Command = (state, dispatch) => {
     }
     if (dispatch) {
         const from = $cursor.before(bannerDepth);
-        const tr = state.tr.delete(from, from + banner.nodeSize);
-        dispatch(tr.setSelection(Selection.near(tr.doc.resolve(from), -1)).scrollIntoView());
+        const tr = state.tr.replaceWith(from, from + banner.nodeSize, pType(state.schema).create());
+        dispatch(tr.setSelection(TextSelection.create(tr.doc, from + 1)).scrollIntoView());
     }
     return true;
 };

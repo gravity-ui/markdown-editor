@@ -305,18 +305,24 @@ describe('Banner extension', () => {
         });
         editor.dom.dispatchEvent(event);
         expect(event.defaultPrevented).toBe(true);
-        expect(editor.state.doc.childCount).toBe(1);
-        expect(editor.state.doc.textContent).toBe('Before');
-        expect(editor.state.selection.head).toBe(7);
+        expect(editor.state.doc.toString()).toBe('doc(paragraph("Before"), paragraph)');
+        expect(editor.state.selection.head).toBe(9);
     });
 
-    it('should leave an empty paragraph after Backspace removes the only banner', () => {
-        const editor = createNodeView(':::banner\n::banner-title[Title]\n:::');
+    it.each([
+        ['the only banner', ':::banner\n::banner-title[Title]\n:::', 'doc(paragraph)'],
+        [
+            'a banner before another one',
+            ':::banner\n::banner-title[Title]\n:::\n\n:::banner\n::banner-title[Second]\n:::',
+            'doc(paragraph, banner(g_md_banner_title("Second")))',
+        ],
+    ])('should leave the cursor in place of %s removed by Backspace', (_name, markup, result) => {
+        const editor = createNodeView(markup);
         editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 2)));
         editor.dom.dispatchEvent(
             new KeyboardEvent('keydown', {key: 'Backspace', bubbles: true, cancelable: true}),
         );
-        expect(editor.state.doc.toString()).toBe('doc(paragraph)');
+        expect(editor.state.doc.toString()).toBe(result);
         expect(editor.state.selection.head).toBe(1);
     });
 
