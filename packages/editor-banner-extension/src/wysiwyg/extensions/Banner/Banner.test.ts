@@ -20,7 +20,7 @@ import {
 import {FoldingHeading} from '@gravity-ui/markdown-editor/extensions/additional/FoldingHeading/index.js';
 import {baseKeymap, lift} from '@gravity-ui/markdown-editor/pm/commands.js';
 import {history, redo, undo, undoDepth} from '@gravity-ui/markdown-editor/pm/history.js';
-import {DOMParser, DOMSerializer} from '@gravity-ui/markdown-editor/pm/model.js';
+import {DOMParser, DOMSerializer, Fragment} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
     AllSelection,
     type Command,
@@ -63,6 +63,7 @@ import {
     bannerContentTokenName,
     bannerDefaults,
     bannerImageTokenName,
+    bannerTitleClassName,
     bannerTitleTokenName,
 } from '@gravity-ui/markdown-plugin-banner';
 import {afterEach, describe, expect, it, vi} from 'vitest';
@@ -920,7 +921,7 @@ describe('Banner extension', () => {
                     ),
                 );
             },
-            BaseNode.Paragraph,
+            bannerImageTokenName,
         ],
     ])('should keep the banner whole on %s over the selected banner image', (_, command, last) => {
         const {editor} = selectBannerPart(
@@ -1276,6 +1277,164 @@ describe('Banner extension', () => {
         expect(paragraph).not.toBeNull();
         paragraph?.replaceChildren(document.createTextNode('After'));
         await expect.poll(() => editor.state.doc.firstChild?.textContent).toBe('After');
+    });
+
+    const endOf = (doc: EditorState['doc'], label: string) => {
+        let end = 0;
+        doc.descendants((node, pos) => {
+            if ((node.text ?? node.attrs.label) === label) end = pos + node.nodeSize;
+        });
+        return end;
+    };
+
+    function createPasteView(markup: string, cursorAfter: string) {
+        const deps = new ExtensionsManager({
+            extensions: (builder) =>
+                builder
+                    .use(BaseSchemaSpecs, {})
+                    .use(ReactRendererExtension, new ReactRenderStorage())
+                    .use(BlockquoteSpecs)
+                    .use(ListsSpecs)
+                    .use(History, {})
+                    .use(Clipboard, {})
+                    .use(Banner)
+                    .use(Button),
+        }).build();
+        const doc = deps.markupParser.parse(markup);
+        view = new EditorView(document.createElement('div'), {
+            state: EditorState.create({
+                schema: deps.schema,
+                doc,
+                plugins: deps.plugins,
+                selection: TextSelection.create(doc, endOf(doc, cursorAfter)),
+            }),
+        });
+        return view;
+    }
+
+    function pasteData(editor: EditorView, data: Record<string, string>) {
+        const clipboardData = {
+            getData: (type: string) => data[type] ?? '',
+            types: Object.keys(data),
+            files: [],
+            items: [],
+        };
+        const event = {clipboardData, preventDefault() {}} as unknown as ClipboardEvent;
+        return editor.someProp('handleDOMEvents', (handlers) => handlers.paste?.(editor, event));
+    }
+
+    const pasteHtml = (editor: EditorView, html: string) =>
+        editor.pasteHTML(html, new Event('paste') as ClipboardEvent);
+
+    const listHtml = '<ul><li><p>one</p></li><li><blockquote><p>two</p></blockquote></li></ul>';
+
+    it.each<[string, string, (editor: EditorView) => void, string, string]>([
+        [
+            'Markdown',
+            'description',
+            (editor) => pasteData(editor, {'text/yfm': '- one\n\n> two'}),
+            ':::banner-content\nText\n:::',
+            `${bannerContentTokenName}(paragraph("Text"), paragraph("one"), paragraph("two"))`,
+        ],
+        [
+            'HTML',
+            'description',
+            (editor) => pasteHtml(editor, listHtml),
+            ':::banner-content\nText\n:::',
+            `${bannerContentTokenName}(paragraph("Textone"), paragraph("two"))`,
+        ],
+        [
+            'plain text',
+            'title',
+            (editor) => pasteData(editor, {'text/plain': 'one\ntwo\n\nthree'}),
+            '::banner-title[Text]',
+            `${bannerTitleTokenName}("Textone two three")`,
+        ],
+        [
+            'HTML',
+            'title',
+            (editor) => pasteHtml(editor, listHtml),
+            '::banner-title[Text]',
+            `${bannerTitleTokenName}("Textone two")`,
+        ],
+    ])(
+        'should paste the text of %s blocks into the banner %s',
+        (_, _target, paste, markup, expected) => {
+            const editor = createPasteView(inBanner(markup), 'Text');
+            paste(editor);
+            expect(editor.state.doc.firstChild?.firstChild?.toString()).toBe(expected);
+        },
+    );
+
+    it('should paste only the buttons into the banner button row', () => {
+        const editor = createPasteView(inBanner(':button[A] :button[B]'), 'A');
+        const button = (label: string) => schema.nodes.button.create({label});
+        const row = schema.nodes.paragraph.create(null, [
+            button('C'),
+            schema.text(' text '),
+            button('D'),
+        ]);
+        const container = document.createElement('div');
+        container.append(DOMSerializer.fromSchema(schema).serializeFragment(Fragment.from(row)));
+        pasteData(editor, {'text/plain': 'text'});
+        expect(rowLabels(editor)).toEqual(['A', '" "', 'B']);
+        pasteHtml(editor, container.innerHTML);
+        expect(rowLabels(editor)).toEqual(['A', '" "', 'C', '" "', 'D']);
+    });
+
+    it('should ignore a paste with nothing for the banner over the selected banner image', () => {
+        const {editor} = selectBannerPart(
+            '::banner-image[Team](/team.png)\n\n::banner-title[Title]',
+        );
+        const before = editor.state.doc;
+        pasteData(editor, {'text/yfm': 'One\n\n---'});
+        expect(editor.state.doc).toBe(before);
+    });
+
+    it('should paste a folding heading into the banner description as a paragraph', () => {
+        const editor = createDescriptionView(inBanner(':::banner-content\nText\n:::'), {pos: 7});
+        pasteData(editor, {'text/yfm': '#+ Fold\n\nOne'});
+        expect(description(editor).toString()).toBe(
+            `${bannerContentTokenName}(paragraph("TextFold"), paragraph("One"))`,
+        );
+    });
+
+    it('should remove banner parts pasted outside a banner', () => {
+        const editor = createPasteView('Text', 'Text');
+        pasteHtml(editor, `<p>One</p><h2 class="${bannerTitleClassName}">Title</h2><p>Two</p>`);
+        expect(editor.state.doc.toString()).toBe('doc(paragraph("TextOne"), paragraph("Two"))');
+    });
+
+    it('should remove a banner part inserted outside a banner', () => {
+        const editor = createPasteView('Text', 'Text');
+        const {schema: editorSchema} = editor.state;
+        const title = editorSchema.nodes[bannerTitleTokenName].create(null, editorSchema.text('T'));
+        editor.dispatch(editor.state.tr.insert(0, title));
+        expect(editor.state.doc.toString()).toBe('doc(paragraph("Text"))');
+    });
+
+    it('should paste buttons copied in the editor into the banner button row', () => {
+        const editor = createPasteView(inBanner(':button[Z]'), 'Z');
+        const button = (label: string) => `:button[${label}]{view="action" color="standard"}`;
+        pasteData(editor, {'text/yfm': `${button('A')} ${button('B')}`});
+        expect(rowLabels(editor)).toEqual(['Z', '" "', 'A', '" "', 'B']);
+    });
+
+    it('should leave a paste that fails to parse unchanged', () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        const editor = createPasteView(inBanner(':::banner-content\nText\n:::'), 'Text');
+        const {doc} = editor.state;
+        expect(pasteData(editor, {'text/yfm': '| a | b |\n|---|---|\n| 1 | 2 |'})).toBeFalsy();
+        expect(editor.state.doc).toBe(doc);
+    });
+
+    it('should undo a paste into the banner description in one step', () => {
+        const editor = createPasteView(inBanner(':::banner-content\nText\n:::'), 'Text');
+        const {doc} = editor.state;
+        pasteData(editor, {'text/yfm': '- one\n\n> two'});
+        expect(editor.state.doc.eq(doc)).toBe(false);
+        undo(editor.state, editor.dispatch);
+        expect(editor.state.doc.eq(doc)).toBe(true);
     });
 });
 
