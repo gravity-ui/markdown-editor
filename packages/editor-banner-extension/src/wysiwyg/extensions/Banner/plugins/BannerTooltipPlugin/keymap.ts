@@ -4,7 +4,7 @@ import {chainCommands} from '@gravity-ui/markdown-editor/pm/commands.js';
 import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
 import {bannerTitleTokenName} from '@gravity-ui/markdown-plugin-banner';
 
-import {backToBannerTitle, forwardToBannerContent, unwrapBanner} from '../../commands';
+import {backToBannerTitle, forwardToBannerContent, removeBannerBackward} from '../../commands';
 
 import {bannerTitleToolbars} from './BannerTitleToolbar';
 import {bannerToolbars} from './BannerToolbar';
@@ -25,7 +25,7 @@ export const bannerKeymap = (): Keymap => ({
     Enter: ({selection: {$from, $to}}) =>
         $from.parent.type.name === bannerTitleTokenName && $from.sameParent($to),
     // A title after another part leaves the banner only through the settings.
-    Backspace: chainCommands(backToBannerTitle, unwrapBanner, ({selection}) => {
+    Backspace: chainCommands(backToBannerTitle, removeBannerBackward, ({selection}) => {
         const $cursor = get$Cursor(selection);
         return $cursor?.parent.type.name === bannerTitleTokenName && $cursor.parentOffset === 0;
     }),

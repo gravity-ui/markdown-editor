@@ -186,27 +186,21 @@ describe('Banner extension', () => {
     });
 
     it.each([
-        ['an empty title', ':::banner\n::banner-title[]\n:::', [['paragraph', '']]],
+        ['an empty title', 'Before\n\n:::banner\n::banner-title[]\n:::', 10],
         [
             'a title',
-            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n::banner-image{src="/a.png"}\n:::',
-            [
-                ['paragraph', 'Title'],
-                ['paragraph', 'Description'],
-            ],
+            'Before\n\n:::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n::banner-image{src="/a.png"}\n:::',
+            10,
         ],
         [
             'a description',
-            ':::banner\n:::banner-content\nDescription\n\nMore\n:::\n:::',
-            [
-                ['paragraph', 'Description'],
-                ['paragraph', 'More'],
-            ],
+            'Before\n\n:::banner\n:::banner-content\nDescription\n\nMore\n:::\n:::',
+            11,
         ],
-    ])('should unwrap the banner on Backspace at the start of %s', (_name, markup, expected) => {
+    ])('should remove the banner on Backspace at the start of %s', (_name, markup, cursor) => {
         const editor = createNodeView(markup);
         const {doc, tr} = editor.state;
-        editor.dispatch(tr.setSelection(TextSelection.atStart(doc)));
+        editor.dispatch(tr.setSelection(TextSelection.create(doc, cursor)));
         const event = new KeyboardEvent('keydown', {
             key: 'Backspace',
             bubbles: true,
@@ -214,11 +208,18 @@ describe('Banner extension', () => {
         });
         editor.dom.dispatchEvent(event);
         expect(event.defaultPrevented).toBe(true);
-        const children = editor.state.doc.children.map(({type, textContent}) => [
-            type.name,
-            textContent,
-        ]);
-        expect(children).toEqual(expected);
+        expect(editor.state.doc.childCount).toBe(1);
+        expect(editor.state.doc.textContent).toBe('Before');
+        expect(editor.state.selection.head).toBe(7);
+    });
+
+    it('should leave an empty paragraph after Backspace removes the only banner', () => {
+        const editor = createNodeView(':::banner\n::banner-title[Title]\n:::');
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 2)));
+        editor.dom.dispatchEvent(
+            new KeyboardEvent('keydown', {key: 'Backspace', bubbles: true, cancelable: true}),
+        );
+        expect(editor.state.doc.toString()).toBe('doc(paragraph)');
         expect(editor.state.selection.head).toBe(1);
     });
 

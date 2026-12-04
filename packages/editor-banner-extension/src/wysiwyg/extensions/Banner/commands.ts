@@ -5,6 +5,7 @@ import {
     type Command,
     type EditorState,
     NodeSelection,
+    Selection,
     TextSelection,
     type Transaction,
 } from '@gravity-ui/markdown-editor/pm/state.js';
@@ -320,11 +321,8 @@ export const forwardToBannerContent: Command = (state, dispatch) => {
     return true;
 };
 
-/**
- * Backspace at the start of the banner replaces it with its text, as in a note:
- * the title becomes a paragraph, the buttons and the image are removed.
- */
-export const unwrapBanner: Command = (state, dispatch) => {
+/** Backspace at the start of the banner removes the banner with all its content. */
+export const removeBannerBackward: Command = (state, dispatch) => {
     const $cursor = get$Cursor(state.selection);
     if (!$cursor || $cursor.parentOffset) return false;
     const {depth} = $cursor;
@@ -336,21 +334,9 @@ export const unwrapBanner: Command = (state, dispatch) => {
         if ($cursor.index(level)) return false;
     }
     if (dispatch) {
-        const {schema} = state;
-        const children: Node[] = [];
-        banner.forEach((child) => {
-            if (child.type.name === bannerTitleTokenName) {
-                children.push(pType(schema).create(null, child.content));
-            } else if (child.type.name === bannerContentTokenName) {
-                child.forEach((node) => children.push(node));
-            } else if (child.type.name !== bannerImageTokenName && !isButtonRow(child)) {
-                children.push(child);
-            }
-        });
-        if (!children.length) children.push(pType(schema).create());
         const from = $cursor.before(bannerDepth);
-        const tr = state.tr.replaceWith(from, from + banner.nodeSize, children);
-        dispatch(tr.setSelection(TextSelection.create(tr.doc, from + 1)).scrollIntoView());
+        const tr = state.tr.delete(from, from + banner.nodeSize);
+        dispatch(tr.setSelection(Selection.near(tr.doc.resolve(from), -1)).scrollIntoView());
     }
     return true;
 };
