@@ -1,7 +1,7 @@
 {
   "packages/editor": "15.51.0",
   "packages/editor-banner-extension": "0.1.1",
-  "packages/latex-extension": "0.1.1",
+  "packages/latex-extension": "0.1.2",
   "packages/page-constructor-extension": "0.1.1",
   "packages/plugin-banner": "0.1.0",
   "packages/viewer": "0.0.0",
