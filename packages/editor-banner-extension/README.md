@@ -32,6 +32,7 @@ The description has no toolbar of its own: a text selection in it opens the sele
 An empty title or description shows a placeholder, which is written into the Markdown markup.
 Backspace at the start of the description moves the cursor to the end of the title, and Delete at the end of the title moves it back.
 Backspace at the start of the block removes the block with all its content.
+Otherwise Backspace and Delete move no content across the edge of a part or of the block: at the edge they stop, and next to the block they select it or remove the empty line.
 The toolbars of the block have the height of the selection menu of the editor.
 With the block selected or the cursor inside or next to it, Tab and Shift+Tab focus its controls; lists, tables, and code blocks inside the block handle these keys first.
 The settings panel opens inside the block, 16 px from its top and right edges, and stays within the viewport.

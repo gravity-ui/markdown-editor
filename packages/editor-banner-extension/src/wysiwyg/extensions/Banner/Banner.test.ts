@@ -186,6 +186,51 @@ describe('Banner extension', () => {
     });
 
     it.each([
+        [
+            'Delete at the end of a banner',
+            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::\n\n:::banner\n::banner-title[Second]\n:::',
+            21,
+            'Delete',
+            21,
+        ],
+        [
+            'Backspace after a banner',
+            ':::banner\n::banner-title[Title]\n:::\n\nAfter',
+            10,
+            'Backspace',
+            0,
+        ],
+        [
+            'Delete before a banner',
+            'Before\n\n:::banner\n::banner-title[Title]\n:::',
+            7,
+            'Delete',
+            8,
+        ],
+    ] as const)('should move no content on %s', (_name, markup, cursor, key, selection) => {
+        const editor = createNodeView(markup);
+        const {doc, tr} = editor.state;
+        editor.dispatch(tr.setSelection(TextSelection.create(doc, cursor)));
+        const event = new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true});
+        editor.dom.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(true);
+        expect(editor.state.doc.eq(doc)).toBe(true);
+        expect(editor.state.selection.from).toBe(selection);
+    });
+
+    it('should remove an empty line after a banner on Backspace', () => {
+        const editor = createNodeView(':::banner\n::banner-title[Title]\n:::');
+        const {paragraph} = editor.state.schema.nodes;
+        editor.dispatch(editor.state.tr.insert(9, paragraph.create()));
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 10)));
+        editor.dom.dispatchEvent(
+            new KeyboardEvent('keydown', {key: 'Backspace', bubbles: true, cancelable: true}),
+        );
+        expect(editor.state.doc.childCount).toBe(1);
+        expect(editor.state.selection.head).toBe(7);
+    });
+
+    it.each([
         ['an empty title', 'Before\n\n:::banner\n::banner-title[]\n:::', 10],
         [
             'a title',

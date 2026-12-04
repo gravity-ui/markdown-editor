@@ -1,6 +1,6 @@
 import {get$Cursor, pType, removeNode} from '@gravity-ui/markdown-editor';
 import {closeHistory} from '@gravity-ui/markdown-editor/pm/history.js';
-import type {Node, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {Node, ResolvedPos, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
     type Command,
     type EditorState,
@@ -340,3 +340,47 @@ export const removeBannerBackward: Command = (state, dispatch) => {
     }
     return true;
 };
+
+/** The position between the block of `$pos`, or its ancestor, and the next block in `dir`. */
+function cutAt($pos: ResolvedPos, dir: -1 | 1) {
+    for (let depth = $pos.depth - 1; depth >= 0; depth--) {
+        const index = $pos.index(depth);
+        if (dir < 0 ? index > 0 : index < $pos.node(depth).childCount - 1) {
+            return $pos.doc.resolve(dir < 0 ? $pos.before(depth + 1) : $pos.after(depth + 1));
+        }
+    }
+    return null;
+}
+
+/**
+ * Backspace (`dir` -1) and Delete (`dir` 1) move no content across the edge of a banner part:
+ * inside the banner they stop there; next to the banner they select it or remove an empty line.
+ */
+export const keepBannerEdge =
+    (dir: -1 | 1): Command =>
+    (state, dispatch) => {
+        const $cursor = get$Cursor(state.selection);
+        if (!$cursor || $cursor.parentOffset !== (dir < 0 ? 0 : $cursor.parent.content.size)) {
+            return false;
+        }
+        const $cut = cutAt($cursor, dir);
+        const type = bannerNodeType(state.schema);
+        for (let depth = $cursor.depth - 1; depth > 0; depth--) {
+            // Without a command the browser deletes on its own and joins the parts or the banners.
+            if ($cursor.node(depth).type === type) return !$cut || $cut.depth <= depth;
+        }
+        const banner = dir < 0 ? $cut?.nodeBefore : $cut?.nodeAfter;
+        if (!$cut || banner?.type !== type) return false;
+        if (dispatch) {
+            const {tr} = state;
+            if ($cursor.parent.content.size || $cut.depth !== $cursor.depth - 1) {
+                const pos = dir < 0 ? $cut.pos - banner.nodeSize : $cut.pos;
+                tr.setSelection(NodeSelection.create(tr.doc, pos));
+            } else {
+                tr.delete($cursor.before(), $cursor.after());
+                tr.setSelection(Selection.near(tr.doc.resolve(tr.mapping.map($cut.pos)), dir));
+            }
+            dispatch(tr.scrollIntoView());
+        }
+        return true;
+    };
