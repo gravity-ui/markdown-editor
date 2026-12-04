@@ -202,13 +202,6 @@ describe('Banner extension', () => {
             7,
         ],
         [
-            'Delete before a banner',
-            'Before\n\n:::banner\n::banner-title[Title]\n:::',
-            7,
-            {key: 'Delete'},
-            10,
-        ],
-        [
             'Ctrl-Backspace at the start of the description',
             ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::',
             10,
@@ -231,6 +224,72 @@ describe('Banner extension', () => {
         expect(event.defaultPrevented).toBe(true);
         expect(editor.state.doc.eq(doc)).toBe(true);
         expect(editor.state.selection.head).toBe(next);
+    });
+
+    it.each([
+        ['after a paragraph', false, 7],
+        ['in an empty line', true, 9],
+    ])(
+        'should select the banner on Delete %s and remove it on the next Delete',
+        (_name, emptyLine, cursor) => {
+            const editor = createNodeView(
+                'Before\n\n:::banner\n::banner-title[Title]\n:::\n\nAfter',
+            );
+            const {paragraph} = editor.state.schema.nodes;
+            if (emptyLine) editor.dispatch(editor.state.tr.insert(8, paragraph.create()));
+            editor.dispatch(
+                editor.state.tr.setSelection(TextSelection.create(editor.state.doc, cursor)),
+            );
+            const press = () =>
+                editor.dom.dispatchEvent(
+                    new KeyboardEvent('keydown', {key: 'Delete', bubbles: true, cancelable: true}),
+                );
+            press();
+            expect(editor.state.doc.toString()).toBe(
+                'doc(paragraph("Before"), banner(g_md_banner_title("Title")), paragraph("After"))',
+            );
+            expect(editor.state.selection).toMatchObject({
+                from: 8,
+                node: {type: {name: bannerNodeName}},
+            });
+            press();
+            expect(editor.state.doc.toString()).toBe(
+                'doc(paragraph("Before"), paragraph("After"))',
+            );
+            expect(editor.state.selection.head).toBe(9);
+        },
+    );
+
+    it.each([
+        ['Backspace', {key: 'Backspace'}],
+        ['Delete', {key: 'Delete'}],
+        ['Ctrl-Backspace', {key: 'Backspace', ctrlKey: true}],
+    ])('should remove the banner with all its text selected on %s', (_name, init) => {
+        const editor = createNodeView(
+            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::\n\nAfter',
+        );
+        const {doc} = editor.state;
+        // The core tooltip turns a selected banner into this selection.
+        const all = TextSelection.between(doc.resolve(1), doc.resolve(doc.child(0).nodeSize - 1));
+        editor.dispatch(editor.state.tr.setSelection(all));
+        editor.dom.dispatchEvent(
+            new KeyboardEvent('keydown', {...init, bubbles: true, cancelable: true}),
+        );
+        expect(editor.state.doc.toString()).toBe('doc(paragraph("After"))');
+        expect(editor.state.selection.head).toBe(1);
+    });
+
+    it('should keep the banner when its text is selected in part', () => {
+        const editor = createNodeView(
+            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::\n\nAfter',
+        );
+        editor.dispatch(
+            editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 2, 20)),
+        );
+        editor.dom.dispatchEvent(
+            new KeyboardEvent('keydown', {key: 'Delete', bubbles: true, cancelable: true}),
+        );
+        expect(editor.state.doc.firstChild?.type.name).toBe(bannerNodeName);
     });
 
     it('should remove the buttons one by one and leave the row on Ctrl-Backspace', () => {

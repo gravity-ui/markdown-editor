@@ -331,8 +331,8 @@ function cutAt($pos: ResolvedPos, dir: -1 | 1) {
 
 /**
  * Backspace (`dir` -1) and Delete (`dir` 1) at the edge of a banner part or of the banner move
- * the cursor to the nearest text in their direction and move no content; an empty line next to
- * the banner is removed.
+ * the cursor to the nearest text in their direction and move no content; Delete right before
+ * the banner selects it, as a note. An empty line next to the banner is removed.
  */
 export const crossBannerEdge =
     (dir: -1 | 1): Command =>
@@ -357,8 +357,34 @@ export const crossBannerEdge =
                 !inside && !$cursor.parent.content.size && $cut.depth === $cursor.depth - 1;
             if (emptyLine) tr.delete($cursor.before(), $cursor.after());
             const $pos = tr.doc.resolve(tr.mapping.map($cut.pos));
-            const selection = Selection.findFrom($pos, dir, true) ?? Selection.near($pos, dir);
+            const selection =
+                !inside && dir > 0
+                    ? NodeSelection.create(tr.doc, $pos.pos)
+                    : (Selection.findFrom($pos, dir, true) ?? Selection.near($pos, dir));
             dispatch(tr.setSelection(selection).scrollIntoView());
         }
         return true;
     };
+
+/**
+ * The core tooltip turns a selected banner into a selection of all its text, which the default
+ * commands only clear because the parts are isolating; Backspace and Delete remove such a banner,
+ * as a note.
+ */
+export const deleteSelectedBanner: Command = (state, dispatch) => {
+    const {selection, doc} = state;
+    if (!(selection instanceof TextSelection) || selection.empty) return false;
+    const {$from, $to} = selection;
+    const type = bannerNodeType(state.schema);
+    let depth = $from.sharedDepth($to.pos);
+    while (depth > 0 && $from.node(depth).type !== type) depth--;
+    if (!depth) return false;
+    const first = Selection.findFrom(doc.resolve($from.start(depth)), 1, true);
+    const last = Selection.findFrom(doc.resolve($from.end(depth)), -1, true);
+    if (first?.from !== $from.pos || last?.to !== $to.pos) return false;
+    if (dispatch) {
+        const tr = state.tr.setSelection(NodeSelection.create(doc, $from.before(depth)));
+        dispatch(tr.deleteSelection().scrollIntoView());
+    }
+    return true;
+};

@@ -554,6 +554,21 @@ Read the **guide** and open the [portal](/portal).
         await expect(banner.settings).toBeVisible();
     });
 
+    test('should select the banner on Delete before it and remove it on the next Delete @wysiwyg', async ({
+        mount,
+        editor,
+        banner,
+    }) => {
+        await mount(<BannerStories.Banner initial={`Before\n\n${filledBanner}`} />);
+        await editor.locators.contenteditable.getByText('Before').click();
+        await editor.press('End');
+        await editor.press('Delete');
+        await expect(banner.blocks.locator('.pm-node-selected').first()).toBeVisible();
+        await editor.press('Delete');
+        await expect(banner.blocks).toHaveCount(0);
+        await expect(editor.locators.contenteditable).toHaveText('BeforeAfter');
+    });
+
     test('should select a background fill with arrow keys @wysiwyg', async ({
         mount,
         editor,
