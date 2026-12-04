@@ -1,83 +1,27 @@
 ---
 name: extension-readme
-description: Writes the README.md of one markdown-editor extension in the strict format that `pnpm docs:readme` checks. Run by `pnpm docs:readme`, which passes the context and checks the result. Not for other README files.
+description: Write one editor extension README from the context supplied by `pnpm docs:readme`.
 ---
 
 # Extension README
 
-You write `README.md` for one extension of `@gravity-ui/markdown-editor`: the description and examples that its generated Extension API page cannot take from the code. `pnpm docs:readme` checks the structure and frontmatter of your answer before it writes the file, and a reviewer compares the text with the code.
+Use the generator's `## Context` block for the named extension. If it is missing, request that block before drafting. Treat repository files as read-only. Return the complete README as Markdown on stdout. The generator validates it and writes the file.
 
-## Input
+## Verify the sources
 
-The script appends a context block to this skill:
+1. Read every file in `dir` (relative to the repository root), including specs and tests.
+2. Trace registration from `packages/editor/src/bundle/wysiwyg-preset.ts` through the presets it uses in `packages/editor/src/presets/`. Identify whether the default configuration registers this extension and which options reach it.
+3. Check the signature of `useMarkdownEditor` in `packages/editor/src/bundle/useMarkdownEditor.ts`. Follow imports from the extension to any external option types, actions or Markdown plugins it uses.
 
-- `name` — extension name, for example `Bold`.
-- `dir` — extension directory relative to the repository root.
-- `import` — the import line of the extension from its generated page.
-- `page` — the generated page in Markdown: options, actions, keys, input rules, toolbar, Markdown plugin.
-- `frontmatter` — field values for the README frontmatter.
+Use only facts established by these sources or the generated Extension API page in `page`.
 
-## Sources
+## Write the README in this order
 
-Read the sources in this order:
+1. **Frontmatter.** Start with `---`, copy the field lines from the supplied `frontmatter` block verbatim and in order, then close with `---`.
+2. **`## Description`.** Write one paragraph of one to three complete sentences in plain English (A2–B1), in the present tense. Name the node, mark, command or behavior the extension adds. If it parses and serializes Markdown syntax, give that syntax in backticks next. Add a required option or limitation only when needed. Leave API lists, action names and shortcuts on the generated page.
+3. **`## Examples`.** Follow immediately with `### Connect`. Show setup with `useMarkdownEditor` from `@gravity-ui/markdown-editor`. Choose the setup from the registration trace:
+   - If the default preset registers the extension, let the preset register it. Pass any options through the key the preset reads from `wysiwygConfig.extensionOptions`.
+   - Otherwise, copy the supplied `import` line and register the extension once with `builder.use` in `wysiwygConfig.extensions`.
+4. **Task examples.** After Connect, add up to three `###` sections for distinct tasks the sources demonstrate. Omit them if none qualify. Give each an imperative title, repeat the Connect setup, then show just the option change or action the title describes.
 
-1. Every file in `dir`: the extension, its specs, the options type, the tests.
-2. Presets in `packages/editor/src/presets/` that register the extension, and `packages/editor/src/bundle/wysiwyg-preset.ts`, which passes options to them.
-3. The declaration of `useMarkdownEditor` in `packages/editor/src/bundle/useMarkdownEditor.ts`.
-4. A file outside `dir` when the extension imports an option type, an action or a Markdown plugin from it.
-
-Every name, option, action and Markdown construct in the README comes from these sources or from `page`. A fact the sources do not show stays out of the README.
-
-## Output
-
-Print the README and nothing else: no preface, no closing remark, no surrounding code fence. Read files only; do not create, edit or delete them.
-
-~~~md
----
-generated: ai
-editor: <frontmatter.editor>
-commit: <frontmatter.commit>
-date: <frontmatter.date>
-source-hash: <frontmatter.source-hash>
----
-
-## Description
-
-<one to three sentences>
-
-## Examples
-
-### Connect
-
-```ts
-<module>
-```
-
-### <Task: zero to three sections>
-
-```ts
-<module>
-```
-~~~
-
-- Copy the frontmatter values from `frontmatter` character for character.
-- The README contains exactly these headings in this order: `## Description`, `## Examples`, `### Connect`, then zero to three `### <Task>` headings. When the sources support no task example, the README ends with `### Connect`.
-- Each `###` section contains exactly one `ts` code block and no text.
-
-## Description
-
-- One to three sentences in plain English (A2–B1), present tense.
-- The first sentence names what the extension adds to the editor: a node, a mark, a command or a behavior.
-- The second sentence gives the Markdown syntax that the extension parses and serializes, in backticks, when the extension has one.
-- The third sentence, when needed, names a required option or a limitation that the sources state.
-- The description repeats no list from `page` and names no action or key: options, actions and keys are already on the page.
-
-## Examples
-
-- `### Connect` sets up the extension with `useMarkdownEditor`. Its default preset `full` includes every preset in `packages/editor/src/presets/`.
-    - An extension that a preset registers gets its options through `wysiwygConfig.extensionOptions`, under the key that the preset reads: `bold` for `Bold`. A second `builder.use` of the same extension throws.
-    - Any other extension is imported with the line from `import` and registered in `wysiwygConfig.extensions` with `builder.use`.
-- Option values are the ones a preset passes, otherwise the required options only. Every option value in an example comes from a preset, a test or `page`. A value that the sources do not show stays out of the example.
-- A `### <Task>` example shows one task that the sources support: setting an option or running an action. It sets up the extension as `### Connect` does and adds only what the task needs. The title is an imperative phrase, for example `### Set the shortcut`.
-- Each code block is a complete TypeScript module: all imports, no `...`, no placeholders, no comments. It compiles with `strict: true`.
-- Core API is imported from `@gravity-ui/markdown-editor`; the extension, from the `import` line.
+Each `###` section contains exactly one fenced `ts` block and nothing else. Write a complete module that compiles with `strict: true`, with all imports and without comments or placeholders. For setup, use the values the preset passes, or supply only required options if it passes none. Take example values from a preset, a test or `page`.
