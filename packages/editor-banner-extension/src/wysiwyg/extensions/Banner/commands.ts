@@ -295,32 +295,6 @@ export const toggleBannerButton = (
         return true;
     });
 
-/** Backspace at the start of the description moves the cursor to the end of the title. */
-export const backToBannerTitle: Command = (state, dispatch) => {
-    const $cursor = get$Cursor(state.selection);
-    if (!$cursor || $cursor.parentOffset) return false;
-    if ($cursor.node(-1).type.name !== bannerContentTokenName || $cursor.index(-1)) return false;
-    const $content = state.doc.resolve($cursor.before(-1));
-    if ($content.parent.type !== bannerNodeType(state.schema)) return false;
-    if ($content.nodeBefore?.type.name !== bannerTitleTokenName) return false;
-    dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, $content.pos - 1)));
-    return true;
-};
-
-/** Delete at the end of the title moves the cursor to the start of the description. */
-export const forwardToBannerContent: Command = (state, dispatch) => {
-    const $cursor = get$Cursor(state.selection);
-    if ($cursor?.parent.type.name !== bannerTitleTokenName) return false;
-    if ($cursor.parentOffset < $cursor.parent.content.size) return false;
-    const after = $cursor.after();
-    const content = state.doc.resolve(after).nodeAfter;
-    if (content?.type.name !== bannerContentTokenName || !content.firstChild?.isTextblock) {
-        return false;
-    }
-    dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, after + 2)));
-    return true;
-};
-
 /** Backspace at the start of the banner removes the banner with all its content. */
 export const removeBannerBackward: Command = (state, dispatch) => {
     const $cursor = get$Cursor(state.selection);
@@ -353,10 +327,11 @@ function cutAt($pos: ResolvedPos, dir: -1 | 1) {
 }
 
 /**
- * Backspace (`dir` -1) and Delete (`dir` 1) move no content across the edge of a banner part:
- * inside the banner they stop there; next to the banner they select it or remove an empty line.
+ * Backspace (`dir` -1) and Delete (`dir` 1) at the edge of a banner part or of the banner move
+ * the cursor to the nearest text in their direction and move no content; an empty line next to
+ * the banner is removed.
  */
-export const keepBannerEdge =
+export const crossBannerEdge =
     (dir: -1 | 1): Command =>
     (state, dispatch) => {
         const $cursor = get$Cursor(state.selection);
@@ -365,22 +340,22 @@ export const keepBannerEdge =
         }
         const $cut = cutAt($cursor, dir);
         const type = bannerNodeType(state.schema);
-        for (let depth = $cursor.depth - 1; depth > 0; depth--) {
-            // Without a command the browser deletes on its own and joins the parts or the banners.
-            if ($cursor.node(depth).type === type) return !$cut || $cut.depth <= depth;
-        }
-        const banner = dir < 0 ? $cut?.nodeBefore : $cut?.nodeAfter;
-        if (!$cut || banner?.type !== type) return false;
+        let bannerDepth = $cursor.depth - 1;
+        while (bannerDepth > 0 && $cursor.node(bannerDepth).type !== type) bannerDepth--;
+        const inside = bannerDepth > 0;
+        // Within a part the default command joins the blocks.
+        if (inside && $cut && $cut.depth > bannerDepth) return false;
+        // Without a command the browser deletes on its own and joins the parts or the banners.
+        if (!$cut) return inside;
+        if (!inside && (dir < 0 ? $cut.nodeBefore : $cut.nodeAfter)?.type !== type) return false;
         if (dispatch) {
             const {tr} = state;
-            if ($cursor.parent.content.size || $cut.depth !== $cursor.depth - 1) {
-                const pos = dir < 0 ? $cut.pos - banner.nodeSize : $cut.pos;
-                tr.setSelection(NodeSelection.create(tr.doc, pos));
-            } else {
-                tr.delete($cursor.before(), $cursor.after());
-                tr.setSelection(Selection.near(tr.doc.resolve(tr.mapping.map($cut.pos)), dir));
-            }
-            dispatch(tr.scrollIntoView());
+            const emptyLine =
+                !inside && !$cursor.parent.content.size && $cut.depth === $cursor.depth - 1;
+            if (emptyLine) tr.delete($cursor.before(), $cursor.after());
+            const $pos = tr.doc.resolve(tr.mapping.map($cut.pos));
+            const selection = Selection.findFrom($pos, dir, true) ?? Selection.near($pos, dir);
+            dispatch(tr.setSelection(selection).scrollIntoView());
         }
         return true;
     };

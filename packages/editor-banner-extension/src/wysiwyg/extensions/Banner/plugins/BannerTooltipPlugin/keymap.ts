@@ -1,14 +1,10 @@
+import {isMac} from '@gravity-ui/markdown-editor';
 import type {Keymap} from '@gravity-ui/markdown-editor/core';
 import {chainCommands} from '@gravity-ui/markdown-editor/pm/commands.js';
 import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
 import {bannerTitleTokenName} from '@gravity-ui/markdown-plugin-banner';
 
-import {
-    backToBannerTitle,
-    forwardToBannerContent,
-    keepBannerEdge,
-    removeBannerBackward,
-} from '../../commands';
+import {crossBannerEdge, removeBannerBackward} from '../../commands';
 
 import {bannerTitleToolbars} from './BannerTitleToolbar';
 import {bannerToolbars} from './BannerToolbar';
@@ -25,11 +21,24 @@ const focusToolbar =
         return true;
     };
 
+const backspace = chainCommands(removeBannerBackward, crossBannerEdge(-1));
+const deleteForward = crossBannerEdge(1);
+
+/** Every key that deletes, so the browser never deletes across the edge of a part on its own. */
+function deleteKeys(): Keymap {
+    const keys: Keymap = {};
+    for (const modifier of ['', 'Shift-', 'Mod-', 'Alt-', 'Ctrl-', 'Ctrl-Alt-']) {
+        keys[`${modifier}Backspace`] = backspace;
+        keys[`${modifier}Delete`] = deleteForward;
+    }
+    if (isMac()) Object.assign(keys, {'Ctrl-h': backspace, 'Ctrl-d': deleteForward});
+    return keys;
+}
+
 export const bannerKeymap = (): Keymap => ({
     Enter: ({selection: {$from, $to}}) =>
         $from.parent.type.name === bannerTitleTokenName && $from.sameParent($to),
-    Backspace: chainCommands(backToBannerTitle, removeBannerBackward, keepBannerEdge(-1)),
-    Delete: chainCommands(forwardToBannerContent, keepBannerEdge(1)),
+    ...deleteKeys(),
     Tab: focusToolbar(false),
     'Shift-Tab': focusToolbar(true),
 });

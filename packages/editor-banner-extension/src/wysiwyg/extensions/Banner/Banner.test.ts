@@ -190,32 +190,46 @@ describe('Banner extension', () => {
             'Delete at the end of a banner',
             ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::\n\n:::banner\n::banner-title[Second]\n:::',
             21,
-            'Delete',
-            21,
+            {key: 'Delete'},
+            26,
         ],
         [
             'Backspace after a banner',
             ':::banner\n::banner-title[Title]\n:::\n\nAfter',
             10,
-            'Backspace',
-            0,
+            {key: 'Backspace'},
+            7,
         ],
         [
             'Delete before a banner',
             'Before\n\n:::banner\n::banner-title[Title]\n:::',
             7,
-            'Delete',
-            8,
+            {key: 'Delete'},
+            10,
         ],
-    ] as const)('should move no content on %s', (_name, markup, cursor, key, selection) => {
+        [
+            'Ctrl-Backspace at the start of the description',
+            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::',
+            10,
+            {key: 'Backspace', ctrlKey: true},
+            7,
+        ],
+        [
+            'Alt-Delete at the end of the title',
+            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::',
+            7,
+            {key: 'Delete', altKey: true},
+            10,
+        ],
+    ] as const)('should only move the cursor on %s', (_name, markup, cursor, init, next) => {
         const editor = createNodeView(markup);
         const {doc, tr} = editor.state;
         editor.dispatch(tr.setSelection(TextSelection.create(doc, cursor)));
-        const event = new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true});
+        const event = new KeyboardEvent('keydown', {...init, bubbles: true, cancelable: true});
         editor.dom.dispatchEvent(event);
         expect(event.defaultPrevented).toBe(true);
         expect(editor.state.doc.eq(doc)).toBe(true);
-        expect(editor.state.selection.from).toBe(selection);
+        expect(editor.state.selection.head).toBe(next);
     });
 
     it('should remove an empty line after a banner on Backspace', () => {
