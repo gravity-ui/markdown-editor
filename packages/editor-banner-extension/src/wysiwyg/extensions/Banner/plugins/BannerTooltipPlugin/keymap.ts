@@ -1,8 +1,7 @@
 import {isMac} from '@gravity-ui/markdown-editor';
 import type {Keymap} from '@gravity-ui/markdown-editor/core';
 import {chainCommands, deleteSelection} from '@gravity-ui/markdown-editor/pm/commands.js';
-import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
-import {bannerTitleTokenName} from '@gravity-ui/markdown-plugin-banner';
+import {type Command, NodeSelection} from '@gravity-ui/markdown-editor/pm/state.js';
 
 import {
     deleteCharAfterInButtonRow,
@@ -10,6 +9,7 @@ import {
     selectButtonAfter,
     selectButtonBefore,
 } from '../../../Button/commands';
+import {bannerNodeType} from '../../BannerSpecs';
 import {
     clearBannerImage,
     crossBannerEdge,
@@ -85,9 +85,19 @@ export const bannerArrowKeymap = (): Keymap => ({
     ArrowDown: leaveSelectedBannerPart('after'),
 });
 
+// On a child of the banner the core Enter adds a part: it splits the child, splits the banner
+// from an empty one, or adds a paragraph next to a selected one. A selected button lies deeper
+// and opens its settings.
+const keepBannerParts: Command = ({selection, schema}) => {
+    const {$from, $to} = selection;
+    if (!$from.sameParent($to)) return false;
+    const banner = bannerNodeType(schema);
+    if (selection instanceof NodeSelection) return $from.parent.type === banner;
+    return $from.depth > 0 && $from.node(-1).type === banner;
+};
+
 export const bannerKeymap = (): Keymap => ({
-    Enter: ({selection: {$from, $to}}) =>
-        $from.parent.type.name === bannerTitleTokenName && $from.sameParent($to),
+    Enter: keepBannerParts,
     ...deleteKeys(),
     ...moveKeys(),
     Tab: focusToolbar(false),
