@@ -39,7 +39,7 @@ Use declarative sentences in the opening, rules and example descriptions. Make t
 
 Open each construct’s section with the same kind of explanation as its versioned reference. Read the opening prose: does it define a recognition condition, name the parts, build on a related construct, or start with a familiar convention and show where it becomes ambiguous? Follow that sequence in your own words. For an ambiguity, show the input and the choice it leaves open before defining the terms that resolve it. If only fixtures exist, start with the recognition condition verified in the parser.
 
-Use one `##` chapter per construct (block, mark or attribute group). Introduce the reference’s terms at first use, in bold, and link later uses to their definitions. Reserve `###` headings for independently defined constructs or attributes. Use the present tense and plain English (A2–B1). Give matching conditions before precedence and cite reference rule numbers when available.
+Use one `##` chapter per construct (block, mark or attribute group). Define each term in bold at first use and link later uses to its definition. Use the reference’s term for the same concept. Without a reference, name the unit the rule actually tests (character, text, line or block) and define it by its role in the parse. If the rule tests only part of a larger unit, identify that part and state what qualifies it. Reserve `###` headings for independently defined constructs or attributes. Use the present tense and plain English (A2–B1). Give matching conditions before precedence and cite reference rule numbers when available.
 
 Give a block’s complete recognition rule before the first numbered example. Choose the order by what the block contains:
 
