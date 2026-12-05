@@ -37,8 +37,8 @@ $bg-colors: (
 
     position: relative;
 
-    // The parts of the block stack in the `text` column. The alignment of the text goes to
-    // `align-content` (vertical) and `justify-items` (horizontal).
+    // The parts of the block stack in the `text` column. The vertical alignment goes to
+    // `align-content`, the horizontal one to `text-align` and the place of the column.
     display: grid;
     align-content: start;
     grid-template-columns: [text] minmax(0, 1fr);
@@ -50,6 +50,8 @@ $bg-colors: (
     margin-block: var(--g-md-banner-plugin-margin-block, 0 var(--g-spacing-5, 20px));
     margin-inline: var(--g-md-banner-plugin-margin-inline, 0);
     padding: var(--_--padding);
+
+    text-align: start;
 
     border-radius: var(--g-border-radius-2xl, 16px);
     background-color: var(--_--bg-color, transparent);
@@ -88,6 +90,25 @@ $bg-colors: (
         --_--width: none;
     }
 
+    &_halign_center {
+        text-align: center;
+    }
+
+    // The lines keep the start alignment: the column takes the width of the widest part
+    // and moves to the end.
+    &_halign_end {
+        justify-content: end;
+        grid-template-columns: [text] minmax(0, max-content);
+    }
+
+    &_valign_center {
+        align-content: center;
+    }
+
+    &_valign_bottom {
+        align-content: end;
+    }
+
     > * {
         grid-column: text;
     }
@@ -100,6 +121,10 @@ $bg-colors: (
 
     &:has(> #{$image}) {
         grid-template-columns: [text] minmax(0, 1fr) [image] minmax(0, 1fr);
+    }
+
+    &_halign_end:has(> #{$image}) {
+        grid-template-columns: [image] minmax(0, 1fr) [text] minmax(0, 1fr);
     }
 
     // The frame lies over the whole height of the block, with its own small inset.
@@ -118,6 +143,10 @@ $bg-colors: (
             --g-md-banner-image-plugin-border-radius,
             var(--g-border-radius-xl, 10px)
         );
+    }
+
+    &_halign_end > #{$image} {
+        inset-inline: 0 50%;
     }
 
     // Doubled class: the `background` shorthand of `.g-root` resets these in a fixed theme.

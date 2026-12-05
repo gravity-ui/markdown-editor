@@ -20,6 +20,7 @@ import {
 import {
     type BannerBackground,
     type BannerDimensions,
+    type BannerLayout,
     bannerBackground,
     bannerContentTokenName,
     bannerImageTokenName,
@@ -137,6 +138,16 @@ type BannerEdit = (edit: {
     session: BannerSession;
 }) => boolean;
 
+// A selection in a removed part moves out of the banner or onto its image,
+// and either closes the toolbar.
+function keepBannerSelected(tr: Transaction, banner: Node, pos: number) {
+    const {selection} = tr;
+    const end = tr.mapping.map(pos + banner.nodeSize);
+    if (!(selection instanceof TextSelection) || selection.from <= pos || selection.to >= end) {
+        tr.setSelection(NodeSelection.create(tr.doc, pos));
+    }
+}
+
 /**
  * Edits the children of the banner at `pos` as one undo step; the banner stays selected.
  * Without `dispatch` the edit gets a copy of the session.
@@ -151,13 +162,7 @@ const bannerCommand =
             ? session
             : {removed: new Map(session.removed), buttons: [...session.buttons]};
         if (!edit({tr, banner, parts: findParts(banner, pos), session: kept})) return false;
-        // A selection in a removed part moves out of the banner or onto its image,
-        // and either closes the toolbar.
-        const {selection} = tr;
-        const end = tr.mapping.map(pos + banner.nodeSize);
-        if (!(selection instanceof TextSelection) || selection.from <= pos || selection.to >= end) {
-            tr.setSelection(NodeSelection.create(tr.doc, pos));
-        }
+        keepBannerSelected(tr, banner, pos);
         dispatch?.(closeHistory(tr));
         return true;
     };
@@ -222,11 +227,14 @@ export const isSpace = (node: Node | null | undefined): node is Node =>
 
 /**
  * What the settings keep for one banner during the session. `removed` holds the parts and the
- * buttons turned off, a button under the index of its switch; an entry stays after a restore,
- * so the part also comes back after an undo of the restore. `buttons` holds the switch of each
- * button in the banner.
+ * buttons turned off, a button under the index of its switch and the image that center alignment
+ * turned off under `centered`; an entry stays after a restore, so the part also comes back after
+ * an undo of the restore. `buttons` holds the switch of each button in the banner.
  */
-export type BannerSession = {removed: Map<BannerPart | number, readonly Node[]>; buttons: number[]};
+export type BannerSession = {
+    removed: Map<BannerPart | 'centered' | number, readonly Node[]>;
+    buttons: number[];
+};
 
 export const createBannerSession = (): BannerSession => ({removed: new Map(), buttons: []});
 
@@ -259,6 +267,51 @@ export const toggleBannerPart = (
         }
         return true;
     });
+
+/**
+ * The horizontal alignment puts the text and the image side by side. A centered text leaves no
+ * side for the image, so center alignment turns the image off, and another alignment turns
+ * that image back on.
+ */
+function alignBannerImage(
+    tr: Transaction,
+    banner: Node,
+    pos: number,
+    center: boolean,
+    {removed}: BannerSession,
+) {
+    const parts = findParts(banner, pos);
+    const {image} = parts;
+    const centered = removed.get('centered');
+    if (center) {
+        removed.set(
+            'centered',
+            image.map(({node}) => node),
+        );
+        if (image.length) removeChildren(tr, banner, pos, image);
+    } else if (banner.attrs.halign === 'center' && centered?.length && !image.length) {
+        insertChild(tr, banner, pos, partPos(banner, pos, parts, 'image'), centered);
+        keepBannerSelected(tr, banner, pos);
+    }
+}
+
+export const setBannerLayout =
+    <K extends keyof BannerLayout>(
+        pos: number,
+        name: K,
+        value: BannerLayout[K],
+        session: BannerSession,
+    ): Command =>
+    (state, dispatch) => {
+        const node = bannerAt(state, pos);
+        if (!node) return false;
+        if (dispatch && node.attrs[name] !== value) {
+            const tr = state.tr.setNodeAttribute(pos, name, value);
+            if (name === 'halign') alignBannerImage(tr, node, pos, value === 'center', session);
+            dispatch(closeHistory(tr));
+        }
+        return true;
+    };
 
 /**
  * Turns the button of the switch `index` on or off; the other buttons stay in place. A button

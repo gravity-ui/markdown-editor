@@ -13,7 +13,7 @@ const md = new MarkdownIt().use(bannerPlugin);
 ```
 
 ```markdown
-:::banner{height="s" width="m" bg-color="blue-light" bg-image="./.files/photo.jpg" bg-theme="dark" bg-image-blur="true"}
+:::banner{height="s" width="m" halign="center" valign="bottom" bg-color="blue-light" bg-image="./.files/photo.jpg" bg-theme="dark" bg-image-blur="true"}
 
 :::
 ```
@@ -22,6 +22,8 @@ const md = new MarkdownIt().use(bannerPlugin);
 | --------------- | ---------------------------------------------------------------------------------------------------------- | -------- |
 | `height`        | `s` 236 px, `m` 300 px, `l` 420 px (minimum height)                                                        | `s`      |
 | `width`         | `s` 740 px, `m` 900 px, `l` 1200 px, `full` (container width)                                              | `m`      |
+| `halign`        | `start`, `center`, `end`                                                                                   | `start`  |
+| `valign`        | `top`, `center`, `bottom`                                                                                  | `top`    |
 | `bg-color`      | `<family>-<saturation>`: `gray`, `green`, `yellow`, `blue`, `red`, `violet` and `light`, `medium`, `heavy` | none     |
 | `bg-image`      | an image address, checked as the address of a Markdown image                                               | none     |
 | `bg-theme`      | the theme of the content over the image: `system` as the page, `dark` light text, `light` dark text        | `system` |
@@ -29,6 +31,7 @@ const md = new MarkdownIt().use(bannerPlugin);
 
 The block is rendered as `div.g-md-banner-plugin` with the modifiers `_height_{s,m,l}` and `_width_{s,m,l,full}`.
 The `data-height` and `data-width` attributes of the element and of the opening token hold the same dimensions.
+A `halign` or `valign` value other than the default adds the `_halign_<value>` or `_valign_<value>` modifier and the `data-halign` or `data-valign` attribute of the element and of the opening token.
 The block is left-aligned; the width is a `max-width`, so the block never exceeds its container.
 Sizes are set by `--g-md-banner-plugin-height-{s,m,l}` and `--g-md-banner-plugin-width-{s,m,l}`.
 Margins are set by `--g-md-banner-plugin-margin-block` (`0 var(--g-spacing-5)` by default) and `--g-md-banner-plugin-margin-inline` (`0` by default).
@@ -37,8 +40,8 @@ The corner radius uses `--g-border-radius-2xl` (16 px by default).
 ### Layout
 
 The block has an inner padding of `--g-md-banner-plugin-padding` (`var(--g-spacing-8)`, 32 px by default); the minimum height includes it.
-The title and the description sit at the top of the block and are aligned to the left.
-An image is rendered in the `g-md-banner-plugin__image` frame. The frame takes the right half of the block with an inset of `--g-md-banner-plugin-image-padding` (`var(--g-spacing-2)`, 8 px by default), the image covers the frame (the frame has no padding and the same rounded corners as the image), and the text keeps to the left column.
+By default the title and description sit at the top of the block and are aligned to the start.
+An image is rendered in the `g-md-banner-plugin__image` frame. The frame takes the right half of the block with an inset of `--g-md-banner-plugin-image-padding` (`var(--g-spacing-2)`, 8 px by default), the image covers the frame (the frame has no padding and the same rounded corners as the image), and the text keeps to the other column. Center alignment centers each line of the text; a centered text leaves no side for the image, so `banner-image` in such a banner is ignored. With end alignment the lines keep the start alignment: the image moves to the start column, and without an image the text block moves to the end.
 
 ### Background
 

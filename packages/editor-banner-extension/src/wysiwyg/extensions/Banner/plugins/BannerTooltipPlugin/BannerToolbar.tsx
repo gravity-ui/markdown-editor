@@ -13,6 +13,7 @@ import {
     type LinkParser,
     bannerBackground,
     bannerDimensions,
+    bannerLayout,
 } from '@gravity-ui/markdown-plugin-banner';
 import {ClipboardButton} from '@gravity-ui/uikit';
 
@@ -25,6 +26,7 @@ import {
     removeBanner,
     setBannerBackground,
     setBannerDimension,
+    setBannerLayout,
     toggleBannerButton,
     toggleBannerPart,
 } from '../../commands';
@@ -33,7 +35,7 @@ import {bannerParts} from '../../parts';
 
 import type {BackgroundControls} from './Settings/BackgroundField';
 import {BannerSettings} from './Settings/BannerSettings';
-import type {PartsControls} from './Settings/SettingsFields';
+import type {LayoutControls, PartsControls} from './Settings/SettingsFields';
 import {bannerSessionOf} from './utils';
 
 import './BannerToolbar.scss';
@@ -78,6 +80,10 @@ export function BannerToolbar({
             ? (index, enabled) => run(toggleBannerButton(pos, index, enabled, session))
             : undefined,
     };
+    const layout: LayoutControls = {
+        value: bannerLayout(node.attrs),
+        onChange: (name, value) => run(setBannerLayout(pos, name, value, session)),
+    };
     const background: BackgroundControls = {
         value: bannerBackground(node.attrs),
         parser,
@@ -115,6 +121,7 @@ export function BannerToolbar({
                             setBannerDimension(pos, name, value)(view.state, view.dispatch)
                         }
                         parts={parts}
+                        layout={layout}
                         background={background}
                         onClose={hide}
                     />
