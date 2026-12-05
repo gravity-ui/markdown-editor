@@ -57,8 +57,10 @@ import {
     setBannerDimension,
     setBannerImage,
     toggleBannerButton,
+    toggleBannerPart,
 } from './commands';
 import {bannerParts} from './parts';
+import {bannerSessionOf} from './plugins/BannerTooltipPlugin/utils';
 
 import {Banner} from '.';
 
@@ -352,6 +354,9 @@ describe('Banner extension', () => {
         ['Backspace', true],
     ])('should remove the picture, then the selected banner image on %s', (key, ctrlKey) => {
         const editor = createNodeView(imageBanner('/a.png'));
+        const session = bannerSessionOf(editor.nodeDOM(0) as HTMLElement);
+        run(editor, toggleBannerPart(0, 'image', false, session));
+        run(editor, toggleBannerPart(0, 'image', true, session));
         editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 8)));
         expect(pressKey(editor, {key, ctrlKey})).toBe(true);
         const {selection} = editor.state;
@@ -361,6 +366,8 @@ describe('Banner extension', () => {
         expect(editor.state.doc.toString()).toBe(
             'doc(banner(g_md_banner_title("Title")), paragraph("After"))',
         );
+        run(editor, toggleBannerPart(0, 'image', true, session));
+        expect(editor.state.doc.nodeAt(8)?.attrs.src).toBeNull();
     });
 
     it.each([

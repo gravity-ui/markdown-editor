@@ -32,7 +32,7 @@ The description has no toolbar of its own: a text selection in it opens the sele
 An empty title or description shows a placeholder, which is written into the Markdown markup.
 Backspace at the start of the block removes the block with all its content and leaves an empty line with the cursor in its place.
 Delete right before the block selects it, as a note; Backspace or Delete then removes the block, and the cursor goes to the next block.
-Delete right before an image of the block selects it, as a button; Backspace or Delete on a selected image removes the picture, and the next press removes the empty image. The delete button of the image removes only the picture.
+Delete right before an image of the block selects it, as a button; Backspace or Delete on a selected image removes the picture, and the next press removes the empty image; the image switch then adds an empty image. The delete button of the image removes only the picture.
 Otherwise, at the edge of a part or of the block, Backspace and Delete with any modifier move the cursor to the nearest text, for example from the start of the description to the end of the title, and move no content; an empty line next to the block is removed.
 In a row of buttons of the block, Backspace and Delete with a modifier act as without it: they select the next button, remove the selected one, or remove one space.
 A line of the block left without text and buttons, such as a row after its last button, is removed, and the cursor moves to the end of the part before it.

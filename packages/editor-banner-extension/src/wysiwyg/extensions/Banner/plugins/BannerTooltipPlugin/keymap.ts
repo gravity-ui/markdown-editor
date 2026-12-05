@@ -2,6 +2,7 @@ import {type SelectionDirection, isMac} from '@gravity-ui/markdown-editor';
 import type {Keymap} from '@gravity-ui/markdown-editor/core';
 import {chainCommands, deleteSelection} from '@gravity-ui/markdown-editor/pm/commands.js';
 import {type Command, NodeSelection} from '@gravity-ui/markdown-editor/pm/state.js';
+import {bannerImageTokenName} from '@gravity-ui/markdown-plugin-banner';
 
 import {
     deleteWordAfter,
@@ -21,6 +22,7 @@ import {
 
 import {bannerTitleToolbars} from './BannerTitleToolbar';
 import {bannerToolbars} from './BannerToolbar';
+import {bannerSessionOf} from './utils';
 
 const focusToolbar =
     (last: boolean): Command =>
@@ -34,13 +36,37 @@ const focusToolbar =
         return true;
     };
 
+/** An image removed with a key is not kept: its switch then adds an empty image. */
+const removeBannerImage: Command = (state, dispatch, view) => {
+    const {selection} = state;
+    if (
+        !(selection instanceof NodeSelection) ||
+        selection.node.type.name !== bannerImageTokenName ||
+        selection.$from.parent.type !== bannerNodeType(state.schema)
+    ) {
+        return false;
+    }
+    if (dispatch) {
+        const banner = view?.nodeDOM(selection.$from.before());
+        if (banner instanceof HTMLElement) bannerSessionOf(banner).removed.delete('image');
+        dispatch(state.tr.deleteSelection().scrollIntoView());
+    }
+    return true;
+};
+
 const backspace = chainCommands(
     deleteSelectedBanner,
     clearBannerImage,
+    removeBannerImage,
     removeBannerBackward,
     crossBannerEdge(-1),
 );
-const deleteForward = chainCommands(deleteSelectedBanner, clearBannerImage, crossBannerEdge(1));
+const deleteForward = chainCommands(
+    deleteSelectedBanner,
+    clearBannerImage,
+    removeBannerImage,
+    crossBannerEdge(1),
+);
 // The Button extension handles the keys without a modifier.
 const backspaceChar = chainCommands(backspace, deleteSelection, selectButtonBefore);
 const deleteChar = chainCommands(deleteForward, deleteSelection, selectButtonAfter);
