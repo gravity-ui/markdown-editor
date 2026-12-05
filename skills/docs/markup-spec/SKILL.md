@@ -35,9 +35,11 @@ List the rules and every in-scope reference case before selecting page examples.
 
 Create or update `docs/spec-<name>.md`. Start with `##### Spec / <Name>` on line one and `# <Name> Spec` on line two.
 
+Use declarative sentences in the opening, rules and example descriptions. Make the input or construct the subject: “A line of three asterisks forms a thematic break.” Replace directions to the reader with what Markdown recognizes, under which conditions, and how the reading changes if a condition fails.
+
 Open each construct’s section with the same kind of explanation as its versioned reference. Read the opening prose: does it define a recognition condition, name the parts, build on a related construct, or start with a familiar convention and show where it becomes ambiguous? Follow that sequence in your own words. For an ambiguity, show the input and the choice it leaves open before defining the terms that resolve it. If only fixtures exist, start with the recognition condition verified in the parser.
 
-Use one `##` chapter per construct (block, mark or attribute group). Introduce the reference’s terms at first use, in bold, and link later uses to their definitions. Use `###` headings for attributes and groups of rules. Describe what the parser recognizes in the present tense and plain English (A2–B1). Give matching conditions before precedence, cite reference rule numbers when available, and follow each rule with its example and variants.
+Use one `##` chapter per construct (block, mark or attribute group). Introduce the reference’s terms at first use, in bold, and link later uses to their definitions. Use `###` headings for attributes and groups of rules. Use the present tense and plain English (A2–B1). Give matching conditions before precedence, cite reference rule numbers when available, and follow each rule with its example and variants.
 
 Introduce a renderer option or HTML attribute at the first rule whose result it changes. In the coverage summary, cite the reference and version, state the scope and record the renderer version, plugins in registration order and options used to verify the page.
 
