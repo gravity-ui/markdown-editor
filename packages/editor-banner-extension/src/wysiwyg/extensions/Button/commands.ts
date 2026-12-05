@@ -4,7 +4,7 @@ import type {ButtonModel} from '@gravity-ui/markdown-plugin-banner';
 
 import {changedAttrs} from '../../utils/attrs';
 
-import {buttonNodeType, isButtonRow} from './ButtonSpecs';
+import {buttonNodeType} from './ButtonSpecs';
 
 export const setButtonAttrs =
     (pos: number, attrs: Partial<ButtonModel & {label: string}>): Command =>
@@ -40,21 +40,36 @@ export const selectButtonBefore = selectButtonNear(-1);
 export const selectButtonAfter = selectButtonNear(1);
 
 /**
- * Backspace and Delete with a modifier remove one character in a row of buttons, as without it:
- * the browser deletes a word or a line next to a button unreliably.
+ * Removes the text between the cursor and a button up to a space, and leaves the button: the
+ * browser reads the label of a button as a part of the word next to it and removes both.
  */
-const deleteCharInButtonRow =
+const deleteWordNear =
     (dir: -1 | 1): Command =>
     (state, dispatch) => {
-        const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
-        if (!$cursor || !isButtonRow($cursor.parent)) return false;
-        if (!(dir < 0 ? $cursor.nodeBefore : $cursor.nodeAfter)?.isText) return false;
+        const {doc, selection} = state;
+        const $cursor = selection instanceof TextSelection ? selection.$cursor : null;
+        if (!$cursor) return false;
+        const nodeAt = (pos: number) => {
+            const $pos = doc.resolve(pos);
+            return dir < 0 ? $pos.nodeBefore : $pos.nodeAfter;
+        };
+        let edge = $cursor.pos;
+        for (let node = nodeAt(edge); node?.isText; node = nodeAt(edge)) {
+            edge += dir * node.nodeSize;
+        }
+        if (edge === $cursor.pos || nodeAt(edge)?.type !== buttonNodeType(state.schema)) {
+            return false;
+        }
         if (dispatch) {
-            const from = dir < 0 ? $cursor.pos - 1 : $cursor.pos;
-            dispatch(state.tr.delete(from, from + 1).scrollIntoView());
+            const [from, to] = dir < 0 ? [edge, $cursor.pos] : [$cursor.pos, edge];
+            const word = dir < 0 ? /\S*\s*$/ : /^\s*\S*/;
+            const kept = doc.textBetween(from, to).replace(word, '').length;
+            const tr =
+                dir < 0 ? state.tr.delete(from + kept, to) : state.tr.delete(from, to - kept);
+            dispatch(tr.scrollIntoView());
         }
         return true;
     };
 
-export const deleteCharBeforeInButtonRow = deleteCharInButtonRow(-1);
-export const deleteCharAfterInButtonRow = deleteCharInButtonRow(1);
+export const deleteWordBefore = deleteWordNear(-1);
+export const deleteWordAfter = deleteWordNear(1);
