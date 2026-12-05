@@ -30,17 +30,11 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
             bannerImageTokenName,
             ({markupParser}) =>
                 (node, view, getPos, decorations) =>
-                    new WBannerImageNodeView(
-                        node,
-                        view,
-                        getPos,
-                        {
-                            ...options,
-                            parser: markupParser,
-                            fileUploadHandler: builder.context.get('fileUploadHandler'),
-                        },
-                        decorations,
-                    ),
+                    new WBannerImageNodeView(node, view, getPos, decorations, {
+                        ...options,
+                        parser: markupParser,
+                        fileUploadHandler: builder.context.get('fileUploadHandler'),
+                    }),
         )
         .addPlugin((deps) =>
             bannerTooltipPlugin(deps, {

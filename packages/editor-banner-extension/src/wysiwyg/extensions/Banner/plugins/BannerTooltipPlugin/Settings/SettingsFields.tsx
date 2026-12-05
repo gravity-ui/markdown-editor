@@ -29,9 +29,8 @@ type SettingsFieldsProps = {parts: PartsControls; background: BackgroundControls
 // The alignment does not work yet, so it is disabled.
 export function SettingsFields({parts, background}: SettingsFieldsProps) {
     const {value, onPartChange, onButtonChange} = parts;
-    const handleTitleUpdate = (enabled: boolean) => onPartChange('title', enabled);
-    const handleContentUpdate = (enabled: boolean) => onPartChange('content', enabled);
-    const handleImageUpdate = (enabled: boolean) => onPartChange('image', enabled);
+    const handlePartUpdate = (part: BannerPart) => (enabled: boolean) =>
+        onPartChange(part, enabled);
     const handleButtonUpdate = (index: number) => (enabled: boolean) =>
         onButtonChange?.(index, enabled);
     return (
@@ -41,12 +40,12 @@ export function SettingsFields({parts, background}: SettingsFieldsProps) {
                 <SettingsSwitch
                     label={i18n('heading')}
                     checked={value.title}
-                    onUpdate={handleTitleUpdate}
+                    onUpdate={handlePartUpdate('title')}
                 />
                 <SettingsSwitch
                     label={i18n('description')}
                     checked={value.content}
-                    onUpdate={handleContentUpdate}
+                    onUpdate={handlePartUpdate('content')}
                 />
                 <Text variant="subheader-1">{i18n('alignment')}</Text>
                 <AlignmentSelect
@@ -109,7 +108,7 @@ export function SettingsFields({parts, background}: SettingsFieldsProps) {
                 <SettingsSwitch
                     label={i18n('image')}
                     checked={value.image}
-                    onUpdate={handleImageUpdate}
+                    onUpdate={handlePartUpdate('image')}
                 />
                 <BackgroundField background={background} />
             </SettingsSection>

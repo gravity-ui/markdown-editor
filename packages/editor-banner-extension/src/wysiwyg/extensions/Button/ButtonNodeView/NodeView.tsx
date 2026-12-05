@@ -4,14 +4,11 @@ import {NodeSelection} from '@gravity-ui/markdown-editor/pm/state.js';
 import type {Decoration, EditorView, NodeView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {type LinkParser, buttonAttrs} from '@gravity-ui/markdown-plugin-banner';
 
+import type {NodeWindow} from '../../../plugins/NodeWindowPlugin';
 import {syncDomAttrs} from '../../../utils/nodeview';
 import {ButtonNodeAttr} from '../ButtonSpecs';
 import {buttonLabel} from '../ButtonSpecs/utils';
-import {
-    type ButtonSettingsWindow,
-    buttonSettingsWindow,
-    setButtonSettingsOpen,
-} from '../plugins/ButtonSettingsPlugin';
+import {buttonSettingsWindow, setButtonSettingsOpen} from '../plugins/ButtonSettingsPlugin';
 
 import {ButtonSettings} from './components/ButtonSettings';
 
@@ -30,7 +27,7 @@ export class WButtonNodeView implements NodeView {
     private readonly getPos: GetPos;
     private readonly parser: LinkParser;
     private attrs: DomAttrs = {};
-    private settingsWindow: ButtonSettingsWindow | undefined;
+    private settingsWindow: NodeWindow | undefined;
     private settings: RenderItem | null = null;
 
     constructor(

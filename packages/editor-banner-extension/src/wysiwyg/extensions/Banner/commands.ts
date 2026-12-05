@@ -337,16 +337,15 @@ function cutAt($pos: ResolvedPos, dir: -1 | 1) {
     return null;
 }
 
-/** The depth of the banner around `$pos`, or 0. */
-function bannerDepthOf($pos: ResolvedPos, type: NodeType) {
-    let depth = $pos.depth - 1;
+/** The depth of the banner around `$pos`, at `from` or above, or 0. */
+function bannerDepthOf($pos: ResolvedPos, type: NodeType, from = $pos.depth - 1) {
+    let depth = from;
     while (depth > 0 && $pos.node(depth).type !== type) depth--;
     return depth;
 }
 
-/** Delete right before a banner selects it, and inside the banner, right before its image. */
-const selectedByDelete = (node: Node | null, inside: boolean) =>
-    !inside || node?.type.name === bannerImageTokenName;
+const atEdge = ($pos: ResolvedPos, start: boolean) =>
+    $pos.parentOffset === (start ? 0 : $pos.parent.content.size);
 
 /**
  * Backspace (`dir` -1) and Delete (`dir` 1) at the edge of a banner part or of the banner move
@@ -358,9 +357,7 @@ export const crossBannerEdge =
     (dir: -1 | 1): Command =>
     (state, dispatch) => {
         const $cursor = get$Cursor(state.selection);
-        if (!$cursor || $cursor.parentOffset !== (dir < 0 ? 0 : $cursor.parent.content.size)) {
-            return false;
-        }
+        if (!$cursor || !atEdge($cursor, dir < 0)) return false;
         const $cut = cutAt($cursor, dir);
         const type = bannerNodeType(state.schema);
         const bannerDepth = bannerDepthOf($cursor, type);
@@ -377,7 +374,7 @@ export const crossBannerEdge =
             if (emptyLine) tr.delete($cursor.before(), $cursor.after());
             const $pos = tr.doc.resolve(tr.mapping.map($cut.pos));
             const selection =
-                dir > 0 && selectedByDelete($cut.nodeAfter, inside)
+                dir > 0 && (!inside || $cut.nodeAfter?.type.name === bannerImageTokenName)
                     ? NodeSelection.create(tr.doc, $pos.pos)
                     : (Selection.findFrom($pos, dir, true) ?? Selection.near($pos, dir));
             dispatch(tr.setSelection(selection).scrollIntoView());
@@ -407,9 +404,7 @@ export const deleteSelectedBanner: Command = (state, dispatch) => {
     const {selection, doc} = state;
     if (!(selection instanceof TextSelection) || selection.empty) return false;
     const {$from, $to} = selection;
-    const type = bannerNodeType(state.schema);
-    let depth = $from.sharedDepth($to.pos);
-    while (depth > 0 && $from.node(depth).type !== type) depth--;
+    const depth = bannerDepthOf($from, bannerNodeType(state.schema), $from.sharedDepth($to.pos));
     if (!depth) return false;
     const first = Selection.findFrom(doc.resolve($from.start(depth)), 1, true);
     const last = Selection.findFrom(doc.resolve($from.end(depth)), -1, true);
@@ -430,12 +425,7 @@ export const leaveBanner =
     (state, dispatch) => {
         const {selection} = state;
         const $cursor = selection instanceof TextSelection && selection.$cursor;
-        if (
-            !$cursor ||
-            $cursor.parentOffset !== (dir === 'before' ? 0 : $cursor.parent.content.size)
-        ) {
-            return false;
-        }
+        if (!$cursor || !atEdge($cursor, dir === 'before')) return false;
         if (!bannerDepthOf($cursor, bannerNodeType(state.schema))) return false;
         const $pos = findFakeParaPosForTextSelection(selection, dir);
         if (!$pos) return false;

@@ -52,8 +52,8 @@ export class WBannerImageNodeView implements NodeView {
         node: Node,
         view: EditorView,
         getPos: GetPos,
+        decorations: readonly Decoration[],
         options: BannerImageNodeViewOptions,
-        decorations: readonly Decoration[] = [],
     ) {
         this.node = node;
         this.view = view;
@@ -75,13 +75,10 @@ export class WBannerImageNodeView implements NodeView {
     update(node: Node, decorations: readonly Decoration[]) {
         if (node.type !== this.node.type) return false;
         const prev = this.node;
-        const next = bannerImageWindow.find(decorations);
         this.node = node;
+        this.popup = bannerImageWindow.find(decorations);
         if (!node.sameMarkup(prev)) this.renderAttrs();
-        if (!node.sameMarkup(prev) || next !== this.popup) {
-            this.popup = next;
-            this.controls.rerender();
-        }
+        this.controls.rerender();
         return true;
     }
 

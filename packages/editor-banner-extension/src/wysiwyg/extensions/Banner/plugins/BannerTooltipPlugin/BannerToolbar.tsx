@@ -71,14 +71,12 @@ export function BannerToolbar({
     const run = (command: Command) => command(view.state, view.dispatch, view);
     const uploadImage = fileUploadHandler && imageUploader(fileUploadHandler, parser);
     const session = bannerSessionOf(block);
-    const handlePartChange: PartsControls['onPartChange'] = (part, enabled) =>
-        run(toggleBannerPart(pos, part, enabled, session));
-    const handleButtonChange: PartsControls['onButtonChange'] = (index, enabled) =>
-        run(toggleBannerButton(pos, index, enabled, session));
     const parts: PartsControls = {
         value: bannerParts(node, session.buttons),
-        onPartChange: handlePartChange,
-        onButtonChange: buttonNodeType(view.state.schema) ? handleButtonChange : undefined,
+        onPartChange: (part, enabled) => run(toggleBannerPart(pos, part, enabled, session)),
+        onButtonChange: buttonNodeType(view.state.schema)
+            ? (index, enabled) => run(toggleBannerButton(pos, index, enabled, session))
+            : undefined,
     };
     const background: BackgroundControls = {
         value: bannerBackground(node.attrs),

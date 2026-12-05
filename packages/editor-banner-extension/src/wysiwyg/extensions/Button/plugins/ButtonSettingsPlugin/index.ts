@@ -1,6 +1,1 @@
-export {
-    type ButtonSettingsWindow,
-    buttonSettingsPlugin,
-    buttonSettingsWindow,
-    setButtonSettingsOpen,
-} from './plugin';
+export {buttonSettingsPlugin, buttonSettingsWindow, setButtonSettingsOpen} from './plugin';

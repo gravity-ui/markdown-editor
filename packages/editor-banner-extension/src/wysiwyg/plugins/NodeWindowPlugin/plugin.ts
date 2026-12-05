@@ -19,7 +19,6 @@ export function nodeWindow(name: string, isTarget: (node: Node) => boolean) {
     const key = new PluginKey<DecorationSet>(name);
     const selected = ({selection}: EditorState) =>
         selection instanceof NodeSelection && isTarget(selection.node) ? selection : null;
-    const isOpen = (state: EditorState) => Boolean(key.getState(state)?.find().length);
     /** `true` opens the window with the focus inside; `false` closes it. */
     const setOpen = (tr: Transaction, open: boolean) => tr.setMeta(key, open);
     const plugin = () =>
@@ -51,7 +50,7 @@ export function nodeWindow(name: string, isTarget: (node: Node) => boolean) {
                         view.dispatch(setOpen(view.state.tr, true));
                         return true;
                     }
-                    if (event.key === 'Escape' && isOpen(view.state)) {
+                    if (event.key === 'Escape' && key.getState(view.state)?.find().length) {
                         view.dispatch(setOpen(view.state.tr, false));
                         return true;
                     }

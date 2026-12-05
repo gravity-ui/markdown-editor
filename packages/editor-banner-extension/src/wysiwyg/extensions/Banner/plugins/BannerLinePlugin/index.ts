@@ -5,13 +5,8 @@ import {Plugin, Selection} from '@gravity-ui/markdown-editor/pm/state.js';
 import {bannerNodeType} from '../../BannerSpecs';
 import {isSpace} from '../../commands';
 
-const isBlankLine = (node: Node) => {
-    let blank = node.type === pType(node.type.schema);
-    node.forEach((child) => {
-        blank &&= isSpace(child);
-    });
-    return blank;
-};
+const isBlankLine = (node: Node) =>
+    node.type === pType(node.type.schema) && node.children.every(isSpace);
 
 /**
  * A line of the banner without text and buttons, such as a row after its last button, is removed:

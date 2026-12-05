@@ -1,4 +1,4 @@
-import {isMac} from '@gravity-ui/markdown-editor';
+import {type SelectionDirection, isMac} from '@gravity-ui/markdown-editor';
 import type {Keymap} from '@gravity-ui/markdown-editor/core';
 import {chainCommands, deleteSelection} from '@gravity-ui/markdown-editor/pm/commands.js';
 import {type Command, NodeSelection} from '@gravity-ui/markdown-editor/pm/state.js';
@@ -61,22 +61,15 @@ function deleteKeys(): Keymap {
     return keys;
 }
 
-/** Moves by words and paragraphs. */
-function moveKeys(): Keymap {
-    const modifier = isMac() ? 'Alt-' : 'Ctrl-';
-    const keys: Keymap = {};
-    for (const key of ['ArrowLeft', 'ArrowUp']) keys[modifier + key] = leaveBanner('before');
-    for (const key of ['ArrowRight', 'ArrowDown']) keys[modifier + key] = leaveBanner('after');
-    return keys;
-}
+const arrowKeys = (modifier: string, leave: (dir: SelectionDirection) => Command): Keymap => ({
+    [`${modifier}ArrowLeft`]: leave('before'),
+    [`${modifier}ArrowUp`]: leave('before'),
+    [`${modifier}ArrowRight`]: leave('after'),
+    [`${modifier}ArrowDown`]: leave('after'),
+});
 
 /** Runs ahead of the core arrows. */
-export const bannerArrowKeymap = (): Keymap => ({
-    ArrowLeft: leaveSelectedBannerPart('before'),
-    ArrowUp: leaveSelectedBannerPart('before'),
-    ArrowRight: leaveSelectedBannerPart('after'),
-    ArrowDown: leaveSelectedBannerPart('after'),
-});
+export const bannerArrowKeymap = () => arrowKeys('', leaveSelectedBannerPart);
 
 // On a child of the banner the core Enter adds a part: it splits the child, splits the banner
 // from an empty one, or adds a paragraph next to a selected one. A selected button lies deeper
@@ -92,7 +85,8 @@ const keepBannerParts: Command = ({selection, schema}) => {
 export const bannerKeymap = (): Keymap => ({
     Enter: keepBannerParts,
     ...deleteKeys(),
-    ...moveKeys(),
+    // Moves by words and paragraphs.
+    ...arrowKeys(isMac() ? 'Alt-' : 'Ctrl-', leaveBanner),
     Tab: focusToolbar(false),
     'Shift-Tab': focusToolbar(true),
 });

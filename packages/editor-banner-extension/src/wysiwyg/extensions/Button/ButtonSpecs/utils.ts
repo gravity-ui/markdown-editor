@@ -12,13 +12,7 @@ export function buttonLabel(node: Node): string {
 
 export const isButton = (node: Node): boolean => node.type === buttonNodeType(node.type.schema);
 
-export function isButtonRow(node: Node): boolean {
-    if (node.type !== pType(node.type.schema)) return false;
-    let buttons = 0;
-    for (let index = 0; index < node.childCount; index++) {
-        const child = node.child(index);
-        if (isButton(child)) buttons++;
-        else if (!child.isText || child.text?.trim()) return false;
-    }
-    return buttons > 0;
-}
+export const isButtonRow = (node: Node): boolean =>
+    node.type === pType(node.type.schema) &&
+    node.children.some(isButton) &&
+    node.children.every((child) => isButton(child) || (child.isText && !child.text?.trim()));
