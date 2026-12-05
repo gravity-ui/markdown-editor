@@ -11,7 +11,23 @@ Read the extension’s markdown-it plugins, ProseMirror specs, parser and serial
 
 ## Establish coverage before drafting
 
-Identify the versioned specification for this construct. For CommonMark syntax, use the relevant sections of [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/) and their examples in [spec.json](https://spec.commonmark.org/0.31.2/spec.json). Include related rules defined elsewhere, such as reference definitions for links. For added syntax, use the plugin’s specification or fixtures at the installed version. Use editor tests and parser branches to cover editor-specific options, limits and interactions, including constructs with no upstream examples.
+For CommonMark syntax, scan every entry in the [CommonMark 0.31.2 corpus](https://spec.commonmark.org/0.31.2/spec.json). Take every example in the sections that define the construct, including rejected inputs. For Link, these sections are `Links`, `Link reference definitions` and `Autolinks`.
+
+Select adjacent cases from the remaining sections. For Link, use this predicate on the original corpus fields. It includes rendered anchors and link syntax inside images, escapes or code.
+
+```js
+function isAdjacentLink({markdown, html}) {
+    return html.includes('<a href=')
+        || ['](', '][', ']:'].some(marker => markdown.includes(marker))
+        || /<[A-Za-z][A-Za-z0-9.+-]{1,31}:|<[^<>\s@]+@[^<>\s@]+>/.test(markdown);
+}
+```
+
+For other CommonMark constructs, parse each remaining input with the configured renderer. Include it if any token, including a nested child, has a type registered by the extension’s Markdown token parser.
+
+Record the section names and the primary and adjacent example IDs separately, sorted by example number. Use exactly those IDs for the reference totals.
+
+For added syntax, use the plugin’s specification or fixtures at the installed version. Use editor tests and parser branches to cover editor-specific options, limits and interactions, including constructs with no upstream examples.
 
 List the rules and every in-scope reference case before selecting page examples. Keep the case number or test name, input and expected result. Run the inputs with the configured renderer and investigate each difference against the parser, renderer options or output format. Use the observed editor behavior when it differs from the reference.
 
