@@ -56,9 +56,9 @@ Leave headings unnumbered. The build assigns numbers and anchors. Link to rule h
 
 ## Choose examples
 
-- Cover every distinct rule and verified difference with a minimal example of your own. Give each independently testable outcome its own numbered example. Group inputs only to show an interaction or one of the comparisons listed below. Link to the enclosing section and name the rule in prose because example numbers change.
+- Give each distinct rule and verified difference a minimal numbered example of your own. Group inputs only to show an interaction or one of the comparisons listed below. Link to the enclosing section and name the rule in prose because example numbers change.
 - When an input has two plausible parses, trace the competing rules in the parser. State which match wins, what input it consumes, and where parsing resumes if the match fails. Use a minimal example that distinguishes the parses and a nearby input where the outcome changes (for example, by escaping a delimiter or moving it inside another construct).
-- Show all supported values of an attribute as separate blocks in one example. For a default, pair the omitted attribute with its explicit default for each applicable block type. Combine different attributes only when they interact.
+- For an attribute with a finite set of values, verify the rendered result for every value, including every allowed combination of its parts. On the page, list the values or define how the parts combine. When only the emitted value changes, illustrate the rule with the first nondefault value in reference or fixture order (otherwise, declaration order). Give a separate example when a value changes how the input is parsed or rendered. Pair omission with the explicit default where one exists. Combine attributes only to show an interaction.
 - Keep limits separate from accepted cases. Group limits of the same kind in one example.
 - For block content, use separate examples for the applicable rules: all supported marks together, a nested link, and unsupported blocks.
 
