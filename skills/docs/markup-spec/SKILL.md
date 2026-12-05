@@ -39,11 +39,11 @@ Use declarative sentences in the opening, rules and example descriptions. Make t
 
 Open each construct’s section with the same kind of explanation as its versioned reference. Read the opening prose: does it define a recognition condition, name the parts, build on a related construct, or start with a familiar convention and show where it becomes ambiguous? Follow that sequence in your own words. For an ambiguity, show the input and the choice it leaves open before defining the terms that resolve it. If only fixtures exist, start with the recognition condition verified in the parser.
 
-Use one `##` chapter per construct (block, mark or attribute group). Introduce the reference’s terms at first use, in bold, and link later uses to their definitions. Use `###` headings where attributes or groups of rules need separate treatment. Use the present tense and plain English (A2–B1). Give matching conditions before precedence and cite reference rule numbers when available.
+Use one `##` chapter per construct (block, mark or attribute group). Introduce the reference’s terms at first use, in bold, and link later uses to their definitions. Reserve `###` headings for independently defined constructs or attributes. Use the present tense and plain English (A2–B1). Give matching conditions before precedence and cite reference rule numbers when available.
 
-For a block, give its complete recognition rule in connected paragraphs before the first numbered example. A reader should be able to find the start, determine which lines are content and how they are read, and locate the end even when an expected closing marker is missing. Then illustrate the rules in order, introducing each variation with the condition it demonstrates. For inline constructs, follow each rule with its example and variants.
+For a block, give its complete recognition rule in connected paragraphs before the first numbered example. A reader should be able to find the start, determine which lines are content and how they are read, and locate the end even when an expected closing marker is missing. Keep examples of the same block in one continuous sequence. Between examples, use a short sentence naming the condition that changes and its consequence. For inline constructs, follow each rule with its example and variants.
 
-Distinguish syntax requirements from renderer conventions. Introduce a renderer option or HTML attribute at the first rule whose result it changes. In the coverage summary, cite the reference and version, state the scope and record the renderer version, plugins in registration order and options used to verify the page.
+Distinguish syntax requirements from renderer conventions. Describe a block’s boundaries, including where parsing resumes, before explaining how its content or metadata renders. Mention an option during recognition only if it changes which input matches. In the coverage summary, cite the reference and version, state the scope and record the renderer version, plugins in registration order and options used to verify the page.
 
 Put editor-only behavior in a separate section when it changes how the markup is read or saved.
 
@@ -51,7 +51,7 @@ Leave headings unnumbered. The build assigns numbers and anchors. Link to rule h
 
 ## Choose examples
 
-- Cover every distinct rule and verified difference with a minimal example of your own. Give each independently testable outcome its own numbered example. Group inputs only to show an interaction or one of the comparisons listed below. Refer to the rule by heading because example numbers change.
+- Cover every distinct rule and verified difference with a minimal example of your own. Give each independently testable outcome its own numbered example. Group inputs only to show an interaction or one of the comparisons listed below. Link to the enclosing section and name the rule in prose because example numbers change.
 - When an input has two plausible parses, trace the competing rules in the parser. State which match wins, what input it consumes, and where parsing resumes if the match fails. Use a minimal example that distinguishes the parses and a nearby input where the outcome changes (for example, by escaping a delimiter or moving it inside another construct).
 - Show all supported values of an attribute as separate blocks in one example. For a default, pair the omitted attribute with its explicit default for each applicable block type. Combine different attributes only when they interact.
 - Keep limits separate from accepted cases. Group limits of the same kind in one example.
