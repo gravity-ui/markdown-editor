@@ -33,6 +33,7 @@ import {buttonNodeType, isButtonRow} from '../Button/ButtonSpecs';
 import {bannerNodeType} from './BannerSpecs';
 import {bannerButtonStyles} from './const';
 import {type BannerPart, type FoundNode, type FoundParts, buttonSwitches, findParts} from './parts';
+import {wasBannerSelected} from './plugins/BannerSelectionPlugin';
 
 function bannerAt(state: EditorState, pos: number) {
     const node = state.doc.nodeAt(pos);
@@ -398,14 +399,16 @@ export const clearBannerImage: Command = (state, dispatch) => {
 /**
  * The core tooltip turns a selected banner into a selection of all its text, which the default
  * commands only clear because the parts are isolating; Backspace and Delete remove such a banner,
- * as a note.
+ * as a note. Within one part a user makes the same selection, which counts only right after a
+ * selected banner.
  */
 export const deleteSelectedBanner: Command = (state, dispatch) => {
     const {selection, doc} = state;
     if (!(selection instanceof TextSelection) || selection.empty) return false;
     const {$from, $to} = selection;
-    const depth = bannerDepthOf($from, bannerNodeType(state.schema), $from.sharedDepth($to.pos));
-    if (!depth) return false;
+    const shared = $from.sharedDepth($to.pos);
+    const depth = bannerDepthOf($from, bannerNodeType(state.schema), shared);
+    if (!depth || (shared > depth && !wasBannerSelected(state))) return false;
     const first = Selection.findFrom(doc.resolve($from.start(depth)), 1, true);
     const last = Selection.findFrom(doc.resolve($from.end(depth)), -1, true);
     if (first?.from !== $from.pos || last?.to !== $to.pos) return false;

@@ -11,6 +11,7 @@ import {insertBanner} from './commands';
 import {insertBannerAction} from './const';
 import {bannerImageWindow} from './plugins/BannerImageWindowPlugin';
 import {bannerLinePlugin} from './plugins/BannerLinePlugin';
+import {bannerSelectionPlugin} from './plugins/BannerSelectionPlugin';
 import {
     bannerArrowKeymap,
     bannerKeymap,
@@ -45,6 +46,7 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
         .addPlugin(bannerTitleTooltipPlugin)
         .addPlugin(nodeUploadPlugin)
         .addPlugin(bannerLinePlugin)
+        .addPlugin(bannerSelectionPlugin)
         .addPlugin(bannerImageWindow.plugin)
         .addAction(insertBannerAction, () => ({isEnable: insertBanner, run: insertBanner}))
         // Blocks inside the banner handle Tab first.

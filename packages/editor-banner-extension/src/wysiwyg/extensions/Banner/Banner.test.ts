@@ -265,14 +265,16 @@ describe('Banner extension', () => {
         },
     );
 
+    const titleBanner = ':::banner\n::banner-title[Title]\n:::\n\nAfter';
+    const twoPartBanner =
+        ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::\n\nAfter';
+
     it.each([
         ['Backspace', {key: 'Backspace'}],
         ['Delete', {key: 'Delete'}],
         ['Ctrl-Backspace', {key: 'Backspace', ctrlKey: true}],
     ])('should remove the banner with all its text selected on %s', (_name, init) => {
-        const editor = createNodeView(
-            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::\n\nAfter',
-        );
+        const editor = createNodeView(twoPartBanner);
         const {doc} = editor.state;
         // The core tooltip turns a selected banner into this selection.
         const all = TextSelection.between(doc.resolve(1), doc.resolve(doc.child(0).nodeSize - 1));
@@ -282,15 +284,19 @@ describe('Banner extension', () => {
         expect(editor.state.selection.head).toBe(1);
     });
 
-    it('should keep the banner when its text is selected in part', () => {
-        const editor = createNodeView(
-            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::\n\nAfter',
-        );
-        editor.dispatch(
-            editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 2, 20)),
-        );
+    it.each([
+        ['keep the banner with a part of its text selected', twoPartBanner, 20, false],
+        ['keep the banner with the text of its only part selected', titleBanner, 7, false],
+        ['remove the banner selected before the text of its only part', titleBanner, 7, true],
+    ])('should %s', (_name, markup, to, selectBanner) => {
+        const editor = createNodeView(markup);
+        const {doc} = editor.state;
+        if (selectBanner) {
+            editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(doc, 0)));
+        }
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(doc, 2, to)));
         pressKey(editor, {key: 'Delete'});
-        expect(editor.state.doc.firstChild?.type.name).toBe(bannerNodeName);
+        expect(editor.state.doc.firstChild?.type.name === bannerNodeName).toBe(!selectBanner);
     });
 
     it.each([
