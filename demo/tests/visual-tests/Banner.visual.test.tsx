@@ -39,7 +39,10 @@ const waitForCursorAt = (page: Page, edge: 'start' | 'end') =>
             page.evaluate((atEnd) => {
                 // @ts-expect-error Internal view is available in the demo.
                 const {$head} = window.mdEditor?._wysiwygView?.state.selection ?? {};
-                return $head?.parentOffset === (atEnd ? $head?.parent.content.size : 0);
+                return (
+                    $head?.parent.isTextblock &&
+                    $head.parentOffset === (atEnd ? $head.parent.content.size : 0)
+                );
             }, edge === 'end'),
         )
         .toBe(true);
@@ -188,6 +191,8 @@ Read the **guide** and open the [portal](/portal).
         banner,
         expectScreenshot,
     }) => {
+        // The upload of the story takes up to 3 s on top of two screenshots.
+        test.slow();
         await page.setViewportSize({width: 980, height: 760});
         await mount(
             <BannerStories.Banner
@@ -639,9 +644,9 @@ Read the **guide** and open the [portal](/portal).
             const word = await page.evaluate(() =>
                 /Mac|iPhone|iPad/.test(navigator.platform) ? 'Alt' : 'Control',
             );
-            await editor.locators.contenteditable.getByText('Guide').click();
-            await waitForCursorAt(page, 'end');
-            await editor.press('ControlOrMeta+ArrowLeft');
+            await editor.locators.contenteditable
+                .getByText('Guide')
+                .click({position: {x: 1, y: 1}});
             await waitForCursorAt(page, 'start');
             await editor.press(key.replace('Word', word));
             await expect(page.locator('.ProseMirror > .g-md-gapcursor')).toBeVisible();
@@ -658,6 +663,8 @@ Read the **guide** and open the [portal](/portal).
         await editor.press('ControlOrMeta+Home');
         await banner.openSettings();
         await banner.background.click();
+        // The popup focuses the tab after it opens and would take the focus from the swatch.
+        await expect(banner.backgroundTab('Fill')).toBeFocused();
 
         await banner.backgroundSwatch('Gray 20%').press('ArrowRight');
         await expect(banner.backgroundSwatch('Green 20%')).toBeFocused();
