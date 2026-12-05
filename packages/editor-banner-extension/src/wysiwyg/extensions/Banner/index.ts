@@ -9,6 +9,7 @@ import {WBannerNodeView} from './BannerNodeView';
 import {BannerSpecs, bannerNodeName} from './BannerSpecs';
 import {insertBanner} from './commands';
 import {insertBannerAction} from './const';
+import {bannerLinePlugin} from './plugins/BannerLinePlugin';
 import {
     bannerArrowKeymap,
     bannerKeymap,
@@ -42,6 +43,7 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
         )
         .addPlugin(bannerTitleTooltipPlugin)
         .addPlugin(nodeUploadPlugin)
+        .addPlugin(bannerLinePlugin)
         .addAction(insertBannerAction, () => ({isEnable: insertBanner, run: insertBanner}))
         // Blocks inside the banner handle Tab first.
         .addKeymap(bannerKeymap, builder.Priority.Low)

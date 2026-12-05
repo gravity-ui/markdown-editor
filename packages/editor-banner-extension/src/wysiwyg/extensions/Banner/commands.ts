@@ -205,7 +205,7 @@ function partPos(banner: Node, pos: number, parts: FoundParts, part: BannerPart)
     return part === 'content' && parts.title[0] ? endOf(parts.title[0]) : pos + 1;
 }
 
-const isSpace = (node: Node | null | undefined): node is Node =>
+export const isSpace = (node: Node | null | undefined): node is Node =>
     Boolean(node?.isText && !node.text?.trim());
 
 /**

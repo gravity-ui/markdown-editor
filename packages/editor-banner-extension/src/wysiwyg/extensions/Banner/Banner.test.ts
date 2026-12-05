@@ -382,7 +382,7 @@ describe('Banner extension', () => {
         expect(isGapCursorSelection(editor.state.selection)).toBe(key === 'ArrowDown');
     });
 
-    it('should remove the buttons one by one and leave the row on Ctrl-Backspace', () => {
+    it('should remove the buttons one by one, then their row, on Ctrl-Backspace', () => {
         const deps = new ExtensionsManager({
             extensions: (builder) =>
                 builder
@@ -404,7 +404,7 @@ describe('Banner extension', () => {
         });
         const editor = view;
         editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 27)));
-        for (let press = 0; press < 6; press++) {
+        for (let press = 0; press < 5; press++) {
             const event = new KeyboardEvent('keydown', {
                 key: 'Backspace',
                 ctrlKey: true,
