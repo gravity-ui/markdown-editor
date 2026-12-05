@@ -1,3 +1,5 @@
+import {isNodeEmpty} from '@gravity-ui/markdown-editor/_/utils/nodes.js';
+import {getPlaceholderContent} from '@gravity-ui/markdown-editor/_/utils/placeholder.js';
 import type {ExtensionAuto, SerializerState} from '@gravity-ui/markdown-editor/core';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
@@ -30,15 +32,20 @@ export const BannerSerializerSpecs: ExtensionAuto = (builder) => {
         writeContainer(state, node, `:::banner${directiveAttrs(attrs)}`);
     });
 
-    builder.addNodeSerializerSpec(bannerTitleTokenName, () => (state, node) => {
+    builder.addNodeSerializerSpec(bannerTitleTokenName, () => (state, node, parent) => {
         const attrs = directiveAttrs(bannerTitleValues(node.attrs));
-        const label = escapeLabel(singleLine(node.textContent));
+        const label = escapeLabel(singleLine(node.textContent || placeholderOf(node, parent)));
         state.write(`::banner-title[${label}]${attrs}`);
         state.closeBlock(node);
     });
 
-    builder.addNodeSerializerSpec(bannerContentTokenName, () => (state, node) => {
-        writeContainer(state, node, ':::banner-content');
+    builder.addNodeSerializerSpec(bannerContentTokenName, () => (state, node, parent) => {
+        writeContainer(
+            state,
+            node,
+            ':::banner-content',
+            isNodeEmpty(node) ? placeholderOf(node, parent) : '',
+        );
     });
 
     builder.addNodeSerializerSpec(bannerImageTokenName, () => (state, node) => {
@@ -52,11 +59,20 @@ export const BannerSerializerSpecs: ExtensionAuto = (builder) => {
     });
 };
 
-function writeContainer(state: SerializerState, node: Node, opening: string) {
+function placeholderOf(node: Node, parent: Node): string {
+    return getPlaceholderContent(node, parent) ?? '';
+}
+
+function writeContainer(state: SerializerState, node: Node, opening: string, placeholder = '') {
     state.write(opening);
     state.ensureNewLine();
     state.closeBlock(node);
-    state.renderContent(node);
+    if (placeholder) {
+        state.text(placeholder);
+        state.closeBlock(node);
+    } else {
+        state.renderContent(node);
+    }
     state.write(':::');
     state.closeBlock(node);
 }

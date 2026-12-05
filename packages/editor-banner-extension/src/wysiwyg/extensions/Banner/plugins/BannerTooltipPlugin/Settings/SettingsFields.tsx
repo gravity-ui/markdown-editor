@@ -10,21 +10,43 @@ import {Divider, Text} from '@gravity-ui/uikit';
 
 import {i18n} from '../../../../../../i18n';
 import {SettingsSwitch} from '../../../../../components/settings';
+import type {BannerPart, BannerParts} from '../../../parts';
 
 import {AlignmentSelect} from './AlignmentSelect';
 import {type BackgroundControls, BackgroundField} from './BackgroundField';
 import {SettingsSection} from './SettingsSection';
 
-type SettingsFieldsProps = {background: BackgroundControls};
+const buttonLabels = ['button-1', 'button-2', 'button-3'] as const;
 
-// The switches of the parts and the alignment do not work yet, so they are disabled.
-export function SettingsFields({background}: SettingsFieldsProps) {
+export type PartsControls = {
+    value: BannerParts;
+    onPartChange: (part: BannerPart, enabled: boolean) => void;
+    onButtonChange?: (index: number, enabled: boolean) => void;
+};
+
+type SettingsFieldsProps = {parts: PartsControls; background: BackgroundControls};
+
+// The alignment does not work yet, so it is disabled.
+export function SettingsFields({parts, background}: SettingsFieldsProps) {
+    const {value, onPartChange, onButtonChange} = parts;
+    const handlePartUpdate = (part: BannerPart) => (enabled: boolean) =>
+        onPartChange(part, enabled);
+    const handleButtonUpdate = (index: number) => (enabled: boolean) =>
+        onButtonChange?.(index, enabled);
     return (
         <>
             <Divider />
             <SettingsSection title={i18n('text')}>
-                <SettingsSwitch label={i18n('heading')} defaultChecked disabled />
-                <SettingsSwitch label={i18n('description')} defaultChecked disabled />
+                <SettingsSwitch
+                    label={i18n('heading')}
+                    checked={value.title}
+                    onUpdate={handlePartUpdate('title')}
+                />
+                <SettingsSwitch
+                    label={i18n('description')}
+                    checked={value.content}
+                    onUpdate={handlePartUpdate('content')}
+                />
                 <Text variant="subheader-1">{i18n('alignment')}</Text>
                 <AlignmentSelect
                     label={i18n('vertical-alignment')}
@@ -71,13 +93,23 @@ export function SettingsFields({background}: SettingsFieldsProps) {
             </SettingsSection>
             <Divider />
             <SettingsSection title={i18n('buttons')}>
-                <SettingsSwitch label={i18n('button-1')} defaultChecked disabled />
-                <SettingsSwitch label={i18n('button-2')} defaultChecked disabled />
-                <SettingsSwitch label={i18n('button-3')} defaultChecked disabled />
+                {buttonLabels.map((label, index) => (
+                    <SettingsSwitch
+                        key={label}
+                        label={i18n(label)}
+                        checked={value.buttons.includes(index)}
+                        disabled={!onButtonChange}
+                        onUpdate={handleButtonUpdate(index)}
+                    />
+                ))}
             </SettingsSection>
             <Divider />
             <SettingsSection title={i18n('image-and-background')}>
-                <SettingsSwitch label={i18n('image')} defaultChecked disabled />
+                <SettingsSwitch
+                    label={i18n('image')}
+                    checked={value.image}
+                    onUpdate={handlePartUpdate('image')}
+                />
                 <BackgroundField background={background} />
             </SettingsSection>
         </>

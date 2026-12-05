@@ -38,3 +38,38 @@ const selectButtonNear =
 
 export const selectButtonBefore = selectButtonNear(-1);
 export const selectButtonAfter = selectButtonNear(1);
+
+/**
+ * Removes the text between the cursor and a button up to a space, and leaves the button: the
+ * browser reads the label of a button as a part of the word next to it and removes both.
+ */
+const deleteWordNear =
+    (dir: -1 | 1): Command =>
+    (state, dispatch) => {
+        const {doc, selection} = state;
+        const $cursor = selection instanceof TextSelection ? selection.$cursor : null;
+        if (!$cursor) return false;
+        const nodeAt = (pos: number) => {
+            const $pos = doc.resolve(pos);
+            return dir < 0 ? $pos.nodeBefore : $pos.nodeAfter;
+        };
+        let edge = $cursor.pos;
+        for (let node = nodeAt(edge); node?.isText; node = nodeAt(edge)) {
+            edge += dir * node.nodeSize;
+        }
+        if (edge === $cursor.pos || nodeAt(edge)?.type !== buttonNodeType(state.schema)) {
+            return false;
+        }
+        if (dispatch) {
+            const [from, to] = dir < 0 ? [edge, $cursor.pos] : [$cursor.pos, edge];
+            const word = dir < 0 ? /\S*\s*$/ : /^\s*\S*/;
+            const kept = doc.textBetween(from, to).replace(word, '').length;
+            const tr =
+                dir < 0 ? state.tr.delete(from + kept, to) : state.tr.delete(from, to - kept);
+            dispatch(tr.scrollIntoView());
+        }
+        return true;
+    };
+
+export const deleteWordBefore = deleteWordNear(-1);
+export const deleteWordAfter = deleteWordNear(1);
