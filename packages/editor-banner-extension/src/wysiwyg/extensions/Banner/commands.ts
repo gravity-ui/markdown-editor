@@ -130,16 +130,27 @@ export const setBannerImage =
         return true;
     };
 
-type BannerEdit = (edit: {tr: Transaction; banner: Node; parts: FoundParts}) => boolean;
+type BannerEdit = (edit: {
+    tr: Transaction;
+    banner: Node;
+    parts: FoundParts;
+    session: BannerSession;
+}) => boolean;
 
-/** Edits the children of the banner at `pos` as one undo step; the banner stays selected. */
+/**
+ * Edits the children of the banner at `pos` as one undo step; the banner stays selected.
+ * Without `dispatch` the edit gets a copy of the session.
+ */
 const bannerCommand =
-    (pos: number, edit: BannerEdit): Command =>
+    (pos: number, session: BannerSession, edit: BannerEdit): Command =>
     (state, dispatch) => {
         const banner = bannerAt(state, pos);
         if (!banner) return false;
         const tr = state.tr;
-        if (!edit({tr, banner, parts: findParts(banner, pos)})) return false;
+        const kept = dispatch
+            ? session
+            : {removed: new Map(session.removed), buttons: [...session.buttons]};
+        if (!edit({tr, banner, parts: findParts(banner, pos), session: kept})) return false;
         // A selection in a removed part moves out of the banner or onto its image,
         // and either closes the toolbar.
         const {selection} = tr;
@@ -223,9 +234,9 @@ export const toggleBannerPart = (
     pos: number,
     part: BannerPart,
     enabled: boolean,
-    {removed}: BannerSession,
+    session: BannerSession,
 ): Command =>
-    bannerCommand(pos, ({tr, banner, parts}) => {
+    bannerCommand(pos, session, ({tr, banner, parts, session: {removed}}) => {
         const found = parts[part];
         if (found.length > 0 === enabled) return false;
         if (!enabled) {
@@ -260,16 +271,16 @@ export const toggleBannerButton = (
     enabled: boolean,
     session: BannerSession,
 ): Command =>
-    bannerCommand(pos, ({tr, banner, parts: {buttons, image}}) => {
+    bannerCommand(pos, session, ({tr, banner, parts: {buttons, image}, session: kept}) => {
         const {schema} = tr.doc.type;
-        const switches = buttonSwitches(buttons.length, session.buttons);
+        const switches = buttonSwitches(buttons.length, kept.buttons);
         const at = switches.indexOf(index);
         if (enabled) {
             if (at >= 0 || index >= bannerButtonStyles.length || !buttonNodeType(schema)) {
                 return false;
             }
             const button =
-                session.removed.get(index)?.[0] ??
+                kept.removed.get(index)?.[0] ??
                 buttonNodeType(schema).create(bannerButtonStyles[index]);
             const before = switches.filter((item) => item < index).length;
             switches.splice(before, 0, index);
@@ -286,7 +297,7 @@ export const toggleBannerButton = (
         } else {
             const button = buttons[at];
             if (!button) return false;
-            session.removed.set(index, [button.node]);
+            kept.removed.set(index, [button.node]);
             switches.splice(at, 1);
             if (buttons.some((item) => item !== button && item.row.pos === button.row.pos)) {
                 const before = tr.doc.resolve(button.pos).nodeBefore;
@@ -300,7 +311,7 @@ export const toggleBannerButton = (
                 removeChildren(tr, banner, pos, [button.row]);
             }
         }
-        session.buttons.splice(0, session.buttons.length, ...switches);
+        kept.buttons.splice(0, kept.buttons.length, ...switches);
         return true;
     });
 
