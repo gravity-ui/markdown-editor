@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {EditorState as MarkupEditorState} from '@gravity-ui/markdown-editor/cm/state.js';
-import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
+import {type ExtensionAuto, ExtensionsManager} from '@gravity-ui/markdown-editor/core';
 import {
     BaseKeymap,
     Clipboard,
@@ -99,13 +99,14 @@ function dimensions(editor: EditorView) {
     return {height, width};
 }
 
-function createNodeView(markup: string) {
+function createNodeView(markup: string, extension: ExtensionAuto = () => {}) {
     const deps = new ExtensionsManager({
         extensions: (builder) =>
             builder
                 .use(BaseSchemaSpecs, {})
                 .use(ReactRendererExtension, new ReactRenderStorage())
                 .use(Banner)
+                .use(extension)
                 .use(BaseKeymap),
     }).build();
     view = new EditorView(document.createElement('div'), {
@@ -117,6 +118,13 @@ function createNodeView(markup: string) {
         nodeViews: deps.nodeViews,
     });
     return view;
+}
+
+/** Returns whether the editor handled the key. */
+function pressKey(editor: EditorView, init: KeyboardEventInit) {
+    const event = new KeyboardEvent('keydown', {...init, bubbles: true, cancelable: true});
+    editor.dom.dispatchEvent(event);
+    return event.defaultPrevented;
 }
 
 describe('Banner extension', () => {
@@ -221,9 +229,7 @@ describe('Banner extension', () => {
         const editor = createNodeView(markup);
         const {doc, tr} = editor.state;
         editor.dispatch(tr.setSelection(TextSelection.create(doc, cursor)));
-        const event = new KeyboardEvent('keydown', {...init, bubbles: true, cancelable: true});
-        editor.dom.dispatchEvent(event);
-        expect(event.defaultPrevented).toBe(true);
+        expect(pressKey(editor, init)).toBe(true);
         expect(editor.state.doc.eq(doc)).toBe(true);
         expect(editor.state.selection.head).toBe(next);
     });
@@ -242,10 +248,7 @@ describe('Banner extension', () => {
             editor.dispatch(
                 editor.state.tr.setSelection(TextSelection.create(editor.state.doc, cursor)),
             );
-            const press = () =>
-                editor.dom.dispatchEvent(
-                    new KeyboardEvent('keydown', {key: 'Delete', bubbles: true, cancelable: true}),
-                );
+            const press = () => pressKey(editor, {key: 'Delete'});
             press();
             expect(editor.state.doc.toString()).toBe(
                 'doc(paragraph("Before"), banner(g_md_banner_title("Title")), paragraph("After"))',
@@ -274,9 +277,7 @@ describe('Banner extension', () => {
         // The core tooltip turns a selected banner into this selection.
         const all = TextSelection.between(doc.resolve(1), doc.resolve(doc.child(0).nodeSize - 1));
         editor.dispatch(editor.state.tr.setSelection(all));
-        editor.dom.dispatchEvent(
-            new KeyboardEvent('keydown', {...init, bubbles: true, cancelable: true}),
-        );
+        pressKey(editor, init);
         expect(editor.state.doc.toString()).toBe('doc(paragraph("After"))');
         expect(editor.state.selection.head).toBe(1);
     });
@@ -288,9 +289,7 @@ describe('Banner extension', () => {
         editor.dispatch(
             editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 2, 20)),
         );
-        editor.dom.dispatchEvent(
-            new KeyboardEvent('keydown', {key: 'Delete', bubbles: true, cancelable: true}),
-        );
+        pressKey(editor, {key: 'Delete'});
         expect(editor.state.doc.firstChild?.type.name).toBe(bannerNodeName);
     });
 
@@ -323,30 +322,18 @@ describe('Banner extension', () => {
         editor.dispatch(
             editor.state.tr.setSelection(TextSelection.create(editor.state.doc, cursor)),
         );
-        const event = new KeyboardEvent('keydown', {
-            ...init,
-            ctrlKey: true,
-            bubbles: true,
-            cancelable: true,
-        });
-        editor.dom.dispatchEvent(event);
-        expect(event.defaultPrevented).toBe(gap !== null);
+        expect(pressKey(editor, {...init, ctrlKey: true})).toBe(gap !== null);
         const {selection} = editor.state;
         expect(isGapCursorSelection(selection) ? selection.pos : null).toBe(gap);
     });
 
     const imageBanner = (src: string) =>
         `:::banner\n::banner-title[Title]\n::banner-image{src="${src}"}\n:::\n\nAfter`;
-    const pressKey = (editor: EditorView, key: string, ctrlKey = false) => {
-        const event = new KeyboardEvent('keydown', {key, ctrlKey, bubbles: true, cancelable: true});
-        editor.dom.dispatchEvent(event);
-        return event.defaultPrevented;
-    };
 
     it.each(['/a.png', ''])('should select the banner image %j on Delete before it', (src) => {
         const editor = createNodeView(imageBanner(src));
         editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 7)));
-        expect(pressKey(editor, 'Delete')).toBe(true);
+        expect(pressKey(editor, {key: 'Delete'})).toBe(true);
         const {selection} = editor.state;
         expect(selection instanceof NodeSelection && selection.node.type.name).toBe(
             bannerImageTokenName,
@@ -360,11 +347,11 @@ describe('Banner extension', () => {
     ])('should remove the picture, then the selected banner image on %s', (key, ctrlKey) => {
         const editor = createNodeView(imageBanner('/a.png'));
         editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 8)));
-        expect(pressKey(editor, key, ctrlKey)).toBe(true);
+        expect(pressKey(editor, {key, ctrlKey})).toBe(true);
         const {selection} = editor.state;
         expect(selection instanceof NodeSelection && selection.node.attrs.src).toBeNull();
         expect(selection.from).toBe(8);
-        pressKey(editor, key, ctrlKey);
+        pressKey(editor, {key, ctrlKey});
         expect(editor.state.doc.toString()).toBe(
             'doc(banner(g_md_banner_title("Title")), paragraph("After"))',
         );
@@ -377,44 +364,21 @@ describe('Banner extension', () => {
     ])('should leave a selected banner image on %s', (key, after, pos) => {
         const editor = createNodeView(imageBanner('/a.png').replace('\n\nAfter', after));
         editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 8)));
-        expect(pressKey(editor, key)).toBe(true);
+        expect(pressKey(editor, {key})).toBe(true);
         expect(editor.state.selection.head).toBe(pos);
         expect(isGapCursorSelection(editor.state.selection)).toBe(key === 'ArrowDown');
     });
 
     it('should remove the buttons one by one, then their row, on Ctrl-Backspace', () => {
-        const deps = new ExtensionsManager({
-            extensions: (builder) =>
-                builder
-                    .use(BaseSchemaSpecs, {})
-                    .use(ReactRendererExtension, new ReactRenderStorage())
-                    .use(Banner)
-                    .use(Button)
-                    .use(BaseKeymap),
-        }).build();
-        const markup =
-            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:button[A]{view="action" color="blue"} :button[B]{view="normal" color="gray"}\n:::';
-        view = new EditorView(document.createElement('div'), {
-            state: EditorState.create({
-                schema: deps.schema,
-                doc: deps.markupParser.parse(markup),
-                plugins: deps.plugins,
-            }),
-            nodeViews: deps.nodeViews,
-        });
-        const editor = view;
+        const editor = createNodeView(
+            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:button[A]{view="action" color="blue"} :button[B]{view="normal" color="gray"}\n:::',
+            Button,
+        );
         editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 27)));
         for (let press = 0; press < 5; press++) {
-            const event = new KeyboardEvent('keydown', {
-                key: 'Backspace',
-                ctrlKey: true,
-                bubbles: true,
-                cancelable: true,
-            });
-            editor.dom.dispatchEvent(event);
-            expect(event.defaultPrevented).toBe(true);
+            expect(pressKey(editor, {key: 'Backspace', ctrlKey: true})).toBe(true);
         }
-        expect(deps.serializer.serialize(editor.state.doc)).not.toContain(':button');
+        // The text of a button is its label.
         expect(editor.state.doc.textContent).toBe('TitleDescription');
         expect(editor.state.selection.head).toBe(21);
     });
@@ -424,9 +388,7 @@ describe('Banner extension', () => {
         const {paragraph} = editor.state.schema.nodes;
         editor.dispatch(editor.state.tr.insert(9, paragraph.create()));
         editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 10)));
-        editor.dom.dispatchEvent(
-            new KeyboardEvent('keydown', {key: 'Backspace', bubbles: true, cancelable: true}),
-        );
+        pressKey(editor, {key: 'Backspace'});
         expect(editor.state.doc.childCount).toBe(1);
         expect(editor.state.selection.head).toBe(7);
     });
@@ -447,13 +409,7 @@ describe('Banner extension', () => {
         const editor = createNodeView(markup);
         const {doc, tr} = editor.state;
         editor.dispatch(tr.setSelection(TextSelection.create(doc, cursor)));
-        const event = new KeyboardEvent('keydown', {
-            key: 'Backspace',
-            bubbles: true,
-            cancelable: true,
-        });
-        editor.dom.dispatchEvent(event);
-        expect(event.defaultPrevented).toBe(true);
+        expect(pressKey(editor, {key: 'Backspace'})).toBe(true);
         expect(editor.state.doc.toString()).toBe('doc(paragraph("Before"), paragraph)');
         expect(editor.state.selection.head).toBe(9);
     });
@@ -468,9 +424,7 @@ describe('Banner extension', () => {
     ])('should leave the cursor in place of %s removed by Backspace', (_name, markup, result) => {
         const editor = createNodeView(markup);
         editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 2)));
-        editor.dom.dispatchEvent(
-            new KeyboardEvent('keydown', {key: 'Backspace', bubbles: true, cancelable: true}),
-        );
+        pressKey(editor, {key: 'Backspace'});
         expect(editor.state.doc.toString()).toBe(result);
         expect(editor.state.selection.head).toBe(1);
     });

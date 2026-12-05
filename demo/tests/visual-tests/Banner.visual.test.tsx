@@ -22,6 +22,9 @@ const filledBanner = [
     'After',
 ].join('\n\n');
 
+const imageBanner =
+    ':::banner\n\n::banner-title[Team portal]\n\n::banner-image[Abstract illustration](/assets/banner-image.webp)\n\n:::';
+
 // Host sizes keep the screenshots small; the default sizes are checked in 'should apply default sizes'.
 const smallSizes = {
     '--g-md-banner-plugin-height-s': '40px',
@@ -580,11 +583,7 @@ Read the **guide** and open the [portal](/portal).
             editor,
             banner,
         }) => {
-            await mount(
-                <BannerStories.Banner
-                    initial={`:::banner\n\n::banner-title[Team portal]\n\n::banner-image[Abstract illustration](/assets/banner-image.webp)\n\n:::`}
-                />,
-            );
+            await mount(<BannerStories.Banner initial={imageBanner} />);
             const markup = () => page.evaluate(() => window.mdEditor?.getValue() ?? '');
             await banner.images.click();
             await editor.press(key);
@@ -621,11 +620,7 @@ Read the **guide** and open the [portal](/portal).
             page,
             banner,
         }) => {
-            await mount(
-                <BannerStories.Banner
-                    initial={`:::banner\n\n::banner-title[Team portal]\n\n::banner-image[Abstract illustration](/assets/banner-image.webp)\n\n:::`}
-                />,
-            );
+            await mount(<BannerStories.Banner initial={imageBanner} />);
             await banner.images.click();
             await page.keyboard.press(key);
             await expect(page.locator('.ProseMirror > .g-md-gapcursor')).toBeVisible();
