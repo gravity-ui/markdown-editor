@@ -41,7 +41,12 @@ Open each construct’s section with the same kind of explanation as its version
 
 Use one `##` chapter per construct (block, mark or attribute group). Introduce the reference’s terms at first use, in bold, and link later uses to their definitions. Reserve `###` headings for independently defined constructs or attributes. Use the present tense and plain English (A2–B1). Give matching conditions before precedence and cite reference rule numbers when available.
 
-For a block, give its complete recognition rule in connected paragraphs before the first numbered example. Define the opening and any parts on its line. When introducing the body, state what closes it before explaining transformations such as indentation removal. Cover missing or invalid boundaries and where parsing resumes before describing how the body is interpreted. Keep examples of the same block in one continuous sequence. Between examples, use a short sentence naming the condition that changes and its consequence. For inline constructs, follow each rule with its example and variants.
+Give a block’s complete recognition rule before the first numbered example. Choose the order by what the block contains:
+
+- For a container whose contents are parsed as blocks, define its marker first. Then give short named rules in order: how marking existing blocks puts them inside the container and which structure is preserved, when a continuation may omit part of the marker, and what separates adjacent containers. Include only applicable rules. Define the kind of content eligible for an exception where the exception is stated.
+- For a block with a literal body, define the opening and any parts on its line. When introducing the body, state what closes it before explaining transformations such as indentation removal. Cover missing or invalid boundaries and where parsing resumes before describing how the body is interpreted.
+
+Keep examples of the same block in one continuous sequence. Between examples, use a short sentence naming the condition that changes and its consequence. For inline constructs, follow each rule with its example and variants.
 
 When syntax accepts metadata, distinguish what the grammar requires, what renderers commonly do, and what this renderer actually emits. If the reference leaves a choice to implementations, say so explicitly. A single renderer establishes only its own behavior. Describe a block’s boundaries, including where parsing resumes, before explaining how its content or metadata renders. Mention an option during recognition only if it changes which input matches. In the coverage summary, cite the reference and version, state the scope and record the renderer version, plugins in registration order and options used to verify the page.
 
