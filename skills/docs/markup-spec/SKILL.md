@@ -33,11 +33,13 @@ List the rules and every in-scope reference case before selecting page examples.
 
 ## Write the page
 
-Create or update `docs/spec-<name>.md`. Start with `##### Spec / <Name>` on line one and `# <Name> Spec` on line two. Use the site's [CommonMark Spec](https://spec.commonmark.org/0.31.2/) layout:
+Create or update `docs/spec-<name>.md`. Start with `##### Spec / <Name>` on line one and `# <Name> Spec` on line two.
 
-1. **`## Introduction`.** Under `### What is <construct>?`, give one paragraph and a complete syntax example in a `markdown` fence. Under `### About this document`, cite the reference and its version, state the scope, the renderer version, the plugins in registration order and their options. Explain the classes and `data-*` attributes the HTML contains.
-2. **`## Preliminaries`.** Use the reference’s names for concepts with the same meaning. Define each once in bold. Link later uses to the section that defines it.
-3. **One `##` chapter per construct** (block, mark or attribute group). Use a `###` heading for each attribute, rule or group of equivalent rules. Introduce definitions before matching conditions, then explain how competing matches are resolved. Cite the corresponding reference rule numbers when available. Write one rule per paragraph in plain English (A2–B1), in the present tense. Follow the rule with its main example, then variants, then inputs the rule rejects or changes.
+Open each construct’s section with the same kind of explanation as its versioned reference. Read the opening prose: does it define a recognition condition, name the parts, build on a related construct, or start with a familiar convention and show where it becomes ambiguous? Follow that sequence in your own words. For an ambiguity, show the input and the choice it leaves open before defining the terms that resolve it. If only fixtures exist, start with the recognition condition verified in the parser.
+
+Use one `##` chapter per construct (block, mark or attribute group). Introduce the reference’s terms at first use, in bold, and link later uses to their definitions. Use `###` headings for attributes and groups of rules. Describe what the parser recognizes in the present tense and plain English (A2–B1). Give matching conditions before precedence, cite reference rule numbers when available, and follow each rule with its example and variants.
+
+Introduce a renderer option or HTML attribute at the first rule whose result it changes. In the coverage summary, cite the reference and version, state the scope and record the renderer version, plugins in registration order and options used to verify the page.
 
 Put editor-only behavior in a separate section when it changes how the markup is read or saved.
 
@@ -54,6 +56,6 @@ Leave headings unnumbered. The build assigns numbers and anchors. Link to rule h
 ## Render and verify
 
 1. Fence each example with 32 backticks and the opening info string `example`. Inside, put the Markdown first, a line containing only `.`, then the renderer’s HTML.
-2. Use a temporary script in `tmp/` with the renderer specified in *About this document*. In both halves, `→` denotes a tab. Decode it before rendering the Markdown and encode output tabs as `→`. Copy the resulting HTML exactly. Rerun the script over every example and compare the stored HTML character for character.
+2. Use a temporary script in `tmp/` with the renderer configuration recorded on the page. In both halves, `→` denotes a tab. Decode it before rendering the Markdown and encode output tabs as `→`. Copy the resulting HTML exactly. Rerun the script over every example and compare the stored HTML character for character.
 3. Run `pnpm run ci:docs:build`. Open the generated page under `dist/docs/spec/` and verify that each example has a number and that every same-page fragment link resolves to a heading or numbered example.
 4. Map each reference case to the sentence or linked rules that predict its result. Check each exception with two inputs that differ only in the deciding condition. Count a case as explained when the text predicts the observed outcome for both the construct and its interaction with surrounding syntax. If a reader still needs the parser to choose between two outputs, add the missing condition and verify the example again. Finish with a coverage summary linking cases to rules and explaining differences. Report cases explained out of cases examined separately from HTML matches out of cases with reference HTML.
