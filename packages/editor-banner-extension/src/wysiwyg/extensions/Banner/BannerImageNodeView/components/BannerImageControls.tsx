@@ -67,7 +67,11 @@ export function BannerImageControls({
                 aria-expanded={Boolean(popup)}
                 onClick={onOpen}
             >
-                <Icon data={Picture} size={PLACEHOLDER_ICON_SIZE} />
+                <Icon
+                    className={b('placeholder-icon')}
+                    data={Picture}
+                    size={PLACEHOLDER_ICON_SIZE}
+                />
             </button>
             {popup && placeholder && (
                 <Popup
