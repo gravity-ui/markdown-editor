@@ -64,6 +64,7 @@ Syntax, sizes, and shared styles for WYSIWYG and previews are in `@gravity-ui/ma
 Child blocks remain editable and are preserved when changing dimensions, copying, or switching modes.
 A new block holds a title, a description, one button and an empty image; in the visual editor the title and the description are empty, the button appears with the `Button` extension, and insertion puts the cursor into the title. In the Markdown editor the block holds the placeholder texts.
 A block without parts holds an empty paragraph.
+As with a button, the selection of an empty image shows the upload window under it, and the focus stays in the editor. A click on the image, or Enter while it is selected, moves the focus into the window.
 
 `BannerSpecs` adds only the schema, Markdown parsing, and serialization, and runs in Node.js.
 `Banner` also needs the editor's React renderer, which the standard presets include.

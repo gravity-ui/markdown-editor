@@ -9,6 +9,7 @@ import {WBannerNodeView} from './BannerNodeView';
 import {BannerSpecs, bannerNodeName} from './BannerSpecs';
 import {insertBanner} from './commands';
 import {insertBannerAction} from './const';
+import {bannerImageWindow} from './plugins/BannerImageWindowPlugin';
 import {bannerLinePlugin} from './plugins/BannerLinePlugin';
 import {
     bannerArrowKeymap,
@@ -28,12 +29,18 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
         .addNodeView(
             bannerImageTokenName,
             ({markupParser}) =>
-                (node, view, getPos) =>
-                    new WBannerImageNodeView(node, view, getPos, {
-                        ...options,
-                        parser: markupParser,
-                        fileUploadHandler: builder.context.get('fileUploadHandler'),
-                    }),
+                (node, view, getPos, decorations) =>
+                    new WBannerImageNodeView(
+                        node,
+                        view,
+                        getPos,
+                        {
+                            ...options,
+                            parser: markupParser,
+                            fileUploadHandler: builder.context.get('fileUploadHandler'),
+                        },
+                        decorations,
+                    ),
         )
         .addPlugin((deps) =>
             bannerTooltipPlugin(deps, {
@@ -44,6 +51,7 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
         .addPlugin(bannerTitleTooltipPlugin)
         .addPlugin(nodeUploadPlugin)
         .addPlugin(bannerLinePlugin)
+        .addPlugin(bannerImageWindow.plugin)
         .addAction(insertBannerAction, () => ({isEnable: insertBanner, run: insertBanner}))
         // Blocks inside the banner handle Tab first.
         .addKeymap(bannerKeymap, builder.Priority.Low)
