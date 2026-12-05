@@ -11,6 +11,8 @@ Read the extension’s markdown-it plugins, ProseMirror specs, parser and serial
 
 ## Establish coverage before drafting
 
+Trace which extension registers the syntax for each construct. Cover the requested extension’s own rules even when a construct can appear on its own. When a separately registered extension supplies syntax, keep the cases that show how the two interact. On the page, name the other extension, explain what the surrounding construct does with its input, and show what changes when optional syntax is disabled. Link its independent rules to an existing syntax specification, or, if none exists, to versioned documentation or tests that demonstrate them. Verify that the link reaches that material.
+
 For CommonMark syntax, scan every entry in the [CommonMark 0.31.2 corpus](https://spec.commonmark.org/0.31.2/spec.json). Take every example in the sections that define the construct, including rejected inputs. For Link, these sections are `Links`, `Link reference definitions` and `Autolinks`.
 
 Select adjacent cases from the remaining sections. For Link, use this predicate on the original corpus fields. It includes rendered anchors and link syntax inside images, escapes or code.
