@@ -1,16 +1,30 @@
-.g-md-banner-nodeview {
-    box-sizing: border-box;
+// The dashed frame marks a block without a background. An outline takes no space,
+// so the content keeps the offsets of the preview.
 
-    border: 2px dashed var(--g-color-line-generic);
+.g-md-banner-nodeview:not([data-bg-color], [data-bg-image]) {
+    outline: 2px dashed var(--g-color-line-generic);
+    outline-offset: -1px;
+}
 
-    // The dashed frame marks a block without a background; a background covers the frame area.
-    &:is([data-bg-color], [data-bg-image]) {
-        border-color: transparent;
-        background-origin: border-box;
-    }
+// The frame of a text selection replaces the dashed one; a selected node keeps the outline
+// of the editor.
 
-    // The blurred image layer is positioned in the padding box; the margin extends it over the frame.
-    &[data-bg-image-blur]::before {
-        margin: -2px;
+.g-md-editor.ProseMirror-focused
+    .g-md-banner-nodeview.pm-node-selected:not(.ProseMirror-selectednode) {
+    outline: none;
+}
+
+// In the mobile layout the button row is a flex container: the caret nodes of ProseMirror
+// after the last button stay out of the row and its gaps. Chrome ignores `position` on `br`.
+
+@media (width < 600px) {
+    .g-md-banner-nodeview > p:has(> .g-md-button-plugin) {
+        > .ProseMirror-separator {
+            position: absolute;
+        }
+
+        > .ProseMirror-trailingBreak {
+            display: none;
+        }
     }
 }
