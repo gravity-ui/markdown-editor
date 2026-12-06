@@ -225,6 +225,8 @@ test.describe('Button', () => {
         await editor.press('Control+Home');
         await editor.press('ArrowRight');
         await expect(button.selectedBlocks).toHaveCount(1);
+        await expect(button.settings).toBeVisible();
+        await expect(editor.locators.contenteditable).toBeFocused();
         await editor.press('Enter');
         await expect(button.label).toBeFocused();
         await page.keyboard.press('Tab');
@@ -263,6 +265,7 @@ test.describe('Button', () => {
         await expect(button.selectedBlocks).toHaveCount(0);
         await editor.press('Backspace');
         await expect(button.selectedBlocks).toHaveCount(1);
+        await expect(button.settings).toBeVisible();
         await editor.press('Backspace');
         await expect(button.blocks).toHaveCount(0);
     });

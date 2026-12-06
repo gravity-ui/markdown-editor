@@ -5,18 +5,11 @@ import {cnBannerSettings} from './classname';
 type SettingsSwitchProps = {
     label: string;
     checked?: boolean;
-    defaultChecked?: boolean;
     disabled?: boolean;
     onUpdate?: (checked: boolean) => void;
 };
 
-export function SettingsSwitch({
-    label,
-    checked,
-    defaultChecked,
-    disabled,
-    onUpdate,
-}: SettingsSwitchProps) {
+export function SettingsSwitch({label, checked, disabled, onUpdate}: SettingsSwitchProps) {
     const controlId = useUniqId();
     return (
         <div className={cnBannerSettings('row')}>
@@ -27,7 +20,6 @@ export function SettingsSwitch({
                 id={controlId}
                 size="m"
                 checked={checked}
-                defaultChecked={defaultChecked}
                 disabled={disabled}
                 onUpdate={onUpdate}
             />
