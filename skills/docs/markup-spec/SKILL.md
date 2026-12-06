@@ -45,6 +45,8 @@ When only code and fixtures are available, check whether the construct reuses an
 
 Use one `##` chapter per construct (block, mark or attribute group). Define each term in bold at first use and link later uses to its definition. Use the reference’s term for the same concept. Without a reference, name the unit the rule actually tests (character, text, line or block) and define it by its role in the parse. If the rule tests only part of a larger unit, identify that part and state what qualifies it. Reserve `###` headings for independently defined constructs or attributes. Use the present tense and plain English (A2–B1). Give matching conditions before precedence and cite reference rule numbers when available.
 
+When delimiters enclose several parts, say what they enclose and name each part by its own role. Use each name for the same part from the opening paragraph onward. Check the distinction with an input that changes or omits just one part.
+
 Give a block’s complete recognition rule before the first numbered example. Choose the order by what the block contains:
 
 - For a container whose contents are parsed as blocks, define its marker first. Then give short named rules in order: how marking existing blocks puts them inside the container and which structure is preserved, when a continuation may omit part of the marker, and what separates adjacent containers. Include only applicable rules. Define the kind of content eligible for an exception where the exception is stated.
