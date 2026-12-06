@@ -5,9 +5,11 @@ description: Write or update a specification of an editor extension’s Markdown
 
 # Markup specification
 
+Cover how Markdown input is recognized, interpreted and rendered as HTML. Apply this scope to the rules, examples and coverage totals. Exclude editor state, HTML import, clipboard behavior and serialization back to Markdown.
+
 ## Identify the renderer
 
-Read the extension’s markdown-it plugins, ProseMirror specs, parser and serializer tokens, and tests. Trace plugin registration and rendering tests to identify the markdown-it version, plugin order and options used for the examples. If you need the extension’s generated API page, run `pnpm --filter @markdown-editor/docs-gen generate:extensions` and read its *Markdown plugin* section in `tmp/docs-gen/stubs/`.
+Read the extension’s markdown-it plugins and tests that parse or render Markdown. Trace plugin registration and rendering tests to identify the markdown-it version, plugin order and options used for the examples. If you need the extension’s generated API page, run `pnpm --filter @markdown-editor/docs-gen generate:extensions` and read its *Markdown plugin* section in `tmp/docs-gen/stubs/`.
 
 ## Establish coverage before drafting
 
@@ -29,9 +31,9 @@ For other CommonMark constructs, parse each remaining input with the configured 
 
 Record the section names and the primary and adjacent example IDs separately, sorted by example number. Use exactly those IDs for the reference totals.
 
-For added syntax, use the plugin’s specification or fixtures at the installed version. Use editor tests and parser branches to cover editor-specific options, limits and interactions, including constructs with no upstream examples.
+For added syntax, use the plugin’s specification or fixtures at the installed version. Use Markdown fixtures and parser branches to cover renderer options, limits and interactions, including constructs with no upstream examples.
 
-List the rules and every in-scope reference case before selecting page examples. Keep the case number or test name, input and expected result. Run the inputs with the configured renderer and investigate each difference against the parser, renderer options or output format. Use the observed editor behavior when it differs from the reference.
+List the rules and every in-scope reference case before selecting page examples. Keep the case number or test name, input and expected result. Run the inputs with the configured renderer and investigate each difference against the parser, renderer options or output format. Use the observed parse and rendered output when it differs from the reference.
 
 ## Write the page
 
@@ -55,8 +57,6 @@ Give a block’s complete recognition rule before the first numbered example. Ch
 Keep examples of the same block in one continuous sequence. Between examples, use a short sentence naming the condition that changes and its consequence. For inline constructs, follow each rule with its example and variants.
 
 When syntax accepts metadata, distinguish what the grammar requires, what renderers commonly do, and what this renderer actually emits. If the reference leaves a choice to implementations, say so explicitly. A single renderer establishes only its own behavior. Describe a block’s boundaries, including where parsing resumes, before explaining how its content or metadata renders. Mention an option during recognition only if it changes which input matches. In the coverage summary, cite the reference and version, state the scope and record the renderer version, plugins in registration order and options used to verify the page.
-
-Put editor-only behavior in a separate section when it changes how the markup is read or saved.
 
 Leave headings unnumbered. The build assigns numbers and anchors. Link to rule headings by their generated IDs. If headings produce the same ID, give one an explicit ID such as `### Width {#block-image-width}` and link to that ID.
 
