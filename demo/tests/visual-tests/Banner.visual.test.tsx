@@ -789,11 +789,13 @@ Read the **guide** and open the [portal](/portal).
 const layoutTitle = '::banner-title[Team portal]{size="2"}';
 const layoutContent =
     ':::banner-content\nRead the **guide** and open the [portal](/portal).\n\nAsk the team in the chat.\n:::';
-const layoutButtons = [
+const layoutButtonList = [
     ':button[Open](/portal){view="action" color="standard"}',
     ':button[Guide](/guide){view="normal" color="gray"}',
     ':button[Chat](/chat){view="flat" color="standard"}',
-].join(' ');
+];
+const layoutButtons = layoutButtonList.join(' ');
+const layoutTwoButtons = layoutButtonList.slice(0, 2).join(' ');
 const layoutImage = '::banner-image[Abstract illustration](/assets/banner-image.webp)';
 
 const layoutFill = 'bg-color="yellow-light"';
@@ -869,8 +871,39 @@ const layoutCases: LayoutCase[] = [
     ],
 ];
 
-test.describe('Banner layout', () => {
-    for (const [name, attrs, parts, theme] of layoutCases) {
+// The mobile layout gets light screenshots of all parts on a fill and of the text with two buttons
+// on a background image: of a medium block aligned to the left, to the center and to the right,
+// and of a full-width block.
+const mobileLayoutCases: LayoutCase[] = [
+    ['the image above the text and three buttons in a column', layoutFill, layoutAll, 'light'],
+    [
+        'two buttons in a row on a background image',
+        `width="m" ${layoutBackground}`,
+        [layoutTitle, layoutContent, layoutTwoButtons],
+        'light',
+    ],
+    [
+        'a centered text on a background image',
+        `width="m" halign="center" ${layoutBackground}`,
+        [layoutTitle, layoutContent, layoutTwoButtons],
+        'light',
+    ],
+    [
+        'a text aligned to the right on a background image',
+        `width="m" halign="end" ${layoutBackground}`,
+        [layoutTitle, layoutContent, layoutTwoButtons],
+        'light',
+    ],
+    [
+        'a full-width block on a background image',
+        layoutBackground,
+        [layoutTitle, layoutContent, layoutTwoButtons],
+        'light',
+    ],
+];
+
+function testLayouts(cases: LayoutCase[], width: number) {
+    for (const [name, attrs, parts, theme] of cases) {
         test(`should show ${name} @wysiwyg`, async ({
             mount,
             page,
@@ -878,10 +911,11 @@ test.describe('Banner layout', () => {
             banner,
             expectScreenshot,
         }) => {
+            const blockAttrs = attrs.includes('width=') ? attrs : `width="full" ${attrs}`;
             await mount(
                 <BannerStories.Banner
-                    width={740}
-                    initial={[`:::banner{width="full" ${attrs}}`, ...parts, ':::'].join('\n\n')}
+                    width={width}
+                    initial={[`:::banner{${blockAttrs}}`, ...parts, ':::'].join('\n\n')}
                 />,
             );
             await expect(banner.blocks).toBeVisible();
@@ -901,10 +935,16 @@ test.describe('Banner layout', () => {
             await expectScreenshot({component: editor.locators.component, themes: [theme]});
         });
     }
+}
+
+test.describe('Banner layout', () => {
+    testLayouts(layoutCases, 740);
 });
 
 test.describe('Banner on mobile', () => {
     test.use({viewport: {width: 375, height: 812}});
+
+    testLayouts(mobileLayoutCases, 335);
 
     test('should fit a mobile viewport @wysiwyg', async ({
         mount,

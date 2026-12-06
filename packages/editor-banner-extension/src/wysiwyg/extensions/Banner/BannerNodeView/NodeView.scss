@@ -13,3 +13,18 @@
     .g-md-banner-nodeview.pm-node-selected:not(.ProseMirror-selectednode) {
     outline: none;
 }
+
+// In the mobile layout the button row is a flex container: the caret nodes of ProseMirror
+// after the last button stay out of the row and its gaps. Chrome ignores `position` on `br`.
+
+@media (width < 600px) {
+    .g-md-banner-nodeview > p:has(> .g-md-button-plugin) {
+        > .ProseMirror-separator {
+            position: absolute;
+        }
+
+        > .ProseMirror-trailingBreak {
+            display: none;
+        }
+    }
+}
