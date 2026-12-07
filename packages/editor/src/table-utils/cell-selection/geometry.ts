@@ -10,6 +10,7 @@ export function createTableGeometry(
     width: number,
     height: number,
     mappedCells: readonly MappedCell[],
+    copyRect?: TableGeometry['copyRect'],
 ): TableGeometry {
     const cells = [...mappedCells].sort(
         (a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left,
@@ -28,6 +29,7 @@ export function createTableGeometry(
         table,
         width,
         height,
+        copyRect,
         cellAt: (row, column) => grid[row]?.[column] ?? null,
         cellAtOffset: (offset) => offsets.get(offset) ?? null,
         // Different from TableMap: includes all intersecting cells, not only their top-left corners.
@@ -94,6 +96,8 @@ export interface TableGeometry {
     cellsInRect(rect: CellRect): readonly MappedCell[];
     rectBetween(anchor: number, head: number): CellRect;
     nextCell(offset: number, direction: CellDirection): MappedCell | null;
+    /** Build a closed table when the selected rectangle needs format-specific wrappers or rows. */
+    copyRect?(rect: CellRect): Node;
 }
 
 export type TableGeometryFactory = (table: Node) => TableGeometry | null;

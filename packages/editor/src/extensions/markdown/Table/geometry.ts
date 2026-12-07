@@ -1,12 +1,13 @@
-import type {Node} from 'prosemirror-model';
+import {Fragment, type Node} from 'prosemirror-model';
 
 import {
+    type CellRect,
     type MappedCell,
     type TableGeometry,
     createTableGeometry,
 } from 'src/table-utils/cell-selection/geometry';
 
-import {TableNode} from './const';
+import {TableAttrs, TableNode} from './const';
 
 const cache = new WeakMap<Node, TableGeometry>();
 
@@ -38,10 +39,44 @@ export function createMarkdownTableGeometry(table: Node): TableGeometry | null {
 
     if (!valid) return null;
 
-    const geometry = createTableGeometry(table, width, height, cells);
+    const geometry = createTableGeometry(table, width, height, cells, (rect) =>
+        copyRect(table, rect),
+    );
     cache.set(table, geometry);
 
     return geometry;
+}
+
+function copyRect(table: Node, {top, left, bottom, right}: CellRect): Node {
+    const head = table.child(0);
+    const body = table.child(1);
+    const copyRow = (row: Node) => row.copy(Fragment.from(row.content.content.slice(left, right)));
+    const rows = body.content.content.slice(Math.max(0, top - 1), bottom - 1).map(copyRow);
+    // Both sections need a row even if the selection covers only one section.
+    const header = top === 0 ? copyRow(head.child(0)) : emptyRow(head.child(0), left, rows[0]);
+    if (!rows.length) rows.push(emptyRow(body.child(0), left, header));
+    return table.copy(
+        Fragment.from([head.copy(Fragment.from(header)), body.copy(Fragment.from(rows))]),
+    );
+}
+
+function emptyRow(template: Node, left: number, selected: Node): Node {
+    const cells = selected.content.content.map((source, index) => {
+        const cell = template.child(left + index);
+        return cell.type.create({
+            ...requiredAttrs(cell),
+            [TableAttrs.CellAlign]: source.attrs[TableAttrs.CellAlign],
+        });
+    });
+    return template.type.create(requiredAttrs(template), cells);
+}
+
+function requiredAttrs(node: Node) {
+    return Object.fromEntries(
+        Object.entries(node.type.spec.attrs ?? {})
+            .filter(([, spec]) => !Object.hasOwn(spec, 'default'))
+            .map(([name]) => [name, node.attrs[name]]),
+    );
 }
 
 function isValidTable(table: Node): boolean {

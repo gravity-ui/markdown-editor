@@ -16,7 +16,7 @@ import {Decoration, DecorationSet, type EditorView} from 'prosemirror-view';
 
 import {cn} from 'src/classname';
 
-import {TableCellSelection, clearSelectedCells, findTableCell} from './selection';
+import {TableCellSelection, clearSelectedCells, findTableCell, mapCellPosition} from './selection';
 
 import './selection.scss';
 
@@ -73,15 +73,15 @@ export function tableCellSelectionPlugin(): Plugin<InputState> {
                                 : null;
                     }
                     if (composition) {
-                        const head = tr.mapping.mapResult(composition.head);
+                        const head = mapCellPosition(tr.mapping, composition.head);
                         composition = head.deleted
                             ? null
                             : {
                                   head: head.pos,
                                   bookmark: composition.bookmark.map(tr.mapping),
-                                  cells: composition.cells.flatMap((pos) => {
-                                      const mapped = tr.mapping.mapResult(pos);
-                                      return mapped.deleted ? [] : [mapped.pos];
+                                  peers: composition.peers.flatMap((pos) => {
+                                      const cell = mapCellPosition(tr.mapping, pos);
+                                      return cell.deleted ? [] : cell.pos;
                                   }),
                               };
                     }
@@ -92,18 +92,13 @@ export function tableCellSelectionPlugin(): Plugin<InputState> {
         // Project-specific IME handling. This is not the upstream table repair hook.
         appendTransaction(transactions, _oldState, state) {
             const pending = selectionKey.getState(state)?.composition;
-            const source = transactions.find(
-                (tr) =>
-                    (tr.docChanged && tr.getMeta('composition') !== undefined) ||
-                    (tr.getMeta(selectionKey) as InputMeta | undefined)?.finishComposition,
+            if (!pending) return null;
+            const finished = transactions.some(
+                (tr) => (tr.getMeta(selectionKey) as InputMeta | undefined)?.finishComposition,
             );
-            if (!pending || !source) return null;
+            if (!finished) return null;
             const tr = state.tr.setMeta(selectionKey, {composition: null});
-            const composition = source.getMeta('composition');
-            if (composition !== undefined) tr.setMeta('composition', composition);
-            const finished = (source.getMeta(selectionKey) as InputMeta | undefined)
-                ?.finishComposition;
-            for (const pos of [...pending.cells].sort((a, b) => b - a)) {
+            for (const pos of [...pending.peers].sort((a, b) => b - a)) {
                 if (pos === pending.head) continue;
                 const cell = findTableCell(state.doc.resolve(pos));
                 if (!cell || cell.tablePos + cell.cell.offset !== pos) continue;
@@ -111,17 +106,10 @@ export function tableCellSelectionPlugin(): Plugin<InputState> {
                 if (!empty) continue;
                 tr.replaceWith(pos + 1, pos + cell.cell.node.nodeSize - 1, empty);
             }
-            if (finished || tr.selection instanceof TableCellSelection) {
-                const head = tr.mapping.map(pending.head);
-                const cell = tr.doc.nodeAt(head);
-                if (cell)
-                    tr.setSelection(
-                        TextSelection.near(tr.doc.resolve(head + cell.nodeSize - 1), -1),
-                    );
-            }
-            if (tr.selection instanceof CompositionTextSelection) {
-                tr.setSelection(new TextSelection(tr.selection.$anchor, tr.selection.$head));
-            }
+            const head = tr.mapping.map(pending.head);
+            const cell = tr.doc.nodeAt(head);
+            if (cell)
+                tr.setSelection(TextSelection.near(tr.doc.resolve(head + cell.nodeSize - 1), -1));
             return tr;
         },
         props: {
@@ -313,19 +301,21 @@ export function tableCellSelectionPlugin(): Plugin<InputState> {
                     function stop() {
                         cleanup();
                     }
-                    function move(moveEvent: Event) {
+                    function move(domEvent: Event) {
+                        const moveEvent = domEvent as MouseEvent;
+                        const primaryButtonDown = moveEvent.buttons % 2 === 1;
                         const current = selectionKey.getState(view.state)?.drag;
-                        if (!current || view.dragging) {
+                        if (!current || view.dragging || !primaryButtonDown) {
                             stop();
                             return;
                         }
-                        const cell = cellAtEvent(view, moveEvent as MouseEvent, current.tablePos);
+                        const cell = cellAtEvent(view, moveEvent, current.tablePos);
                         if (!cell) return;
                         const pos = cell.tablePos + cell.cell.offset;
                         if (
                             pos !== current.anchor ||
                             view.state.selection instanceof TableCellSelection ||
-                            shouldSelectSingleCell(view, current.anchor, moveEvent as MouseEvent)
+                            shouldSelectSingleCell(view, current.anchor, moveEvent)
                         ) {
                             setCellSelection(view, current.anchor, pos);
                             moveEvent.preventDefault();
@@ -339,18 +329,17 @@ export function tableCellSelectionPlugin(): Plugin<InputState> {
                 },
                 // Project-specific IME events: keep the cell bookmark for undo.
                 compositionstart(view) {
-                    const timer = compositionTimers.get(view);
-                    if (timer) clearTimeout(timer);
+                    clearTimeout(compositionTimers.get(view));
                     compositionTimers.delete(view);
                     const selection = view.state.selection;
                     if (!view.editable || !(selection instanceof TableCellSelection)) return false;
-                    const cells: number[] = [];
-                    selection.forEachCell((_node, pos) => cells.push(pos));
                     view.dispatch(
                         view.state.tr.setMeta(selectionKey, {
                             composition: {
                                 head: selection.$headCell.pos,
-                                cells,
+                                peers: selection.ranges
+                                    .slice(1)
+                                    .map((range) => range.$from.pos - 1),
                                 bookmark: selection.getBookmark(),
                             },
                         }),
@@ -358,8 +347,7 @@ export function tableCellSelectionPlugin(): Plugin<InputState> {
                     return false;
                 },
                 compositionend(view, event) {
-                    const previous = compositionTimers.get(view);
-                    if (previous) clearTimeout(previous);
+                    clearTimeout(compositionTimers.get(view));
                     const timer = setTimeout(() => {
                         compositionTimers.delete(view);
                         if (view.isDestroyed) return;
@@ -384,8 +372,7 @@ export function tableCellSelectionPlugin(): Plugin<InputState> {
             return {
                 destroy() {
                     dragCleanups.get(view)?.(false);
-                    const timer = compositionTimers.get(view);
-                    if (timer) clearTimeout(timer);
+                    clearTimeout(compositionTimers.get(view));
                     compositionTimers.delete(view);
                 },
             };
@@ -409,7 +396,7 @@ export function tableCellSelectionTextKeymap(): Plugin {
 
 type InputState = {
     drag: DragState | null;
-    composition: {head: number; cells: number[]; bookmark: SelectionBookmark} | null;
+    composition: {head: number; peers: number[]; bookmark: SelectionBookmark} | null;
 };
 type InputMeta = Partial<InputState> & {finishComposition?: boolean};
 type DragState = {anchor: number; tablePos: number};
@@ -623,8 +610,16 @@ function shouldSelectSingleCell(view: EditorView, cellPos: number, event: MouseE
 // Adapted from the mouse selection setter: drag state is handled by the caller.
 // https://github.com/ProseMirror/prosemirror-tables/blob/eb522f25959a1e4515a4ff5ce7e3a939f19c55e9/src/input.ts#L207-L220
 function setCellSelection(view: EditorView, anchor: number, head = anchor) {
-    const selection = TableCellSelection.create(view.state.doc, anchor, head);
-    if (!selection.eq(view.state.selection)) view.dispatch(view.state.tr.setSelection(selection));
+    const {selection} = view.state;
+    if (
+        selection instanceof TableCellSelection &&
+        selection.$anchorCell.pos === anchor &&
+        selection.$headCell.pos === head
+    )
+        return;
+    view.dispatch(
+        view.state.tr.setSelection(TableCellSelection.create(view.state.doc, anchor, head)),
+    );
 }
 
 // Project-specific IME selection and bookmarks. Not copied from prosemirror-tables.

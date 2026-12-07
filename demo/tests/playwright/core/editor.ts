@@ -1092,14 +1092,22 @@ class TableCellSelection {
             .toBe(true);
     }
 
-    async composeText(text: string) {
+    async composeText(text: string, finish: 'commit' | 'cancel' = 'commit') {
         const client = await this.page.context().newCDPSession(this.page);
         await client.send('Input.imeSetComposition', {
             text,
             selectionStart: text.length,
             selectionEnd: text.length,
         });
-        await client.send('Input.insertText', {text});
+        if (finish === 'cancel') {
+            await client.send('Input.imeSetComposition', {
+                text: '',
+                selectionStart: 0,
+                selectionEnd: 0,
+            });
+        } else {
+            await client.send('Input.insertText', {text});
+        }
         await client.detach();
     }
 

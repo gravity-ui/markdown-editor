@@ -1,5 +1,5 @@
 import {history, redo, undo, undoDepth} from 'prosemirror-history';
-import type {Node} from 'prosemirror-model';
+import type {Node, ResolvedPos} from 'prosemirror-model';
 import {AllSelection, EditorState, NodeSelection, TextSelection} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
 import {afterEach, assert, describe, expect, it, vi} from 'vitest';
@@ -313,17 +313,13 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
     it.each([false, true])(
         'should undo and redo IME as one action (empty head: %s)',
         (emptyHead) => {
+            vi.useFakeTimers();
             const {view, positions} = setup(kind, emptyHead);
             const before = view.state.doc;
             select(view, positions[0], positions[3]);
             const selection = view.state.selection;
-            startComposition(view);
-            const head = view.state.selection.ranges[0];
-            const native =
-                view.someProp('createSelectionBetween', (handler) =>
-                    handler(view, head.$from, head.$to),
-                ) ?? TextSelection.between(head.$from, head.$to);
-            expect(native).toBeInstanceOf(TextSelection);
+            const head = startComposition(view);
+            const native = compositionSelection(view, head.$from, head.$to);
             view.dispatch(view.state.tr.setSelection(native));
             const tr = view.state.tr.replaceWith(
                 head.$from.pos,
@@ -332,6 +328,8 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
             );
             tr.setSelection(TextSelection.near(tr.doc.resolve(head.$from.pos + 1), 1));
             view.dispatch(tr.setMeta('composition', 1));
+            expect(view.state.doc.textContent).toBe('ABC新');
+            endComposition(view, '新');
             expect(view.state.doc.textContent).toBe('新');
             expect(undoDepth(view.state)).toBe(1);
             const completed = view.state;
@@ -350,18 +348,11 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         const {view, positions} = setup(kind);
         const before = view.state.doc;
         select(view, positions[0], positions[3]);
-        startComposition(view);
-        const head = view.state.selection.ranges[0];
-        const native =
-            view.someProp('createSelectionBetween', (handler) =>
-                handler(view, head.$to, head.$to),
-            ) ?? TextSelection.near(head.$to, -1);
+        const head = startComposition(view);
+        const native = compositionSelection(view, head.$to);
         view.dispatch(view.state.tr.setSelection(native).setMeta('composition', 1));
         expect(view.state.doc.textContent).toBe('ABCD');
-        view.someProp('handleDOMEvents', (handlers) =>
-            handlers.compositionend?.(view, new CompositionEvent('compositionend', {data: 'D'})),
-        );
-        vi.advanceTimersByTime(0);
+        endComposition(view, 'D');
         expect(view.state.doc.textContent).toBe('D');
         expect(undoDepth(view.state)).toBe(1);
         undo(view.state, view.dispatch);
@@ -370,17 +361,16 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
     });
 
     it('should keep later IME updates in the same undo group after an unchanged first update', () => {
+        vi.useFakeTimers();
         const {view, positions} = setup(kind);
         const before = view.state.doc;
         select(view, positions[0], positions[3]);
-        startComposition(view);
-        const head = view.state.selection.ranges[0];
-        const native =
-            view.someProp('createSelectionBetween', (handler) =>
-                handler(view, head.$to, head.$to),
-            ) ?? TextSelection.near(head.$to, -1);
+        const head = startComposition(view);
+        const native = compositionSelection(view, head.$to);
         view.dispatch(view.state.tr.setSelection(native).setMeta('composition', 1));
         view.dispatch(view.state.tr.insertText('next').setMeta('composition', 1));
+        endComposition(view, 'next');
+        expect(view.state.doc.textContent).toBe('Dnext');
         expect(undoDepth(view.state)).toBe(1);
         undo(view.state, view.dispatch);
         expect(view.state.doc.eq(before)).toBe(true);
@@ -391,17 +381,10 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         const {view, positions} = setup(kind);
         const before = view.state.doc;
         select(view, positions[0], positions[3]);
-        startComposition(view);
-        const head = view.state.selection.ranges[0];
-        const native =
-            view.someProp('createSelectionBetween', (handler) =>
-                handler(view, head.$from, head.$to),
-            ) ?? TextSelection.between(head.$from, head.$to);
+        const head = startComposition(view);
+        const native = compositionSelection(view, head.$from, head.$to);
         view.dispatch(view.state.tr.setSelection(native));
-        view.someProp('handleDOMEvents', (handlers) =>
-            handlers.compositionend?.(view, new CompositionEvent('compositionend', {data: 'D'})),
-        );
-        vi.advanceTimersByTime(0);
+        endComposition(view, 'D');
         expect(view.state.doc.textContent).toBe('D');
         expect(view.state.selection.empty).toBe(true);
         expect(undoDepth(view.state)).toBe(1);
@@ -414,17 +397,10 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         vi.useFakeTimers();
         const {view, positions} = setup(kind);
         select(view, positions[0], positions[3]);
-        startComposition(view);
-        const head = view.state.selection.ranges[0];
-        const native = view.someProp('createSelectionBetween', (handler) =>
-            handler(view, head.$to, head.$to),
-        );
-        if (!native) throw new Error('Composition selection is missing');
+        const head = startComposition(view);
+        const native = compositionSelection(view, head.$to);
         view.dispatch(view.state.tr.setSelection(native).setMeta('composition', 1));
-        view.someProp('handleDOMEvents', (handlers) =>
-            handlers.compositionend?.(view, new CompositionEvent('compositionend')),
-        );
-        vi.advanceTimersByTime(0);
+        endComposition(view, '');
 
         expect(view.state.doc.textContent).toBe('ABCD');
         expect(undoDepth(view.state)).toBe(0);
@@ -435,10 +411,7 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         const {view, positions} = setup(kind);
         select(view, positions[0], positions[3]);
         startComposition(view);
-        view.someProp('handleDOMEvents', (handlers) =>
-            handlers.compositionend?.(view, new CompositionEvent('compositionend')),
-        );
-        vi.advanceTimersByTime(0);
+        endComposition(view, '');
         expect(view.state.doc.textContent).toBe('ABCD');
         const head = view.state.selection.ranges[0];
         view.dispatch(
@@ -466,7 +439,32 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         expect(view.state.doc).toBe(before);
     });
 
+    it('should keep the IME selection when cell attributes change', () => {
+        vi.useFakeTimers();
+        const {view, positions} = setup(kind);
+        select(view, positions[0], positions[3]);
+        startComposition(view);
+        const attrs = kind === 'markdown' ? {'cell-align': 'right'} : {'data-bg': 'blue'};
+        view.dispatch(
+            view.state.tr
+                .setNodeMarkup(positions[0], undefined, attrs)
+                .setNodeMarkup(positions[3], undefined, attrs),
+        );
+        const head = view.state.selection.ranges[0];
+        view.dispatch(
+            view.state.tr
+                .replaceWith(head.$from.pos, head.$to.pos, view.state.schema.text('新'))
+                .setMeta('composition', 1),
+        );
+        endComposition(view, '新');
+        expect(view.state.doc.textContent).toBe('新');
+        const cells = getTableGeometry(view.state.doc.child(0));
+        expect(cells?.cellAt(0, 0)?.node.attrs).toMatchObject(attrs);
+        expect(cells?.cellAt(1, 1)?.node.attrs).toMatchObject(attrs);
+    });
+
     it('should map pending IME through unrelated changes without clearing cells', () => {
+        vi.useFakeTimers();
         const {view, positions} = setup(kind);
         select(view, positions[0], positions[3]);
         startComposition(view);
@@ -485,6 +483,7 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         );
         tr.setSelection(TextSelection.near(tr.doc.resolve(head.$from.pos + 1), 1));
         view.dispatch(tr.setMeta('composition', 1));
+        endComposition(view, '新');
         expect(view.state.doc.textContent).toBe('outside新');
     });
 
@@ -675,7 +674,7 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
             .querySelector('td, th')!
             .dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
         at.mockReturnValue({pos: textPosition(view.state.doc, positions[3]), inside: -1});
-        document.dispatchEvent(new MouseEvent('mousemove'));
+        dragMove();
         const selection = view.state.selection as TableCellSelection;
         expect(selection.$anchorCell.pos).toBe(positions[0]);
         expect(selection.$headCell.pos).toBe(positions[3]);
@@ -700,7 +699,7 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
             );
         expect(nativeSelection()).toBeUndefined();
         at.mockReturnValue({pos: textPosition(view.state.doc, positions[3]), inside: -1});
-        document.dispatchEvent(new MouseEvent('mousemove'));
+        dragMove();
         expect(nativeSelection()).toBe(view.state.selection);
         document.dispatchEvent(new MouseEvent('mouseup'));
         expect(nativeSelection()).toBeUndefined();
@@ -713,11 +712,15 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
             .mockReturnValue({pos: textPosition(view.state.doc, positions[0]), inside: -1});
         const cells = view.dom.querySelectorAll('td, th');
         cells[0].dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
-        document.dispatchEvent(new MouseEvent('mousemove', {bubbles: true}));
+        dragMove();
         expect(view.state.selection).not.toBeInstanceOf(TableCellSelection);
         at.mockReturnValue({pos: textPosition(view.state.doc, positions[3]), inside: -1});
-        document.dispatchEvent(new MouseEvent('mousemove', {bubbles: true}));
+        dragMove();
         expect(view.state.selection).toBeInstanceOf(TableCellSelection);
+        const {geometry} = view.state.selection as TableCellSelection;
+        const rectBetween = vi.spyOn(geometry, 'rectBetween');
+        dragMove();
+        expect(rectBetween).not.toHaveBeenCalled();
         document.dispatchEvent(new MouseEvent('mouseup'));
     });
 });
@@ -809,7 +812,7 @@ describe('cell selection drag scope', () => {
             .querySelector('td')!
             .dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
         at.mockReturnValue({pos: positions[3] + 6, inside: -1});
-        document.dispatchEvent(new MouseEvent('mousemove'));
+        dragMove();
         const selection = view.state.selection as TableCellSelection;
         expect(selection.tablePos).toBe(0);
         expect(selection.$headCell.pos).toBe(positions[3]);
@@ -825,7 +828,7 @@ describe('cell selection drag scope', () => {
         const cells = view.dom.querySelectorAll('td');
         cells[4].dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
         at.mockReturnValue({pos: textPosition(view.state.doc, positions[0]), inside: -1});
-        document.dispatchEvent(new MouseEvent('mousemove'));
+        dragMove();
         expect(view.state.selection).not.toBeInstanceOf(TableCellSelection);
         document.dispatchEvent(new MouseEvent('mouseup'));
     });
@@ -864,7 +867,7 @@ describe('cell selection drag scope', () => {
             pos: textPosition(view.state.doc, positions[3] + paragraph.nodeSize),
             inside: -1,
         });
-        document.dispatchEvent(new MouseEvent('mousemove'));
+        dragMove();
         const selection = view.state.selection as TableCellSelection;
         expect(selection.tablePos).toBe(paragraph.nodeSize);
         expect(selection.$anchorCell.pos).toBe(positions[0] + paragraph.nodeSize);
@@ -888,7 +891,7 @@ describe('cell selection drag scope', () => {
             .dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
         const selection = TextSelection.create(view.state.doc, from, from + 1);
         view.dispatch(view.state.tr.setSelection(selection));
-        document.dispatchEvent(new MouseEvent('mousemove', {clientX: 200, clientY: 50}));
+        dragMove({clientX: 200, clientY: 50});
         expect(view.state.selection.eq(selection)).toBe(true);
         document.dispatchEvent(new MouseEvent('mouseup'));
     });
@@ -990,4 +993,24 @@ function startComposition(view: EditorView) {
     view.someProp('handleDOMEvents', (handlers) =>
         handlers.compositionstart?.(view, new CompositionEvent('compositionstart')),
     );
+    return view.state.selection.ranges[0];
+}
+
+function endComposition(view: EditorView, data: string) {
+    view.someProp('handleDOMEvents', (handlers) =>
+        handlers.compositionend?.(view, new CompositionEvent('compositionend', {data})),
+    );
+    vi.advanceTimersByTime(0);
+}
+
+function compositionSelection(view: EditorView, anchor: ResolvedPos, head = anchor) {
+    const selection = view.someProp('createSelectionBetween', (handler) =>
+        handler(view, anchor, head),
+    );
+    assert.instanceOf(selection, TextSelection);
+    return selection;
+}
+
+function dragMove(options: MouseEventInit = {}) {
+    document.dispatchEvent(new MouseEvent('mousemove', {bubbles: true, buttons: 1, ...options}));
 }

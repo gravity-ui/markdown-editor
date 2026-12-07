@@ -109,8 +109,10 @@ export class TableCellSelection extends Selection {
     // Project-specific copy. Keeps table wrappers and whole cells; no span clipping.
     // https://github.com/ProseMirror/prosemirror-tables/blob/eb522f25959a1e4515a4ff5ce7e3a939f19c55e9/src/cellselection.ts#L106-L181
     override content(): Slice {
-        const offsets = new Set(this.geometry.cellsInRect(this.rect).map((cell) => cell.offset));
-        const table = copySelected(this.geometry.table, 0, offsets);
+        const {geometry, rect} = this;
+        if (geometry.copyRect) return new Slice(Fragment.from(geometry.copyRect(rect)), 0, 0);
+        const offsets = new Set(geometry.cellsInRect(rect).map((cell) => cell.offset));
+        const table = copySelected(geometry.table, 0, offsets);
         return table ? new Slice(Fragment.from(table), 0, 0) : Slice.empty;
     }
 
@@ -231,6 +233,12 @@ export function findTableCell(
     return null;
 }
 
+export function mapCellPosition(mapping: Mappable, pos: number) {
+    const start = mapping.mapResult(pos);
+    // setNodeMarkup replaces the cell start but keeps its content.
+    return {pos: start.pos, deleted: start.deleted && mapping.mapResult(pos + 1).deleted};
+}
+
 // Adapted from CellBookmark: tracks deleted cells and restores full rows/columns.
 // https://github.com/ProseMirror/prosemirror-tables/blob/eb522f25959a1e4515a4ff5ce7e3a939f19c55e9/src/cellselection.ts#L364-L387
 // Row/column growth also follows rowSelection and colSelection.
@@ -251,17 +259,14 @@ class TableCellBookmark implements SelectionBookmark {
     }
 
     map(mapping: Mappable): TableCellBookmark {
-        const anchor = mapping.mapResult(this.anchor);
-        const head = mapping.mapResult(this.head);
-        // Attribute updates can replace the cell start without deleting the cell.
+        const anchor = mapCellPosition(mapping, this.anchor);
+        const head = mapCellPosition(mapping, this.head);
         return new TableCellBookmark(
             anchor.pos,
             head.pos,
             this.rows,
             this.columns,
-            this.deleted ||
-                (anchor.deleted && mapping.mapResult(this.anchor + 1).deleted) ||
-                (head.deleted && mapping.mapResult(this.head + 1).deleted),
+            this.deleted || anchor.deleted || head.deleted,
         );
     }
 

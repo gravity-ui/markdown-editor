@@ -1,5 +1,5 @@
 import {history, undo} from 'prosemirror-history';
-import type {Attrs, Node} from 'prosemirror-model';
+import {type Attrs, type Node, Schema} from 'prosemirror-model';
 import {EditorState, Selection, TextSelection} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
 import {describe, expect, it} from 'vitest';
@@ -288,21 +288,59 @@ describe('TableCellSelection with table extensions', () => {
         tr.doc.check();
     });
 
-    it('should keep Markdown section wrappers and return only the selected body cells', () => {
-        const table = markdownTable();
-        const doc = schema.node(BaseNode.Doc, null, table);
-        const geometry = getTableGeometry(table)!;
-        const selection = TableCellSelection.create(
-            doc,
-            geometry.cellAt(1, 0)!.offset,
-            geometry.cellAt(1, 1)!.offset,
-        );
-        const copied = selection.content().content.firstChild!;
-        expect(copied.type.name).toBe(TableNode.Table);
-        expect(copied.childCount).toBe(1);
-        expect(copied.firstChild!.type.name).toBe(TableNode.Body);
-        expect(copied.firstChild!.firstChild!.childCount).toBe(2);
-        expect(copied.textContent).toBe('ab');
+    it.each([
+        [0, 'h1h2'],
+        [1, 'ab'],
+    ] as const)(
+        'should copy Markdown row %i with an empty row in the required section',
+        (row, text) => {
+            const table = markdownTable();
+            const copy = copyCells(table, [row, 0], [row, 1]);
+            const selectedCell = table.child(row).child(0).child(1);
+            expect(copy.textContent).toBe(text);
+            const result = getTableGeometry(copy);
+            expect(result?.width).toBe(2);
+            expect(result?.cellAt(0, 1)?.node.type.name).toBe(TableNode.HeaderCell);
+            expect(result?.cellAt(1, 1)?.node.type.name).toBe(TableNode.DataCell);
+            expect(result?.cellAt(row, 1)?.node.eq(selectedCell)).toBe(true);
+            expect(result?.cellAt(1 - row, 1)?.node.attrs[TableAttrs.CellAlign]).toBe(
+                selectedCell.attrs[TableAttrs.CellAlign],
+            );
+        },
+    );
+
+    it('should keep required attributes on generated Markdown cells and reset optional metadata', () => {
+        const spec = schema.nodes[TableNode.HeaderCell].spec;
+        const custom = new Schema({
+            ...schema.spec,
+            nodes: schema.spec.nodes.update(TableNode.HeaderCell, {
+                ...spec,
+                attrs: {...spec.attrs, key: {}, note: {default: null}},
+            }),
+        });
+        const json = markdownTable().toJSON();
+        for (const [column, cell] of json.content[0].content[0].content.entries()) {
+            cell.attrs = {...cell.attrs, key: column, note: 'unselected'};
+        }
+        const copy = copyCells(custom.nodeFromJSON(json), [1, 1]);
+        expect(getTableGeometry(copy)?.cellAt(0, 0)?.node.attrs).toMatchObject({
+            key: 1,
+            note: null,
+            [TableAttrs.CellAlign]: 'center',
+        });
+    });
+
+    it('should copy a YFM rowspan with its covered row and only the selected cells', () => {
+        const merged = yfmCell('selected', {rowspan: 2, 'data-bg': 'blue'});
+        const body = yfmTable(
+            yfmRow(yfmCell('header'), yfmCell('header')),
+            yfmRow(merged, yfmCell('outside')),
+            yfmRow(yfmCell('outside')),
+        ).child(0);
+        const table = schema.node(YfmTableNode.Table, {'data-header-rows': 1}, body);
+        const copy = copyCells(table, [1, 0]);
+        expect(copy.eq(yfmTable(yfmRow(merged), yfmRow()))).toBe(true);
+        expect(getTableGeometry(copy)?.height).toBe(2);
     });
 
     it('should copy each merged cell once and preserve its spans', () => {
@@ -310,14 +348,7 @@ describe('TableCellSelection with table extensions', () => {
             yfmRow(yfmCell('a', {rowspan: 2, colspan: 2}), yfmCell('b')),
             yfmRow(yfmCell('c')),
         );
-        const doc = schema.node(BaseNode.Doc, null, table);
-        const geometry = getTableGeometry(table)!;
-        const selection = TableCellSelection.create(
-            doc,
-            geometry.cellAt(0, 0)!.offset,
-            geometry.cellAt(1, 2)!.offset,
-        );
-        expect(selection.content().content.firstChild!.eq(table)).toBe(true);
+        expect(copyCells(table, [0, 0], [1, 2]).eq(table)).toBe(true);
     });
 
     it('should clear an inner Markdown selection without changing the surrounding YFM cells', () => {
@@ -414,6 +445,18 @@ describe('TableCellSelection with table extensions', () => {
     });
 });
 
+function copyCells(table: Node, anchor: [number, number], head = anchor): Node {
+    const doc = table.type.schema.topNodeType.create(null, table);
+    const geometry = getTableGeometry(table);
+    const first = geometry?.cellAt(...anchor);
+    const last = geometry?.cellAt(...head);
+    if (!first || !last) throw new RangeError('Missing test cells');
+    const selection = TableCellSelection.create(doc, first.offset, last.offset);
+    const copy = selection.content().content.child(0);
+    copy.check();
+    return copy;
+}
+
 function paragraph(text: string): Node {
     return schema.node(BaseNode.Paragraph, null, text ? schema.text(text) : undefined);
 }
@@ -431,29 +474,15 @@ function yfmTable(...rows: Node[]): Node {
 }
 
 function markdownTable(empty = false): Node {
+    const cell = (type: TableNode, align: string, text: string) =>
+        schema.node(type, {[TableAttrs.CellAlign]: align}, empty ? undefined : schema.text(text));
     const head = schema.node(TableNode.Row, null, [
-        schema.node(
-            TableNode.HeaderCell,
-            {[TableAttrs.CellAlign]: 'left'},
-            empty ? undefined : schema.text('h1'),
-        ),
-        schema.node(
-            TableNode.HeaderCell,
-            {[TableAttrs.CellAlign]: 'right'},
-            empty ? undefined : schema.text('h2'),
-        ),
+        cell(TableNode.HeaderCell, 'left', 'h1'),
+        cell(TableNode.HeaderCell, 'right', 'h2'),
     ]);
     const body = schema.node(TableNode.Row, null, [
-        schema.node(
-            TableNode.DataCell,
-            {[TableAttrs.CellAlign]: 'left'},
-            empty ? undefined : schema.text('a'),
-        ),
-        schema.node(
-            TableNode.DataCell,
-            {[TableAttrs.CellAlign]: 'center'},
-            empty ? undefined : schema.text('b'),
-        ),
+        cell(TableNode.DataCell, 'left', 'a'),
+        cell(TableNode.DataCell, 'center', 'b'),
     ]);
     return schema.node(TableNode.Table, null, [
         schema.node(TableNode.Head, null, head),

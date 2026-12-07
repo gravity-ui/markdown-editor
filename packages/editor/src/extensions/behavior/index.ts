@@ -43,6 +43,10 @@ export type BehaviorPresetOptions = {
     search?: SearchOptions;
     commandMenu?: CommandMenuOptions;
     mobile?: boolean;
+    /**
+     * Enable cell selection in Markdown and YFM tables.
+     * @default false
+     */
     tableCellSelection?: boolean;
 };
 

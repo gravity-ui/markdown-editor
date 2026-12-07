@@ -313,6 +313,21 @@ test.describe('Table cell selection @wysiwyg', () => {
         await expect(editor.tableCellSelection.getSelectedCells(table)).toHaveCount(0);
     });
 
+    test('should keep selected cells after canceling native IME in an empty head', async ({
+        mount,
+        editor,
+    }) => {
+        await mount(<TableCellSelection initialMarkup={'| A | B |\n| --- | --- |\n| C | |'} />);
+        const table = editor.tableCellSelection.getTable('markdown');
+        const cells = editor.tableCellSelection.getCells(table);
+        const contents = await cells.allTextContents();
+        await cells.first().click();
+        await cells.last().click({modifiers: ['Shift']});
+        await expect(editor.tableCellSelection.getSelectedCells(table)).toHaveCount(4);
+        await editor.tableCellSelection.composeText('あい', 'cancel');
+        await expect(cells).toHaveText(contents);
+    });
+
     test('should handle native IME with a text cursor', async ({mount, page, editor}) => {
         await mount(<TableCellSelection initialMarkup={tableMarkup('markdown')} />);
         const cell = editor.tableCellSelection
@@ -395,6 +410,28 @@ test.describe('Table cell selection @wysiwyg', () => {
             editor.tableCellSelection.getBodyCells(table).nth(1),
         );
         await expect(editor.tableCellSelection.getSelectedCells(table)).toHaveCount(4);
+    });
+
+    test('should stop dragging after mouse release outside the shadow root', async ({
+        mount,
+        page,
+        editor,
+    }) => {
+        await mount(<TableCellSelection initialMarkup={tableMarkup('markdown')} />);
+        await page.evaluate(() => {
+            // @ts-expect-error Internal view is available in the demo.
+            const view = window.mdEditor._wysiwygView;
+            view.dom.parentElement.attachShadow({mode: 'open'}).append(view.dom);
+            view.updateRoot();
+        });
+        const table = editor.tableCellSelection.getTable('markdown');
+        const cells = editor.tableCellSelection.getCells(table);
+        await cells.first().hover();
+        await page.mouse.down();
+        await page.mouse.move(0, 0);
+        await page.mouse.up();
+        await cells.last().hover();
+        await expect(editor.tableCellSelection.getSelectedCells(table)).toHaveCount(0);
     });
 
     test('should keep an outer drag scoped when it reaches a nested table', async ({
