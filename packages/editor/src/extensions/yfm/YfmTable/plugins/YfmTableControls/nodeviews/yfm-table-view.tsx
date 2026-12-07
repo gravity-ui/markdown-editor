@@ -86,6 +86,7 @@ class YfmTableNewView implements NodeView {
                             view={this._view}
                             tableElement={this.dom}
                             selection={selection}
+                            onOpen={this._onCellMenuOpen}
                             currentCellBg={currentCellBg}
                             onCellBgChange={
                                 this._opts.cellBackgroundEnabled ? this._onCellBgChange : undefined
@@ -194,13 +195,19 @@ class YfmTableNewView implements NodeView {
         return selection;
     }
 
-    private _runCellCommand(createCommand: (selection: TableCellSelection) => Command | false) {
+    private _runCellCommand(
+        event: Logger2.EventData,
+        createCommand: (selection: TableCellSelection) => Command | false,
+    ) {
         const selection = this._getCellSelection();
         if (!selection) return false;
         const command = createCommand(selection);
         if (!command) return false;
         const success = command(this._view.state, this._dispatchCellAction, this._view);
-        if (success) this._view.focus();
+        if (success) {
+            this._view.focus();
+            this._logger.event({...event, source: 'cell-selection-menu'});
+        }
         return success;
     }
 
@@ -210,23 +217,31 @@ class YfmTableNewView implements NodeView {
         this._view.dispatch(closeHistory(this._view.state.tr));
     };
 
-    private _onCellBgChange = (bg: string | null) =>
-        this._runCellCommand((selection) => {
-            if (!this._opts.cellBackgroundEnabled) return false;
-            return setCellBg({
-                tablePos: selection.tablePos,
-                bg,
-                cells: selection.geometry.cellsInRect(selection.rect).map((cell) => ({
-                    row: cell.rect.top,
-                    col: cell.rect.left,
-                })),
-            });
-        });
+    private _onCellMenuOpen = () => {
+        this._logger.event({event: 'open-cell-selection-menu'});
+    };
 
-    private _onClearCellsClick = () => this._runCellCommand(() => clearSelectedCells);
+    private _onCellBgChange = (bg: string | null) =>
+        this._runCellCommand(
+            {event: 'selection-set-cell-bg', value: bg || 'no-color'},
+            (selection) => {
+                if (!this._opts.cellBackgroundEnabled) return false;
+                return setCellBg({
+                    tablePos: selection.tablePos,
+                    bg,
+                    cells: selection.geometry.cellsInRect(selection.rect).map((cell) => ({
+                        row: cell.rect.top,
+                        col: cell.rect.left,
+                    })),
+                });
+            },
+        );
+
+    private _onClearCellsClick = () =>
+        this._runCellCommand({event: 'selection-clear-cells'}, () => clearSelectedCells);
 
     private _onInsertRow = (position: 'before' | 'after') =>
-        this._runCellCommand(({rect, tablePos}) =>
+        this._runCellCommand({event: `row-insert-${position}`}, ({rect, tablePos}) =>
             insertEmptyRow({
                 tablePos,
                 rowIndex: position === 'after' ? rect.bottom : rect.top,
@@ -236,7 +251,7 @@ class YfmTableNewView implements NodeView {
         );
 
     private _onInsertColumn = (position: 'before' | 'after') =>
-        this._runCellCommand(({rect, tablePos}) =>
+        this._runCellCommand({event: `column-insert-${position}`}, ({rect, tablePos}) =>
             insertEmptyColumn({
                 tablePos,
                 colIndex: position === 'after' ? rect.right : rect.left,
@@ -246,7 +261,7 @@ class YfmTableNewView implements NodeView {
         );
 
     private _onRemoveRowsClick = () =>
-        this._runCellCommand((selection) => {
+        this._runCellCommand({event: 'row-remove'}, (selection) => {
             if (selection.isColSelection()) return false;
             const {rect, tablePos} = selection;
             return removeRowRange({
@@ -257,7 +272,7 @@ class YfmTableNewView implements NodeView {
         });
 
     private _onRemoveColumnsClick = () =>
-        this._runCellCommand((selection) => {
+        this._runCellCommand({event: 'column-remove'}, (selection) => {
             if (selection.isRowSelection()) return false;
             const {rect, tablePos} = selection;
             return removeColumnRange({
@@ -268,7 +283,7 @@ class YfmTableNewView implements NodeView {
         });
 
     private _onRemoveTableClick = () =>
-        this._runCellCommand((selection) => {
+        this._runCellCommand({event: 'table-remove'}, (selection) => {
             if (!selection.isRowSelection() || !selection.isColSelection()) return false;
             return (state, dispatch, view) =>
                 removeYfmTable(state, dispatch, view, {

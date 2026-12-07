@@ -19,6 +19,7 @@ export type CellSelectionControlProps = {
     view: EditorView;
     tableElement: Element;
     selection: TableCellSelection;
+    onOpen: () => void;
     currentCellBg?: string | null;
     onCellBgChange?: (color: string | null) => void;
     onClearCellsClick: () => void;
@@ -33,6 +34,7 @@ export function CellSelectionControl({
     view,
     tableElement,
     selection,
+    onOpen,
     currentCellBg,
     onCellBgChange,
     onClearCellsClick,
@@ -52,6 +54,10 @@ export function CellSelectionControl({
         () => ({contextElement: tableElement, getBoundingClientRect: () => anchorRect.current}),
         [tableElement],
     );
+
+    useEffect(() => {
+        if (open) onOpen();
+    }, [open, onOpen]);
 
     const updatePosition = useRafThrottle(() => {
         const button = buttonRef.current;

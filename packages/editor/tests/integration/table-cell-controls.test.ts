@@ -6,9 +6,9 @@ import type {Node} from 'prosemirror-model';
 import {Plugin, TextSelection} from 'prosemirror-state';
 import {createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
-import {afterEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
-import {type Extension, WysiwygEditor, type WysiwygEditorOptions} from '#core';
+import {type Extension, WysiwygEditor, type WysiwygEditorOptions, getLoggerFromState} from '#core';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
 import {History} from 'src/extensions/behavior/History';
 import {ReactRendererExtension} from 'src/extensions/behavior/ReactRenderer';
@@ -29,6 +29,32 @@ afterEach(() => {
 });
 
 describe('table cell controls integration', () => {
+    it('should report opening the cell menu and running its actions', async () => {
+        const context = createEditor();
+        selectCells(context.editor, 0);
+        const event = vi.fn();
+        getLoggerFromState(context.editor.view.state).on('event', event);
+        const menu = control(context);
+        await renderControl(menu);
+        const button = required(
+            document.querySelector<HTMLButtonElement>(
+                '[data-qa="g-md-yfm-table-cell-selection-btn"]',
+            ),
+        );
+        for (const expanded of ['true', 'false']) {
+            await act(async () => button.click());
+            expect(button.getAttribute('aria-expanded')).toBe(expanded);
+        }
+        required(menu.onCellBgChange)(null);
+        menu.onInsertRow('after');
+        menu.onClearCellsClick(); // The insertion moved the cursor out of the cell selection.
+        expect(event.mock.calls.map(([data]) => data)).toMatchObject([
+            {node: 'yfm-table', event: 'open-cell-selection-menu'},
+            {source: 'cell-selection-menu', event: 'selection-set-cell-bg', value: 'no-color'},
+            {source: 'cell-selection-menu', event: 'row-insert-after'},
+        ]);
+    });
+
     it('should clear cells through the control and restore the selection on undo', () => {
         const context = createEditor();
         const {editor} = context;
@@ -180,32 +206,11 @@ describe('table cell controls integration', () => {
             tr.insert(0, schema.node('paragraph', null, schema.text('before the table'))),
         );
 
-        const root = createRoot(document.createElement('div'));
-        vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-        vi.stubGlobal(
-            'ResizeObserver',
-            class {
-                observe() {}
-                unobserve() {}
-                disconnect() {}
-            },
-        );
-        try {
-            await act(async () =>
-                root.render(
-                    createElement(ThemeProvider, {
-                        children: createElement(CellSelectionControl, props),
-                    }),
-                ),
-            );
-            await vi.waitFor(() => expect(measures[3]).toHaveBeenCalled());
-            expect(measures[0]).toHaveBeenCalled();
-            expect(measures[1]).not.toHaveBeenCalled();
-            expect(measures[2]).not.toHaveBeenCalled();
-        } finally {
-            act(() => root.unmount());
-            vi.unstubAllGlobals();
-        }
+        await renderControl(props);
+        expect(measures[3]).toHaveBeenCalled();
+        expect(measures[0]).toHaveBeenCalled();
+        expect(measures[1]).not.toHaveBeenCalled();
+        expect(measures[2]).not.toHaveBeenCalled();
     });
 
     it('should reject a stale deletion handler after the selection changes shape', () => {
@@ -420,6 +425,33 @@ function control({storage}: ReturnType<typeof createEditor>): CellSelectionContr
 
 function tableGeometry(doc: Node, tablePos = 0) {
     return required(getTableGeometry(required(doc.nodeAt(tablePos))));
+}
+
+async function renderControl(props: CellSelectionControlProps) {
+    const root = createRoot(document.createElement('div'));
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    vi.stubGlobal(
+        'ResizeObserver',
+        class {
+            observe() {}
+            unobserve() {}
+            disconnect() {}
+        },
+    );
+    onTestFinished(() => {
+        act(() => root.unmount());
+        vi.unstubAllGlobals();
+    });
+    await act(async () =>
+        root.render(
+            createElement(ThemeProvider, {
+                children: createElement(CellSelectionControl, props),
+            }),
+        ),
+    );
+    await act(async () => {
+        await new Promise(requestAnimationFrame);
+    });
 }
 
 function required<T>(value: T | null | undefined): T {
