@@ -60,6 +60,7 @@ describe('GPT session', () => {
         container.remove();
         vi.unstubAllGlobals();
         vi.restoreAllMocks();
+        vi.useRealTimers();
     });
 
     it('should send the original payload and apply a successful answer', async () => {
@@ -163,6 +164,36 @@ describe('GPT session', () => {
             promptData: 'correct',
         });
         expect(session.state.status).toBe('success');
+    });
+
+    it('should allow a retry after the request times out and ignore its late answer', async () => {
+        vi.useFakeTimers();
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        const result = deferred<CommonAnswer>();
+        options.onPromptPresetClick = () => result.promise;
+        options.onTryAgain = vi.fn(async () => ({rawText: 'retried'}));
+        render();
+        act(() => {
+            void session.submitPreset('correct');
+        });
+        expect(session.state.status).toBe('loading');
+
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(60_000);
+        });
+        expect(session.state.status).toBe('error');
+
+        await act(async () => {
+            await session.retry();
+            result.resolve({rawText: 'late'});
+        });
+        expect(options.onTryAgain).toHaveBeenCalledExactlyOnceWith({
+            markup: 'source',
+            promptData: 'correct',
+        });
+        expect(session.state).toMatchObject({status: 'success', answer: {rawText: 'retried'}});
+        expect(options.onUpdate).toHaveBeenCalledTimes(2);
+        expect(options.onUpdate).toHaveBeenLastCalledWith({rawText: 'retried'});
     });
 
     it('should return to idle for an undefined result and keep retry data', async () => {

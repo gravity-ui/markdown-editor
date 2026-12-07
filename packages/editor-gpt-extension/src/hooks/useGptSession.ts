@@ -1,6 +1,8 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useLayoutEffect, useRef, useState} from 'react';
 
 import type {CommonAnswer, GptDialogProps, GptRequestData} from '../types';
+
+const requestTimeoutMs = 60_000;
 
 export type SessionState<Answer, Prompt> =
     | {status: 'idle'; request?: GptRequestData<Prompt>}
@@ -23,14 +25,15 @@ export function useGptSession<A extends CommonAnswer, P>(options: SessionOptions
     const [customPrompt, setCustomPrompt] = useState('');
     const revision = useRef(0);
     const mounted = useRef(true);
-    const pending = useRef(false);
+    const cancelPending = useRef<() => void>();
 
     const invalidate = useCallback(() => {
         revision.current++;
-        pending.current = false;
+        cancelPending.current?.();
+        cancelPending.current = undefined;
     }, []);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         mounted.current = true;
         return () => {
             mounted.current = false;
@@ -44,20 +47,26 @@ export function useGptSession<A extends CommonAnswer, P>(options: SessionOptions
     const request = useCallback(
         async (handler: SessionOptions<A, P>['onCustomPromptApply'], data: GptRequestData<P>) => {
             // Synchronous guard also covers double clicks before React renders loading.
-            if (!handler || pending.current || !mounted.current) return;
+            if (!handler || cancelPending.current || !mounted.current) return;
             const current = ++revision.current;
-            pending.current = true;
+            let timer: ReturnType<typeof setTimeout> | undefined;
+            const deadline = new Promise<undefined>((resolve, reject) => {
+                cancelPending.current = () => resolve(undefined);
+                timer = setTimeout(() => reject(new Error('GPT request timed out')), requestTimeoutMs);
+            });
             setState({status: 'loading', request: data});
             let answer: A | undefined;
             let failed = false;
             try {
-                answer = await handler(data);
+                answer = await Promise.race([handler(data), deadline]);
             } catch (error) {
                 console.error(error);
                 failed = true;
+            } finally {
+                clearTimeout(timer);
             }
             if (!mounted.current || current !== revision.current) return;
-            pending.current = false;
+            cancelPending.current = undefined;
             if (failed) setState({status: 'error', request: data});
             else if (answer === undefined) setState({status: 'idle', request: data});
             else setState({status: 'success', request: data, answer});
@@ -83,7 +92,7 @@ export function useGptSession<A extends CommonAnswer, P>(options: SessionOptions
         onUpdate?.(undefined);
     }, [onUpdate, invalidate]);
     const apply = useCallback(() => {
-        if (state.status === 'success' && !pending.current) onApplyResult(state.answer.rawText);
+        if (state.status === 'success' && !cancelPending.current) onApplyResult(state.answer.rawText);
     }, [onApplyResult, state]);
 
     return {state, customPrompt, setCustomPrompt, submitCustom, submitPreset, retry, reset, apply};
