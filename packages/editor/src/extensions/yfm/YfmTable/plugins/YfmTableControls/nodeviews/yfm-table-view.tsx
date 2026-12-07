@@ -249,9 +249,11 @@ class YfmTableNewView implements NodeView {
             },
         );
 
-    private _onMergeCellsClick = () => this._runCellCommand(() => mergeSelectedCells);
+    private _onMergeCellsClick = () =>
+        this._runCellCommand({event: 'merge-cells'}, () => mergeSelectedCells);
 
-    private _onSplitCellsClick = () => this._runCellCommand(() => splitSelectedCells);
+    private _onSplitCellsClick = () =>
+        this._runCellCommand({event: 'split-cells'}, () => splitSelectedCells);
 
     private _onClearCellsClick = () =>
         this._runCellCommand({event: 'selection-clear-cells'}, () => clearSelectedCells);
