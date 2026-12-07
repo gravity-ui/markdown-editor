@@ -37,7 +37,7 @@ List the rules and every in-scope reference case before selecting page examples.
 
 ## Write the page
 
-Create or update `docs/spec-<name>.md`. Start with `##### Spec / <Name>` on line one and `# <Name> Spec` on line two.
+Create or update `docs/spec-<name>.md`. Start with `##### Spec / <Name>` on line one and `# <Name> Spec` on line two. End the page with the last syntax rule or example. When updating an existing page, move any coverage summary into the verification report.
 
 Use declarative sentences in the opening, rules and example descriptions. Make the input or construct the subject: “A line of three asterisks forms a thematic break.” Replace directions to the reader with what Markdown recognizes, under which conditions, and how the reading changes if a condition fails.
 
@@ -56,7 +56,7 @@ Give a block’s complete recognition rule before the first numbered example. Ch
 
 Keep examples of the same block in one continuous sequence. Between examples, use a short sentence naming the condition that changes and its consequence. For inline constructs, follow each rule with its example and variants.
 
-When syntax accepts metadata, distinguish what the grammar requires, what renderers commonly do, and what this renderer actually emits. If the reference leaves a choice to implementations, say so explicitly. A single renderer establishes only its own behavior. Describe a block’s boundaries, including where parsing resumes, before explaining how its content or metadata renders. Mention an option during recognition only if it changes which input matches. In the coverage summary, cite the reference and version, state the scope and record the renderer version, plugins in registration order and options used to verify the page.
+When syntax accepts metadata, distinguish what the grammar requires, what renderers commonly do, and what this renderer actually emits. If the reference leaves a choice to implementations, say so explicitly. A single renderer establishes only its own behavior. Describe a block’s boundaries, including where parsing resumes, before explaining how its content or metadata renders. Mention an option during recognition only if it changes which input matches.
 
 Leave headings unnumbered. The build assigns numbers and anchors. Link to rule headings by their generated IDs. If headings produce the same ID, give one an explicit ID such as `### Width {#block-image-width}` and link to that ID.
 
@@ -71,6 +71,6 @@ Leave headings unnumbered. The build assigns numbers and anchors. Link to rule h
 ## Render and verify
 
 1. Fence each example with 32 backticks and the opening info string `example`. Inside, put the Markdown first, a line containing only `.`, then the renderer’s HTML.
-2. Use a temporary script in `tmp/` with the renderer configuration recorded on the page. In both halves, `→` denotes a tab. Decode it before rendering the Markdown and encode output tabs as `→`. Copy the resulting HTML exactly. Rerun the script over every example and compare the stored HTML character for character.
+2. Use a temporary script in `tmp/` with the renderer configuration identified above. In both halves, `→` denotes a tab. Decode it before rendering the Markdown and encode output tabs as `→`. Copy the resulting HTML exactly. Rerun the script over every example and compare the stored HTML character for character.
 3. Run `pnpm run ci:docs:build`. Open the generated page under `dist/docs/spec/` and verify that each example has a number and that every same-page fragment link resolves to a heading or numbered example.
-4. Map each reference case to the sentence or linked rules that predict its result. Check each exception with two inputs that differ only in the deciding condition. Count a case as explained when the text predicts the observed outcome for both the construct and its interaction with surrounding syntax. If a reader still needs the parser to choose between two outputs, add the missing condition and verify the example again. Finish with a coverage summary linking cases to rules and explaining differences. Report cases explained out of cases examined separately from HTML matches out of cases with reference HTML.
+4. Map each reference case to the sentence or linked rules that predict its result. Check each exception with two inputs that differ only in the deciding condition. Count a case as explained when the text predicts the observed outcome for both the construct and its interaction with surrounding syntax. If a reader still needs the parser to choose between two outputs, add the missing condition and verify the example again. Write the verification report to `tmp/spec-<name>-coverage.md`. Record the scope, reference and version, renderer version, plugin order and options there. Link cases to rules and explain differences. Report cases explained out of cases examined separately from HTML matches out of cases with reference HTML.
