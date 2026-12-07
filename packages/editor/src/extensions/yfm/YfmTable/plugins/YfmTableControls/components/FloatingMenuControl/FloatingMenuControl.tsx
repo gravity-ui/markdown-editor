@@ -7,9 +7,9 @@ import {
     ArrowShapeDownFromLine as AddRowAfterIcon,
     ArrowShapeUpFromLine as AddRowBeforeIcon,
     BroomMotion as ClearCellsIcon,
+    CopyPlus as DuplicateIcon,
     LayoutHeader as HeaderRowIcon,
-    Xmark as RemoveRowOrColumnIcon,
-    TrashBin as RemoveTableIcon,
+    TrashBin as RemoveIcon,
 } from '@gravity-ui/icons';
 import {DropdownMenu, Flex, Icon, Menu, Switch} from '@gravity-ui/uikit';
 
@@ -28,6 +28,7 @@ export type FloatingMenuControlProps = {
     type: ControlType;
     dndHandler?: DnDControlHandler;
     onMenuOpenToggle: FloatingMenuProps['onOpenToggle'];
+    onDuplicateRangeClick?: () => void;
     onClearCellsClick: () => void;
     onInsertBeforeClick: () => void;
     onInsertAfterClick: () => void;
@@ -47,6 +48,7 @@ export const FloatingMenuControl: React.FC<FloatingMenuControlProps> =
         cellElement,
         tableElement,
         onMenuOpenToggle,
+        onDuplicateRangeClick,
         onClearCellsClick,
         onInsertBeforeClick,
         onInsertAfterClick,
@@ -111,6 +113,14 @@ export const FloatingMenuControl: React.FC<FloatingMenuControlProps> =
                         text={i18n(`${type}.add.after`)}
                         action={onInsertAfterClick}
                     />
+                    {onDuplicateRangeClick && (
+                        <DropdownMenu.Item
+                            qa={`g-md-yfm-table-action-duplicate-${type}`}
+                            iconStart={<Icon data={DuplicateIcon} />}
+                            text={i18n('range.duplicate')}
+                            action={onDuplicateRangeClick}
+                        />
+                    )}
                     <DropdownMenu.Item
                         qa={`g-md-yfm-table-${type}-clear-cells`}
                         iconStart={<Icon data={ClearCellsIcon} />}
@@ -122,14 +132,14 @@ export const FloatingMenuControl: React.FC<FloatingMenuControlProps> =
                 <Menu.Group>
                     <DropdownMenu.Item
                         qa={`g-md-yfm-table-action-remove-${type}`}
-                        iconStart={<Icon data={RemoveRowOrColumnIcon} />}
+                        iconStart={<Icon data={RemoveIcon} />}
                         text={i18n(`${type}.remove${multiple ? '.multiple' : ''}`)}
                         action={onRemoveRangeClick}
                     />
                     <DropdownMenu.Item
                         qa="g-md-yfm-table-action-remove-table"
                         theme="danger"
-                        iconStart={<Icon data={RemoveTableIcon} />}
+                        iconStart={<Icon data={RemoveIcon} />}
                         text={i18n('table.remove')}
                         action={onRemoveTableClick}
                     />

@@ -9,6 +9,7 @@ import type {CreateCodemirrorParams, YfmLangOptions} from '../markup';
 import type {MarkupContenteditableAttributes} from '../markup/codemirror/input-attributes';
 import type {FileUploadHandler} from '../utils';
 import type {DirectiveSyntaxContext, DirectiveSyntaxOption} from '../utils/directive';
+import type {TabFocusMode} from '../utils/tab-focus-mode';
 import type {ParseInsertedUrlAsImage} from '../utils/upload';
 
 import type {ChangeEditorModeOptions} from './editor-public-types';
@@ -62,6 +63,11 @@ export type MarkdownEditorInitialOptions = {
     /** Default – true */
     toolbarVisible?: boolean;
     /**
+     * Initial Tab behavior. Used only when experimental.tabFocusMode is enabled.
+     * @default indent
+     */
+    tabFocusMode?: TabFocusMode;
+    /**
      * Default – false
      *
      * Note: has no effect if `MarkdownEditorMarkupConfig.splitMode` is set to false or is not set.
@@ -75,6 +81,11 @@ export type MarkdownEditorHandlers = {
 };
 
 export type MarkdownEditorExperimentalOptions = {
+    /**
+     * Enables Tab navigation mode, its shortcut, setting, hints and announcements.
+     * @default false
+     */
+    tabFocusMode?: boolean;
     /**
      * If we need to set dimensions for uploaded images
      * @default false

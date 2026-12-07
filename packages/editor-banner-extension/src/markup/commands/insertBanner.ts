@@ -1,12 +1,20 @@
 import {MarkupHelpers} from '@gravity-ui/markdown-editor';
-import type {StateCommand} from '@gravity-ui/markdown-editor/cm/state';
+import type {StateCommand} from '@gravity-ui/markdown-editor/cm/state.js';
 import {bannerDefaults} from '@gravity-ui/markdown-plugin-banner';
 
+import {i18n} from '../../i18n';
+import {bannerButtonStyles} from '../../wysiwyg/extensions/Banner/const';
+
 export const insertBanner: StateCommand = ({state, dispatch}) => {
-    const tr = MarkupHelpers.replaceOrInsertAfter(
-        state,
-        `:::banner{height="${bannerDefaults.height}" width="${bannerDefaults.width}"}\n\n:::`,
-    );
-    dispatch(state.update(tr));
+    const {view, color} = bannerButtonStyles[0];
+    const banner = [
+        `:::banner{height="${bannerDefaults.height}" width="${bannerDefaults.width}"}`,
+        `::banner-title[${i18n('title-placeholder')}]`,
+        `:::banner-content\n${i18n('content-placeholder')}\n:::`,
+        `:button[${i18n('button-placeholder')}]{view="${view}" color="${color}"}`,
+        '::banner-image[]()',
+        ':::',
+    ].join('\n\n');
+    dispatch(state.update(MarkupHelpers.replaceOrInsertAfter(state, banner)));
     return true;
 };

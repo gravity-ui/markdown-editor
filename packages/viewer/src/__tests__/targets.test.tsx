@@ -1,10 +1,17 @@
-import {type ReactNode, createContext, createRef, useContext, useState} from 'react';
+import {
+    type HTMLAttributes,
+    type ReactNode,
+    createContext,
+    createRef,
+    useContext,
+    useState,
+} from 'react';
 
 import {type Root, createRoot} from 'react-dom/client';
 import {afterEach, assert, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {act} from '../../tests/utils/act';
-import {MarkdownViewer, ViewerTargets} from '../index';
+import {MarkdownViewer, ViewerTargets, type ViewerTargetsProps} from '../index';
 
 describe('ViewerTargets', () => {
     let container: HTMLDivElement;
@@ -44,6 +51,24 @@ describe('ViewerTargets', () => {
         expect(slot?.tagName).toBe('SPAN');
         expect(slot?.hasAttribute('data-markdown-viewer-slot')).toBe(true);
         expect(slot?.querySelector('button')?.textContent).toBe('Copy link');
+    });
+
+    it('should keep the rendered children when forwarding native slot attributes', () => {
+        const attrs: HTMLAttributes<HTMLDivElement> = {
+            title: 'Actions',
+            dangerouslySetInnerHTML: {__html: 'Other content'},
+        };
+        act(() =>
+            root.render(
+                <MarkdownViewer html="<section>Text</section>">
+                    <ViewerTargets selector="section" as="div" slotProps={attrs}>
+                        {() => <button>Copy</button>}
+                    </ViewerTargets>
+                </MarkdownViewer>,
+            ),
+        );
+
+        expect(container.querySelector('div[title="Actions"] > button')?.textContent).toBe('Copy');
     });
 
     it('should render slots when the viewer is mounted in an iframe document', () => {
@@ -95,31 +120,41 @@ describe('ViewerTargets', () => {
     });
 
     it('should update slot class and style without resetting its content', () => {
-        function render(className?: string, color?: string) {
+        function render(props: Pick<ViewerTargetsProps, 'className' | 'style' | 'slotProps'> = {}) {
             act(() =>
                 root.render(
                     <MarkdownViewer html='<h2 id="title">Title</h2>'>
-                        <ViewerTargets selector="h2" className={className} style={{color}}>
+                        <ViewerTargets selector="h2" {...props}>
                             {() => <Counter label="Count" />}
                         </ViewerTargets>
                     </MarkdownViewer>,
                 ),
             );
         }
-        render('first', 'red');
-        const slot = container.querySelector<HTMLElement>('[data-markdown-viewer-slot]');
+
+        const onClick = vi.fn();
+        const slotProps = {
+            'data-qa': 'actions',
+            className: 'first',
+            style: {color: 'red'},
+            onClick,
+        };
+        render({slotProps});
+        const slot = container.querySelector<HTMLElement>('[data-qa="actions"]');
         assert(slot);
         expect(slot.className).toBe('first');
         expect(slot.style.color).toBe('red');
         act(() => slot.querySelector('button')?.click());
+        expect(onClick).toHaveBeenCalledOnce();
 
-        render('second', 'blue');
+        render({className: 'second', style: {color: 'blue'}, slotProps});
         expect(container.querySelector('[data-markdown-viewer-slot]')).toBe(slot);
         expect(slot.className).toBe('second');
         expect(slot.style.color).toBe('blue');
         expect(slot.textContent).toBe('Count: 1');
 
         render();
+        expect(slot.hasAttribute('data-qa')).toBe(false);
         expect(slot.getAttribute('class')).toBeNull();
         expect(slot.style.color).toBe('');
     });

@@ -1,12 +1,29 @@
 import {BaseTooltipPlugin} from '@gravity-ui/markdown-editor';
 import type {ExtensionDeps} from '@gravity-ui/markdown-editor/core';
-import {Plugin} from '@gravity-ui/markdown-editor/pm/state';
+import type {NodeType} from '@gravity-ui/markdown-editor/pm/model.js';
+import {NodeSelection, Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
+import {bannerImageTokenName, bannerTitleTokenName} from '@gravity-ui/markdown-plugin-banner';
 
 import {bannerNodeType} from '../../BannerSpecs';
 
+import {BannerTitleToolbar} from './BannerTitleToolbar';
 import {BannerToolbar, type BannerToolbarOptions} from './BannerToolbar';
 
-export {bannerKeymap} from './keymap';
+export {bannerArrowKeymap, bannerKeymap} from './keymap';
+
+class BannerTooltipView extends BaseTooltipPlugin.BaseTooltipPluginView {
+    protected setCurrentNode(nodeType: NodeType) {
+        const {selection} = this.view.state;
+        if (
+            selection instanceof NodeSelection &&
+            selection.node.type.name === bannerImageTokenName
+        ) {
+            this.currentNode = null;
+            return;
+        }
+        super.setCurrentNode(nodeType);
+    }
+}
 
 export const bannerTooltipPlugin = (
     {serializer, markupParser}: ExtensionDeps,
@@ -14,7 +31,7 @@ export const bannerTooltipPlugin = (
 ) =>
     new Plugin({
         view: (view) =>
-            new BaseTooltipPlugin.BaseTooltipPluginView(view, {
+            new BannerTooltipView(view, {
                 idPrefix: 'banner-tooltip',
                 nodeType: bannerNodeType(view.state.schema),
                 popupPlacement: ['bottom', 'top'],
@@ -36,5 +53,17 @@ export const bannerTooltipPlugin = (
                         />
                     );
                 },
+            }),
+    });
+
+export const bannerTitleTooltipPlugin = ({actions}: ExtensionDeps) =>
+    new Plugin({
+        view: (view) =>
+            new BaseTooltipPlugin.BaseTooltipPluginView(view, {
+                idPrefix: 'banner-title-tooltip',
+                nodeType: view.state.schema.nodes[bannerTitleTokenName],
+                content: (editorView, {node, pos}) => (
+                    <BannerTitleToolbar view={editorView} actions={actions} node={node} pos={pos} />
+                ),
             }),
     });

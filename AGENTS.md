@@ -1,5 +1,7 @@
 # AGENTS.md — gravity-ui/markdown-editor
 
+Make only the changes the task requires. Record each out-of-scope finding in a short English comment next to the relevant code. Use `FIXME:` to describe what fails and when, or `TODO:` to state the next concrete change.
+
 ## Following existing code
 
 Where this file says nothing, copy the closest existing example in the repository: folder structure, file names, names of variables, functions, types and constants, class structure, React components and hooks, styles and CSS class names, i18n keys, exports, tests, demo stories. Add a new kind of file only if the repository already has one like it.
@@ -162,10 +164,10 @@ Exports in `package.json`:
 
 ## Documentation
 
-Project docs live in `docs/`. Read the relevant file before working on the corresponding area:
+Project docs live in `docs/`. Use the guide, skill, or command listed for your task before you start.
 
-| When you're working on… | Read |
-|--------------------------|------|
+| When you're working on… | Use |
+|--------------------------|-----|
 | Visual / Playwright tests | [`docs/how-to-add-visual-test.md`](docs/how-to-add-visual-test.md) |
 | Creating a new extension | [`docs/how-to-create-extension.md`](docs/how-to-create-extension.md) |
 | Core exporters | [`docs/core-exporters.md`](docs/core-exporters.md) |
@@ -183,6 +185,11 @@ Project docs live in `docs/`. Read the relevant file before working on the corre
 - Vitest (unit), Playwright (visual/e2e)
 - pnpm + nx monorepo
 - Podman / Docker for containerized test runs
+
+## Agent skills
+
+- Store agent skills in `skills/<area>/<name>/SKILL.md`, using `docs` as the area for skills that write documentation.
+- When adding a skill, add a row for its task to the [Documentation](#documentation) table. Link to its `SKILL.md` or list the command that runs it.
 
 ## Commits and pull requests
 

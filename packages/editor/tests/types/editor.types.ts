@@ -127,6 +127,66 @@ export function shouldKeepEventPayloads(editor: Public.MarkdownEditorInstance) {
     return {onResult, offResult};
 }
 
+export function shouldKeepTabFocusOptions(mode: 'focus' | 'indent') {
+    const tabFocusMode: Public.TabFocusMode = mode;
+    const initial: Public.MarkdownEditorInitialOptions = {tabFocusMode};
+    const experimental: Public.MarkdownEditorExperimentalOptions = {tabFocusMode: true};
+    experimental.tabFocusMode = false;
+    const options: Public.MarkdownEditorOptions = {initial, experimental};
+
+    // @ts-expect-error Only supported Tab modes are accepted.
+    initial.tabFocusMode = 'invalid';
+    // @ts-expect-error Boolean flags cannot be used as initial Tab modes.
+    options.initial = {tabFocusMode: true};
+    // @ts-expect-error The experimental flag must be a boolean.
+    experimental.tabFocusMode = 'focus';
+    // @ts-expect-error Numeric flags are not accepted.
+    options.experimental = {tabFocusMode: 1};
+
+    return options;
+}
+
+export function shouldKeepTabFocusMethods(editor: Public.MarkdownEditorInstance) {
+    const publicEditor: Public.MarkdownEditorInstance = editor;
+    const tabFocusMode: 'focus' | 'indent' = editor.tabFocusMode;
+    const setTabFocusMode: (mode: Public.TabFocusMode) => void = editor.setTabFocusMode;
+    const results: void[] = [editor.setTabFocusMode('focus'), editor.setTabFocusMode('indent')];
+
+    // @ts-expect-error The Tab mode getter is read-only.
+    publicEditor.tabFocusMode = 'focus';
+    // @ts-expect-error Only supported Tab modes are accepted.
+    editor.setTabFocusMode('invalid');
+    // @ts-expect-error A boolean is not a Tab mode.
+    editor.setTabFocusMode(true);
+    // @ts-expect-error The Tab mode cannot be null.
+    editor.setTabFocusMode(null);
+    // @ts-expect-error The Tab mode cannot be undefined.
+    editor.setTabFocusMode(undefined);
+    // @ts-expect-error A Tab mode is required.
+    editor.setTabFocusMode();
+
+    return {tabFocusMode, setTabFocusMode, results};
+}
+
+export function shouldKeepTabFocusEventPayload(editor: Public.MarkdownEditorInstance) {
+    const listener = (payload: null) => payload;
+    const modeListener = (_value: {mode: Public.TabFocusMode}) => {};
+    const onResult: void = editor.on('change-tab-focus-mode', (payload) => {
+        const value: null = payload;
+        return value;
+    });
+    const offResult: void = editor.off('change-tab-focus-mode', listener);
+
+    // @ts-expect-error Tab mode change events carry null.
+    editor.on('change-tab-focus-mode', (_value: string) => {});
+    // @ts-expect-error Tab mode change events carry null.
+    editor.on('change-tab-focus-mode', modeListener);
+    // @ts-expect-error Unsubscription requires a listener for a null payload.
+    editor.off('change-tab-focus-mode', modeListener);
+
+    return {onResult, offResult};
+}
+
 export function shouldKeepViewAndContextTypes(
     editor: Public.MarkdownEditorInstance,
     api: typeof Public,
