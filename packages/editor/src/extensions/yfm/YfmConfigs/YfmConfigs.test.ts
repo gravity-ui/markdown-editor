@@ -44,6 +44,6 @@ function createDeps() {
                     ...prev,
                     attrs: {...prev.attrs, id: {default: null}, class: {default: null}},
                 }))
-                .use(YfmConfigsSpecs),
+                .use(YfmConfigsSpecs, {}),
     }).buildDeps();
 }

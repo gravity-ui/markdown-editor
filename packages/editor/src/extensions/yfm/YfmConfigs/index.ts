@@ -17,7 +17,7 @@ export type YfmConfigsOptions = {
 };
 
 export const YfmConfigs: ExtensionAuto<YfmConfigsOptions> = (builder, opts) => {
-    builder.use(YfmConfigsSpecs);
+    builder.use(YfmConfigsSpecs, {});
 
     const {mix} = opts;
     const mods = {...opts.mods};

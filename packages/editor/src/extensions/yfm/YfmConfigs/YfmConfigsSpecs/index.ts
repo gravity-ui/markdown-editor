@@ -1,7 +1,9 @@
 import type {ExtensionAuto} from '#core';
 import {noop} from 'src/lodash';
 
-export const YfmConfigsSpecs: ExtensionAuto = (builder) => {
+export type YfmConfigsSpecsOptions = Record<string, never>;
+
+export const YfmConfigsSpecs: ExtensionAuto<YfmConfigsSpecsOptions> = (builder) => {
     // ignore yfm lint token
     builder
         .addNodeSpec('__yfm_lint', () => ({}))
