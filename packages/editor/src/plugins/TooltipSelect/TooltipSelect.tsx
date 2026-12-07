@@ -5,8 +5,8 @@ import {
     Button,
     Popup,
     Select,
-    type SelectOptionProps as SelectOption,
-    type SelectOptionGroupProps as SelectOptionGroup,
+    type SelectOptionGroupProps,
+    type SelectOptionProps,
 } from '@gravity-ui/uikit';
 
 import {useBooleanState} from '../../react-utils';
@@ -16,7 +16,7 @@ type TooltipButtonProps = {
     onOutsideClick?: () => void;
     domRef: HTMLElement | null;
     buttonTitle?: string;
-    items?: SelectOption[] | SelectOptionGroup[];
+    items?: SelectOptionProps[] | SelectOptionGroupProps[];
     onUpdate: (s: string) => void;
     withSearch?: boolean;
 };
@@ -48,8 +48,8 @@ export const TooltipButton: React.FC<TooltipButtonProps> = ({
             anchorElement={domRef}
             placement={'right-start'}
             offset={{crossAxis: 10, mainAxis: -(width + 10)}}
-            onOpenChange={(open, _event, reason) => {
-                if (!open && reason === 'outside-press') onOutsideClick?.();
+            onOpenChange={(nextOpen, _event, reason) => {
+                if (!nextOpen && reason === 'outside-press') onOutsideClick?.();
             }}
         >
             <Select
