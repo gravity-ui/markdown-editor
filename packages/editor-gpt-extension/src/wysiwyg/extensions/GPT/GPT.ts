@@ -1,5 +1,5 @@
 import type {Action, ExtensionBuilder} from '@gravity-ui/markdown-editor/core';
-import {getReactRendererFromState} from '@gravity-ui/markdown-editor/extensions';
+import {getReactRendererFromState} from '@gravity-ui/markdown-editor/_/extensions/behavior/ReactRenderer/index.js';
 
 import type {CommonAnswer} from '../../../components/ErrorScreen/types';
 import {gptHotKeys} from '../../../constants';

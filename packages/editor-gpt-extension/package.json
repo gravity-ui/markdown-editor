@@ -25,7 +25,7 @@
     "lint:prettier": "prettier --check './**/*.{js,jsx,mjs,ts,tsx,css,scss}'",
     "test": "vitest run",
     "prepublishOnly": "nx lint && nx clean && nx build",
-    "test:bundle": "nx exec -- node --test \"tests/bundle-test/*.test.mjs\""
+    "test:bundle": "node --test \"tests/bundle-test/*.test.mjs\""
   },
   "exports": {
     ".": {
@@ -83,6 +83,7 @@
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
     "@types/lodash": "^4.14.177",
+    "esbuild": "catalog:",
     "gulp-cli": "catalog:",
     "npm-run-all": "^4.1.5",
     "typescript": "catalog:ts",
