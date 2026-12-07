@@ -53,7 +53,6 @@ type GetPos = () => number | undefined;
 type YfmTableCellViewOptions = {
     dndEnabled: boolean;
     headerRowsEnabled: boolean;
-    cellBackgroundEnabled: boolean;
 };
 
 export const yfmTableCellView =
@@ -73,7 +72,6 @@ class YfmTableCellView implements NodeView {
     private readonly _logger: Logger2.ILogger;
     private readonly _dndEnabled: boolean;
     private readonly _headerRowsEnabled: boolean;
-    private readonly _cellBackgroundEnabled: boolean;
 
     private _isHeader: boolean;
     private _decoRowUniqKey: number | null = null;
@@ -107,7 +105,6 @@ class YfmTableCellView implements NodeView {
         });
         this._dndEnabled = opts.dndEnabled;
         this._headerRowsEnabled = opts.headerRowsEnabled;
-        this._cellBackgroundEnabled = opts.cellBackgroundEnabled;
 
         this._isHeader = this._computeIsHeader(undefined);
         this.dom = document.createElement('td');
@@ -156,9 +153,7 @@ class YfmTableCellView implements NodeView {
                                         : undefined
                                 }
                                 currentCellBg={currentCellBg}
-                                onCellBgChange={
-                                    this._cellBackgroundEnabled ? this._onRowSetCellBg : undefined
-                                }
+                                onCellBgChange={this._onRowSetCellBg}
                             />
                         )}
                         {showColumnControl && (
@@ -180,11 +175,7 @@ class YfmTableCellView implements NodeView {
                                 onRemoveRangeClick={this._onColumnRemoveRangeClick}
                                 onRemoveTableClick={this._onRemoveTableClick}
                                 currentCellBg={currentCellBg}
-                                onCellBgChange={
-                                    this._cellBackgroundEnabled
-                                        ? this._onColumnSetCellBg
-                                        : undefined
-                                }
+                                onCellBgChange={this._onColumnSetCellBg}
                             />
                         )}
                     </ErrorLoggerBoundary>
@@ -284,12 +275,13 @@ class YfmTableCellView implements NodeView {
 
         if (this._node.attrs[YfmTableAttr.CellAlign]) {
             this.dom.classList.add(this._node.attrs[YfmTableAttr.CellAlign]);
+            // FIXME: The DOM alignment attribute receives the row span for aligned cells.
             this.dom.setAttribute(YfmTableAttr.CellAlign, this._node.attrs[YfmTableAttr.Rowspan]);
         } else {
             this.dom.removeAttribute(YfmTableAttr.CellAlign);
         }
 
-        if (this._node.attrs[YfmTableAttr.CellBg] && this._cellBackgroundEnabled) {
+        if (this._node.attrs[YfmTableAttr.CellBg]) {
             this.dom.classList.add(`cell-bg-${this._node.attrs[YfmTableAttr.CellBg]}`);
             this.dom.setAttribute(YfmTableAttr.CellBg, this._node.attrs[YfmTableAttr.CellBg]);
         } else {

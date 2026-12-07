@@ -7,7 +7,6 @@ import {yfmTableHeaderRowsPlugin} from './plugins/header-rows-plugin';
 export type YfmTableControlsPluginsOpts = {
     dndEnabled: boolean;
     headerRowsEnabled: boolean;
-    cellBackgroundEnabled: boolean;
     cellSelectionEnabled: boolean;
 };
 

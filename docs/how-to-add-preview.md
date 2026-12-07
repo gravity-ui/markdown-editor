@@ -13,24 +13,19 @@ import '@diplodoc/transform/styles';
 
 const renderPreview: RenderPreview = ({getValue, md}) => {
     const source = getValue();
-    try {
-        const {html} = transform(source, {
-            allowHTML: md.html,
-            breaks: md.breaks,
-            linkify: md.linkify,
-            linkifyTlds: md.linkifyTlds,
-            pluginConfiguration: {
-                plugins: [{
-                    id: 'editor-linkify',
-                    plugin: (parser) => parser.linkify.set({fuzzyLink: md.fuzzyLink ?? true}),
-                }],
-            },
-        }).result;
-        return <YfmStaticView html={html} mods={{'no-list-reset': true}} />;
-    } catch (error) {
-        console.error(error);
-        return <pre>{source}</pre>;
-    }
+    const {html} = transform(source, {
+        allowHTML: md.html,
+        breaks: md.breaks,
+        linkify: md.linkify,
+        linkifyTlds: md.linkifyTlds,
+        pluginConfiguration: {
+            plugins: [{
+                id: 'editor-linkify',
+                plugin: (parser) => parser.linkify.set({fuzzyLink: md.fuzzyLink ?? true}),
+            }],
+        },
+    }).result;
+    return <YfmStaticView html={html} mods={{'no-list-reset': true}} />;
 };
 
 export function Editor() {

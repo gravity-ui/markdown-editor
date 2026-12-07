@@ -12,6 +12,7 @@ import {appendColumn, appendRow} from '../../../table-utils';
 import {TableDesc} from '../../../table-utils/table-desc';
 import {BaseNode, BaseSchemaSpecs} from '../../base/specs';
 import {BlockquoteSpecs, blockquoteNodeName} from '../../markdown/Blockquote/BlockquoteSpecs';
+import {CodeSpecs} from '../../markdown/Code/CodeSpecs';
 
 import {YfmTableNode, YfmTableSpecs} from './YfmTableSpecs';
 import {YfmTableAttr} from './const';
@@ -38,7 +39,7 @@ const {doc, p, bq, table, tbody, tr, td} = builders<
     td: {nodeType: YfmTableNode.Cell},
 });
 
-const {same} = createMarkupChecker({parser, serializer});
+const {parse, same} = createMarkupChecker({parser, serializer});
 
 describe('YfmTable extension', () => {
     it('should parse yfm-table', () => {
@@ -78,6 +79,22 @@ Text 4
             ),
         );
     });
+
+    it.each([
+        {options: {}, count: 2},
+        {options: {table_ignoreSplittersInInlineCode: false}, count: 3},
+    ])(
+        'should parse inline code with a pipe into $count cells for $options',
+        ({options, count}) => {
+            const {markupParser} = new ExtensionsManager({
+                extensions: (builder) =>
+                    builder.use(BaseSchemaSpecs, {}).use(CodeSpecs).use(YfmTableSpecs, options),
+            }).buildDeps();
+            const tableDoc = markupParser.parse('#|\n|| A | `B|C` ||\n|#');
+
+            expect(tableDoc.child(0).child(0).child(0).childCount).toBe(count);
+        },
+    );
 
     it('should parse nested yfm-table', () => {
         const markup = `
@@ -853,41 +870,17 @@ nested table
         ['cell-align-bottom-left', 'bottom-left'],
         ['cell-align-bottom-center', 'bottom-center'],
         ['cell-align-bottom-right', 'bottom-right'],
-    ])('should serialize %s as a cell attribute when enabled', (cellAlign, align) => {
-        const {markupParser: tableParser, serializer: tableSerializer} = new ExtensionsManager({
-            extensions: (builder) =>
-                builder.use(BaseSchemaSpecs, {}).use(YfmTableSpecs, {newCellAlignSyntax: true}),
-        }).buildDeps();
+    ])('should serialize %s as a cell attribute', (cellAlign, align) => {
         const tableDoc = doc(
             table(tbody(tr(td({[YfmTableAttr.CellAlign]: cellAlign}, p('Cell'))))),
         );
         const expected = `#|\n||::{align="${align}"}\n\nCell\n\n||\n|#\n\n`;
 
-        expect(tableSerializer.serialize(tableDoc)).toBe(expected);
-        expect(tableParser.parse(expected)).toMatchNodeJson(tableDoc);
+        expect(serializer.serialize(tableDoc)).toBe(expected);
+        expect(parser.parse(expected)).toMatchNodeJson(tableDoc);
     });
 
-    it.each([{}, {newCellAlignSyntax: false}])(
-        'should keep legacy alignment serialization with options %j',
-        (options) => {
-            const {serializer: tableSerializer} = new ExtensionsManager({
-                extensions: (builder) =>
-                    builder.use(BaseSchemaSpecs, {}).use(YfmTableSpecs, options),
-            }).buildDeps();
-            const tableDoc = doc(
-                table(tbody(tr(td({[YfmTableAttr.CellAlign]: 'cell-align-center'}, p('Cell'))))),
-            );
-            const expected = '#|\n||\n\nCell\n\n{.cell-align-center}\n||\n|#\n\n';
-
-            expect(tableSerializer.serialize(tableDoc)).toBe(expected);
-        },
-    );
-
     it('should serialize alignment and background in the same cell attributes', () => {
-        const {markupParser: tableParser, serializer: tableSerializer} = new ExtensionsManager({
-            extensions: (builder) =>
-                builder.use(BaseSchemaSpecs, {}).use(YfmTableSpecs, {newCellAlignSyntax: true}),
-        }).buildDeps();
         const tableDoc = doc(
             table(
                 tbody(
@@ -926,15 +919,11 @@ nested table
 
             `;
 
-        expect(tableSerializer.serialize(tableDoc)).toBe(expected);
-        expect(tableParser.parse(expected)).toMatchNodeJson(tableDoc);
+        expect(serializer.serialize(tableDoc)).toBe(expected);
+        expect(parser.parse(expected)).toMatchNodeJson(tableDoc);
     });
 
     it('should place cell attributes after a leading rowspan marker', () => {
-        const {markupParser: tableParser, serializer: tableSerializer} = new ExtensionsManager({
-            extensions: (builder) =>
-                builder.use(BaseSchemaSpecs, {}).use(YfmTableSpecs, {newCellAlignSyntax: true}),
-        }).buildDeps();
         const tableDoc = doc(
             table(
                 tbody(
@@ -974,8 +963,8 @@ nested table
 
             `;
 
-        expect(tableSerializer.serialize(tableDoc)).toBe(expected);
-        expect(tableParser.parse(expected)).toMatchNodeJson(tableDoc);
+        expect(serializer.serialize(tableDoc)).toBe(expected);
+        expect(parser.parse(expected)).toMatchNodeJson(tableDoc);
     });
 
     it.each([
@@ -1018,19 +1007,12 @@ nested table
     ])(
         'should serialize and parse alignment in cells containing $name',
         ({content, expectedMarkup}) => {
-            const {markupParser: tableParser, serializer: tableSerializer} = new ExtensionsManager({
-                extensions: (builder) =>
-                    builder
-                        .use(BaseSchemaSpecs, {})
-                        .use(BlockquoteSpecs)
-                        .use(YfmTableSpecs, {newCellAlignSyntax: true}),
-            }).buildDeps();
             const expectedDoc = doc(
                 table(tbody(tr(td({[YfmTableAttr.CellAlign]: 'cell-align-center'}, content)))),
             );
 
-            expect(tableSerializer.serialize(expectedDoc)).toBe(expectedMarkup);
-            expect(tableParser.parse(expectedMarkup)).toMatchNodeJson(expectedDoc);
+            expect(serializer.serialize(expectedDoc)).toBe(expectedMarkup);
+            expect(parser.parse(expectedMarkup)).toMatchNodeJson(expectedDoc);
         },
     );
 
@@ -1039,9 +1021,7 @@ nested table
         (preserveEmptyRows) => {
             const {markupParser: tableParser, serializer: tableSerializer} = new ExtensionsManager({
                 extensions: (builder) =>
-                    builder
-                        .use(BaseSchemaSpecs, {preserveEmptyRows})
-                        .use(YfmTableSpecs, {newCellAlignSyntax: true}),
+                    builder.use(BaseSchemaSpecs, {preserveEmptyRows}).use(YfmTableSpecs, {}),
             }).buildDeps();
             const markup = dd`
             #|
@@ -1119,7 +1099,7 @@ nested table
                     builder
                         .use(BaseSchemaSpecs, {preserveEmptyRows: true})
                         .use(BlockquoteSpecs)
-                        .use(YfmTableSpecs, {newCellAlignSyntax: true}),
+                        .use(YfmTableSpecs, {}),
             }).buildDeps();
             const markup = dd`
             #|
@@ -1173,7 +1153,7 @@ nested table
         },
     );
 
-    it('should preserve cell-align', () => {
+    it('should read a legacy alignment on a separate line', () => {
         const markup = `
 #|
 ||
@@ -1186,7 +1166,7 @@ cell11
 
 `.trimStart();
 
-        same(
+        parse(
             markup,
             doc(
                 table(

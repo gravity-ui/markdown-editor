@@ -1,4 +1,0 @@
-{
-  "extends": "./tsconfig.latex2.json",
-  "include": ["package/*.types.ts"]
-}

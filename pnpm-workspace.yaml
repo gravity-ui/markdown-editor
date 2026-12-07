@@ -14,7 +14,7 @@ catalog:
 
 catalogs:
   peers:
-    'highlight.js': ^11.8.0
+    'highlight.js': ^11.11.1
     katex: ^0.16.9
     lowlight: 3.3.0
     markdown-it: ^15.0.3

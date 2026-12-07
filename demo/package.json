@@ -47,7 +47,7 @@
     "@gravity-ui/markdown-viewer-yfm-page-constructor-extension": "workspace:*",
     "@gravity-ui/page-constructor": "catalog:peer-gravity",
     "@gravity-ui/uikit": "catalog:peer-gravity",
-    "highlight.js": "^11.11.1",
+    "highlight.js": "catalog:peers",
     "lowlight": "catalog:peers",
     "markdown-it": "catalog:peers"
   },

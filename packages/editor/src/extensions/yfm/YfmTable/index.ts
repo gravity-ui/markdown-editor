@@ -21,7 +21,7 @@ export {
     yfmTableCellType,
 } from './YfmTableSpecs';
 
-// TODO [MAJOR]: enable by default and remove options: headerRows, cellBackground
+// TODO [MAJOR]: enable headerRows by default and remove the option
 
 export type YfmTableOptions = YfmTableSpecsOptions & {
     /**
@@ -43,14 +43,6 @@ export type YfmTableOptions = YfmTableSpecsOptions & {
      * @default false
      */
     headerRows?: boolean;
-    /**
-     * Enables cell background color picker for table cells.
-     * The `controls` property must also be `true`.
-     *
-     * Available with @diplodoc/transform v4.75.0 or higher.
-     * @default false
-     */
-    cellBackground?: boolean;
 };
 
 export const YfmTable: ExtensionWithOptions<YfmTableOptions> = (builder, options) => {
@@ -81,7 +73,6 @@ export const YfmTable: ExtensionWithOptions<YfmTableOptions> = (builder, options
             yfmTableControlsPlugins({
                 dndEnabled: options.dnd !== false,
                 headerRowsEnabled: options.headerRows === true,
-                cellBackgroundEnabled: options.cellBackground === true,
                 cellSelectionEnabled: builder.context.get('tableCellSelection') === true,
             })(deps),
         );

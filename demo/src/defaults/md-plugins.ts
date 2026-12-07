@@ -95,8 +95,6 @@ export function getPlugins(
             plugin: (md, opts) =>
                 yfmTable(md, {
                     ...opts,
-                    table_ignoreSplittersInBlockCode: true,
-                    table_ignoreSplittersInInlineCode: true,
                     table_ignoreSplittersInBlockMath: options.table_ignoreSplittersInBlockMath,
                     table_ignoreSplittersInInlineMath: options.table_ignoreSplittersInInlineMath,
                 }),

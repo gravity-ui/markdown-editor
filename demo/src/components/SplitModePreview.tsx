@@ -94,7 +94,6 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
     );
     const [result, setResult] = useState<{
         html: string;
-        failed?: boolean;
         meta?: {script?: string[]; style?: string[]};
         source: MarkupString;
     }>({html: '', source: ''});
@@ -102,42 +101,26 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
     useDebounce(
         () => {
             const source = getValue();
-            try {
-                const {result: document} = transform(source, {
-                    allowHTML,
-                    breaks,
-                    linkify,
-                    linkifyTlds,
-                    highlighter: previewHighlighter,
-                    pluginConfiguration: {plugins: mdPlugins},
-                });
-                const html = needToSanitizeHtml
-                    ? sanitize(document.html, undefined, {
-                          cssWhiteList: document.additionalOptionsCssWhiteList,
-                      })
-                    : document.html;
-                setResult({html, meta: document.meta, source});
-            } catch (error) {
-                console.error(error);
-                setResult({html: '', source, failed: true});
-            }
+            const {result: document} = transform(source, {
+                allowHTML,
+                breaks,
+                linkify,
+                linkifyTlds,
+                highlighter: previewHighlighter,
+                pluginConfiguration: {plugins: mdPlugins},
+            });
+            const html = needToSanitizeHtml
+                ? sanitize(document.html, undefined, {
+                      cssWhiteList: document.additionalOptionsCssWhiteList,
+                  })
+                : document.html;
+            setResult({html, meta: document.meta, source});
         },
         200,
         [props],
     );
 
     const yfmHtmlBlockConfig = useYfmHtmlBlockStyles();
-
-    if (result.failed) {
-        return (
-            <pre
-                data-qa="demo-md-preview"
-                className={cnYFM({'no-list-reset': true}, 'demo-preview')}
-            >
-                {result.source}
-            </pre>
-        );
-    }
 
     return (
         <GalleryProvider>
