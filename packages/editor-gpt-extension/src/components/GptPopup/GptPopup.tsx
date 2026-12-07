@@ -1,7 +1,6 @@
 import {useRef} from 'react';
 
 import {flip, offset, shift, size} from '@floating-ui/react';
-import {cn} from '@gravity-ui/markdown-editor';
 import {Popup, type PopupProps} from '@gravity-ui/uikit';
 
 import {gptPopupPlacement} from '../../constants';
@@ -9,7 +8,7 @@ import type {CommonAnswer, GptDialogProps} from '../../types';
 import {GptDialog} from '../GptDialog';
 import {GptPromptRefContext} from '../GptDialog/focus';
 
-import './GptPopup.scss';
+import {cnGptPopup} from './classname';
 
 const middlewares = [
     offset(4),
@@ -25,8 +24,6 @@ const middlewares = [
         },
     }),
 ];
-
-export const cnGptPopup = cn('gpt-popup');
 
 type Props<A extends CommonAnswer, P> = GptDialogProps<A, P> & Pick<PopupProps, 'anchorElement'>;
 

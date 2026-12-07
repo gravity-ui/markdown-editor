@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import {type ReactElement, createElement} from 'react';
 
-import {Schema} from '@gravity-ui/markdown-editor/pm/model';
-import {EditorState, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {Schema} from '@gravity-ui/markdown-editor/pm/model.js';
+import {EditorState, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {ThemeProvider} from '@gravity-ui/uikit';
 import {createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';

@@ -6,7 +6,7 @@ import {
     ViewPlugin,
     type ViewUpdate,
     WidgetType,
-} from '@gravity-ui/markdown-editor/cm/view';
+} from '@gravity-ui/markdown-editor/cm/view.js';
 
 import {WIDGET_DECO_CLASS_NAME} from '../constants';
 import type {MarkupGptHost} from '../host';

@@ -1,7 +1,7 @@
-import {Slice} from '@gravity-ui/markdown-editor/pm/model';
-import type {EditorState, PluginView} from '@gravity-ui/markdown-editor/pm/state';
-import {TextSelection} from '@gravity-ui/markdown-editor/pm/state';
-import type {Decoration, EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {Slice} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {EditorState, PluginView} from '@gravity-ui/markdown-editor/pm/state.js';
+import {TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
+import type {Decoration, EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 
 import {GptPopup} from '../../../components/GptPopup/GptPopup';
 import {WIDGET_DECO_CLASS_NAME, WIDGET_DECO_SPEC_FLAG} from '../../../constants';
@@ -10,10 +10,6 @@ import type {CommonAnswer, GptDialogProps} from '../../../types';
 
 import type {GptWidgetMeta} from './plugin-key';
 import {pluginKey} from './plugin-key';
-
-import './view.scss';
-
-export {cnGptPopup} from '../../../components/GptPopup/GptPopup';
 
 export type GptWidgetDecoViewParams<
     AnswerData extends CommonAnswer = CommonAnswer,
