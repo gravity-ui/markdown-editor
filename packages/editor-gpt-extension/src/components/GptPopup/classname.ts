@@ -1,4 +1,4 @@
-import {cn} from '@gravity-ui/markdown-editor';
+import {cn} from '@gravity-ui/markdown-editor/_/classname.js';
 
 import './GptPopup.scss';
 

@@ -971,6 +971,9 @@ importers:
       '@types/react-dom':
         specifier: catalog:react
         version: 18.2.25
+      esbuild:
+        specifier: 'catalog:'
+        version: 0.28.2
       gulp-cli:
         specifier: 'catalog:'
         version: 3.1.0

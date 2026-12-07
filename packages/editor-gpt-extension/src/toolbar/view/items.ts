@@ -1,4 +1,4 @@
-import {ToolbarDataType} from '@gravity-ui/markdown-editor';
+import {ToolbarDataType} from '@gravity-ui/markdown-editor/_/toolbar/types.js';
 import gptIcon from '@gravity-ui/markdown-editor/_/icons/GPT.js';
 import type {ToolbarItemView} from '@gravity-ui/markdown-editor/toolbars';
 
