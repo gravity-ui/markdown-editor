@@ -52,7 +52,8 @@ export const markdownTableHtmlPasteRule: TagParseRule = {
     skip: true,
     getAttrs(table) {
         // Keep a partial body slice without adding a Markdown header.
-        table.replaceChildren(normalizeTable(table as HTMLTableElement));
+        if (!table.hasAttribute('data-pm-slice'))
+            table.replaceChildren(normalizeTable(table as HTMLTableElement));
         return null;
     },
 };
@@ -92,7 +93,17 @@ export const markdownTableHtmlPastePlugin = () => {
                 const source = findHtmlTable(sourceHtml);
                 if (!source?.standalone) return sourceHtml;
                 const {table} = source;
-                if (table.hasAttribute('data-pm-slice') || table.querySelector('[data-pm-slice]'))
+                const pmSlice = table.getAttribute('data-pm-slice');
+                if (
+                    table.parentElement?.closest('[data-pm-slice]') ||
+                    table.querySelector('[data-pm-slice]')
+                )
+                    return sourceHtml;
+                // Keep PM context and full tables. Skip the table wrapper only for a closed partial table.
+                if (
+                    pmSlice !== null &&
+                    (pmSlice !== '0 0 []' || (table.tHead && table.tBodies.length))
+                )
                     return sourceHtml;
                 table.setAttribute(MATRIX_PASTE_ATTRIBUTE, '');
                 return table.outerHTML;

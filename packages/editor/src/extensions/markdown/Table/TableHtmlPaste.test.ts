@@ -132,11 +132,16 @@ describe('Markdown table HTML paste', () => {
 
     it.each([
         ['mixed content', '<p>before</p><table><tr><td>A</td></tr></table>', true],
-        ['PM slice metadata', '<table data-pm-slice="0 0 []"><tr><td>A</td></tr></table>', true],
+        ['PM slice metadata', '<table data-pm-slice="1 1 []"><tr><td>A</td></tr></table>', true],
+        [
+            'a full PM table with an empty header',
+            '<table data-pm-slice="0 0 []"><thead><tr><th></th></tr></thead><tbody><tr><td>A</td></tr></tbody></table>',
+            true,
+        ],
         ['a disabled feature', '<table><tr><td>A</td></tr></table>', false],
         [
             'PM metadata with an old paste marker',
-            '<table data-md-table-paste data-pm-slice="0 0 []"><tbody><tr><td>A</td></tr></tbody></table>',
+            '<table data-md-table-paste data-pm-slice="0 0 -1 []"><tbody><tr><td>A</td></tr></tbody></table>',
             true,
         ],
     ])('should keep table HTML outside matrix normalization for %s', (_name, html, enabled) => {

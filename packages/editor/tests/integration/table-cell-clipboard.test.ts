@@ -92,6 +92,36 @@ describe('matrix clipboard integration', () => {
         },
     );
 
+    const spreadsheetRow = '<table><tr><td colspan="2">X</td><td>Y</td></tr></table>';
+    it.each([
+        [
+            'Google Sheets',
+            `<google-sheets-html-origin><style>td{}</style>${spreadsheetRow}</google-sheets-html-origin>`,
+        ],
+        ['Excel', `<html><head><style>td{}</style></head><body>${spreadsheetRow}</body></html>`],
+    ])('should paste one spreadsheet row from %s at its original width', (_name, html) => {
+        const editor = createEditor({
+            initialContent: '| A | B | C |\n| --- | --- | --- |\n| D | E | F |',
+            withYfm: false,
+        });
+        selectCells(editor, 0);
+        dispatchPasteEvent(editor.view, {[DataTransferType.Html]: html});
+
+        expect(cellTexts(editor)).toEqual(['X', '', 'Y', 'D', 'E', 'F']);
+    });
+
+    it('should paste a closed PM body cell without overwriting the row below', () => {
+        const editor = createEditor({
+            initialContent: '| A | B |\n| --- | --- |\n| C | D |',
+            withYfm: false,
+        });
+        selectCells(editor, 0);
+        editor.view.pasteHTML('<table data-pm-slice="0 0 []"><tr><td>X</td></tr></table>');
+
+        expect(cellTexts(editor)).toEqual(['X', 'B', 'C', 'D']);
+        expect(editor.view.state.selection.ranges).toHaveLength(1);
+    });
+
     it.each(['html', 'json', 'markup'] as const)(
         'should use the final transformed %s slice exactly once',
         (format) => {
@@ -864,13 +894,15 @@ describe('matrix clipboard integration', () => {
         setTableMetadata(editor);
         const {schema} = editor.view.state;
         const row = schema.node('tr', null, schema.node('td', null, schema.text('changed')));
-        editor.view.setProps({
-            transformCopied: () => new Slice(Fragment.from(schema.node('tbody', null, row)), 0, 0),
-        });
+        const slice = new Slice(Fragment.from(schema.node('tbody', null, row)), 0, 0);
+        const clipboardTextSerializer = vi.fn(() => 'CUSTOM TEXT');
+        editor.view.setProps({transformCopied: () => slice, clipboardTextSerializer});
         selectCells(editor, 0);
         const data = copySelection(editor);
 
         const payload = JSON.parse(data.getData(DataTransferType.Metadata)).tableMatrix;
+        expect(clipboardTextSerializer).toHaveBeenCalledExactlyOnceWith(slice, editor.view);
+        expect(data.getData(DataTransferType.Text)).toBe('CUSTOM TEXT');
         expect(payload.slice.content[0].type).toBe('table');
         expect(payload.slice.content[0].attrs.payload).toBeNull();
         expect(payload.rect).toEqual({top: 1, left: 0, bottom: 2, right: 1});
@@ -1183,7 +1215,7 @@ describe('matrix clipboard integration', () => {
     });
 
     it.each([false, true])(
-        'should keep the file handler available with a matrix: %s',
+        'should upload a clipboard file only when no HTML table is pasted (table: %s)',
         (withMatrix) => {
             const pasteFileHandler = vi.fn();
             const editor = createEditor({pasteFileHandler});
@@ -1191,12 +1223,14 @@ describe('matrix clipboard integration', () => {
             const data = new DataTransferMock();
             const file = new File(['image'], 'example.png', {type: 'image/png'});
             Object.defineProperty(data, 'files', {value: [file]});
-            if (withMatrix)
+            if (withMatrix) {
                 data.setData(DataTransferType.Html, '<table><tr><td>X</td></tr></table>');
+                data.setData(DataTransferType.Text, 'X');
+            }
 
             editor.view.dispatchEvent(new ClipboardEventMock('paste', {clipboardData: data}));
 
-            expect(pasteFileHandler).toHaveBeenCalledExactlyOnceWith(file);
+            expect(pasteFileHandler.mock.calls).toEqual(withMatrix ? [] : [[file]]);
             expect(cellTexts(editor)).toEqual(
                 withMatrix ? ['X', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D'],
             );

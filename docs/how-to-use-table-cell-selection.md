@@ -23,13 +23,13 @@ Drag across cells or use Shift+click to select a rectangle. Read-only editors al
 
 Clearing keeps cell attributes and selection. Removing rows or columns places the cursor in a nearby cell; removing a table places it nearby. Each keyboard change has a separate Undo step. Spaces, images, lists and extra empty paragraphs are cleared before removal.
 
-Pasted cells stay selected, including in a separate table, so the next typed text replaces their content. With cell selection enabled, a pasted standalone 1×1 table stays a table.
+If the pasted cells form a rectangle, they stay selected, even in a separate table. Typing replaces their content. If the result has an irregular shape, typing continues in the first pasted cell. With cell selection enabled, a pasted standalone 1×1 table stays a table.
 
 For Markdown and YFM, source formatting after parsing overrides supported target properties; missing properties keep target values. New cells inherit formatting from the nearest original cell. New rows are data rows.
 
 YFM keeps pasted blocks; Markdown joins inline content with spaces and keeps column alignment. New columns use the last column alignment. Unsupported formatting and custom metadata may be lost between table types. If content or growth is not supported, Paste tries a separate source table after the target, if the schema and parent allow it. Otherwise, the document stays unchanged. Separate tables prefer their source format.
 
-A cursor in a Markdown cell or a YFM cell with one paragraph also supports table paste. For a YFM cell with several blocks, select cells or touch every block with a text selection. In such cells, partial text selections keep ordinary paste. Code and mixed content also use ordinary paste.
+A cursor in a Markdown cell or a YFM cell with one paragraph also supports table paste. For example, pasting a 1×1 table with `x` at `ab|cd` replaces the whole cell with `x`. For a YFM cell with several blocks, select cells or touch every block with a text selection. In such cells, partial text selections keep ordinary paste. Code and mixed content also use ordinary paste.
 
 If the source table type is unavailable, the editor tries clipboard HTML. When Markdown parses an HTML table, merged cells expand into separate cells with content only in the top-left cell. Paragraphs in each cell join with spaces.
 

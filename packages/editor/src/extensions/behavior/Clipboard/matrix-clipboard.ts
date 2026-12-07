@@ -36,9 +36,6 @@ export function matrixClipboard(options: MatrixClipboardOptions): Plugin {
                     if (!data || !getMatrixPasteTarget(view.state)) return false;
                     if (!pasteClipboardData(view, event, data, options)) return false;
                     event.preventDefault();
-                    if (options.pasteFileHandler) {
-                        for (const file of Array.from(data.files)) options.pasteFileHandler(file);
-                    }
                     return true;
                 },
             },
@@ -92,7 +89,7 @@ function pasteClipboardData(
             options.logger,
             options.serializer,
         );
-        if (slice) return pastePreparedSlice(view, event, slice);
+        if (slice) return pasteWithFiles(slice);
     }
 
     const html = data.getData(DataTransferType.Html);
@@ -109,7 +106,7 @@ function pasteClipboardData(
             data.getData(DataTransferType.Text),
             options.textParser,
         );
-        return slice ? pastePreparedSlice(view, event, slice) : false;
+        return slice ? pasteWithFiles(slice) : false;
     }
     let slice: Slice;
     try {
@@ -118,8 +115,17 @@ function pasteClipboardData(
         return false;
     }
     return slice.content.childCount === 1 && slice.content.firstChild?.type.spec.tableMatrix
-        ? pastePreparedSlice(view, event, slice)
+        ? pasteWithFiles(slice)
         : false;
+
+    function pasteWithFiles(source: Slice) {
+        pastePreparedSlice(view, event, source);
+        if (options.pasteFileHandler && data.files.length) {
+            event.preventDefault();
+            for (const file of Array.from(data.files)) options.pasteFileHandler(file);
+        }
+        return true;
+    }
 }
 
 function copyMatrix(

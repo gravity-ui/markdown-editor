@@ -102,10 +102,14 @@ export function serializeMatrixSelection(
         html: serializeMatrixHtml(
             source,
             schema,
-            type.spec.tableMatrix?.clipboard,
+            adapter.clipboard,
             view.someProp('clipboardSerializer'),
         ),
-        text: serializeMatrixText(source),
+        text:
+            view.someProp('clipboardTextSerializer', (serialize) => {
+                const logical = matrix.slice ?? matrixSourceSlice(type, source);
+                return logical && serialize(logical, view);
+            }) || serializeMatrixText(source),
         markup: serializer.serialize(schema.topNodeType.create(null, snapshot.table)),
     };
 }
@@ -113,20 +117,16 @@ export function serializeMatrixSelection(
 function getCopiedMatrix(selection: TableCellSelection, view: EditorView) {
     const source = extractTableMatrix(selection.geometry, selection.rect);
     const {type} = selection.geometry.table;
-    if (!source || !type.spec.tableMatrix) return null;
-    if (view.someProp('transformCopied')) {
-        const original = matrixSourceSlice(type, source);
-        if (!original) return null;
-        let slice = original;
-        view.someProp('transformCopied', (transform) => {
-            slice = inheritMatrixSliceOrigin(slice, transform(slice, view));
-        });
-        if (slice !== original) {
-            const matrix = readMatrixSlice(slice);
-            return matrix === 'invalid' ? null : matrix;
-        }
-    }
-    return {source, type};
+    if (!source) return null;
+    if (!view.someProp('transformCopied')) return {source, type, slice: null};
+    const original = matrixSourceSlice(type, source);
+    if (!original) return null;
+    let slice = original;
+    view.someProp('transformCopied', (transform) => {
+        slice = inheritMatrixSliceOrigin(slice, transform(slice, view));
+    });
+    const matrix = slice === original ? {source, type} : readMatrixSlice(slice);
+    return matrix && matrix !== 'invalid' ? {...matrix, slice} : null;
 }
 
 function serializeMatrixText(source: TableMatrixSource): string {

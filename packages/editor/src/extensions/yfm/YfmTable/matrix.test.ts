@@ -9,6 +9,7 @@ import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import {createMatrixCell, createMatrixTable} from 'src/table-utils/matrix/create';
 import {createBuildOrigin, serializeMatrixHtml} from 'src/table-utils/matrix/html';
 import {extractTableMatrix} from 'src/table-utils/matrix/source';
+import {TableDesc} from 'src/table-utils/table-desc';
 
 import {readValidMatrixSlice} from '../../../../tests/utils';
 
@@ -176,6 +177,26 @@ describe('YFM table matrix adapter', () => {
         ).toBe(true);
     });
 
+    it('should pad a short HTML row without moving cells covered by a span', () => {
+        const dom = document.createElement('div');
+        dom.innerHTML =
+            '<table><tr><td rowspan="2" colspan="2">A</td><td>B</td></tr>' +
+            '<tr><td>C</td></tr><tr><td>D</td></tr></table>';
+        const slice = new Slice(DOMParser.fromSchema(schema).parse(dom).content, 0, 0);
+
+        const source = readValidMatrixSlice(slice);
+        const snapshot = createMatrixTable(schema, yfmTableMatrix, source);
+        assert(snapshot);
+        const geometry = getTableGeometry(snapshot.table);
+        assert(geometry);
+        expect(geometry.cellAt(0, 0)?.rect).toEqual({top: 0, left: 0, bottom: 2, right: 2});
+        expect(geometry.cellAt(1, 2)?.node.textContent).toBe('C');
+        expect(snapshot.table.textContent).toBe('ABCD');
+        expect(snapshot.table.child(0).child(2).childCount).toBe(3);
+        const firstEmptyCell = source.table.child(0).child(2).child(1);
+        expect(TableDesc.create(source.table)?.getCellInfo(firstEmptyCell)?.column).toBe(1);
+    });
+
     it.each(['1001', '1500', '1000000000'])(
         'should refuse an unsupported colspan=%s before building geometry',
         (colspan) => {
@@ -210,9 +231,10 @@ describe('YFM table matrix adapter', () => {
         expect(source.cells).toHaveLength(1);
     });
 
-    it('should refuse padding that would add too many empty cells', () => {
+    it.each([1, 101])('should limit the number of padded cells with colspan=%i', (colspan) => {
+        const first = Array.from({length: 101 / colspan}, () => createCell({colspan}));
         const table = createTable([
-            createRow(...Array.from({length: 101}, () => createCell())),
+            createRow(...first),
             ...Array.from({length: 100}, () => createRow()),
         ]);
         expect(yfmTableClipboard.readSlice(new Slice(Fragment.from(table), 0, 0))).toBe('invalid');

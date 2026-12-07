@@ -1,6 +1,6 @@
 import {expect, test} from 'playwright/core';
 
-import {CopyAsTextEditor, TableCellSelection} from './TableCellSelection.helpers';
+import {CopyAsTextEditor, TableCellSelection} from '../utils/table-cell-test-editors';
 
 const markup = `
 | Header A | Header B |

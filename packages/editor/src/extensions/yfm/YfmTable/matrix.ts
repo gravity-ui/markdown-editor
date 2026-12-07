@@ -1,10 +1,7 @@
 import {Fragment, type Node, type Schema, type Slice} from 'prosemirror-model';
 
-import {
-    MAX_ADDED_TABLE_CELLS,
-    type TableMatrixRowCell,
-    matrixFromRows,
-} from 'src/table-utils/matrix/rows';
+import {MAX_ADDED_TABLE_CELLS, placeTableCells} from 'src/table-utils/matrix/rows';
+import {normalizeTableMatrix} from 'src/table-utils/matrix/source';
 import {
     createTableRows,
     createTableSnapshot,
@@ -61,9 +58,8 @@ function readSlice(slice: Slice): MatrixSliceResult {
         table?.type.name !== YfmTableNode.Table
     )
         return null;
-    const repaired = repairTable(table);
-    if (!repaired || !yfmTableMatrix.read(repaired.node)) return 'invalid';
-    return repaired.source ?? readTableSource(repaired.node) ?? 'invalid';
+    const source = repairTable(table);
+    return source && yfmTableMatrix.read(source.table) ? source : 'invalid';
 }
 
 function createCellSpec(schema: Schema, input: TableMatrixCellInput) {
@@ -132,57 +128,71 @@ function spanAttribute(span: number, original: unknown): unknown {
     return span > 1 ? String(span) : null;
 }
 
-function repairTable(node: Node): {node: Node; source: TableMatrixSource | null} | null {
+function repairTable(node: Node): TableMatrixSource | null {
     if (node.childCount !== 1) return null;
     const body = node.child(0);
     if (body.type.name !== YfmTableNode.Body || !body.childCount) return null;
-    const rows = repairTableContent(body);
-    if (!rows) return null;
-    let result = rows === body ? node : node.copy(Fragment.from(rows));
+    const repaired = repairTableContent(body);
+    if (!repaired) return null;
     const headerRows = Math.max(
         0,
-        Math.min(rows.childCount, Math.floor(Number(node.attrs[YfmTableAttr.HeaderRows])) || 0),
+        Math.min(repaired.childCount, Math.floor(Number(node.attrs[YfmTableAttr.HeaderRows])) || 0),
     );
-    if (result.attrs[YfmTableAttr.HeaderRows] !== headerRows)
-        result = result.type.create(
-            {...result.attrs, [YfmTableAttr.HeaderRows]: headerRows},
-            result.content,
-            result.marks,
-        );
-    const source = readTableSource(result);
-    if (source && !hasSupportedYfmTableSize(result)) return null;
-    if (!source) {
-        let cellCount = 0;
-        let width = 1;
-        rows.forEach((row) => {
-            cellCount += row.childCount;
-            width = Math.max(width, row.childCount);
-        });
-        const addedCells = width * rows.childCount - cellCount;
-        if (!Number.isSafeInteger(addedCells) || addedCells > MAX_ADDED_TABLE_CELLS) return null;
-        const repairedRows: Node[] = [];
-        rows.forEach((row) => {
-            const cells: Node[] = [];
-            row.forEach((cell) =>
-                cells.push(
-                    cell.type.create(
-                        {...cell.attrs, [YfmTableAttr.Rowspan]: null, [YfmTableAttr.Colspan]: null},
-                        cell.content,
-                        cell.marks,
-                    ),
-                ),
-            );
-            while (cells.length < width)
-                cells.push(node.type.schema.nodes[YfmTableNode.Cell].createAndFill()!);
-            repairedRows.push(row.copy(Fragment.from(cells)));
-        });
-        result = result.copy(Fragment.from(rows.copy(Fragment.from(repairedRows))));
+    if (headerRows === node.attrs[YfmTableAttr.HeaderRows])
+        return fitRows(repaired === body ? node : node.copy(Fragment.from(repaired)));
+    const attrs = {...node.attrs, [YfmTableAttr.HeaderRows]: headerRows};
+    return fitRows(node.type.create(attrs, repaired, node.marks));
+}
+
+function fitRows(original: Node): TableMatrixSource | null {
+    let table = original;
+    const body = table.child(0);
+    const rows = body.content.content.map((row) => row.content.content);
+    let grid = placeTableCells(rows, cellSpans);
+    if (grid && !hasSupportedYfmTableSize(table)) return null;
+    const occupied = rows.map((row) => (grid ? 0 : row.length));
+    for (const {rect} of grid?.cells ?? []) {
+        for (let row = rect.top; row < rect.bottom; row++) {
+            occupied[row] += rect.right - rect.left;
+        }
     }
-    return {node: result, source};
+    const width = occupied.reduce((max, value) => Math.max(max, value), 1);
+    const missing = occupied.reduce((sum, value) => sum + (width - value), 0);
+    if (!Number.isSafeInteger(missing) || missing > MAX_ADDED_TABLE_CELLS) return null;
+    const cellType = table.type.schema.nodes[YfmTableNode.Cell];
+    if (!grid || missing) {
+        const repaired: Node[] = [];
+        for (const [index, row] of rows.entries()) {
+            const cells = grid ? [...row] : row.map(removeSpans);
+            for (let column = occupied[index]; column < width; column++) {
+                const cell = cellType.createAndFill();
+                if (!cell) return null;
+                cells.push(cell);
+            }
+            rows[index] = cells;
+            repaired.push(body.child(index).copy(Fragment.from(cells)));
+        }
+        table = table.copy(Fragment.from(body.copy(Fragment.from(repaired))));
+        grid = placeTableCells(rows, cellSpans);
+        if (!grid || !hasSupportedYfmTableSize(table)) return null;
+    }
+    return normalizeTableMatrix({
+        table,
+        rows: rows.map((_, index) => index),
+        width: grid.width,
+        height: rows.length,
+        cells: grid.cells.map(({cell, rect}) => ({
+            rect,
+            node:
+                cell.type === cellType
+                    ? cell
+                    : cellType.create(cell.attrs, cell.content, cell.marks),
+        })),
+    });
 }
 
 function repairTableContent(node: Node): Node | null {
-    if (node.type.name === YfmTableNode.Table) return repairTable(node)?.node ?? null;
+    if (node.type.name === YfmTableNode.Table) return repairTable(node)?.table ?? null;
     if (node.type.name === YfmTableNode.Cell && !node.content.size)
         return node.type.createAndFill(node.attrs, undefined, node.marks);
     if (!node.content.size || node.inlineContent) return node;
@@ -198,26 +208,14 @@ function repairTableContent(node: Node): Node | null {
     return changed ? node.copy(Fragment.from(children)) : node;
 }
 
-function readTableSource(table: Node): TableMatrixSource | null {
-    const rows: TableMatrixRowCell[][] = [];
-    table.firstChild?.forEach((row) => {
-        const cells: TableMatrixRowCell[] = [];
-        row.forEach((node) => {
-            const cell =
-                node.type.name === YfmTableNode.Cell
-                    ? node
-                    : table.type.schema.nodes[YfmTableNode.Cell].create(
-                          node.attrs,
-                          node.content,
-                          node.marks,
-                      );
-            cells.push({
-                node: cell,
-                rowspan: readYfmSpan(node.attrs[YfmTableAttr.Rowspan]),
-                colspan: readYfmSpan(node.attrs[YfmTableAttr.Colspan]),
-            });
-        });
-        rows.push(cells);
-    });
-    return matrixFromRows(rows, {table, rows: rows.map((_, index) => index)});
+function cellSpans(node: Node) {
+    return {
+        rowspan: readYfmSpan(node.attrs[YfmTableAttr.Rowspan]),
+        colspan: readYfmSpan(node.attrs[YfmTableAttr.Colspan]),
+    };
+}
+
+function removeSpans(cell: Node): Node {
+    const attrs = {...cell.attrs, [YfmTableAttr.Rowspan]: null, [YfmTableAttr.Colspan]: null};
+    return cell.type.create(attrs, cell.content, cell.marks);
 }
