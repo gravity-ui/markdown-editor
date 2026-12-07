@@ -11,10 +11,11 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {configure} from 'src/configure';
 import {Action, formatter} from 'src/shortcuts';
 
+import {DualModeEvents} from '../DualModeEvents';
 import {EditorImpl} from '../Editor';
 import {MarkdownEditorView, type MarkdownEditorViewProps} from '../MarkdownEditorView';
 import {MarkupCore} from '../markup/MarkupCore';
-import {createEditorRuntime} from '../shared/createEditorRuntime';
+import {createRuntimeWithEvents} from '../shared/createEditorRuntime';
 import type {MarkdownEditorMode} from '../types';
 import {WysiwygCore} from '../wysiwyg/WysiwygCore';
 import {BundlePreset} from '../wysiwyg-preset';
@@ -54,7 +55,7 @@ describe('contenteditableAttributes', () => {
         attributes: Record<string, string> = {},
         markupExtensions: Extension[] = [],
     ) {
-        const {options, events, markupState, getInitialMarkup} = createEditorRuntime({
+        const runtime = createRuntimeWithEvents(DualModeEvents, {
             preset: 'zero',
             experimental: {tabFocusMode: true},
             initial: {mode, markup: 'Initial content', toolbarVisible: false},
@@ -62,9 +63,9 @@ describe('contenteditableAttributes', () => {
                 extensions: (builder) =>
                     builder.use(BundlePreset, {
                         preset: 'zero',
-                        reactRenderer: options.renderStorage,
-                        directiveSyntax: options.directiveSyntax,
-                        tabFocusMode: options.tabFocusMode,
+                        reactRenderer: runtime.options.renderStorage,
+                        directiveSyntax: runtime.options.directiveSyntax,
+                        tabFocusMode: runtime.options.tabFocusMode,
                         searchPanel: false,
                         baseStyles: {attributes},
                     }),
@@ -77,11 +78,12 @@ describe('contenteditableAttributes', () => {
                 renderPreview: () => <div>Preview content</div>,
             },
         });
+        const {options, events, markupState, getInitialMarkup} = runtime;
         const editor = new EditorImpl(options, {
             events,
             markupState,
-            wysiwyg: new WysiwygCore(options, events, getInitialMarkup),
-            markup: new MarkupCore(options, events, getInitialMarkup),
+            wysiwyg: new WysiwygCore(options, events.wysiwyg.core, getInitialMarkup),
+            markup: new MarkupCore(options, events.markup.core, getInitialMarkup),
         });
         editors.push(editor);
         // Initialize the active engine before React subscribes to its render storage.

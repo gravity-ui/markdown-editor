@@ -30,6 +30,7 @@ import {MarkupPreviewContent} from './markup/preview/MarkupPreviewContent';
 import {usePreviewShortcut, usePreviewSubmit} from './markup/preview/hooks';
 import type {SettingItems} from './settings';
 import {SettingsLayout} from './settings/SettingsLayout';
+import {ModeEditorProvider} from './shared/ModeEditorProvider';
 import {TabFocusModeAnnouncer} from './shared/TabFocusModeAnnouncer';
 import {resolveContenteditableAttributes} from './shared/contenteditable-attributes';
 import type {ToolbarConfigs} from './toolbar/types';
@@ -301,7 +302,7 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
             settingsVisible === true ||
             (Array.isArray(settingsVisible) && settingsVisible.length > 0);
 
-        return (
+        const view = (
             <ErrorBoundary
                 onError={(e) => {
                     globalLogger.error(e);
@@ -372,6 +373,11 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
                 </div>
                 {editor.tabFocusModeEnabled && <TabFocusModeAnnouncer editor={editor} />}
             </ErrorBoundary>
+        );
+        return (
+            <ModeEditorProvider wysiwyg={editor.wysiwygApi} markup={editor.markupApi}>
+                {view}
+            </ModeEditorProvider>
         );
     },
 );

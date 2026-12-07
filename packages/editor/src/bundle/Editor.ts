@@ -8,14 +8,17 @@ import type {Logger2} from 'src/logger';
 import type {Editor as MarkupEditor} from 'src/markup/editor';
 import type {ReactRenderStorage, RenderStorage} from 'src/modules/react-renderer';
 import type {DirectiveSyntaxContext} from 'src/utils/directive';
-import type {Listener, SafeEventEmitter} from 'src/utils/event-emitter';
+import type {Listener} from 'src/utils/event-emitter';
 import type {TabFocusMode, TabFocusModeState} from 'src/utils/tab-focus-mode';
 import type {FileUploadHandler} from 'src/utils/upload';
 
+import type {DualModeEvents} from './DualModeEvents';
 import type {ChangeEditorModeOptions, MarkdownEditorInstance} from './editor-public-types';
 import type {EventMap, ToolbarActionData} from './events';
 import type {MarkupEditorHost, MarkupPreviewHost} from './markup/editor-host';
+import type {MarkdownMarkupEditorInstance} from './markup/public/types';
 import type {EditorEventMap as EventMapInt} from './shared/events';
+import {createMarkupEditorApi, createWysiwygEditorApi} from './shared/mode-editor-api';
 import type {EditorMarkupState, ModeCore, ModeCoreOptions} from './shared/types';
 import type {
     MarkdownEditorMode as EditorMode,
@@ -26,6 +29,7 @@ import type {
     MarkdownEditorSplitMode as SplitMode,
 } from './types';
 import type {WysiwygEditorHost} from './wysiwyg/editor-host';
+import type {MarkdownWysiwygEditorInstance} from './wysiwyg/public/types';
 
 export type {ToolbarActionData, EventMap, ChangeEditorModeOptions};
 
@@ -35,6 +39,8 @@ type EditorHosts = WysiwygEditorHost & MarkupEditorHost & MarkupPreviewHost;
 
 /** @internal */
 export interface EditorInt extends CommonEditor, EditorHosts {
+    readonly wysiwygApi: MarkdownWysiwygEditorInstance;
+    readonly markupApi: MarkdownMarkupEditorInstance;
     readonly currentMode: EditorMode;
     readonly toolbarVisible: boolean;
     readonly tabFocusMode: TabFocusMode;
@@ -78,14 +84,16 @@ export type EditorOptions = ModeCoreOptions &
 
 interface EditorRuntime {
     markupState: EditorMarkupState;
-    events: SafeEventEmitter<EventMapInt>;
+    events: DualModeEvents;
     wysiwyg: ModeCore<WysiwygEditor>;
     markup: ModeCore<MarkupEditor>;
 }
 
 /** @internal */
 export class EditorImpl implements EditorInt {
-    readonly #events: SafeEventEmitter<EventMapInt>;
+    readonly #events: DualModeEvents;
+    readonly wysiwygApi: MarkdownWysiwygEditorInstance;
+    readonly markupApi: MarkdownMarkupEditorInstance;
     readonly #wysiwygCore: ModeCore<WysiwygEditor>;
     readonly #markupCore: ModeCore<MarkupEditor>;
     #destroyed = false;
@@ -260,12 +268,12 @@ export class EditorImpl implements EditorInt {
         return this.#mobile;
     }
 
-    constructor(opts: EditorOptions, runtime: EditorRuntime) {
+    constructor(opts: EditorOptions, {events, wysiwyg, markup, markupState}: EditorRuntime) {
         const {logger} = opts;
 
-        this.#events = runtime.events;
-        this.#wysiwygCore = runtime.wysiwyg;
-        this.#markupCore = runtime.markup;
+        this.#events = events;
+        this.#wysiwygCore = wysiwyg;
+        this.#markupCore = markup;
 
         const {
             md = {},
@@ -285,7 +293,7 @@ export class EditorImpl implements EditorInt {
         this.#previewVisible = false;
         this.#renderPreview = markupConfig.renderPreview;
 
-        this.#markupState = runtime.markupState;
+        this.#markupState = markupState;
 
         this.#preset = opts.preset ?? 'full';
         this.#mdOptions = md;
@@ -300,6 +308,9 @@ export class EditorImpl implements EditorInt {
         this.#escapeConfig = opts.wysiwygConfig?.escapeConfig;
         this.#beforeEditorModeChange = experimental.beforeEditorModeChange;
         this.#mobile = mobile;
+
+        this.wysiwygApi = createWysiwygEditorApi(this, wysiwyg, events.wysiwyg.events);
+        this.markupApi = createMarkupEditorApi(this, markup, events.markup.events);
     }
 
     // ---> implements CodeEditor
@@ -384,22 +395,28 @@ export class EditorImpl implements EditorInt {
 
     changeToolbarVisibility(opts: {visible: boolean}): void {
         this.#toolbarVisible = opts.visible;
-        this.emit('rerender', null);
-        this.emit('change-toolbar-visibility', opts);
+        this.#events.emitAfterRerender(['change-toolbar-visibility', opts]);
     }
 
     changeSplitModeEnabled(opts: {splitModeEnabled: boolean}): void {
         if (this.#splitModeEnabled === opts.splitModeEnabled) return;
         this.#splitModeEnabled = opts.splitModeEnabled;
-        if (opts.splitModeEnabled && this.#previewVisible) this.setPreviewVisible(false);
-        else this.emit('rerender', null);
-        this.emit('change-split-mode-enabled', opts);
+        if (opts.splitModeEnabled && this.#previewVisible) {
+            this.#previewVisible = false;
+            this.#events.emitAfterRerender(
+                ['change-preview-visible', {visible: false}],
+                ['change-split-mode-enabled', opts],
+            );
+        } else {
+            this.#events.emitAfterRerender(['change-split-mode-enabled', opts]);
+        }
     }
 
     changePreviewVisible(visible = !this.#previewVisible): void {
         if (!this.#renderPreview || this.#splitModeEnabled) return;
         if (this.#previewVisible === visible) return;
-        this.setPreviewVisible(visible);
+        this.#previewVisible = visible;
+        this.#events.emitAfterRerender(['change-preview-visible', {visible}]);
     }
 
     focus(): void {
@@ -450,12 +467,6 @@ export class EditorImpl implements EditorInt {
         }
 
         return this.currentEditor.moveCursor(position);
-    }
-
-    private setPreviewVisible(visible: boolean): void {
-        this.#previewVisible = visible;
-        this.emit('rerender', null);
-        this.emit('change-preview-visible', {visible});
     }
 
     private moveCursorToLine(/** 0-based line number */ line: number): void {

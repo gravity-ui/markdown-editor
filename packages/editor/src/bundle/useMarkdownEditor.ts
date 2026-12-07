@@ -1,9 +1,10 @@
 import {useMemo} from 'react';
 
+import {DualModeEvents} from './DualModeEvents';
 import {EditorImpl} from './Editor';
 import type {MarkdownEditorInstance} from './editor-public-types';
 import {useMarkupCore} from './markup/useMarkupCore';
-import {createEditorRuntime} from './shared/createEditorRuntime';
+import {createRuntimeWithEvents} from './shared/createEditorRuntime';
 import {useEditorLifecycle} from './shared/useEditorLifecycle';
 import type {MarkdownEditorOptions} from './types';
 import {useWysiwygCore} from './wysiwyg/useWysiwygCore';
@@ -14,23 +15,15 @@ export function useMarkdownEditor(
     props: UseMarkdownEditorProps,
     deps: React.DependencyList = [],
 ): MarkdownEditorInstance {
-    const {
-        options: editorOptions,
-        events,
-        markupState: editorMarkupState,
-        getInitialMarkup,
-    } = useMemo(() => createEditorRuntime(props), deps);
-    const wysiwyg = useWysiwygCore(editorOptions, events, getInitialMarkup);
-    const markup = useMarkupCore(editorOptions, events, getInitialMarkup);
+    const {options, events, getInitialMarkup, markupState} = useMemo(
+        () => createRuntimeWithEvents(DualModeEvents, props),
+        deps,
+    );
+    const wysiwyg = useWysiwygCore(options, events.wysiwyg.core, getInitialMarkup);
+    const markup = useMarkupCore(options, events.markup.core, getInitialMarkup);
     const editor = useMemo(
-        () =>
-            new EditorImpl(editorOptions, {
-                events,
-                wysiwyg,
-                markup,
-                markupState: editorMarkupState,
-            }),
-        [editorOptions, events, wysiwyg, markup, editorMarkupState],
+        () => new EditorImpl(options, {events, markupState, wysiwyg, markup}),
+        [options, events, markupState, wysiwyg, markup],
     );
 
     useEditorLifecycle(editor);

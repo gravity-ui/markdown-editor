@@ -1,23 +1,25 @@
-import {Logger2, globalLogger} from 'src/logger';
+import {Logger2} from 'src/logger';
 import {ReactRenderStorage} from 'src/modules/react-renderer';
 import {DirectiveSyntaxContext} from 'src/utils/directive';
-import {SafeEventEmitter} from 'src/utils/event-emitter';
 import {TabFocusModeState} from 'src/utils/tab-focus-mode';
 
 import type {MarkdownEditorOptions} from '../types';
 
-import type {EditorEventMap} from './events';
+import {EditorEvents} from './events';
 import type {EditorMarkupState, ModeCoreOptions} from './types';
 
 /** @internal */
 export function createEditorRuntime(props: MarkdownEditorOptions) {
+    return createRuntimeWithEvents(EditorEvents, props);
+}
+
+/** @internal */
+export function createRuntimeWithEvents<T extends EditorEvents>(
+    Events: new (logger: Logger2.ILogger) => T,
+    props: MarkdownEditorOptions,
+) {
     const logger = props.logger ?? new Logger2();
-    const runtimeEvents = new SafeEventEmitter<EditorEventMap>({
-        onError: (error) => {
-            logger.error(error);
-            globalLogger.error(error);
-        },
-    });
+    const runtimeEvents = new Events(logger);
     const tabFocus =
         props.experimental?.tabFocusMode === true
             ? new TabFocusModeState(props.initial?.tabFocusMode, () => {

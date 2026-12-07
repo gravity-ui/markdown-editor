@@ -29,6 +29,9 @@ In a custom toolbar button, use `useMarkdownMarkupEditorContext()` to get this e
 Inside this view, `useMarkdownWysiwygEditorContext()` returns `null` even if an outer editor provides that mode.
 To target another document, pass its editor to the button or wrap the button in its mode provider inside the view.
 
+The same button can read and edit the markup document inside a dual-mode view, even while WYSIWYG
+is active. See [Reuse a component across editor views](./how-to-customize-the-editor.md#reuse-a-component-across-editor-views).
+
 Set `experimental.tabFocusMode` to `true` to let users switch between indenting text
 and moving focus with Tab. To start with keyboard navigation, set `initial.tabFocusMode` to `'focus'`.
 
