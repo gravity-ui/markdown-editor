@@ -12,11 +12,11 @@ import {YfmTableAttr} from './YfmTableSpecs/const';
 
 const MAX_VIRTUAL_POSITIONS = 1_000_000;
 
-const cache = new WeakMap<Node, TableGeometry>();
+const cache = new WeakMap<Node, {geometry: TableGeometry; virtualPositions: number}>();
 
 export function createYfmTableGeometry(table: Node): TableGeometry | null {
     const cached = cache.get(table);
-    if (cached) return cached;
+    if (cached) return cached.geometry;
     if (!hasSupportedYfmTableSize(table)) return null;
     const desc = TableDesc.create(table);
     if (!desc) return null;
@@ -43,12 +43,15 @@ export function createYfmTableGeometry(table: Node): TableGeometry | null {
     const geometry = createTableGeometry(table, desc.cols, desc.rows, cells, (rect) =>
         copyRect(table, desc, rect),
     );
-    cache.set(table, geometry);
+    cache.set(table, {geometry, virtualPositions: desc.cols * desc.rows - cells.length});
 
     return geometry;
 }
 
-export function hasSupportedYfmTableSize(table: Node): boolean {
+export function hasSupportedYfmTableSize(table: Node, addedVirtualPositions = 0): boolean {
+    const limit = MAX_VIRTUAL_POSITIONS - addedVirtualPositions;
+    const cached = cache.get(table);
+    if (cached) return cached.virtualPositions <= limit;
     let positions = 0;
     let cells = 0;
     let valid = true;
@@ -70,7 +73,7 @@ export function hasSupportedYfmTableSize(table: Node): boolean {
             cells++;
         });
     });
-    return valid && Number.isSafeInteger(positions) && positions - cells <= MAX_VIRTUAL_POSITIONS;
+    return valid && Number.isSafeInteger(positions) && positions - cells <= limit;
 }
 
 export function readYfmSpan(value: unknown): number {
