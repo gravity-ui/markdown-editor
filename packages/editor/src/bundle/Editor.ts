@@ -5,7 +5,7 @@ import type {EditorView as PMEditorView} from 'prosemirror-view';
 import type {CommonEditor, MarkupString} from 'src/common';
 import type {EscapeConfig, WysiwygEditor} from 'src/core';
 import type {Logger2} from 'src/logger';
-import type {CodeEditor, Editor as MarkupEditor} from 'src/markup/editor';
+import type {Editor as MarkupEditor} from 'src/markup/editor';
 import type {ReactRenderStorage, RenderStorage} from 'src/modules/react-renderer';
 import type {DirectiveSyntaxContext} from 'src/utils/directive';
 import type {Listener, SafeEventEmitter} from 'src/utils/event-emitter';
@@ -14,6 +14,7 @@ import type {FileUploadHandler} from 'src/utils/upload';
 
 import type {ChangeEditorModeOptions, MarkdownEditorInstance} from './editor-public-types';
 import type {EventMap, ToolbarActionData} from './events';
+import type {MarkupEditorHost, MarkupPreviewHost} from './markup/editor-host';
 import type {EditorEventMap as EventMapInt} from './shared/events';
 import type {EditorMarkupState, ModeCore, ModeCoreOptions} from './shared/types';
 import type {
@@ -30,17 +31,16 @@ export type {ToolbarActionData, EventMap, ChangeEditorModeOptions};
 
 export type Editor = MarkdownEditorInstance;
 
+type EditorHosts = WysiwygEditorHost & MarkupEditorHost & MarkupPreviewHost;
+
 /** @internal */
-export interface EditorInt extends CommonEditor, WysiwygEditorHost, CodeEditor {
+export interface EditorInt extends CommonEditor, EditorHosts {
     readonly currentMode: EditorMode;
     readonly toolbarVisible: boolean;
     readonly tabFocusMode: TabFocusMode;
     readonly tabFocusModeEnabled: boolean;
     readonly splitModeEnabled: boolean;
-    readonly splitMode: SplitMode;
     readonly preset: EditorPreset;
-    readonly mdOptions: Readonly<MarkdownEditorMdOptions>;
-    readonly directiveSyntax: DirectiveSyntaxContext;
 
     /**
      * Used in demo for dev-tools.
@@ -51,11 +51,7 @@ export interface EditorInt extends CommonEditor, WysiwygEditorHost, CodeEditor {
     readonly currentEditor: CommonEditor;
     readonly markupEditor: MarkupEditor;
 
-    readonly fileUploadHandler?: FileUploadHandler;
-    readonly needToSetDimensionsForUploadedImages: boolean;
     readonly disableHTMLParsingInMd?: boolean;
-
-    readonly renderPreview?: RenderPreview;
 
     changeEditorMode(opts: ChangeEditorModeOptions): void;
 
@@ -395,16 +391,15 @@ export class EditorImpl implements EditorInt {
     changeSplitModeEnabled(opts: {splitModeEnabled: boolean}): void {
         if (this.#splitModeEnabled === opts.splitModeEnabled) return;
         this.#splitModeEnabled = opts.splitModeEnabled;
-        this.emit('rerender', null);
+        if (opts.splitModeEnabled && this.#previewVisible) this.setPreviewVisible(false);
+        else this.emit('rerender', null);
         this.emit('change-split-mode-enabled', opts);
     }
 
     changePreviewVisible(visible = !this.#previewVisible): void {
         if (!this.#renderPreview || this.#splitModeEnabled) return;
         if (this.#previewVisible === visible) return;
-        this.#previewVisible = visible;
-        this.emit('rerender', null);
-        this.emit('change-preview-visible', {visible});
+        this.setPreviewVisible(visible);
     }
 
     focus(): void {
@@ -455,6 +450,12 @@ export class EditorImpl implements EditorInt {
         }
 
         return this.currentEditor.moveCursor(position);
+    }
+
+    private setPreviewVisible(visible: boolean): void {
+        this.#previewVisible = visible;
+        this.emit('rerender', null);
+        this.emit('change-preview-visible', {visible});
     }
 
     private moveCursorToLine(/** 0-based line number */ line: number): void {

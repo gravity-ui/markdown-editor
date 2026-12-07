@@ -2,6 +2,7 @@ import type {CommonEditor} from 'src/common';
 import type {Receiver} from 'src/utils/event-emitter';
 
 import type {MarkdownEditorInstance} from '../editor-public-types';
+import type {MarkdownMarkupEditorInstance} from '../markup/public/types';
 import type {MarkdownWysiwygEditorInstance} from '../wysiwyg/public/types';
 
 import type {EditorEventMap} from './events';
@@ -29,6 +30,34 @@ export function createWysiwygEditorApi(
         get tabFocusMode() {
             return owner.tabFocusMode;
         },
+        setTabFocusMode: owner.setTabFocusMode.bind(owner),
+        on: events.on.bind(events),
+        off: events.off.bind(events),
+    };
+}
+
+/** @internal */
+export function createMarkupEditorApi(
+    owner: ModeOwner &
+        Pick<MarkdownMarkupEditorInstance, 'previewVisible' | 'changePreviewVisible'>,
+    core: ModeCore<CommonEditor>,
+    events: Receiver<EditorEventMap>,
+): MarkdownMarkupEditorInstance {
+    return {
+        ...createDocumentMethods(core),
+        get logger() {
+            return owner.logger;
+        },
+        get toolbarVisible() {
+            return owner.toolbarVisible;
+        },
+        get tabFocusMode() {
+            return owner.tabFocusMode;
+        },
+        get previewVisible() {
+            return owner.previewVisible;
+        },
+        changePreviewVisible: (visible) => owner.changePreviewVisible(visible),
         setTabFocusMode: owner.setTabFocusMode.bind(owner),
         on: events.on.bind(events),
         off: events.off.bind(events),

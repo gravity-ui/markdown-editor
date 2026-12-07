@@ -10,13 +10,12 @@ import {
 
 import {type QAProps, useToaster} from '@gravity-ui/uikit';
 import {ErrorBoundary} from 'react-error-boundary';
-import {useEnsuredForwardedRef, useKey, useUpdate} from 'react-use';
+import {useEnsuredForwardedRef, useUpdate} from 'react-use';
 
 import type {ClassNameProps} from '../classname';
 import {i18n} from '../i18n/bundle';
 import {globalLogger} from '../logger';
 import type {ToolbarsPreset} from '../modules/toolbars/types';
-import {isMac} from '../utils';
 import type {TabFocusMode} from '../utils/tab-focus-mode';
 
 import type {EditorInt} from './Editor';
@@ -27,6 +26,8 @@ import {WysiwygEditorView} from './WysiwygEditorView';
 import {useMarkdownEditorContext} from './context';
 import {cnEditorComponent} from './editor-classname';
 import type {MarkdownEditorInstance} from './editor-public-types';
+import {MarkupPreviewContent} from './markup/preview/MarkupPreviewContent';
+import {usePreviewShortcut, usePreviewSubmit} from './markup/preview/hooks';
 import type {SettingItems} from './settings';
 import {SettingsLayout} from './settings/SettingsLayout';
 import {TabFocusModeAnnouncer} from './shared/TabFocusModeAnnouncer';
@@ -128,15 +129,7 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
             editor.renderPreview && editorMode === 'markup' && !editor.splitModeEnabled,
         );
 
-        useKey(
-            (e) => canRenderPreview && isPreviewKeyDown(e),
-            (e) => {
-                e.preventDefault();
-                editor.changePreviewVisible();
-            },
-            {event: 'keydown'},
-            [editorMode, editor, canRenderPreview],
-        );
+        usePreviewShortcut(editor, canRenderPreview);
 
         const settingsProps = {
             mode: editorMode,
@@ -171,12 +164,7 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
                 {showPreview ? (
                     <>
                         <div className={b('preview-wrapper')}>
-                            {editor.renderPreview?.({
-                                getValue: editor.getValue,
-                                mode: 'preview',
-                                md: editor.mdOptions,
-                                directiveSyntax: editor.directiveSyntax,
-                            })}
+                            <MarkupPreviewContent editor={editor} mode="preview" />
                         </div>
                         <SettingsLayout {...settingsProps} settingsVisible={settingsVisibleProp} />
                     </>
@@ -216,7 +204,6 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
                                 settingsVisible={areSettingsVisible}
                                 toolbarConfig={markupToolbarConfig}
                                 toolbarVisible={editor.toolbarVisible}
-                                splitMode={editor.splitMode}
                                 splitModeEnabled={editor.splitModeEnabled}
                                 hiddenActionsConfig={markupHiddenActionsConfig}
                                 className={b('editor', {mode: editorMode})}
@@ -279,8 +266,8 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
         const {
             autofocus,
             className,
-            enableSubmitInPreview = true,
-            hidePreviewAfterSubmit = false,
+            enableSubmitInPreview,
+            hidePreviewAfterSubmit,
             contenteditableAttributes,
             markupHiddenActionsConfig,
             markupToolbarConfig,
@@ -308,32 +295,7 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
 
         const toaster = useToaster();
 
-        useEffect(() => {
-            if (editor.previewVisible) {
-                divRef.current.focus();
-            }
-        }, [divRef, editor, editor.previewVisible]);
-
-        const showPreview = editor.previewVisible;
-
-        useKey(
-            (e) =>
-                Boolean(
-                    enableSubmitInPreview &&
-                    showPreview &&
-                    isWrapperFocused(divRef) &&
-                    isSubmitKeyDown(e),
-                ),
-            () => {
-                editor.emit('submit', null);
-
-                if (hidePreviewAfterSubmit) {
-                    editor.changePreviewVisible(false);
-                }
-            },
-            {event: 'keydown'},
-            [hidePreviewAfterSubmit, enableSubmitInPreview, showPreview, editor, divRef],
-        );
+        usePreviewSubmit(editor, divRef, {enableSubmitInPreview, hidePreviewAfterSubmit});
 
         const areSettingsVisible =
             settingsVisible === true ||
@@ -414,17 +376,3 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
     },
 );
 MarkdownEditorView.displayName = 'MarkdownEditorView';
-
-function isPreviewKeyDown(e: KeyboardEvent) {
-    const modKey = isMac() ? e.metaKey : e.ctrlKey;
-    return modKey && e.shiftKey && e.code === 'KeyP';
-}
-
-function isWrapperFocused(divRef: React.RefObject<HTMLDivElement>) {
-    return document.activeElement === divRef.current;
-}
-
-function isSubmitKeyDown(e: KeyboardEvent) {
-    const modKey = isMac() ? e.metaKey : e.ctrlKey;
-    return modKey && e.code === 'Enter';
-}

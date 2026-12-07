@@ -34,8 +34,11 @@ export const PlaygroundLayout: React.FC<PlaygroundLayoutProps> = function Playgr
     const {editor, devTools = true} = props;
 
     const forceRender = useUpdate();
+    const hasWysiwyg = 'currentMode' in editor || !('previewVisible' in editor);
     const wysiwygEditor =
-        !('currentMode' in editor) || editor.currentMode === 'wysiwyg' ? editor : undefined;
+        hasWysiwyg && (!('currentMode' in editor) || editor.currentMode === 'wysiwyg')
+            ? editor
+            : undefined;
     const view = useWysiwygEditorView(wysiwygEditor);
 
     useEditorHandle(editor);
@@ -80,11 +83,14 @@ export const PlaygroundLayout: React.FC<PlaygroundLayoutProps> = function Playgr
                     </div>
                 </StrictMode>
 
-                <hr />
-
-                <div className={b('preview')} style={{width: props.viewWidth ?? 'initial'}}>
-                    {wysiwygEditor && <MarkupOutput editor={wysiwygEditor} />}
-                </div>
+                {hasWysiwyg && (
+                    <>
+                        <hr />
+                        <div className={b('preview')} style={{width: props.viewWidth ?? 'initial'}}>
+                            {wysiwygEditor && <MarkupOutput editor={wysiwygEditor} />}
+                        </div>
+                    </>
+                )}
             </div>
         </div>
     );

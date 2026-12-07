@@ -7,9 +7,9 @@ import {globalLogger} from '../logger';
 import {ReactRendererComponent} from '../modules/react-renderer';
 import {useRenderTime} from '../react-utils/hooks';
 
-import type {EditorInt} from './Editor';
 import {MarkupEditorComponent} from './MarkupEditorComponent';
 import {ToolbarView} from './ToolbarView';
+import type {MarkupEditorHost} from './markup/editor-host';
 import {MarkupToolbarContextProvider} from './toolbar/markup/context';
 import type {MToolbarData, MToolbarItemData, ToolbarDisplay} from './toolbar/types';
 import type {MarkdownEditorSplitMode, MarkupContenteditableAttributes} from './types';
@@ -20,7 +20,7 @@ const b = cn('markup-editor');
 
 export type MarkupEditorViewProps = ClassNameProps &
     QAProps & {
-        editor: EditorInt;
+        editor: MarkupEditorHost;
         autofocus?: boolean;
         contenteditableAttributes?: MarkupContenteditableAttributes;
         toolbarConfig: MToolbarData;
@@ -28,6 +28,7 @@ export type MarkupEditorViewProps = ClassNameProps &
         toolbarVisible?: boolean;
         stickyToolbar?: boolean;
         toolbarClassName?: string;
+        // TODO(major): Remove splitMode and splitModeEnabled.
         splitMode?: MarkdownEditorSplitMode;
         splitModeEnabled: boolean;
         hiddenActionsConfig?: MToolbarItemData[];
@@ -101,4 +102,4 @@ export const MarkupEditorView = memo<MarkupEditorViewProps>((props) => {
         </div>
     );
 });
-MarkupEditorView.displayName = 'MarkdownMarkupEditorView';
+MarkupEditorView.displayName = 'MarkupEditorView';

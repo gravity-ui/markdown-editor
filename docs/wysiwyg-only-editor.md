@@ -26,7 +26,8 @@ Each editor can show one view at a time. Unmounting only the view keeps the text
 
 In a custom toolbar button, use `useMarkdownWysiwygEditorContext()` to get this editor.
 `useMarkdownEditorContext()` reads the nearest dual-mode provider, which may belong to another editor.
-If you share a button between modes, pass it a callback that uses the editor it should change.
+Inside this view, `useMarkdownMarkupEditorContext()` returns `null` even if an outer editor provides that mode.
+To target another document, pass its editor to the button or wrap the button in its mode provider inside the view.
 
 To change the toolbars, pass `toolbarsPreset` to the view. Start with `wysiwygToolbarsPresets`
 from `@gravity-ui/markdown-editor/toolbars`.
