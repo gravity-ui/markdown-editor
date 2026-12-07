@@ -45,7 +45,11 @@ export function useGptSession<A extends CommonAnswer, P>(options: SessionOptions
         options;
 
     const request = useCallback(
-        async (handler: SessionOptions<A, P>['onCustomPromptApply'], data: GptRequestData<P>) => {
+        async (
+            handler: SessionOptions<A, P>['onCustomPromptApply'],
+            data: GptRequestData<P>,
+            previousAnswer?: A,
+        ) => {
             // Synchronous guard also covers double clicks before React renders loading.
             if (!handler || cancelPending.current || !mounted.current) return;
             const current = ++revision.current;
@@ -70,9 +74,10 @@ export function useGptSession<A extends CommonAnswer, P>(options: SessionOptions
             }
             if (!mounted.current || current !== revision.current) return;
             cancelPending.current = undefined;
+            const visibleAnswer = answer ?? previousAnswer;
             if (failed) setState({status: 'error', request: data});
-            else if (answer === undefined) setState({status: 'idle', request: data});
-            else setState({status: 'success', request: data, answer});
+            else if (visibleAnswer === undefined) setState({status: 'idle', request: data});
+            else setState({status: 'success', request: data, answer: visibleAnswer});
             onUpdate?.(answer);
         },
         [onUpdate],
@@ -86,8 +91,10 @@ export function useGptSession<A extends CommonAnswer, P>(options: SessionOptions
         [markup, onPromptPresetClick, request],
     );
     const retry = useCallback(async () => {
-        if (state.request) await request(onTryAgain, state.request);
-    }, [onTryAgain, request, state.request]);
+        if (!state.request) return;
+        const previousAnswer = state.status === 'success' ? state.answer : undefined;
+        await request(onTryAgain, state.request, previousAnswer);
+    }, [onTryAgain, request, state]);
     const reset = useCallback(() => {
         invalidate();
         setState({status: 'idle'});

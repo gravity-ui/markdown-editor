@@ -196,6 +196,27 @@ describe('GPT session', () => {
         expect(options.onUpdate).toHaveBeenLastCalledWith({rawText: 'retried'});
     });
 
+    it('should keep the previous answer when retry returns undefined', async () => {
+        options.onPromptPresetClick = async () => ({rawText: 'original answer'});
+        options.onTryAgain = async () => undefined;
+        render();
+
+        await act(async () => {
+            await session.submitPreset('correct');
+        });
+        await act(async () => {
+            await session.retry();
+        });
+
+        expect(session.state).toMatchObject({
+            status: 'success',
+            answer: {rawText: 'original answer'},
+        });
+        expect(options.onUpdate).toHaveBeenLastCalledWith(undefined);
+        act(() => session.apply());
+        expect(options.onApplyResult).toHaveBeenCalledExactlyOnceWith('original answer');
+    });
+
     it('should return to idle for an undefined result and keep retry data', async () => {
         options.onPromptPresetClick = async () => undefined;
         render();
