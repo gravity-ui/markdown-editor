@@ -15,7 +15,6 @@ import {
     VideoSpecs,
     type VideoSpecsOptions,
     YfmConfigsSpecs,
-    type YfmConfigsSpecsOptions,
     YfmCutSpecs,
     type YfmCutSpecsOptions,
     YfmFileSpecs,
@@ -36,7 +35,6 @@ export type YfmSpecsPresetOptions = Omit<DefaultSpecsPresetOptions, 'heading' | 
     deflist?: DeflistSpecsOptions;
     video?: VideoSpecsOptions;
     imgSize?: ImgSizeSpecsOptions;
-    yfmConfigs?: YfmConfigsSpecsOptions;
     yfmCut?: YfmCutSpecsOptions;
     yfmNote?: YfmNoteSpecsOptions;
     yfmTable?: YfmTableSpecsOptions;
@@ -59,7 +57,7 @@ export const YfmSpecsPreset: ExtensionAuto<YfmSpecsPresetOptions> = (builder, op
         .use(ImgSizeSpecs, opts.imgSize ?? {})
         .use(MonospaceSpecs)
         .use(VideoSpecs, opts.video ?? {})
-        .use(YfmConfigsSpecs, opts.yfmConfigs ?? {})
+        .use(YfmConfigsSpecs)
         .use(YfmCutSpecs, opts.yfmCut ?? {})
         .use(YfmNoteSpecs, opts.yfmNote ?? {})
         .use(YfmFileSpecs)

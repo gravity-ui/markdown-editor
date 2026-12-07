@@ -15,3 +15,7 @@ You can use CSS variables to make editor contents fit your own needs
 
 The sticky toolbar's final `top` is the sum of `--g-md-toolbar-sticky-offset` and `--g-md-toolbar-sticky-top-gap`.
 Set `--g-md-toolbar-sticky-top-gap: 0px` to remove the extra space.
+
+### Markdown attributes
+
+The editor keeps generic Markdown attributes such as `Text{#anchor}` as text. YFM headings still accept explicit IDs such as `## Title {#anchor}`. Remove `wysiwygConfig.disableMarkdownAttrs` and the `attrs` and `disableAttrs` options from `yfmConfigs` when upgrading.

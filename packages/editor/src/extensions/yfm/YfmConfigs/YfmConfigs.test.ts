@@ -6,7 +6,7 @@ import {ExtensionsManager} from '#core';
 
 import {BaseNode, BaseSchemaSpecs} from '../../base/specs';
 
-import {YfmConfigsSpecs, type YfmConfigsSpecsOptions} from './YfmConfigsSpecs';
+import {YfmConfigsSpecs} from './YfmConfigsSpecs';
 
 describe('YfmConfigs extension', () => {
     it.each(['markupParser', 'textParser'] as const)('should ignore lint tokens in %s', (name) => {
@@ -23,47 +23,19 @@ describe('YfmConfigs extension', () => {
         expect(deps.serializer.serialize(doc)).toBe(markup);
     });
 
-    it('should apply attributes only to the markup parser', () => {
+    it('should keep generic attributes as text in both parsers', () => {
         const {markupParser, textParser} = createDeps();
-        const markup = 'text{#anchor}';
-        const doc = markupParser.parse(markup);
-        const textDoc = textParser.parse(markup);
-
-        expect(doc.firstChild?.attrs.id).toBe('anchor');
-        expect(doc.textContent).toBe('text');
-        expect(textDoc.firstChild?.attrs.id).toBeNull();
-        expect(textDoc.textContent).toBe(markup);
-    });
-
-    it('should allow only id by default', () => {
-        const {markupParser} = createDeps();
-        const doc = markupParser.parse('text{#anchor .custom}');
-
-        expect(doc.firstChild?.attrs.id).toBe('anchor');
-        expect(doc.firstChild?.attrs.class).toBeNull();
-    });
-
-    it('should use custom allowed attributes', () => {
-        const {markupParser} = createDeps({attrs: {allowedAttributes: ['class']}});
-        const doc = markupParser.parse('text{#anchor .custom}');
-
-        expect(doc.firstChild?.attrs.id).toBeNull();
-        expect(doc.firstChild?.attrs.class).toBe('custom');
-    });
-
-    it('should keep attribute markup when attributes are disabled', () => {
-        const {markupParser, textParser} = createDeps({disableAttrs: true});
-        const markup = 'text{#anchor}';
+        const markup = 'text{#anchor .custom}';
 
         for (const parser of [markupParser, textParser]) {
             const doc = parser.parse(markup);
-            expect(doc.firstChild?.attrs.id).toBeNull();
+            expect(doc.firstChild?.attrs).toMatchObject({id: null, class: null});
             expect(doc.textContent).toBe(markup);
         }
     });
 });
 
-function createDeps(options: YfmConfigsSpecsOptions = {}) {
+function createDeps() {
     return new ExtensionsManager({
         extensions: (builder) =>
             builder
@@ -72,6 +44,6 @@ function createDeps(options: YfmConfigsSpecsOptions = {}) {
                     ...prev,
                     attrs: {...prev.attrs, id: {default: null}, class: {default: null}},
                 }))
-                .use(YfmConfigsSpecs, options),
+                .use(YfmConfigsSpecs),
     }).buildDeps();
 }

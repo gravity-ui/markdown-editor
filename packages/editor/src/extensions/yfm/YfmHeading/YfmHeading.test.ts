@@ -7,7 +7,6 @@ import {createMarkupChecker} from '../../../../tests/sameMarkup';
 import {ExtensionsManager} from '../../../core';
 import {BaseNode, BaseSchemaSpecs} from '../../base/specs';
 import {BoldSpecs, boldMarkName, headingNodeName} from '../../markdown/specs';
-import {YfmConfigsSpecs} from '../specs';
 
 import {YfmHeadingAttr, YfmHeadingSpecs} from './YfmHeadingSpecs';
 
@@ -17,11 +16,7 @@ const {
     serializer,
 } = new ExtensionsManager({
     extensions: (builder) =>
-        builder
-            .use(BaseSchemaSpecs, {})
-            .use(YfmConfigsSpecs, {attrs: {allowedAttributes: ['id']}})
-            .use(YfmHeadingSpecs, {})
-            .use(BoldSpecs),
+        builder.use(BaseSchemaSpecs, {}).use(YfmHeadingSpecs, {}).use(BoldSpecs),
 }).buildDeps();
 
 const {doc, b, p, h, h1, h2, h3, h4, h5, h6} = builders<
@@ -67,7 +62,7 @@ describe('Heading extension', () => {
         same('###### six', doc(h6('six')));
     });
 
-    it('should parse haeding wiht marks', () => {
+    it('should parse a heading with marks', () => {
         same(
             '## heading with **bold** {#heading-with-bold}',
             doc(h2({[YfmHeadingAttr.Id]: 'heading-with-bold'}, 'heading with ', b('bold'))),
@@ -105,62 +100,7 @@ describe('Heading extension', () => {
         );
     });
 
-    describe('without markdown-it-attrs', () => {
-        const {
-            schema,
-            markupParser: parser,
-            serializer,
-        } = new ExtensionsManager({
-            extensions: (builder) =>
-                builder
-                    .use(BaseSchemaSpecs, {})
-                    .use(BoldSpecs)
-                    .use(YfmConfigsSpecs, {disableAttrs: true})
-                    .use(YfmHeadingSpecs, {}),
-        }).buildDeps();
-        const {same} = createMarkupChecker({parser, serializer});
-
-        const {doc, b, p, h} = builders<
-            'doc' | 'b' | 'p' | 'h' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6',
-            'b'
-        >(schema, {
-            doc: {nodeType: BaseNode.Doc},
-            b: {markType: boldMarkName},
-            p: {nodeType: BaseNode.Paragraph},
-            h: {nodeType: headingNodeName},
-        });
-
-        it('should parse headings with id', () => {
-            const markup = dd`
-            # h1 {#one}
-
-            ## h2 {#two}
-
-            ### h3 {#three}
-
-            #### h4 {#four}
-
-            ##### h5 {#five}
-
-            ###### h6 {#six}
-
-            para
-            `.trim();
-
-            same(
-                markup,
-                doc(
-                    h({[YfmHeadingAttr.Level]: 1, [YfmHeadingAttr.Id]: 'one'}, 'h1'),
-                    h({[YfmHeadingAttr.Level]: 2, [YfmHeadingAttr.Id]: 'two'}, 'h2'),
-                    h({[YfmHeadingAttr.Level]: 3, [YfmHeadingAttr.Id]: 'three'}, 'h3'),
-                    h({[YfmHeadingAttr.Level]: 4, [YfmHeadingAttr.Id]: 'four'}, 'h4'),
-                    h({[YfmHeadingAttr.Level]: 5, [YfmHeadingAttr.Id]: 'five'}, 'h5'),
-                    h({[YfmHeadingAttr.Level]: 6, [YfmHeadingAttr.Id]: 'six'}, 'h6'),
-                    p('para'),
-                ),
-            );
-        });
-
+    describe('custom heading IDs', () => {
         it('should parse id with dots', () => {
             const markup = dd`
             ## Heading2 {#heading.two}
