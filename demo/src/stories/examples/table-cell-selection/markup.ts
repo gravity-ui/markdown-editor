@@ -24,5 +24,5 @@ Second paragraph.
 ||
 |#
 
-End of tables.
+Paste a range in the bottom-right cell to grow the table, or paste it here.
 `;

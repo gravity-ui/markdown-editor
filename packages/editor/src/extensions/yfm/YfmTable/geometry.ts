@@ -6,18 +6,20 @@ import {
     type TableGeometry,
     createTableGeometry,
 } from 'src/table-utils/cell-selection/geometry';
-import {TableDesc} from 'src/table-utils/table-desc';
+import {MAX_COLSPAN, TableDesc} from 'src/table-utils/table-desc';
 
 import {YfmTableAttr} from './YfmTableSpecs/const';
 
-const cache = new WeakMap<TableDesc, TableGeometry>();
+const MAX_VIRTUAL_POSITIONS = 1_000_000;
+
+const cache = new WeakMap<Node, TableGeometry>();
 
 export function createYfmTableGeometry(table: Node): TableGeometry | null {
+    const cached = cache.get(table);
+    if (cached) return cached;
+    if (!hasSupportedYfmTableSize(table)) return null;
     const desc = TableDesc.create(table);
     if (!desc) return null;
-
-    const cached = cache.get(desc);
-    if (cached) return cached;
 
     const cells: MappedCell[] = [];
     desc.rowsDesc.forEach((row, top) => {
@@ -41,9 +43,41 @@ export function createYfmTableGeometry(table: Node): TableGeometry | null {
     const geometry = createTableGeometry(table, desc.cols, desc.rows, cells, (rect) =>
         copyRect(table, desc, rect),
     );
-    cache.set(desc, geometry);
+    cache.set(table, geometry);
 
     return geometry;
+}
+
+export function hasSupportedYfmTableSize(table: Node): boolean {
+    let positions = 0;
+    let cells = 0;
+    let valid = true;
+    table.lastChild?.forEach((row) => {
+        row.forEach((cell) => {
+            const colspan = readYfmSpan(cell.attrs[YfmTableAttr.Colspan]);
+            const rowspan = readYfmSpan(cell.attrs[YfmTableAttr.Rowspan]);
+            if (
+                !Number.isSafeInteger(colspan) ||
+                !Number.isSafeInteger(rowspan) ||
+                colspan < 1 ||
+                colspan > MAX_COLSPAN ||
+                rowspan < 1
+            ) {
+                valid = false;
+                return;
+            }
+            positions += colspan * rowspan;
+            cells++;
+        });
+    });
+    return valid && Number.isSafeInteger(positions) && positions - cells <= MAX_VIRTUAL_POSITIONS;
+}
+
+export function readYfmSpan(value: unknown): number {
+    if (value === null || value === undefined) return 1;
+    return typeof value === 'number' || (typeof value === 'string' && /^\d+$/.test(value.trim()))
+        ? Number(value)
+        : NaN;
 }
 
 function copyRect(table: Node, desc: TableDesc, {top, left, bottom, right}: CellRect): Node {

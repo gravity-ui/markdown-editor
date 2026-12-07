@@ -131,10 +131,14 @@ function serializeCellAttrs(node: Node | null, newCellAlignSyntax: boolean): str
     const cellBg = node?.attrs[YfmTableAttr.CellBg];
     const cellAlign = node?.attrs[YfmTableAttr.CellAlign];
 
-    if (typeof cellBg === 'string') attrs.push(`bg="${cellBg}"`);
+    if (typeof cellBg === 'string') attrs.push(`bg="${escapeQuotedAttr(cellBg)}"`);
     if (newCellAlignSyntax && typeof cellAlign === 'string' && cellAlign) {
-        attrs.push(`align="${cellAlign.replace(/^cell-align-/, '')}"`);
+        attrs.push(`align="${escapeQuotedAttr(cellAlign.replace(/^cell-align-/, ''))}"`);
     }
 
     return attrs.length ? `::{${attrs.join(' ')}}` : '';
+}
+
+function escapeQuotedAttr(value: string): string {
+    return value.replace(/["\\]/g, '\\$&');
 }
