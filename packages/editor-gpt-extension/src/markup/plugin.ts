@@ -1,4 +1,4 @@
-import {ReactRendererFacet} from '@gravity-ui/markdown-editor';
+import {ReactRendererFacet} from '@gravity-ui/markdown-editor/_/markup/codemirror/react-facet.js';
 import {
     Decoration,
     type DecorationSet,

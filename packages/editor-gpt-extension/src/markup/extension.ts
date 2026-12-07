@@ -8,14 +8,11 @@ import type {GptWidgetOptions} from '../types';
 import {runMarkupGpt} from './commands/gpt';
 import {mGptPlugin} from './plugin';
 
-export {mGptToolbarItem} from '../toolbar/markup/legacy';
-export {showMarkupGpt, hideMarkupGpt} from './commands/gpt';
-
 export function mGptExtension<
     AnswerData extends CommonAnswer = CommonAnswer,
     PromptData extends unknown = unknown,
->(props: GptWidgetOptions<AnswerData, PromptData>): Extension[] {
-    return [
+>(props: GptWidgetOptions<AnswerData, PromptData>) {
+    const extensions: Extension[] = [
         mGptPlugin(props).extension,
         keymap.of([
             {
@@ -24,4 +21,5 @@ export function mGptExtension<
             },
         ]),
     ];
+    return extensions;
 }

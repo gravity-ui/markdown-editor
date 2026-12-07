@@ -1,7 +1,7 @@
 import {useCallback} from 'react';
 
 import type {Parser, Serializer} from '@gravity-ui/markdown-editor/core';
-import {getReactRendererFromState} from '@gravity-ui/markdown-editor/extensions';
+import {getReactRendererFromState} from '@gravity-ui/markdown-editor/_/extensions/behavior/ReactRenderer/index.js';
 import {Slice} from '@gravity-ui/markdown-editor/pm/model.js';
 import type {EditorState, PluginView} from '@gravity-ui/markdown-editor/pm/state.js';
 import {TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
