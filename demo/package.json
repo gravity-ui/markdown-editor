@@ -35,6 +35,7 @@
     "@gravity-ui/components": "catalog:peer-gravity",
     "@gravity-ui/markdown-editor": "workspace:*",
     "@gravity-ui/markdown-editor-banner-extension": "workspace:*",
+    "@gravity-ui/markdown-editor-gpt-extension": "workspace:*",
     "@gravity-ui/markdown-editor-latex-extension": "workspace:*",
     "@gravity-ui/markdown-editor-page-constructor-extension": "workspace:*",
     "@gravity-ui/markdown-plugin-banner": "workspace:*",
@@ -86,8 +87,7 @@
     "typescript": "catalog:ts",
     "vitest": "catalog:testing",
     "url": "0.11.4",
-    "webpack": "^5.112.2",
-    "@gravity-ui/markdown-editor-gpt-extension": "workspace:*"
+    "webpack": "^5.112.2"
   },
   "nx": {
     "targets": {

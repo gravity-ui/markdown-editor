@@ -1,4 +1,5 @@
-import {keymap} from '@gravity-ui/markdown-editor/cm/view';
+import type {Extension} from '@gravity-ui/markdown-editor/cm/state.js';
+import {keymap} from '@gravity-ui/markdown-editor/cm/view.js';
 
 import type {CommonAnswer} from '../components/ErrorScreen/types';
 import {gptHotKeys} from '../constants';
@@ -13,7 +14,7 @@ export {showMarkupGpt, hideMarkupGpt} from './commands/gpt';
 export function mGptExtension<
     AnswerData extends CommonAnswer = CommonAnswer,
     PromptData extends unknown = unknown,
->(props: GptWidgetOptions<AnswerData, PromptData>) {
+>(props: GptWidgetOptions<AnswerData, PromptData>): Extension[] {
     return [
         mGptPlugin(props).extension,
         keymap.of([

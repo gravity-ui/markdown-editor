@@ -1,4 +1,4 @@
-import type {Command, EditorView} from '@gravity-ui/markdown-editor/cm/view';
+import type {Command, EditorView} from '@gravity-ui/markdown-editor/cm/view.js';
 
 import {HideMarkupGptEffect, ShowMarkupGptEffect} from '../effects';
 

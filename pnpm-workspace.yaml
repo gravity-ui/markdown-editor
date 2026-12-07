@@ -34,7 +34,7 @@ catalogs:
   peer-gravity:
     '@gravity-ui/components': 4.21.0
     '@gravity-ui/page-constructor': ^7.0.0
-    '@gravity-ui/uikit': 7.39.0
+    '@gravity-ui/uikit': 7.51.1
 
   ts:
     tslib: ^2.3.1

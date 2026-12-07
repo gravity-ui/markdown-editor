@@ -7,7 +7,7 @@ import {
     ViewPlugin,
     type ViewUpdate,
     WidgetType,
-} from '@gravity-ui/markdown-editor/cm/view';
+} from '@gravity-ui/markdown-editor/cm/view.js';
 
 import type {CommonAnswer} from '../components/ErrorScreen/types';
 import {WIDGET_DECO_CLASS_NAME} from '../constants';
