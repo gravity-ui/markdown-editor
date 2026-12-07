@@ -60,28 +60,26 @@ It covers `*.{js,jsx,mjs,ts,tsx,css,scss}` across the whole repository. Its outp
 
 ## Extensions
 
-An extension `Block` in `packages/editor/src/extensions/` has this layout:
+Use this block layout under `packages/editor/src/extensions/` or a standalone extension's `src/wysiwyg/extensions/`:
 
 ```
 Block/
+  Block.ts
   BlockSpecs/
-    index.ts
-    const.ts
     BlockSpecs.ts
+    const.ts
   BlockNodeView/
+    BlockNodeView.ts          # .tsx for a React node view
+    BlockNodeView.scss
     components/
-      <React components>
-    index.ts
-    BlockNodeView.ts
+  commands/
+    <command>.ts
   plugins/
     BlockPlugin/
-      index.ts
-      plugin.ts
-  Block.ts
-  index.ts
+      BlockPlugin.ts
 ```
 
-- `Block.ts` holds the extension; every `index.ts` only re-exports.
+- `Block.ts` holds the extension. Public entry points re-export from the defining files.
 - `BlockSpecs/` holds the schema, the parser and the serializer; `const.ts` holds node and attribute names. Actions and their names belong to the main extension.
 - Specs register a node with three calls: `addNodeSpec()`, `addMarkdownTokenParserSpec()` and `addNodeSerializerSpec()`; a mark with `addMarkSpec()`, `addMarkdownTokenParserSpec()` and `addMarkSerializerSpec()`. A NodeView or a mark view is registered in the main extension with `addNodeView()` or `addMarkView()`.
 - A NodeView is a class in `BlockNodeView/`; its React components live in `components/`.
@@ -89,7 +87,7 @@ Block/
 - CSS blocks and elements are kebab-case: `.g-md-some-block__some-element`. A NodeView block ends with `-nodeview`.
 - A set of named constants is a plain object with `as const`.
 - Each field of a public options type has a comment with its behavior and default.
-- A markup command lives in its own file in `markup/commands/`. A command that inserts a block calls `replaceOrInsertAfter()` from `packages/editor/src/markup/commands/helpers.ts`; other packages import it as `MarkupHelpers` from `@gravity-ui/markdown-editor`.
+- A markup command lives in its own file in `markup/commands/`. A command that inserts a block calls `replaceOrInsertAfter()` from `packages/editor/src/markup/commands/helpers.ts`. The standalone [markup command](examples/editor-example-extension/src/markup/commands/insertExample.ts) imports the helper directly so its entry can load without WYSIWYG or CSS.
 - An unused translation key is deleted.
 - A markdown-it plugin emits one token stream; extra data goes to `token.meta`.
 - A markdown-it plugin only parses. The serializer lives in the extension and writes through `state`.
@@ -108,6 +106,10 @@ Published `@gravity-ui/*` packages live directly in `packages/`. The npm name st
 - Examples: `packages/editor-banner-extension` and `packages/plugin-banner`.
 
 ## Package structure
+
+Use the private [editor extension](examples/editor-example-extension) and [markdown-it plugin](examples/plugin-example) as references when adding a block. Copy the parts the block needs. Keep each mode independently importable. Only the combined entry composes both modes.
+
+After building workspace dependencies, run `pnpm --filter @gravity-ui/markdown-editor-example-extension test:package` locally to check the built JavaScript and TypeScript entries.
 
 New editor packages split code by mode:
 
