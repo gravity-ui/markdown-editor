@@ -8,8 +8,8 @@ import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
 import {prepareMatrixCut} from 'src/table-utils/matrix/cut';
 import {findHtmlTable} from 'src/table-utils/matrix/html-table';
 import {prepareMatrixPaste} from 'src/table-utils/matrix/paste';
-import {insertPasteSlice, pastePreparedSlice} from 'src/table-utils/matrix/paste-slice';
-import {readMatrixSlice} from 'src/table-utils/matrix/slice';
+import {insertPasteSlice, setPasteMeta} from 'src/table-utils/matrix/paste-slice';
+import {inheritMatrixSliceOrigin, readMatrixSlice} from 'src/table-utils/matrix/slice';
 import {getMatrixPasteTarget} from 'src/table-utils/matrix/target';
 import {DataTransferType} from 'src/utils/clipboard';
 
@@ -34,28 +34,37 @@ export function matrixClipboard(options: MatrixClipboardOptions): Plugin {
                     }
                     const data = event.clipboardData;
                     if (!data || !getMatrixPasteTarget(view.state)) return false;
-                    if (!pasteClipboardData(view, event, data, options)) return false;
+                    if (!pasteClipboardData(view, event, data, options, this)) return false;
                     event.preventDefault();
                     return true;
                 },
             },
             handlePaste(view, _event, slice) {
-                if (!view.editable) return true;
-                const target = getMatrixPasteTarget(view.state);
-                if (!target) return false;
-                const matrix = readMatrixSlice(slice);
-                if (!matrix) return false;
-                const transaction =
-                    matrix === 'invalid'
-                        ? null
-                        : prepareMatrixPaste(view.state, matrix.source, target, options.logger);
-                if (transaction) dispatchMatrix(view, transaction, 'paste');
-                else if (target.kind === 'standalone' && canPasteTableNormally(slice))
-                    insertPasteSlice(view, slice);
-                return true;
+                return pasteMatrixSlice(view, slice, options);
             },
         },
     });
+}
+
+function pasteMatrixSlice(
+    view: EditorView,
+    slice: Slice,
+    options: MatrixClipboardOptions,
+    format?: DataTransferType,
+): boolean {
+    if (!view.editable) return true;
+    const target = getMatrixPasteTarget(view.state);
+    if (!target) return false;
+    const matrix = readMatrixSlice(slice);
+    if (!matrix) return false;
+    const transaction =
+        matrix === 'invalid'
+            ? null
+            : prepareMatrixPaste(view.state, matrix.source, target, options.logger);
+    if (transaction) dispatchMatrix(view, setPasteMeta(transaction, format));
+    else if (target.kind === 'standalone' && canPasteTableNormally(slice))
+        insertPasteSlice(view, slice, format);
+    return true;
 }
 
 function canPasteTableNormally(slice: Slice): boolean {
@@ -80,6 +89,7 @@ function pasteClipboardData(
     event: ClipboardEvent,
     data: DataTransfer,
     options: MatrixClipboardOptions,
+    plugin: Plugin,
 ): boolean {
     const payload = getClipboardMetadata(data, tableMatrixSection);
     if (payload) {
@@ -106,7 +116,7 @@ function pasteClipboardData(
             data.getData(DataTransferType.Text),
             options.textParser,
         );
-        return slice ? pasteWithFiles(slice) : false;
+        return slice ? pasteWithFiles(slice, DataTransferType.Text) : false;
     }
     let slice: Slice;
     try {
@@ -115,11 +125,21 @@ function pasteClipboardData(
         return false;
     }
     return slice.content.childCount === 1 && slice.content.firstChild?.type.spec.tableMatrix
-        ? pasteWithFiles(slice)
+        ? pasteWithFiles(slice, DataTransferType.Yfm)
         : false;
 
-    function pasteWithFiles(source: Slice) {
-        pastePreparedSlice(view, event, source);
+    function pasteWithFiles(source: Slice, format?: DataTransferType) {
+        let transformed = source;
+        view.someProp('transformPasted', (transform) => {
+            transformed = inheritMatrixSliceOrigin(transformed, transform(transformed, view));
+        });
+        // Keep plugin order and pass the chosen format to our own handler.
+        const handled = view.someProp('handlePaste', (handler) =>
+            handler === plugin.props.handlePaste
+                ? pasteMatrixSlice(view, transformed, options, format)
+                : handler(view, event, transformed),
+        );
+        if (!handled) insertPasteSlice(view, transformed, format);
         if (options.pasteFileHandler && data.files.length) {
             event.preventDefault();
             for (const file of Array.from(data.files)) options.pasteFileHandler(file);
@@ -145,7 +165,7 @@ function copyMatrix(
         if (cut && !transaction) return true;
         setClipboardData(event.clipboardData, result);
         if (transaction && (transaction.docChanged || !transaction.selection.eq(selection))) {
-            dispatchMatrix(view, transaction, 'cut');
+            dispatchMatrix(view, transaction.setMeta('uiEvent', 'cut'));
         }
     } catch {
         options.logger.warn('Cannot copy table matrix', {operation: cut ? 'cut' : 'copy'});
@@ -153,9 +173,9 @@ function copyMatrix(
     return true;
 }
 
-function dispatchMatrix(view: EditorView, transaction: Transaction, event: 'cut' | 'paste'): void {
+function dispatchMatrix(view: EditorView, transaction: Transaction): void {
     // Keep this operation separate from earlier edits in undo history.
-    view.dispatch(closeHistory(transaction.setMeta('uiEvent', event).scrollIntoView()));
+    view.dispatch(closeHistory(transaction.scrollIntoView()));
     // Close the group after all appended changes, before the next edit.
     // This empty transaction adds no undo step but calls onChange again.
     view.dispatch(closeHistory(view.state.tr));

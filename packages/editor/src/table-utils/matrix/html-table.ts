@@ -4,11 +4,14 @@ export function findHtmlTable(html: string): {table: HTMLTableElement; standalon
     container.innerHTML = html;
     const table = container.content.querySelector('table');
     if (!table) return null;
-    const root = onlyContent(container.content);
-    const standalone =
-        root === table ||
-        (root?.nodeName === 'GOOGLE-SHEETS-HTML-ORIGIN' && onlyContent(root) === table);
-    return {table, standalone};
+    let root = onlyContent(container.content);
+    while (
+        (root instanceof HTMLDivElement && !root.hasAttributes()) ||
+        root?.nodeName === 'GOOGLE-SHEETS-HTML-ORIGIN'
+    ) {
+        root = onlyContent(root);
+    }
+    return {table, standalone: root === table};
 }
 
 function onlyContent(parent: Node): Node | null {

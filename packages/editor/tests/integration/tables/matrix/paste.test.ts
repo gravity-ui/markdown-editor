@@ -353,39 +353,21 @@ describe('matrix paste', () => {
     it.each([10000, 10001])(
         'should limit new empty cells outside the paste area to 10000: %s',
         (extra) => {
-            const target = markupParser.parse('#|\n|| A ||\n|| B ||\n|#');
-            const cell = schema.node('yfm_td', null, schema.node('paragraph'));
-            const source = schema.nodes.yfm_table.create(
-                null,
-                schema.nodes.yfm_tbody.create(
-                    null,
-                    schema.nodes.yfm_tr.create(
-                        null,
-                        Array.from({length: extra + 1}, () => cell),
-                    ),
-                ),
-            );
-            const sourceGeometry = getTableGeometry(source);
-            assert(sourceGeometry);
-            const input = extractTableMatrix(sourceGeometry, {
-                top: 0,
-                left: 0,
-                bottom: 1,
-                right: extra + 1,
-            });
-            assert(input);
-            const state = matrixState(target, [1, 0]);
+            const rows = extra === 10000 ? 101 : 74;
+            const columns = 1 + extra / (rows - 1);
+            const target = `#|\n${'|| A ||\n'.repeat(rows)}|#`;
+            const source = `#|\n|| ${' | '.repeat(columns - 1)} ||\n|#`;
 
-            const tr = prepareMatrixPaste(state, input, resolveMatrixTarget(state.selection));
+            const tr = paste(source, target, [rows - 1, 0]);
             assert(tr);
 
             expect(tr.doc.childCount).toBe(extra === 10000 ? 1 : 2);
             if (extra === 10000) {
-                expect(getTableGeometry(tr.doc.child(0))?.width).toBe(10001);
-                expect(tr.selection.ranges).toHaveLength(10001);
+                expect(getTableGeometry(tr.doc.child(0))?.width).toBe(columns);
+                expect(tr.selection.ranges).toHaveLength(columns);
             } else {
-                expect(tr.doc.firstChild).toBe(target.firstChild);
-                expect(tr.doc.lastChild).toMatchNode(source);
+                expect(tr.doc.firstChild).toBe(tr.before.firstChild);
+                expect(tr.doc.lastChild).toMatchNode(markupParser.parse(source).child(0));
             }
             tr.doc.check();
         },

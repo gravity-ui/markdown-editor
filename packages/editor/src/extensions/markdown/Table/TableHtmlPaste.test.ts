@@ -134,6 +134,11 @@ describe('Markdown table HTML paste', () => {
         ['mixed content', '<p>before</p><table><tr><td>A</td></tr></table>', true],
         ['PM slice metadata', '<table data-pm-slice="1 1 []"><tr><td>A</td></tr></table>', true],
         [
+            'a PM slice wrapper',
+            '<div data-pm-slice="1 1 []"><table><tr><td>A</td></tr></table></div>',
+            true,
+        ],
+        [
             'a full PM table with an empty header',
             '<table data-pm-slice="0 0 []"><thead><tr><th></th></tr></thead><tbody><tr><td>A</td></tr></tbody></table>',
             true,

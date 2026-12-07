@@ -1,7 +1,7 @@
 import {type Attrs, Fragment, type Node, type NodeType} from 'prosemirror-model';
 
 import {type TableGeometryFactory, createTableGeometry} from '../cell-selection/geometry';
-import {hasCompleteTableGrid} from '../cell-selection/rect';
+import {contains, hasCompleteTableGrid} from '../cell-selection/rect';
 
 import {placeTableCells} from './rows';
 import {createTableRows, createTableSnapshot} from './structure';
@@ -102,7 +102,17 @@ function createGeometryReader(options: TableAdapterOptions): TableGeometryFactor
         if (!placed || !placed.width || placed.width * rows.length > 1_000_000) return null;
         const cells = placed.cells.map(({cell, rect}) => ({...cell, rect}));
         if (!hasCompleteTableGrid(cells, placed.width, rows.length)) return null;
-        const result = createTableGeometry(table, placed.width, rows.length, cells);
+        const result = createTableGeometry(table, placed.width, rows.length, cells, (rect) => {
+            const selected: Node[][] = Array.from({length: rect.bottom - rect.top}, () => []);
+            for (const cell of cells) {
+                if (contains(rect, cell.rect)) selected[cell.rect.top - rect.top].push(cell.node);
+            }
+            const selectedRows = selected.map((nodes, index) =>
+                container.child(rect.top + index).copy(Fragment.from(nodes)),
+            );
+            const copy = container.copy(Fragment.from(selectedRows));
+            return container === table ? copy : table.copy(Fragment.from(copy));
+        });
         cache.set(table, result);
         return result;
     };

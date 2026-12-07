@@ -110,17 +110,27 @@ describe('matrix clipboard integration', () => {
         expect(cellTexts(editor)).toEqual(['X', '', 'Y', 'D', 'E', 'F']);
     });
 
-    it('should paste a closed PM body cell without overwriting the row below', () => {
-        const editor = createEditor({
-            initialContent: '| A | B |\n| --- | --- |\n| C | D |',
-            withYfm: false,
-        });
-        selectCells(editor, 0);
-        editor.view.pasteHTML('<table data-pm-slice="0 0 []"><tr><td>X</td></tr></table>');
+    it.each(['wrapped HTML', 'a closed PM body cell'])(
+        'should paste %s without overwriting the row below',
+        (source) => {
+            const editor = createEditor({
+                initialContent: '| x | B |\n| --- | --- |\n| IMPORTANT | D |',
+                withYfm: false,
+            });
+            selectCells(editor, 0);
+            const row = '<tr><td>ONE</td></tr>';
+            if (source === 'wrapped HTML') {
+                dispatchPasteEvent(editor.view, {
+                    [DataTransferType.Html]: `<div><table>${row}</table></div>`,
+                });
+            } else {
+                editor.view.pasteHTML(`<table data-pm-slice="0 0 []">${row}</table>`);
+            }
 
-        expect(cellTexts(editor)).toEqual(['X', 'B', 'C', 'D']);
-        expect(editor.view.state.selection.ranges).toHaveLength(1);
-    });
+            expect(cellTexts(editor)).toEqual(['ONE', 'B', 'IMPORTANT', 'D']);
+            expect(editor.view.state.selection.ranges).toHaveLength(1);
+        },
+    );
 
     it.each(['html', 'json', 'markup'] as const)(
         'should use the final transformed %s slice exactly once',
@@ -177,7 +187,7 @@ describe('matrix clipboard integration', () => {
         const editor = createEditor({initialContent: ''});
         dispatchPasteEvent(editor.view, {
             [DataTransferType.Html]:
-                '<p>before</p><table><tr><td>cell</td></tr></table><p>after</p>',
+                '<div><p>before</p><table><tr><td>cell</td></tr></table><p>after</p></div>',
             [DataTransferType.Text]: '| H |\n| --- |\n| fallback |',
         });
         expect(editor.doc.textContent).toBe('beforecellafter');
@@ -622,8 +632,13 @@ describe('matrix clipboard integration', () => {
                     () =>
                         new Plugin({
                             appendTransaction(transactions, _old, state) {
-                                if (!transactions.some((tr) => tr.getMeta('uiEvent') === 'paste'))
-                                    return null;
+                                const pasted = transactions.some(
+                                    (tr) =>
+                                        tr.docChanged &&
+                                        tr.getMeta('paste') === true &&
+                                        tr.getMeta('uiEvent') === 'paste',
+                                );
+                                if (!pasted) return null;
                                 const cell = getTableGeometry(state.doc.firstChild!)!.cellAt(0, 0)!;
                                 return state.tr.insertText('!', cell.offset + 3);
                             },
@@ -1126,13 +1141,24 @@ describe('matrix clipboard integration', () => {
         expect(data.getData(DataTransferType.Metadata)).toBe('');
     });
 
-    it('should route a recognized pipe table before the ordinary Markdown handler', () => {
+    it.each([
+        [DataTransferType.Text, '| X |\n| --- |\n| Y |'],
+        [DataTransferType.Yfm, '#|\n|| X ||\n|| Y ||\n|#'],
+    ] as const)('should report the %s format when pasting a table into cells', (format, text) => {
         const editor = createEditor();
         selectCells(editor, 0, 3);
+        const dispatch = vi.spyOn(editor.view, 'dispatch');
 
-        dispatchPasteEvent(editor.view, {[DataTransferType.Text]: '| X |\n| --- |\n| Y |'});
+        dispatchPasteEvent(editor.view, {
+            [DataTransferType.Text]: '| Fallback |\n| --- |',
+            [format]: text,
+        });
 
         expect(cellTexts(editor)).toEqual(['X', 'B', 'Y', 'D']);
+        const changes = dispatch.mock.calls.filter(([tr]) => tr.docChanged);
+        expect(changes.map(([tr]) => tr.getMeta('metrics'))).toEqual([
+            {type: 'paste', meta: {clipboardDataFormat: format}},
+        ]);
     });
 
     it.each(['| `A` | B |\n| --- | --- |\n| C | `D` |', '#|\n|| `A` | B ||\n|| C | `D` ||\n|#'])(

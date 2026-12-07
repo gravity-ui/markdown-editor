@@ -14,6 +14,24 @@ import {resolveMatrixTarget} from './target';
 
 describe('table adapter helper', () => {
     describe.each([false, true])('with body container=%s', (body) => {
+        it('should keep rows covered by a merged cell in the selection content', () => {
+            const schema = customSchema(body ? bodySpecs() : {});
+            const merged = schema.node('cell', {rowspan: 2}, schema.text('keep'));
+            const other = schema.node('cell', null, schema.text('outside'));
+            const rows = [
+                schema.node('row', null, [other, merged]),
+                schema.node('row', {rowData: 'covered'}, other),
+            ];
+            const table = schema.node('table', null, body ? schema.node('body', null, rows) : rows);
+            const {selection} = selectCells(schema.node('doc', null, table), 0, 1);
+
+            const copy = selection.content().content.child(0);
+
+            expect(getTableGeometry(copy)).toMatchObject({width: 1, height: 2});
+            expect(copy.textContent).toBe('keep');
+            expect(rowContainer(copy).child(1).attrs.rowData).toBe('covered');
+        });
+
         it('should preserve table, body, row and cell metadata when copying a subrectangle', () => {
             const schema = customSchema(body ? bodySpecs() : {});
             const table = customTable(schema);
