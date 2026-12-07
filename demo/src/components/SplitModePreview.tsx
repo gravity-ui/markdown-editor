@@ -2,8 +2,8 @@ import {useMemo, useState} from 'react';
 
 import '@diplodoc/folding-headings-extension/runtime';
 import transform from '@diplodoc/transform/browser/minimal';
+import type {ConfiguredPlugin} from '@diplodoc/transform/browser/minimal';
 import {sanitize} from '@diplodoc/transform/sanitize';
-import type {MarkdownItPluginCb} from '@diplodoc/transform/types';
 import {GalleryProvider} from '@gravity-ui/components';
 import type {MarkupString} from '@gravity-ui/markdown-editor';
 import {MarkdownViewer, cnYFM} from '@gravity-ui/markdown-viewer';
@@ -31,9 +31,8 @@ import {
     getPlugins,
 } from '../defaults/md-plugins';
 import '../defaults/preview-assets';
-import {configurePreviewPlugins, previewHighlighter} from '../defaults/preview-options';
+import {previewHighlighter} from '../defaults/preview-options';
 import useYfmHtmlBlockStyles from '../hooks/useYfmHtmlBlockStyles';
-import {lineNumbersPlugin} from '../utils/line-numbers';
 
 import '@diplodoc/folding-headings-extension/runtime/styles.css';
 import '@gravity-ui/markdown-plugin-banner/styles.css';
@@ -41,11 +40,13 @@ import '@gravity-ui/markdown-plugin-banner/styles.css';
 export type SplitModePreviewProps = {
     pluginsOptions?: GetPluginsOptions;
     /** Appended to the default plugin set */
-    extraPlugins?: MarkdownItPluginCb[];
+    extraPlugins?: readonly ConfiguredPlugin[];
     getValue: () => MarkupString;
     allowHTML?: boolean;
     breaks?: boolean;
     linkify?: boolean;
+    fuzzyLink?: boolean;
+    needToSanitizeHtml?: boolean;
     linkifyTlds?: string | string[];
     htmlRuntimeConfig?: YfmHtmlRuntimeConfig;
     onHeadingEdit?: (line: number, source: MarkupString) => void;
@@ -59,6 +60,8 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
         allowHTML,
         breaks,
         linkify,
+        fuzzyLink,
+        needToSanitizeHtml = true,
         linkifyTlds,
         htmlRuntimeConfig,
         onHeadingEdit,
@@ -72,16 +75,22 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
     // Use option fields because callers build the options object on each render.
     const mdPlugins = useMemo(
         () =>
-            configurePreviewPlugins([
-                ...getPlugins({
+            getPlugins(
+                {
+                    fuzzyLink,
                     directiveSyntax,
                     table_ignoreSplittersInBlockMath: ignoreSplittersInBlockMath,
                     table_ignoreSplittersInInlineMath: ignoreSplittersInInlineMath,
-                }),
-                ...(extraPlugins ?? []),
-                lineNumbersPlugin,
-            ]),
-        [directiveSyntax, ignoreSplittersInBlockMath, ignoreSplittersInInlineMath, extraPlugins],
+                },
+                extraPlugins,
+            ),
+        [
+            directiveSyntax,
+            fuzzyLink,
+            ignoreSplittersInBlockMath,
+            ignoreSplittersInInlineMath,
+            extraPlugins,
+        ],
     );
     const [result, setResult] = useState<{
         html: string;
@@ -102,9 +111,11 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
                     highlighter: previewHighlighter,
                     pluginConfiguration: {plugins: mdPlugins},
                 });
-                const html = sanitize(document.html, undefined, {
-                    cssWhiteList: document.additionalOptionsCssWhiteList,
-                });
+                const html = needToSanitizeHtml
+                    ? sanitize(document.html, undefined, {
+                          cssWhiteList: document.additionalOptionsCssWhiteList,
+                      })
+                    : document.html;
                 setResult({html, meta: document.meta, source});
             } catch (error) {
                 console.error(error);

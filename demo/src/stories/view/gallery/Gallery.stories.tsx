@@ -1,19 +1,15 @@
 import transform from '@diplodoc/transform/browser';
+import '@diplodoc/transform/styles/base';
 import type {StoryObj} from '@storybook/react';
-
-import '../../../defaults/preview-assets';
-import {previewHighlighter, previewPreset} from '../../../defaults/preview-options';
 
 import {ViewWithGallery} from './ViewWithGallery';
 import {galleryMarkup} from './markup';
 
+import '@diplodoc/file-extension/runtime/styles.css';
+
 export const Story: StoryObj<typeof ViewWithGallery> = {
     args: {
-        html: transform(galleryMarkup, {
-            enableMarkdownAttrs: true,
-            highlighter: previewHighlighter,
-            pluginConfiguration: previewPreset,
-        }).result.html,
+        html: transform(galleryMarkup).result.html,
     },
 };
 Story.storyName = 'View gallery';

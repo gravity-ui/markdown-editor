@@ -23,8 +23,10 @@ export const HideSomeSettingsDemo = memo<HideSomeSettingsDemoProps>((props) => {
                 getValue={getValue}
                 allowHTML={md.html}
                 linkify={md.linkify}
+                fuzzyLink={md.fuzzyLink}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
+                needToSanitizeHtml
             />
         ),
         [],

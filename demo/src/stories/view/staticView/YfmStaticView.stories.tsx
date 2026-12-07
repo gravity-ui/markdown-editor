@@ -4,7 +4,7 @@ import type {StoryObj} from '@storybook/react';
 
 import {markup} from '../../../defaults/content';
 import '../../../defaults/preview-assets';
-import {previewHighlighter, previewPreset} from '../../../defaults/preview-options';
+import {previewHighlighter} from '../../../defaults/preview-options';
 
 const YFMViewer = withCodeBlockActions({
     lineWrappingButton: true,
@@ -13,9 +13,8 @@ const YFMViewer = withCodeBlockActions({
 export const Story: StoryObj<typeof YFMViewer> = {
     args: {
         html: transform(markup, {
-            enableMarkdownAttrs: true,
             highlighter: previewHighlighter,
-            pluginConfiguration: previewPreset,
+            pluginConfiguration: {disable: ['underline', 'subscript']},
         }).result.html,
     },
 };

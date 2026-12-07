@@ -19,6 +19,12 @@ const renderPreview: RenderPreview = ({getValue, md}) => {
             breaks: md.breaks,
             linkify: md.linkify,
             linkifyTlds: md.linkifyTlds,
+            pluginConfiguration: {
+                plugins: [{
+                    id: 'editor-linkify',
+                    plugin: (parser) => parser.linkify.set({fuzzyLink: md.fuzzyLink ?? true}),
+                }],
+            },
         }).result;
         return <YfmStaticView html={html} mods={{'no-list-reset': true}} />;
     } catch (error) {

@@ -59,6 +59,7 @@ export class WysiwygCore implements ModeCore<WysiwygEditor> {
                 modifiers: this.#modifiers,
                 allowHTML: md.html,
                 linkify: md.linkify,
+                fuzzyLink: md.fuzzyLink,
                 linkifyTlds: md.linkifyTlds,
                 escapeConfig: wysiwygConfig.escapeConfig,
                 onChange: () => this.#events.emit('rerender-toolbar', null),

@@ -38,6 +38,7 @@ type ExtensionsManagerParams = {
 type ExtensionsManagerOptions = {
     exporters?: readonly ExporterRegistration[];
     mdOpts?: MarkdownItOptions & {preset?: MarkdownItPresetName};
+    fuzzyLink?: boolean;
     linkifyTlds?: string | string[];
     pmTransformers?: TransformFn[];
     dynamicModifiers?: {
@@ -101,8 +102,9 @@ export class ExtensionsManager {
         const mdPreset = options.mdOpts?.preset ?? 'default';
         this.#mdForMarkup = new MarkdownIt(mdPreset, options.mdOpts ?? {});
         this.#mdForText = new MarkdownIt(mdPreset, options.mdOpts ?? {});
-        this.#mdForMarkup.linkify.set({fuzzyLink: true});
-        this.#mdForText.linkify.set({fuzzyLink: true});
+        const fuzzyLink = options.fuzzyLink ?? true;
+        this.#mdForMarkup.linkify.set({fuzzyLink});
+        this.#mdForText.linkify.set({fuzzyLink});
 
         if (options.linkifyTlds) {
             this.#mdForMarkup.linkify.tlds(options.linkifyTlds, true);

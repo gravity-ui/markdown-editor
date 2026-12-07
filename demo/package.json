@@ -28,6 +28,7 @@
     "@diplodoc/html-extension": "catalog:peer-diplodoc",
     "@diplodoc/latex-extension": "catalog:peer-diplodoc",
     "@diplodoc/mermaid-extension": "catalog:peer-diplodoc",
+    "@diplodoc/notes-extension": "catalog:peer-diplodoc",
     "@diplodoc/page-constructor-extension": "catalog:peer-diplodoc",
     "@diplodoc/quote-link-extension": "catalog:peer-diplodoc",
     "@diplodoc/tabs-extension": "catalog:peer-diplodoc",

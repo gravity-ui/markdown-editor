@@ -53,6 +53,8 @@ export type MarkdownEditorMdOptions = {
     html?: boolean;
     breaks?: boolean;
     linkify?: boolean;
+    /** Recognize domains without a protocol, such as example.com, as links. Defaults to true. */
+    fuzzyLink?: boolean;
     linkifyTlds?: string | string[];
 };
 

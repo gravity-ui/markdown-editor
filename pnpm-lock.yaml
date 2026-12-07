@@ -53,6 +53,9 @@ catalogs:
     '@diplodoc/mermaid-extension':
       specifier: ^3.0.0
       version: 3.0.0
+    '@diplodoc/notes-extension':
+      specifier: 1.0.0
+      version: 1.0.0
     '@diplodoc/page-constructor-extension':
       specifier: ^1.0.0
       version: 1.0.0
@@ -187,6 +190,9 @@ importers:
       '@diplodoc/mermaid-extension':
         specifier: catalog:peer-diplodoc
         version: 3.0.0(markdown-it@15.0.3)(react@18.2.0)
+      '@diplodoc/notes-extension':
+        specifier: catalog:peer-diplodoc
+        version: 1.0.0(markdown-it@15.0.3)
       '@diplodoc/page-constructor-extension':
         specifier: catalog:peer-diplodoc
         version: 1.0.0(@babel/runtime@7.29.2)(@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@18.2.0))(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(markdown-it@15.0.3)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
@@ -741,6 +747,9 @@ importers:
       '@diplodoc/mermaid-extension':
         specifier: catalog:peer-diplodoc
         version: 3.0.0(markdown-it@15.0.3)(react@18.2.0)
+      '@diplodoc/notes-extension':
+        specifier: catalog:peer-diplodoc
+        version: 1.0.0(markdown-it@15.0.3)
       '@diplodoc/quote-link-extension':
         specifier: catalog:peer-diplodoc
         version: 1.0.0(markdown-it@15.0.3)(react@18.2.0)

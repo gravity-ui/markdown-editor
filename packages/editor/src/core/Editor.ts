@@ -43,6 +43,8 @@ export type WysiwygEditorOptions = {
     mdPreset?: MarkdownItPresetName;
     allowHTML?: boolean;
     linkify?: boolean;
+    /** Recognize domains without a protocol, such as example.com, as links. Defaults to true. */
+    fuzzyLink?: boolean;
     pmTransformers?: TransformFn[];
     linkifyTlds?: string | string[];
     escapeConfig?: EscapeConfig;
@@ -101,6 +103,7 @@ export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStora
         allowHTML,
         mdPreset,
         linkify,
+        fuzzyLink,
         pmTransformers,
         linkifyTlds,
         escapeConfig,
@@ -137,6 +140,7 @@ export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStora
             {
                 // "breaks" option only affects the renderer, but not the parser
                 mdOpts: {html: allowHTML, linkify, breaks: true, preset: mdPreset},
+                fuzzyLink,
                 linkifyTlds,
                 pmTransformers,
                 dynamicModifiers,

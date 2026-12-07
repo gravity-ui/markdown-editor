@@ -144,16 +144,6 @@
         "default": "./build/cjs/pm/*"
       }
     },
-    "./markdown-it/*.js": {
-      "import": {
-        "types": "./build/esm/markdown-it/*.d.ts",
-        "default": "./build/esm/markdown-it/*.js"
-      },
-      "require": {
-        "types": "./build/cjs/markdown-it/*.d.ts",
-        "default": "./build/cjs/markdown-it/*.js"
-      }
-    },
     "./markdown-it/*": {
       "import": {
         "types": "./build/esm/markdown-it/*.d.ts",
@@ -238,6 +228,7 @@
     "@diplodoc/html-extension": "catalog:peer-diplodoc",
     "@diplodoc/latex-extension": "catalog:peer-diplodoc",
     "@diplodoc/mermaid-extension": "catalog:peer-diplodoc",
+    "@diplodoc/notes-extension": "catalog:peer-diplodoc",
     "@diplodoc/quote-link-extension": "catalog:peer-diplodoc",
     "@diplodoc/tabs-extension": "catalog:peer-diplodoc",
     "@diplodoc/themes": "^1.0.0",
@@ -306,6 +297,7 @@
     "@diplodoc/html-extension": "^3.0.0",
     "@diplodoc/latex-extension": "^3.0.0",
     "@diplodoc/mermaid-extension": "^3.0.0",
+    "@diplodoc/notes-extension": "^1.0.0",
     "@diplodoc/quote-link-extension": "^1.0.0",
     "@diplodoc/tabs-extension": "^4.0.0",
     "@diplodoc/transform": "^5.0.0",

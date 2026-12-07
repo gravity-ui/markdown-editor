@@ -2,11 +2,15 @@ import {CompletionContext, type CompletionSource} from '@codemirror/autocomplete
 import {describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {BaseSchemaSpecs} from 'src/extensions/base/BaseSchema/BaseSchemaSpecs';
+import {Clipboard} from 'src/extensions/behavior/Clipboard';
+import {LinkSpecs} from 'src/extensions/markdown/Link/LinkSpecs';
 import {Logger2, globalLogger} from 'src/logger';
 import {ReactRenderStorage} from 'src/modules/react-renderer';
 import {DirectiveSyntaxContext} from 'src/utils/directive';
 import {SafeEventEmitter} from 'src/utils/event-emitter';
 import {TabFocusModeState} from 'src/utils/tab-focus-mode';
+
+import {dispatchPasteEvent} from '../../tests/dispatch-event';
 
 import {EditorImpl, type EditorOptions} from './Editor';
 import {MarkupCore} from './markup/MarkupCore';
@@ -200,6 +204,33 @@ function createEditorWithPreview(
         ...overrides,
     });
 }
+
+describe('EditorImpl: automatic links', () => {
+    it.each([
+        {md: {linkify: true}, links: ['example.com', 'https://example.org']},
+        {md: {linkify: true, fuzzyLink: false}, links: ['https://example.org']},
+        {md: {linkify: false, fuzzyLink: true}, links: []},
+    ])('should respect $md for initial Markdown and pasted text', ({md, links}) => {
+        const source = 'example.com and https://example.org';
+        const editor = createModeEditor({
+            preset: 'default',
+            md,
+            initial: {markup: source},
+            wysiwygConfig: {
+                extensions: (builder) =>
+                    builder.use(BaseSchemaSpecs, {}).use(LinkSpecs).use(Clipboard, {}),
+            },
+        }).wysiwygEditor;
+        const linkTexts = () =>
+            Array.from(editor.dom.querySelectorAll('a'), (link) => link.textContent);
+
+        expect(linkTexts()).toEqual(links);
+        editor.clear();
+        dispatchPasteEvent(editor.view, {'text/plain': source});
+        expect(editor.dom.textContent).toBe(source);
+        expect(linkTexts()).toEqual(links);
+    });
+});
 
 describe('EditorImpl: markup emoji configuration', () => {
     async function suggestions(editor: EditorImpl) {

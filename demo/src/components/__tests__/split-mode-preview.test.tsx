@@ -35,7 +35,10 @@ describe('SplitModePreview', () => {
         await act(async () => {
             root.render(
                 <ThemeProvider>
-                    <SplitModePreview getValue={() => source} extraPlugins={[failingPlugin]} />
+                    <SplitModePreview
+                        getValue={() => source}
+                        extraPlugins={[{id: 'failing-plugin', plugin: failingPlugin}]}
+                    />
                 </ThemeProvider>,
             );
         });
@@ -89,6 +92,42 @@ describe('SplitModePreview', () => {
         expect(container.querySelector('form')).toBeNull();
         expect(container.querySelector('b')?.textContent).toBe('Caption');
         expect(container.querySelector('img')?.style.aspectRatio).toBe('100 / 50');
+    });
+
+    it('should preserve form markup when HTML sanitization is disabled', async () => {
+        await act(async () => {
+            root.render(
+                <ThemeProvider>
+                    <SplitModePreview
+                        getValue={() => '<form><b>Caption</b></form>'}
+                        allowHTML
+                        needToSanitizeHtml={false}
+                    />
+                </ThemeProvider>,
+            );
+        });
+        await act(async () => vi.advanceTimersByTime(200));
+
+        expect(container.querySelector('form b')?.textContent).toBe('Caption');
+    });
+
+    it('should keep bare domain names as text when fuzzy links are disabled', async () => {
+        await act(async () => {
+            root.render(
+                <ThemeProvider>
+                    <SplitModePreview
+                        getValue={() => 'example.com and https://example.org'}
+                        linkify
+                        fuzzyLink={false}
+                    />
+                </ThemeProvider>,
+            );
+        });
+        await act(async () => vi.advanceTimersByTime(200));
+
+        expect(Array.from(container.querySelectorAll('a'), (link) => link.textContent)).toEqual([
+            'https://example.org',
+        ]);
     });
 
     it('should preserve HTML block content inside a sandboxed iframe', async () => {

@@ -61,8 +61,10 @@ export type PlaygroundProps = {
     preserveEmptyRows?: boolean;
     breaks?: boolean;
     linkify?: boolean;
+    fuzzyLink?: boolean;
     linkifyTlds?: string | string[];
     placeholderOptions?: WysiwygPlaceholderOptions;
+    sanitizeHtml?: boolean;
     prepareRawMarkup?: boolean;
     splitModeOrientation?: 'horizontal' | 'vertical' | false;
     searchPanel?: boolean;
@@ -112,7 +114,9 @@ export const Playground = memo<PlaygroundProps>((props) => {
         breaks,
         linkify,
         preserveEmptyRows,
+        fuzzyLink,
         linkifyTlds,
+        sanitizeHtml,
         prepareRawMarkup,
         splitModeOrientation,
         searchPanel,
@@ -159,8 +163,10 @@ export const Playground = memo<PlaygroundProps>((props) => {
                 getValue={getValue}
                 allowHTML={md.html}
                 linkify={md.linkify}
+                fuzzyLink={md.fuzzyLink}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
+                needToSanitizeHtml={sanitizeHtml}
                 pluginsOptions={{
                     directiveSyntax,
                     table_ignoreSplittersInBlockMath: true,
@@ -170,7 +176,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
                 onHeadingEdit={(line, source) => setHeadingEdit({line, source})}
             />
         ),
-        [htmlRuntimeConfig],
+        [sanitizeHtml, htmlRuntimeConfig],
     );
 
     const logger = useMemo(() => new Logger2().nested({env: 'playground'}), []);
@@ -266,6 +272,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
             md: {
                 html: allowHTML,
                 linkify,
+                fuzzyLink,
                 linkifyTlds,
                 breaks: breaks ?? true,
             },
@@ -303,6 +310,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
             wysiwygConfig?.tableCellSelection,
             allowHTML,
             linkify,
+            fuzzyLink,
             linkifyTlds,
             breaks,
             splitModeOrientation,
