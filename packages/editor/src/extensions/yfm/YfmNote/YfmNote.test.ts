@@ -59,11 +59,11 @@ const {doc, p, i, bq, img, note, noteTitle, noteContent} = builders<
     noteContent: {nodeType: NoteNode.NoteContent},
 });
 
-const {same, parse} = createMarkupChecker({parser, serializer});
+const {same} = createMarkupChecker({parser, serializer});
 
 describe('YfmNote extension', () => {
-    it('should keep the title empty when opening a note without a title', () => {
-        parse(
+    it('should preserve a note without an author title', () => {
+        same(
             '{% note info %}\n\nBody\n\n{% endnote %}',
             doc(note(noteTitle(), noteContent(p('Body')))),
         );

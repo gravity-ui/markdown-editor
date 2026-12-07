@@ -12,14 +12,11 @@ const serializerTokens: Record<NoteNode, SerializerNodeToken> = {
     },
 
     [NoteNode.NoteTitle]: (state, node, parent) => {
-        state.write(`{% note ${parent.attrs[NoteAttrs.Type]} `);
-        if (node.nodeSize > 2) {
-            state.write('"');
+        state.write(`{% note ${parent.attrs[NoteAttrs.Type]}`);
+        if (node.content.size) {
+            state.write(' "');
             state.renderInline(node, {textLineBreaks: 'space'});
             state.write('"');
-        } else {
-            const placeholder = getPlaceholderContent(node);
-            if (placeholder) state.write(`"${placeholder}"`);
         }
         state.write(' %}\n');
         state.write('\n');
