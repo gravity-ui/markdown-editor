@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {cwd} from 'node:process';
 import {test} from 'node:test';
 
 import {build} from 'esbuild';
@@ -15,7 +16,7 @@ for (const [mode, excluded] of [
             `module.exports = require('${entry}');`,
         ]) {
             const {metafile} = await build({
-                stdin: {contents, resolveDir: process.cwd()},
+                stdin: {contents, resolveDir: cwd()},
                 bundle: true,
                 platform: 'node',
                 outfile: 'consumer.js',
