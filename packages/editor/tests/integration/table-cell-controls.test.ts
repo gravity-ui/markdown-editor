@@ -1,8 +1,11 @@
-import {isValidElement} from 'react';
+import {createElement, isValidElement} from 'react';
 
+import {ThemeProvider} from '@gravity-ui/uikit';
 import {redo, undo, undoDepth} from 'prosemirror-history';
 import type {Node} from 'prosemirror-model';
 import {Plugin, TextSelection} from 'prosemirror-state';
+import {createRoot} from 'react-dom/client';
+import {act} from 'react-dom/test-utils';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import {type Extension, WysiwygEditor, type WysiwygEditorOptions} from '#core';
@@ -11,7 +14,10 @@ import {History} from 'src/extensions/behavior/History';
 import {ReactRendererExtension} from 'src/extensions/behavior/ReactRenderer';
 import {TableCellSelectionExtension} from 'src/extensions/behavior/TableCellSelection/TableCellSelectionExtension';
 import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import type {CellSelectionControlProps} from 'src/extensions/yfm/YfmTable/plugins/YfmTableControls/components/CellSelectionControl/CellSelectionControl';
+import {
+    CellSelectionControl,
+    type CellSelectionControlProps,
+} from 'src/extensions/yfm/YfmTable/plugins/YfmTableControls/components/CellSelectionControl/CellSelectionControl';
 import {focusPluginKey} from 'src/extensions/yfm/YfmTable/plugins/YfmTableControls/plugins/focus-plugin-key';
 import {ReactRenderStorage} from 'src/modules/react-renderer';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
@@ -161,6 +167,46 @@ describe('table cell controls integration', () => {
             expect(editor.view.state.selection.eq(selection)).toBe(true);
         },
     );
+
+    it('should measure the selected corners after an edit moves the table', async () => {
+        const context = createEditor();
+        const {editor} = context;
+        selectCells(editor, 0, 3);
+        const props = control(context);
+        const cells = props.tableElement.querySelectorAll('td');
+        const measures = Array.from(cells, (cell) => vi.spyOn(cell, 'getBoundingClientRect'));
+        const {schema, tr} = editor.view.state;
+        editor.view.dispatch(
+            tr.insert(0, schema.node('paragraph', null, schema.text('before the table'))),
+        );
+
+        const root = createRoot(document.createElement('div'));
+        vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                observe() {}
+                unobserve() {}
+                disconnect() {}
+            },
+        );
+        try {
+            await act(async () =>
+                root.render(
+                    createElement(ThemeProvider, {
+                        children: createElement(CellSelectionControl, props),
+                    }),
+                ),
+            );
+            await vi.waitFor(() => expect(measures[3]).toHaveBeenCalled());
+            expect(measures[0]).toHaveBeenCalled();
+            expect(measures[1]).not.toHaveBeenCalled();
+            expect(measures[2]).not.toHaveBeenCalled();
+        } finally {
+            act(() => root.unmount());
+            vi.unstubAllGlobals();
+        }
+    });
 
     it('should reject a stale deletion handler after the selection changes shape', () => {
         const context = createEditor();
@@ -362,8 +408,10 @@ function selectCells(editor: WysiwygEditor, first: number, last = first, tablePo
 function control({storage}: ReturnType<typeof createEditor>): CellSelectionControlProps {
     for (const item of storage.getItems()) {
         if (!item.id.startsWith('yfm-table-view')) continue;
-        const node = item.render();
-        if (isValidElement<CellSelectionControlProps>(node) && 'onClearCellsClick' in node.props) {
+        const boundary = item.render();
+        if (!isValidElement<{children: React.ReactNode}>(boundary)) continue;
+        const node = boundary.props.children;
+        if (isValidElement<CellSelectionControlProps>(node) && node.type === CellSelectionControl) {
             return node.props;
         }
     }

@@ -1173,7 +1173,7 @@ class TableCellSelection {
     }
 
     async clearSelectedCells() {
-        await this.getSelectionAction('clear-cells').click();
+        await this.getSelectionAction('clear-cells').click({scroll: 'none'});
     }
 
     async scrollBy(top: number) {

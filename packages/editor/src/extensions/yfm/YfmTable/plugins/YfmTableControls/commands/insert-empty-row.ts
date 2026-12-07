@@ -7,7 +7,7 @@ import {yfmTableCellType, yfmTableRowType} from '../../../YfmTableSpecs';
 import {YfmTableAttr} from '../../../YfmTableSpecs/const';
 import {getCellBg} from '../utils';
 
-import {getTableResultGeometry, isValidCursor, setTableResultSelection} from './table-result';
+import {isValidCursor, setTableResultSelection} from './table-result';
 
 export type InsertEmptyRowParams = {
     tablePos: number;
@@ -66,13 +66,10 @@ export const insertEmptyRow = (params: InsertEmptyRowParams): Command => {
                 tr.setNodeAttribute(params.tablePos, YfmTableAttr.HeaderRows, rowIdx);
             }
 
-            const geometry = getTableResultGeometry(tr.doc, params.tablePos);
-            if (!geometry) return false;
-
             if (params.cursorCol === undefined) {
                 tr.setSelection(TextSelection.near(tr.doc.resolve(posToInsert), 1));
-            } else {
-                setTableResultSelection(tr, params.tablePos, geometry, rowIdx, params.cursorCol);
+            } else if (!setTableResultSelection(tr, params.tablePos, rowIdx, params.cursorCol)) {
+                return false;
             }
             dispatch(tr.scrollIntoView());
         }

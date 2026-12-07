@@ -1,6 +1,5 @@
 import type {Node} from '#pm/model';
 import {Selection, type Transaction} from '#pm/state';
-import type {TableGeometry} from 'src/table-utils/cell-selection/geometry';
 import {selectCellContent} from 'src/table-utils/matrix/selection';
 
 import {createYfmTableGeometry} from '../../../geometry';
@@ -8,15 +7,20 @@ import {createYfmTableGeometry} from '../../../geometry';
 export function setTableResultSelection(
     tr: Transaction,
     tablePos: number,
-    geometry: TableGeometry,
     row: number | undefined,
     col: number | undefined,
-): void {
-    if (row === undefined || col === undefined) return;
-    const cell = geometry.cellAt(row, col);
+): boolean {
+    const geometry = getTableResultGeometry(tr.doc, tablePos);
+    if (!geometry) return false;
+    if (row === undefined || col === undefined) return true;
+    const cell = geometry.cellAt(
+        Math.min(row, geometry.height - 1),
+        Math.min(col, geometry.width - 1),
+    );
     const pos = tablePos + (cell?.offset ?? 0);
     const selection = cell && selectCellContent(tr.doc, pos, false);
     tr.setSelection(selection ?? Selection.near(tr.doc.resolve(pos)));
+    return true;
 }
 
 export function getTableResultGeometry(doc: Node, tablePos: number) {

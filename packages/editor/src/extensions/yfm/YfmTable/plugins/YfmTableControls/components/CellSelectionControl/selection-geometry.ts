@@ -28,7 +28,7 @@ export function getSelectionControlPosition(
     const left = Math.max(
         available.left,
         Math.min(
-            (direction === 'rtl' ? selected.left : selected.right - size.width) - 1,
+            direction === 'rtl' ? selected.left + 1 : selected.right - size.width - 1,
             available.right - size.width,
         ),
     );

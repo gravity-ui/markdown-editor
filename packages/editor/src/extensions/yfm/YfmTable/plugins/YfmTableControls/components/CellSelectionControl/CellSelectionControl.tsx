@@ -6,7 +6,7 @@ import {Button, DropdownMenu, Icon, Menu, useDirection} from '@gravity-ui/uikit'
 
 import type {EditorView} from '#pm/view';
 import {i18n} from 'src/i18n/yfm-table';
-import type {TableCellSelection} from 'src/table-utils/cell-selection/selection';
+import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
 
 import {useRafThrottle} from '../../hooks/use-raf-throttle';
 import {CellBgMenuItem} from '../CellBgMenuItem';
@@ -57,7 +57,7 @@ export function CellSelectionControl({
         const button = buttonRef.current;
         const ownerWindow = view.dom.ownerDocument.defaultView;
         if (!button || !ownerWindow) return;
-        const cells = getCellElements(view, selection);
+        const cells = getSelectionCorners(view, tableElement);
         const clips = getClippingRects(tableElement, view.dom, ownerWindow);
         const buttonRect = button.getBoundingClientRect();
         const position = getSelectionControlPosition(
@@ -87,7 +87,7 @@ export function CellSelectionControl({
             updatePosition();
         };
         const observer = new ResizeObserver(updatePosition);
-        for (const element of [...containers, ...getCellElements(view, selection)]) {
+        for (const element of [...containers, ...getSelectionCorners(view, tableElement)]) {
             observer.observe(element);
         }
         if (buttonRef.current) observer.observe(buttonRef.current);
@@ -188,11 +188,22 @@ export function CellSelectionControl({
     );
 }
 
-function getCellElements(view: EditorView, selection: TableCellSelection): Element[] {
-    return selection.geometry.cellsInRect(selection.rect).flatMap((cell) => {
-        const element = view.nodeDOM(selection.tablePos + cell.offset);
-        return element instanceof Element ? [element] : [];
-    });
+function getSelectionCorners(view: EditorView, table: Element): Element[] {
+    const {selection} = view.state;
+    if (
+        view.isDestroyed ||
+        !(selection instanceof TableCellSelection) ||
+        view.nodeDOM(selection.tablePos) !== table
+    )
+        return [];
+    const {geometry, rect, tablePos} = selection;
+    const first = geometry.cellAt(rect.top, rect.left);
+    const last = geometry.cellAt(rect.bottom - 1, rect.right - 1);
+    if (!first || !last) return [];
+    const corners = first === last ? [first] : [first, last];
+    return corners
+        .map((cell) => view.nodeDOM(tablePos + cell.offset))
+        .filter((element) => element instanceof Element);
 }
 
 function getAncestors(element: Element): Element[] {

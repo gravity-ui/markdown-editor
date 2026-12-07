@@ -2,6 +2,7 @@ import {type Command, TextSelection} from '#pm/state';
 import {isEqual, uniqWith} from 'src/lodash';
 import {
     type CellPos,
+    MAX_COLSPAN,
     type RealCellPos,
     type TableCellRealDesc,
     TableDesc,
@@ -11,7 +12,7 @@ import {yfmTableCellType} from '../../../YfmTableSpecs';
 import {YfmTableAttr} from '../../../YfmTableSpecs/const';
 import {getCellBg} from '../utils';
 
-import {getTableResultGeometry, isValidCursor, setTableResultSelection} from './table-result';
+import {isValidCursor, setTableResultSelection} from './table-result';
 
 export type InsertEmptyColumnParams = {
     tablePos: number;
@@ -75,8 +76,10 @@ export const insertEmptyColumn = (params: InsertEmptyColumnParams): Command => {
             const td = yfmTableCellType(state.schema);
             for (const [rowIdx, colIdx] of uniqWith(incrementColspan, isEqual)) {
                 const cell = tableDesc.base.rowsDesc[rowIdx].cells[colIdx] as TableCellRealDesc;
+                const colspan = (cell.colspan ?? 1) + 1;
+                if (colspan > MAX_COLSPAN) return false;
                 const cellPos = tableDesc.getPosForCell(rowIdx, colIdx) as RealCellPos;
-                tr.setNodeAttribute(cellPos.from, 'colspan', cell.colspan! + 1);
+                tr.setNodeAttribute(cellPos.from, 'colspan', colspan);
             }
             for (const {pos, bg} of cellsToInsert) {
                 tr.insert(
@@ -85,16 +88,13 @@ export const insertEmptyColumn = (params: InsertEmptyColumnParams): Command => {
                 );
             }
 
-            const geometry = getTableResultGeometry(tr.doc, params.tablePos);
-            if (!geometry) return false;
-
             if (params.cursorRow === undefined) {
                 const firstCell = cellsToInsert[0];
                 if (firstCell) {
                     tr.setSelection(TextSelection.near(tr.doc.resolve(firstCell.pos), 1));
                 }
-            } else {
-                setTableResultSelection(tr, params.tablePos, geometry, params.cursorRow, colIdx);
+            } else if (!setTableResultSelection(tr, params.tablePos, params.cursorRow, colIdx)) {
+                return false;
             }
             dispatch(tr.scrollIntoView());
         }

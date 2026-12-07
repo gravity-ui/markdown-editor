@@ -1,6 +1,6 @@
 import {expect, test} from 'playwright/core';
 
-import {TableCellSelection} from './TableCellSelection.helpers';
+import {TableCellSelection} from '../utils/table-cell-test-editors';
 
 const markup = '#|\n|| A1 | B1 | C1 ||\n|| A2 | B2 | C2 ||\n|| A3 | B3 | C3 ||\n|#';
 const mixedMarkup = '#|\n||::{bg="yellow"} A1 | B1 | C1 ||\n|| A2 | B2 | C2 ||\n|#';

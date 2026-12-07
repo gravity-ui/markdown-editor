@@ -7,7 +7,7 @@ const button = new DOMRect(0, 0, 28, 28);
 describe('getSelectionControlPosition', () => {
     it.each([
         {edge: 'right', direction: 'ltr', left: 131},
-        {edge: 'left', direction: 'rtl', left: 19},
+        {edge: 'left', direction: 'rtl', left: 21},
     ] as const)(
         'should place the button at the top $edge of all selected owners',
         ({direction, left}) => {

@@ -1,7 +1,7 @@
 import {EditorState, Selection, TextSelection} from 'prosemirror-state';
 import {expect, it, vi} from 'vitest';
 
-import {applyCommand} from '../../../../../../../tests/utils';
+import {applyCommand, expectRejectedCommand} from '../../../../../../../tests/utils';
 import {createTableState, getTableDesc} from '../../../../../../../tests/yfm-table-controls';
 import {YfmTableAttr} from '../../../YfmTableSpecs/const';
 
@@ -29,11 +29,8 @@ it.each([-1, 0.5, 2])(
     'should reject invalid cursor coordinate %s without dispatch',
     (coordinate) => {
         const state = createTableState('#|\n|| A | B ||\n|| C | D ||\n|#');
-        const dispatch = vi.fn();
         const command = insertEmptyColumn({tablePos: 0, colIndex: 1, cursorRow: coordinate});
-        expect(command(state)).toBe(false);
-        expect(command(state, dispatch)).toBe(false);
-        expect(dispatch).not.toHaveBeenCalled();
+        expectRejectedCommand(state, command);
     },
 );
 

@@ -72,32 +72,36 @@ class YfmTableNewView implements NodeView {
         this._renderer = getReactRendererFromState(view.state).createItem('yfm-table-view', () => {
             const selection = this._getCellSelection();
             if (selection) {
-                const backgrounds = selection.geometry
-                    .cellsInRect(selection.rect)
-                    .map((cell) => cell.node.attrs[YfmTableAttr.CellBg] || null);
-                const currentCellBg = backgrounds.every((bg) => bg === backgrounds[0])
-                    ? backgrounds[0]
+                const bg = selection.$from.parent.attrs[YfmTableAttr.CellBg] || null;
+                const currentCellBg = selection.ranges.every(
+                    ({$from}) => ($from.parent.attrs[YfmTableAttr.CellBg] || null) === bg,
+                )
+                    ? bg
                     : undefined;
                 const allRows = selection.isColSelection();
                 const allColumns = selection.isRowSelection();
                 return (
-                    <CellSelectionControl
-                        view={this._view}
-                        tableElement={this.dom}
-                        selection={selection}
-                        currentCellBg={currentCellBg}
-                        onCellBgChange={
-                            this._opts.cellBackgroundEnabled ? this._onCellBgChange : undefined
-                        }
-                        onClearCellsClick={this._onClearCellsClick}
-                        onInsertRow={this._onInsertRow}
-                        onInsertColumn={this._onInsertColumn}
-                        onRemoveRowsClick={allRows ? undefined : this._onRemoveRowsClick}
-                        onRemoveColumnsClick={allColumns ? undefined : this._onRemoveColumnsClick}
-                        onRemoveTableClick={
-                            allRows && allColumns ? this._onRemoveTableClick : undefined
-                        }
-                    />
+                    <ErrorLoggerBoundary key="cell-selection">
+                        <CellSelectionControl
+                            view={this._view}
+                            tableElement={this.dom}
+                            selection={selection}
+                            currentCellBg={currentCellBg}
+                            onCellBgChange={
+                                this._opts.cellBackgroundEnabled ? this._onCellBgChange : undefined
+                            }
+                            onClearCellsClick={this._onClearCellsClick}
+                            onInsertRow={this._onInsertRow}
+                            onInsertColumn={this._onInsertColumn}
+                            onRemoveRowsClick={allRows ? undefined : this._onRemoveRowsClick}
+                            onRemoveColumnsClick={
+                                allColumns ? undefined : this._onRemoveColumnsClick
+                            }
+                            onRemoveTableClick={
+                                allRows && allColumns ? this._onRemoveTableClick : undefined
+                            }
+                        />
+                    </ErrorLoggerBoundary>
                 );
             }
             if (!this._isFocused) return null;

@@ -1,7 +1,7 @@
-import {TextSelection} from 'prosemirror-state';
-import {expect, it, vi} from 'vitest';
+import {EditorState, TextSelection} from 'prosemirror-state';
+import {expect, it} from 'vitest';
 
-import {applyCommand} from '../../../../../../../tests/utils';
+import {applyCommand, expectRejectedCommand} from '../../../../../../../tests/utils';
 import {createTableState, getTableDesc} from '../../../../../../../tests/yfm-table-controls';
 import {YfmTableAttr} from '../../../YfmTableSpecs/const';
 
@@ -11,11 +11,8 @@ it.each([-1, 0.5, 2])(
     'should reject invalid cursor coordinate %s without dispatch',
     (coordinate) => {
         const state = createTableState('#|\n|| A | B ||\n|| C | D ||\n|#');
-        const dispatch = vi.fn();
         const command = insertEmptyRow({tablePos: 0, rowIndex: 1, cursorCol: coordinate});
-        expect(command(state)).toBe(false);
-        expect(command(state, dispatch)).toBe(false);
-        expect(dispatch).not.toHaveBeenCalled();
+        expectRejectedCommand(state, command);
     },
 );
 
@@ -67,4 +64,24 @@ it('should keep the legacy cursor at the first new cell without a cursor option'
     expect(res).toBe(true);
     expect(tr.selection.from).toBe(17);
     expect(tr.selection).toBeInstanceOf(TextSelection);
+});
+
+it('should insert a row without a cursor option above the matrix geometry limit', () => {
+    const {schema} = createTableState('#|\n|| A ||\n|#');
+    const rows = Array.from({length: 1002}, () =>
+        schema.node(
+            'yfm_tr',
+            null,
+            schema.node('yfm_td', {colspan: 1000}, schema.node('paragraph')),
+        ),
+    );
+    const table = schema.node('yfm_table', null, schema.node('yfm_tbody', null, rows));
+    const state = EditorState.create({doc: schema.node('doc', null, table)});
+
+    const {res, tr} = applyCommand(state, insertEmptyRow({tablePos: 0, rowIndex: rows.length}));
+
+    expect(res).toBe(true);
+    const body = tr.doc.child(0).child(0);
+    expect(body.childCount).toBe(1003);
+    expect(tr.selection.$from.node(-2)).toBe(body.lastChild);
 });

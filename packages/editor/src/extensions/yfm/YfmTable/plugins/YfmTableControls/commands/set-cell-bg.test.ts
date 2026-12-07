@@ -1,6 +1,6 @@
 import {expect, it, vi} from 'vitest';
 
-import {applyCommand} from '../../../../../../../tests/utils';
+import {applyCommand, expectRejectedCommand} from '../../../../../../../tests/utils';
 import {createTableState} from '../../../../../../../tests/yfm-table-controls';
 import {YfmTableAttr} from '../../../YfmTableSpecs/const';
 
@@ -52,11 +52,8 @@ it.each([
     {row: 0, col: 2},
 ])('should reject invalid cell coordinates $row,$col without dispatch', (cell) => {
     const state = createTableState('#|\n|| A | B ||\n|| C | D ||\n|#');
-    const dispatch = vi.fn();
     const command = setCellBg({tablePos: 0, rows: [0], cells: [{row: 0, col: 0}, cell], bg: 'red'});
-    expect(command(state)).toBe(false);
-    expect(command(state, dispatch)).toBe(false);
-    expect(dispatch).not.toHaveBeenCalled();
+    expectRejectedCommand(state, command);
 });
 
 it('should skip a repeated color and an empty reset without dispatch', () => {

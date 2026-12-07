@@ -1,7 +1,7 @@
 import {TextSelection, type Transaction} from 'prosemirror-state';
 import {expect, it, vi} from 'vitest';
 
-import {applyCommand} from '../../../../../../../tests/utils';
+import {applyCommand, expectRejectedCommand} from '../../../../../../../tests/utils';
 import {createTableState, getTableDesc} from '../../../../../../../tests/yfm-table-controls';
 import {YfmTableAttr} from '../../../YfmTableSpecs/const';
 
@@ -29,11 +29,7 @@ it.each([
     {startIdx: 0, endIdx: 2},
 ])('should reject invalid interval $startIdx..$endIdx without dispatch', (range) => {
     const state = createTableState('#|\n|| A | B ||\n|| C | D ||\n|#');
-    const dispatch = vi.fn<(tr: Transaction) => void>();
-    const command = removeColumnRange({tablePos: 0, range});
-    expect(command(state)).toBe(false);
-    expect(command(state, dispatch)).toBe(false);
-    expect(dispatch).not.toHaveBeenCalled();
+    expectRejectedCommand(state, removeColumnRange({tablePos: 0, range}));
 });
 
 it('should keep the legacy range selection behavior without a cursor option', () => {
@@ -84,14 +80,11 @@ it.each([-1, 0.5, 2])(
     'should reject invalid cursor coordinate %s without dispatch',
     (coordinate) => {
         const state = createTableState('#|\n|| A | B ||\n|| C | D ||\n|#');
-        const dispatch = vi.fn();
         const command = removeColumnRange({
             tablePos: 0,
             range: {startIdx: 0, endIdx: 0},
             cursorRow: coordinate,
         });
-        expect(command(state)).toBe(false);
-        expect(command(state, dispatch)).toBe(false);
-        expect(dispatch).not.toHaveBeenCalled();
+        expectRejectedCommand(state, command);
     },
 );
