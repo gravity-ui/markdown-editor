@@ -2,15 +2,11 @@ import {CompletionContext, type CompletionSource} from '@codemirror/autocomplete
 import {describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {BaseSchemaSpecs} from 'src/extensions/base/BaseSchema/BaseSchemaSpecs';
-import {Logger2, globalLogger} from 'src/logger';
-import {ReactRenderStorage} from 'src/modules/react-renderer';
-import {DirectiveSyntaxContext} from 'src/utils/directive';
-import {SafeEventEmitter} from 'src/utils/event-emitter';
-import {TabFocusModeState} from 'src/utils/tab-focus-mode';
 
-import {EditorImpl, type EditorOptions} from './Editor';
+import {EditorImpl} from './Editor';
 import {MarkupCore} from './markup/MarkupCore';
-import type {EditorEventMap} from './shared/events';
+import {createEditorRuntime} from './shared/createEditorRuntime';
+import type {MarkdownEditorOptions} from './types';
 import {WysiwygCore} from './wysiwyg/WysiwygCore';
 
 describe('EditorImpl: mode changes', () => {
@@ -167,23 +163,8 @@ describe('EditorImpl: events', () => {
     });
 });
 
-function createEditor(overrides: Partial<ConstructorParameters<typeof EditorImpl>[0]> = {}) {
-    const options: EditorOptions = {
-        logger: new Logger2(),
-        renderStorage: new ReactRenderStorage(),
-        preset: 'full',
-        directiveSyntax: new DirectiveSyntaxContext(undefined),
-        tabFocusMode: new TabFocusModeState(overrides.initial?.tabFocusMode),
-        ...overrides,
-    };
-    const events = new SafeEventEmitter<EditorEventMap>({
-        onError: (error) => {
-            options.logger.error(error);
-            globalLogger.error(error);
-        },
-    });
-    const markupState = {markup: options.initial?.markup ?? ''};
-    const getInitialMarkup = () => markupState.markup;
+function createEditor(overrides: MarkdownEditorOptions = {}) {
+    const {options, events, markupState, getInitialMarkup} = createEditorRuntime(overrides);
     return new EditorImpl(options, {
         events,
         markupState,
@@ -192,13 +173,8 @@ function createEditor(overrides: Partial<ConstructorParameters<typeof EditorImpl
     });
 }
 
-function createEditorWithPreview(
-    overrides: Partial<ConstructorParameters<typeof EditorImpl>[0]> = {},
-) {
-    return createEditor({
-        markupConfig: {renderPreview: () => null},
-        ...overrides,
-    });
+function createEditorWithPreview() {
+    return createEditor({markupConfig: {renderPreview: () => null}});
 }
 
 describe('EditorImpl: markup emoji configuration', () => {
@@ -270,20 +246,6 @@ describe('EditorImpl: changePreviewVisible', () => {
         expect(listener).toHaveBeenNthCalledWith(1, {visible: true});
         expect(listener).toHaveBeenNthCalledWith(2, {visible: false});
     });
-
-    it('should be a no-op when split mode is enabled', () => {
-        const editor = createEditorWithPreview({
-            initial: {splitModeEnabled: true},
-            markupConfig: {renderPreview: () => null, splitMode: 'vertical'},
-        });
-        const listener = vi.fn();
-        editor.on('change-preview-visible', listener);
-
-        editor.changePreviewVisible(true);
-
-        expect(editor.previewVisible).toBe(false);
-        expect(listener).not.toHaveBeenCalled();
-    });
 });
 
 describe('EditorImpl: changeSplitModeEnabled', () => {
@@ -301,13 +263,14 @@ describe('EditorImpl: changeSplitModeEnabled', () => {
 });
 
 describe('EditorImpl: mutual exclusion between preview and split mode', () => {
-    it('should not show preview when split mode is active (changePreviewVisible is a no-op)', () => {
-        const editor = createEditorWithPreview({
+    it('should keep split mode active and emit no events when preview is requested', () => {
+        const editor = createEditor({
             initial: {splitModeEnabled: true},
             markupConfig: {renderPreview: () => null, splitMode: 'vertical'},
         });
-        const splitListener = vi.fn();
-        editor.on('change-split-mode-enabled', splitListener);
+        const onChange = vi.fn();
+        editor.on('change-preview-visible', onChange);
+        editor.on('change-split-mode-enabled', onChange);
 
         expect(editor.splitModeEnabled).toBe(true);
 
@@ -315,8 +278,7 @@ describe('EditorImpl: mutual exclusion between preview and split mode', () => {
 
         expect(editor.previewVisible).toBe(false);
         expect(editor.splitModeEnabled).toBe(true);
-        // split-mode state did not change
-        expect(splitListener).not.toHaveBeenCalled();
+        expect(onChange).not.toHaveBeenCalled();
     });
 
     it('should not emit events when state does not change', () => {
@@ -336,7 +298,7 @@ describe('EditorImpl: mutual exclusion between preview and split mode', () => {
     });
 });
 
-function createModeEditor(overrides: Partial<ConstructorParameters<typeof EditorImpl>[0]> = {}) {
+function createModeEditor(overrides: MarkdownEditorOptions = {}) {
     const editor = createEditor({
         preset: 'zero',
         wysiwygConfig: {extensions: (builder) => builder.use(BaseSchemaSpecs, {})},

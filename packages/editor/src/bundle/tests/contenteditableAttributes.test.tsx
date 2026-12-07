@@ -11,15 +11,10 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {configure} from 'src/configure';
 import {Action, formatter} from 'src/shortcuts';
 
-import {ReactRenderStorage} from '../../extensions';
-import {Logger2, globalLogger} from '../../logger';
-import {DirectiveSyntaxContext} from '../../utils/directive';
-import {SafeEventEmitter} from '../../utils/event-emitter';
-import {TabFocusModeState} from '../../utils/tab-focus-mode';
-import {EditorImpl, type EditorOptions} from '../Editor';
+import {EditorImpl} from '../Editor';
 import {MarkdownEditorView, type MarkdownEditorViewProps} from '../MarkdownEditorView';
 import {MarkupCore} from '../markup/MarkupCore';
-import type {EditorEventMap} from '../shared/events';
+import {createEditorRuntime} from '../shared/createEditorRuntime';
 import type {MarkdownEditorMode} from '../types';
 import {WysiwygCore} from '../wysiwyg/WysiwygCore';
 import {BundlePreset} from '../wysiwyg-preset';
@@ -59,12 +54,9 @@ describe('contenteditableAttributes', () => {
         attributes: Record<string, string> = {},
         markupExtensions: Extension[] = [],
     ) {
-        const options: EditorOptions = {
-            logger: new Logger2(),
-            renderStorage: new ReactRenderStorage(),
+        const {options, events, markupState, getInitialMarkup} = createEditorRuntime({
             preset: 'zero',
-            directiveSyntax: new DirectiveSyntaxContext(undefined),
-            tabFocusMode: new TabFocusModeState(),
+            experimental: {tabFocusMode: true},
             initial: {mode, markup: 'Initial content', toolbarVisible: false},
             wysiwygConfig: {
                 extensions: (builder) =>
@@ -84,15 +76,7 @@ describe('contenteditableAttributes', () => {
                 ],
                 renderPreview: () => <div>Preview content</div>,
             },
-        };
-        const events = new SafeEventEmitter<EditorEventMap>({
-            onError: (error) => {
-                options.logger.error(error);
-                globalLogger.error(error);
-            },
         });
-        const markupState = {markup: options.initial?.markup ?? ''};
-        const getInitialMarkup = () => markupState.markup;
         const editor = new EditorImpl(options, {
             events,
             markupState,

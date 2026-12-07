@@ -162,7 +162,8 @@ Exports in `package.json`:
 
 - Outside `packages/editor`, a ProseMirror or CodeMirror module re-exported in `packages/editor/src/pm/` or `packages/editor/src/cm/` is imported from `@gravity-ui/markdown-editor/pm/*` or `@gravity-ui/markdown-editor/cm/*`.
 - Outside `packages/editor`, an editor module missing from the public API is imported from `@gravity-ui/markdown-editor/_/…`, not copied.
-- Inside `packages/editor/src`, ProseMirror and CodeMirror modules come from their own packages, and imports between top-level folders use the `src/` alias.
+- Inside `packages/editor/src`, import ProseMirror and CodeMirror modules from their own packages.
+- Use relative paths within the same top-level folder of `packages/editor/src`. Use the `src/` alias when crossing between top-level folders.
 
 ## Documentation
 

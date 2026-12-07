@@ -4,25 +4,22 @@ import {
     useMarkdownEditor,
 } from '@gravity-ui/markdown-editor';
 
-import {useEditorHandle} from '../../../src/hooks/useEditorHandle';
+import {TabFocusModeLayout} from '../utils/TabFocusModeLayout';
 
 export function TabFocusModeEditor({mode, markup}: {mode: MarkdownEditorMode; markup: string}) {
     const editor = useMarkdownEditor({
         initial: {mode, markup, tabFocusMode: 'focus', toolbarVisible: false},
         experimental: {tabFocusMode: true},
     });
-    useEditorHandle(editor);
 
     return (
-        <div style={{width: 850}}>
-            <button>Before editor</button>
+        <TabFocusModeLayout editor={editor}>
             <MarkdownEditorView
                 editor={editor}
                 qa="demo-md-editor"
                 settingsVisible={false}
                 stickyToolbar={false}
             />
-            <button>After editor</button>
-        </div>
+        </TabFocusModeLayout>
     );
 }
