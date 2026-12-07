@@ -49,42 +49,40 @@ export function CellSelectionControl({
     const [visible, setVisible] = useState(false);
     const buttonRef = useRef<HTMLButtonElement>(null);
     const popupRef = useRef<FloatingPopupRef>(null);
-    const anchorRect = useRef(new DOMRect());
     const anchor = useMemo<VirtualElement>(
-        () => ({contextElement: tableElement, getBoundingClientRect: () => anchorRect.current}),
-        [tableElement],
+        () => ({
+            contextElement: tableElement,
+            getBoundingClientRect() {
+                const buttonRect = buttonRef.current?.getBoundingClientRect();
+                const ownerWindow = view.dom.ownerDocument.defaultView;
+                if (!buttonRect || !ownerWindow) return new DOMRect();
+                const cells = getSelectionCorners(view, tableElement);
+                const position = getSelectionControlPosition(
+                    cells.map((cell) => cell.getBoundingClientRect()),
+                    getClippingRects(tableElement, view.dom, ownerWindow),
+                    buttonRect,
+                    direction,
+                );
+                setVisible(Boolean(position));
+                if (!position) {
+                    setOpen(false);
+                    return new DOMRect();
+                }
+                return new DOMRect(position.left, position.top, buttonRect.width, 0);
+            },
+        }),
+        [direction, tableElement, view],
     );
 
     useEffect(() => {
         if (open) onOpen();
     }, [open, onOpen]);
 
-    const updatePosition = useRafThrottle(() => {
-        const button = buttonRef.current;
-        const ownerWindow = view.dom.ownerDocument.defaultView;
-        if (!button || !ownerWindow) return;
-        const cells = getSelectionCorners(view, tableElement);
-        const clips = getClippingRects(tableElement, view.dom, ownerWindow);
-        const buttonRect = button.getBoundingClientRect();
-        const position = getSelectionControlPosition(
-            cells.map((cell) => cell.getBoundingClientRect()),
-            clips,
-            buttonRect,
-            direction,
-        );
-        setVisible(Boolean(position));
-        if (!position) {
-            setOpen(false);
-            return;
-        }
-        anchorRect.current = new DOMRect(position.left, position.top, buttonRect.width, 0);
-        popupRef.current?.forceUpdate();
-    });
+    const updatePosition = useRafThrottle(() => popupRef.current?.forceUpdate());
 
     useEffect(() => {
         const ownerDocument = view.dom.ownerDocument;
-        const ownerWindow = ownerDocument.defaultView;
-        if (!ownerWindow) return undefined;
+        if (!ownerDocument.defaultView) return undefined;
         const containers = getAncestors(tableElement);
         const onScroll = (event: Event) => {
             if (event.target !== ownerDocument && !containers.includes(event.target as Element))
@@ -98,14 +96,12 @@ export function CellSelectionControl({
         }
         if (buttonRef.current) observer.observe(buttonRef.current);
         ownerDocument.addEventListener('scroll', onScroll, true);
-        ownerWindow.addEventListener('resize', updatePosition);
         updatePosition();
         return () => {
             observer.disconnect();
             ownerDocument.removeEventListener('scroll', onScroll, true);
-            ownerWindow.removeEventListener('resize', updatePosition);
         };
-    }, [direction, selection, tableElement, updatePosition, view]);
+    }, [selection, tableElement, updatePosition, view]);
 
     return (
         <FloatingPopup

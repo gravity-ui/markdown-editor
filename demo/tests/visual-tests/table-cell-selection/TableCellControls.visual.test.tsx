@@ -311,6 +311,33 @@ test.describe('Table cell controls @wysiwyg', () => {
         await expect(editor.tableCellSelection.selectionMenu).toBeHidden();
     });
 
+    test('should follow the selected cell when content above the editor grows', async ({
+        mount,
+        editor,
+        page,
+    }) => {
+        await mount(
+            <div style={{height: '100vh', overflow: 'hidden'}}>
+                <div data-qa="spacer" />
+                <TableCellSelection initialMarkup={markup} />
+            </div>,
+        );
+        const table = editor.tableCellSelection.getTable('yfm');
+        const cell = editor.tableCellSelection.getCells(table).first();
+        await editor.tableCellSelection.selectCell(cell);
+        const button = editor.tableCellSelection.selectionButton;
+        await button.click({trial: true, scroll: 'none'});
+        const top = (element: Element) => element.getBoundingClientRect().top;
+        const cellTop = await cell.evaluate(top);
+        const buttonTop = () => button.evaluate(top);
+        await expect.poll(buttonTop).toBeCloseTo(cellTop + 1, 0);
+
+        await page.getByTestId('spacer').evaluate((el) => el.style.setProperty('height', '60px'));
+        const movedTop = await cell.evaluate(top);
+        expect(movedTop - cellTop).toBe(60);
+        await expect.poll(buttonTop).toBeCloseTo(movedTop + 1, 0);
+    });
+
     test('should reposition the control after a container resize', async ({mount, editor}) => {
         await mount(
             <TableCellSelection scrollHeight={300} viewWidth={640} initialMarkup={markup} />,
