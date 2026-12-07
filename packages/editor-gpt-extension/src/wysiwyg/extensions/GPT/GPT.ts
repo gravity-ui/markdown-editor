@@ -1,3 +1,4 @@
+import {getReactRendererFromState} from '@gravity-ui/markdown-editor/_/extensions/behavior/ReactRenderer/index.js';
 import type {Action, ExtensionBuilder} from '@gravity-ui/markdown-editor/core';
 
 import type {CommonAnswer} from '../../../components/ErrorScreen/types';
@@ -22,6 +23,7 @@ export const gptExtension = <
     builder.addPlugin(({serializer, markupParser}) => {
         return gptWidgetPlugin({
             ...options,
+            getRenderer: getReactRendererFromState,
             serializer,
             parser: markupParser,
         });

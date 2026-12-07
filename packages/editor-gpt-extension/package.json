@@ -24,8 +24,8 @@
     "lint:styles": "stylelint \"./**/*.scss\" --allow-empty-input",
     "lint:prettier": "prettier --check './**/*.{js,jsx,mjs,ts,tsx,css,scss}'",
     "test": "vitest run",
-    "test:bundle": "node --test \"tests/bundle-test/*.test.mjs\"",
-    "prepublishOnly": "nx lint && nx clean && nx build"
+    "prepublishOnly": "nx lint && nx clean && nx build",
+    "test:bundle": "node --test \"tests/bundle-test/*.test.mjs\""
   },
   "exports": {
     ".": {
@@ -73,7 +73,7 @@
     "lodash": "^4.18.1",
     "react-hotkeys-hook": "^4.5.0",
     "tslib": "catalog:ts",
-    "react-use": "catalog:"
+    "@floating-ui/react": "^0.27.16"
   },
   "devDependencies": {
     "@gravity-ui/uikit": "catalog:peer-gravity",

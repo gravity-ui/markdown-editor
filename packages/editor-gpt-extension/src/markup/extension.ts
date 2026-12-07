@@ -1,3 +1,4 @@
+import {ReactRendererFacet} from '@gravity-ui/markdown-editor/_/markup/codemirror/react-facet.js';
 import type {Extension} from '@gravity-ui/markdown-editor/cm/state.js';
 import {keymap} from '@gravity-ui/markdown-editor/cm/view.js';
 
@@ -13,7 +14,7 @@ export function mGptExtension<
     PromptData extends unknown = unknown,
 >(props: GptWidgetOptions<AnswerData, PromptData>) {
     const extensions: Extension[] = [
-        mGptPlugin(props).extension,
+        mGptPlugin(props, {getRenderer: (state) => state.facet(ReactRendererFacet)}).extension,
         keymap.of([
             {
                 key: gptHotKeys.openGptKey,

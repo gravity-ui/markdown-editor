@@ -125,6 +125,8 @@ export const gptWidgetProps: GptWidgetOptions = {
     onDislike: async () => {}, // and bad GPT answers
 };
 ```
+The GPT dialog waits up to 60 seconds for a request callback. After that, it shows an error and lets the user retry if `onTryAgain` is set. The dialog ignores late results. The callback's underlying operation can still be running when the user retries. Set a network timeout in the callback or deduplicate overlapping requests if a retry must avoid a second operation.
+
 ### 3. Add the GPT button to the toolbars
 
 The button is declared once in the [toolbars preset](./how-to-customize-toolbars.md) and placed into every toolbar that needs it: the main toolbars of both modes, the selection toolbar and the slash menu. The example extends the built-in `full` preset; the main toolbars come only from the preset, so extend the one matching your editor preset. The button in the markup toolbar works through `mGptExtension` from step 1.
