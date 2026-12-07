@@ -1,5 +1,7 @@
 # AGENTS.md — gravity-ui/markdown-editor
 
+Make only the changes the task requires. Record each out-of-scope finding in a short English comment next to the relevant code. Use `FIXME:` to describe what fails and when, or `TODO:` to state the next concrete change.
+
 ## Following existing code
 
 When adding an editor extension, start with the private [reference editor package](examples/editor-example-extension). For new Markdown syntax, use its [companion markdown-it package](examples/plugin-example). Copy the parts your block needs and rename the example. Before publishing a copy, set its name and release version, remove `private`, configure the published files, repository and release tooling, and document the CSS import in its README. Register the new package in the [release configuration](.release-please/config.json). Verify the JavaScript and TypeScript entry points for every supported consumer.

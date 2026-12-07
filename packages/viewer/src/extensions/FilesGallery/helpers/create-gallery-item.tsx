@@ -5,7 +5,8 @@ import {
     getGalleryItemImage,
     getGalleryItemVideo,
 } from '@gravity-ui/components';
-import {ClipboardButton} from '@gravity-ui/uikit';
+import {Link} from '@gravity-ui/icons';
+import {ClipboardButton, Icon} from '@gravity-ui/uikit';
 
 import type {FilesGalleryProps, FilesGallerySource} from '../types';
 
@@ -55,6 +56,7 @@ function createCopyLinkAction(
                 <ClipboardButton
                     {...props}
                     text={url}
+                    icon={<Icon data={Link} />}
                     tooltipInitialText={title}
                     onCopy={(text, success) => {
                         if (success) onLinkCopied?.(text);

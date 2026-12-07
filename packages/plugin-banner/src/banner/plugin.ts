@@ -56,10 +56,9 @@ const bannerImageHandler: LeafBlockDirectiveHandler = (state, params) => {
     return true;
 };
 
+// A part without an image keeps its empty frame, as in the editor.
 const renderBannerImage: Renderer.RenderRule = (tokens, idx, options, _env, self) =>
-    tokens[idx].hidden
-        ? ''
-        : `<div class="${bannerImageFrameClassName}">${self.renderToken(tokens, idx, options)}</div>\n`;
+    `<div class="${bannerImageFrameClassName}">${self.renderToken(tokens, idx, options)}</div>\n`;
 
 const contentOpenTokenName = `${bannerContentTokenName}_open`;
 const contentCloseTokenName = `${bannerContentTokenName}_close`;
@@ -71,6 +70,23 @@ const hideEmptyContent: Core.RuleCore = ({tokens}) => {
             token.hidden = true;
             close.hidden = true;
         }
+    });
+};
+
+const bannerOpenTokenName = `${bannerTokenName}_open`;
+const bannerCloseTokenName = `${bannerTokenName}_close`;
+
+// The horizontal alignment puts the text and the image side by side; a centered text leaves
+// no side for the image.
+const dropCenteredImage: Core.RuleCore = (state) => {
+    const centered: boolean[] = [];
+    state.tokens = state.tokens.filter((token) => {
+        if (token.type === bannerOpenTokenName) {
+            centered.push(token.attrGet('data-halign') === 'center');
+        } else if (token.type === bannerCloseTokenName) {
+            centered.pop();
+        }
+        return token.type !== bannerImageTokenName || !centered[centered.length - 1];
     });
 };
 
@@ -98,6 +114,7 @@ export const bannerPlugin: PluginSimple = (md) => {
     });
     registerLeafBlockDirective(md, 'banner-image', bannerImageHandler);
     md.core.ruler.push(`${bannerContentTokenName}_hide_empty`, hideEmptyContent);
+    md.core.ruler.push(`${bannerImageTokenName}_drop_centered`, dropCenteredImage);
     const {rules} = md.renderer;
     rules[bannerImageTokenName] = renderBannerImage;
 };

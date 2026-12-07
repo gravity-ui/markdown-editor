@@ -391,6 +391,49 @@ test.describe('YfmTable', () => {
             await expectScreenshot({component: menu});
         });
 
+        test('should duplicate a row and undo it separately from typing', async ({
+            editor,
+            page,
+        }) => {
+            const table = await editor.yfmTable.getTable(editor.locators.contenteditable);
+            const cells = await editor.yfmTable.getCells(table);
+            await editor.press('Home');
+            await editor.pressSequentially('?');
+            await cells.first().hover();
+            await (await editor.yfmTable.getRowButtons()).first().click();
+            await editor.yfmTable.doCellAction('row', 'duplicate-row');
+
+            await expect(cells).toHaveText(['?one', 'two', '?one', 'two', 'three', 'four']);
+            await editor.pressSequentially('!');
+            await expect(cells.nth(2)).toHaveText('!?one');
+            await editor.press('ControlOrMeta+z');
+            await expect(cells.nth(2)).toHaveText('?one');
+            await editor.press('ControlOrMeta+z');
+            await expect(cells).toHaveText(['?one', 'two', 'three', 'four']);
+            await editor.press('Shift+ArrowLeft');
+            expect(await page.evaluate(() => document.getSelection()?.toString())).toBe('?');
+        });
+
+        test('should duplicate a column and keep the original column menu working', async ({
+            editor,
+        }) => {
+            const table = await editor.yfmTable.getTable(editor.locators.contenteditable);
+            const cells = await editor.yfmTable.getCells(table);
+            await cells.first().hover();
+            await (await editor.yfmTable.getColumnButtons()).first().click();
+            await editor.yfmTable.doCellAction('column', 'duplicate-column');
+
+            await expect(cells).toHaveText(['one', 'one', 'two', 'three', 'three', 'four']);
+            await editor.pressSequentially('!');
+            await expect(cells.nth(1)).toHaveText('!one');
+
+            await cells.first().click();
+            await cells.first().hover();
+            await (await editor.yfmTable.getColumnButtons()).first().click();
+            await editor.yfmTable.doCellAction('column', 'remove-column');
+            await expect(cells).toHaveText(['!one', 'two', 'three', 'four']);
+        });
+
         test('should remove table', async ({editor}) => {
             const tableLocator = (
                 await editor.yfmTable.getTable(editor.locators.contenteditable)
@@ -550,6 +593,36 @@ test.describe('YfmTable', () => {
         function prepareTexts(texts: readonly string[]): string[] {
             return texts.map((str) => str.trimEnd());
         }
+    });
+
+    test('should hide duplication across merged boundaries @wysiwyg', async ({mount, editor}) => {
+        await mount(
+            <Playground
+                initial={dd`
+                    #|
+                    || A | B | C ||
+                    || D | > | E ||
+                    || F | G | ^ ||
+                    |#
+                `}
+            />,
+        );
+        const table = await editor.yfmTable.getTable(editor.locators.contenteditable);
+        const cells = await editor.yfmTable.getCells(table);
+        await editor.yfmTable.focusCellByText('D', table);
+        await cells.nth(3).hover();
+        await (await editor.yfmTable.getRowButtons()).first().click();
+        await expect(editor.yfmTable.getMenuLocator('row')).toBeVisible();
+        await expect(editor.yfmTable.getCellActionLocator('row', 'duplicate-row')).toHaveCount(0);
+        await editor.yfmTable.closeMenu('row');
+
+        await editor.yfmTable.focusCellByText('A', table);
+        await cells.first().hover();
+        await (await editor.yfmTable.getColumnButtons()).first().click();
+        await expect(editor.yfmTable.getMenuLocator('column')).toBeVisible();
+        await expect(
+            editor.yfmTable.getCellActionLocator('column', 'duplicate-column'),
+        ).toHaveCount(0);
     });
 
     test.describe('header rows @wysiwyg', () => {

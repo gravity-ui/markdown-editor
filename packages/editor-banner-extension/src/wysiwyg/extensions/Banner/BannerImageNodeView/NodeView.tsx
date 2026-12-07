@@ -5,7 +5,8 @@ import {
     getReactRendererFromState,
 } from '@gravity-ui/markdown-editor';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
-import type {EditorView, NodeView} from '@gravity-ui/markdown-editor/pm/view.js';
+import {NodeSelection} from '@gravity-ui/markdown-editor/pm/state.js';
+import type {Decoration, EditorView, NodeView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {
     type BannerImage,
     type LinkParser,
@@ -16,8 +17,10 @@ import {createPortal} from 'react-dom';
 
 import {type BannerUploadLimits, imageUploader} from '../../../components/settings';
 import {uploadNodeFile} from '../../../plugins/NodeUploadPlugin';
+import type {NodeWindow} from '../../../plugins/NodeWindowPlugin';
 import {syncDomAttrs} from '../../../utils/nodeview';
 import {bannerImageSources, setBannerImage} from '../commands';
+import {bannerImageWindow} from '../plugins/BannerImageWindowPlugin';
 
 import {BannerImageControls} from './components/BannerImageControls';
 
@@ -42,14 +45,21 @@ export class WBannerImageNodeView implements NodeView {
     private readonly options: BannerImageNodeViewOptions;
     private readonly image: HTMLImageElement;
     private attrs: DomAttrs = {};
-    private popupOpen = false;
+    private popup: NodeWindow | undefined;
     private readonly controls: RenderItem;
 
-    constructor(node: Node, view: EditorView, getPos: GetPos, options: BannerImageNodeViewOptions) {
+    constructor(
+        node: Node,
+        view: EditorView,
+        getPos: GetPos,
+        decorations: readonly Decoration[],
+        options: BannerImageNodeViewOptions,
+    ) {
         this.node = node;
         this.view = view;
         this.getPos = getPos;
         this.options = options;
+        this.popup = bannerImageWindow.find(decorations);
         this.dom = document.createElement('div');
         this.dom.className = `${bannerImageFrameClassName} ${b()}`;
         this.image = document.createElement('img');
@@ -62,15 +72,13 @@ export class WBannerImageNodeView implements NodeView {
         );
     }
 
-    update(node: Node) {
+    update(node: Node, decorations: readonly Decoration[]) {
         if (node.type !== this.node.type) return false;
         const prev = this.node;
         this.node = node;
-        if (!node.sameMarkup(prev)) {
-            this.renderAttrs();
-            if (this.src) this.popupOpen = false;
-            this.controls.rerender();
-        }
+        this.popup = bannerImageWindow.find(decorations);
+        if (!node.sameMarkup(prev)) this.renderAttrs();
+        this.controls.rerender();
         return true;
     }
 
@@ -120,9 +128,17 @@ export class WBannerImageNodeView implements NodeView {
         );
     };
 
-    private setPopupOpen = (open: boolean) => {
-        this.popupOpen = open;
-        this.controls.rerender();
+    private handleOpen = () => {
+        const pos = this.getPos();
+        if (pos === undefined) return;
+        const {state} = this.view;
+        const tr = state.tr.setSelection(NodeSelection.create(state.doc, pos));
+        this.view.dispatch(bannerImageWindow.setOpen(tr, true));
+    };
+
+    private handleClose = (reason?: string) => {
+        this.view.dispatch(bannerImageWindow.setOpen(this.view.state.tr, false));
+        if (reason !== 'outside-press') this.view.focus();
     };
 
     private handleRemove = () => {
@@ -135,11 +151,12 @@ export class WBannerImageNodeView implements NodeView {
         return (
             <BannerImageControls
                 image={this.src}
-                popupOpen={this.popupOpen}
+                popup={this.popup}
                 limits={{imageTypes, maxImageSize}}
                 parser={parser}
                 upload={fileUploadHandler && this.upload}
-                onPopupOpenChange={this.setPopupOpen}
+                onOpen={this.handleOpen}
+                onClose={this.handleClose}
                 onLink={this.setImage}
                 onRemove={this.handleRemove}
             />

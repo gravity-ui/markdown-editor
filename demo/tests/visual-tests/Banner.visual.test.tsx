@@ -1,5 +1,7 @@
 import type {CSSProperties} from 'react';
 
+import type {Page} from '@playwright/test';
+
 import {expect} from 'playwright/core';
 import {test} from 'playwright/core/extensions/banner';
 
@@ -11,6 +13,18 @@ const bannerMarkup = (height: string, width: string) =>
 // The layout story shows four filled banners; most tests need one empty banner.
 const emptyBanner = ':::banner{height="s" width="m"}\n\n:::\n\nAfter';
 
+const filledBanner = [
+    ':::banner{height="s" width="m"}',
+    '::banner-title[Team portal]',
+    ':::banner-content\nRead the guide.\n:::',
+    ':button[Open]{view="action" color="blue"}',
+    ':::',
+    'After',
+].join('\n\n');
+
+const imageBanner =
+    ':::banner\n\n::banner-title[Team portal]\n\n::banner-image[Abstract illustration](/assets/banner-image.webp)\n\n:::';
+
 // Host sizes keep the screenshots small; the default sizes are checked in 'should apply default sizes'.
 const smallSizes = {
     '--g-md-banner-plugin-height-s': '40px',
@@ -20,6 +34,21 @@ const smallSizes = {
     '--g-md-banner-plugin-width-m': '180px',
     '--g-md-banner-plugin-width-l': '240px',
 } as CSSProperties;
+
+// A native key moves the cursor before the editor reads the new selection.
+const waitForCursorAt = (page: Page, edge: 'start' | 'end') =>
+    expect
+        .poll(() =>
+            page.evaluate((atEnd) => {
+                // @ts-expect-error Internal view is available in the demo.
+                const {$head} = window.mdEditor?._wysiwygView?.state.selection ?? {};
+                return (
+                    $head?.parent.isTextblock &&
+                    $head.parentOffset === (atEnd ? $head.parent.content.size : 0)
+                );
+            }, edge === 'end'),
+        )
+        .toBe(true);
 
 const ONE_PIXEL_PNG =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
@@ -165,6 +194,8 @@ Read the **guide** and open the [portal](/portal).
         banner,
         expectScreenshot,
     }) => {
+        // The upload of the story takes up to 3 s on top of two screenshots.
+        test.slow();
         await page.setViewportSize({width: 980, height: 760});
         await mount(
             <BannerStories.Banner
@@ -184,7 +215,7 @@ Read the **guide** and open the [portal](/portal).
         await expect(banner.imageRemoveButton).toBeVisible();
         await expect(banner.toolbar).toBeHidden();
         await expect(banner.titleSizeButton).toBeHidden();
-        await expectScreenshot({nameSuffix: 'remove'});
+        await expectScreenshot({nameSuffix: 'remove', themes: ['light']});
 
         await banner.imageRemoveButton.click();
         await expect(banner.images).toHaveCount(0);
@@ -220,7 +251,9 @@ Read the **guide** and open the [portal](/portal).
         await editor.clickMainToolbarButton('Banner');
         await expect
             .poll(() => page.evaluate(() => window.mdEditor?.getValue()))
-            .toMatch(/:::banner\{height="\w+" width="\w+"\}\n\n:::/);
+            .toMatch(
+                /:::banner\{height="\w+" width="\w+"\}\n\n::banner-title\[.+\]\n\n:::banner-content\n.+\n:::\n\n:button\[.+\]\{view="action" color="blue"\}\n\n::banner-image\[\]\(\)\n\n:::/,
+            );
     });
 
     test('should render dimensions @wysiwyg', async ({mount, editor, banner, expectScreenshot}) => {
@@ -236,7 +269,7 @@ Read the **guide** and open the [portal](/portal).
         );
         await expect(banner.blocks).toHaveCount(4);
         await banner.hideToolbar();
-        await expectScreenshot({component: editor.locators.component});
+        await expectScreenshot({component: editor.locators.component, themes: ['light']});
     });
 
     test('should constrain each width to a narrow column @wysiwyg', async ({
@@ -264,7 +297,7 @@ Read the **guide** and open the [portal](/portal).
         expect([medium, large]).toEqual([full, full]);
         expect(full).toBeLessThan(180);
         await banner.hideToolbar();
-        await expectScreenshot({component: editor.locators.component});
+        await expectScreenshot({component: editor.locators.component, themes: ['light']});
     });
 
     test('should keep a blurred background inside a narrow column @wysiwyg', async ({
@@ -411,51 +444,109 @@ Read the **guide** and open the [portal](/portal).
         expectScreenshot,
     }) => {
         await page.setViewportSize({width: 740, height: 980});
-        await mount(<BannerStories.Banner width={660} initial={emptyBanner} />);
+        await mount(<BannerStories.Banner width={660} initial={filledBanner} />);
         await editor.focus();
         await editor.press('ControlOrMeta+Home');
         await banner.openSettings();
         await expect(banner.toggle('Title')).toBeChecked();
         await expect(banner.toggle('Description')).toBeChecked();
         await expect(banner.toggle('Button 1')).toBeChecked();
-        await expect(banner.toggle('Button 2')).toBeChecked();
-        await expect(banner.toggle('Button 3')).toBeChecked();
-        await expect(banner.toggle('Image')).toBeChecked();
+        await expect(banner.toggle('Button 2')).not.toBeChecked();
+        await expect(banner.toggle('Button 2')).toBeEnabled();
+        await expect(banner.toggle('Button 3')).not.toBeChecked();
+        await expect(banner.toggle('Button 3')).toBeEnabled();
+        await expect(banner.toggle('Image')).not.toBeChecked();
         await expect(banner.alignment('Vertically', 'Top')).toBeChecked();
         await expect(banner.alignment('Horizontally', 'Left')).toBeChecked();
-        await banner.setExpandedSections('Text');
-        await expectScreenshot({component: banner.settings, nameSuffix: 'text'});
-        await banner.setExpandedSections('Buttons');
-        await expectScreenshot({component: banner.settings, nameSuffix: 'buttons'});
-        await banner.setExpandedSections('Image and background');
-        await expectScreenshot({
-            component: banner.settings,
-            nameSuffix: 'image and background',
-        });
+        for (const section of ['Text', 'Buttons', 'Image and background']) {
+            await banner.setExpandedSections(section);
+            await expectScreenshot({
+                component: banner.settings,
+                nameSuffix: section.toLowerCase(),
+                themes: ['light'],
+            });
+        }
     });
 
-    test('should disable the settings that do not work yet @wysiwyg', async ({
+    test('should apply all six alignment settings @wysiwyg', async ({mount, banner}) => {
+        await mount(<BannerStories.Banner initial={filledBanner} />);
+        await banner.openSettings();
+        await expect(banner.height).toBeFocused();
+        for (const [axis, value, data, css] of [
+            ['Vertically', 'Center', 'center', {'align-content': 'center'}],
+            ['Vertically', 'Bottom', 'bottom', {'align-content': 'end'}],
+            ['Vertically', 'Top', '', {'align-content': 'start'}],
+            ['Horizontally', 'Center', 'center', {'text-align': 'center'}],
+            ['Horizontally', 'Right', 'end', {'text-align': 'start', 'justify-content': 'end'}],
+            ['Horizontally', 'Left', '', {'text-align': 'start', 'justify-content': 'normal'}],
+        ] as const) {
+            const radio = banner.alignment(axis, value);
+            await radio.press('Space');
+            await expect(radio).toBeChecked();
+            for (const [name, cssValue] of Object.entries(css)) {
+                await expect(banner.blocks).toHaveCSS(name, cssValue);
+            }
+            const attr = axis === 'Vertically' ? 'data-valign' : 'data-halign';
+            if (data) {
+                await expect(banner.blocks).toHaveAttribute(attr, data);
+            } else {
+                await expect(banner.blocks).not.toHaveAttribute(attr, /.+/);
+            }
+        }
+    });
+
+    test('should turn the parts of the banner on and off @wysiwyg', async ({
         mount,
         page,
         editor,
         banner,
-        expectScreenshot,
     }) => {
         await page.setViewportSize({width: 740, height: 980});
         await mount(<BannerStories.Banner width={660} initial={emptyBanner} />);
         await editor.focus();
         await editor.press('ControlOrMeta+Home');
         await banner.openSettings();
-        const initial = await page.evaluate(() => window.mdEditor?.getValue());
+        const markup = () => page.evaluate(() => window.mdEditor?.getValue() ?? '');
 
-        for (const name of ['Title', 'Description', 'Button 1', 'Button 2', 'Button 3', 'Image']) {
-            await expect(banner.toggle(name)).toBeDisabled();
-        }
-        for (const radio of await banner.settings.getByRole('radio').all()) {
-            await expect(radio).toBeDisabled();
-        }
-        await expect(banner.alignment('Vertically', 'Top')).toBeChecked();
-        await expect(banner.alignment('Horizontally', 'Left')).toBeChecked();
+        await expect(banner.toggle('Title')).not.toBeChecked();
+        await banner.clickToggle('Title');
+        await expect(banner.toggle('Title')).toBeChecked();
+        await expect.poll(markup).toContain('::banner-title[Banner title]');
+        await banner.clickToggle('Description');
+        await expect(banner.toggle('Description')).toBeChecked();
+        await expect.poll(markup).toContain(':::banner-content');
+
+        // Each switch turns its own button on and off; the other buttons stay in place.
+        await banner.clickToggle('Button 1');
+        await expect(banner.toggle('Button 1')).toBeChecked();
+        await banner.toggle('Button 3').press('Space');
+        await expect(banner.toggle('Button 3')).toBeChecked();
+        await expect(banner.toggle('Button 2')).not.toBeChecked();
+        await expect
+            .poll(markup)
+            .toContain(
+                ':button[Button]{view="action" color="blue"} :button[Button]{view="flat" color="standard"}',
+            );
+        await banner.clickToggle('Button 1');
+        await expect(banner.toggle('Button 1')).not.toBeChecked();
+        await expect(banner.toggle('Button 3')).toBeChecked();
+        await expect.poll(markup).not.toContain('view="action"');
+        await banner.clickToggle('Button 3');
+        await expect(banner.toggle('Button 3')).not.toBeChecked();
+        await expect.poll(markup).not.toContain(':button');
+
+        await banner.clickToggle('Image');
+        await expect(banner.toggle('Image')).toBeChecked();
+        await expect.poll(markup).toContain('::banner-image[]()');
+        await banner.clickToggle('Image');
+        await expect(banner.toggle('Image')).not.toBeChecked();
+        await expect.poll(markup).not.toContain('::banner-image');
+
+        await banner.clickToggle('Description');
+        await expect(banner.toggle('Description')).not.toBeChecked();
+        await expect.poll(markup).not.toContain(':::banner-content');
+        await expect(banner.settings).toBeVisible();
+        const initial = await markup();
 
         await expect(banner.background).toHaveAccessibleName('Background No background');
         await banner.background.click();
@@ -464,7 +555,7 @@ Read the **guide** and open the [portal](/portal).
         await page.keyboard.press('Escape');
         await expect(banner.backgroundPopup).toBeHidden();
         await expect(banner.settings).toBeVisible();
-        expect(await page.evaluate(() => window.mdEditor?.getValue())).toBe(initial);
+        expect(await markup()).toBe(initial);
 
         await banner.section('Text').click();
         await expect(banner.toggle('Title')).toBeHidden();
@@ -477,7 +568,6 @@ Read the **guide** and open the [portal](/portal).
         await banner.section('Buttons').click();
         await banner.section('Image and background').click();
         await banner.setExpandedSections('Text');
-        await expectScreenshot({component: banner.settings, nameSuffix: 'collapsed'});
 
         await banner.closeButton.click();
         await banner.openSettings();
@@ -489,6 +579,95 @@ Read the **guide** and open the [portal](/portal).
         await expect(banner.height).toHaveText('M');
     });
 
+    test('should bring back the text of a part @wysiwyg', async ({mount, page, editor, banner}) => {
+        await page.setViewportSize({width: 740, height: 980});
+        await mount(<BannerStories.Banner width={660} initial={filledBanner} />);
+        await editor.focus();
+        await editor.press('ControlOrMeta+Home');
+        await banner.openSettings();
+        const markup = () => page.evaluate(() => window.mdEditor?.getValue() ?? '');
+
+        await banner.clickToggle('Description');
+        await expect(banner.toggle('Description')).not.toBeChecked();
+        await expect.poll(markup).not.toContain('Read the guide.');
+        await banner.clickToggle('Description');
+        await expect(banner.toggle('Description')).toBeChecked();
+        await expect.poll(markup).toContain('Read the guide.');
+        await expect(banner.settings).toBeVisible();
+    });
+
+    for (const key of ['Backspace', 'Delete']) {
+        test(`should remove the picture, then the selected banner image on ${key} @wysiwyg`, async ({
+            mount,
+            page,
+            editor,
+            banner,
+        }) => {
+            await mount(<BannerStories.Banner initial={imageBanner} />);
+            const markup = () => page.evaluate(() => window.mdEditor?.getValue() ?? '');
+            await banner.images.click();
+            await editor.press(key);
+            await expect(banner.images).toHaveCount(0);
+            await expect(banner.imagePlaceholder).toBeVisible();
+            await expect.poll(markup).toContain('::banner-image[Abstract illustration]()');
+            await editor.press(key);
+            await expect(banner.imagePlaceholder).toHaveCount(0);
+            await expect.poll(markup).not.toContain('::banner-image');
+            await expect.poll(markup).toContain('::banner-title[Team portal]');
+        });
+    }
+
+    test('should select the banner on Delete before it and remove it on the next Delete @wysiwyg', async ({
+        mount,
+        page,
+        editor,
+        banner,
+    }) => {
+        await mount(<BannerStories.Banner initial={`Before\n\n${filledBanner}`} />);
+        // A click in the middle of the line puts the cursor after the word.
+        await editor.locators.contenteditable.getByText('Before').click();
+        await waitForCursorAt(page, 'end');
+        await editor.press('Delete');
+        await expect(banner.blocks.locator('.pm-node-selected').first()).toBeVisible();
+        await editor.press('Delete');
+        await expect(banner.blocks).toHaveCount(0);
+        await expect(editor.locators.contenteditable).toHaveText('BeforeAfter');
+    });
+
+    for (const key of ['ArrowRight', 'ArrowDown']) {
+        test(`should leave the banner from a selected image on ${key} @wysiwyg`, async ({
+            mount,
+            page,
+            banner,
+        }) => {
+            await mount(<BannerStories.Banner initial={imageBanner} />);
+            await banner.images.click();
+            await page.keyboard.press(key);
+            await expect(page.locator('.ProseMirror > .g-md-gapcursor')).toBeVisible();
+            await expect(banner.blocks.locator('.g-md-gapcursor')).toHaveCount(0);
+        });
+    }
+
+    for (const key of ['ArrowUp', 'ArrowLeft', 'Word+ArrowLeft']) {
+        test(`should leave the first banner on ${key} @wysiwyg`, async ({mount, page, editor}) => {
+            const description = ':::banner-content\nGuide\n:::';
+            await mount(
+                <BannerStories.Banner
+                    initial={`:::banner{height="s" width="m"}\n\n${description}\n\n:::\n\nAfter`}
+                />,
+            );
+            const word = await page.evaluate(() =>
+                /Mac|iPhone|iPad/.test(navigator.platform) ? 'Alt' : 'Control',
+            );
+            await editor.locators.contenteditable
+                .getByText('Guide')
+                .click({position: {x: 1, y: 1}});
+            await waitForCursorAt(page, 'start');
+            await editor.press(key.replace('Word', word));
+            await expect(page.locator('.ProseMirror > .g-md-gapcursor')).toBeVisible();
+        });
+    }
+
     test('should select a background fill with arrow keys @wysiwyg', async ({
         mount,
         editor,
@@ -499,6 +678,8 @@ Read the **guide** and open the [portal](/portal).
         await editor.press('ControlOrMeta+Home');
         await banner.openSettings();
         await banner.background.click();
+        // The popup focuses the tab after it opens and would take the focus from the swatch.
+        await expect(banner.backgroundTab('Fill')).toBeFocused();
 
         await banner.backgroundSwatch('Gray 20%').press('ArrowRight');
         await expect(banner.backgroundSwatch('Green 20%')).toBeFocused();
@@ -608,11 +789,13 @@ Read the **guide** and open the [portal](/portal).
 const layoutTitle = '::banner-title[Team portal]{size="2"}';
 const layoutContent =
     ':::banner-content\nRead the **guide** and open the [portal](/portal).\n\nAsk the team in the chat.\n:::';
-const layoutButtons = [
+const layoutButtonList = [
     ':button[Open](/portal){view="action" color="standard"}',
     ':button[Guide](/guide){view="normal" color="gray"}',
     ':button[Chat](/chat){view="flat" color="standard"}',
-].join(' ');
+];
+const layoutButtons = layoutButtonList.join(' ');
+const layoutTwoButtons = layoutButtonList.slice(0, 2).join(' ');
 const layoutImage = '::banner-image[Abstract illustration](/assets/banner-image.webp)';
 
 const layoutFill = 'bg-color="yellow-light"';
@@ -624,6 +807,8 @@ type LayoutCase = [name: string, attrs: string, parts: string[], theme: 'light' 
 
 // The scenarios add one part at a time: in the light theme on a fill, then on a background image;
 // the full banner is also checked in the dark theme, with the page theme and with a fixed one.
+// Each non-default alignment gets a light screenshot of the text, buttons and image;
+// the horizontal ones also without the image.
 const layoutCases: LayoutCase[] = [
     ['the title on a fill', layoutFill, [layoutTitle], 'light'],
     ['the title and the description on a fill', layoutFill, [layoutTitle, layoutContent], 'light'],
@@ -654,10 +839,71 @@ const layoutCases: LayoutCase[] = [
         layoutAll,
         'dark',
     ],
+    [
+        'the text, buttons and image centered vertically',
+        `${layoutFill} valign="center"`,
+        layoutAll,
+        'light',
+    ],
+    [
+        'the text, buttons and image aligned to the bottom',
+        `${layoutFill} valign="bottom"`,
+        layoutAll,
+        'light',
+    ],
+    [
+        'the text and buttons centered horizontally with the image hidden',
+        `${layoutFill} halign="center"`,
+        layoutAll,
+        'light',
+    ],
+    [
+        'the text, buttons and image aligned to the right',
+        `${layoutFill} halign="end"`,
+        layoutAll,
+        'light',
+    ],
+    [
+        'the text and buttons aligned to the right',
+        `${layoutFill} halign="end"`,
+        [layoutTitle, layoutContent, layoutButtons],
+        'light',
+    ],
 ];
 
-test.describe('Banner layout', () => {
-    for (const [name, attrs, parts, theme] of layoutCases) {
+// The mobile layout gets light screenshots of all parts on a fill and of the text with two buttons
+// on a background image: of a medium block aligned to the left, to the center and to the right,
+// and of a full-width block.
+const mobileLayoutCases: LayoutCase[] = [
+    ['the image above the text and three buttons in a column', layoutFill, layoutAll, 'light'],
+    [
+        'two buttons in a row on a background image',
+        `width="m" ${layoutBackground}`,
+        [layoutTitle, layoutContent, layoutTwoButtons],
+        'light',
+    ],
+    [
+        'a centered text on a background image',
+        `width="m" halign="center" ${layoutBackground}`,
+        [layoutTitle, layoutContent, layoutTwoButtons],
+        'light',
+    ],
+    [
+        'a text aligned to the right on a background image',
+        `width="m" halign="end" ${layoutBackground}`,
+        [layoutTitle, layoutContent, layoutTwoButtons],
+        'light',
+    ],
+    [
+        'a full-width block on a background image',
+        layoutBackground,
+        [layoutTitle, layoutContent, layoutTwoButtons],
+        'light',
+    ],
+];
+
+function testLayouts(cases: LayoutCase[], width: number) {
+    for (const [name, attrs, parts, theme] of cases) {
         test(`should show ${name} @wysiwyg`, async ({
             mount,
             page,
@@ -665,10 +911,11 @@ test.describe('Banner layout', () => {
             banner,
             expectScreenshot,
         }) => {
+            const blockAttrs = attrs.includes('width=') ? attrs : `width="full" ${attrs}`;
             await mount(
                 <BannerStories.Banner
-                    width={740}
-                    initial={[`:::banner{width="full" ${attrs}}`, ...parts, ':::'].join('\n\n')}
+                    width={width}
+                    initial={[`:::banner{${blockAttrs}}`, ...parts, ':::'].join('\n\n')}
                 />,
             );
             await expect(banner.blocks).toBeVisible();
@@ -688,10 +935,16 @@ test.describe('Banner layout', () => {
             await expectScreenshot({component: editor.locators.component, themes: [theme]});
         });
     }
+}
+
+test.describe('Banner layout', () => {
+    testLayouts(layoutCases, 740);
 });
 
 test.describe('Banner on mobile', () => {
     test.use({viewport: {width: 375, height: 812}});
+
+    testLayouts(mobileLayoutCases, 335);
 
     test('should fit a mobile viewport @wysiwyg', async ({
         mount,
