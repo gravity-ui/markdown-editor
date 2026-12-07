@@ -16,7 +16,7 @@ export * from './nodes';
 export * from './placeholder';
 export * from './platform';
 export * from './remove-node';
-export * from './schema';
+export {allowsBlockAtCursor, isSameNodeType, markTypeFactory, nodeTypeFactory} from './schema';
 export * from './selection';
 export * from './serialize-for-clipboard';
 export * from './sync-scroll';

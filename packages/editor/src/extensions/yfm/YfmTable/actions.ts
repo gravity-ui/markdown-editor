@@ -1,5 +1,6 @@
 import type {Command} from 'prosemirror-state';
 
+import {allowsBlockAtCursor} from 'src/utils/schema';
 import {isDefaultOrEmptySelection} from 'src/utils/selection';
 
 import {pType} from '../../base/BaseSchema';
@@ -8,6 +9,7 @@ import {yfmTableBodyType, yfmTableCellType, yfmTableRowType, yfmTableType} from 
 
 export const createYfmTableCommand: Command = (state, dispatch) => {
     if (!isDefaultOrEmptySelection(state.selection)) return false;
+    if (!allowsBlockAtCursor(state.selection, yfmTableType(state.schema))) return false;
 
     if (dispatch) {
         const {schema} = state;

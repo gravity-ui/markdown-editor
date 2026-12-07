@@ -3,13 +3,14 @@ import type {Command} from 'prosemirror-state';
 // @ts-ignore // TODO: fix cjs build
 import {findParentNode, replaceParentNodeOfType} from 'prosemirror-utils';
 
+import {allowsBlockAtCursor} from '../../../utils/schema';
 import {isNodeSelection} from '../../../utils/selection';
 
 import {defDescType, defListType, defTermType} from './utils';
 
 export const wrapToDeflist: Command = (state, dispatch) => {
     const parent = findParentNode((node: Node) => node.isTextblock)(state.selection);
-    if (!parent) return false;
+    if (!parent || !allowsBlockAtCursor(state.selection, defListType(state.schema))) return false;
 
     dispatch?.(
         replaceParentNodeOfType(
