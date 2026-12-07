@@ -12,10 +12,10 @@ const editor = useMarkdownEditor({
 });
 ```
 
-| Option         | Description                                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| `maxImageSize` | Maximum background image size in bytes; without it, the size is not checked                      |
-| `imageTypes`   | MIME types of background images, such as `['image/jpeg', 'image/png']`; any `image/*` without it |
+| Option         | Description                                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `maxImageSize` | Maximum size in bytes of an uploaded background or banner image; without it, the size is not checked                 |
+| `imageTypes`   | MIME types of uploaded background and banner images, such as `['image/jpeg', 'image/png']`; any `image/*` without it |
 
 | Entry point                                                  | Exports                                                                                                            |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
@@ -27,10 +27,26 @@ const editor = useMarkdownEditor({
 `toolbarBannerItem` inserts the block.
 In the visual editor, the button is disabled inside another banner.
 A cursor in the block opens a toolbar with settings, copy, and delete.
+A cursor in the title opens a toolbar with the heading level and the text color of the title.
+The description has no toolbar of its own: a text selection in it opens the selection menu of the editor, with the text color.
+An empty title or description shows a placeholder, which is written into the Markdown markup.
+Backspace at the start of the block removes the block with all its content and leaves an empty line with the cursor in its place.
+Delete right before the block selects it, as a note; Backspace or Delete then removes the block, and the cursor goes to the next block.
+Delete right before an image of the block selects it, as a button; Backspace or Delete on a selected image removes the picture, and the next press removes the empty image; the image switch then adds an empty image. The delete button of the image removes only the picture.
+Otherwise, at the edge of a part or of the block, Backspace and Delete with any modifier move the cursor to the nearest text, for example from the start of the description to the end of the title, and move no content; an empty line next to the block is removed.
+In a row of buttons of the block, Backspace and Delete with a modifier act as without it: they select the next button, remove the selected one, or remove one space.
+A line of the block left without text and buttons, such as a row after its last button, is removed, and the cursor moves to the end of the part before it.
+An arrow key at the edge of the block text or of a selected image leaves the block and never stops between its parts; with Option, or with Ctrl outside macOS, it leaves the first or the last block of the document too.
+The toolbars of the block have the height of the selection menu of the editor.
 With the block selected or the cursor inside or next to it, Tab and Shift+Tab focus its controls; lists, tables, and code blocks inside the block handle these keys first.
 The settings panel opens inside the block, 16 px from its top and right edges, and stays within the viewport.
+The alignment controls set `valign` and `halign`. Each change is a separate undo step. Markdown omits the default values.
+Center alignment turns the image off and disables its switch; another horizontal alignment turns that image back on. An image pasted into a centered block is removed.
 Opening the panel focuses the height select; Escape or the close button closes it and returns focus to the settings button.
 Each height or width change is a separate undo step.
+The switches of the panel turn the title, the description, the buttons, and the image on and off; each switch is one undo step.
+Each button switch turns its own button on and off, and the other buttons stay in place; without the `Button` extension the button switches are disabled.
+A part or a button turned off and on again comes back unchanged until the block is rendered again; after an undo or another change of the number of buttons, the switches match the buttons in order.
 The Background field of the panel opens the Background popup with the Fill and Image tabs and the Reset button.
 When an image is set, the Blur background checkbox appears below the Background field in the settings panel.
 Choosing a color removes `bg-image`, `bg-theme`, and `bg-image-blur`; setting an image keeps the color; Reset and the clear button of the field remove all `bg-*` attributes.
@@ -48,7 +64,9 @@ The editor writes `height` and `width`, including default values, and background
 Syntax, sizes, and shared styles for WYSIWYG and previews are in `@gravity-ui/markdown-plugin-banner`.
 `Banner` imports those styles; previews import `@gravity-ui/markdown-plugin-banner/styles.css`.
 Child blocks remain editable and are preserved when changing dimensions, copying, or switching modes.
-A new or empty block holds an empty paragraph, and insertion puts the cursor into it.
+A new block holds a title, a description, one button and an empty image; in the visual editor the title and the description are empty, the button appears with the `Button` extension, and insertion puts the cursor into the title. In the Markdown editor the block holds the placeholder texts.
+A block without parts holds an empty paragraph.
+As with a button, the selection of an empty image shows the upload window under it, and the focus stays in the editor. A click on the image, or Enter while it is selected, moves the focus into the window.
 
 `BannerSpecs` adds only the schema, Markdown parsing, and serialization, and runs in Node.js.
 `Banner` also needs the editor's React renderer, which the standard presets include.
@@ -68,7 +86,7 @@ const editor = useMarkdownEditor({
 Register `buttonPlugin` from `@gravity-ui/markdown-plugin-banner` in the Markdown preview.
 
 A button is an inline node: `:button[Read more](/page){view="action" color="blue"}`.
-The button is an atom: a click on it, or Enter while it is selected, opens the settings window under it.
+The button is an atom: its selection shows the settings window under it, and the focus stays in the editor. A click on the button, or Enter while it is selected, moves the focus into the window.
 The window holds the label field, the style list with a preview of the style under the pointer, the link field, and the "Open in a new tab" switch.
 The label is plain text without formatting. Each change is a separate undo step.
 The link field shows an error for an address that the Markdown parser of the editor rejects, such as `javascript:`, and keeps the previous address.

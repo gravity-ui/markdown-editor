@@ -3,8 +3,8 @@ import {type ChangeEvent, type KeyboardEvent, useMemo, useRef, useState} from 'r
 import {Link} from '@gravity-ui/icons';
 import {cn} from '@gravity-ui/markdown-editor';
 import {enterKeyHandler} from '@gravity-ui/markdown-editor/_/utils/handlers.js';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model';
-import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {type LinkParser, normalizeLinkUrl} from '@gravity-ui/markdown-plugin-banner';
 import {Icon, Popup, Switch, TextInput} from '@gravity-ui/uikit';
 
@@ -27,6 +27,8 @@ type ButtonSettingsProps = {
     getPos: () => number | undefined;
     anchor: HTMLElement;
     parser: LinkParser;
+    /** The focus moves into the window. */
+    focus: boolean;
     onClose: (reason?: string) => void;
 };
 
@@ -68,7 +70,15 @@ function useSavedText(saved: string, save: (value: string) => boolean | void, cl
     };
 }
 
-export function ButtonSettings({view, node, getPos, anchor, parser, onClose}: ButtonSettingsProps) {
+export function ButtonSettings({
+    view,
+    node,
+    getPos,
+    anchor,
+    parser,
+    focus,
+    onClose,
+}: ButtonSettingsProps) {
     const update = (attrs: Parameters<typeof setButtonAttrs>[1]) => {
         const pos = getPos();
         return pos !== undefined && setButtonAttrs(pos, attrs)(view.state, view.dispatch);
@@ -108,7 +118,8 @@ export function ButtonSettings({view, node, getPos, anchor, parser, onClose}: Bu
             anchorElement={anchorElement}
             placement={['bottom-start', 'top-start']}
             offset={4}
-            initialFocus={labelRef}
+            // Floating UI moves the focus when the value changes from -1.
+            initialFocus={focus ? labelRef : -1}
             onOpenChange={handleOpenChange}
         >
             <dialog

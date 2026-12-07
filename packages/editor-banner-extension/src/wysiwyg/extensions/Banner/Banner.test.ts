@@ -1,23 +1,25 @@
 // @vitest-environment jsdom
-import {EditorState as MarkupEditorState} from '@gravity-ui/markdown-editor/cm/state';
-import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
+import {EditorState as MarkupEditorState} from '@gravity-ui/markdown-editor/cm/state.js';
+import {type ExtensionAuto, ExtensionsManager} from '@gravity-ui/markdown-editor/core';
 import {
     BaseKeymap,
     Clipboard,
     ReactRenderStorage,
     ReactRendererExtension,
+    findFakeParaPosForTextSelection,
+    isGapCursorSelection,
 } from '@gravity-ui/markdown-editor/extensions';
-import {history, redo, undo} from '@gravity-ui/markdown-editor/pm/history';
-import {DOMParser, DOMSerializer} from '@gravity-ui/markdown-editor/pm/model';
+import {history, redo, undo} from '@gravity-ui/markdown-editor/pm/history.js';
+import {DOMParser, DOMSerializer} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
     AllSelection,
     type Command,
     EditorState,
     NodeSelection,
     TextSelection,
-} from '@gravity-ui/markdown-editor/pm/state';
-import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+} from '@gravity-ui/markdown-editor/pm/state.js';
+import {builders} from '@gravity-ui/markdown-editor/pm/test-builder.js';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {
     BaseNode,
     BaseSchemaSpecs,
@@ -35,20 +37,32 @@ import {
     bannerContentTokenName,
     bannerDefaults,
     bannerImageTokenName,
+    bannerLayoutDefaults,
+    bannerTitleTokenName,
 } from '@gravity-ui/markdown-plugin-banner';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import {insertBanner as insertBannerMarkup} from '../../../markup/commands/insertBanner';
 import {nodeUploadPlugin, uploadNodeFile} from '../../plugins/NodeUploadPlugin';
+import {Button} from '../Button';
+import {ButtonSpecs} from '../Button/ButtonSpecs';
 
 import {BannerSpecs, bannerNodeName} from './BannerSpecs';
 import {
     bannerBackgroundSources,
+    bannerImageSources,
+    createBannerSession,
     insertBanner,
     removeBanner,
     setBannerBackground,
     setBannerDimension,
+    setBannerImage,
+    setBannerLayout,
+    toggleBannerButton,
+    toggleBannerPart,
 } from './commands';
+import {bannerParts} from './parts';
+import {bannerSessionOf} from './plugins/BannerTooltipPlugin/utils';
 
 import {Banner} from '.';
 
@@ -62,7 +76,8 @@ const {schema, markupParser, serializer} = new ExtensionsManager({
             .use(ListsSpecs)
             .use(CodeBlockSpecs, {})
             .use(HeadingSpecs, {})
-            .use(BannerSpecs),
+            .use(BannerSpecs)
+            .use(ButtonSpecs),
 }).buildDeps();
 
 let view: EditorView | undefined;
@@ -88,13 +103,14 @@ function dimensions(editor: EditorView) {
     return {height, width};
 }
 
-function createNodeView(markup: string) {
+function createNodeView(markup: string, extension: ExtensionAuto = () => {}) {
     const deps = new ExtensionsManager({
         extensions: (builder) =>
             builder
                 .use(BaseSchemaSpecs, {})
                 .use(ReactRendererExtension, new ReactRenderStorage())
                 .use(Banner)
+                .use(extension)
                 .use(BaseKeymap),
     }).build();
     view = new EditorView(document.createElement('div'), {
@@ -108,6 +124,13 @@ function createNodeView(markup: string) {
     return view;
 }
 
+/** Returns whether the editor handled the key. */
+function pressKey(editor: EditorView, init: KeyboardEventInit) {
+    const event = new KeyboardEvent('keydown', {...init, bubbles: true, cancelable: true});
+    editor.dom.dispatchEvent(event);
+    return event.defaultPrevented;
+}
+
 describe('Banner extension', () => {
     it.each<BannerDimensions>([
         {height: 's', width: 'm'},
@@ -116,7 +139,12 @@ describe('Banner extension', () => {
     ])('should round trip %j', ({height, width}) => {
         const source = `:::banner{height="${height}" width="${width}"}\n\n:::`;
         const doc = markupParser.parse(source);
-        expect(doc.firstChild?.attrs).toEqual({height, width, ...bannerBackgroundDefaults});
+        expect(doc.firstChild?.attrs).toEqual({
+            height,
+            width,
+            ...bannerLayoutDefaults,
+            ...bannerBackgroundDefaults,
+        });
         expect(serializer.serialize(doc)).toBe(source);
         const container = document.createElement('div');
         container.append(DOMSerializer.fromSchema(schema).serializeFragment(doc.content));
@@ -161,10 +189,10 @@ describe('Banner extension', () => {
     });
 
     it.each([
-        ['Enter', 4],
-        ['Delete', 7],
-        ['Backspace', 10],
-    ] as const)('should keep the title and description when pressing %s', (key, cursor) => {
+        ['Enter', 4, 4],
+        ['Delete', 7, 10],
+        ['Backspace', 10, 7],
+    ] as const)('should keep the title and description when pressing %s', (key, cursor, next) => {
         const editor = createNodeView(
             ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::',
         );
@@ -174,12 +202,256 @@ describe('Banner extension', () => {
             new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}),
         );
         expect(editor.state.doc.eq(doc)).toBe(true);
+        expect(editor.state.selection.head).toBe(next);
     });
 
-    it('should allow typing into an empty description after reopening it', () => {
+    it.each([
+        [
+            'Delete at the end of a banner',
+            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::\n\n:::banner\n::banner-title[Second]\n:::',
+            21,
+            {key: 'Delete'},
+            26,
+        ],
+        [
+            'Backspace after a banner',
+            ':::banner\n::banner-title[Title]\n:::\n\nAfter',
+            10,
+            {key: 'Backspace'},
+            7,
+        ],
+        [
+            'Ctrl-Backspace at the start of the description',
+            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::',
+            10,
+            {key: 'Backspace', ctrlKey: true},
+            7,
+        ],
+        [
+            'Alt-Delete at the end of the title',
+            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::',
+            7,
+            {key: 'Delete', altKey: true},
+            10,
+        ],
+    ] as const)('should only move the cursor on %s', (_name, markup, cursor, init, next) => {
+        const editor = createNodeView(markup);
+        const {doc, tr} = editor.state;
+        editor.dispatch(tr.setSelection(TextSelection.create(doc, cursor)));
+        expect(pressKey(editor, init)).toBe(true);
+        expect(editor.state.doc.eq(doc)).toBe(true);
+        expect(editor.state.selection.head).toBe(next);
+    });
+
+    it.each([
+        ['after a paragraph', false, 7],
+        ['in an empty line', true, 9],
+    ])(
+        'should select the banner on Delete %s and remove it on the next Delete',
+        (_name, emptyLine, cursor) => {
+            const editor = createNodeView(
+                'Before\n\n:::banner\n::banner-title[Title]\n:::\n\nAfter',
+            );
+            const {paragraph} = editor.state.schema.nodes;
+            if (emptyLine) editor.dispatch(editor.state.tr.insert(8, paragraph.create()));
+            editor.dispatch(
+                editor.state.tr.setSelection(TextSelection.create(editor.state.doc, cursor)),
+            );
+            const press = () => pressKey(editor, {key: 'Delete'});
+            press();
+            expect(editor.state.doc.toString()).toBe(
+                'doc(paragraph("Before"), banner(g_md_banner_title("Title")), paragraph("After"))',
+            );
+            expect(editor.state.selection).toMatchObject({
+                from: 8,
+                node: {type: {name: bannerNodeName}},
+            });
+            press();
+            expect(editor.state.doc.toString()).toBe(
+                'doc(paragraph("Before"), paragraph("After"))',
+            );
+            expect(editor.state.selection.head).toBe(9);
+        },
+    );
+
+    const titleBanner = ':::banner\n::banner-title[Title]\n:::\n\nAfter';
+    const twoPartBanner =
+        ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::\n\nAfter';
+
+    it.each([
+        ['Backspace', {key: 'Backspace'}],
+        ['Delete', {key: 'Delete'}],
+        ['Ctrl-Backspace', {key: 'Backspace', ctrlKey: true}],
+    ])('should remove the banner with all its text selected on %s', (_name, init) => {
+        const editor = createNodeView(twoPartBanner);
+        const {doc} = editor.state;
+        // The core tooltip turns a selected banner into this selection.
+        const all = TextSelection.between(doc.resolve(1), doc.resolve(doc.child(0).nodeSize - 1));
+        editor.dispatch(editor.state.tr.setSelection(all));
+        pressKey(editor, init);
+        expect(editor.state.doc.toString()).toBe('doc(paragraph("After"))');
+        expect(editor.state.selection.head).toBe(1);
+    });
+
+    it.each([
+        ['keep the banner with a part of its text selected', twoPartBanner, 20, false],
+        ['keep the banner with the text of its only part selected', titleBanner, 7, false],
+        ['remove the banner selected before the text of its only part', titleBanner, 7, true],
+    ])('should %s', (_name, markup, to, selectBanner) => {
+        const editor = createNodeView(markup);
+        const {doc} = editor.state;
+        if (selectBanner) {
+            editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(doc, 0)));
+        }
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(doc, 2, to)));
+        pressKey(editor, {key: 'Delete'});
+        expect(editor.state.doc.firstChild?.type.name === bannerNodeName).toBe(!selectBanner);
+    });
+
+    it.each([
+        ['the first part', ':::banner\n:::banner-content\nDescription\n:::\n:::', 3, 0],
+        [
+            'the second part',
+            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:::',
+            10,
+            null,
+        ],
+    ])(
+        'should put the gap cursor of an arrow key outside the banner from %s',
+        (_name, markup, cursor, gap) => {
+            const editor = createNodeView(markup);
+            const selection = TextSelection.create(editor.state.doc, cursor);
+            expect(findFakeParaPosForTextSelection(selection, 'before')?.pos ?? null).toBe(gap);
+        },
+    );
+
+    it.each([
+        ['Ctrl-ArrowLeft at the start of the first banner', '', 2, {key: 'ArrowLeft'}, 0],
+        ['Ctrl-ArrowUp at the start of the first banner', '', 2, {key: 'ArrowUp'}, 0],
+        ['Ctrl-ArrowRight at the end of the last banner', '', 14, {key: 'ArrowRight'}, 17],
+        ['Ctrl-ArrowLeft after a paragraph', 'Before\n\n', 10, {key: 'ArrowLeft'}, null],
+    ])('should leave the banner on %s', (_name, before, cursor, init, gap) => {
+        const editor = createNodeView(
+            `${before}:::banner\n::banner-title[Title]\n:::banner-content\nText\n:::\n:::`,
+        );
+        editor.dispatch(
+            editor.state.tr.setSelection(TextSelection.create(editor.state.doc, cursor)),
+        );
+        expect(pressKey(editor, {...init, ctrlKey: true})).toBe(gap !== null);
+        const {selection} = editor.state;
+        expect(isGapCursorSelection(selection) ? selection.pos : null).toBe(gap);
+    });
+
+    const imageBanner = (src: string) =>
+        `:::banner\n::banner-title[Title]\n::banner-image{src="${src}"}\n:::\n\nAfter`;
+
+    it.each(['/a.png', ''])('should select the banner image %j on Delete before it', (src) => {
+        const editor = createNodeView(imageBanner(src));
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 7)));
+        expect(pressKey(editor, {key: 'Delete'})).toBe(true);
+        const {selection} = editor.state;
+        expect(selection instanceof NodeSelection && selection.node.type.name).toBe(
+            bannerImageTokenName,
+        );
+    });
+
+    it.each([
+        ['Backspace', false],
+        ['Delete', false],
+        ['Backspace', true],
+    ])('should remove the picture, then the selected banner image on %s', (key, ctrlKey) => {
+        const editor = createNodeView(imageBanner('/a.png'));
+        const session = bannerSessionOf(editor.nodeDOM(0) as HTMLElement);
+        run(editor, toggleBannerPart(0, 'image', false, session));
+        run(editor, toggleBannerPart(0, 'image', true, session));
+        editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 8)));
+        expect(pressKey(editor, {key, ctrlKey})).toBe(true);
+        const {selection} = editor.state;
+        expect(selection instanceof NodeSelection && selection.node.attrs.src).toBeNull();
+        expect(selection.from).toBe(8);
+        pressKey(editor, {key, ctrlKey});
+        expect(editor.state.doc.toString()).toBe(
+            'doc(banner(g_md_banner_title("Title")), paragraph("After"))',
+        );
+        run(editor, toggleBannerPart(0, 'image', true, session));
+        expect(editor.state.doc.nodeAt(8)?.attrs.src).toBeNull();
+    });
+
+    it.each([
+        ['ArrowRight', '\n\nAfter', 11],
+        ['ArrowDown', '', 10],
+        ['ArrowLeft', '', 7],
+    ])('should leave a selected banner image on %s', (key, after, pos) => {
+        const editor = createNodeView(imageBanner('/a.png').replace('\n\nAfter', after));
+        editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 8)));
+        expect(pressKey(editor, {key})).toBe(true);
+        expect(editor.state.selection.head).toBe(pos);
+        expect(isGapCursorSelection(editor.state.selection)).toBe(key === 'ArrowDown');
+    });
+
+    it('should remove the buttons one by one, then their row, on Ctrl-Backspace', () => {
+        const editor = createNodeView(
+            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:button[A]{view="action" color="blue"} :button[B]{view="normal" color="gray"}\n:::',
+            Button,
+        );
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 27)));
+        for (let press = 0; press < 5; press++) {
+            expect(pressKey(editor, {key: 'Backspace', ctrlKey: true})).toBe(true);
+        }
+        // The text of a button is its label.
+        expect(editor.state.doc.textContent).toBe('TitleDescription');
+        expect(editor.state.selection.head).toBe(21);
+    });
+
+    it('should remove an empty line after a banner on Backspace', () => {
+        const editor = createNodeView(':::banner\n::banner-title[Title]\n:::');
+        const {paragraph} = editor.state.schema.nodes;
+        editor.dispatch(editor.state.tr.insert(9, paragraph.create()));
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 10)));
+        pressKey(editor, {key: 'Backspace'});
+        expect(editor.state.doc.childCount).toBe(1);
+        expect(editor.state.selection.head).toBe(7);
+    });
+
+    it.each([
+        ['an empty title', 'Before\n\n:::banner\n::banner-title[]\n:::', 10],
+        [
+            'a title',
+            'Before\n\n:::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n::banner-image{src="/a.png"}\n:::',
+            10,
+        ],
+        [
+            'a description',
+            'Before\n\n:::banner\n:::banner-content\nDescription\n\nMore\n:::\n:::',
+            11,
+        ],
+    ])('should remove the banner on Backspace at the start of %s', (_name, markup, cursor) => {
+        const editor = createNodeView(markup);
+        const {doc, tr} = editor.state;
+        editor.dispatch(tr.setSelection(TextSelection.create(doc, cursor)));
+        expect(pressKey(editor, {key: 'Backspace'})).toBe(true);
+        expect(editor.state.doc.toString()).toBe('doc(paragraph("Before"), paragraph)');
+        expect(editor.state.selection.head).toBe(9);
+    });
+
+    it.each([
+        ['the only banner', ':::banner\n::banner-title[Title]\n:::', 'doc(paragraph)'],
+        [
+            'a banner before another one',
+            ':::banner\n::banner-title[Title]\n:::\n\n:::banner\n::banner-title[Second]\n:::',
+            'doc(paragraph, banner(g_md_banner_title("Second")))',
+        ],
+    ])('should leave the cursor in place of %s removed by Backspace', (_name, markup, result) => {
+        const editor = createNodeView(markup);
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 2)));
+        pressKey(editor, {key: 'Backspace'});
+        expect(editor.state.doc.toString()).toBe(result);
+        expect(editor.state.selection.head).toBe(1);
+    });
+
+    it('should allow typing into an empty description', () => {
         const editor = createView(':::banner\n:::banner-content\n:::\n:::');
         const {doc, tr} = editor.state;
-        expect(markupParser.parse(serializer.serialize(doc)).eq(doc)).toBe(true);
         const cursor = TextSelection.atStart(doc);
         expect(cursor.$from.parent.type.name).toBe(BaseNode.Paragraph);
         editor.dispatch(tr.setSelection(cursor).insertText('Description'));
@@ -216,10 +488,17 @@ describe('Banner extension', () => {
         expect(markupParser.parse(saved).eq(doc)).toBe(true);
     });
 
-    it('should preserve empty banner directives', () => {
-        const parts = ['::banner-title[]', ':::banner-content\n\n:::', '::banner-image[]()'];
-        const markup = [':::banner{height="s" width="m"}', ...parts, ':::'].join('\n\n');
-        expect(serializer.serialize(markupParser.parse(markup))).toBe(markup);
+    it('should save the placeholders of an empty title and description', () => {
+        const banner = (...parts: string[]) =>
+            [':::banner{height="s" width="m"}', ...parts, '::banner-image[]()', ':::'].join('\n\n');
+        const doc = markupParser.parse(banner('::banner-title[]', ':::banner-content\n\n:::'));
+        expect(doc.textContent).toBe('');
+        expect(serializer.serialize(doc)).toBe(
+            banner(
+                '::banner-title[Banner title]',
+                ':::banner-content\n\nShort text: for example, what this page is about and who it is for\n\n:::',
+            ),
+        );
     });
 
     it.each(['[A] <tag> &amp;', 'A\\B [C]\\', String.raw`\[escaped\]`])(
@@ -246,8 +525,34 @@ describe('Banner extension', () => {
         expect(markupParser.parse(serializer.serialize(doc)).eq(doc)).toBe(true);
     });
 
+    it('should preserve alignment through Markdown, keep the image off while centered and undo each change separately', () => {
+        const image = '::banner-image[](/a.png)';
+        const editor = createView(`:::banner\n\nText\n\n${image}\n\n:::`);
+        const session = createBannerSession();
+        const initial = editor.state.doc;
+        run(editor, setBannerLayout(0, 'halign', 'center', session));
+        const centered = editor.state.doc;
+        expect(serializer.serialize(centered)).not.toContain(image);
+        run(editor, setBannerLayout(0, 'halign', 'end', session));
+        const horizontal = editor.state.doc;
+        run(editor, setBannerLayout(0, 'valign', 'bottom', session));
+        const aligned = editor.state.doc;
+        const markup = serializer.serialize(aligned);
+        expect(markup).toContain('halign="end" valign="bottom"');
+        expect(markup).toContain(image);
+        expect(markupParser.parse(markup).eq(aligned)).toBe(true);
+        for (const doc of [horizontal, centered, initial]) {
+            run(editor, undo);
+            expect(editor.state.doc.eq(doc)).toBe(true);
+        }
+        for (const doc of [centered, horizontal, aligned]) {
+            run(editor, redo);
+            expect(editor.state.doc.eq(doc)).toBe(true);
+        }
+    });
+
     it('should use the same defaults in the schema and parser', () => {
-        const defaults = {...bannerDefaults, ...bannerBackgroundDefaults};
+        const defaults = {...bannerDefaults, ...bannerLayoutDefaults, ...bannerBackgroundDefaults};
         expect(schema.nodes.banner.create().attrs).toEqual(defaults);
         expect(markupParser.parse(':::banner\n:::').firstChild?.attrs).toEqual(defaults);
     });
@@ -258,7 +563,7 @@ describe('Banner extension', () => {
         expect(serializer.serialize(markupParser.parse(source))).toBe(source);
     });
 
-    it('should insert the same dimensions in both editor modes', () => {
+    it('should insert the same banner in both editor modes', () => {
         const state = MarkupEditorState.create();
         let markup = '';
         insertBannerMarkup({
@@ -267,8 +572,11 @@ describe('Banner extension', () => {
                 markup = tr.state.doc.toString();
             },
         });
-        expect(markupParser.parse(markup).firstChild?.attrs).toEqual(
-            schema.nodes.banner.create().attrs,
+        const editor = createView('');
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 1)));
+        run(editor, insertBanner);
+        expect(serializer.serialize(markupParser.parse(markup))).toBe(
+            serializer.serialize(editor.state.doc),
         );
     });
 
@@ -321,6 +629,7 @@ describe('Banner extension', () => {
         expect(doc.firstChild?.attrs).toEqual({
             height: 'l',
             width: 'full',
+            ...bannerLayoutDefaults,
             ...bannerBackgroundDefaults,
         });
     });
@@ -419,6 +728,43 @@ describe('Banner extension', () => {
         expect(editor.state.doc.firstChild?.attrs['bg-image']).toBe('https://example.com/b.png');
     });
 
+    it('should set the banner image address and leave other nodes unchanged', () => {
+        const editor = createView(':::banner\n\n::banner-image[Team](/a.png)\n\n:::');
+        expect(run(editor, setBannerImage(1, '/b.png'))).toBe(true);
+        expect(editor.state.doc.firstChild?.firstChild?.attrs.src).toBe('/b.png');
+        expect(run(editor, setBannerImage(0, '/c.png'))).toBe(false);
+        expect(run(editor, undo)).toBe(true);
+        expect(editor.state.doc.firstChild?.firstChild?.attrs.src).toBe('/a.png');
+    });
+
+    it('should remove the banner image and keep its empty slot in the markup', () => {
+        const editor = createView(':::banner\n\n::banner-image[Team](/a.png)\n\n:::');
+        expect(run(editor, setBannerImage(1, null))).toBe(true);
+        const markup = serializer.serialize(editor.state.doc);
+        expect(markup).toContain('\n::banner-image[Team]()\n');
+        expect(markupParser.parse(markup).firstChild?.firstChild?.attrs).toMatchObject({
+            src: null,
+            alt: 'Team',
+        });
+    });
+
+    it('should drop an image upload when the image address changes', async () => {
+        const editor = createView(':::banner\n\n::banner-image[Team](/a.png)\n\n:::');
+        const {promise, resolve} = Promise.withResolvers<string>();
+        const upload = uploadNodeFile(
+            editor,
+            1,
+            new File(['image'], 'b.png', {type: 'image/png'}),
+            () => promise,
+            setBannerImage,
+            {attrs: bannerImageSources},
+        );
+        expect(run(editor, setBannerImage(1, '/c.png'))).toBe(true);
+        resolve('https://example.com/b.png');
+        expect(await upload).toBe(false);
+        expect(editor.state.doc.firstChild?.firstChild?.attrs.src).toBe('/c.png');
+    });
+
     it('should cancel its own upload after the banner moves', async () => {
         const editor = createView();
         const controller = new AbortController();
@@ -438,14 +784,38 @@ describe('Banner extension', () => {
         expect(editor.state.doc.child(1).attrs['bg-image']).toBeNull();
     });
 
-    it('should insert an empty banner and undo the insertion', () => {
+    it('should insert a banner with a title, a description, a button and an image and undo the insertion', () => {
         const editor = createView('');
         editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 1)));
         expect(run(editor, insertBanner)).toBe(true);
         expect(editor.state.doc.firstChild?.type.name).toBe('banner');
         expect(dimensions(editor)).toEqual(bannerDefaults);
+        expect(bannerParts(editor.state.doc.child(0))).toEqual({
+            title: true,
+            content: true,
+            image: true,
+            buttons: [0],
+        });
+        expect(editor.state.selection.$from.parent.type.name).toBe(bannerTitleTokenName);
         expect(undo(editor.state, editor.dispatch)).toBe(true);
         expect(editor.state.doc.firstChild?.type.name).toBe('paragraph');
+    });
+
+    it('should leave the button out of a banner inserted without the Button extension', () => {
+        const editor = createNodeView('');
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 1)));
+        expect(run(editor, insertBanner)).toBe(true);
+        expect(bannerParts(editor.state.doc.child(0))).toEqual({
+            title: true,
+            content: true,
+            image: true,
+            buttons: [],
+        });
+    });
+
+    it('should not add a button without the Button extension', () => {
+        const editor = createNodeView(':::banner\n:::');
+        expect(run(editor, toggleBannerButton(0, 0, true, createBannerSession()))).toBe(false);
     });
 
     it('should keep the typed text inside a banner inserted into an empty document', () => {
@@ -455,7 +825,7 @@ describe('Banner extension', () => {
         editor.dispatch(editor.state.tr.insertText('x'));
         expect(editor.state.doc.childCount).toBe(1);
         expect(editor.state.doc.firstChild?.type.name).toBe('banner');
-        expect(editor.state.doc.firstChild?.textContent).toBe('x');
+        expect(editor.state.doc.firstChild?.firstChild?.textContent).toBe('x');
     });
 
     it('should split a paragraph at the cursor when inserting a banner', () => {
@@ -472,7 +842,11 @@ describe('Banner extension', () => {
         const editor = createView('abc');
         editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, pos)));
         expect(run(editor, insertBanner)).toBe(true);
-        expect(editor.state.doc.textContent).toBe('abc');
+        const text: string[] = [];
+        editor.state.doc.forEach((node) => {
+            if (node.type.name !== 'banner') text.push(node.textContent);
+        });
+        expect(text.join('')).toBe('abc');
         expect(editor.state.selection.$from.node(1).type.name).toBe('banner');
     });
 

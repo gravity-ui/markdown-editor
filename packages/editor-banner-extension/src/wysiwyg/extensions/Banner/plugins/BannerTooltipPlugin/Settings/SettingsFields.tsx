@@ -6,102 +6,126 @@ import {
     ObjectsAlignRight,
     ObjectsAlignTop,
 } from '@gravity-ui/icons';
+import type {BannerLayout} from '@gravity-ui/markdown-plugin-banner';
 import {Divider, Text} from '@gravity-ui/uikit';
 
 import {i18n} from '../../../../../../i18n';
 import {SettingsSwitch} from '../../../../../components/settings';
+import type {BannerPart, BannerParts} from '../../../parts';
 
-import {AlignmentSelect} from './AlignmentSelect';
 import {type BackgroundControls, BackgroundField} from './BackgroundField';
+import {SegmentedSelect} from './SegmentedSelect';
 import {SettingsSection} from './SettingsSection';
-import {logClick} from './utils';
 
-type SettingsFieldsProps = {background: BackgroundControls};
+const buttonLabels = ['button-1', 'button-2', 'button-3'] as const;
 
-export function SettingsFields({background}: SettingsFieldsProps) {
-    const handleTitleToggle = () => logClick('Title toggle');
-    const handleDescriptionToggle = () => logClick('Description toggle');
-    const handleButton1Toggle = () => logClick('Button 1 toggle');
-    const handleButton2Toggle = () => logClick('Button 2 toggle');
-    const handleButton3Toggle = () => logClick('Button 3 toggle');
-    const handleImageToggle = () => logClick('Image toggle');
+export type PartsControls = {
+    value: BannerParts;
+    onPartChange: (part: BannerPart, enabled: boolean) => void;
+    onButtonChange?: (index: number, enabled: boolean) => void;
+};
+
+export type LayoutControls = {
+    value: BannerLayout;
+    onChange: <K extends keyof BannerLayout>(name: K, value: BannerLayout[K]) => void;
+};
+
+type SettingsFieldsProps = {
+    layout: LayoutControls;
+    parts: PartsControls;
+    background: BackgroundControls;
+};
+
+export function SettingsFields({layout, parts, background}: SettingsFieldsProps) {
+    const {value, onPartChange, onButtonChange} = parts;
+    const handlePartUpdate = (part: BannerPart) => (enabled: boolean) =>
+        onPartChange(part, enabled);
+    const handleButtonUpdate = (index: number) => (enabled: boolean) =>
+        onButtonChange?.(index, enabled);
+    const handleValignUpdate = (valign: BannerLayout['valign']) =>
+        layout.onChange('valign', valign);
+    const handleHalignUpdate = (halign: BannerLayout['halign']) =>
+        layout.onChange('halign', halign);
     return (
         <>
             <Divider />
-            <SettingsSection title={i18n('text')} action="Text">
+            <SettingsSection title={i18n('text')}>
                 <SettingsSwitch
                     label={i18n('heading')}
-                    defaultChecked
-                    onUpdate={handleTitleToggle}
+                    checked={value.title}
+                    onUpdate={handlePartUpdate('title')}
                 />
                 <SettingsSwitch
                     label={i18n('description')}
-                    defaultChecked
-                    onUpdate={handleDescriptionToggle}
+                    checked={value.content}
+                    onUpdate={handlePartUpdate('content')}
                 />
                 <Text variant="subheader-1">{i18n('alignment')}</Text>
-                <AlignmentSelect
+                <SegmentedSelect
                     label={i18n('vertical-alignment')}
-                    defaultValue="top"
+                    value={layout.value.valign}
                     options={[
                         {
                             value: 'top',
                             label: i18n('top'),
                             icon: ObjectsAlignTop,
-                            action: 'Align top',
                         },
                         {
                             value: 'center',
                             label: i18n('center'),
                             icon: ObjectsAlignCenterVertical,
-                            action: 'Align vertically center',
                         },
                         {
                             value: 'bottom',
                             label: i18n('bottom'),
                             icon: ObjectsAlignBottom,
-                            action: 'Align bottom',
                         },
                     ]}
+                    onUpdate={handleValignUpdate}
                 />
-                <AlignmentSelect
+                <SegmentedSelect
                     label={i18n('horizontal-alignment')}
-                    defaultValue="center"
+                    value={layout.value.halign}
                     options={[
                         {
-                            value: 'left',
+                            value: 'start',
                             label: i18n('left'),
                             icon: ObjectsAlignLeft,
-                            action: 'Align left',
                         },
                         {
                             value: 'center',
                             label: i18n('center'),
                             icon: ObjectsAlignCenterHorizontal,
-                            action: 'Align horizontally center',
                         },
                         {
-                            value: 'right',
+                            value: 'end',
                             label: i18n('right'),
                             icon: ObjectsAlignRight,
-                            action: 'Align right',
                         },
                     ]}
+                    onUpdate={handleHalignUpdate}
                 />
             </SettingsSection>
             <Divider />
-            <SettingsSection title={i18n('buttons')} action="Buttons">
+            <SettingsSection title={i18n('buttons')}>
+                {buttonLabels.map((label, index) => (
+                    <SettingsSwitch
+                        key={label}
+                        label={i18n(label)}
+                        checked={value.buttons.includes(index)}
+                        disabled={!onButtonChange}
+                        onUpdate={handleButtonUpdate(index)}
+                    />
+                ))}
+            </SettingsSection>
+            <Divider />
+            <SettingsSection title={i18n('image-and-background')}>
                 <SettingsSwitch
-                    label={i18n('button-1')}
-                    defaultChecked
-                    onUpdate={handleButton1Toggle}
+                    label={i18n('image')}
+                    checked={value.image}
+                    disabled={layout.value.halign === 'center'}
+                    onUpdate={handlePartUpdate('image')}
                 />
-                <SettingsSwitch label={i18n('button-2')} onUpdate={handleButton2Toggle} />
-                <SettingsSwitch label={i18n('button-3')} onUpdate={handleButton3Toggle} />
-            </SettingsSection>
-            <Divider />
-            <SettingsSection title={i18n('image-and-background')} action="Image and background">
-                <SettingsSwitch label={i18n('image')} defaultChecked onUpdate={handleImageToggle} />
                 <BackgroundField background={background} />
             </SettingsSection>
         </>

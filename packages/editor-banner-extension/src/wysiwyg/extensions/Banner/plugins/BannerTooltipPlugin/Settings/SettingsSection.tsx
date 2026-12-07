@@ -5,19 +5,10 @@ import {Button, Icon, Text, useUniqId} from '@gravity-ui/uikit';
 
 import {cnBannerSettings} from '../../../../../components/settings';
 
-import {logClick} from './utils';
-
-export function SettingsSection({
-    title,
-    action,
-    children,
-}: {
-    title: string;
-    action: string;
-    children: ReactNode;
-}) {
+export function SettingsSection({title, children}: {title: string; children: ReactNode}) {
     const [expanded, setExpanded] = useState(true);
     const contentId = useUniqId();
+    const handleToggle = () => setExpanded(!expanded);
     return (
         <div className={cnBannerSettings('section')}>
             <div className={cnBannerSettings('title')}>
@@ -28,10 +19,7 @@ export function SettingsSection({
                     aria-label={title}
                     aria-expanded={expanded}
                     aria-controls={contentId}
-                    onClick={() => {
-                        setExpanded(!expanded);
-                        logClick(`${action} section button`);
-                    }}
+                    onClick={handleToggle}
                 >
                     <Icon data={expanded ? ChevronUp : ChevronDown} size={16} />
                 </Button>

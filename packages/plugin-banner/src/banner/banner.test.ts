@@ -177,6 +177,19 @@ describe('Banner image Markdown', () => {
         expect(md.render(markup)).toBe(new MarkdownIt().render(markup));
     });
 
+    it('should render the image in the frame of the block', () => {
+        expect(md.render('::banner-image[Team](/team.png)')).toBe(
+            '<div class="g-md-banner-plugin__image"><img class="g-md-banner-image-plugin" data-files-gallery-exclude="true" src="/team.png" alt="Team">\n</div>\n',
+        );
+    });
+
+    it.each(['::banner-image', `::banner-image[Team](${scriptUrl})`])(
+        'should render an empty frame for %s without an image',
+        (markup) => {
+            expect(md.render(markup)).toBe('<div class="g-md-banner-plugin__image"></div>\n');
+        },
+    );
+
     it('should render decorative images with an empty alternative text', () => {
         const [token] = md.parse('::banner-image{src="/team.png"}', {});
         expect(token.attrGet('alt')).toBe('');
@@ -195,9 +208,23 @@ describe('Banner Markdown', () => {
     }
 
     it.each([
+        ['halign', 'center'],
+        ['halign', 'end'],
+        ['valign', 'center'],
+        ['valign', 'bottom'],
+    ])('should add a modifier and a data attribute for %s %s', (name, value) => {
+        const [token] = md.parse(`:::banner{${name}="${value}"}\n:::`, {});
+        expect(token.attrGet('class')).toBe(
+            `g-md-banner-plugin g-md-banner-plugin_height_s g-md-banner-plugin_width_m g-md-banner-plugin_${name}_${value}`,
+        );
+        expect(token.attrGet(`data-${name}`)).toBe(value);
+    });
+
+    it.each([
         [':::banner\n:::', 's', 'm'],
         [':::banner{width=full}\n:::', 's', 'full'],
         [":::banner{height='l'}\n:::", 'l', 'm'],
+        [':::banner{halign="start" valign="top"}\n:::', 's', 'm'],
     ])('should apply independent defaults for %j', (markup, height, width) => {
         expect(md.render(markup)).toBe(html(height, width));
     });
@@ -215,6 +242,7 @@ describe('Banner Markdown', () => {
         [':::banner{height="m" width="100%"}\n:::', 'm', 'm'],
         [':::banner{width="full" width="s"}\n:::', 's', 'm'],
         [':::banner{height="<script>alert(1)</script>"}\n:::', 's', 'm'],
+        [':::banner{halign="justify" valign="middle"}\n:::', 's', 'm'],
     ])('should use the default for an unsupported value in %j', (markup, height, width) => {
         expect(md.render(markup)).toBe(html(height, width));
     });

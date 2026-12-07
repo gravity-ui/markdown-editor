@@ -14,9 +14,11 @@ on:
         default: 'packages/editor'
         options:
           - 'packages/editor'
+          - 'packages/editor-banner-extension'
           - 'packages/editor-gpt-extension'
           - 'packages/latex-extension'
           - 'packages/page-constructor-extension'
+          - 'packages/plugin-banner'
           - 'packages/viewer'
           - 'packages/viewer-yfm-html-extension'
           - 'packages/viewer-yfm-latex-extension'

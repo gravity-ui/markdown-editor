@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
-import {deleteSelection} from '@gravity-ui/markdown-editor/pm/commands';
-import {history, undo} from '@gravity-ui/markdown-editor/pm/history';
-import {DOMParser, DOMSerializer, type Node} from '@gravity-ui/markdown-editor/pm/model';
-import {EditorState, NodeSelection, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {deleteSelection} from '@gravity-ui/markdown-editor/pm/commands.js';
+import {history, undo} from '@gravity-ui/markdown-editor/pm/history.js';
+import {DOMParser, DOMSerializer, type Node} from '@gravity-ui/markdown-editor/pm/model.js';
+import {EditorState, NodeSelection, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
+import {type Decoration, DecorationSet, EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {
     BaseSchemaSpecs,
     BlockquoteSpecs,
@@ -20,6 +20,7 @@ import {Button} from './Button';
 import {WButtonNodeView} from './ButtonNodeView';
 import {ButtonSpecs, buttonNodeType} from './ButtonSpecs';
 import {selectButtonAfter, selectButtonBefore, setButtonAttrs} from './commands';
+import {buttonSettingsWindow, setButtonSettingsOpen} from './plugins/ButtonSettingsPlugin';
 
 const {schema, markupParser, serializer} = new ExtensionsManager({
     extensions: (builder) =>
@@ -326,5 +327,82 @@ describe('Button extension', () => {
         } finally {
             view.destroy();
         }
+    });
+});
+
+describe('Button settings window', () => {
+    function createSettingsState() {
+        const deps = new ExtensionsManager({
+            extensions: (builder) => builder.use(BaseSchemaSpecs, {}).use(Button),
+        }).build();
+        let state = EditorState.create({
+            doc: deps.markupParser.parse(`Before ${button} after`),
+            schema: deps.schema,
+            plugins: deps.plugins,
+        });
+        const view = {
+            get state() {
+                return state;
+            },
+            dispatch: (tr: Parameters<typeof state.apply>[0]) => {
+                state = state.apply(tr);
+            },
+        };
+        const settings = () => {
+            const decorations: Decoration[] = [];
+            for (const plugin of state.plugins) {
+                const set = plugin.props.decorations?.call(plugin, state);
+                if (set instanceof DecorationSet) decorations.push(...set.find());
+            }
+            return buttonSettingsWindow(decorations);
+        };
+        const press = (key: string) =>
+            state.plugins.some((plugin) =>
+                plugin.props.handleKeyDown?.call(
+                    plugin,
+                    view as unknown as EditorView,
+                    new KeyboardEvent('keydown', {key}),
+                ),
+            );
+        const pos = buttonPos(state.doc);
+        const selectButton = () =>
+            view.dispatch(state.tr.setSelection(NodeSelection.create(state.doc, pos)));
+        return {view, settings, press, pos, selectButton};
+    }
+
+    it('should show the window without the focus when the button is selected', () => {
+        const {view, settings, pos, selectButton} = createSettingsState();
+        expect(settings()).toBeUndefined();
+        selectButton();
+        expect(settings()).toEqual({focus: false});
+        view.dispatch(view.state.tr.insert(1, view.state.schema.text('A')));
+        expect(settings()).toEqual({focus: false});
+        view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)));
+        expect(settings()).toBeUndefined();
+    });
+
+    it('should move the focus into the window by Enter and close it by Escape', () => {
+        const {view, settings, press, selectButton} = createSettingsState();
+        expect(press('Enter')).toBe(false);
+        selectButton();
+        expect(press('Enter')).toBe(true);
+        expect(settings()).toEqual({focus: true});
+        expect(press('Escape')).toBe(true);
+        expect(settings()).toBeUndefined();
+        view.dispatch(view.state.tr.insert(1, view.state.schema.text('A')));
+        expect(settings()).toBeUndefined();
+        expect(press('Escape')).toBe(false);
+    });
+
+    it('should open the window with the focus on a click', () => {
+        const {view, settings, pos} = createSettingsState();
+        const {state} = view;
+        view.dispatch(
+            setButtonSettingsOpen(
+                state.tr.setSelection(NodeSelection.create(state.doc, pos)),
+                true,
+            ),
+        );
+        expect(settings()).toEqual({focus: true});
     });
 });

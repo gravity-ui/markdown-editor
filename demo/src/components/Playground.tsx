@@ -12,6 +12,7 @@ import {
     type MarkupString,
     NumberInput,
     type RenderPreview,
+    type TabFocusMode,
     type ToolbarsPreset,
     type UseMarkdownEditorProps,
     type WysiwygPlaceholderOptions,
@@ -53,6 +54,7 @@ export type PlaygroundProps = {
     allowHTML?: boolean;
     settingsVisible?: boolean | SettingItems[];
     initialEditor?: MarkdownEditorMode;
+    initialTabFocusMode?: TabFocusMode;
     preserveEmptyRows?: boolean;
     breaks?: boolean;
     linkify?: boolean;
@@ -101,6 +103,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
         initial,
         syncMarkupToUrl = true,
         initialEditor,
+        initialTabFocusMode,
         initialSplitModeEnabled,
         settingsVisible,
         allowHTML,
@@ -272,12 +275,14 @@ export const Playground = memo<PlaygroundProps>((props) => {
                 markup: mdRaw,
                 mode: editorMode,
                 toolbarVisible: true,
+                tabFocusMode: initialTabFocusMode,
                 splitModeEnabled: initialSplitModeEnabled,
             },
             handlers: {
                 uploadFile: fileUploadHandler,
             },
             experimental: {
+                tabFocusMode: true,
                 directiveSyntax,
                 preserveEmptyRows,
                 prepareRawMarkup: prepareRawMarkup
@@ -287,7 +292,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
             },
             markupConfig: {
                 parseHtmlOnPaste: true,
-                extensions: markupConfigExtensions,
+                extensions: [...(markupConfigExtensions ?? [])],
                 parseInsertedUrlAsImage,
                 renderPreview,
                 splitMode: splitModeOrientation,
@@ -306,11 +311,13 @@ export const Playground = memo<PlaygroundProps>((props) => {
             renderPreview,
             experimental?.needToSetDimensionsForUploadedImages,
             initial,
+            initialTabFocusMode,
             experimental?.enableNewImageSizeCalculation,
             experimental?.needToSetDimensionsForUploadedImages,
             experimental?.beforeEditorModeChange,
             experimental?.prepareRawMarkup,
             experimental?.preserveEmptyRows,
+            experimental?.tabFocusMode,
             directiveSyntax,
             disableMarkdownItAttrs,
             markupParseHtmlOnPaste,

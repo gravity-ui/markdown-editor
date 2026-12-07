@@ -1,4 +1,4 @@
-import type {Schema} from '@gravity-ui/markdown-editor/pm/model';
+import type {Schema} from '@gravity-ui/markdown-editor/pm/model.js';
 import {ButtonAttr} from '@gravity-ui/markdown-plugin-banner';
 
 export const buttonNodeName = 'button';

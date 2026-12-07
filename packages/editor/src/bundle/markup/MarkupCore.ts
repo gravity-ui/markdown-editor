@@ -1,14 +1,18 @@
-import {EditorView} from '@codemirror/view';
+import {type Extension, Prec} from '@codemirror/state';
+import {type Command, EditorView, type KeyBinding, keymap} from '@codemirror/view';
 
 import type {MarkupString} from 'src/common';
 import {i18n} from 'src/i18n/bundle';
 import {createCodemirror} from 'src/markup';
 import {getAutocompleteConfig} from 'src/markup/codemirror/autocomplete';
 import {Editor} from 'src/markup/editor';
+import {Action, formatter} from 'src/shortcuts';
+import type {TabFocusModeState} from 'src/utils/tab-focus-mode';
 
 import {emojiDefs} from '../emoji';
 import type {ModeEvents} from '../shared/events';
 import {getTopOffset} from '../shared/getTopOffset';
+import {getTabFocusModeAttributes} from '../shared/tab-focus-mode-attributes';
 import type {ModeCore} from '../shared/types';
 
 import type {MarkupCoreOptions} from './types';
@@ -20,6 +24,11 @@ export class MarkupCore implements ModeCore<Editor> {
     readonly #events: ModeEvents;
     readonly #getInitialMarkup: () => MarkupString;
     readonly #emojiDefs?: Record<string, string>;
+    readonly #syncTabFocusMode = () => {
+        if (this.#options.tabFocusMode) {
+            this.#editor?.cm.setTabFocusMode(this.#options.tabFocusMode.getMode() === 'focus');
+        }
+    };
 
     constructor(
         options: MarkupCoreOptions,
@@ -51,6 +60,7 @@ export class MarkupCore implements ModeCore<Editor> {
                 logger,
                 renderStorage,
                 directiveSyntax,
+                tabFocusMode,
             } = this.#options;
             const events = this.#events;
             const preserveEmptyRows = experimental.preserveEmptyRows || false;
@@ -76,7 +86,10 @@ export class MarkupCore implements ModeCore<Editor> {
                     needImageDimensions,
                     parseHtmlOnPaste: markupConfig.parseHtmlOnPaste,
                     enableNewImageSizeCalculation,
-                    extensions: markupConfig.extensions,
+                    extensions: [
+                        ...(tabFocusMode ? createMarkupTabFocusMode(tabFocusMode) : []),
+                        ...(markupConfig.extensions ?? []),
+                    ],
                     disabledExtensions: markupConfig.disabledExtensions,
                     keymaps: markupConfig.keymaps,
                     preserveEmptyRows,
@@ -91,8 +104,13 @@ export class MarkupCore implements ModeCore<Editor> {
                     directiveSyntax,
                     receiver: events,
                     searchPanel: markupConfig.searchPanel,
+                    tabFocusModeEnabled: Boolean(tabFocusMode),
                 }),
             );
+            if (tabFocusMode) {
+                this.#syncTabFocusMode();
+                tabFocusMode.on('change', this.#syncTabFocusMode);
+            }
         }
         return this.#editor;
     }
@@ -118,7 +136,25 @@ export class MarkupCore implements ModeCore<Editor> {
     }
 
     destroy(): void {
+        this.#options.tabFocusMode?.off('change', this.#syncTabFocusMode);
         this.#editor?.codemirror.destroy();
         this.#editor = undefined;
     }
+}
+
+function createMarkupTabFocusMode(state: TabFocusModeState): Extension[] {
+    const toggle: Command = () => {
+        state.toggle();
+        return true;
+    };
+    const bindings: KeyBinding[] = [];
+    const shortcut = formatter.toCM(Action.ToggleTabFocusMode);
+    if (shortcut) {
+        bindings.push({key: shortcut, run: toggle, stopPropagation: true});
+    }
+
+    return [
+        Prec.highest(keymap.of(bindings)),
+        Prec.lowest(EditorView.contentAttributes.of(getTabFocusModeAttributes)),
+    ];
 }

@@ -16,6 +16,7 @@ export {
     type BannerDimensions,
     type BannerHeight,
     type BannerImage,
+    type BannerLayout,
     type BannerTitle,
     type BannerTitleColor,
     type BannerTitleSize,
@@ -30,7 +31,9 @@ export {
     bannerHeights,
     bannerImageClassName,
     bannerImageDefaults,
+    bannerImageFrameClassName,
     bannerImageTokenName,
+    bannerLayoutDefaults,
     bannerTitleClassName,
     bannerTitleColors,
     bannerTitleDefaults,
@@ -44,6 +47,8 @@ export {
     bannerBackgroundValues,
     bannerDimensions,
     bannerImageValues,
+    bannerLayout,
+    bannerLayoutValues,
     bannerTitleValues,
 } from './banner/utils';
 export {bannerPlugin} from './banner/plugin';
