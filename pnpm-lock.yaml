@@ -807,9 +807,6 @@ importers:
       '@vitest/coverage-v8':
         specifier: catalog:testing
         version: 5.0.1(vitest@5.0.1)
-      bem-cn-lite:
-        specifier: 4.1.0
-        version: 4.1.0
       dpdm:
         specifier: 3.15.1
         version: 3.15.1
@@ -4772,12 +4769,6 @@ packages:
   baseline-browser-mapping@2.9.19:
     resolution: {integrity: sha512-ipDqC8FrAl/76p2SSWKSI+H9tFwm7vYqXQrItCuiVPt26Km0jS+NzSsBWAaBusvSbQcfJG+JitdMm+wZAgTYqg==}
     hasBin: true
-
-  bem-cn-lite@4.1.0:
-    resolution: {integrity: sha512-0IEVRYK2MQKQO00P3sY3hNv7vH8P+Z8mR46qFcaiwsQAWp0MuMWpLSuUUhZEjKD2HzTGXMqMsFysWEeeJa1drQ==}
-
-  bem-cn@3.0.1:
-    resolution: {integrity: sha512-kWC76a09vSk6cJXDYsH1erjxdBf856HTxl0IHOvYItSmBC6wQCsRCf9bmKR0hmeUDcUP5XPMr8MNXDgKbKJi0A==}
 
   binary-extensions@2.2.0:
     resolution: {integrity: sha512-jDctJ/IVQbZoJykoeHbhXpOlNBqGNcwXJKJog42E5HDPUwQTSdjCHdihjj0DlnheQ7blbT6dHOafNAiS8ooQKA==}
@@ -14156,12 +14147,6 @@ snapshots:
   baseline-browser-mapping@2.11.25: {}
 
   baseline-browser-mapping@2.9.19: {}
-
-  bem-cn-lite@4.1.0:
-    dependencies:
-      bem-cn: 3.0.1
-
-  bem-cn@3.0.1: {}
 
   binary-extensions@2.2.0: {}
 
