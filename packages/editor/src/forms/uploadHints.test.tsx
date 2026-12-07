@@ -1,3 +1,4 @@
+import {ThemeProvider} from '@gravity-ui/uikit';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it, vi} from 'vitest';
 
@@ -40,7 +41,9 @@ describe('upload hints', () => {
     it('should render just the labelled link field when no extra fields are requested', () => {
         const container = document.createElement('div');
         container.innerHTML = renderToStaticMarkup(
-            <ImageForm {...commonImageProps} onAttach={undefined} fields={[]} />,
+            <ThemeProvider>
+                <ImageForm {...commonImageProps} onAttach={undefined} fields={[]} />
+            </ThemeProvider>,
         );
         const inputs = container.querySelectorAll('input');
         expect(inputs).toHaveLength(1);
