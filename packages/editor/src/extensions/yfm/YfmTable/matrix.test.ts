@@ -252,14 +252,24 @@ describe('YFM table matrix adapter', () => {
         expect(yfmTableClipboard.readSlice(new Slice(Fragment.from(table), 0, 0))).toBe('invalid');
     });
 
-    it('should repair malformed nested tables without losing their content', () => {
-        const nested = createTable([createRow(createCell({rowspan: '3'}))]);
-        const table = createTable([createRow(createCell(null, nested))]);
+    it.each([
+        {bg: 'custom', rowspan: null},
+        {bg: null, rowspan: '3'},
+    ])('should repair nested YFM cells with bg=$bg and rowspan=$rowspan', ({bg, rowspan}) => {
+        function nestedTable(background: string | null, innerSpan: string | null) {
+            const attrs = {'data-bg': background, 'data-cell-align': 'cell-align-center'};
+            const nested = createTable([createRow(createCell({...attrs, rowspan: innerSpan}))]);
+            return createTable([createRow(createCell(attrs, nested))]);
+        }
+        const table = nestedTable(bg, rowspan);
         const source = readValidMatrixSlice(new Slice(Fragment.from(table), 0, 0));
-        const repaired = source.cells[0].node.firstChild!;
-
-        expect(getTableGeometry(repaired)).toMatchObject({width: 1, height: 1});
-        expect(repaired.textContent).toBe('A');
+        expect(getTableGeometry(source.cells[0].node.child(0))).toMatchObject({
+            width: 1,
+            height: 1,
+        });
+        expect(createMatrixTable(schema, yfmTableMatrix, source)?.table).toMatchNode(
+            nestedTable(null, null),
+        );
     });
 
     it('should preserve a nested Markdown table as a YFM table through HTML', () => {

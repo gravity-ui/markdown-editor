@@ -17,7 +17,7 @@ import type {
     TableMatrixSource,
 } from 'src/table-utils/matrix/types';
 
-import {YfmTableAttr, YfmTableNode} from './YfmTableSpecs/const';
+import {CELL_BACKGROUNDS, YfmTableAttr, YfmTableNode} from './YfmTableSpecs/const';
 import {getCellAttrs, getTableAttrs} from './YfmTableSpecs/dom';
 import {createYfmTableGeometry, hasSupportedYfmTableSize, readYfmSpan} from './geometry';
 import {
@@ -191,10 +191,18 @@ function fitRows(original: Node): TableMatrixSource | null {
     });
 }
 
-function repairTableContent(node: Node): Node | null {
+function repairTableContent(original: Node): Node | null {
+    let node = original;
     if (node.type.name === YfmTableNode.Table) return repairTable(node)?.table ?? null;
-    if (node.type.name === YfmTableNode.Cell && !node.content.size)
-        return node.type.createAndFill(node.attrs, undefined, node.marks);
+    if (node.type.name === YfmTableNode.Cell) {
+        const bg = node.attrs[YfmTableAttr.CellBg];
+        const attrs =
+            bg === null || CELL_BACKGROUNDS.includes(bg)
+                ? node.attrs
+                : {...node.attrs, [YfmTableAttr.CellBg]: null};
+        if (!node.content.size) return node.type.createAndFill(attrs, undefined, node.marks);
+        if (attrs !== node.attrs) node = node.type.create(attrs, node.content, node.marks);
+    }
     if (!node.content.size || node.inlineContent) return node;
     const children: Node[] = [];
     let changed = false;

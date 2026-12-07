@@ -1,9 +1,9 @@
 import {redo, undo, undoDepth} from 'prosemirror-history';
 import {DOMSerializer, Fragment, type Node, Slice} from 'prosemirror-model';
 import {Plugin, TextSelection} from 'prosemirror-state';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, assert, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import {type Extension, WysiwygEditor, type WysiwygEditorOptions} from '#core';
+import {type Extension, WysiwygEditor, type WysiwygEditorOptions, getLoggerFromState} from '#core';
 import {MathSpecs} from 'src/extensions/additional/Math/MathSpecs';
 import {latexPastePlugin} from 'src/extensions/additional/Math/latex-paste-plugin';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
@@ -389,6 +389,39 @@ describe('matrix clipboard integration', () => {
 
             expect(target.doc.textContent).toBe(withHtml ? 'A' : '');
             expect(target.getValue()).toBe(withHtml ? source.getValue() : '');
+        },
+    );
+
+    it.each([
+        {background: null, transformed: false},
+        {background: 'blue', transformed: false},
+        {background: 'blue', transformed: true},
+    ])(
+        'should paste YFM clipboard JSON over $background with transformed=$transformed',
+        ({background, transformed}) => {
+            const source = createMetadataEditor('#|\n||::{bg="custom"} A ||\n|#');
+            setTableMetadata(source);
+            selectCells(source, 0);
+            if (transformed)
+                source.view.setProps({
+                    transformCopied: (slice) =>
+                        new Slice(slice.content, slice.openStart, slice.openEnd),
+                });
+            const metadata = copySelection(source).getData(DataTransferType.Metadata);
+            expect(metadata).toContain(transformed ? '"data-bg":null' : '"data-bg":"custom"');
+
+            const target = createMetadataEditor(
+                background ? `#|\n||::{bg="${background}"} Old ||\n|#` : '',
+            );
+            if (background) selectCells(target, 0);
+            dispatchPasteEvent(target.view, {[DataTransferType.Metadata]: metadata});
+
+            const {node} = tableCells(target)[0];
+            expect(node.attrs).toMatchObject({
+                'data-bg': background,
+                payload: tableCells(source)[0].node.attrs.payload,
+            });
+            expect(node.textContent).toBe('A');
         },
     );
 
@@ -1236,6 +1269,29 @@ describe('matrix clipboard integration', () => {
             );
         },
     );
+
+    it('should log a failed table update and paste the source after the table', () => {
+        const editor = createEditor();
+        selectCells(editor, 0);
+        const table = editor.doc.child(0);
+        const error = new Error('Cannot update table');
+        const onError = vi.fn();
+        getLoggerFromState(editor.view.state).on('error', onError);
+        const adapter = table.type.spec.tableMatrix;
+        assert(adapter);
+        vi.spyOn(adapter, 'buildTable').mockImplementationOnce(() => {
+            throw error;
+        });
+
+        dispatchPasteEvent(editor.view, {[DataTransferType.Yfm]: '#|\n|| X ||\n|#'});
+
+        expect(onError).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({error, event: 'paste-into-table'}),
+        );
+        expect(editor.doc.child(0)).toBe(table);
+        expect(editor.doc.child(1).type).toBe(table.type);
+        expect(editor.doc.child(1).textContent).toBe('X');
+    });
 
     it('should refuse matrix copy and cut when its adapter is absent', () => {
         const editor = createEditor({

@@ -48,7 +48,7 @@ export function matrixClipboard(options: MatrixClipboardOptions): Plugin {
                 const transaction =
                     matrix === 'invalid'
                         ? null
-                        : prepareMatrixPaste(view.state, matrix.source, target);
+                        : prepareMatrixPaste(view.state, matrix.source, target, options.logger);
                 if (transaction) dispatchMatrix(view, transaction, 'paste');
                 else if (target.kind === 'standalone' && canPasteTableNormally(slice))
                     insertPasteSlice(view, slice);

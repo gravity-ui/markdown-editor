@@ -1,6 +1,8 @@
 import {Fragment, type Node} from 'prosemirror-model';
 import type {EditorState, Transaction} from 'prosemirror-state';
 
+import type {Logger2} from 'src/logger';
+
 import {type CellRect, type TableGeometry, getTableGeometry} from '../cell-selection/geometry';
 import {contains, intersects} from '../cell-selection/rect';
 
@@ -18,6 +20,7 @@ export function prepareMatrixPaste(
     state: EditorState,
     input: TableMatrixSource,
     target: MatrixPasteTarget,
+    logger?: Logger2.ILogger,
 ): Transaction | null {
     try {
         const source = normalizeTableMatrix(input);
@@ -26,8 +29,8 @@ export function prepareMatrixPaste(
             try {
                 const tr = pasteIntoTable(state, source, target);
                 if (tr) return tr;
-            } catch {
-                // A table that cannot grow may still be inserted after the target.
+            } catch (error) {
+                logger?.error(error, {event: 'paste-into-table'});
             }
         }
         return insertStandaloneTable(state, source, target);
