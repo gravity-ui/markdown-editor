@@ -174,7 +174,7 @@ describe('GPT session', () => {
         options.onTryAgain = vi.fn(async () => ({rawText: 'retried'}));
         render();
         act(() => {
-            void session.submitPreset('correct');
+            session.submitPreset('correct');
         });
         expect(session.state.status).toBe('loading');
 

@@ -52,7 +52,10 @@ export function useGptSession<A extends CommonAnswer, P>(options: SessionOptions
             let timer: ReturnType<typeof setTimeout> | undefined;
             const deadline = new Promise<undefined>((resolve, reject) => {
                 cancelPending.current = () => resolve(undefined);
-                timer = setTimeout(() => reject(new Error('GPT request timed out')), requestTimeoutMs);
+                timer = setTimeout(
+                    () => reject(new Error('GPT request timed out')),
+                    requestTimeoutMs,
+                );
             });
             setState({status: 'loading', request: data});
             let answer: A | undefined;
@@ -92,7 +95,8 @@ export function useGptSession<A extends CommonAnswer, P>(options: SessionOptions
         onUpdate?.(undefined);
     }, [onUpdate, invalidate]);
     const apply = useCallback(() => {
-        if (state.status === 'success' && !cancelPending.current) onApplyResult(state.answer.rawText);
+        if (state.status === 'success' && !cancelPending.current)
+            onApplyResult(state.answer.rawText);
     }, [onApplyResult, state]);
 
     return {state, customPrompt, setCustomPrompt, submitCustom, submitPreset, retry, reset, apply};
