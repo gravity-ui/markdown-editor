@@ -183,7 +183,6 @@
     "@codemirror/search": "^6.5.8",
     "@codemirror/state": "^6.5.1",
     "@codemirror/view": "^6.36.2",
-    "@diplodoc/color-extension": "2.0.0",
     "@floating-ui/react": "^0.27.16",
     "@gravity-ui/i18n": "^1.7.0",
     "@gravity-ui/icons": "^2.12.0",
@@ -222,6 +221,7 @@
     "uuid": "14.0.3"
   },
   "devDependencies": {
+    "@diplodoc/color-extension": "catalog:peer-diplodoc",
     "@diplodoc/cut-extension": "catalog:peer-diplodoc",
     "@diplodoc/file-extension": "catalog:peer-diplodoc",
     "@diplodoc/folding-headings-extension": "catalog:peer-diplodoc",
@@ -291,6 +291,7 @@
     }
   },
   "peerDependencies": {
+    "@diplodoc/color-extension": "^2.0.0",
     "@diplodoc/cut-extension": "^2.0.0",
     "@diplodoc/file-extension": "^1.0.0",
     "@diplodoc/folding-headings-extension": "^1.0.0",

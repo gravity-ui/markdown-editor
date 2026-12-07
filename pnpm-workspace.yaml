@@ -20,6 +20,7 @@ catalogs:
     markdown-it: ^15.0.3
 
   peer-diplodoc:
+    '@diplodoc/color-extension': ^2.0.0
     '@diplodoc/cut-extension': ^2.0.0
     '@diplodoc/file-extension': ^1.0.0
     '@diplodoc/folding-headings-extension': ^1.0.0

@@ -1,3 +1,4 @@
+import {colorPlugin} from '@diplodoc/color-extension';
 import {transform as yfmCut} from '@diplodoc/cut-extension';
 import {transform as yfmFile} from '@diplodoc/file-extension';
 import {transform as foldingHeadings} from '@diplodoc/folding-headings-extension';
@@ -21,7 +22,6 @@ import type {YfmTablePluginOptions} from '@diplodoc/transform/plugins/table/type
 import video from '@diplodoc/transform/plugins/video';
 import {type RenderPreviewParams, colorClassName} from '@gravity-ui/markdown-editor';
 import {emojiDefs} from '@gravity-ui/markdown-editor/_/bundle/emoji.js';
-import color from '@gravity-ui/markdown-editor/markdown-it/color';
 import {bare as emoji} from '@gravity-ui/markdown-editor/markdown-it/emoji';
 import ins from '@gravity-ui/markdown-editor/markdown-it/ins';
 import mark from '@gravity-ui/markdown-editor/markdown-it/mark';
@@ -107,7 +107,7 @@ export function getPlugins(
         {id: 'checkbox', plugin: (md) => checkbox(md)},
         {
             id: 'color',
-            plugin: (md) => md.use(color, {escape: true, defaultClassName: colorClassName}),
+            plugin: (md) => md.use(colorPlugin, {escape: true, defaultClassName: colorClassName}),
         },
         {id: 'ins', plugin: ins},
         {

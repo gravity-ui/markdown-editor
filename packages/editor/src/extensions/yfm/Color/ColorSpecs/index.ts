@@ -1,5 +1,6 @@
+import {colorPlugin} from '@diplodoc/color-extension';
+
 import type {ExtensionAuto} from '#core';
-import color from 'src/markdown-it/color';
 import {markTypeFactory} from 'src/utils/schema';
 
 import {colorClassName, colorMarkName, domColorAttr} from './const';
@@ -21,7 +22,7 @@ export const ColorSpecs: ExtensionAuto<ColorSpecsOptions> = (builder, opts) => {
     const {validateClassNameColorName, parseStyleColorValue} = opts;
 
     builder
-        .configureMd((md) => md.use(color, {escape: true, defaultClassName: colorClassName}))
+        .configureMd((md) => md.use(colorPlugin, {escape: true, defaultClassName: colorClassName}))
         .addMarkSpec(colorMarkName, () => ({
             attrs: {[colorMarkName]: {}},
             parseDOM: [

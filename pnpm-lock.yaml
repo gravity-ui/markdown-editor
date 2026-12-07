@@ -35,6 +35,9 @@ catalogs:
       specifier: 16.26.1
       version: 16.26.1
   peer-diplodoc:
+    '@diplodoc/color-extension':
+      specifier: ^2.0.0
+      version: 2.0.0
     '@diplodoc/cut-extension':
       specifier: ^2.0.0
       version: 2.0.0
@@ -172,6 +175,9 @@ importers:
 
   demo:
     dependencies:
+      '@diplodoc/color-extension':
+        specifier: catalog:peer-diplodoc
+        version: 2.0.0(markdown-it@15.0.3)
       '@diplodoc/cut-extension':
         specifier: catalog:peer-diplodoc
         version: 2.0.0(markdown-it@15.0.3)(react@18.2.0)
@@ -247,6 +253,9 @@ importers:
       highlight.js:
         specifier: ^11.11.1
         version: 11.11.1
+      lowlight:
+        specifier: catalog:peers
+        version: 3.3.0
       markdown-it:
         specifier: catalog:peers
         version: 15.0.3
@@ -314,9 +323,6 @@ importers:
       jsdom:
         specifier: catalog:testing
         version: 25.0.1
-      lowlight:
-        specifier: catalog:peers
-        version: 3.3.0
       npm-run-all:
         specifier: ^4.1.5
         version: 4.1.5
@@ -605,9 +611,6 @@ importers:
       '@codemirror/view':
         specifier: ^6.36.2
         version: 6.36.2
-      '@diplodoc/color-extension':
-        specifier: 2.0.0
-        version: 2.0.0(markdown-it@15.0.3)
       '@floating-ui/react':
         specifier: ^0.27.16
         version: 0.27.16(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -729,6 +732,9 @@ importers:
         specifier: 14.0.3
         version: 14.0.3
     devDependencies:
+      '@diplodoc/color-extension':
+        specifier: catalog:peer-diplodoc
+        version: 2.0.0(markdown-it@15.0.3)
       '@diplodoc/cut-extension':
         specifier: catalog:peer-diplodoc
         version: 2.0.0(markdown-it@15.0.3)(react@18.2.0)
