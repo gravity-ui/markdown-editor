@@ -4,8 +4,6 @@ Make only the changes the task requires. Record each out-of-scope finding in a s
 
 ## Following existing code
 
-When adding an editor extension, start with the private [reference editor package](examples/editor-example-extension). For new Markdown syntax, use its [companion markdown-it package](examples/plugin-example). Copy the parts your block needs and rename the example. Before publishing a copy, set its name and release version, remove `private`, configure the published files, repository and release tooling, and document the CSS import in its README. Register the new package in the [release configuration](.release-please/config.json). Verify the JavaScript and TypeScript entry points for every supported consumer.
-
 Where this file says nothing, copy the closest existing example in the repository: folder structure, file names, names of variables, functions, types and constants, class structure, React components and hooks, styles and CSS class names, i18n keys, exports, tests, demo stories. Add a new kind of file only if the repository already has one like it.
 
 ## API and module boundaries
@@ -18,7 +16,7 @@ Where this file says nothing, copy the closest existing example in the repositor
 
 ## Testing
 
-**Always run visual (Playwright) tests in Docker. Never run them locally.** Their setup, commands and screenshot rules are in [demo guide](demo/AGENTS.md); read it before writing or running a visual test.
+**Always run visual (Playwright) tests in Docker. Never run them locally.** Their setup, commands and screenshot rules are in [`demo/AGENTS.md`](demo/AGENTS.md); read it before writing or running a visual test.
 
 Unit tests use Vitest and run with `pnpm test` from the root. Import `describe`, `it`, `expect`, hooks, and `vi` explicitly from `vitest`; globals are disabled.
 
@@ -28,76 +26,13 @@ Check for regressions against the base revision in the areas affected by the cha
 
 Keep tests small and focused on observable behavior, with minimal mocks and no duplicate cases. Prefer the least costly tests that reliably verify the behavior being changed. Use more expensive tests, such as visual tests, only when cheaper tests cannot provide the required coverage.
 
-For new package unit tests, create `__tests__` beside the module being tested. Preserve the source filename's spelling and case. Add cases to existing test files in place.
+Type contract tests follow the same rules in every package:
 
-```text
-example/
-  plugin.ts
-  __tests__/
-    plugin.test.ts
-```
-
-Use the layout below for source and built-package type contracts in every package.
-
-- Check source API contracts with the package's `typecheck` command. Contracts that import the built package can use a separate TypeScript configuration and run after a fresh build.
+- Store them in the package's `tests/types/` directory as `*.types.ts`.
+- Check source API contracts with the package's `typecheck` command. Contracts that import the built package may use a separate TypeScript configuration and command, run after a fresh build as part of package tests and CI. This does not require a build in `typecheck`.
 - Use explicit type assignments to check result types, methods, and overloads.
 - Use `@ts-expect-error` for inputs or assignments that must be rejected. The check must fail if the expected error disappears.
-- Keep each contract check in a small function or type alias. Use Vitest for runtime behavior and the built-package checks below for consumer imports.
-
-### Built editor packages
-
-Copy the reference editor package's test scripts and the files for its public entries. In that package, `pnpm test` runs Vitest. Use the Node.js version in [`.nvmrc`](.nvmrc) and build the workspace dependencies. Then verify the built package locally from the workspace root:
-
-```sh
-pnpm --filter @gravity-ui/markdown-editor-example-extension test:package
-```
-
-It builds the extension once, then checks JavaScript imports and TypeScript declarations in parallel. Before publishing a copy, run the same command with its package name. To add CI coverage in a separate change, run the copy's `test:package` after building its workspace dependencies.
-
-```text
-tests/
-  types/
-    <name>.types.ts           # Source API signatures and rejected inputs
-    tsconfig.package.json     # Extends the package root config and checks the built entries
-    package/
-      exports.types.ts        # Compare each entry with its source
-      import.types.ts
-      require.types.ts
-  package-imports/
-    root.mjs
-    markup.mjs
-    wysiwyg.mjs
-    wysiwyg-specs.mjs
-    <path>-consumer.ts        # Optional ESM application fixture
-    <path>-consumer.cts       # Optional CommonJS application fixture
-```
-
-Use one JavaScript test file per public path and exercise both loaders in that file. Import the built package by name, exercise one representative use, and check that a mode entry excludes the other mode's dependencies. Cover edge cases in Vitest. For each public path, compare exported values and public types with their source under both resolution modes, as the reference does for `ExampleOptions`.
-
-### Storybook and visual tests
-
-Use the [demo guide](demo/AGENTS.md) for the editor layout, toolbar preset, Docker runner and screenshot conventions. Give each block a story directory. Use the general examples directory for editor-wide and multi-block scenarios.
-
-```text
-demo/
-  src/
-    defaults/                 # Toolbar settings shared by examples
-    stories/
-      <block>/
-        <Name>.stories.tsx    # Named stories, including custom render functions
-        <Name>.tsx            # Configure this example's editor
-        content.ts            # Ready-made Markdown for stories and tests
-      examples/
-  tests/
-    visual-tests/
-      <Name>.visual.test.tsx  # All scenarios for the block
-      <Name>.helpers.tsx      # Shared stories or stories whose CSS must load in the browser
-    playwright/
-      core/
-        actions.ts           # Sequences repeated across blocks
-```
-
-Pass the sample as `args.initial`. Import the block CSS in the example and any standalone preview that renders it. Compose stories in the visual test when the runner can load them and only that file uses them. Keep empty input and computed test variations in the test. Measure elements in the block class and assert the expected geometry in the test.
+- Keep each contract check in a small function or type alias. These files are checked without execution; runtime behavior belongs in Vitest tests.
 
 ## Code style
 
@@ -117,13 +52,7 @@ It covers `*.{js,jsx,mjs,ts,tsx,css,scss}` across the whole repository. Its outp
 - Use `import type {Foo, Bar} from './foo'` when importing only types. When importing values and types together, mark each type inline (`import {createFoo, type Foo} from './foo'`).
 - In new code, place the main class or function above helper function declarations. Declare types, interfaces, and constants (including arrow functions) before use. Keep declarations needed during module initialization in execution order.
 - Where the linter is silent, follow the file you are editing.
-- Shared lint rules and package overrides have these locations.
-
-```text
-infra/
-  linters/
-eslint.config.mjs            # Package overrides
-```
+- Shared rules live in `infra/linters/`; per-package overrides are in the root `eslint.config.mjs`.
 
 ## Styles
 
@@ -131,180 +60,98 @@ eslint.config.mjs            # Package overrides
 
 ## Extensions
 
-The private [editor extension](examples/editor-example-extension/src/wysiwyg/extensions/Example/Example.ts) registers its specs, node view and selection plugin. Its [markup command](examples/editor-example-extension/src/markup/commands/insertExample.ts) inserts a `:::example` container directive. The [markdown-it plugin](examples/plugin-example/src/example/plugin.ts) parses the Markdown between its opening and closing fences.
+Use this block layout under `packages/editor/src/extensions/` or a standalone extension's `src/wysiwyg/extensions/`:
 
-Use the same block layout for built-in and standalone WYSIWYG extensions.
-
-```text
-packages/
-  editor/
-    src/
-      extensions/
-        <Block>/
-  editor-<name>-extension/
-    src/
-      wysiwyg/
-        extensions/
-          <Block>/
 ```
-
-Create each part when the block needs it. Keep fixes and additional cases in their existing files. Move existing implementations in a separate change.
-
-```text
-<Block>/
-  <Block>.ts                  # Registration and extension lifecycle
-  types.ts                    # Public options
-  const.ts                    # Action names
-  keymap.ts                   # Extension shortcuts
+Block/
+  Block.ts
+  BlockSpecs/
+    BlockSpecs.ts
+    const.ts
+  BlockNodeView/
+    BlockNodeView.ts          # .tsx for a React node view
+    BlockNodeView.scss
+    components/
   commands/
     <command>.ts
-  utils/
-    <function>.ts             # Shared within this block
-  <Block>Specs/               # Custom node or mark
-    <Block>Specs.ts           # Schema, Markdown parser and serializer grouped by node or mark
-    const.ts                  # Schema node and attribute names
-  <Block>NodeView/            # Custom node view
-    <Block>NodeView.ts        # Use .tsx when the class renders JSX
-    <Block>NodeView.scss
-    components/
-      <Block>Settings.tsx     # Form rendered by this node view
   plugins/
-    <Name>Plugin/
-      <Name>Plugin.ts
-      keymap.ts               # Shortcuts owned by the plugin
-      components/
-        <Name>Toolbar.tsx     # Panel rendered by the plugin
-        Settings/
-          <Block>Settings.tsx
-          types.ts            # Types used by both the form and the panel
+    BlockPlugin/
+      BlockPlugin.ts
 ```
 
-Import internal names directly from their defining files, including the named node view and ProseMirror plugin files. Internal `index.ts` files that forward imports hide dependencies and can pull unrelated code into the same bundle. Use `index.ts` for the public package root and each public mode entry. In `wysiwyg/specs.ts`, use `export *` from each public specs module and explicitly export public schema names from their defining files. Map the public paths in `package.json`. Use `export type` for types.
-
-Keep a form with the code that renders it. Group its fields in a settings directory when the owner also renders unrelated UI. Move a component to the mode's shared settings directory once two blocks use it. Each field imports its adjacent stylesheet. The form stylesheet owns the layout.
-
+- `Block.ts` holds the extension. Public entry points re-export from the defining files.
+- `BlockSpecs/` holds the schema, the parser and the serializer; `const.ts` holds node and attribute names. Actions and their names belong to the main extension.
 - Specs register a node with three calls: `addNodeSpec()`, `addMarkdownTokenParserSpec()` and `addNodeSerializerSpec()`; a mark with `addMarkSpec()`, `addMarkdownTokenParserSpec()` and `addMarkSerializerSpec()`. A NodeView or a mark view is registered in the main extension with `addNodeView()` or `addMarkView()`.
+- A NodeView is a class in `BlockNodeView/`; its React components live in `components/`.
 - Class names come from `cn`; element state is a modifier.
 - CSS blocks and elements are kebab-case: `.g-md-some-block__some-element`. A NodeView block ends with `-nodeview`.
 - A set of named constants is a plain object with `as const`.
 - Each field of a public options type has a comment with its behavior and default.
+- A markup command lives in its own file in `markup/commands/`. A command that inserts a block calls `replaceOrInsertAfter()` from `packages/editor/src/markup/commands/helpers.ts`. The standalone [markup command](examples/editor-example-extension/src/markup/commands/insertExample.ts) imports the helper directly so its entry can load without WYSIWYG or CSS.
+- An unused translation key is deleted.
+- A markdown-it plugin emits one token stream; extra data goes to `token.meta`.
+- A markdown-it plugin only parses. The serializer lives in the extension and writes through `state`.
 
 ## Package naming
 
-Place published packages directly under the workspace's package directory. Prefix their directory name with `@gravity-ui/markdown-` to get the npm name.
+Published `@gravity-ui/*` packages live directly in `packages/`. The npm name starts with the target (`editor`, `viewer` or `plugin`), and the entity name comes before its kind:
 
-```text
-packages/
-  editor-<name>-extension/
-  viewer-<name>-extension/
-  plugin-<name>/
-```
+| Package | npm name | Directory |
+|---------|----------|-----------|
+| Editor extension | `@gravity-ui/markdown-editor-<name>-extension` | `packages/editor-<name>-extension` |
+| Viewer extension | `@gravity-ui/markdown-viewer-<name>-extension` | `packages/viewer-<name>-extension` |
+| markdown-it plugin | `@gravity-ui/markdown-plugin-<name>` | `packages/plugin-<name>` |
+
+- The directory name is the npm name without the `@gravity-ui/markdown-` prefix.
+- Examples: `packages/editor-banner-extension` and `packages/plugin-banner`.
 
 ## Package structure
 
-Give an optional block its own editor package. A child used only with its parent has a sibling directory in the same package. Export both extensions by name so the application can register them. Give a child its own package when an application can use it independently.
+Use the private [editor extension](examples/editor-example-extension) and [markdown-it plugin](examples/plugin-example) as references when adding a block. Copy the parts the block needs. Keep each mode independently importable. Only the combined entry composes both modes.
 
-Keep mode entries independently importable. Each exports names directly from their defining files. In the reference, both the root and markup entries export `insertExample` from its command file. Only the combined entry composes both modes. For imports from the core editor, consult [its export map](packages/editor/package.json).
+After building workspace dependencies, run `pnpm --filter @gravity-ui/markdown-editor-example-extension test:package` locally to check the built JavaScript and TypeScript entries.
 
-```text
+New editor packages split code by mode:
+
+```
 src/
-  index.ts                    # Package root: combined toolbar and both modes
   wysiwyg/
-    index.ts                  # Public WYSIWYG entry
-    specs.ts                  # Public specs or schema names, when provided
-    utils.ts                  # Public helpers used by a consumer outside the package
     extensions/
-      <Block>/                # See the block layout above
-    components/
-      settings/               # Form components used by two blocks
-    utils/
-      <function>.ts           # Shared between WYSIWYG blocks
-    mixins.scss
-    variables.scss
+      <Extension>/
   markup/
-    index.ts                  # Public markup entry, even for a WYSIWYG-only package
-    utils.ts                  # Public helpers used by an external consumer
     commands/
       <command>.ts
-  utils/
-    <function>.ts             # Shared by both modes
-  i18n/
-    <block>/
-      en.ts
-      ru.ts
-      i18n.ts
   toolbar/
-    items.ts                  # Combine both modes
-    presets.ts                # Optional combined button layout
     view/
-      items.ts                # Labels and icons for all items
-      components/
-        <Component>.tsx
-        <Component>.scss
+      items.ts
     wysiwyg/
-      items.ts                # WYSIWYG behavior
-      presets.ts              # Optional WYSIWYG layout
+      items.ts
+      presets.ts   # optional
     markup/
-      items.ts                # Markup behavior
-      presets.ts              # Optional markup layout
+      items.ts
+      presets.ts   # optional
+    items.ts       # both modes
+    presets.ts     # both modes, optional
 ```
 
-Public import paths relative to the package name:
+Exports in `package.json`:
 
-```text
-.
-  wysiwyg
-    specs                     # Only when there are public specs or schema names
-    utils                     # Only when a consumer needs a public helper
-  markup
-    utils                     # Same external-use condition
-```
-
-Start an empty markup entry with `export {};`. Give each markup command its own file. For block insertion reuse `replaceOrInsertAfter()` from the editor's mode-specific module, as in the [reference command](examples/editor-example-extension/src/markup/commands/insertExample.ts).
-
-### Shared files
-
-- Keep a helper in its only caller. When another module needs it, put it in a file named after the function under their nearest shared utility directory. Both public helper entries can export a cross-mode helper directly from its source.
-- Give each block its own dictionaries from the start. Register them in the adjacent `i18n.ts` with `registerKeyset()`, import the translator directly, and remove unused keys.
-- Put WYSIWYG Sass mixins and variables in the mode's stylesheets, even for a single consumer. Load them with `@use`. Name sizes by purpose, for example `$row-height`. Qualify the name when two components require different sizes for the same purpose.
-
-### Toolbars
-
-Add buttons to the existing item files in the tree above. Keep a one-line action call in the mode's item file. Extract a handler imported by a React component into a sibling file. Add presets when the package provides a button layout. Keep toolbar React components together and prefix mode variants with `W` or `M`, as in `WToolbarColors` and `MToolbarColors`. Each component imports its adjacent stylesheet.
-
-### Markdown-it packages
-
-Implement a child's directive in a sibling directory when it is part of the parent's syntax. The editor registers the plugin with its parser. Use the directive parser for directive syntax, as in [Banner](packages/plugin-banner/src/banner/plugin.ts). The reference registers `:::example` with `registerContainerDirective()`.
-
-```text
-src/
-  index.ts                    # Public markdown-it entry, exports block plugins directly
-  styles.scss                 # Loads every block and part stylesheet with @use
-  <block>/
-    plugin.ts                 # Parsing rules and optional HTML renderer
-    const.ts                  # Token and class names, supported values and defaults
-    utils.ts                  # Read directive attributes, when needed
-    attrs.ts                  # Build HTML attributes, when needed
-    _styles.scss              # Style the emitted HTML
-```
-
-Include the attribute helpers and styles only when the block uses them. Emit one token stream and place extra data in `token.meta`. The editor extension serializes the document through `state`. Export the combined stylesheet as `styles.css` for all blocks. The application imports it explicitly for WYSIWYG and independent previews. Show the import in both consumer READMEs. Editor UI components import their own adjacent styles.
-
-### Viewer extensions
-
-```text
-src/
-  <Name>.tsx                  # Public component and its props type
-  <Name>Content.tsx           # Internal component, when needed
-```
-
-Declare the props beside the public component. Export both by name from the public entry, using `export type` for props.
+| Export | Contents |
+|--------|----------|
+| `.` | Toolbars, WYSIWYG and markup entities |
+| `./wysiwyg` | WYSIWYG entities only: extensions, toolbar items without `markup` |
+| `./wysiwyg/specs` | WYSIWYG specs only: spec extensions, constants |
+| `./wysiwyg/utils` | WYSIWYG utils, optional |
+| `./markup` | Markup entities only: CodeMirror commands and extensions, toolbar items without `wysiwyg` |
+| `./markup/utils` | Markup utils, optional |
+| `./wysiwyg/core` | WYSIWYG core, root editor package only |
+| `./pm/*`, `./cm/*` | ProseMirror and CodeMirror re-exports, root editor package only |
 
 ## Dependencies
 
 - A package that published code imports at runtime goes to `dependencies`, unless the application provides it.
 - A package that the application provides is a peer: React, UIKit, `@gravity-ui/components`, `markdown-it`, Diplodoc packages, and the editor or the viewer that an extension package extends.
-- A third-party package used only by the demo goes to `devDependencies` in the demo manifest.
+- A third-party package used only by the demo goes to `devDependencies` of `demo/package.json`.
 
 ## Moving code
 
@@ -313,24 +160,9 @@ Declare the props beside the public component. Export both by name from the publ
 
 ## Imports
 
-Inside the editor, import ProseMirror and CodeMirror from their own packages. Use the `src` alias between top-level source directories. Outside the editor, use its re-export for each supported ProseMirror or CodeMirror module. Use its internal subpath for editor modules missing from the public API.
-
-```text
-packages/
-  editor/
-    src/
-      pm/                     # ProseMirror re-exports
-      cm/                     # CodeMirror re-exports
-
-@gravity-ui/
-  markdown-editor/
-    pm/
-      <module>
-    cm/
-      <module>
-    _/
-      <internal-module>
-```
+- Outside `packages/editor`, a ProseMirror or CodeMirror module re-exported in `packages/editor/src/pm/` or `packages/editor/src/cm/` is imported from `@gravity-ui/markdown-editor/pm/*` or `@gravity-ui/markdown-editor/cm/*`.
+- Outside `packages/editor`, an editor module missing from the public API is imported from `@gravity-ui/markdown-editor/_/…`, not copied.
+- Inside `packages/editor/src`, ProseMirror and CodeMirror modules come from their own packages, and imports between top-level folders use the `src/` alias.
 
 ## Documentation
 
