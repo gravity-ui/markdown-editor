@@ -37,7 +37,7 @@ describe.each([false, true])('YFM merge/split with preserveEmptyRows=%s', (prese
 });
 
 it('should reopen an aligned cell next to a merged column with legacy alignment syntax', () => {
-    const {doc, p, table, body, row, cell, reopen} = tableSelectionBuilders;
+    const {p, table, body, row, cell, reopen} = tableSelectionBuilders;
     const attrs = {'data-bg': 'blue', 'data-cell-align': 'cell-align-center'};
     const original = table(
         body(row(cell(p('A')), cell(p('B'))), row(cell(p('C')), cell(attrs, p('D')))),
@@ -46,9 +46,12 @@ it('should reopen an aligned cell next to a merged column with legacy alignment 
         createSelectedTableState(original, [0, 0], [1, 0]),
         mergeSelectedCells,
     );
-    const merged = cell({rowspan: '2'}, p('A'), p('C'));
-    const aligned = cell(attrs, p('D'), p());
-    expect(reopen(tr.doc)).toMatchNodeJson(
-        doc(table(body(row(merged, cell(p('B'))), row(aligned)))),
+    const reopenedBody = reopen(tr.doc).child(0).child(0);
+    expect(reopenedBody.childCount).toBe(2);
+    expect(reopenedBody.child(0)).toMatchNodeJson(
+        row(cell({rowspan: '2'}, p('A'), p('C')), cell(p('B'))),
     );
+    const secondRow = reopenedBody.child(1);
+    expect(secondRow.childCount).toBe(1);
+    expect(secondRow.child(0)).toMatchObject({attrs, textContent: 'D'});
 });

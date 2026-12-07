@@ -1,3 +1,4 @@
+import {Fragment} from 'prosemirror-model';
 import type {Command} from 'prosemirror-state';
 
 import {pType} from 'src/extensions/base/specs';
@@ -5,8 +6,9 @@ import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
 import {MAX_COLSPAN, TableDesc} from 'src/table-utils/table-desc';
 
 import {YfmTableAttr, YfmTableNode} from '../../../YfmTableSpecs/const';
+import {hasSupportedYfmTableSize} from '../../../geometry';
 
-import {applyRowChanges, getCellRange} from './table-result';
+import {applyRowChanges, rowOffsetAt} from './table-result';
 
 const MAX_ROWSPAN = 65_534;
 
@@ -22,34 +24,20 @@ export const mergeSelectedCells: Command = (state, dispatch) => {
     if (width > MAX_COLSPAN || height > MAX_ROWSPAN) return false;
     const desc = TableDesc.create(geometry.table);
     if (!desc || (rect.top < desc.headerRows && desc.headerRows < rect.bottom)) return false;
+    // After the merge, all selected owners except one become virtual positions.
+    if (!hasSupportedYfmTableSize(geometry.table, selection.ranges.length - 1)) return false;
     if (!dispatch) return true;
 
-    const emptyParagraph = pType(state.schema).create();
-    const cells = geometry.cellsInRect(rect);
-    const blocks = cells.flatMap(({node}) =>
-        node.childCount === 1 && node.child(0).eq(emptyParagraph) ? [] : node.content.content,
-    );
-    const first = cells[0].node;
-    const merged = first.type.create(
-        {
-            ...first.attrs,
-            [YfmTableAttr.Colspan]: width > 1 ? width : null,
-            [YfmTableAttr.Rowspan]: height > 1 ? height : null,
-        },
-        blocks.length ? blocks : emptyParagraph,
-        first.marks,
-    );
+    const merged = createMergedCell(selection, width, height);
+    if (!merged) return false;
     const changes = [];
     for (let row = rect.top; row < rect.bottom; row++) {
-        const range = getCellRange(
-            desc,
-            row,
-            rect.left,
-            rect.right,
-            row === rect.top ? merged : null,
-        );
-        if (row === rect.top || range.from !== range.to)
-            changes.push({index: row, ranges: [range]});
+        const source = desc.rowsDesc[row];
+        const from = rowOffsetAt(source, rect.left);
+        const to = rowOffsetAt(source, rect.right);
+        if (from === to) continue;
+        const range = row === rect.top ? merged : {content: [], keptSize: 0};
+        changes.push({index: row, ranges: [{from, to, ...range}]});
     }
     const tr = state.tr;
     const result = applyRowChanges(tr, tablePos, desc, changes)?.cellAt(rect.top, rect.left);
@@ -58,3 +46,25 @@ export const mergeSelectedCells: Command = (state, dispatch) => {
     dispatch(tr);
     return true;
 };
+
+function createMergedCell(selection: TableCellSelection, width: number, height: number) {
+    const {geometry, rect} = selection;
+    const cells = geometry.cellsInRect(rect);
+    const first = cells[0]?.node;
+    if (!first) return null;
+    const emptyContent = Fragment.from(pType(first.type.schema).create());
+    const blocks = cells.flatMap(({node}) =>
+        node.content.eq(emptyContent) ? [] : node.content.content,
+    );
+    const cell = first.type.create(
+        {
+            ...first.attrs,
+            [YfmTableAttr.Colspan]: width > 1 ? width : null,
+            [YfmTableAttr.Rowspan]: height > 1 ? height : null,
+        },
+        blocks.length ? blocks : first.content,
+        first.marks,
+    );
+    const keepFirst = !blocks.length || !first.content.eq(emptyContent);
+    return {content: [cell], keptSize: keepFirst ? first.content.size : 0};
+}

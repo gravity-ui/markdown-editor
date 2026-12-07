@@ -6,7 +6,7 @@ import {expect, it} from 'vitest';
 
 import type {TableCellSelection} from 'src/table-utils/cell-selection/selection';
 
-import {applyCommand} from '../../../../../../../tests/utils';
+import {applyCommand, expectRejectedCommand} from '../../../../../../../tests/utils';
 import {
     createSelectedTableState,
     tableSelectionBuilders,
@@ -49,14 +49,11 @@ it('should copy each owner’s formatting and keep ordinary cells between the sp
     const side = cell({rowspan: 2}, p('side'));
     const ordinary = cell({'data-bg': 'green'}, p('ordinary'));
     const neighbor = cell(p('neighbor'));
+    const a = p('A<first>1');
+    const b = p('B<second>2');
     const source = table(
         body(
-            row(
-                side,
-                cell({...red, colspan: 2}, p('A')),
-                cell({...blue, rowspan: 2}, p('B')),
-                neighbor,
-            ),
+            row(side, cell({...red, colspan: 2}, a), cell({...blue, rowspan: 2}, b), neighbor),
             row(ordinary, ordinary, neighbor),
         ),
     );
@@ -66,7 +63,7 @@ it('should copy each owner’s formatting and keep ordinary cells between the sp
     expect(res).toBe(true);
     const expected = table(
         body(
-            row(side, cell(red, p('A')), cell(red, p()), cell(blue, p('B')), neighbor),
+            row(side, cell(red, a), cell(red, p()), cell(blue, b), neighbor),
             row(ordinary, ordinary, cell(blue, p()), neighbor),
         ),
     );
@@ -74,9 +71,15 @@ it('should copy each owner’s formatting and keep ordinary cells between the sp
     tr.doc.check();
     const selection = tr.selection as TableCellSelection;
     const before = state.selection as TableCellSelection;
-    const ordinaryText = before.$anchorCell.pos + 2;
-    expect(tr.mapping.mapResult(ordinaryText).deleted).toBe(false);
-    expect(tr.mapping.map(ordinaryText)).toBe(selection.$anchorCell.pos + 2);
+    const sourceTags = doc(source).tag;
+    const expectedTags = doc(expected).tag;
+    for (const [from, to] of [
+        [sourceTags.first, expectedTags.first],
+        [sourceTags.second, expectedTags.second],
+        [before.$anchorCell.pos + 2, selection.$anchorCell.pos + 2],
+    ]) {
+        expect(tr.mapping.mapResult(from)).toMatchObject({deleted: false, pos: to});
+    }
     expect(selection.$anchorCell.pos).toBe(selection.geometry.cellAt(1, 1)?.offset);
     expect(selection.$headCell.pos).toBe(selection.geometry.cellAt(0, 3)?.offset);
 });
@@ -146,8 +149,7 @@ it('should keep extra cell attributes on the owner and use schema defaults for n
 it('should reject a split when new cells require an id without a default', () => {
     const state = selectMergedCellWithAttrs({id: {}}, {id: 'original'});
 
-    expect(splitSelectedCells(state)).toBe(false);
-    expect(applyCommand(state, splitSelectedCells)).toEqual({res: false, tr: undefined});
+    expectRejectedCommand(state, splitSelectedCells);
 });
 
 it('should create exactly 10,000 new cells across multiple owners', () => {
@@ -190,6 +192,23 @@ it('should split two separated spans across 1000 rows in one bulk step', () => {
     expect(tr.doc).toMatchNode(doc(table(body(first, ...Array(999).fill(other)))));
 });
 
+it('should keep text positions between and beside long runs of split cells', () => {
+    const run = Array(400).fill(cell({colspan: 2}, p('A')));
+    const source = table(body(row(...run, cell(p('x<middle>y')), ...run, cell(p('a<end>b')))));
+    const state = createSelectedTableState(source, [0, 0], [0, 1600]);
+
+    const {tr} = applyCommand(state, splitSelectedCells);
+    for (const [tag, text] of [
+        ['middle', 'xy'],
+        ['end', 'ab'],
+    ]) {
+        const mapped = tr.mapping.mapResult(doc(source).tag[tag]);
+        expect(mapped.deleted).toBe(false);
+        expect(tr.doc.textBetween(mapped.pos - 1, mapped.pos + 1)).toBe(text);
+    }
+    expect(tr.steps).toHaveLength(2);
+});
+
 it('should use one step for a wide row with many separated spans', () => {
     const merged = cell({colspan: 2}, p('A'));
     const ordinary = cell(p('B'));
@@ -229,8 +248,7 @@ it('should restore a tall table and its selections when undoing and redoing merg
 it('should reject a split that needs 10,001 new cells without dispatch', () => {
     const state = createLimitState(4);
 
-    expect(splitSelectedCells(state)).toBe(false);
-    expect(applyCommand(state, splitSelectedCells)).toEqual({res: false, tr: undefined});
+    expectRejectedCommand(state, splitSelectedCells);
 });
 
 it('should reject an ordinary cell selection and a text cursor without dispatch', () => {
@@ -240,8 +258,7 @@ it('should reject an ordinary cell selection and a text cursor without dispatch'
         [0, 1],
     );
     for (const initial of [state, EditorState.create({doc: state.doc})]) {
-        expect(splitSelectedCells(initial)).toBe(false);
-        expect(applyCommand(initial, splitSelectedCells)).toEqual({res: false, tr: undefined});
+        expectRejectedCommand(initial, splitSelectedCells);
     }
 });
 

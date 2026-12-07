@@ -8,7 +8,7 @@ import {TableDesc} from 'src/table-utils/table-desc';
 
 import {YfmTableAttr, YfmTableNode} from '../../../YfmTableSpecs/const';
 
-import {applyRowChanges, getCellRange} from './table-result';
+import {applyRowChanges, rowOffsetAt} from './table-result';
 
 const MAX_ADDED_CELLS = 10_000;
 const INHERITED_CELL_ATTRS = new Set<string>([YfmTableAttr.CellBg, YfmTableAttr.CellAlign]);
@@ -59,21 +59,26 @@ function splitRows({geometry, rect}: TableCellSelection, desc: TableDesc, emptyP
     const changes = [];
     for (let row = rect.top; row < rect.bottom; row++) {
         const ranges = [];
-        let parts: Node[] = [];
-        for (let column = rect.left; column <= rect.right; column++) {
-            if (column < rect.right) {
-                const cell = geometry.cellAt(row, column);
-                if (!cell) return null;
-                const part = splitPart(cell, row, column, emptyParagraph);
-                if (part !== cell.node) {
-                    parts.push(part);
-                    continue;
+        let offset = rowOffsetAt(desc.rowsDesc[row], rect.left);
+        for (let column = rect.left; column < rect.right; ) {
+            const cell = geometry.cellAt(row, column);
+            if (!cell) return null;
+            const {left, right, top, bottom} = cell.rect;
+            const from = offset;
+            if (row === top) offset += cell.node.nodeSize;
+            if (right - left > 1 || bottom - top > 1) {
+                const parts = [];
+                for (let col = left; col < right; col++) {
+                    parts.push(splitPart(cell, row, col, emptyParagraph));
                 }
+                ranges.push({
+                    from,
+                    to: offset,
+                    content: parts,
+                    keptSize: row === top ? cell.node.content.size : 0,
+                });
             }
-            if (parts.length) {
-                ranges.push(getCellRange(desc, row, column - parts.length, column, parts));
-                parts = [];
-            }
+            column = right;
         }
         if (ranges.length) changes.push({index: row, ranges});
     }
@@ -81,7 +86,6 @@ function splitRows({geometry, rect}: TableCellSelection, desc: TableDesc, emptyP
 }
 
 function splitPart({node, rect}: MappedCell, row: number, column: number, emptyParagraph: Node) {
-    if (rect.bottom - rect.top === 1 && rect.right - rect.left === 1) return node;
     if (row === rect.top && column === rect.left) {
         return node.type.create(
             {...node.attrs, [YfmTableAttr.Rowspan]: null, [YfmTableAttr.Colspan]: null},

@@ -6,7 +6,7 @@ import {expect, it} from 'vitest';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import type {TableCellSelection} from 'src/table-utils/cell-selection/selection';
 
-import {applyCommand} from '../../../../../../../tests/utils';
+import {applyCommand, expectRejectedCommand} from '../../../../../../../tests/utils';
 import {
     createSelectedTableState,
     tableSelectionBuilders,
@@ -66,6 +66,8 @@ it('should use one empty paragraph when all cells have default empty content', (
     const state = createSelectedTableState(table(body(row(empty, empty))), [0, 0], [0, 1]);
     const {tr} = applyCommand(state, mergeSelectedCells);
     expect(tr.doc.child(0)).toMatchNode(table(body(row(cell({colspan: 2}, p())))));
+    const pos = cellTextPos(state.doc.child(0), 0, 0);
+    expect(tr.mapping.mapResult(pos)).toMatchObject({pos, deleted: false});
 });
 
 it('should merge only the selected column between neighboring rowspans', () => {
@@ -82,18 +84,21 @@ it('should merge only the selected column between neighboring rowspans', () => {
     tr.doc.check();
 });
 
-it('should keep a text decoration in an equal cell beside a merged column', () => {
+it('should keep text decorations in the merged owner and an equal neighboring cell', () => {
     const repeated = cell(p('same'));
-    const source = table(body(row(cell(p('A')), cell(p('B'))), row(repeated, repeated)));
+    const source = table(body(row(cell(p('first')), cell(p('B'))), row(repeated, repeated)));
     const state = createSelectedTableState(source, [0, 0], [1, 0]);
+    const owner = cellTextPos(source, 0, 0) + 1;
     const from = cellTextPos(source, 1, 1);
     const decorations = DecorationSet.create(state.doc, [
+        Decoration.inline(owner, owner + 2, {class: 'highlight'}),
         Decoration.inline(from, from + 4, {class: 'highlight'}),
     ]);
 
     const {tr} = applyCommand(state, mergeSelectedCells);
     const expected = cellTextPos(tr.doc.child(0), 1, 1);
     expect(decorations.map(tr.mapping, tr.doc).find()).toMatchObject([
+        {from: owner, to: owner + 2},
         {from: expected, to: expected + 4},
     ]);
 });
@@ -102,20 +107,20 @@ it('should reject a selection expanded across the header boundary', () => {
     const top = row(cell({rowspan: 2}, p('A')), cell(p('B')));
     const bottom = row(cell(p('C')));
     const source = table({'data-header-rows': 1}, body(top, bottom));
-    expectMergeUnavailable(createSelectedTableState(source, [0, 0], [0, 1]));
+    expectRejectedCommand(createSelectedTableState(source, [0, 0], [0, 1]), mergeSelectedCells);
 });
 
 it('should reject a single owner and a text selection', () => {
     const source = table(body(row(cell({colspan: 2}, p('A')))));
     const state = createSelectedTableState(source, [0, 0], [0, 1]);
-    expectMergeUnavailable(state);
-    expectMergeUnavailable(EditorState.create({doc: state.doc}));
+    expectRejectedCommand(state, mergeSelectedCells);
+    expectRejectedCommand(EditorState.create({doc: state.doc}), mergeSelectedCells);
 });
 
 it('should merge 1000 columns in a wider table and reject 1001', () => {
     const last = cell(p('last'));
     const source = table(body(row(cell({colspan: 999}, p('A')), cell(p('B')), last)));
-    expectMergeUnavailable(createSelectedTableState(source, [0, 0], [0, 1000]));
+    expectRejectedCommand(createSelectedTableState(source, [0, 0], [0, 1000]), mergeSelectedCells);
 
     const state = createSelectedTableState(source, [0, 0], [0, 999]);
     expect(mergeSelectedCells(state)).toBe(true);
@@ -126,13 +131,27 @@ it('should merge 1000 columns in a wider table and reject 1001', () => {
     tr.doc.check();
 });
 
+it('should allow a merge at the table geometry limit and reject one above it', () => {
+    const side = cell(p('side'));
+    const rows = Array<Node>(1000).fill(row(side));
+    rows[0] = row(cell({rowspan: 1000, colspan: 1000}, p('large')), side);
+    const source = table(schema.node(YfmTableNode.Body, null, rows));
+
+    const aboveLimit = createSelectedTableState(source, [0, 1000], [2, 1000]);
+    expectRejectedCommand(aboveLimit, mergeSelectedCells);
+    const state = createSelectedTableState(source, [0, 1000], [1, 1000]);
+    expect(mergeSelectedCells(state)).toBe(true);
+    expect(applyCommand(state, mergeSelectedCells).res).toBe(true);
+});
+
 it('should merge 65534 rows in a taller table and reject 65535', () => {
     const rows: Node[] = Array(65_535).fill(row());
     rows[0] = row(cell({rowspan: 65_533}, p('A')));
     rows[65_533] = row(cell(p('B')));
     rows[65_534] = row(cell(p('C')));
     const source = table(schema.node(YfmTableNode.Body, null, rows));
-    expectMergeUnavailable(createSelectedTableState(source, [0, 0], [65_534, 0]));
+    const aboveLimit = createSelectedTableState(source, [0, 0], [65_534, 0]);
+    expectRejectedCommand(aboveLimit, mergeSelectedCells);
 
     const state = createSelectedTableState(source, [0, 0], [65_533, 0]);
     expect(mergeSelectedCells(state)).toBe(true);
@@ -164,11 +183,6 @@ it('should replace only the changed row range in one step at the bulk threshold'
         expect(mapped.pos).toBe(cellTextPos(tr.doc.child(0), index, 1));
     }
 });
-
-function expectMergeUnavailable(state: EditorState) {
-    expect(mergeSelectedCells(state)).toBe(false);
-    expect(applyCommand(state, mergeSelectedCells)).toEqual({res: false, tr: undefined});
-}
 
 function cellTextPos(source: Node, rowIndex: number, column: number) {
     const owner = getTableGeometry(source)?.cellAt(rowIndex, column);
