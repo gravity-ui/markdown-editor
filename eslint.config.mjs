@@ -36,7 +36,7 @@ export default defineConfig(
         },
     },
     {
-        files: ['./packages/**/src/**/*'],
+        files: ['./packages/**/src/**/*', './examples/**/src/**/*'],
         rules: {
             'new-cap': [
                 2,
