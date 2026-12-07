@@ -605,9 +605,6 @@ importers:
       '@diplodoc/color-extension':
         specifier: 0.1.1
         version: 0.1.1
-      '@diplodoc/utils':
-        specifier: ^2.1.0
-        version: 2.2.2(react@18.2.0)
       '@floating-ui/react':
         specifier: ^0.27.16
         version: 0.27.16(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
