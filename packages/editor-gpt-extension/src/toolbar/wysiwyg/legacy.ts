@@ -1,7 +1,7 @@
 import {cn} from '@bem-react/classname';
-import {ToolbarDataType} from '@gravity-ui/markdown-editor/_/toolbar/types.js';
 import type {WToolbarSingleItemData} from '@gravity-ui/markdown-editor/_/bundle/toolbar/types.js';
 import gptIcon from '@gravity-ui/markdown-editor/_/icons/GPT.js';
+import {ToolbarDataType} from '@gravity-ui/markdown-editor/_/toolbar/types.js';
 
 import {gptHotKeys} from '../../constants';
 import {i18n} from '../../i18n/extension/index';
