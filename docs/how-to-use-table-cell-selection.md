@@ -61,3 +61,15 @@ Multiple sections, different header cell types and cell wrappers need a separate
 The helper requires a complete grid of at most 1,000,000 positions. YFM allows a colspan of at most 1,000 and at most 1,000,000 additional positions from spans. These limits apply to matrix clipboard operations and document geometry. Growth allows at most 10,000 new empty cells outside the pasted area.
 
 Outside tables, a table that is valid for the schema but has unsupported geometry uses ordinary insertion and keeps its content and spans. Its cells are not selected. Paste into existing cells has no such fallback.
+
+## Selected YFM cell controls
+
+With `tableCellSelection: true`, selected YFM cells show a **Cell actions** button when YFM `controls` are enabled. It also works for one selected cell and inside nested tables. Markdown tables keep their existing controls. The button is hidden during a selection drag and in read-only editors.
+
+The menu can clear cells, insert one row or column at the selection boundary, and remove rows, columns or the whole table. Complete row and column selections show only their matching removal action. An inner rectangle offers both. Selecting the entire table offers **Remove table**. Removing rows or columns also removes cells outside the rectangle in those rows or columns.
+
+Set `wysiwygConfig.extensionOptions.yfmTable.cellBackground` to `true` to include the background palette. Mixed backgrounds leave all samples unselected; **No color** is selected only when all selected cells have no background. Clearing cells preserves their attributes, including background and spans.
+
+After clearing cells or choosing a background, focus returns to the editor and cell selection stays. Inserting or removing rows and columns selects content in the resulting cell, or a nearby position if that content cannot be selected. Removing the whole table places the cursor nearby. Each change has its own Undo step; choosing the current color makes no change. Escape closes the menu and returns focus to the editor. Another Escape leaves cell selection.
+
+The button follows the visible selection on scroll and resize, including RTL layouts. Scrolling closes the menu. When the selection leaves the visible area, the button hides; it returns without opening the menu when the selection is visible again. Try the controls in **Examples / Table cell selection**.

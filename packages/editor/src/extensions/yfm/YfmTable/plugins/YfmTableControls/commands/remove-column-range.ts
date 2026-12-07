@@ -10,19 +10,23 @@ import {
 } from 'src/table-utils/table-desc';
 
 import {yfmTableCellType} from '../../../YfmTableSpecs/utils';
+import {type RemoveRangeParams, resolveRemovalRange} from '../utils';
+
+import {isValidCursor, setTableResultSelection} from './table-result';
 
 export type RemoveColumnRangeParams = {
     tablePos: number;
-    rangeIdx: number;
-};
+    /** Sets the cursor across the changed strip. By default, keeps the existing behavior. */
+    cursorRow?: number;
+} & RemoveRangeParams;
 
 export const removeColumnRange = (params: RemoveColumnRangeParams): Command => {
     return (state, dispatch) => {
         const table = state.doc.nodeAt(params.tablePos);
         const tableDesc = table && TableDesc.create(table)?.bind(params.tablePos);
-        if (!tableDesc || tableDesc.cols < 2) return false;
+        if (!tableDesc || !isValidCursor(params.cursorRow, tableDesc.rows)) return false;
 
-        const range = tableDesc.base.getColumnRanges()[params.rangeIdx];
+        const range = resolveRemovalRange(tableDesc.base, 'column', params);
         if (!range) return false;
 
         if (dispatch) {
@@ -74,6 +78,12 @@ export const removeColumnRange = (params: RemoveColumnRangeParams): Command => {
             }
 
             updateColspan(tr, tableDesc, diffColspan);
+
+            if (
+                (params.range || params.cursorRow !== undefined) &&
+                !setTableResultSelection(tr, params.tablePos, params.cursorRow, range.startIdx)
+            )
+                return false;
 
             dispatch(tr);
         }
