@@ -16,7 +16,9 @@
     "packages/editor-banner-extension": {
       "initial-version": "0.1.0"
     },
-    "packages/editor-gpt-extension": {},
+    "packages/editor-gpt-extension": {
+      "initial-version": "0.1.0"
+    },
     "packages/latex-extension": {},
     "packages/page-constructor-extension": {},
     "packages/plugin-banner": {

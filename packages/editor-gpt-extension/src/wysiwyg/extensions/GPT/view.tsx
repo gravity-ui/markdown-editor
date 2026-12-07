@@ -1,18 +1,18 @@
 import {useCallback} from 'react';
 
-import {cn} from '@gravity-ui/markdown-editor';
 import type {Parser, Serializer} from '@gravity-ui/markdown-editor/core';
 import {getReactRendererFromState} from '@gravity-ui/markdown-editor/extensions';
-import {Slice} from '@gravity-ui/markdown-editor/pm/model';
-import type {EditorState, PluginView} from '@gravity-ui/markdown-editor/pm/state';
-import {TextSelection} from '@gravity-ui/markdown-editor/pm/state';
-import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {Slice} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {EditorState, PluginView} from '@gravity-ui/markdown-editor/pm/state.js';
+import {TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 import type {PopupProps} from '@gravity-ui/uikit';
 import {Popup} from '@gravity-ui/uikit';
 import {useMount} from 'react-use';
 
 import type {CommonAnswer} from '../../../components/ErrorScreen/types';
 import {GptDialog} from '../../../components/GptDialog/GptDialog';
+import {cnGptPopup} from '../../../components/GptPopup/classname';
 import {WIDGET_DECO_CLASS_NAME, WIDGET_DECO_SPEC_FLAG, gptPopupPlacement} from '../../../constants';
 import type {GptDialogProps} from '../../../types';
 
@@ -20,8 +20,6 @@ import type {GptWidgetMeta} from './plugin-key';
 import {pluginKey} from './plugin-key';
 
 import './view.scss';
-
-export const cnGptPopup = cn('gpt-popup');
 
 export type GptWidgetDecoViewParams<
     AnswerData extends CommonAnswer = CommonAnswer,

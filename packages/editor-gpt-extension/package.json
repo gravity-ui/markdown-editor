@@ -1,6 +1,6 @@
 {
   "name": "@gravity-ui/markdown-editor-gpt-extension",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "description": "GPT dialog and editor plugins for Markdown Editor",
   "license": "MIT",
   "repository": {
@@ -57,17 +57,7 @@
         "default": "./build/cjs/markup/index.js"
       }
     },
-    "./dialog": {
-      "import": {
-        "types": "./build/esm/components/GptDialog/index.d.ts",
-        "default": "./build/esm/components/GptDialog/index.js"
-      },
-      "require": {
-        "types": "./build/cjs/components/GptDialog/index.d.ts",
-        "default": "./build/cjs/components/GptDialog/index.js"
-      }
-    },
-    "./styles/*": "./build/esm/*"
+    "./styles/*.css": "./build/esm/*.css"
   },
   "main": "build/cjs/index.js",
   "module": "build/esm/index.js",
@@ -103,9 +93,9 @@
     "@gravity-ui/markdown-editor": "workspace:*"
   },
   "peerDependencies": {
-    "@gravity-ui/uikit": "^7.1.0",
-    "react": "^16.14.0 || ^17.0.0 || ^18.0.0 || ^19.0.0",
-    "react-dom": "^16.14.0 || ^17.0.0 || ^18.0.0 || ^19.0.0",
+    "@gravity-ui/uikit": "^7.51.1",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
     "@gravity-ui/markdown-editor": "workspace:^"
   },
   "sideEffects": [
