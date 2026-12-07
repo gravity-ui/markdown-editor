@@ -6,12 +6,13 @@ import {exampleNodeName} from '../ExampleSpecs/const';
 
 export const insertExample: Command = (state, dispatch) => {
     const cursor = get$Cursor(state.selection);
-    if (!cursor) return false;
+    if (!cursor || cursor.depth === 0) return false;
     const type = state.schema.nodes[exampleNodeName];
-    const index = cursor.indexAfter(-1);
-    if (!cursor.node(-1).canReplaceWith(index, index, type)) return false;
+    const insertion = state.doc.resolve(cursor.after());
+    const index = insertion.index();
+    if (!insertion.parent.canReplaceWith(index, index, type)) return false;
     if (dispatch) {
-        const pos = cursor.after();
+        const {pos} = insertion;
         const body = state.schema.text(i18n('body'));
         const tr = state.tr.insert(
             pos,
