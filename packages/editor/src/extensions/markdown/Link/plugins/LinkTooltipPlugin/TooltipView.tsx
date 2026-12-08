@@ -68,10 +68,10 @@ export const Link = memo<LinkProps>(function Link({
         onUrlChange?.(v);
     };
 
-    const handleSubmit = () => {
+    const inputEnterKeyHandler: TextInputProps['onKeyDown'] = enterKeyHandler((event) => {
+        event.preventDefault();
         onChange?.({href: url});
-    };
-    const inputEnterKeyHandler: TextInputProps['onKeyDown'] = enterKeyHandler(handleSubmit);
+    });
 
     useEffect(() => {
         setUrl(href);
