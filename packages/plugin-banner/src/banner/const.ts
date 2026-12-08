@@ -72,6 +72,14 @@ export const bannerImageTokenName = 'g_md_banner_image';
 export const bannerImageClassName = 'g-md-banner-image-plugin';
 export const bannerImageFrameClassName = `${bannerClassName}__image`;
 
+// The banner parts in display order; a paragraph directly in the banner holds buttons.
+export const bannerParts = [
+    bannerTitleTokenName,
+    bannerContentTokenName,
+    'paragraph',
+    bannerImageTokenName,
+] as const;
+
 export type BannerImage = {src: string | null; alt: string; title: string | null};
 
 export const bannerImageDefaults: Readonly<BannerImage> = {src: null, alt: '', title: null};

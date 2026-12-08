@@ -18,6 +18,8 @@ import {
     bannerTitleTooltipPlugin,
     bannerTooltipPlugin,
 } from './plugins/BannerTooltipPlugin';
+import {bannerHtmlPastePlugin} from './plugins/bannerHtmlPastePlugin';
+import {bannerNormalizePlugin} from './plugins/bannerNormalizePlugin';
 
 import '@gravity-ui/markdown-plugin-banner/styles.css';
 
@@ -44,6 +46,8 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
             }),
         )
         .addPlugin(bannerTitleTooltipPlugin)
+        .addPlugin(bannerHtmlPastePlugin)
+        .addPlugin(bannerNormalizePlugin)
         .addPlugin(nodeUploadPlugin)
         .addPlugin(bannerLinePlugin)
         .addPlugin(bannerSelectionPlugin)

@@ -1,4 +1,5 @@
 import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import {BaseNode} from '@gravity-ui/markdown-editor/specs';
 import {
     bannerAttrs,
     bannerBackgroundDefaults,
@@ -23,16 +24,33 @@ import {
 } from '@gravity-ui/markdown-plugin-banner';
 
 import {i18n} from '../../../../i18n';
+import {bannerContentMarks} from '../const';
 
 import {bannerNodeName} from './const';
+
+const title = bannerTitleTokenName;
+const description = bannerContentTokenName;
+const paragraph = BaseNode.Paragraph;
+const image = bannerImageTokenName;
+
+// At least one part, in display order. `createAndFill` takes the first alternative,
+// so an empty banner gets an empty paragraph where the cursor can stand.
+const bannerContent = [
+    `${paragraph}+ ${image}?`,
+    `${title} ${description}? ${paragraph}* ${image}?`,
+    `${description} ${paragraph}* ${image}?`,
+    image,
+].join(' | ');
 
 export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
     const placeholder = builder.context.get('placeholder');
 
     builder.addNodeSpec(bannerNodeName, () => ({
         group: 'block',
-        content: 'block+',
+        content: bannerContent,
         defining: true,
+        isolating: true,
+        marks: '',
         allowSelection: true,
         selectAll: 'node',
         // An arrow key leaves the banner instead of a line between its parts.
@@ -82,6 +100,7 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
         group: 'block',
         content: 'block+',
         isolating: true,
+        marks: bannerContentMarks.filter((mark) => builder.hasMarkSpec(mark)).join(' '),
         placeholder: {
             content: placeholder?.[bannerContentTokenName] ?? (() => i18n('content-placeholder')),
             alwaysVisible: true,

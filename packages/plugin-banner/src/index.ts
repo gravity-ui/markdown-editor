@@ -34,6 +34,7 @@ export {
     bannerImageFrameClassName,
     bannerImageTokenName,
     bannerLayoutDefaults,
+    bannerParts,
     bannerTitleClassName,
     bannerTitleColors,
     bannerTitleDefaults,
