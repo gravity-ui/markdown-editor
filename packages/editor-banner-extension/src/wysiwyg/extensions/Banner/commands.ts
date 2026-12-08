@@ -30,6 +30,7 @@ import {
 
 import {dropNodeUploads, hasNodeUploads} from '../../plugins/NodeUploadPlugin';
 import {changedAttrs} from '../../utils/attrs';
+import {allowsBlockAtCursor} from '../../utils/schema';
 import {buttonNodeType} from '../Button/ButtonSpecs';
 
 import {bannerNodeType} from './BannerSpecs';
@@ -44,8 +45,9 @@ function bannerAt(state: EditorState, pos: number) {
 
 export const insertBanner: Command = (state, dispatch) => {
     const $cursor = get$Cursor(state.selection);
-    if ($cursor?.parent.type !== pType(state.schema)) return false;
     const type = bannerNodeType(state.schema);
+    if ($cursor?.parent.type !== pType(state.schema) || !allowsBlockAtCursor(state.selection, type))
+        return false;
     for (let depth = $cursor.depth - 1; depth > 0; depth--) {
         if ($cursor.node(depth).type === type) return false;
     }
