@@ -133,15 +133,23 @@ it('should merge 1000 columns in a wider table and reject 1001', () => {
 
 it('should allow a merge at the table geometry limit and reject one above it', () => {
     const side = cell(p('side'));
-    const rows = Array<Node>(1000).fill(row(side));
-    rows[0] = row(cell({rowspan: 1000, colspan: 1000}, p('large')), side);
+    const large = cell({rowspan: 1000, colspan: 1000}, p('large'));
+    const rows: Node[] = Array(1000).fill(row(side));
+    rows[0] = row(large, cell(p('A')));
+    rows[1] = row(cell(p('B')));
     const source = table(schema.node(YfmTableNode.Body, null, rows));
 
     const aboveLimit = createSelectedTableState(source, [0, 1000], [2, 1000]);
     expectRejectedCommand(aboveLimit, mergeSelectedCells);
     const state = createSelectedTableState(source, [0, 1000], [1, 1000]);
     expect(mergeSelectedCells(state)).toBe(true);
-    expect(applyCommand(state, mergeSelectedCells).res).toBe(true);
+    const {res, tr} = applyCommand(state, mergeSelectedCells);
+    expect(res).toBe(true);
+    const {geometry} = tr.selection as TableCellSelection;
+    expect(geometry.cellAt(1, 1000)?.node).toMatchNode(cell({rowspan: 2}, p('A'), p('B')));
+    expect(geometry.cellAt(0, 0)?.node).toMatchNode(large);
+    expect(geometry.cellAt(2, 1000)?.node).toMatchNode(side);
+    tr.doc.check();
 });
 
 it('should merge 65534 rows in a taller table and reject 65535', () => {

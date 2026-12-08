@@ -193,7 +193,17 @@ function fitRows(original: Node): TableMatrixSource | null {
 
 function repairTableContent(original: Node): Node | null {
     let node = original;
-    if (node.type.name === YfmTableNode.Table) return repairTable(node)?.table ?? null;
+    if (node.type.name === YfmTableNode.Table) {
+        const repaired = repairTable(node);
+        if (repaired) return repaired.table;
+        try {
+            // The outer grid can keep this table as cell content.
+            node.check();
+            return node;
+        } catch {
+            return null;
+        }
+    }
     if (node.type.name === YfmTableNode.Cell) {
         const bg = node.attrs[YfmTableAttr.CellBg];
         const attrs =
