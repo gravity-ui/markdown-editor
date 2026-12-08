@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2](https://github.com/gravity-ui/markdown-editor/compare/markdown-plugin-banner-v0.1.1...markdown-plugin-banner-v0.1.2) (2026-12-08)
+
+
+### Features
+
+* **banner:** add the :::banner-actions block for the banner buttons ([#1618](https://github.com/gravity-ui/markdown-editor/issues/1618)) ([bfb3119](https://github.com/gravity-ui/markdown-editor/commit/bfb31197a97438f0941ae9b86dc0bbddee4aae85))
+* **banner:** keep buttons only in the banner actions ([#1276](https://github.com/gravity-ui/markdown-editor/issues/1276)) ([ad5e76f](https://github.com/gravity-ui/markdown-editor/commit/ad5e76ffcfc8c76efa44fb534430c18ef87b06f8))
+
 ## [0.1.1](https://github.com/gravity-ui/markdown-editor/compare/markdown-plugin-banner-v0.1.0...markdown-plugin-banner-v0.1.1) (2026-12-06)
 
 
