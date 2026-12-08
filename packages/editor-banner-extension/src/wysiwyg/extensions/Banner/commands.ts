@@ -1,5 +1,6 @@
 import {
     type SelectionDirection,
+    allowsBlockAtCursor,
     createFakeParagraph,
     findFakeParaPosClosestToPos,
     findFakeParaPosForTextSelection,
@@ -30,7 +31,6 @@ import {
 
 import {dropNodeUploads, hasNodeUploads} from '../../plugins/NodeUploadPlugin';
 import {changedAttrs} from '../../utils/attrs';
-import {allowsBlockAtCursor} from '../../utils/schema';
 import {buttonNodeType} from '../Button/ButtonSpecs';
 
 import {bannerNodeType} from './BannerSpecs';
