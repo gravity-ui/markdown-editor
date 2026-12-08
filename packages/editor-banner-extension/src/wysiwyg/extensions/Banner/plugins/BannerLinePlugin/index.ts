@@ -10,7 +10,7 @@ const isBlankLine = (node: Node) =>
     node.type === pType(node.type.schema) && node.children.every(isSpace);
 
 /**
- * A line of the banner without text and buttons and actions without buttons, such as after
+ * A line of the banner without text and actions without buttons, such as after
  * a deletion of the last button, are removed: the cursor would stop on them unseen. An image pasted
  * into a centered banner is removed too: a centered text leaves no side for it. The only child of
  * a banner stays.

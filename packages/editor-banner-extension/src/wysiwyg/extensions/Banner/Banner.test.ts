@@ -149,6 +149,25 @@ function pressKey(editor: EditorView, init: KeyboardEventInit) {
 }
 
 describe('Banner extension', () => {
+    it('should paste a button anchor as a link outside the banner', () => {
+        const editor = createNodeView('', (builder) => builder.use(Button).use(LinkSpecs));
+        const html = '<p><a class="g-md-button-plugin" href="/page">Open</a></p>';
+        editor.pasteHTML(html, new Event('paste') as ClipboardEvent);
+
+        const link = editor.state.doc.firstChild?.firstChild;
+        expect(link?.text).toBe('Open');
+        expect(link?.marks[0].attrs.href).toBe('/page');
+    });
+
+    it('should keep a button in a banner pasted from HTML', () => {
+        const editor = createNodeView('', (builder) => builder.use(Button));
+        const html =
+            '<div class="g-md-banner-plugin"><div class="g-md-banner-plugin__actions"><a class="g-md-button-plugin">Open</a></div></div>';
+        editor.pasteHTML(html, new Event('paste') as ClipboardEvent);
+
+        expect(editor.state.doc.firstChild?.firstChild?.firstChild?.attrs.label).toBe('Open');
+    });
+
     it.each<BannerDimensions>([
         {height: 's', width: 'm'},
         {height: 'm', width: 's'},

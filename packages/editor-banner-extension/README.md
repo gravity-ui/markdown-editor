@@ -34,7 +34,7 @@ Backspace at the start of the block removes the block with all its content and l
 Delete right before the block selects it, as a note; Backspace or Delete then removes the block, and the cursor goes to the next block.
 Delete right before an image of the block selects it, as a button; Backspace or Delete on a selected image removes the picture, and the next press removes the empty image; the image switch then adds an empty image. The delete button of the image removes only the picture.
 Otherwise, at the edge of a part or of the block, Backspace and Delete with any modifier move the cursor to the nearest text, for example from the start of the description to the end of the title, and move no content; an empty line next to the block is removed.
-In a row of buttons of the block, Backspace and Delete with a modifier act as without it: they select the next button, remove the selected one, or remove one space.
+In the actions of the block, Backspace and Delete with a modifier act as without it: they select the next button or remove the selected one.
 A line of the block left without text and buttons, such as actions after the removal of their last button, is removed, and the cursor moves to the end of the part before it.
 An arrow key at the edge of the block text or of a selected image leaves the block and never stops between its parts; with Option, or with Ctrl outside macOS, it leaves the first or the last block of the document too.
 The toolbars of the block have the height of the selection menu of the editor.
@@ -86,7 +86,7 @@ const editor = useMarkdownEditor({
 Register `buttonPlugin` from `@gravity-ui/markdown-plugin-banner` in the Markdown preview.
 
 A button is an inline node: `:button[Read more](/page){view="action" color="blue"}`.
-In a banner it lives in the actions, the `:::banner-actions` container: up to three buttons without text or formatting. The actions do not take typed text.
+It lives in the actions of a banner, the `:::banner-actions` container: up to three buttons without text or formatting. The actions do not take typed text. Outside the actions `:button` is text.
 The button is an atom: its selection shows the settings window under it, and the focus stays in the editor. A click on the button, or Enter while it is selected, moves the focus into the window.
 The window holds the label field, the style list with a preview of the style under the pointer, the link field, and the "Open in a new tab" switch.
 The label is plain text without formatting. Each change is a separate undo step.
