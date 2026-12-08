@@ -3,6 +3,7 @@ import type {Schema} from 'prosemirror-model';
 import type {ActionSpec} from '../../../core';
 
 import {imageType} from './ImageSpecs';
+import {canInsertImage, insertImage} from './commands';
 import {ImageAttr} from './const';
 
 export type AddImageAttrs = {
@@ -13,10 +14,8 @@ export type AddImageAttrs = {
 
 export const addImage = (schema: Schema): ActionSpec => {
     return {
-        isEnable: (state) => state.selection.empty,
+        isEnable: canInsertImage,
         run(state, dispatch, _view, attrs) {
-            if (!state.selection.empty) return;
-
             const params = attrs as AddImageAttrs | undefined;
 
             if (params?.src) {
@@ -27,7 +26,7 @@ export const addImage = (schema: Schema): ActionSpec => {
                     [ImageAttr.Alt]: alt ?? '',
                 };
 
-                dispatch(state.tr.insert(state.selection.from, imageType(schema).create(imgAttrs)));
+                insertImage(imageType(schema).create(imgAttrs))(state, dispatch);
             }
         },
     };
