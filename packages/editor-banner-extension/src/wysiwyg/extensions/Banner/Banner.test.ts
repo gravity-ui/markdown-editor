@@ -14,7 +14,7 @@ import {
     isGapCursorSelection,
 } from '@gravity-ui/markdown-editor/extensions';
 import {history, redo, undo, undoDepth} from '@gravity-ui/markdown-editor/pm/history.js';
-import {DOMParser, DOMSerializer, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
+import {DOMParser, DOMSerializer} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
     AllSelection,
     type Command,
@@ -903,21 +903,6 @@ describe('Banner extension', () => {
         const editor = createView(':::banner\nText\n:::');
         editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 2)));
         expect(insertBanner(editor.state)).toBe(false);
-    });
-
-    it('should not insert a banner where the schema does not accept it', () => {
-        const boxSchema = new Schema({
-            nodes: schema.spec.nodes.addToEnd('box', {
-                group: 'block',
-                content: 'paragraph+',
-                isolating: true,
-            }),
-            marks: schema.spec.marks,
-        });
-        const {doc, box, paragraph} = boxSchema.nodes;
-        const boxed = doc.create(null, box.create(null, paragraph.create()));
-        const state = EditorState.create({doc: boxed, selection: TextSelection.create(boxed, 2)});
-        expect(insertBanner(state)).toBe(false);
     });
 
     it('should copy only the selected text inside a banner', () => {

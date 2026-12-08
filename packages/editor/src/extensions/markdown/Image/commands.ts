@@ -1,5 +1,6 @@
-import {Fragment, type Node} from 'prosemirror-model';
+import type {Node} from 'prosemirror-model';
 import type {Command, EditorState} from 'prosemirror-state';
+import {ReplaceStep} from 'prosemirror-transform';
 
 import {canReplaceInlineInTextblock} from '../../../utils/schema';
 import {pType} from '../../base/BaseSchema';
@@ -19,12 +20,23 @@ export const insertImage =
             return true;
         }
 
-        const paragraph = pType(state.schema).createAndFill(null, image);
+        const type = pType(state.schema);
         const index = $from.index();
-        if (!paragraph || !$from.parent.canReplace(index, index, Fragment.from(paragraph))) {
+        const paragraph =
+            type && !type.hasRequiredAttrs() && $from.parent.canReplaceWith(index, index, type)
+                ? type.createAndFill(null, image)
+                : null;
+        const tr = state.tr.insert($from.pos, paragraph ?? image);
+        const [step] = tr.steps;
+        if (
+            !(step instanceof ReplaceStep) ||
+            step.from !== $from.pos ||
+            step.to !== $from.pos ||
+            step.slice.openStart ||
+            step.slice.openEnd
+        )
             return false;
-        }
-        dispatch?.(state.tr.insert($from.pos, paragraph));
+        dispatch?.(tr);
         return true;
     };
 

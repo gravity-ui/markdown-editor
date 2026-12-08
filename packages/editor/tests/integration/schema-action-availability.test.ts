@@ -1,28 +1,29 @@
 import type {Node, NodeSpec} from 'prosemirror-model';
 import {
+    AllSelection,
     EditorState,
     NodeSelection,
     type Selection,
     TextSelection,
-    type Transaction,
 } from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
-import {describe, expect, it, vi} from 'vitest';
+import {assert, describe, expect, it, vi} from 'vitest';
 
-import {type ExtensionAuto, ExtensionsManager} from '../core';
-import {bindActions} from '../core/utils/actions';
-import {LoggerFacet} from '../core/utils/logger';
-import {Math} from '../extensions/additional/Math';
-import {Mermaid} from '../extensions/additional/Mermaid';
-import {QuoteLink} from '../extensions/additional/QuoteLink';
-import {QuoteLinkAttr, quoteLinkType} from '../extensions/additional/QuoteLink/QuoteLinkSpecs';
-import {YfmHtmlBlock} from '../extensions/additional/YfmHtmlBlock';
-import {GapCursorSelection} from '../extensions/behavior/Cursor/GapCursorSelection';
-import {Logger2} from '../logger';
-import {ReactRenderStorage} from '../modules/react-renderer';
-import {DirectiveSyntaxContext} from '../utils/directive';
-
-import {BundlePreset} from './wysiwyg-preset';
+import {type ExtensionAuto, ExtensionsManager} from '#core';
+import {BundlePreset} from 'src/bundle/wysiwyg-preset';
+import {bindActions} from 'src/core/utils/actions';
+import {LoggerFacet} from 'src/core/utils/logger';
+import {Math} from 'src/extensions/additional/Math';
+import {Mermaid} from 'src/extensions/additional/Mermaid';
+import {QuoteLink} from 'src/extensions/additional/QuoteLink';
+import {QuoteLinkWidgetDescriptor} from 'src/extensions/additional/QuoteLink/PlaceholderWidget/descriptor';
+import {QuoteLinkAttr, quoteLinkType} from 'src/extensions/additional/QuoteLink/QuoteLinkSpecs';
+import {YfmHtmlBlock} from 'src/extensions/additional/YfmHtmlBlock';
+import {GapCursorSelection} from 'src/extensions/behavior/Cursor/GapCursorSelection';
+import {widgetDecorationPluginKey} from 'src/extensions/behavior/WidgetDecoration/plugin-key';
+import {Logger2} from 'src/logger';
+import {ReactRenderStorage} from 'src/modules/react-renderer';
+import {DirectiveSyntaxContext} from 'src/utils/directive';
 
 const restrictedNodes: Record<string, NodeSpec> = {
     box: {group: 'block', content: 'line+', isolating: true, toDOM: () => ['div', 0]},
@@ -75,22 +76,18 @@ const enabledActions = (container: string, textblock: string) => {
     const doc = nodes.doc.create(null, [
         nodes[container].create(null, nodes[textblock].create(null, schema.text('ab'))),
     ]);
-    const view = new EditorView(document.createElement('div'), {
-        state: EditorState.create({doc, plugins, selection: TextSelection.create(doc, 3)}),
-    });
+    const view = createView(doc, TextSelection.create(doc, 3));
     const actions = bindActions(rawActions)(view);
     const enabled = Object.keys(actions).filter((name) => actions[name].isEnable());
     view.destroy();
     return enabled;
 };
 
-const createView = (doc: Node, selection: Selection) => {
-    const state = EditorState.create({doc, plugins, selection});
-    const view = new EditorView(document.createElement('div'), {state});
-    const transactions: Transaction[] = [];
-    vi.spyOn(view, 'dispatch').mockImplementation((tr) => transactions.push(tr));
-    return {state, view, transactions};
-};
+function createView(doc: Node, selection: Selection) {
+    return new EditorView(document.createElement('div'), {
+        state: EditorState.create({doc, plugins, selection}),
+    });
+}
 
 const runAction = (
     doc: Node,
@@ -98,24 +95,25 @@ const runAction = (
     attrs: Record<string, unknown> = {},
     selection: Selection = TextSelection.create(doc, 2),
 ) => {
-    const {state, view, transactions} = createView(doc, selection);
+    const view = createView(doc, selection);
+    let state = view.state;
+    const dispatch = vi.spyOn(view, 'dispatch').mockImplementation((tr) => {
+        state = state.apply(tr);
+    });
     const action = bindActions(rawActions)(view)[name];
     const enabled = action.isEnable();
     action.run(attrs);
     view.destroy();
-    return {
-        enabled,
-        dispatched: transactions.length,
-        state: transactions.reduce((next, tr) => next.apply(tr), state),
-    };
+    return {enabled, dispatched: dispatch.mock.calls.length, state};
 };
 
 const pressKey = (doc: Node, init: KeyboardEventInit) => {
-    const {view, transactions} = createView(doc, TextSelection.create(doc, 2));
+    const view = createView(doc, TextSelection.create(doc, 2));
+    const dispatch = vi.spyOn(view, 'dispatch');
     const event = new KeyboardEvent('keydown', init);
     view.someProp('handleKeyDown', (handle) => handle(view, event));
     view.destroy();
-    return transactions.length;
+    return dispatch.mock.calls.length;
 };
 
 const {nodes, marks} = schema;
@@ -147,7 +145,7 @@ const documentActions = [
     'addEmptyDefaultTextblockToEndOfDocument',
 ];
 
-describe('BundlePreset actions', () => {
+describe('Action availability under schema constraints', () => {
     it('should disable the actions whose node or mark the schema does not allow at the cursor', () => {
         expect(enabledActions('box', 'line')).toEqual(documentActions);
     });
@@ -216,13 +214,49 @@ describe('BundlePreset actions', () => {
         );
     });
 
-    it('should neither enable nor run quoteLink in a code block of a quote link', () => {
-        const code = nodes.code_block.create(null, schema.text('ab'));
-        const quote = quoteLinkType(schema).create({[QuoteLinkAttr.Cite]: href}, code);
-        const doc = nodes.doc.create(null, quote);
-        const {enabled, dispatched} = runAction(doc, 'quoteLink', {}, cursorIn(doc, 'ab'));
+    it.each(['quoteLink', 'addLinkToQuoteLink'])(
+        'should neither enable nor run %s in a code block of a quote link',
+        (name) => {
+            const code = nodes.code_block.create(null, schema.text('ab'));
+            const quote = quoteLinkType(schema).create({[QuoteLinkAttr.Cite]: href}, code);
+            const doc = nodes.doc.create(null, quote);
+            const {enabled, dispatched} = runAction(doc, name, {}, cursorIn(doc, 'ab'));
+            expect({enabled, dispatched}).toEqual({enabled: false, dispatched: 0});
+        },
+    );
+
+    it('should keep the quote source form closed in a Markdown table cell', () => {
+        const doc = markupParser.parse('| a | b |\n| --- | --- |\n| c | d |');
+        const {enabled, dispatched} = runAction(doc, 'addLinkToQuoteLink', {}, cursorIn(doc, 'a'));
         expect({enabled, dispatched}).toEqual({enabled: false, dispatched: 0});
     });
+
+    it.each([
+        ['note', '{% note info "Title" %}\n\nBody\n\n{% endnote %}'],
+        ['cut', '{% cut "Title" %}\n\nBody\n\n{% endcut %}'],
+    ])('should save the quote source when the cursor is in a %s title', (_type, markup) => {
+        const doc = markupParser.parse(markup);
+        expectSavedQuoteSource(doc, cursorIn(doc, 'tle'));
+    });
+
+    it('should preserve a selected horizontal rule when saving the quote source', () => {
+        const doc = nodes.doc.create(null, nodes.horizontal_rule.create());
+        expectSavedQuoteSource(doc, NodeSelection.create(doc, 0));
+    });
+
+    it.each([
+        ['tabs node', (doc: Node) => NodeSelection.create(doc, 0)],
+        ['whole document', (doc: Node) => new AllSelection(doc)],
+    ] as const)(
+        'should save the quote source for a selected %s with only code in the panel',
+        (_type, select) => {
+            const doc = markupParser.parse(
+                '{% list tabs %}\n\n- Tab\n\n  ```\n  x\n  ```\n\n{% endlist %}',
+            );
+            expect(doc.child(0).lastChild?.firstChild?.type).toBe(nodes.code_block);
+            expectSavedQuoteSource(doc, select(doc));
+        },
+    );
 
     it.each([
         {
@@ -236,6 +270,13 @@ describe('BundlePreset actions', () => {
             action: 'quoteLink',
             block: 'YFM tabs',
             markup: '{% list tabs %}\n\n- Tab\n\n  Text\n\n{% endlist %}',
+            text: 'Tab',
+            wrapper: quoteLinkType(schema),
+        },
+        {
+            action: 'quoteLink',
+            block: 'YFM radio tabs',
+            markup: '{% list tabs radio %}\n\n- Tab\n\n  Text\n\n{% endlist %}',
             text: 'Tab',
             wrapper: quoteLinkType(schema),
         },
@@ -253,7 +294,7 @@ describe('BundlePreset actions', () => {
             expect(enabled).toBe(true);
             expect(state.doc.childCount).toBe(1);
             expect(state.doc.firstChild?.type).toBe(wrapper);
-            expect(state.doc.firstChild?.firstChild?.eq(doc.firstChild!)).toBe(true);
+            expect(state.doc.firstChild?.firstChild?.eq(doc.child(0))).toBe(true);
         },
     );
 
@@ -320,3 +361,27 @@ describe('BundlePreset actions', () => {
         expect(state.selection.$from.parent.type).toBe(nodes.math_inline);
     });
 });
+
+function expectSavedQuoteSource(doc: Node, selection: Selection) {
+    const view = createView(doc, selection);
+    try {
+        const actions = bindActions(rawActions)(view);
+        expect(actions.quoteLink.isEnable()).toBe(true);
+        actions.quoteLink.run({});
+        actions.addLinkToQuoteLink.run({});
+
+        const [widget] = widgetDecorationPluginKey.getState(view.state)?.find() ?? [];
+        const descriptor = widget?.spec.descriptor;
+        assert(descriptor instanceof QuoteLinkWidgetDescriptor, 'Expected the quote source form');
+        descriptor.renderReactElement(view, () => widget.from);
+        descriptor.onSubmit({url: href, text: 'Source'});
+
+        const quote = quoteLinkType(schema).create(
+            {[QuoteLinkAttr.Cite]: href, [QuoteLinkAttr.DataContent]: 'Source'},
+            doc.content,
+        );
+        expect(view.state.doc.eq(nodes.doc.create(null, quote))).toBe(true);
+    } finally {
+        view.destroy();
+    }
+}
