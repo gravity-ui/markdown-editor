@@ -19,6 +19,7 @@ import {
     bannerTooltipPlugin,
 } from './plugins/BannerTooltipPlugin';
 import {bannerHtmlPastePlugin} from './plugins/bannerHtmlPastePlugin';
+import {bannerInputPlugin} from './plugins/bannerInputPlugin';
 import {bannerNormalizePlugin} from './plugins/bannerNormalizePlugin';
 import {bannerTitlePastePlugin} from './plugins/bannerTitlePastePlugin';
 
@@ -49,6 +50,7 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
         .addPlugin(bannerTitleTooltipPlugin)
         .addPlugin(bannerHtmlPastePlugin)
         .addPlugin(bannerNormalizePlugin)
+        .addPlugin(bannerInputPlugin, builder.Priority.Highest)
         .addPlugin(bannerTitlePastePlugin, builder.Priority.Highest)
         .addPlugin(nodeUploadPlugin)
         .addPlugin(bannerLinePlugin)

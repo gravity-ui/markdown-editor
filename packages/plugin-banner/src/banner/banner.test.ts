@@ -1,4 +1,6 @@
+import {transform as foldingHeadings} from '@diplodoc/folding-headings-extension';
 import MarkdownIt from 'markdown-it';
+import type Token from 'markdown-it/lib/token';
 import {describe, expect, it} from 'vitest';
 
 import {
@@ -122,6 +124,102 @@ describe('Banner content Markdown', () => {
         expect(md.render(inBanner(markup))).not.toContain(bannerContentClassName);
     });
 
+    const contentOf = (tokens: Token[]) =>
+        tokens.slice(
+            tokens.findIndex((token) => token.type === `${bannerContentTokenName}_open`) + 1,
+            tokens.findIndex((token) => token.type === `${bannerContentTokenName}_close`),
+        );
+    const afterBanner = (tokens: Token[]) =>
+        tokens.slice(tokens.findIndex((token) => token.type === bannerClose) + 1);
+
+    it('should keep the paragraphs and headings of the description and move other blocks after the banner', () => {
+        const tokens = md.parse(
+            inBanner(
+                ':::banner-content\n# Heading\n\n- item\n\n> quote\n\n```\ncode\n```\n\nText\n:::',
+            ),
+            {},
+        );
+        expect(types(contentOf(tokens))).toEqual([
+            'heading_open',
+            'inline',
+            'heading_close',
+            'paragraph_open',
+            'inline',
+            'paragraph_close',
+        ]);
+        expect(texts(contentOf(tokens))).toEqual(['Heading', 'Text']);
+        expect(
+            types(afterBanner(tokens)).filter(
+                (type) => !/^(paragraph|inline|list_item)/.test(type),
+            ),
+        ).toEqual([
+            'bullet_list_open',
+            'bullet_list_close',
+            'blockquote_open',
+            'blockquote_close',
+            'fence',
+        ]);
+    });
+
+    it.each([
+        ['before', new MarkdownIt().use(foldingHeadings({bundle: false})).use(bannerPlugin)],
+        ['after', new MarkdownIt().use(bannerPlugin).use(foldingHeadings({bundle: false}))],
+    ])(
+        'should move a folding heading out of the banner with the folding plugin %s',
+        (_, markdown) => {
+            const tokens = markdown.parse(
+                inBanner(':::banner-content\nText\n\n#+ Folding\n\nInside\n:::'),
+                {},
+            );
+            expect(texts(contentOf(tokens))).toEqual(['Text']);
+            expect(texts(afterBanner(tokens))).toEqual(['Folding', 'Inside']);
+            expect(markdown.render(inBanner(':::banner-content\n#+ Folding\n:::'))).toMatch(
+                /<\/div>\n<section/,
+            );
+        },
+    );
+
+    it.each([
+        ['::banner-image[Team](/team.png)', ['Text']],
+        ['> ::banner-image[Team](/team.png)', ['Text', 'Team']],
+        ['- ::banner-image[Team](/team.png)', ['Text', 'Team']],
+        [':::banner-content\nNested\n:::', ['Text', 'Nested']],
+    ])('should move %j nested in the description out of it', (markup, expected) => {
+        const tokens = md.parse(inBanner(`:::banner-content\n${markup}\n\nText\n:::`), {});
+        expect(types(contentOf(tokens))).toEqual(['paragraph_open', 'inline', 'paragraph_close']);
+        expect(
+            tokens.flatMap((token) =>
+                token.type === 'inline'
+                    ? (token.children ?? []).map((child) => child.content || token.content)
+                    : [],
+            ),
+        ).toEqual(expected);
+    });
+
+    it('should keep the allowed formats of the description and move its images after the banner', () => {
+        const rendered = md.render(
+            inBanner(':::banner-content\n**b** *i* ~~s~~ [l](/l) `c` ![img](/i.png) end\n:::'),
+        );
+        expect(rendered).toContain(
+            '<p><strong>b</strong> <em>i</em> <s>s</s> <a href="/l">l</a> <code>c</code>  end</p>',
+        );
+        expect(rendered).toMatch(/<\/div>\n<p><img src="\/i.png" alt="img"><\/p>\n$/);
+    });
+
+    it('should move an image out of the description with its link', () => {
+        const rendered = md.render(inBanner(':::banner-content\n[![img](/i.png)](/l)\n:::'));
+        expect(rendered).toMatch(
+            /<\/div>\n<p><a href="\/l"><img src="\/i.png" alt="img"><\/a><\/p>\n$/,
+        );
+    });
+
+    it('should keep the image of a block moved out of the description', () => {
+        const rendered = md.render(inBanner(':::banner-content\n- Item ![img](/i.png)\n:::'));
+        expect(rendered).toMatch(
+            /<\/div>\n<ul>\n<li>Item <img src="\/i.png" alt="img"><\/li>\n<\/ul>\n$/,
+        );
+    });
+
     it.each([':::banner-content[Title]', ':::banner-content(link)', ':::banner-content Title'])(
         'should leave unsupported opening syntax as Markdown in %j',
         (opening) => {
@@ -208,6 +306,11 @@ describe('Banner image Markdown', () => {
 });
 
 describe('Banner Markdown', () => {
+    it('should parse a large document without banners', () => {
+        const tokens = md.parse('text\n\n'.repeat(50_000), {});
+        expect(tokens).toHaveLength(150_000);
+    });
+
     for (const height of bannerHeights) {
         for (const width of bannerWidths) {
             it(`should render height ${height} and width ${width}`, () => {

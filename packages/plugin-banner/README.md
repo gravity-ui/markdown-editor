@@ -104,7 +104,7 @@ A second paragraph with ++underlined++ text.
 :::
 ```
 
-The description uses the same Markdown parser as the page. Underlining with `++` requires a plugin such as `markdown-it-ins`. Opening attributes are ignored. Empty descriptions are hidden.
+The description keeps paragraphs and headings with links, bold, italic, underline, strikethrough, inline code, monospace and text color (`bannerContentFormats`); other formats are removed and keep their text. Other blocks, including folding headings, move after the banner, and images and other inline content move to a paragraph after it. Underlining with `++` requires a plugin such as `markdown-it-ins`. Opening attributes are ignored. Empty descriptions are hidden.
 
 ## Banner image
 

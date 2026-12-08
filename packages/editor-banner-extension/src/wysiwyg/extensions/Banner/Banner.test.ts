@@ -6,6 +6,7 @@ import {
     BaseKeymap,
     Clipboard,
     type ClipboardOptions,
+    History,
     HorizontalRule,
     ReactRenderStorage,
     ReactRendererExtension,
@@ -13,6 +14,7 @@ import {
     findFakeParaPosForTextSelection,
     isGapCursorSelection,
 } from '@gravity-ui/markdown-editor/extensions';
+import {FoldingHeading} from '@gravity-ui/markdown-editor/extensions/additional/FoldingHeading/index.js';
 import {baseKeymap, lift} from '@gravity-ui/markdown-editor/pm/commands.js';
 import {history, redo, undo} from '@gravity-ui/markdown-editor/pm/history.js';
 import {DOMParser, DOMSerializer} from '@gravity-ui/markdown-editor/pm/model.js';
@@ -32,12 +34,25 @@ import {
     BoldSpecs,
     CheckboxSpecs,
     CodeBlockSpecs,
+    CodeSpecs,
+    ColorSpecs,
     HeadingSpecs,
+    ImageSpecs,
+    ItalicSpecs,
     LinkSpecs,
     ListsSpecs,
+    MarkSpecs,
+    MonospaceSpecs,
+    StrikeSpecs,
+    SubscriptSpecs,
+    SuperscriptSpecs,
+    UnderlineSpecs,
     YfmCutSpecs,
+    YfmHeadingAttr,
+    YfmHeadingSpecs,
     YfmNoteSpecs,
     boldMarkName,
+    imageNodeName,
 } from '@gravity-ui/markdown-editor/specs';
 import {
     type BannerDimensions,
@@ -146,6 +161,15 @@ function pasteData(editor: EditorView, data: Record<string, string>, files: File
     });
     editor.dom.dispatchEvent(event);
     return event.defaultPrevented;
+}
+
+function typeText(editor: EditorView, typed: string) {
+    for (const text of typed) {
+        const {from, to} = editor.state.selection;
+        if (!editor.someProp('handleTextInput', (handle) => handle(editor, from, to, text))) {
+            editor.dispatch(editor.state.tr.insertText(text, from, to));
+        }
+    }
 }
 
 /** Returns whether the editor handled the key. */
@@ -558,11 +582,8 @@ describe('Banner extension', () => {
     );
 
     it.each([
-        ':::banner-content\n- One\n- Two\n:::',
-        ':::banner-content\n> Quoted **text**\n:::',
-        ':::banner-content\n:::banner-content\nNested\n:::\n:::',
         String.raw`::banner-image{src="/team.png?a=1&b=2" alt="A &amp; B \\\"team\\\"" title="[Team]"}`,
-    ])('should preserve nested blocks and image attributes in %j', (part) => {
+    ])('should preserve image attributes in %j', (part) => {
         const doc = markupParser.parse(`:::banner\n\n${part}\n\n:::`);
         expect(doc.firstChild?.firstChild?.type.name).toBe(
             part.startsWith('::banner-image') ? bannerImageTokenName : bannerContentTokenName,
@@ -1175,6 +1196,253 @@ describe('Banner extension', () => {
         finish('https://example.com/banner.png');
         await response;
         expect(setImage).not.toHaveBeenCalled();
+    });
+
+    function createDescriptionPasteView() {
+        const editor = createNodeView(inBanner(':::banner-content\nText\n:::'), (builder) =>
+            builder.use(BlockquoteSpecs).use(ListsSpecs).use(History, {}).use(Clipboard, {}),
+        );
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 7)));
+        return editor;
+    }
+
+    it.each<[string, (editor: EditorView) => void, string]>([
+        [
+            'Markdown',
+            (editor) => pasteData(editor, {'text/yfm': '- one\n\n> two'}),
+            `doc(banner(${bannerContentTokenName}(paragraph("Text"))), bullet_list(list_item(paragraph("one"))), blockquote(paragraph("two")))`,
+        ],
+        [
+            'HTML',
+            (editor) =>
+                editor.pasteHTML(
+                    '<ul><li><p>one</p></li></ul><blockquote><p>two</p></blockquote>',
+                    new Event('paste') as ClipboardEvent,
+                ),
+            `doc(banner(${bannerContentTokenName}(paragraph("Textone"))), blockquote(paragraph("two")))`,
+        ],
+    ])(
+        'should move the blocks of %s pasted into the description after the banner',
+        (_, paste, expected) => {
+            const editor = createDescriptionPasteView();
+            paste(editor);
+            expect(editor.state.doc.toString()).toBe(expected);
+        },
+    );
+
+    it('should undo a paste into the banner description in one step', () => {
+        const editor = createDescriptionPasteView();
+        const {doc} = editor.state;
+        pasteData(editor, {'text/yfm': '- one\n\n> two'});
+        expect(editor.state.doc.eq(doc)).toBe(false);
+        run(editor, undo);
+        expect(editor.state.doc.eq(doc)).toBe(true);
+    });
+
+    it('should reject a quote in the banner description schema', () => {
+        const quote = schema.nodes.blockquote.create(null, schema.nodes.paragraph.create());
+        expect(() => schema.nodes[bannerContentTokenName].createChecked(null, quote)).toThrow(
+            RangeError,
+        );
+    });
+
+    function createDescriptionView(markup: string, {pos = 1, foldingFirst = true} = {}) {
+        const deps = new ExtensionsManager({
+            extensions: (builder) => {
+                builder
+                    .use(BaseSchemaSpecs, {})
+                    .use(ReactRendererExtension, new ReactRenderStorage())
+                    .use(History, {})
+                    .use(BoldSpecs)
+                    .use(ItalicSpecs)
+                    .use(UnderlineSpecs)
+                    .use(StrikeSpecs)
+                    .use(LinkSpecs)
+                    .use(CodeSpecs)
+                    .use(MonospaceSpecs)
+                    .use(ColorSpecs, {})
+                    .use(MarkSpecs)
+                    .use(SubscriptSpecs)
+                    .use(SuperscriptSpecs)
+                    .use(ImageSpecs)
+                    .use(HorizontalRule, {})
+                    .use(YfmHeadingSpecs, {});
+                if (foldingFirst) builder.use(FoldingHeading).use(Banner);
+                else builder.use(Banner).use(FoldingHeading);
+            },
+        }).build();
+        const doc = deps.markupParser.parse(markup);
+        view = new EditorView(document.createElement('div'), {
+            state: EditorState.create({
+                schema: deps.schema,
+                doc,
+                plugins: deps.plugins,
+                selection: TextSelection.create(doc, pos),
+            }),
+        });
+        return view;
+    }
+
+    const description = (editor: EditorView) => {
+        let content = editor.state.doc;
+        editor.state.doc.descendants((node) => {
+            if (node.type.name === bannerContentTokenName) content = node;
+        });
+        return content;
+    };
+
+    it('should parse only the allowed formats in the banner description', () => {
+        const editor = createDescriptionView(
+            inBanner(':::banner-content\n**b** ==m== ~s~ ^p^ ![i](/i.png) end\n:::'),
+        );
+        expect(editor.state.doc.toString()).toBe(
+            `doc(banner(${bannerContentTokenName}(paragraph(strong("b"), " m s p  end"))), paragraph(image))`,
+        );
+    });
+
+    it('should keep all allowed formats of the banner description after an edit', () => {
+        const editor = createDescriptionView(
+            inBanner(':::banner-content\n**b** *i* ++u++ ~~s~~ [l](/l) `c` ##m## {red}(r)\n:::'),
+        );
+        editor.dispatch(editor.state.tr.insertText('x', 3));
+        const marks = new Set<string>();
+        description(editor).descendants(({marks: nodeMarks}) => {
+            nodeMarks.forEach(({type}) => marks.add(type.name));
+        });
+        expect([...marks].sort()).toEqual([
+            'code',
+            'color',
+            'em',
+            'ins',
+            'link',
+            'monospace',
+            'strike',
+            'strong',
+        ]);
+    });
+
+    it.each([true, false])('should move a folding heading after the banner', (foldingFirst) => {
+        const editor = createDescriptionView(
+            inBanner(':::banner-content\n#+ Heading\n\nText\n:::'),
+            {foldingFirst},
+        );
+        const {doc} = editor.state;
+        expect(doc.toString()).toBe(
+            `doc(banner(${bannerContentTokenName}(paragraph("Text"))), heading("Heading"))`,
+        );
+        expect(doc.lastChild?.attrs[YfmHeadingAttr.Folding]).toBe(true);
+    });
+
+    it('should keep "#+ " typed in the banner description as text', () => {
+        const editor = createDescriptionView(inBanner(':::banner-content\nDescription\n:::'), {
+            pos: 3,
+        });
+        typeText(editor, '#+ ');
+        expect(description(editor).toString()).toBe(
+            `${bannerContentTokenName}(paragraph("#+ Description"))`,
+        );
+    });
+
+    it.each<[string, (editor: EditorView) => void, string]>([
+        [
+            'an image',
+            (editor) =>
+                editor.dispatch(
+                    editor.state.tr.insert(
+                        5,
+                        editor.state.schema.nodes[imageNodeName].create({src: '/i.png'}),
+                    ),
+                ),
+            `banner(${bannerContentTokenName}(paragraph("Description"))), paragraph(image)`,
+        ],
+        [
+            'a highlight next to bold',
+            (editor) => {
+                const {marks} = editor.state.schema;
+                editor.dispatch(
+                    editor.state.tr
+                        .addMark(3, 8, marks.mark.create())
+                        .addMark(3, 6, marks[boldMarkName].create()),
+                );
+            },
+            `banner(${bannerContentTokenName}(paragraph(strong("Des"), "cription")))`,
+        ],
+        [
+            'a folding heading',
+            (editor) =>
+                editor.dispatch(
+                    editor.state.tr
+                        .setNodeMarkup(2, editor.state.schema.nodes.heading, {level: 2})
+                        .setNodeAttribute(2, YfmHeadingAttr.Folding, true),
+                ),
+            `banner(${bannerContentTokenName}(paragraph)), heading("Description")`,
+        ],
+    ])(
+        'should keep only the allowed content after adding %s to the banner description',
+        (_, change, expected) => {
+            const editor = createDescriptionView(inBanner(':::banner-content\nDescription\n:::'));
+            change(editor);
+            expect(editor.state.doc.toString()).toBe(`doc(${expected})`);
+        },
+    );
+
+    it('should keep an image added outside a banner', () => {
+        const editor = createDescriptionView(
+            `Before\n\n${inBanner(':::banner-content\nDescription\n:::')}`,
+        );
+        const image = editor.state.schema.nodes[imageNodeName].create({src: '/i.png'});
+        editor.dispatch(editor.state.tr.insert(1, image));
+        expect(editor.state.doc.firstChild?.firstChild?.type.name).toBe(imageNodeName);
+    });
+
+    it('should keep the banner whole when a block input rule runs in the description', () => {
+        const editor = createDescriptionView(inBanner(':::banner-content\nDescription\n:::'), {
+            pos: 3,
+        });
+        typeText(editor, '---');
+        const banners: string[] = [];
+        editor.state.doc.forEach((node) => {
+            if (node.type.name === bannerNodeName) banners.push(node.textContent);
+        });
+        expect(banners).toEqual([expect.stringMatching(/Description$/)]);
+    });
+
+    it('should delete a selection from the banner title into the description', () => {
+        const editor = createDescriptionView(
+            inBanner('::banner-title[Title]\n\n:::banner-content\nDescription\n:::'),
+        );
+        editor.dispatch(
+            editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 4, 12)),
+        );
+        run(editor, baseKeymap.Backspace);
+        expect(editor.state.doc.toString()).toBe(
+            `doc(banner(${bannerTitleTokenName}("Tiscription")))`,
+        );
+    });
+
+    it('should redo an edit outside the banner with the cursor in the banner', () => {
+        const editor = createDescriptionView(
+            `Before\n\n${inBanner(':::banner-content\nDescription\n:::')}`,
+        );
+        editor.dispatch(editor.state.tr.insertText('x'));
+        run(editor, undo);
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 12)));
+        run(editor, redo);
+        expect(editor.state.doc.firstChild?.textContent).toBe('xBefore');
+    });
+
+    it('should undo a deletion that merged two banners', () => {
+        const editor = createDescriptionView(
+            `${inBanner(':::banner-content\nOne\n:::')}\n\n${inBanner(':::banner-content\nTwo\n:::')}`,
+        );
+        const before = editor.state.doc;
+        editor.dispatch(
+            editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 4, 13)),
+        );
+        run(editor, baseKeymap.Backspace);
+        expect(editor.state.doc.childCount).toBe(1);
+        run(editor, undo);
+        expect(editor.state.doc.eq(before)).toBe(true);
     });
 
     it('should apply content DOM edits to the document', async () => {
