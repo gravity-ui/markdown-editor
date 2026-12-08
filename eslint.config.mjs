@@ -141,4 +141,38 @@ export default defineConfig(
             },
         },
     },
+    {
+        files: ['./packages/editor-columns-extension/**/*'],
+        languageOptions: {
+            parserOptions: {
+                project: './packages/editor-columns-extension/tsconfig.json',
+                tsconfigRootDir: import.meta.dirname,
+            },
+        },
+        settings: {
+            'import/resolver': {
+                typescript: {
+                    alwaysTryTypes: true,
+                    project: './packages/editor-columns-extension/tsconfig.json',
+                },
+            },
+        },
+    },
+    {
+        files: ['./packages/plugin-columns/**/*'],
+        languageOptions: {
+            parserOptions: {
+                project: './packages/plugin-columns/tsconfig.json',
+                tsconfigRootDir: import.meta.dirname,
+            },
+        },
+        settings: {
+            'import/resolver': {
+                typescript: {
+                    alwaysTryTypes: true,
+                    project: './packages/plugin-columns/tsconfig.json',
+                },
+            },
+        },
+    },
 );
