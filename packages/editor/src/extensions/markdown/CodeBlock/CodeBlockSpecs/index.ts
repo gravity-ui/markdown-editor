@@ -139,7 +139,7 @@ export const CodeBlockSpecs: ExtensionAuto<CodeBlockSpecsOptions> = (builder, op
             if (tok.info) {
                 // like in markdown-it
                 // https://github.com/markdown-it/markdown-it/blob/d07d585b6b15aaee2bc8f7a54b994526dad4dbc5/lib/renderer.mjs#L36-L37
-                const parts = tok.info.split(/\s+/);
+                const parts = tok.info.trim().split(/\s+/);
 
                 const isFirstPartForLineNumbers =
                     opts.lineNumbers?.enabled && parts[0] === 'showLineNumbers';
