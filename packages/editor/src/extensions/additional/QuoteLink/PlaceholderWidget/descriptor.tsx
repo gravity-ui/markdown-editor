@@ -1,10 +1,9 @@
 import type React from 'react';
 
-import type {Fragment, Node} from 'prosemirror-model';
-import type {Transaction} from 'prosemirror-state';
-import {TextSelection} from 'prosemirror-state';
+import {Fragment} from 'prosemirror-model';
+import {Selection, type Transaction} from 'prosemirror-state';
 // @ts-ignore // TODO: fix cjs build
-import {findParentNodeOfType, findParentNodeOfTypeClosestToPos} from 'prosemirror-utils';
+import {findParentNodeOfTypeClosestToPos} from 'prosemirror-utils';
 import type {EditorView} from 'prosemirror-view';
 
 import type {ExtensionDeps} from '#core';
@@ -14,20 +13,18 @@ import {
     LinkPlaceholderWidget,
     type LinkPlaceholderWidgetProps,
 } from 'src/extensions/markdown/Link/PlaceholderWidget/widget';
-import {isTextSelection} from 'src/utils';
+import {get$Cursor} from 'src/utils/selection';
 
 export class QuoteLinkWidgetDescriptor extends ReactWidgetDescriptor {
     #domElem;
     #view?: EditorView;
     #getPos?: () => number;
-    #schema?: ExtensionDeps['schema'];
 
     private normalizeUrl;
 
     constructor(initPos: number, deps: ExtensionDeps) {
         super(initPos, 'quoteLink');
         this.#domElem = document.createElement('span');
-        this.#schema = deps.schema;
         this.normalizeUrl = normalizeUrlFactory(deps);
     }
 
@@ -52,37 +49,33 @@ export class QuoteLinkWidgetDescriptor extends ReactWidgetDescriptor {
         const normalizeResult = this.normalizeUrl(params.url);
         if (!normalizeResult || !this.#view || !this.#getPos) return;
 
-        let tr = this.#view.state.tr;
+        const {tr, schema} = this.#view.state;
 
         const {url} = normalizeResult;
         const text = params.text.trim() || normalizeResult.text;
 
         const from = this.#getPos();
-        const isAllSelected =
-            from === 1 && (!isTextSelection(tr.selection) || !tr.selection.$cursor);
-
-        const currentNodeWithPos = isAllSelected
-            ? findParentNodeOfTypeClosestToPos(
-                  this.#view.state.doc.resolve(4),
-                  quoteLinkType(this.#view.state.schema),
-              )
-            : findParentNodeOfType(quoteLinkType(this.#view.state.schema))(
-                  this.#view.state.selection,
-              );
+        const $pos =
+            from === 1 && !get$Cursor(tr.selection) ? tr.doc.resolve(from) : tr.selection.$from;
+        const currentNodeWithPos = findParentNodeOfTypeClosestToPos($pos, quoteLinkType(schema));
 
         if (currentNodeWithPos) {
-            let content: Fragment | Node | undefined = currentNodeWithPos.node.content;
-            let contentSize = currentNodeWithPos.node.nodeSize - 4;
-
-            if (currentNodeWithPos.node.nodeSize <= 4 && text) {
-                content = pType(this.#view.state.schema).create(null, this.#schema?.text(text));
-                contentSize = text.length;
+            const {node, pos} = currentNodeWithPos;
+            let content = node.content;
+            const paragraph = pType(schema);
+            if (
+                node.childCount === 1 &&
+                node.firstChild?.type === paragraph &&
+                node.firstChild?.content.size === 0 &&
+                text
+            ) {
+                content = Fragment.from(paragraph.create(null, schema.text(text)));
             }
 
-            tr = tr.replaceWith(
-                currentNodeWithPos.pos,
-                currentNodeWithPos.pos + currentNodeWithPos.node.nodeSize,
-                quoteLinkType(this.#view.state.schema).create(
+            tr.replaceWith(
+                pos,
+                pos + node.nodeSize,
+                node.type.create(
                     {
                         [QuoteLinkAttr.Cite]: url,
                         [QuoteLinkAttr.DataContent]: text,
@@ -91,7 +84,7 @@ export class QuoteLinkWidgetDescriptor extends ReactWidgetDescriptor {
                 ),
             );
 
-            tr.setSelection(TextSelection.create(tr.doc, from + contentSize));
+            tr.setSelection(Selection.near(tr.doc.resolve(pos + 1 + content.size), -1));
         }
 
         this.#view.dispatch(tr);
@@ -99,8 +92,7 @@ export class QuoteLinkWidgetDescriptor extends ReactWidgetDescriptor {
 }
 
 export const addPlaceholder = (tr: Transaction, deps: ExtensionDeps) => {
-    const isAllSelected =
-        tr.selection.from === 0 && (!isTextSelection(tr.selection) || !tr.selection.$cursor);
+    const isAllSelected = tr.selection.from === 0 && !get$Cursor(tr.selection);
     return new QuoteLinkWidgetDescriptor(tr.selection.from + (isAllSelected ? 1 : 0), deps).applyTo(
         tr,
     );

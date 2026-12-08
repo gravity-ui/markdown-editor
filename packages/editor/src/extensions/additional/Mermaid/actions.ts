@@ -1,16 +1,20 @@
 import type {ActionSpec} from '#core';
+import type {EditorState} from '#pm/state';
 import {SharedStateKey} from 'src/extensions/behavior/SharedState/utils';
 import {generateEntityId} from 'src/utils/entity-id';
+import {allowsBlockAtCursor} from 'src/utils/schema';
 
 import {MermaidConsts} from './MermaidSpecs';
 import type {MermaidEntitySharedState} from './types';
 
+const canAddMermaid = (state: EditorState) =>
+    state.selection.empty &&
+    allowsBlockAtCursor(state.selection, MermaidConsts.nodeType(state.schema));
+
 export const addMermaid: ActionSpec = {
-    isEnable(state) {
-        return state.selection.empty;
-    },
+    isEnable: canAddMermaid,
     run(state, dispatch, _view) {
-        if (!state.selection.empty) return;
+        if (!canAddMermaid(state)) return;
 
         const newEntityId = generateEntityId(MermaidConsts.NodeName);
         const sharedKey = SharedStateKey.define<MermaidEntitySharedState>({name: newEntityId});

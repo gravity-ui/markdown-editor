@@ -1,6 +1,6 @@
 import {toggleMark} from 'prosemirror-commands';
 import type {MarkType} from 'prosemirror-model';
-import {TextSelection} from 'prosemirror-state';
+import {type EditorState, TextSelection} from 'prosemirror-state';
 
 import type {ActionSpec, ExtensionDeps} from 'src/core';
 import {isMarkActive} from 'src/utils/marks';
@@ -23,20 +23,18 @@ export type LinkActionMeta = {
 
 export function linkCommand(markType: MarkType, deps: ExtensionDeps): ActionSpec {
     const normalizeUrl = normalizeUrlFactory(deps);
+    const canAddLink = (state: EditorState) =>
+        isDefaultOrEmptySelection(state.selection) && toggleMark(markType)(state);
     return {
         isActive(state) {
             return Boolean(isMarkActive(state, markType));
         },
-        isEnable(state) {
-            if (!isDefaultOrEmptySelection(state.selection)) return false;
-
-            return toggleMark(markType)(state);
-        },
+        isEnable: canAddLink,
         run(state, dispatch, view, attrs?: LinkActionParams) {
             if (!isDefaultOrEmptySelection(state.selection)) return;
 
             if (removeLink(state, dispatch, view)) return;
-            if (!attrs) return;
+            if (!attrs || !canAddLink(state)) return;
 
             const {text, title} = attrs;
             const normalizeResult = normalizeUrl(attrs.href);

@@ -1,6 +1,7 @@
 import {generateID} from '@diplodoc/transform/lib/plugins/utils.js';
 import type {Command} from 'prosemirror-state';
 
+import {allowsBlockAtCursor} from 'src/utils/schema';
 import {isDefaultOrEmptySelection} from 'src/utils/selection';
 
 import {pType} from '../../base/BaseSchema';
@@ -19,6 +20,7 @@ import {
 
 export const createYfmTabsCommand: Command = (state, dispatch) => {
     if (!isDefaultOrEmptySelection(state.selection)) return false;
+    if (!allowsBlockAtCursor(state.selection, tabsType(state.schema))) return false;
 
     if (dispatch) {
         const {schema} = state;

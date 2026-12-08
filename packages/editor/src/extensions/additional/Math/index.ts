@@ -1,4 +1,4 @@
-import {chainCommands, setBlockType} from 'prosemirror-commands';
+import {chainCommands} from 'prosemirror-commands';
 import {type Command, TextSelection} from 'prosemirror-state';
 // @ts-ignore // TODO: fix cjs build
 import {hasParentNodeOfType} from 'prosemirror-utils';
@@ -6,6 +6,7 @@ import {hasParentNodeOfType} from 'prosemirror-utils';
 import type {Action, ExtensionAuto} from '../../../core';
 import {inlineNodeInputRule} from '../../../utils/inputrules';
 import {textblockTypeInputRule} from '../../../utils/rulebuilders';
+import {canReplaceInlineInTextblock, setAllowedBlockType} from '../../../utils/schema';
 import {isTextSelection} from '../../../utils/selection';
 
 import {MathSpecs} from './MathSpecs';
@@ -68,26 +69,23 @@ export const Math: ExtensionAuto<MathOptions> = (builder, opts) => {
     builder
         .addAction(mathIAction, (deps) => {
             const type = mathIType(deps.schema);
+            const emptyFormula = type.create();
             const cmd: Command = (state, dispatch) => {
                 const {selection} = state;
-                if (isTextSelection(selection) && selection.$from.sameParent(selection.$to)) {
-                    if (dispatch) {
-                        const fragment = selection.content().content;
-                        const selectedText =
-                            fragment.textBetween(0, fragment.size) || mathITemplate;
-                        const tr = state.tr;
-                        selection.replaceWith(
-                            tr,
-                            type.create(null, deps.schema.text(selectedText)),
-                        );
-                        tr.setSelection(
-                            TextSelection.create(tr.doc, selection.from + selectedText.length + 1),
-                        );
-                        dispatch(tr);
-                    }
-                    return true;
+                if (
+                    !isTextSelection(selection) ||
+                    !canReplaceInlineInTextblock(selection, emptyFormula)
+                ) {
+                    return false;
                 }
-                return false;
+                if (dispatch) {
+                    const {from, to} = selection;
+                    const text = state.doc.textBetween(from, to) || mathITemplate;
+                    const tr = state.tr;
+                    selection.replaceWith(tr, type.create(null, state.schema.text(text)));
+                    dispatch(tr.setSelection(TextSelection.create(tr.doc, from + text.length + 1)));
+                }
+                return true;
             };
             return {
                 isActive: (state) => hasParentNodeOfType(type)(state.selection),
@@ -97,7 +95,7 @@ export const Math: ExtensionAuto<MathOptions> = (builder, opts) => {
         })
         .addAction(mathBAction, (deps) => {
             const type = mathBType(deps.schema);
-            const cmd = setBlockType(type);
+            const cmd = setAllowedBlockType(type);
             return {
                 isActive: (state) => hasParentNodeOfType(type)(state.selection),
                 isEnable: cmd,

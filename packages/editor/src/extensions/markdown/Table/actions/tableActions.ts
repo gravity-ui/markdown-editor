@@ -3,6 +3,7 @@ import type {Command} from 'prosemirror-state';
 import {removeParentNodeOfType} from 'prosemirror-utils';
 
 import type {ActionSpec, ExtensionDeps, Parser} from 'src/core';
+import {allowsBlockAtCursor} from 'src/utils/schema';
 import {isDefaultOrEmptySelection} from 'src/utils/selection';
 
 import {TableNode} from '../const';
@@ -21,6 +22,8 @@ const createTableFactory =
     (parser: Parser): Command =>
     (state, dispatch) => {
         if (!isDefaultOrEmptySelection(state.selection)) return false;
+        if (!allowsBlockAtCursor(state.selection, state.schema.nodes[TableNode.Table]))
+            return false;
 
         if (isIntoTable(state)) {
             return false;

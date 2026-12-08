@@ -3,6 +3,7 @@ import {type Command, type Selection, TextSelection} from 'prosemirror-state';
 
 import type {Action, ExtensionAuto} from '../../../core';
 import {nodeInputRule} from '../../../utils/inputrules';
+import {allowsBlockAtCursor} from '../../../utils/schema';
 import {get$Cursor, isNodeSelection} from '../../../utils/selection';
 import {pType} from '../../base/BaseSchema/BaseSchemaSpecs';
 
@@ -68,6 +69,7 @@ const addHr =
 
         const $cursor = get$Cursor(state.selection);
         if (!$cursor || $cursor.parent.type.spec.complex) return false;
+        if (!allowsBlockAtCursor(state.selection, hr)) return false;
 
         if (!dispatch) return true;
 

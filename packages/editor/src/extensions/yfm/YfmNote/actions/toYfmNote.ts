@@ -4,6 +4,7 @@ import type {Command, EditorState} from 'prosemirror-state';
 import {findParentNodeOfType, hasParentNodeOfType} from 'prosemirror-utils';
 
 import type {ActionSpec} from '../../../../core';
+import {allowsBlockAtCursor} from '../../../../utils/schema';
 import {NoteAttrs} from '../const';
 import {noteContentType, noteTitleType, noteType} from '../utils';
 
@@ -28,7 +29,7 @@ const createYfmNoteNode = (schema: Schema) => (type: YfmNoteType, content: Node 
 
 export const createYfmNote: Command = (state, dispatch) => {
     const parent = findParentNodeOfType(state.schema.nodes.paragraph)(state.selection);
-    if (parent) {
+    if (parent && allowsBlockAtCursor(state.selection, noteType(state.schema))) {
         const yfmNote = createYfmNoteNode(state.schema)('info', parent.node);
 
         dispatch?.(state.tr.replaceWith(parent.pos, parent.pos + parent.node.nodeSize, yfmNote));
