@@ -90,8 +90,8 @@ export const markdownTableHtmlPastePlugin = () => {
                     !getMatrixPasteTarget(view.state)
                 )
                     return sourceHtml;
-                const source = findHtmlTable(sourceHtml);
-                if (!source?.standalone) return sourceHtml;
+                const source = findHtmlTable(sourceHtml, view);
+                if (!source?.root) return sourceHtml;
                 const {table} = source;
                 const pmSlice = table.getAttribute('data-pm-slice');
                 if (
@@ -106,7 +106,7 @@ export const markdownTableHtmlPastePlugin = () => {
                 )
                     return sourceHtml;
                 table.setAttribute(MATRIX_PASTE_ATTRIBUTE, '');
-                return table.outerHTML;
+                return source.root.outerHTML;
             },
         },
         view: () => ({

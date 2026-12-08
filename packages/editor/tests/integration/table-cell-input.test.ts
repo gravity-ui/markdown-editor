@@ -8,6 +8,8 @@ import {ExtensionsManager} from '#core';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
 import {ImageSpecs, imageType} from 'src/extensions/markdown/Image/ImageSpecs';
 import {Table} from 'src/extensions/markdown/Table';
+import {setCellRightAlign} from 'src/extensions/markdown/Table/actions/cellAlign';
+import {TableAttrs} from 'src/extensions/markdown/Table/const';
 import {YfmTable} from 'src/extensions/yfm/YfmTable';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import {
@@ -859,6 +861,27 @@ describe('cell selection drag scope', () => {
         expect(pressKey(view, 'Tab')).toBe(true);
         expect(
             view.state.selection.eq(TableCellSelection.create(view.state.doc, third.offset)),
+        ).toBe(true);
+    });
+
+    it('should keep a drag anchored when the starting cell is aligned', () => {
+        const {view, positions} = setup('markdown');
+        const at = vi
+            .spyOn(view, 'posAtCoords')
+            .mockReturnValue({pos: textPosition(view.state.doc, positions[0]), inside: -1});
+        const [start] = view.dom.querySelectorAll('th');
+        start.dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
+        setCellRightAlign.run(view.state, view.dispatch, view);
+        expect(view.state.doc.nodeAt(positions[0])?.attrs[TableAttrs.CellAlign]).toBe('right');
+
+        at.mockReturnValue({pos: textPosition(view.state.doc, positions[1]), inside: -1});
+        dragMove();
+        document.dispatchEvent(new MouseEvent('mouseup'));
+
+        expect(
+            view.state.selection.eq(
+                TableCellSelection.create(view.state.doc, positions[0], positions[1]),
+            ),
         ).toBe(true);
     });
 

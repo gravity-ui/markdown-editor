@@ -96,14 +96,23 @@ describe('table cell controls integration', () => {
                 '[data-qa="g-md-yfm-table-cell-selection-btn"]',
             ),
         );
-        for (const expanded of ['true', 'false']) {
+        for (const expanded of ['true', 'false', 'true']) {
             await act(async () => button.click());
             expect(button.getAttribute('aria-expanded')).toBe(expanded);
         }
         required(menu.onCellBgChange)(null);
-        menu.onInsertRow('after');
+        const insertRow = required(
+            document.querySelector<HTMLElement>('[data-qa="g-md-yfm-table-action-add-row-after"]'),
+        );
+        await act(async () => insertRow.click());
+        expect(button.getAttribute('aria-expanded')).toBe('false');
+        const geometry = tableGeometry(context.editor.doc);
+        expect(geometry.height).toBe(3);
+        expect(geometry.cellAt(1, 0)?.node.textContent).toBe('');
+        expect(geometry.cellAt(2, 0)?.node.textContent).toBe('C');
         menu.onClearCellsClick(); // The insertion moved the cursor out of the cell selection.
         expect(event.mock.calls.map(([data]) => data)).toMatchObject([
+            {node: 'yfm-table', event: 'open-cell-selection-menu'},
             {node: 'yfm-table', event: 'open-cell-selection-menu'},
             {source: 'cell-selection-menu', event: 'selection-set-cell-bg', value: 'no-color'},
             {source: 'cell-selection-menu', event: 'row-insert-after'},

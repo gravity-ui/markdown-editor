@@ -103,8 +103,11 @@ function pasteClipboardData(
     }
 
     const html = data.getData(DataTransferType.Html);
-    const htmlTable = findHtmlTable(html);
-    if (htmlTable?.standalone) return view.pasteHTML(html, event) || Boolean(payload);
+    const htmlTable = findHtmlTable(
+        html,
+        payload || data.types.includes(DataTransferType.Yfm) ? view : undefined,
+    );
+    if (htmlTable?.root) return view.pasteHTML(html, event) || Boolean(payload);
     if (payload) return true;
     if (htmlTable) {
         // Mixed HTML stays together. Editor markup takes precedence for ordinary paste.

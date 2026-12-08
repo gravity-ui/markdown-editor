@@ -12,6 +12,10 @@ import {DataTransferType} from 'src/extensions/behavior/Clipboard/utils';
 import {History} from 'src/extensions/behavior/History';
 import {ReactRendererExtension} from 'src/extensions/behavior/ReactRenderer';
 import {TableCellSelectionExtension} from 'src/extensions/behavior/TableCellSelection/TableCellSelectionExtension';
+import {
+    BlockquoteSpecs,
+    blockquoteNodeName,
+} from 'src/extensions/markdown/Blockquote/BlockquoteSpecs';
 import {Bold} from 'src/extensions/markdown/Bold';
 import {Code} from 'src/extensions/markdown/Code';
 import {CodeBlockSpecs} from 'src/extensions/markdown/CodeBlock/CodeBlockSpecs';
@@ -22,6 +26,7 @@ import {YfmTable, YfmTableNode} from 'src/extensions/yfm/YfmTable';
 import {YfmTableSpecs} from 'src/extensions/yfm/YfmTable/YfmTableSpecs';
 import {mergeSelectedCells} from 'src/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/merge-selected-cells';
 import {splitSelectedCells} from 'src/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/split-selected-cells';
+import {TabsNode, YfmTabsSpecs} from 'src/extensions/yfm/YfmTabs/YfmTabsSpecs';
 import {ReactRenderStorage} from 'src/modules/react-renderer';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
@@ -140,27 +145,67 @@ describe('matrix clipboard integration', () => {
         expect(cellTexts(editor)).toEqual(['X', '', 'Y', 'D', 'E', 'F']);
     });
 
-    it.each(['wrapped HTML', 'a closed PM body cell'])(
-        'should paste %s without overwriting the row below',
-        (source) => {
-            const editor = createEditor({
-                initialContent: '| x | B |\n| --- | --- |\n| IMPORTANT | D |',
-                withYfm: false,
-            });
-            selectCells(editor, 0);
-            const row = '<tr><td>ONE</td></tr>';
-            if (source === 'wrapped HTML') {
-                dispatchPasteEvent(editor.view, {
-                    [DataTransferType.Html]: `<div><table>${row}</table></div>`,
-                });
-            } else {
-                editor.view.pasteHTML(`<table data-pm-slice="0 0 []">${row}</table>`);
-            }
+    const singleCell = '<table><tr><td>ONE</td></tr></table>';
+    it.each([
+        ['a plain wrapper', `<div>${singleCell}</div>`],
+        ['a styled wrapper', `<div class="table-container">${singleCell}</div>`],
+        ['a directional wrapper', `<div dir="ltr">${singleCell}</div>`],
+        ['a section', `<section>${singleCell}</section>`],
+        ['a closed PM body cell', '<table data-pm-slice="0 0 []"><tr><td>ONE</td></tr></table>'],
+    ])('should paste %s without overwriting the row below', (source, html) => {
+        const editor = createEditor({
+            initialContent: '| x | B |\n| --- | --- |\n| IMPORTANT | D |',
+            withYfm: false,
+        });
+        selectCells(editor, 0);
 
-            expect(cellTexts(editor)).toEqual(['ONE', 'B', 'IMPORTANT', 'D']);
-            expect(editor.view.state.selection.ranges).toHaveLength(1);
-        },
-    );
+        if (source === 'a closed PM body cell') editor.view.pasteHTML(html);
+        else dispatchPasteEvent(editor.view, {[DataTransferType.Html]: html});
+
+        expect(cellTexts(editor)).toEqual(['ONE', 'B', 'IMPORTANT', 'D']);
+        expect(editor.view.state.selection.ranges).toHaveLength(1);
+    });
+
+    it('should keep a pasted table inside a YFM tab panel', () => {
+        const editor = createEditor({
+            initialContent: '',
+            withYfm: false,
+            extra: (builder) => builder.use(YfmTabsSpecs, {}),
+        });
+
+        dispatchPasteEvent(editor.view, {
+            [DataTransferType.Html]: `<div class="yfm-tab-panel">${singleCell}</div>`,
+        });
+
+        expect(editor.doc.firstChild?.type.name).toBe(TabsNode.TabPanel);
+        expect(editor.doc.firstChild?.firstChild?.type.name).toBe(TableNode.Table);
+        expect(editor.doc.textContent).toBe('ONE');
+    });
+
+    it('should prefer a wrapped HTML table when the parser declines its wrapper', () => {
+        const editor = createEditor({
+            initialContent: '| x |\n| --- |\n| IMPORTANT |',
+            withYfm: false,
+            extra: (builder) =>
+                builder.use(BlockquoteSpecs).overrideNodeSpec(blockquoteNodeName, (spec) => ({
+                    ...spec,
+                    parseDOM: [
+                        {
+                            tag: 'div',
+                            getAttrs: (node) => (node.classList.contains('quote') ? null : false),
+                        },
+                    ],
+                })),
+        });
+        selectCells(editor, 0);
+
+        dispatchPasteEvent(editor.view, {
+            [DataTransferType.Html]: `<div dir="ltr">${singleCell}</div>`,
+            [DataTransferType.Yfm]: 'OTHER',
+        });
+
+        expect(cellTexts(editor)).toEqual(['ONE', 'IMPORTANT']);
+    });
 
     it.each(['html', 'json', 'markup'] as const)(
         'should use the final transformed %s slice exactly once',
@@ -202,9 +247,13 @@ describe('matrix clipboard integration', () => {
 
     it.each([
         '<p>HTML</p><!-- <table> -->',
+        `<div class="math-block">${singleCell}</div>`,
         '<p>before</p><table><tr><td>cell</td></tr></table><p>after</p>',
     ])('should prefer editor markup for a fragment without a standalone table: %s', (html) => {
-        const editor = createEditor({initialContent: ''});
+        const editor = createEditor({
+            initialContent: '',
+            extra: (builder) => builder.use(MathSpecs),
+        });
         dispatchPasteEvent(editor.view, {
             [DataTransferType.Html]: html,
             [DataTransferType.Yfm]: 'from markup',
@@ -483,6 +532,28 @@ describe('matrix clipboard integration', () => {
             expect(editor.view.state.selection).toBeInstanceOf(
                 enabled && colspan === 1000 ? TableCellSelection : TextSelection,
             );
+        },
+    );
+
+    it.each(['outside a table', 'in selected cells'])(
+        'should preserve a nested YFM table with an oversized colspan %s',
+        (target) => {
+            const inTable = target === 'in selected cells';
+            const editor = createEditor({
+                initialContent: inTable ? '#|\n|| A | B | Keep ||\n|#' : '',
+                withMarkdown: false,
+            });
+            if (inTable) selectCells(editor, 0);
+            const markup = `#|\n|| Outer |\n\n#|\n||::{bg="custom"}\nInner ${'|>'.repeat(1000)} ||\n|#\n\n||\n|#`;
+
+            dispatchPasteEvent(editor.view, {[DataTransferType.Yfm]: markup});
+
+            const {doc, table, body, row, cell, p} = tableSelectionBuilders;
+            const inner = table(body(row(cell({colspan: '1001'}, p('Inner')))));
+            const cells = [cell(p('Outer')), cell(inner)];
+            if (inTable) cells.push(cell(p('Keep')));
+            expect(editor.doc).toMatchNodeJson(doc(table(body(row(...cells)))));
+            expect(editor.view.state.selection).toBeInstanceOf(TableCellSelection);
         },
     );
 
