@@ -17,6 +17,7 @@ import {normalizeLinkUrl} from '../url';
 import {bannerAttrs, bannerImageAttrs, bannerTitleAttrs} from './attrs';
 import {
     bannerContentClassName,
+    bannerContentFormats,
     bannerContentTokenName,
     bannerImageFrameClassName,
     bannerImageTokenName,
@@ -78,16 +79,6 @@ const hideEmptyContent: Core.RuleCore = ({tokens}) => {
     });
 };
 
-const isPart =
-    (...parts: readonly string[]): SlotMatch =>
-    ([open]) =>
-        parts.includes(open.type.replace(/_open$/, ''));
-
-const keepBannerParts = slotsRule(
-    bannerTokenName,
-    bannerParts.map((part) => ({match: isPart(part), limit: part === 'paragraph' ? Infinity : 1})),
-);
-
 const paragraph = ({Token}: StateCore, children: Token[], map: Token['map']) => {
     const open = new Token('paragraph_open', 'p', 1);
     open.map = map;
@@ -98,6 +89,64 @@ const paragraph = ({Token}: StateCore, children: Token[], map: Token['map']) => 
     for (const token of [open, inline, close]) token.block = true;
     return [open, inline, close];
 };
+
+const bannerOpenTokenName = `${bannerTokenName}_open`;
+const bannerCloseTokenName = `${bannerTokenName}_close`;
+
+const contentInlineTypes: readonly string[] = [
+    'text',
+    'softbreak',
+    'hardbreak',
+    ...bannerContentFormats,
+];
+
+const isContentInline = ({type}: Token) =>
+    contentInlineTypes.includes(type.replace(/_(open|close)$/, ''));
+
+const withLink = ({Token}: StateCore, token: Token, link?: Token) =>
+    link ? [link, token, new Token('link_close', 'a', -1)] : [token];
+
+// Text loses the formats that the description does not list; other inline content, such as an
+// image, moves with its link to a paragraph after the banner.
+const keepContentFormats: Core.RuleCore = (state) => {
+    const kept: Token[] = [];
+    const moved: Token[][] = [];
+    let depth = 0;
+    for (const token of state.tokens) {
+        if (token.type === bannerOpenTokenName) moved.push([]);
+        if (token.type === contentOpenTokenName) depth++;
+        if (token.type === contentCloseTokenName) depth--;
+        if (depth && token.children) {
+            let link: Token | undefined;
+            token.children = token.children.filter((child) => {
+                if (child.type === 'link_open') link = child;
+                if (child.type === 'link_close') link = undefined;
+                if (isContentInline(child)) return true;
+                if (!child.nesting) moved[moved.length - 1]?.push(...withLink(state, child, link));
+                return false;
+            });
+        }
+        kept.push(token);
+        const inline = token.type === bannerCloseTokenName && moved.pop();
+        if (inline && inline.length) kept.push(...paragraph(state, inline, null));
+    }
+    state.tokens = kept;
+};
+
+const isContentBlock: SlotMatch = ([open]) =>
+    open.type === 'paragraph_open' || (open.type === 'heading_open' && !open.meta?.folding);
+
+const keepContentBlocks = slotsRule(bannerContentTokenName, [{match: isContentBlock}]);
+
+const isPart =
+    (...parts: readonly string[]): SlotMatch =>
+    ([open]) =>
+        parts.includes(open.type.replace(/_open$/, ''));
+
+const keepBannerParts = slotsRule(
+    bannerTokenName,
+    bannerParts.map((part) => ({match: isPart(part), limit: part === 'paragraph' ? Infinity : 1})),
+);
 
 const titleToParagraph: Unwrap = ([open, text], state) =>
     open.hidden ? [] : paragraph(state, [text], open.map);
@@ -134,9 +183,6 @@ const processAfterCoreRules = (md: MarkdownIt, rules: Core.RuleCore[]) => {
         for (const rule of rules) rule(state);
     };
 };
-
-const bannerOpenTokenName = `${bannerTokenName}_open`;
-const bannerCloseTokenName = `${bannerTokenName}_close`;
 
 // The horizontal alignment puts the text and the image side by side; a centered text leaves
 // no side for the image.
@@ -176,6 +222,11 @@ export const bannerPlugin: PluginSimple = (md) => {
     });
     registerLeafBlockDirective(md, 'banner-image', bannerImageHandler);
     processAfterCoreRules(md, [
+        keepBannerParts,
+        unwrapPartsOutsideBanner,
+        keepContentBlocks,
+        keepContentFormats,
+        // The blocks that the description moves out leave the banner as well.
         keepBannerParts,
         unwrapPartsOutsideBanner,
         hideEmptyContent,
