@@ -1,7 +1,7 @@
 import {pType} from '@gravity-ui/markdown-editor';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
 import {Plugin, Selection} from '@gravity-ui/markdown-editor/pm/state.js';
-import {bannerImageTokenName} from '@gravity-ui/markdown-plugin-banner';
+import {bannerActionsTokenName, bannerImageTokenName} from '@gravity-ui/markdown-plugin-banner';
 
 import {bannerNodeType} from '../../BannerSpecs';
 import {isSpace} from '../../commands';
@@ -10,9 +10,10 @@ const isBlankLine = (node: Node) =>
     node.type === pType(node.type.schema) && node.children.every(isSpace);
 
 /**
- * A line of the banner without text and buttons, such as a row after its last button, is removed:
- * the cursor would stop on it unseen. An image pasted into a centered banner is removed too:
- * a centered text leaves no side for it. The only child of a banner stays.
+ * A line of the banner without text and buttons and actions without buttons, such as after
+ * a deletion of the last button, are removed: the cursor would stop on them unseen. An image pasted
+ * into a centered banner is removed too: a centered text leaves no side for it. The only child of
+ * a banner stays.
  */
 export const bannerLinePlugin = () =>
     new Plugin({
@@ -27,7 +28,10 @@ export const bannerLinePlugin = () =>
                 node.forEach((child, offset) => {
                     const from = pos + 1 + offset;
                     const image = centered && child.type.name === bannerImageTokenName;
-                    if (image || isBlankLine(child)) extra.push({from, to: from + child.nodeSize});
+                    const empty = child.type.name === bannerActionsTokenName && !child.childCount;
+                    if (image || empty || isBlankLine(child)) {
+                        extra.push({from, to: from + child.nodeSize});
+                    }
                 });
                 lines.push(...(extra.length === node.childCount ? extra.slice(1) : extra));
                 return true;
