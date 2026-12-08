@@ -544,7 +544,7 @@ describe('matrix clipboard integration', () => {
                 withMarkdown: false,
             });
             if (inTable) selectCells(editor, 0);
-            const markup = `#|\n|| Outer |\n\n#|\n|| Inner ${'|>'.repeat(1000)} ||\n|#\n\n||\n|#`;
+            const markup = `#|\n|| Outer |\n\n#|\n||::{bg="custom"}\nInner ${'|>'.repeat(1000)} ||\n|#\n\n||\n|#`;
 
             dispatchPasteEvent(editor.view, {[DataTransferType.Yfm]: markup});
 

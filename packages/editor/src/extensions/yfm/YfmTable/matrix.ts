@@ -58,7 +58,8 @@ function readSlice(slice: Slice): MatrixSliceResult {
         table?.type.name !== YfmTableNode.Table
     )
         return null;
-    const source = repairTable(table);
+    const repaired = repairTableNode(table);
+    const source = repaired && fitRows(repaired);
     return source && yfmTableMatrix.read(source.table) ? source : 'invalid';
 }
 
@@ -128,7 +129,7 @@ function spanAttribute(span: number, original: unknown): unknown {
     return span > 1 ? String(span) : null;
 }
 
-function repairTable(node: Node): TableMatrixSource | null {
+function repairTableNode(node: Node): Node | null {
     if (node.childCount !== 1) return null;
     const body = node.child(0);
     if (body.type.name !== YfmTableNode.Body || !body.childCount) return null;
@@ -139,9 +140,9 @@ function repairTable(node: Node): TableMatrixSource | null {
         Math.min(repaired.childCount, Math.floor(Number(node.attrs[YfmTableAttr.HeaderRows])) || 0),
     );
     if (headerRows === node.attrs[YfmTableAttr.HeaderRows])
-        return fitRows(repaired === body ? node : node.copy(Fragment.from(repaired)));
+        return repaired === body ? node : node.copy(Fragment.from(repaired));
     const attrs = {...node.attrs, [YfmTableAttr.HeaderRows]: headerRows};
-    return fitRows(node.type.create(attrs, repaired, node.marks));
+    return node.type.create(attrs, repaired, node.marks);
 }
 
 function fitRows(original: Node): TableMatrixSource | null {
@@ -194,12 +195,14 @@ function fitRows(original: Node): TableMatrixSource | null {
 function repairTableContent(original: Node): Node | null {
     let node = original;
     if (node.type.name === YfmTableNode.Table) {
-        const repaired = repairTable(node);
-        if (repaired) return repaired.table;
+        const repaired = repairTableNode(node);
+        if (!repaired) return null;
+        const matrix = fitRows(repaired);
+        if (matrix) return matrix.table;
         try {
             // The outer grid can keep this table as cell content.
-            node.check();
-            return node;
+            repaired.check();
+            return repaired;
         } catch {
             return null;
         }

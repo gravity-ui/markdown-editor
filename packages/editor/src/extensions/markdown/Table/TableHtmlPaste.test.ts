@@ -108,6 +108,16 @@ describe('Markdown table HTML paste', () => {
         expect(texts(slice)).toEqual(['H', 'J', '', 'K', 'A', 'B']);
     });
 
+    it('should preserve bold text from an HTML table wrapper', () => {
+        const {paste} = createView();
+        const slice = paste(
+            '<div style="font-weight:bold"><table><tr><td>A</td></tr></table></div>',
+        );
+
+        const text = readValidMatrixSlice(slice).cells[0].node.firstChild;
+        expect(text?.toJSON()).toMatchObject({text: 'A', marks: [{type: boldMarkName}]});
+    });
+
     it('should flatten blocks and nested tables with spaces while retaining inline marks', () => {
         const {paste} = createView();
         const slice = paste(
