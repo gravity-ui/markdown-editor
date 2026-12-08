@@ -169,6 +169,58 @@ test.describe('Editor tooltips', () => {
     }
 });
 
+test('should keep the link editor anchored inside a note @wysiwyg', async ({mount, page}) => {
+    const markup =
+        'Before the note\n\n{% note info "Note" %}\n\n[Link in a note](https://example.com)\n\n{% endnote %}';
+    await mount(<EditorTooltips markup={markup} />);
+
+    const editor = page.locator('.ProseMirror');
+    const note = editor.locator('.yfm-note');
+    const link = note.getByRole('link', {name: 'Link in a note'});
+    const popup = page.locator('.g-md-link-tooltip-view');
+    const capture = await note.evaluateHandle((element) => {
+        const insertedFallbacks: string[] = [];
+        const observer = new MutationObserver((records) => {
+            for (const record of records) {
+                for (const node of record.addedNodes) {
+                    if (
+                        node instanceof HTMLElement &&
+                        node.matches('span[tabindex="-1"][aria-hidden="true"]')
+                    ) {
+                        insertedFallbacks.push(node.outerHTML);
+                    }
+                }
+            }
+        });
+        observer.observe(element, {childList: true, subtree: true});
+        return () => {
+            observer.disconnect();
+            return insertedFallbacks;
+        };
+    });
+    await link.click();
+    await expect(popup.locator('input')).toHaveValue('https://example.com');
+    await expect
+        .poll(async () => {
+            const anchor = await link.boundingBox();
+            const box = await popup
+                .locator('xpath=ancestor::*[@data-floating-ui-placement]')
+                .boundingBox();
+            if (!anchor || !box) return Infinity;
+            return Math.abs(box.y - anchor.y - anchor.height - 4) + Math.abs(box.x - anchor.x);
+        })
+        .toBeLessThan(2);
+
+    await link.click();
+    await expect(popup).toBeVisible();
+    await popup.locator('input').fill('https://example.org');
+    await editor.getByText('Before the note', {exact: true}).click();
+    await expect(link).toHaveAttribute('href', 'https://example.org');
+    await expect(popup).toBeHidden();
+    expect(await capture.evaluate((stop) => stop())).toEqual([]);
+    await capture.dispose();
+});
+
 test('Editor tooltips follow a different block and scrolling', async ({mount, page}) => {
     await mount(<EditorTooltips markup={'```js\nthis.first\n```\n\n```js\nthis.second\n```'} />, {
         rootStyle: {minHeight: 1200},

@@ -1,4 +1,4 @@
-import {memo, useEffect, useState} from 'react';
+import {memo, useCallback, useEffect, useMemo, useState} from 'react';
 
 import {ArrowUpRightFromSquare as LinkIcon, LinkSlash as UnlinkIcon} from '@gravity-ui/icons';
 import {
@@ -45,6 +45,23 @@ export const Link = memo<LinkProps>(function Link({
     onOpenInNewTab,
 }) {
     const [url, setUrl] = useState(href);
+    // Keep Floating UI's focus fallback outside ProseMirror's document DOM.
+    const positionAnchor = useMemo(
+        () => ({
+            contextElement: anchorElement,
+            getBoundingClientRect: () => anchorElement.getBoundingClientRect(),
+        }),
+        [anchorElement],
+    );
+    const handleOpenChange = useCallback<NonNullable<PopupProps['onOpenChange']>>(
+        (open, event, reason) => {
+            if (reason === 'outside-press' && event?.composedPath().includes(anchorElement)) {
+                return;
+            }
+            onOpenChange(open, event, reason);
+        },
+        [anchorElement, onOpenChange],
+    );
 
     const handleUrlUpdate = (v: string) => {
         setUrl(v);
@@ -64,10 +81,10 @@ export const Link = memo<LinkProps>(function Link({
     return (
         <Popup
             open
-            anchorElement={anchorElement}
+            anchorElement={positionAnchor}
             className={b('popup')}
             placement={placement}
-            onOpenChange={onOpenChange}
+            onOpenChange={handleOpenChange}
         >
             <div className={b()}>
                 <TextInputFixed
