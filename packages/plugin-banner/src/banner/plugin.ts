@@ -4,10 +4,14 @@ import {
     registerContainerDirective,
     registerLeafBlockDirective,
 } from '@diplodoc/directive';
+import type MarkdownIt from 'markdown-it';
 import type {PluginSimple} from 'markdown-it';
 import type Core from 'markdown-it/lib/parser_core';
 import type Renderer from 'markdown-it/lib/renderer';
+import type StateCore from 'markdown-it/lib/rules_core/state_core';
+import type Token from 'markdown-it/lib/token';
 
+import {type SlotMatch, type Unwrap, outsideRule, slotsRule} from '../slots';
 import {normalizeLinkUrl} from '../url';
 
 import {bannerAttrs, bannerImageAttrs, bannerTitleAttrs} from './attrs';
@@ -16,6 +20,7 @@ import {
     bannerContentTokenName,
     bannerImageFrameClassName,
     bannerImageTokenName,
+    bannerParts,
     bannerTitleTokenName,
     bannerTokenName,
 } from './const';
@@ -73,6 +78,63 @@ const hideEmptyContent: Core.RuleCore = ({tokens}) => {
     });
 };
 
+const isPart =
+    (...parts: readonly string[]): SlotMatch =>
+    ([open]) =>
+        parts.includes(open.type.replace(/_open$/, ''));
+
+const keepBannerParts = slotsRule(
+    bannerTokenName,
+    bannerParts.map((part) => ({match: isPart(part), limit: part === 'paragraph' ? Infinity : 1})),
+);
+
+const paragraph = ({Token}: StateCore, children: Token[], map: Token['map']) => {
+    const open = new Token('paragraph_open', 'p', 1);
+    open.map = map;
+    const inline = new Token('inline', '', 0);
+    inline.children = children;
+    inline.content = children.map(({content}) => content).join('');
+    const close = new Token('paragraph_close', 'p', -1);
+    for (const token of [open, inline, close]) token.block = true;
+    return [open, inline, close];
+};
+
+const titleToParagraph: Unwrap = ([open, text], state) =>
+    open.hidden ? [] : paragraph(state, [text], open.map);
+
+const imageToParagraph: Unwrap = ([part], state) => {
+    const src = part.attrGet('src');
+    if (!src) return [];
+    const alt = part.attrGet('alt') ?? '';
+    const image = new state.Token('image', 'img', 0);
+    image.attrs = [
+        ['src', src],
+        ['alt', ''],
+    ];
+    const title = part.attrGet('title');
+    if (title) image.attrs.push(['title', title]);
+    const text = new state.Token('text', '', 0);
+    text.content = alt;
+    image.children = [text];
+    image.content = alt;
+    return paragraph(state, [image], part.map);
+};
+
+const unwrapPartsOutsideBanner = outsideRule(bannerTokenName, {
+    [`${bannerTitleTokenName}_open`]: titleToParagraph,
+    [`${bannerContentTokenName}_open`]: (group) => group.slice(1, -1),
+    [bannerImageTokenName]: imageToParagraph,
+});
+
+// Runs after the core rules of every plugin, so the filters also see the blocks they add.
+const processAfterCoreRules = (md: MarkdownIt, rules: Core.RuleCore[]) => {
+    const process = md.core.process.bind(md.core);
+    md.core.process = (state) => {
+        process(state);
+        for (const rule of rules) rule(state);
+    };
+};
+
 const bannerOpenTokenName = `${bannerTokenName}_open`;
 const bannerCloseTokenName = `${bannerTokenName}_close`;
 
@@ -113,8 +175,12 @@ export const bannerPlugin: PluginSimple = (md) => {
         },
     });
     registerLeafBlockDirective(md, 'banner-image', bannerImageHandler);
-    md.core.ruler.push(`${bannerContentTokenName}_hide_empty`, hideEmptyContent);
-    md.core.ruler.push(`${bannerImageTokenName}_drop_centered`, dropCenteredImage);
+    processAfterCoreRules(md, [
+        keepBannerParts,
+        unwrapPartsOutsideBanner,
+        hideEmptyContent,
+        dropCenteredImage,
+    ]);
     const {rules} = md.renderer;
     rules[bannerImageTokenName] = renderBannerImage;
 };

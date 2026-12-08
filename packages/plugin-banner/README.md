@@ -66,6 +66,8 @@ The block is a container directive of [`@diplodoc/directive`](https://github.com
 An unknown attribute is skipped, and an unsupported value is replaced with the default: `:::banner{height="xl" color="red"}` is an `s` × `m` block.
 The image address goes through `md.normalizeLink` and `md.validateLink`, as the address of a Markdown image; an address they reject, such as `javascript:`, is skipped.
 The container parses its child blocks in the same Markdown token stream.
+After the core rules of all plugins, a banner keeps its parts in the order of `bannerParts`: the first title, the first description, its paragraphs and the first image. Other blocks, repeated parts and nested banners move after the banner.
+Outside a banner a part becomes its content: a title becomes a paragraph, a description its blocks, and an image a Markdown image; an image without an address is removed.
 Inline titles and destinations in the opening directive are not supported and remain ordinary Markdown.
 
 ## Banner title

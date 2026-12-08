@@ -95,7 +95,7 @@ describe('Banner parts', () => {
     });
 
     it('should leave an empty paragraph after removing every part', () => {
-        createView(banner(title, '::banner-title[Second]', content));
+        createView(banner(title, content));
         toggle('title', false);
         expect(markup()).toBe(banner(content));
         toggle('content', false);
