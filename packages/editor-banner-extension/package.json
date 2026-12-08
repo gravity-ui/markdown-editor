@@ -1,6 +1,6 @@
 {
   "name": "@gravity-ui/markdown-editor-banner-extension",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Banner block extension for @gravity-ui/markdown-editor",
   "license": "MIT",
   "repository": {
