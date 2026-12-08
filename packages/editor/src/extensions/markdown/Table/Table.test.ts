@@ -7,7 +7,7 @@ import {createMarkupChecker} from '../../../../tests/sameMarkup';
 import {ExtensionsManager} from '../../../core';
 import {BaseNode, BaseSchemaSpecs} from '../../base/specs';
 import {BlockquoteSpecs, blockquoteNodeName} from '../Blockquote/BlockquoteSpecs';
-import {BoldSpecs, CodeSpecs, ImageSpecs, ItalicSpecs} from '../specs';
+import {BoldSpecs, CodeSpecs, ImageSpecs, ItalicSpecs, codeMarkName} from '../specs';
 
 import {TableSpecs} from './TableSpecs';
 import {CellAlign, TableAttrs, TableNode} from './const';
@@ -28,7 +28,7 @@ const {
             .use(ImageSpecs),
 }).buildDeps();
 
-const {doc, bq, table, thead, tbody, tr, thL, thC, thR, tdL, tdC, tdR} = builders<
+const {doc, bq, table, thead, tbody, tr, thL, thC, thR, tdL, tdC, tdR, code} = builders<
     | 'doc'
     | 'bq'
     | 'table'
@@ -40,7 +40,8 @@ const {doc, bq, table, thead, tbody, tr, thL, thC, thR, tdL, tdC, tdR} = builder
     | 'thR'
     | 'tdL'
     | 'tdC'
-    | 'tdR'
+    | 'tdR',
+    'code'
 >(schema, {
     doc: {nodeType: BaseNode.Doc},
     bq: {nodeType: blockquoteNodeName},
@@ -54,6 +55,7 @@ const {doc, bq, table, thead, tbody, tr, thL, thC, thR, tdL, tdC, tdR} = builder
     tdL: {nodeType: TableNode.DataCell, [TableAttrs.CellAlign]: CellAlign.Left},
     tdC: {nodeType: TableNode.DataCell, [TableAttrs.CellAlign]: CellAlign.Center},
     tdR: {nodeType: TableNode.DataCell, [TableAttrs.CellAlign]: CellAlign.Right},
+    code: {nodeType: codeMarkName},
 });
 
 const {same} = createMarkupChecker({parser, serializer});
@@ -78,6 +80,20 @@ describe('Table extension', () => {
                         tr(tdL('Text 1'), tdC('Text 2'), tdR('Text 3')),
                         tr(tdL('Text 4'), tdC('Text 5'), tdR('Text 6')),
                     ),
+                ),
+            ),
+        );
+    });
+
+    it('should escape pipes in inline code inside cells', () => {
+        const markup = ['', '|`a \\| b`|c|', '|:---|:---|', '|`x \\\\| y`|z|', ''].join('\n');
+
+        same(
+            markup,
+            doc(
+                table(
+                    thead(tr(thL(code('a | b')), thL('c'))),
+                    tbody(tr(tdL(code(String.raw`x \| y`)), tdL('z'))),
                 ),
             ),
         );

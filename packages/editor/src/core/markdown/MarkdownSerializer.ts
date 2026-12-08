@@ -28,6 +28,8 @@ export interface RenderInlineOptions {
     textLineBreaks?: 'preserve' | 'space';
     /** Escape indentation that could start a code block. */
     escapeLeadingIndent?: boolean;
+    /** Escape `|` in the raw content of marks with `escape: false`, such as inline code. Use in GFM table cells. */
+    escapeRawPipes?: boolean;
 }
 
 interface SerializerOptions {
@@ -193,6 +195,7 @@ export class MarkdownSerializerState {
     escapeCharacters?: string[];
 
     private escapeLeadingSpace = false;
+    private escapeRawPipes = false;
     private readonly nodes: NodeMap;
     private readonly marks: MarkMap;
     private readonly options: SerializerOptions;
@@ -385,6 +388,8 @@ export class MarkdownSerializerState {
             })));
         }
         const previousEscapeLeadingSpace = this.escapeLeadingSpace;
+        const previousEscapeRawPipes = this.escapeRawPipes;
+        this.escapeRawPipes = typeof options === 'object' && Boolean(options.escapeRawPipes);
         this.escapeLeadingSpace = typeof options === 'object' && Boolean(options.escapeLeadingIndent) && hasCodeBlockIndent(parent);
         this.atBlockStart = typeof options === 'boolean' ? options : options.atBlockStart ?? true;
         const inlineStart = this.out.length;
@@ -567,7 +572,9 @@ export class MarkdownSerializerState {
                 // Render the node. Special case code marks, since their content
                 // may not be escaped.
                 if (noEsc && node.isText) {
-                    this.text(this.markString(inner, true, parent, index) + node.text +
+                    // A GFM table cell ends at an unescaped `|`, even inside a code span.
+                    const rawText = this.escapeRawPipes ? node.text?.replace(/\|/g, '\\|') : node.text;
+                    this.text(this.markString(inner, true, parent, index) + rawText +
                       this.markString(inner, false, parent, index + 1), false);
                 } else {
                     this.render(node, parent, index)
@@ -592,6 +599,7 @@ export class MarkdownSerializerState {
         progress(null, null, parent.childCount);
         this.atBlockStart = false;
         this.escapeLeadingSpace = previousEscapeLeadingSpace;
+        this.escapeRawPipes = previousEscapeRawPipes;
     }
 
     // :: (Node, string, (number) → string)

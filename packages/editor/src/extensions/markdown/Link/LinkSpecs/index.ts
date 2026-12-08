@@ -78,6 +78,9 @@ export const LinkSpecs: ExtensionAuto = (builder) => {
                     return '>';
                 }
                 state.isAutolink = undefined;
+                // FIXME: In a GFM table cell, a `|` in the title ends the cell. So does a raw `|` in a URL
+                // created in the editor, also in an autolink. Parsed URLs are percent-encoded.
+                // See https://github.com/gravity-ui/markdown-editor/issues/1629.
                 return (
                     '](' +
                     escapeParenthesesInUrl(mark.attrs[LinkAttr.Href]) +
