@@ -4,7 +4,7 @@ import {builders} from 'prosemirror-test-builder';
 import {EditorView} from 'prosemirror-view';
 import {type Root, createRoot} from 'react-dom/client';
 import {Simulate, act} from 'react-dom/test-utils';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, assert, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {ExtensionsManager} from '../../../../../core';
 import {ReactRenderStorage, ReactRendererComponent} from '../../../../../modules/react-renderer';
@@ -22,6 +22,7 @@ describe('link tooltip URL editing', () => {
     let root: Root;
     let editorContainer: HTMLDivElement;
     let rendererContainer: HTMLDivElement;
+    let linkPosition: number;
     let updatePosition: number;
 
     beforeEach(async () => {
@@ -38,6 +39,7 @@ describe('link tooltip URL editing', () => {
         }).build();
         const {doc, p} = builders(deps.schema, {p: {nodeType: BaseNode.Paragraph}});
         const documentNode = doc(p('before <from>a<to> after'), p('other<update>'));
+        linkPosition = documentNode.tag.from;
         updatePosition = documentNode.tag.update;
         editorContainer = document.createElement('div');
         rendererContainer = document.createElement('div');
@@ -74,6 +76,7 @@ describe('link tooltip URL editing', () => {
         editorContainer.remove();
         rendererContainer.remove();
         vi.unstubAllGlobals();
+        vi.restoreAllMocks();
     });
 
     it('should preserve and save the typed URL after an unrelated editor update', async () => {
@@ -91,10 +94,54 @@ describe('link tooltip URL editing', () => {
         });
         expect(input.value).toBe('https://example.com');
 
+        expect(document.activeElement).toBe(input);
         await act(async () => Simulate.keyDown(input, {key: 'Enter'}));
         expect(deps.serializer.serialize(view.state.doc)).toBe(
             'before [a](https://example.com) after\n\nother!',
         );
         expect(document.querySelector('.g-md-link-tooltip-view')).toBeNull();
+        expect(document.activeElement).toBe(view.dom);
     });
+
+    it.each([
+        {edge: 'start', offset: 0},
+        {edge: 'end', offset: 1},
+    ])(
+        'should reopen and edit a saved single-character link when clicked at its $edge',
+        async ({offset}) => {
+            const originalUrl = 'https://example.com';
+            const updatedUrl = 'https://example.org';
+            const input = document.querySelector<HTMLInputElement>('.g-md-link-tooltip-view input');
+            assert(input);
+            await act(async () => {
+                input.value = originalUrl;
+                Simulate.change(input);
+            });
+            await act(async () => Simulate.keyDown(input, {key: 'Enter'}));
+
+            const anchor = view.dom.querySelector('a');
+            assert(anchor);
+            vi.spyOn(view, 'posAtCoords').mockReturnValue({
+                pos: linkPosition + offset,
+                inside: linkPosition,
+            });
+            await act(async () => {
+                anchor.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
+                anchor.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
+            });
+
+            const reopenedInput = document.querySelector<HTMLInputElement>(
+                '.g-md-link-tooltip-view input',
+            );
+            assert(reopenedInput);
+            expect(reopenedInput.value).toBe(originalUrl);
+            await act(async () => {
+                reopenedInput.value = updatedUrl;
+                Simulate.change(reopenedInput);
+            });
+            await act(async () => Simulate.keyDown(reopenedInput, {key: 'Enter'}));
+            expect(view.dom.querySelector('a')?.getAttribute('href')).toBe(updatedUrl);
+            expect(document.querySelector('.g-md-link-tooltip-view')).toBeNull();
+        },
+    );
 });
