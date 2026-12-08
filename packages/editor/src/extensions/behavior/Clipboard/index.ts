@@ -4,6 +4,7 @@ import type {ExtensionAuto, Parser} from '#core';
 
 import {type ClipboardPluginOptions, clipboard} from './clipboard';
 import {handlePasteIntoCodePlugin} from './code';
+import {pasteIntoIsolatingPlugin} from './isolating';
 import {matrixClipboard} from './matrix-clipboard';
 import * as clipboardUtils from './utils';
 
@@ -42,6 +43,8 @@ export const Clipboard: ExtensionAuto<ClipboardOptions> = (builder, opts) => {
     );
 
     builder.addPlugin(handlePasteIntoCodePlugin, builder.Priority.Highest);
+    // Other plugins append their transactions to the joined isolating node.
+    builder.addPlugin(pasteIntoIsolatingPlugin, builder.Priority.Highest);
 };
 
 declare global {
