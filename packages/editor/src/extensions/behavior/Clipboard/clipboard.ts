@@ -50,9 +50,9 @@ export const clipboard = ({
                         const paragraph = pType(schema).create(null, schema.text(uri));
                         view.dispatch(
                             trackTransactionMetrics(
-                                view.state.tr.replaceSelection(
-                                    new Slice(Fragment.from(paragraph), 1, 1),
-                                ),
+                                view.state.tr
+                                    .replaceSelection(new Slice(Fragment.from(paragraph), 1, 1))
+                                    .setMeta('uiEvent', 'paste'),
                                 'paste',
                                 {clipboardDataFormat: DataTransferType.UriList},
                             ),
@@ -151,11 +151,8 @@ function pasteParsedText(
     }
     const slice = getSliceFromMarkupFragment(parsed.result.content);
     if (!html) logger.event({event: 'paste-parsed-content', dataFormat});
-    view.dispatch(
-        trackTransactionMetrics(view.state.tr.replaceSelection(slice), 'paste', {
-            clipboardDataFormat: dataFormat,
-        }),
-    );
+    const tr = view.state.tr.replaceSelection(slice).setMeta('uiEvent', 'paste');
+    view.dispatch(trackTransactionMetrics(tr, 'paste', {clipboardDataFormat: dataFormat}));
     if (html) logger.event({event: 'paste-parsed-html'});
     return true;
 }
