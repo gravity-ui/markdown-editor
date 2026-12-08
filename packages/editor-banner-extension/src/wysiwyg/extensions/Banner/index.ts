@@ -50,12 +50,13 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
         .addPlugin(bannerTitleTooltipPlugin)
         .addPlugin(bannerHtmlPastePlugin)
         .addPlugin(bannerNormalizePlugin)
+        // Enter over the selected empty image opens its window before `bannerInputPlugin` ignores it.
+        .addPlugin(bannerImageWindow.plugin, builder.Priority.Highest)
         .addPlugin(bannerInputPlugin, builder.Priority.Highest)
         .addPlugin(bannerTitlePastePlugin, builder.Priority.Highest)
         .addPlugin(nodeUploadPlugin)
         .addPlugin(bannerLinePlugin)
         .addPlugin(bannerSelectionPlugin)
-        .addPlugin(bannerImageWindow.plugin)
         .addAction(insertBannerAction, () => ({isEnable: insertBanner, run: insertBanner}))
         // Blocks inside the banner handle Tab first.
         .addKeymap(bannerKeymap, builder.Priority.Low)

@@ -26,7 +26,7 @@ import {
     TextSelection,
 } from '@gravity-ui/markdown-editor/pm/state.js';
 import {builders} from '@gravity-ui/markdown-editor/pm/test-builder.js';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
+import {DecorationSet, EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {
     BaseNode,
     BaseSchemaSpecs,
@@ -85,6 +85,7 @@ import {
     toggleBannerPart,
 } from './commands';
 import {bannerParts} from './parts';
+import {bannerImageWindow} from './plugins/BannerImageWindowPlugin';
 import {bannerSessionOf} from './plugins/BannerTooltipPlugin/utils';
 
 import {Banner} from '.';
@@ -718,6 +719,20 @@ describe('Banner extension', () => {
                 schema.nodes[bannerTitleTokenName].create(),
             ],
         ],
+        [
+            'an image before the title',
+            () => [
+                schema.nodes[bannerImageTokenName].create(),
+                schema.nodes[bannerTitleTokenName].create(),
+            ],
+        ],
+        [
+            'two images',
+            () => [
+                schema.nodes[bannerImageTokenName].create(),
+                schema.nodes[bannerImageTokenName].create(),
+            ],
+        ],
     ])('should reject %s in the banner schema', (_, content) => {
         expect(() => schema.nodes.banner.createChecked(null, content())).toThrow(RangeError);
     });
@@ -1136,6 +1151,80 @@ describe('Banner extension', () => {
         const file = new File(['attachment'], 'attachment.png', {type: 'image/png'});
         pasteData(editor, {'text/plain': 'one'}, [file]);
         expect(pasteFileHandler).toHaveBeenCalledExactlyOnceWith(file);
+    });
+
+    it('should allow typing over a selected rule outside the banner', () => {
+        const editor = createNodeView('---\n\nAfter', (builder) => builder.use(HorizontalRule, {}));
+        editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 0)));
+        typeText(editor, 'x');
+        expect(editor.state.doc.toString()).toBe('doc(paragraph("x"), paragraph("After"))');
+    });
+
+    it('should ignore typing and Enter over the selected banner title', () => {
+        const editor = createNodeView(
+            inBanner('::banner-title[Title]\n\n:::banner-content\nDescription\n:::'),
+        );
+        editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 1)));
+        const before = editor.state.doc;
+        typeText(editor, 'x');
+        expect(pressKey(editor, {key: 'Enter'})).toBe(true);
+        expect(editor.state.doc.eq(before)).toBe(true);
+    });
+
+    function selectBannerImage(markup: string) {
+        const editor = createNodeView(inBanner(markup), (builder) => builder.use(Clipboard, {}));
+        let pos = 0;
+        editor.state.doc.descendants((node, nodePos) => {
+            if (node.type.name === bannerImageTokenName) pos = nodePos;
+        });
+        editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, pos)));
+        return editor;
+    }
+
+    it('should ignore Enter over the selected banner image', () => {
+        const editor = selectBannerImage(
+            '::banner-image[Team](/team.png)\n\n::banner-title[Title]',
+        );
+        const before = editor.state.doc;
+        expect(pressKey(editor, {key: 'Enter'})).toBe(true);
+        expect(editor.state.doc.eq(before)).toBe(true);
+    });
+
+    it('should keep the banner whole on paste over the selected banner image', () => {
+        const editor = selectBannerImage(
+            '::banner-image[Team](/team.png)\n\n::banner-title[Title]',
+        );
+        expect(pasteData(editor, {'text/plain': 'Pasted'})).toBe(true);
+        expect(editor.state.doc.toString()).toBe(
+            `doc(banner(${bannerTitleTokenName}("Title"), paragraph("Pasted")))`,
+        );
+    });
+
+    it('should ignore typing over the selected banner image', () => {
+        const editor = selectBannerImage(
+            '::banner-image[Team](/team.png)\n\n::banner-title[Title]',
+        );
+        const before = editor.state.doc;
+        typeText(editor, 'x');
+        expect(editor.state.doc.eq(before)).toBe(true);
+    });
+
+    it('should move the focus into the window of the selected empty image on Enter', () => {
+        const editor = selectBannerImage('::banner-title[Title]\n\n::banner-image[]()');
+        expect(pressKey(editor, {key: 'Enter'})).toBe(true);
+        const decorations = editor.state.plugins.flatMap((plugin) => {
+            const set = plugin.props.decorations?.call(plugin, editor.state);
+            return set instanceof DecorationSet ? set.find() : [];
+        });
+        expect(bannerImageWindow.find(decorations)).toEqual({focus: true});
+    });
+
+    it('should delete the selected banner image on Backspace', () => {
+        const editor = selectBannerImage(
+            '::banner-image[Team](/team.png)\n\n::banner-title[Title]',
+        );
+        run(editor, baseKeymap.Backspace);
+        expect(editor.state.doc.toString()).toBe(`doc(banner(${bannerTitleTokenName}("Title")))`);
     });
 
     it('should reject insertion over selected content', () => {
