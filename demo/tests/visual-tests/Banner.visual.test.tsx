@@ -134,6 +134,25 @@ test.describe('Banner', () => {
         await expect(banner.title).not.toHaveAttribute('data-color');
     });
 
+    test('should keep the command menu closed in the banner title @wysiwyg', async ({
+        mount,
+        page,
+        editor,
+        banner,
+    }) => {
+        await mount(
+            <BannerStories.Banner
+                width={660}
+                initial={':::banner\n\n::banner-title[Title]\n\n:::'}
+            />,
+        );
+        await banner.title.click();
+        await page.keyboard.press('End');
+        await page.keyboard.type(' /');
+        await expect(banner.title).toHaveText('Title /');
+        await expect(editor.locators.toolbars.commandMenu).toBeHidden();
+    });
+
     test('should color the banner description text @wysiwyg', async ({
         mount,
         page,

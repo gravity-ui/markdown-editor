@@ -47,7 +47,7 @@ describe('Banner title Markdown', () => {
 
     it('should render a plain text title as a native heading', () => {
         const markup =
-            '::banner-title[Text &amp; **bold** <img src=x> \\[A\\]]{size="1" color="blue"}';
+            '::banner-title[Text &amp; **bold** [link](/a) `code` <img src=x> \\[A\\]]{size="1" color="blue"}';
         const tokens = bodyTokens(markup);
         expect(types(tokens)).toEqual([
             `${bannerTitleTokenName}_open`,
@@ -60,7 +60,7 @@ describe('Banner title Markdown', () => {
         expect(tokens[0].attrGet('aria-level')).toBeNull();
         expect(md.render(inBanner(markup))).toContain(
             '<h1 class="g-md-banner-title-plugin g-md-banner-title-plugin_size_1 g-md-banner-title-plugin_color_blue" data-size="1" data-color="blue">\n' +
-                'Text &amp;amp; **bold** &lt;img src=x&gt; [A]</h1>\n',
+                'Text &amp;amp; **bold** [link](/a) `code` &lt;img src=x&gt; [A]</h1>\n',
         );
     });
 

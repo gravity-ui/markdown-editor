@@ -5,6 +5,7 @@ import {type ExtensionAuto, ExtensionsManager} from '@gravity-ui/markdown-editor
 import {
     BaseKeymap,
     Clipboard,
+    type ClipboardOptions,
     HorizontalRule,
     ReactRenderStorage,
     ReactRendererExtension,
@@ -134,11 +135,11 @@ function createNodeView(markup: string, extension: ExtensionAuto = () => {}) {
 }
 
 /** Returns whether the editor handled the paste. */
-function pasteData(editor: EditorView, data: Record<string, string>) {
+function pasteData(editor: EditorView, data: Record<string, string>, files: File[] = []) {
     const clipboardData = {
         getData: (type: string) => data[type] ?? '',
         types: Object.keys(data),
-        files: [],
+        files,
     };
     const event = Object.assign(new Event('paste', {bubbles: true, cancelable: true}), {
         clipboardData,
@@ -1090,6 +1091,30 @@ describe('Banner extension', () => {
         resolve('/b.png');
         expect(await upload).toBe(true);
         expect(editor.state.doc.firstChild?.lastChild?.attrs.src).toBe('/b.png');
+    });
+
+    it('should paste text into the banner title as one line', () => {
+        const editor = createNodeView(inBanner('::banner-title[Text]'), (builder) =>
+            builder.use(Clipboard, {}),
+        );
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 6)));
+        expect(
+            pasteData(editor, {'text/plain': 'one\ntwo\n\nthree', 'text/yfm': 'one\ntwo\n\nthree'}),
+        ).toBe(true);
+        expect(editor.state.doc.toString()).toBe(
+            `doc(banner(${bannerTitleTokenName}("Textone two three")))`,
+        );
+    });
+
+    it('should leave a paste with files into the banner title to the clipboard plugin of the core', () => {
+        const pasteFileHandler = vi.fn();
+        const editor = createNodeView(inBanner('::banner-title[Text]'), (builder) =>
+            builder.use(Clipboard, {pasteFileHandler} satisfies ClipboardOptions),
+        );
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 6)));
+        const file = new File(['attachment'], 'attachment.png', {type: 'image/png'});
+        pasteData(editor, {'text/plain': 'one'}, [file]);
+        expect(pasteFileHandler).toHaveBeenCalledExactlyOnceWith(file);
     });
 
     it('should reject insertion over selected content', () => {
