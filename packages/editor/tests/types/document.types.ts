@@ -2,8 +2,6 @@ import type {Node, Schema} from 'prosemirror-model';
 
 import type * as PublicPackage from '../../src';
 import type * as Core from '../../src/core';
-import {YfmConfigsSpecs, type YfmConfigsSpecsOptions} from '../../src/extensions/specs';
-import {YfmSpecsPreset} from '../../src/presets/yfm-specs';
 
 export function shouldExposeReadonlyDocumentAndSchema(editor: Core.WysiwygEditor) {
     const publicEditor: PublicPackage.WysiwygEditor = editor;
@@ -18,13 +16,4 @@ export function shouldExposeReadonlyDocumentAndSchema(editor: Core.WysiwygEditor
     publicEditor.schema = publicSchema;
 
     return {doc, schema, publicDoc, publicSchema};
-}
-
-export function shouldAcceptEmptyYfmConfigOptions(builder: Core.ExtensionBuilder) {
-    const options: YfmConfigsSpecsOptions = {};
-    builder.use(YfmConfigsSpecs, options);
-    builder.use(YfmSpecsPreset, {yfmConfigs: options});
-
-    // @ts-expect-error Generic Markdown attributes are no longer supported.
-    builder.use(YfmConfigsSpecs, {disableAttrs: true});
 }

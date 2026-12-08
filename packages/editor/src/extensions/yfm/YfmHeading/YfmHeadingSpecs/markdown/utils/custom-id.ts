@@ -23,25 +23,26 @@ export const getCustomIds = (content: string) => {
     return ids.length ? ids : null;
 };
 
-export const removeCustomId = (content: string) => {
-    if (CUSTOM_ID_REGEXP.test(content)) {
-        return content
-            .replace(CUSTOM_ID_REGEXP, (match) => {
-                if (match === CUSTOM_ID_EXCEPTION) {
-                    return match;
-                }
-
-                return '';
-            })
-            .trim();
-    }
-
-    return content;
-};
+export const removeCustomId = (content: string) => stripCustomId(content, false);
 
 export const removeCustomIds = (token: Token) => {
     token.content = removeCustomId(token.content);
-    token.children?.forEach((child) => {
-        child.content = removeCustomId(child.content);
+    token.children?.forEach((child, index) => {
+        child.content = stripCustomId(child.content, index > 0);
     });
 };
+
+function stripCustomId(content: string, preserveLeadingSpace: boolean) {
+    if (CUSTOM_ID_REGEXP.test(content)) {
+        const text = content.replace(CUSTOM_ID_REGEXP, (match) => {
+            if (match === CUSTOM_ID_EXCEPTION) {
+                return match;
+            }
+
+            return '';
+        });
+        return preserveLeadingSpace ? text.trimEnd() : text.trim();
+    }
+
+    return content;
+}

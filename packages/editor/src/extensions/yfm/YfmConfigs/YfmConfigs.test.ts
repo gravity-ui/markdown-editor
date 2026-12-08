@@ -4,7 +4,7 @@ import {describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
 
-import {BaseNode, BaseSchemaSpecs} from '../../base/specs';
+import {BaseSchemaSpecs} from '../../base/specs';
 
 import {YfmConfigsSpecs} from './YfmConfigsSpecs';
 
@@ -24,26 +24,19 @@ describe('YfmConfigs extension', () => {
     });
 
     it('should keep generic attributes as text in both parsers', () => {
-        const {markupParser, textParser} = createDeps();
+        const {markupParser, textParser, serializer} = createDeps();
         const markup = 'text{#anchor .custom}';
 
         for (const parser of [markupParser, textParser]) {
             const doc = parser.parse(markup);
-            expect(doc.firstChild?.attrs).toMatchObject({id: null, class: null});
             expect(doc.textContent).toBe(markup);
+            expect(serializer.serialize(doc)).toBe('text\\{#anchor .custom\\}');
         }
     });
 });
 
 function createDeps() {
     return new ExtensionsManager({
-        extensions: (builder) =>
-            builder
-                .use(BaseSchemaSpecs, {})
-                .overrideNodeSpec(BaseNode.Paragraph, (prev) => ({
-                    ...prev,
-                    attrs: {...prev.attrs, id: {default: null}, class: {default: null}},
-                }))
-                .use(YfmConfigsSpecs, {}),
+        extensions: (builder) => builder.use(BaseSchemaSpecs, {}).use(YfmConfigsSpecs, {}),
     }).buildDeps();
 }

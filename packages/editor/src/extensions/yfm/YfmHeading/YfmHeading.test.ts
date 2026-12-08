@@ -69,6 +69,13 @@ describe('Heading extension', () => {
         );
     });
 
+    it('should keep the space after bold in a heading with a custom id', () => {
+        same(
+            '## Open the **next** chapter {#chapter}',
+            doc(h2({[YfmHeadingAttr.Id]: 'chapter'}, 'Open the ', b('next'), ' chapter')),
+        );
+    });
+
     it('should parse few headings', () => {
         const markup = dd`
             # h1 {#one}
