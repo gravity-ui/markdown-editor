@@ -7,11 +7,16 @@ import {
 import type {PluginSimple} from 'markdown-it';
 import type Core from 'markdown-it/lib/parser_core';
 import type Renderer from 'markdown-it/lib/renderer';
+import type StateBlock from 'markdown-it/lib/rules_block/state_block';
 
+import {parseButtons} from '../button/plugin';
 import {normalizeLinkUrl} from '../url';
 
 import {bannerAttrs, bannerImageAttrs, bannerTitleAttrs} from './attrs';
 import {
+    bannerActionsClassName,
+    bannerActionsTokenName,
+    bannerButtonLimit,
     bannerContentClassName,
     bannerContentTokenName,
     bannerImageFrameClassName,
@@ -60,17 +65,21 @@ const bannerImageHandler: LeafBlockDirectiveHandler = (state, params) => {
 const renderBannerImage: Renderer.RenderRule = (tokens, idx, options, _env, self) =>
     `<div class="${bannerImageFrameClassName}">${self.renderToken(tokens, idx, options)}</div>\n`;
 
-const contentOpenTokenName = `${bannerContentTokenName}_open`;
-const contentCloseTokenName = `${bannerContentTokenName}_close`;
+const hideEmpty =
+    (name: string): Core.RuleCore =>
+    ({tokens}) => {
+        tokens.forEach((token, idx) => {
+            const close = tokens[idx + 1];
+            if (token.type === `${name}_open` && close?.type === `${name}_close`) {
+                token.hidden = true;
+                close.hidden = true;
+            }
+        });
+    };
 
-const hideEmptyContent: Core.RuleCore = ({tokens}) => {
-    tokens.forEach((token, idx) => {
-        const close = tokens[idx + 1];
-        if (token.type === contentOpenTokenName && close?.type === contentCloseTokenName) {
-            token.hidden = true;
-            close.hidden = true;
-        }
-    });
+// Spaces and line breaks separate the buttons; the rest of the content and extra buttons are dropped.
+const tokenizeActions = (state: StateBlock, {raw}: {raw: string}) => {
+    state.tokens.push(...parseButtons(state, raw).slice(0, bannerButtonLimit));
 };
 
 const bannerOpenTokenName = `${bannerTokenName}_open`;
@@ -112,8 +121,19 @@ export const bannerPlugin: PluginSimple = (md) => {
             attrs: {class: bannerContentClassName},
         },
     });
+    registerContainerDirective(md, {
+        name: 'banner-actions',
+        match: isBareContainer,
+        container: {
+            tag: 'div',
+            token: bannerActionsTokenName,
+            attrs: {class: bannerActionsClassName},
+        },
+        contentTokenizer: tokenizeActions,
+    });
     registerLeafBlockDirective(md, 'banner-image', bannerImageHandler);
-    md.core.ruler.push(`${bannerContentTokenName}_hide_empty`, hideEmptyContent);
+    md.core.ruler.push(`${bannerContentTokenName}_hide_empty`, hideEmpty(bannerContentTokenName));
+    md.core.ruler.push(`${bannerActionsTokenName}_hide_empty`, hideEmpty(bannerActionsTokenName));
     md.core.ruler.push(`${bannerImageTokenName}_drop_centered`, dropCenteredImage);
     const {rules} = md.renderer;
     rules[bannerImageTokenName] = renderBannerImage;

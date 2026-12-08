@@ -58,6 +58,7 @@ const button2 = ':button[Button]{view="normal" color="gray"}';
 const button3 = ':button[Button]{view="flat" color="standard"}';
 const image = '::banner-image[]()';
 const customButton = ':button[Open](/portal){view="flat" color="standard"}';
+const actions = (...buttons: string[]) => `:::banner-actions\n${buttons.join(' ')}\n:::`;
 
 describe('Banner parts', () => {
     it('should add the title and the description to a new banner in their order', () => {
@@ -78,7 +79,7 @@ describe('Banner parts', () => {
         ['content', 'Hello', [':::banner-content\n\nHello\n\n:::']],
         ['title', 'Hello', ['::banner-title[Hello]']],
         ['title', 'Hello **world**', ['::banner-title[Banner title]', 'Hello **world**']],
-        ['button', 'Hello', ['Hello', button1]],
+        ['button', 'Hello', ['Hello', actions(button1)]],
     ])('should keep the text typed into a new banner when adding the %s', (part, text, result) => {
         createView(`:::banner\n${text}\n:::`);
         toggle(part);
@@ -91,7 +92,7 @@ describe('Banner parts', () => {
         toggle('button');
         toggle('image', false);
         toggle('image');
-        expect(markup()).toBe(banner('::banner-title[Banner title]', button1, image));
+        expect(markup()).toBe(banner('::banner-title[Banner title]', actions(button1), image));
     });
 
     it('should leave an empty paragraph after removing every part', () => {
@@ -139,9 +140,9 @@ describe('Banner parts', () => {
         expect(toggle('button')).toBe(false);
         // An empty label shows and saves the placeholder of the button.
         expect(view.state.doc.firstChild?.lastChild?.firstChild?.attrs.label).toBe('');
-        expect(markup()).toBe(banner(title, `${button1} ${button2} ${button3}`));
+        expect(markup()).toBe(banner(title, actions(button1, button2, button3)));
         toggle('button', false);
-        expect(markup()).toBe(banner(title, `${button1} ${button2}`));
+        expect(markup()).toBe(banner(title, actions(button1, button2)));
         toggle('button', false);
         toggle('button', false);
         expect(markup()).toBe(banner(title));
@@ -149,41 +150,41 @@ describe('Banner parts', () => {
     });
 
     it('should turn any button off and on in its place', () => {
-        const source = banner(title, `${button1} ${button2} ${customButton}`);
+        const source = banner(title, actions(button1, button2, customButton));
         createView(source);
         expect(toggle('button', true, 0)).toBe(false);
         toggle('button', false, 0);
-        expect(markup()).toBe(banner(title, `${button2} ${customButton}`));
+        expect(markup()).toBe(banner(title, actions(button2, customButton)));
         expect(switches()).toEqual([1, 2]);
         toggle('button', false, 2);
         toggle('button', true, 0);
-        expect(markup()).toBe(banner(title, `${button1} ${button2}`));
+        expect(markup()).toBe(banner(title, actions(button1, button2)));
         toggle('button', true, 2);
         expect(markup()).toBe(source);
     });
 
     it('should add a new button in the place of its switch', () => {
-        createView(banner(title, button1));
+        createView(banner(title, actions(button1)));
         toggle('button', true, 2);
-        expect(markup()).toBe(banner(title, `${button1} ${button3}`));
+        expect(markup()).toBe(banner(title, actions(button1, button3)));
         toggle('button', false, 0);
         toggle('button', true, 1);
-        expect(markup()).toBe(banner(title, `${button2} ${button3}`));
+        expect(markup()).toBe(banner(title, actions(button2, button3)));
         expect(switches()).toEqual([1, 2]);
     });
 
     it('should take the first switches after an undo changes the number of buttons', () => {
-        createView(banner(title, `${button1} ${button2}`));
+        createView(banner(title, actions(button1, button2)));
         toggle('button', false, 0);
         undoLast();
         expect(switches()).toEqual([0, 1]);
     });
 
     it('should bring back a removed button with its label, link and style', () => {
-        const source = banner(title, `${button1} ${customButton}`);
+        const source = banner(title, actions(button1, customButton));
         createView(source);
         toggle('button', false);
-        expect(markup()).toBe(banner(title, button1));
+        expect(markup()).toBe(banner(title, actions(button1)));
         toggle('button');
         expect(markup()).toBe(source);
     });

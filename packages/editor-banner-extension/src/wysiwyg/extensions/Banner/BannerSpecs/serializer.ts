@@ -3,6 +3,7 @@ import {getPlaceholderContent} from '@gravity-ui/markdown-editor/_/utils/placeho
 import type {ExtensionAuto, SerializerState} from '@gravity-ui/markdown-editor/core';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
+    bannerActionsTokenName,
     bannerBackground,
     bannerBackgroundValues,
     bannerContentTokenName,
@@ -48,6 +49,19 @@ export const BannerSerializerSpecs: ExtensionAuto = (builder) => {
             ':::banner-content',
             isNodeEmpty(node) ? placeholderOf(node, parent) : '',
         );
+    });
+
+    builder.addNodeSerializerSpec(bannerActionsTokenName, () => (state, node) => {
+        if (!node.childCount) return;
+        state.write(':::banner-actions');
+        state.ensureNewLine();
+        node.forEach((button, _offset, index) => {
+            if (index) state.write(' ');
+            state.render(button, node, index);
+        });
+        state.ensureNewLine();
+        state.write(':::');
+        state.closeBlock(node);
     });
 
     builder.addNodeSerializerSpec(bannerImageTokenName, () => (state, node) => {

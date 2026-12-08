@@ -1,10 +1,19 @@
 import {directiveParser, registerInlineDirective} from '@diplodoc/directive';
 import type {PluginSimple} from 'markdown-it';
+import type StateBlock from 'markdown-it/lib/rules_block/state_block';
+import type Token from 'markdown-it/lib/token';
 
 import {normalizeLinkUrl} from '../url';
 
 import {buttonAttrs} from './attrs';
 import {buttonTokenName} from './const';
+
+/** The button tokens of the inline `src`. */
+export function parseButtons({md, env}: StateBlock, src: string): Token[] {
+    const tokens: Token[] = [];
+    md.inline.parse(src, md, env, tokens);
+    return tokens.filter(({type}) => type === buttonTokenName);
+}
 
 export const buttonPlugin: PluginSimple = (md) => {
     md.use(directiveParser());

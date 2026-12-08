@@ -2,14 +2,18 @@
 import {EditorState as MarkupEditorState} from '@gravity-ui/markdown-editor/cm/state.js';
 import {type ExtensionAuto, ExtensionsManager} from '@gravity-ui/markdown-editor/core';
 import {
+    Autocomplete,
     BaseKeymap,
     Clipboard,
+    CommandMenu,
+    History,
+    HorizontalRule,
     ReactRenderStorage,
     ReactRendererExtension,
     findFakeParaPosForTextSelection,
     isGapCursorSelection,
 } from '@gravity-ui/markdown-editor/extensions';
-import {history, redo, undo} from '@gravity-ui/markdown-editor/pm/history.js';
+import {history, redo, undo, undoDepth} from '@gravity-ui/markdown-editor/pm/history.js';
 import {DOMParser, DOMSerializer} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
     AllSelection,
@@ -33,6 +37,7 @@ import {
 } from '@gravity-ui/markdown-editor/specs';
 import {
     type BannerDimensions,
+    bannerActionsTokenName,
     bannerBackgroundDefaults,
     bannerContentTokenName,
     bannerDefaults,
@@ -92,6 +97,18 @@ function createView(markup = ':::banner\n:::') {
         state: EditorState.create({schema, doc, plugins: [history(), nodeUploadPlugin()]}),
     });
     return view;
+}
+
+const inBanner = (markup: string) => `:::banner{height="s" width="m"}\n\n${markup}\n\n:::`;
+const inActions = (buttons: string) => `:::banner-actions\n${buttons}\n:::`;
+
+function typeText(editor: EditorView, typed: string) {
+    for (const text of typed) {
+        const {from, to} = editor.state.selection;
+        if (!editor.someProp('handleTextInput', (handle) => handle(editor, from, to, text))) {
+            editor.dispatch(editor.state.tr.insertText(text, from, to));
+        }
+    }
 }
 
 function run(editor: EditorView, command: Command) {
@@ -162,6 +179,17 @@ describe('Banner extension', () => {
         const expected = doc(banner(p('Keep ', b('text'))), p('After'));
         expect(markupParser.parse(markup).toJSON()).toEqual(expected.toJSON());
         expect(serializer.serialize(expected)).toBe(markup);
+    });
+
+    it('should parse and serialize the buttons of the banner actions', () => {
+        const markup = inBanner(
+            inActions(
+                ':button[A]{view="action" color="standard"} :button[B]{view="normal" color="gray"}',
+            ),
+        );
+        const doc = markupParser.parse(markup);
+        expect(doc.toString()).toBe(`doc(banner(${bannerActionsTokenName}(button, button)))`);
+        expect(serializer.serialize(doc)).toBe(markup);
     });
 
     it('should preserve all banner directives after a visual edit', () => {
@@ -389,13 +417,13 @@ describe('Banner extension', () => {
         expect(isGapCursorSelection(editor.state.selection)).toBe(key === 'ArrowDown');
     });
 
-    it('should remove the buttons one by one, then their row, on Ctrl-Backspace', () => {
+    it('should remove the buttons one by one, then their actions, on Ctrl-Backspace', () => {
         const editor = createNodeView(
-            ':::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n:button[A]{view="action" color="blue"} :button[B]{view="normal" color="gray"}\n:::',
+            `:::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n${inActions(':button[A] :button[B]')}\n:::`,
             Button,
         );
-        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 27)));
-        for (let press = 0; press < 5; press++) {
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 26)));
+        for (let press = 0; press < 4; press++) {
             expect(pressKey(editor, {key: 'Backspace', ctrlKey: true})).toBe(true);
         }
         // The text of a button is its label.
@@ -591,6 +619,8 @@ describe('Banner extension', () => {
         ':::banner\nText!\n[link](url)\n\n:::',
         '> :::banner\n> Text\n> :::',
         '- :::banner\n  Text\n  :::',
+        '> :::banner\n> :::banner-actions\n> :button[Text]\n> :::\n> :::',
+        '- :::banner\n  :::banner-actions\n  :button[Text]\n  :::\n  :::',
     ])('should round trip child blocks in %j', (markup) => {
         const doc = markupParser.parse(markup);
         expect(markupParser.parse(serializer.serialize(doc)).toJSON()).toEqual(doc.toJSON());
@@ -939,6 +969,83 @@ describe('Banner extension', () => {
         finish('https://example.com/banner.png');
         await response;
         expect(setImage).not.toHaveBeenCalled();
+    });
+
+    function createActionsView(buttons: string) {
+        const deps = new ExtensionsManager({
+            extensions: (builder) =>
+                builder
+                    .use(BaseSchemaSpecs, {})
+                    .use(ReactRendererExtension, new ReactRenderStorage())
+                    .use(History, {})
+                    .use(HorizontalRule, {})
+                    .use(BoldSpecs)
+                    .use(Autocomplete)
+                    .use(CommandMenu, {actions: []})
+                    .use(BaseKeymap)
+                    .use(Banner)
+                    .use(Button),
+        }).build();
+        const doc = deps.markupParser.parse(inBanner(inActions(buttons)));
+        view = new EditorView(document.createElement('div'), {
+            state: EditorState.create({
+                schema: deps.schema,
+                doc,
+                plugins: deps.plugins,
+                // After the first button.
+                selection: TextSelection.create(doc, 3),
+            }),
+        });
+        return view;
+    }
+
+    const actionsLabels = (editor: EditorView) => {
+        const labels: string[] = [];
+        editor.state.doc.firstChild?.lastChild?.forEach((button) =>
+            labels.push(button.attrs.label),
+        );
+        return labels;
+    };
+
+    it.each([
+        ['a letter', 'x'],
+        ['the command menu trigger', ' /'],
+        ['a block input rule', '---'],
+    ])('should ignore %s typed in the banner actions', (_, typed) => {
+        const editor = createActionsView(':button[A] :button[B]');
+        const doc = editor.state.doc;
+        typeText(editor, typed);
+        expect(editor.state.doc.eq(doc)).toBe(true);
+    });
+
+    it('should add no undo step when the command menu trigger is typed in the actions', () => {
+        const editor = createActionsView(':button[A] :button[B]');
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 4)));
+        typeText(editor, '/');
+        expect(undoDepth(editor.state)).toBe(0);
+    });
+
+    it('should keep the banner actions when pressing Enter in them', () => {
+        const editor = createActionsView(':button[A] :button[B]');
+        const doc = editor.state.doc;
+        expect(pressKey(editor, {key: 'Enter'})).toBe(true);
+        expect(editor.state.doc.eq(doc)).toBe(true);
+    });
+
+    it('should drop marks from the banner actions', () => {
+        const editor = createActionsView(':button[A] :button[B]');
+        const doc = editor.state.doc;
+        editor.dispatch(editor.state.tr.addMark(2, 4, editor.state.schema.marks.strong.create()));
+        expect(editor.state.doc.eq(doc)).toBe(true);
+    });
+
+    it('should keep the cursor before the next button when a middle button is deleted', () => {
+        const editor = createActionsView(':button[A] :button[B] :button[C]');
+        const {doc, tr} = editor.state;
+        editor.dispatch(tr.setSelection(NodeSelection.create(doc, 3)).deleteSelection());
+
+        expect(actionsLabels(editor)).toEqual(['A', 'C']);
+        expect(editor.state.selection.$head.nodeAfter?.attrs.label).toBe('C');
     });
 
     it('should apply content DOM edits to the document', async () => {

@@ -136,6 +136,19 @@ Read the guide :button[Read more](https://example.com "Example link"){view="acti
 
 The button is an inline directive: it stays in the line of text.
 Buttons inside running text keep the spaces of the text.
+In a banner, buttons stand in the actions: the `:::banner-actions` container.
+
+```markdown
+:::banner
+
+:::banner-actions
+:button[Read more](https://example.com) :button[Ask](/ask){view="outline" color="gray"}
+:::
+
+:::
+```
+
+The actions hold up to `bannerButtonLimit` (3) buttons separated by spaces or line breaks and render them in `div.g-md-banner-plugin__actions` (`bannerActionsClassName`), a wrapping row with a 4 px gap. Other content and the buttons after the third are dropped; actions without buttons render nothing.
 The label in square brackets is plain text; Markdown inside it is shown as written, and `\]` writes a closing bracket.
 The address and the title in parentheses are written and read like those of a Markdown link; the title becomes the `title` attribute.
 A button without parentheses has no address. A button without square brackets or with an empty label renders an empty link.

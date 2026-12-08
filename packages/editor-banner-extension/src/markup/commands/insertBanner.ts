@@ -11,7 +11,7 @@ export const insertBanner: StateCommand = ({state, dispatch}) => {
         `:::banner{height="${bannerDefaults.height}" width="${bannerDefaults.width}"}`,
         `::banner-title[${i18n('title-placeholder')}]`,
         `:::banner-content\n${i18n('content-placeholder')}\n:::`,
-        `:button[${i18n('button-placeholder')}]{view="${view}" color="${color}"}`,
+        `:::banner-actions\n:button[${i18n('button-placeholder')}]{view="${view}" color="${color}"}\n:::`,
         '::banner-image[]()',
         ':::',
     ].join('\n\n');

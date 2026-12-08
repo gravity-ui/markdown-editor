@@ -10,7 +10,12 @@ import {
     buttonTokenName,
 } from '../index';
 
-import {bannerContentTokenName, bannerImageTokenName, bannerTitleTokenName} from './const';
+import {
+    bannerActionsTokenName,
+    bannerContentTokenName,
+    bannerImageTokenName,
+    bannerTitleTokenName,
+} from './const';
 import {bannerTitle} from './utils';
 
 const md = new MarkdownIt().use(bannerPlugin);
@@ -328,5 +333,38 @@ describe('Banner Markdown', () => {
     ])('should check the background image %j like a Markdown image', (address, expected) => {
         const [token] = md.parse(`:::banner{bg-image="${address}"}\n:::`, {});
         expect(token.attrGet('data-bg-image')).toBe(expected);
+    });
+});
+
+describe('Banner actions Markdown', () => {
+    const withButtons = new MarkdownIt().use(bannerPlugin).use(buttonPlugin);
+    const inActions = (markup: string) => `:::banner-actions\n${markup}\n:::`;
+
+    it('should render the buttons of the actions in one row', () => {
+        expect(withButtons.render(inActions(':button[One]\n:button[Two]'))).toMatch(
+            /^<div class="g-md-banner-plugin__actions">\n<a [^>]+>One<\/a><a [^>]+>Two<\/a><\/div>\n$/,
+        );
+    });
+
+    it('should keep the first three buttons and drop the rest of the actions', () => {
+        const tokens = withButtons.parse(
+            inActions(
+                'Press :button[One] **now** :button[Two]\n\n# Heading\n\n:button[Three] :button[Four]',
+            ),
+            {},
+        );
+        expect(
+            tokens.map(({type, content}) => (type === buttonTokenName ? content : type)),
+        ).toEqual([
+            `${bannerActionsTokenName}_open`,
+            'One',
+            'Two',
+            'Three',
+            `${bannerActionsTokenName}_close`,
+        ]);
+    });
+
+    it.each(['', 'Text'])('should render nothing for the actions %j', (content) => {
+        expect(withButtons.render(inActions(content))).toBe('');
     });
 });

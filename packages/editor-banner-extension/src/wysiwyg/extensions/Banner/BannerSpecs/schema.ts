@@ -1,7 +1,10 @@
 import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
 import {
+    bannerActionsClassName,
+    bannerActionsTokenName,
     bannerAttrs,
     bannerBackgroundDefaults,
+    bannerButtonLimit,
     bannerClassName,
     bannerContentClassName,
     bannerContentTokenName,
@@ -23,6 +26,7 @@ import {
 } from '@gravity-ui/markdown-plugin-banner';
 
 import {i18n} from '../../../../i18n';
+import {buttonNodeName} from '../../Button/ButtonSpecs/const';
 
 import {bannerNodeName} from './const';
 
@@ -89,6 +93,21 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
         parseDOM: [{tag: `div.${bannerContentClassName}`}],
         toDOM: () => ['div', {class: bannerContentClassName}, 0],
     }));
+
+    builder.addNodeSpec(bannerActionsTokenName, () => {
+        const group = 'block';
+        const attrs = {class: bannerActionsClassName};
+        // Without buttons the actions are a leaf: the content expression names the button node.
+        if (!builder.hasNodeSpec(buttonNodeName)) return {group, toDOM: () => ['div', attrs]};
+        return {
+            group,
+            content: `${buttonNodeName}{0,${bannerButtonLimit}}`,
+            isolating: true,
+            marks: '',
+            parseDOM: [{tag: `div.${bannerActionsClassName}`}],
+            toDOM: () => ['div', attrs, 0],
+        };
+    });
 
     builder.addNodeSpec(bannerImageTokenName, () => ({
         group: 'block',

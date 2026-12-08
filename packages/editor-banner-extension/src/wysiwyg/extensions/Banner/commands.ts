@@ -21,6 +21,7 @@ import {
     type BannerBackground,
     type BannerDimensions,
     type BannerLayout,
+    bannerActionsTokenName,
     bannerBackground,
     bannerContentTokenName,
     bannerImageTokenName,
@@ -55,7 +56,7 @@ export const insertBanner: Command = (state, dispatch) => {
         const banner = type.create(null, [
             schema.nodes[bannerTitleTokenName].create(),
             schema.nodes[bannerContentTokenName].create(null, pType(schema).create()),
-            ...(button ? [pType(schema).create(null, button)] : []),
+            ...(button ? [schema.nodes[bannerActionsTokenName].create(null, button)] : []),
             schema.nodes[bannerImageTokenName].create(),
         ]);
         const tr = state.tr.replaceSelectionWith(banner);
@@ -315,8 +316,8 @@ export const setBannerLayout =
 
 /**
  * Turns the button of the switch `index` on or off; the other buttons stay in place. A button
- * goes between the buttons of the switches around it, or to a new row after the text, and is
- * turned off with the space that separates it; a row left without buttons is removed.
+ * goes between the buttons of the switches around it, or to new actions after the text;
+ * actions left without buttons are removed.
  */
 export const toggleBannerButton = (
     pos: number,
@@ -324,7 +325,7 @@ export const toggleBannerButton = (
     enabled: boolean,
     session: BannerSession,
 ): Command =>
-    bannerCommand(pos, session, ({tr, banner, parts: {buttons, image}, session: kept}) => {
+    bannerCommand(pos, session, ({tr, banner, parts: {actions, buttons, image}, session: kept}) => {
         const {schema} = tr.doc.type;
         const switches = buttonSwitches(buttons.length, kept.buttons);
         const at = switches.indexOf(index);
@@ -337,32 +338,19 @@ export const toggleBannerButton = (
                 buttonNodeType(schema).create(bannerButtonStyles[index]);
             const before = switches.filter((item) => item < index).length;
             switches.splice(before, 0, index);
-            const previous = buttons[before - 1];
-            const next = buttons[before];
-            if (previous) {
-                tr.insert(endOf(previous), [schema.text(' '), button]);
-            } else if (next) {
-                tr.insert(next.pos, [button, schema.text(' ')]);
+            if (actions[0]) {
+                tr.insert(buttons[before]?.pos ?? endOf(actions[0]) - 1, button);
             } else {
-                const row = pType(schema).create(null, button);
-                insertChild(tr, banner, pos, image[0]?.pos ?? pos + banner.nodeSize - 1, row);
+                const node = schema.nodes[bannerActionsTokenName].create(null, button);
+                insertChild(tr, banner, pos, image[0]?.pos ?? pos + banner.nodeSize - 1, node);
             }
         } else {
             const button = buttons[at];
             if (!button) return false;
             kept.removed.set(index, [button.node]);
             switches.splice(at, 1);
-            if (buttons.some((item) => item !== button && item.row.pos === button.row.pos)) {
-                const before = tr.doc.resolve(button.pos).nodeBefore;
-                const after = tr.doc.resolve(endOf(button)).nodeAfter;
-                if (isSpace(before)) {
-                    tr.delete(button.pos - before.nodeSize, endOf(button));
-                } else {
-                    tr.delete(button.pos, endOf(button) + (isSpace(after) ? after.nodeSize : 0));
-                }
-            } else {
-                removeChildren(tr, banner, pos, [button.row]);
-            }
+            if (buttons.length > 1) tr.delete(button.pos, endOf(button));
+            else removeChildren(tr, banner, pos, actions);
         }
         kept.buttons.splice(0, kept.buttons.length, ...switches);
         return true;
