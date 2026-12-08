@@ -30,7 +30,7 @@ import {
 
 import {dropNodeUploads, hasNodeUploads} from '../../plugins/NodeUploadPlugin';
 import {changedAttrs} from '../../utils/attrs';
-import {buttonNodeType, isButtonRow} from '../Button/ButtonSpecs';
+import {buttonNodeType} from '../Button/ButtonSpecs';
 
 import {bannerNodeType} from './BannerSpecs';
 import {bannerButtonStyles} from './const';
@@ -212,7 +212,7 @@ function removeChildren(tr: Transaction, banner: Node, pos: number, children: Fo
 
 /** Text typed into a banner without parts becomes the part: the description, or the title when it is plain text. */
 function partFromParagraph(part: BannerPart, paragraph: Node): Node | undefined {
-    if (part === 'image' || !paragraph.childCount || isButtonRow(paragraph)) return undefined;
+    if (part === 'image' || !paragraph.childCount) return undefined;
     const type = partType(paragraph.type.schema, part);
     if (part === 'content') return type.create(null, paragraph);
     return type.validContent(paragraph.content) ? type.create(null, paragraph.content) : undefined;
