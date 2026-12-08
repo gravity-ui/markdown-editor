@@ -20,7 +20,10 @@ export function isSameNodeType(a: Node | NodeType, b: Node | NodeType): boolean 
     return aType === bType;
 }
 
-/** The textblock of the selection accepts `node` in place of the selection. */
+/**
+ * The textblock of the selection accepts `node` in place of the selection.
+ * @internal
+ */
 export function canReplaceInlineInTextblock(selection: Selection, node: Node): boolean {
     const {$from, $to} = selection;
     if (!$from.sameParent($to) || !$from.parent.inlineContent) return false;
@@ -33,7 +36,10 @@ export function canReplaceInlineInTextblock(selection: Selection, node: Node): b
     return parent.type.validContent(content);
 }
 
-/** An empty selection between blocks, or in a textblock that accepts `node` at the cursor. */
+/**
+ * An empty selection between blocks, or in a textblock that accepts `node` at the cursor.
+ * @internal
+ */
 export const canStartInlineInsert = (selection: Selection, node: Node) =>
     selection.empty &&
     (!selection.$from.parent.inlineContent || canReplaceInlineInTextblock(selection, node));
@@ -53,6 +59,7 @@ export function allowsBlockAtCursor(selection: Selection, block: NodeType): bool
     return true;
 }
 
+/** @internal */
 export function setAllowedBlockType(type: NodeType, attrs?: Attrs | null): Command {
     const command = setBlockType(type, attrs);
     return (state, dispatch, view) =>

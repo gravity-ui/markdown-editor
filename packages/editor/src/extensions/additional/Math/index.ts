@@ -69,24 +69,23 @@ export const Math: ExtensionAuto<MathOptions> = (builder, opts) => {
     builder
         .addAction(mathIAction, (deps) => {
             const type = mathIType(deps.schema);
+            const emptyFormula = type.create();
             const cmd: Command = (state, dispatch) => {
                 const {selection} = state;
-                if (isTextSelection(selection) && selection.$from.sameParent(selection.$to)) {
-                    const fragment = selection.content().content;
-                    const selectedText = fragment.textBetween(0, fragment.size) || mathITemplate;
-                    const formula = type.create(null, deps.schema.text(selectedText));
-                    if (!canReplaceInlineInTextblock(selection, formula)) return false;
-                    if (dispatch) {
-                        const tr = state.tr;
-                        selection.replaceWith(tr, formula);
-                        tr.setSelection(
-                            TextSelection.create(tr.doc, selection.from + selectedText.length + 1),
-                        );
-                        dispatch(tr);
-                    }
-                    return true;
+                if (
+                    !isTextSelection(selection) ||
+                    !canReplaceInlineInTextblock(selection, emptyFormula)
+                ) {
+                    return false;
                 }
-                return false;
+                if (dispatch) {
+                    const {from, to} = selection;
+                    const text = state.doc.textBetween(from, to) || mathITemplate;
+                    const tr = state.tr;
+                    selection.replaceWith(tr, type.create(null, state.schema.text(text)));
+                    dispatch(tr.setSelection(TextSelection.create(tr.doc, from + text.length + 1)));
+                }
+                return true;
             };
             return {
                 isActive: (state) => hasParentNodeOfType(type)(state.selection),
