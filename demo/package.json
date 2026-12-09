@@ -39,6 +39,7 @@
     "@gravity-ui/markdown-editor-banner-extension": "workspace:*",
     "@gravity-ui/markdown-editor-gpt-extension": "workspace:*",
     "@gravity-ui/markdown-editor-latex-extension": "workspace:*",
+    "@gravity-ui/markdown-editor-mermaid-extension": "workspace:*",
     "@gravity-ui/markdown-editor-page-constructor-extension": "workspace:*",
     "@gravity-ui/markdown-plugin-banner": "workspace:*",
     "@gravity-ui/markdown-viewer": "workspace:*",

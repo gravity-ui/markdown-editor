@@ -1,10 +1,8 @@
-import noop from 'es-toolkit/compat/noop';
 import {history, undo} from 'prosemirror-history';
 import {EditorState, TextSelection} from 'prosemirror-state';
 import {describe, expect, it} from 'vitest';
 
 import {ExtensionsManager, WysiwygEditor} from 'src/core';
-import {Mermaid} from 'src/extensions/additional/Mermaid';
 import {YfmHtmlBlock} from 'src/extensions/additional/YfmHtmlBlock';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
 import {ReactRendererExtension} from 'src/extensions/behavior/ReactRenderer';
@@ -91,15 +89,14 @@ describe('duplicateRange', () => {
         },
     );
 
-    it('should give copied Mermaid and HTML blocks their own entity IDs', () => {
+    it('should give copied HTML blocks their own entity IDs', () => {
         const editor = new WysiwygEditor({
-            initialContent: '#|\n||\n```mermaid\ngraph TD\n```\n\n::: html\n<p>A</p>\n:::\n||\n|#',
+            initialContent: '#|\n||\n::: html\n<p>A</p>\n:::\n||\n|#',
             extensions: (builder) =>
                 builder
                     .use(BaseSchemaSpecs, {})
                     .use(ReactRendererExtension, new ReactRenderStorage())
                     .use(YfmTable, {})
-                    .use(Mermaid, {loadRuntimeScript: noop})
                     .use(YfmHtmlBlock, {}),
         });
         try {
@@ -113,8 +110,8 @@ describe('duplicateRange', () => {
             const [source, copy] = cellIds();
 
             expect(source).toEqual(original);
-            expect(copy).toEqual([expect.any(String), expect.any(String)]);
-            expect(new Set([...source, ...copy]).size).toBe(4);
+            expect(copy).toEqual([expect.any(String)]);
+            expect(new Set([...source, ...copy]).size).toBe(2);
         } finally {
             editor.destroy();
         }

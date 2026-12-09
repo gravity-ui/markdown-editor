@@ -24,10 +24,10 @@ import type {ToolbarActionData} from '@gravity-ui/markdown-editor/_/bundle/Edito
 import type {SettingItems} from '@gravity-ui/markdown-editor/_/bundle/settings/index.js';
 import type {Extension} from '@gravity-ui/markdown-editor/cm/state';
 import {FoldingHeading} from '@gravity-ui/markdown-editor/extensions/additional/FoldingHeading/index.js';
-import {Mermaid} from '@gravity-ui/markdown-editor/extensions/additional/Mermaid/index.js';
 import {YfmHtmlBlock} from '@gravity-ui/markdown-editor/extensions/additional/YfmHtmlBlock/index.js';
 import {Button as ButtonExtension} from '@gravity-ui/markdown-editor-banner-extension';
 import {LatexExtension} from '@gravity-ui/markdown-editor-latex-extension';
+import {Mermaid} from '@gravity-ui/markdown-editor-mermaid-extension';
 import {YfmPageConstructorExtension} from '@gravity-ui/markdown-editor-page-constructor-extension';
 import {Button} from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'

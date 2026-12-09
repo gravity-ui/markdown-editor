@@ -1,8 +1,6 @@
-import type {ActionSpec} from '#core';
-import type {EditorState} from '#pm/state';
-import {SharedStateKey} from 'src/extensions/behavior/SharedState/utils';
-import {generateEntityId} from 'src/utils/entity-id';
-import {allowsBlockAtCursor} from 'src/utils/schema';
+import {SharedStateKey, allowsBlockAtCursor, generateEntityId} from '@gravity-ui/markdown-editor';
+import type {ActionSpec} from '@gravity-ui/markdown-editor/core';
+import type {EditorState} from '@gravity-ui/markdown-editor/pm/state';
 
 import {MermaidConsts} from './MermaidSpecs';
 import type {MermaidEntitySharedState} from './types';

@@ -1,5 +1,6 @@
-import type {ExtensionBuilder, NodeViewConstructor} from '../../src/core';
-import {MermaidSpecs} from '../../src/extensions/additional/Mermaid/MermaidSpecs';
+import type {ExtensionBuilder, NodeViewConstructor} from '@gravity-ui/markdown-editor/core';
+
+import {MermaidSpecs} from '../../src/wysiwyg/specs';
 
 export function shouldAcceptEmptyOptionsAndRejectNodeView(
     builder: ExtensionBuilder,
