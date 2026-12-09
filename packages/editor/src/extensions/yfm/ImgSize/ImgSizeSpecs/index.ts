@@ -1,10 +1,9 @@
 import {log} from '@diplodoc/transform/log';
 import imsize from '@diplodoc/transform/plugins/imsize';
-import isNumber from 'is-number';
 import type {NodeSpec} from 'prosemirror-model';
 
 import type {ExtensionAuto} from '#core';
-import {formatImageDimensions} from 'src/utils/format-image-dimensions';
+import {formatImageDimensions, normalizeImageDimension} from 'src/utils/format-image-dimensions';
 
 import {ImageSpecs, imageToMarkdown} from '../../../markdown/Image/ImageSpecs';
 
@@ -49,8 +48,8 @@ export const ImgSizeSpecs: ExtensionAuto<ImgSizeSpecsOptions> = (builder, opts) 
                         [ImgSizeAttr.Alt]: (dom as Element).getAttribute(ImgSizeAttr.Alt),
                         [ImgSizeAttr.Title]: (dom as Element).getAttribute(ImgSizeAttr.Title),
                         [ImgSizeAttr.Loading]: (dom as Element).getAttribute(ImgSizeAttr.Loading),
-                        [ImgSizeAttr.Height]: isNumber(height) ? height : null,
-                        [ImgSizeAttr.Width]: isNumber(width) ? width : null,
+                        [ImgSizeAttr.Height]: normalizeImageDimension(height) || null,
+                        [ImgSizeAttr.Width]: normalizeImageDimension(width) || null,
                         [ImgSizeAttr.Id]: (dom as Element).getAttribute(ImgSizeAttr.Id),
                     };
                 },

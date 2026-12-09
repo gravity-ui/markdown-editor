@@ -66,12 +66,15 @@ describe('Image extension', () => {
     });
 
     it.each([
-        ['200x100', '{width="200" height="100"}'],
-        ['50%x', '{width="50%"}'],
-        ['x100', '{height="100"}'],
-    ])('should migrate legacy size %s on save', (size, attributes) => {
-        const expected = `![alt](img.png "title")${attributes}`;
-        const saved = serializer.serialize(parser.parse(`![alt](img.png "title" =${size})`));
+        ['![alt](img.png "title" =200x100)', '![alt](img.png "title"){width="200" height="100"}'],
+        ['![](img.png =50%x)', '![](img.png){width="50%"}'],
+        ['![](img.png =x100)', '![](img.png){height="100"}'],
+        [
+            '![](img.png){width="2.5 rem" height="100px"}',
+            '![](img.png){width="2.5rem" height="100px"}',
+        ],
+    ])('should preserve image dimensions across two saves for %s', (markup, expected) => {
+        const saved = serializer.serialize(parser.parse(markup));
         expect(saved).toBe(expected);
         expect(serializer.serialize(parser.parse(saved))).toBe(expected);
     });
@@ -83,12 +86,9 @@ describe('Image extension', () => {
 
     it('should correctly parse width and height from HTML img element', () => {
         const dom = document.createElement('div');
-        dom.innerHTML = '<img src="img.png" width="200" height="100">';
+        dom.innerHTML = '<img src="img.png" width="200" height="30vw">';
 
         const parsed = DOMParser.fromSchema(schema).parse(dom);
-        const imgNode = parsed.firstChild!.firstChild!;
-
-        expect(imgNode.attrs[ImgSizeAttr.Width]).toBe('200');
-        expect(imgNode.attrs[ImgSizeAttr.Height]).toBe('100');
+        expect(parsed.child(0).child(0).attrs).toMatchObject({width: '200', height: '30vw'});
     });
 });

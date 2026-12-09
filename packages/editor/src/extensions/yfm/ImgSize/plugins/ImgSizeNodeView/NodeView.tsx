@@ -2,6 +2,8 @@ import {useCallback, useEffect, useRef} from 'react';
 
 import {setRef} from '@gravity-ui/uikit';
 
+import {normalizeImageDimension} from 'src/utils/format-image-dimensions';
+
 import {cn} from '../../../../../classname';
 import {
     type ReactNodeViewProps,
@@ -68,19 +70,17 @@ export const ImageNodeView: React.FC<ReactNodeViewProps<ImgSizeNodeViewOpts>> = 
         onResize: handleResize,
     });
 
+    const width = cssDimension(state.width);
+    const height = cssDimension(state.height);
     const style: React.HTMLAttributes<HTMLImageElement>['style'] = {
+        width,
+        height,
         transition: 'width 0.15s ease-out, height 0.15s ease-out',
     };
 
-    if (state.width) {
-        style.width = `${state.width}px`;
-
-        if (state.height) {
-            style.aspectRatio = state.width / state.height;
-            style.height = 'auto;';
-        }
-    } else if (state.height) {
-        style.height = `${state.height}px`;
+    if (typeof width === 'number' && typeof height === 'number' && width > 0 && height > 0) {
+        style.aspectRatio = width / height;
+        style.height = 'auto';
     }
 
     const handleDelete = useCallback(() => {
@@ -155,3 +155,9 @@ export const ImageNodeView: React.FC<ReactNodeViewProps<ImgSizeNodeViewOpts>> = 
         </div>
     );
 };
+
+function cssDimension(value: string | number | undefined) {
+    const dimension = normalizeImageDimension(value);
+    if (!dimension) return undefined;
+    return Number.isFinite(Number(dimension)) ? Number(dimension) : dimension;
+}
