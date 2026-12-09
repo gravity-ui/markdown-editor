@@ -36,7 +36,6 @@ function shouldUpdateState(prev: HoverState, curr: HoverState): boolean {
 export const yfmTableFocusPlugin = (opts: {
     dndEnabled: boolean;
     headerRowsEnabled: boolean;
-    cellBackgroundEnabled: boolean;
     cellSelectionEnabled: boolean;
 }) => {
     return new Plugin<PluginState>({

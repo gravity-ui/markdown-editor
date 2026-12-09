@@ -31,7 +31,7 @@ export type FloatingMenuControlProps = {
     isRowHeader?: boolean;
     onRowHeaderChange?: (value: boolean) => void;
     currentCellBg?: string | null;
-    onCellBgChange?: (color: string | null) => void;
+    onCellBgChange: (color: string | null) => void;
 };
 
 export const FloatingMenuControl: React.FC<FloatingMenuControlProps> =
@@ -55,39 +55,32 @@ export const FloatingMenuControl: React.FC<FloatingMenuControlProps> =
     }) {
         const dropdownContent = (
             <Menu qa={`g-md-yfm-table-${type}-menu`}>
-                {(onRowHeaderChange || onCellBgChange) && (
-                    <Menu.Group>
-                        {onRowHeaderChange && (
-                            <DropdownMenu.Item
-                                qa="g-md-yfm-table-row-header-toggle"
-                                iconStart={<Icon data={HeaderRowIcon} />}
-                                text={
-                                    <Flex
-                                        gap="spacing-4"
-                                        alignItems="center"
-                                        justifyContent="space-between"
-                                    >
-                                        {i18n(`row.header${multiple ? '.multiple' : ''}`)}
-                                        <Switch
-                                            size="m"
-                                            checked={isRowHeader}
-                                            // pointerEvents:none prevents the Switch's label from generating
-                                            // a synthetic click on its <input>, which would trigger action twice
-                                            style={{pointerEvents: 'none'}}
-                                        />
-                                    </Flex>
-                                }
-                                action={() => onRowHeaderChange(!isRowHeader)}
-                            />
-                        )}
-                        {onCellBgChange && (
-                            <CellBgMenuItem
-                                currentCellBg={currentCellBg || null}
-                                onCellBgChange={onCellBgChange}
-                            />
-                        )}
-                    </Menu.Group>
-                )}
+                <Menu.Group>
+                    {onRowHeaderChange && (
+                        <DropdownMenu.Item
+                            qa="g-md-yfm-table-row-header-toggle"
+                            iconStart={<Icon data={HeaderRowIcon} />}
+                            text={
+                                <Flex
+                                    gap="spacing-4"
+                                    alignItems="center"
+                                    justifyContent="space-between"
+                                >
+                                    {i18n(`row.header${multiple ? '.multiple' : ''}`)}
+                                    <Switch
+                                        size="m"
+                                        checked={isRowHeader}
+                                        // pointerEvents:none prevents the Switch's label from generating
+                                        // a synthetic click on its <input>, which would trigger action twice
+                                        style={{pointerEvents: 'none'}}
+                                    />
+                                </Flex>
+                            }
+                            action={() => onRowHeaderChange(!isRowHeader)}
+                        />
+                    )}
+                    <CellBgMenuItem currentCellBg={currentCellBg} onCellBgChange={onCellBgChange} />
+                </Menu.Group>
 
                 <Menu.Group>
                     <InsertMenuItem type={type} position="before" onClick={onInsertBeforeClick} />
