@@ -1,16 +1,10 @@
-import {wrapIn} from 'prosemirror-commands';
-import type {ResolvedPos} from 'prosemirror-model';
-import type {Command} from 'prosemirror-state';
-import {findWrapping} from 'prosemirror-transform';
-// @ts-ignore // TODO: fix cjs build
-import {findParentNodeOfTypeClosestToPos} from 'prosemirror-utils';
-
-import type {ExtensionDeps} from '#core';
-import {linkType} from 'src/extensions/markdown/Link/LinkSpecs';
-import {allowsBlockAtCursor} from 'src/utils/schema';
-import {get$Cursor} from 'src/utils/selection';
-
-import '../../../types/spec';
+import {allowsBlockAtCursor, get$Cursor, linkType} from '@gravity-ui/markdown-editor';
+import type {ExtensionDeps} from '@gravity-ui/markdown-editor/core';
+import {wrapIn} from '@gravity-ui/markdown-editor/pm/commands';
+import type {ResolvedPos} from '@gravity-ui/markdown-editor/pm/model';
+import type {Command} from '@gravity-ui/markdown-editor/pm/state';
+import {findWrapping} from '@gravity-ui/markdown-editor/pm/transform';
+import {findParentNodeOfTypeClosestToPos} from '@gravity-ui/markdown-editor/pm/utils';
 
 import {addQuoteLinkPlaceholder} from './PlaceholderWidget/commands';
 import {isQuoteLinkNode, quoteLinkType} from './QuoteLinkSpecs';

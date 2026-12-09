@@ -1,25 +1,15 @@
 import type {Node, NodeSpec} from 'prosemirror-model';
-import {
-    AllSelection,
-    EditorState,
-    NodeSelection,
-    type Selection,
-    TextSelection,
-} from 'prosemirror-state';
+import {EditorState, NodeSelection, type Selection, TextSelection} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
-import {assert, describe, expect, it, vi} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 
 import {type ExtensionAuto, ExtensionsManager} from '#core';
 import {BundlePreset} from 'src/bundle/wysiwyg-preset';
 import {bindActions} from 'src/core/utils/actions';
 import {LoggerFacet} from 'src/core/utils/logger';
 import {Math} from 'src/extensions/additional/Math';
-import {QuoteLink} from 'src/extensions/additional/QuoteLink';
-import {QuoteLinkWidgetDescriptor} from 'src/extensions/additional/QuoteLink/PlaceholderWidget/descriptor';
-import {QuoteLinkAttr, quoteLinkType} from 'src/extensions/additional/QuoteLink/QuoteLinkSpecs';
 import {YfmHtmlBlock} from 'src/extensions/additional/YfmHtmlBlock';
 import {GapCursorSelection} from 'src/extensions/behavior/Cursor/GapCursorSelection';
-import {widgetDecorationPluginKey} from 'src/extensions/behavior/WidgetDecoration/plugin-key';
 import {Logger2} from 'src/logger';
 import {ReactRenderStorage} from 'src/modules/react-renderer';
 import {DirectiveSyntaxContext} from 'src/utils/directive';
@@ -64,7 +54,6 @@ const {
             })
             .use(Math, {loadRuntimeScript: () => {}})
             .use(YfmHtmlBlock, {})
-            .use(QuoteLink)
             .use(Restricted),
 }).build();
 const plugins = [LoggerFacet.of(new Logger2()), ...extensionPlugins];
@@ -169,7 +158,6 @@ describe('Action availability under schema constraints', () => {
         'toMathBlock',
         'toBulletList',
         'quote',
-        'quoteLink',
         'link',
         'addLink',
         'addImage',
@@ -196,14 +184,6 @@ describe('Action availability under schema constraints', () => {
         expect(pressKey(textblock('paragraph'), init)).toBeGreaterThan(0);
     });
 
-    it.each(['quoteLink', 'addLinkToQuoteLink'])(
-        'should neither enable nor run %s in a code block',
-        (name) => {
-            const {enabled, dispatched} = runAction(textblock('code_block'), name);
-            expect({enabled, dispatched}).toEqual({enabled: false, dispatched: 0});
-        },
-    );
-
     it('should split a paragraph with a table', () => {
         const {enabled, state} = runAction(textblock('paragraph'), 'createYfmTable');
         expect(enabled).toBe(true);
@@ -212,50 +192,6 @@ describe('Action availability under schema constraints', () => {
         );
     });
 
-    it.each(['quoteLink', 'addLinkToQuoteLink'])(
-        'should neither enable nor run %s in a code block of a quote link',
-        (name) => {
-            const code = nodes.code_block.create(null, schema.text('ab'));
-            const quote = quoteLinkType(schema).create({[QuoteLinkAttr.Cite]: href}, code);
-            const doc = nodes.doc.create(null, quote);
-            const {enabled, dispatched} = runAction(doc, name, {}, cursorIn(doc, 'ab'));
-            expect({enabled, dispatched}).toEqual({enabled: false, dispatched: 0});
-        },
-    );
-
-    it('should keep the quote source form closed in a Markdown table cell', () => {
-        const doc = markupParser.parse('| a | b |\n| --- | --- |\n| c | d |');
-        const {enabled, dispatched} = runAction(doc, 'addLinkToQuoteLink', {}, cursorIn(doc, 'a'));
-        expect({enabled, dispatched}).toEqual({enabled: false, dispatched: 0});
-    });
-
-    it.each([
-        ['note', '{% note info "Title" %}\n\nBody\n\n{% endnote %}'],
-        ['cut', '{% cut "Title" %}\n\nBody\n\n{% endcut %}'],
-    ])('should save the quote source when the cursor is in a %s title', (_type, markup) => {
-        const doc = markupParser.parse(markup);
-        expectSavedQuoteSource(doc, cursorIn(doc, 'tle'));
-    });
-
-    it('should preserve a selected horizontal rule when saving the quote source', () => {
-        const doc = nodes.doc.create(null, nodes.horizontal_rule.create());
-        expectSavedQuoteSource(doc, NodeSelection.create(doc, 0));
-    });
-
-    it.each([
-        ['tabs node', (doc: Node) => NodeSelection.create(doc, 0)],
-        ['whole document', (doc: Node) => new AllSelection(doc)],
-    ] as const)(
-        'should save the quote source for a selected %s with only code in the panel',
-        (_type, select) => {
-            const doc = markupParser.parse(
-                '{% list tabs %}\n\n- Tab\n\n  ```\n  x\n  ```\n\n{% endlist %}',
-            );
-            expect(doc.child(0).lastChild?.firstChild?.type).toBe(nodes.code_block);
-            expectSavedQuoteSource(doc, select(doc));
-        },
-    );
-
     it.each([
         {
             action: 'quote',
@@ -263,20 +199,6 @@ describe('Action availability under schema constraints', () => {
             markup: '| a | b |\n| --- | --- |\n| c | d |',
             text: 'a',
             wrapper: nodes.blockquote,
-        },
-        {
-            action: 'quoteLink',
-            block: 'YFM tabs',
-            markup: '{% list tabs %}\n\n- Tab\n\n  Text\n\n{% endlist %}',
-            text: 'Tab',
-            wrapper: quoteLinkType(schema),
-        },
-        {
-            action: 'quoteLink',
-            block: 'YFM radio tabs',
-            markup: '{% list tabs radio %}\n\n- Tab\n\n  Text\n\n{% endlist %}',
-            text: 'Tab',
-            wrapper: quoteLinkType(schema),
         },
     ])(
         'should run $action around selected $block and not at a cursor in its cell or title',
@@ -359,27 +281,3 @@ describe('Action availability under schema constraints', () => {
         expect(state.selection.$from.parent.type).toBe(nodes.math_inline);
     });
 });
-
-function expectSavedQuoteSource(doc: Node, selection: Selection) {
-    const view = createView(doc, selection);
-    try {
-        const actions = bindActions(rawActions)(view);
-        expect(actions.quoteLink.isEnable()).toBe(true);
-        actions.quoteLink.run({});
-        actions.addLinkToQuoteLink.run({});
-
-        const [widget] = widgetDecorationPluginKey.getState(view.state)?.find() ?? [];
-        const descriptor = widget?.spec.descriptor;
-        assert(descriptor instanceof QuoteLinkWidgetDescriptor, 'Expected the quote source form');
-        descriptor.renderReactElement(view, () => widget.from);
-        descriptor.onSubmit({url: href, text: 'Source'});
-
-        const quote = quoteLinkType(schema).create(
-            {[QuoteLinkAttr.Cite]: href, [QuoteLinkAttr.DataContent]: 'Source'},
-            doc.content,
-        );
-        expect(view.state.doc.eq(nodes.doc.create(null, quote))).toBe(true);
-    } finally {
-        view.destroy();
-    }
-}

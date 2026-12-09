@@ -76,6 +76,24 @@ export const MERMAID_PACKAGE = {
 };
 
 /** Places package directories under a root directory. */
+export const QUOTE_LINK_PACKAGE = {
+    name: '@gravity-ui/markdown-editor-quote-link-extension',
+    dir: 'packages/editor-quote-link-extension',
+    title: 'the quote link extension',
+    discovery: {
+        extensions: [
+            {dir: 'wysiwyg/extensions/QuoteLink', name: 'QuoteLink'},
+            {dir: 'wysiwyg/extensions/QuoteLink/QuoteLinkSpecs', name: 'QuoteLinkSpecs'},
+        ],
+    },
+    entries: [
+        {subpath: '', file: 'index.ts'},
+        {subpath: '/wysiwyg', file: 'wysiwyg/index.ts'},
+        {subpath: '/wysiwyg/specs', file: 'wysiwyg/specs.ts'},
+    ],
+    toolbarFiles: ['toolbar/view/items.ts', 'toolbar/wysiwyg/items.ts'],
+};
+
 export function packagesAt(root, packages) {
     return packages.map((descriptor) => ({...descriptor, dir: join(root, descriptor.dir)}));
 }
@@ -86,6 +104,7 @@ export const REPO_PACKAGES = packagesAt(REPO_ROOT, [
     GPT_PACKAGE,
     PAGE_CONSTRUCTOR_PACKAGE,
     MERMAID_PACKAGE,
+    QUOTE_LINK_PACKAGE,
 ]);
 
 /** Returns the `src` directory of a package. */

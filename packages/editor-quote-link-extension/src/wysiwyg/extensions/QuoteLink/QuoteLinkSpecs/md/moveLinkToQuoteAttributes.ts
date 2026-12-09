@@ -1,8 +1,8 @@
 import type {MarkdownIt} from 'markdown-it';
 
-import {matchLinkAtInlineStart} from 'src/extensions/additional/QuoteLink/QuoteLinkSpecs/md/utils';
+import {QuoteLinkAttr} from '../const';
 
-import {QuoteLinkAttr} from '..';
+import {matchLinkAtInlineStart} from './utils';
 
 export const moveLinkToQuoteAttributes = (md: MarkdownIt) => {
     md.core.ruler.push('move-link-to-quote-attributes', (state) => {

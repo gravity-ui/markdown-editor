@@ -1,19 +1,23 @@
 import type React from 'react';
 
-import {Fragment} from 'prosemirror-model';
-import {Selection, type Transaction} from 'prosemirror-state';
-// @ts-ignore // TODO: fix cjs build
-import {findParentNodeOfTypeClosestToPos} from 'prosemirror-utils';
-import type {EditorView} from 'prosemirror-view';
-
-import type {ExtensionDeps} from '#core';
-import {ReactWidgetDescriptor, normalizeUrlFactory, pType, removeDecoration} from 'src/extensions';
-import {QuoteLinkAttr, quoteLinkType} from 'src/extensions/additional/QuoteLink/QuoteLinkSpecs';
+import {
+    ReactWidgetDescriptor,
+    get$Cursor,
+    normalizeUrlFactory,
+    pType,
+    removeDecoration,
+} from '@gravity-ui/markdown-editor';
 import {
     LinkPlaceholderWidget,
     type LinkPlaceholderWidgetProps,
-} from 'src/extensions/markdown/Link/PlaceholderWidget/widget';
-import {get$Cursor} from 'src/utils/selection';
+} from '@gravity-ui/markdown-editor/_/extensions/markdown/Link/PlaceholderWidget/widget.js';
+import type {ExtensionDeps} from '@gravity-ui/markdown-editor/core';
+import {Fragment} from '@gravity-ui/markdown-editor/pm/model';
+import {Selection, type Transaction} from '@gravity-ui/markdown-editor/pm/state';
+import {findParentNodeOfTypeClosestToPos} from '@gravity-ui/markdown-editor/pm/utils';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+
+import {QuoteLinkAttr, quoteLinkType} from '../QuoteLinkSpecs';
 
 export class QuoteLinkWidgetDescriptor extends ReactWidgetDescriptor {
     #domElem;
