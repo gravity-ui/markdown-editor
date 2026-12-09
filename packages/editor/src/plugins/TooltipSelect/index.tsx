@@ -14,7 +14,7 @@ import {TooltipButton} from './TooltipSelect';
 interface TooltipSelectOptions extends BaseTooltipPluginOptions {
     buttonText?: (node: Node) => string;
     items?: SelectOptionProps[] | SelectOptionGroupProps[];
-    /** Supplies a searchable label for JSX options. Defaults to the Select label. */
+    /** Search text. Defaults to the first string or number in content or children, then to value. */
     getOptionText?: SelectProps['getOptionText'];
     buildAttrs: (selectedValue: string) => Record<string, string>;
     withSearch?: boolean;

@@ -1,6 +1,6 @@
-import {useLayoutEffect, useState} from 'react';
+import {useState} from 'react';
 
-import {Tab, TabList, TabProvider, TextInput, type TextInputProps} from '@gravity-ui/uikit';
+import {TextInput, type TextInputProps} from '@gravity-ui/uikit';
 
 import {type ClassNameProps, cn} from '../classname';
 import {i18n} from '../i18n/forms';
@@ -10,13 +10,9 @@ import {enterKeyHandler} from '../utils/handlers';
 import {TextInputFixed} from './TextInput';
 import Form from './base';
 import {ButtonAttach} from './components';
+import {UploadForm} from './components/UploadForm';
 
 const b = cn('file-form');
-
-const enum TabId {
-    Attach = 'attach',
-    Link = 'link',
-}
 
 export type FileFormSubmitParams = {
     src: string;
@@ -41,18 +37,8 @@ export const FileForm: React.FC<FileFormProps> = ({
     loading,
     uploadHint,
 }) => {
-    const [tabId, setTabId] = useState<string>(() =>
-        isFunction(onAttach) ? TabId.Attach : TabId.Link,
-    );
     const [src, setSrc] = useState('');
     const [name, setName] = useState('');
-
-    const shouldRenderTabs = isFunction(onAttach);
-    useLayoutEffect(() => {
-        if (!shouldRenderTabs && tabId === TabId.Attach) {
-            setTabId(TabId.Link);
-        }
-    }, [shouldRenderTabs, tabId]);
 
     const handleSubmit = () => {
         onSubmit({
@@ -63,34 +49,29 @@ export const FileForm: React.FC<FileFormProps> = ({
     const inputEnterKeyHandler: TextInputProps['onKeyDown'] = enterKeyHandler(handleSubmit);
 
     return (
-        <Form.Form className={b(null, [className])}>
-            {shouldRenderTabs && (
-                <TabProvider value={tabId} onUpdate={setTabId}>
-                    <TabList>
-                        <Tab value={TabId.Attach}>{i18n('common_tab_attach')}</Tab>
-                        <Tab value={TabId.Link}>{i18n('common_tab_link')}</Tab>
-                    </TabList>
-                </TabProvider>
-            )}
-            {tabId === TabId.Attach && onAttach && (
-                <>
-                    <Form.Layout>{uploadHint ?? i18n('file_upload_help')}</Form.Layout>
-                    <Form.Footer onCancel={onCancel}>
-                        <ButtonAttach
-                            multiple
-                            buttonProps={{
-                                size: 's',
-                                view: 'action',
-                                loading,
-                            }}
-                            onUpdate={onAttach}
-                        >
-                            {i18n('common_action_upload')}
-                        </ButtonAttach>
-                    </Form.Footer>
-                </>
-            )}
-            {tabId === TabId.Link && (
+        <UploadForm
+            className={b(null, [className])}
+            attach={
+                isFunction(onAttach) && (
+                    <>
+                        <Form.Layout>{uploadHint ?? i18n('file_upload_help')}</Form.Layout>
+                        <Form.Footer onCancel={onCancel}>
+                            <ButtonAttach
+                                multiple
+                                buttonProps={{
+                                    size: 's',
+                                    view: 'action',
+                                    loading,
+                                }}
+                                onUpdate={onAttach}
+                            >
+                                {i18n('common_action_upload')}
+                            </ButtonAttach>
+                        </Form.Footer>
+                    </>
+                )
+            }
+            link={
                 <>
                     <Form.Layout>
                         <Form.Row
@@ -125,7 +106,7 @@ export const FileForm: React.FC<FileFormProps> = ({
                     </Form.Layout>
                     <Form.Footer onCancel={onCancel} onSubmit={handleSubmit} />
                 </>
-            )}
-        </Form.Form>
+            }
+        />
     );
 };

@@ -8,6 +8,8 @@ Render prepared HTML with React 18 or 19. Supports server rendering and hydratio
 npm install @gravity-ui/markdown-viewer @gravity-ui/components @gravity-ui/uikit react react-dom
 ```
 
+Importing `@gravity-ui/markdown-viewer/extensions` requires the UIKit peer dependencies `@hello-pangea/dnd` and `@tanstack/react-virtual`. Install both in the same workspace as `@gravity-ui/uikit`.
+
 ## Usage
 
 ```tsx

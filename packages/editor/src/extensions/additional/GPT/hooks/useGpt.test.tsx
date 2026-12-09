@@ -34,7 +34,7 @@ describe('useGpt', () => {
         {isComposing: false, keyCode: 229, requests: 0},
         {isComposing: false, keyCode: 13, requests: 1},
     ])(
-        'sends $requests requests on Enter with isComposing=$isComposing keyCode=$keyCode',
+        'should send $requests requests on Enter with isComposing=$isComposing keyCode=$keyCode',
         async ({isComposing, keyCode, requests}) => {
             const nativeEvent = new KeyboardEvent('keydown', {
                 key: 'Enter',

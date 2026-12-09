@@ -30,7 +30,7 @@ export const CodeLangSelect: React.FC<CodeLangSelectProps> = memo<CodeLangSelect
         };
 
         return (
-            <ListVirtualizer minItemsCount={50}>
+            <ListVirtualizer>
                 <Select
                     size="m"
                     width="max"

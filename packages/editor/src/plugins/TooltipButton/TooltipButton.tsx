@@ -37,8 +37,8 @@ export const TooltipButton: React.FC<TooltipButtonProps> = ({
             anchorElement={domElem}
             placement={'right-start'}
             offset={{crossAxis: 3, mainAxis: -(width + 3)}}
-            onOpenChange={(open, _event, reason) => {
-                if (!open && reason === 'outside-press') onOutsideClick?.();
+            onOpenChange={(nextOpen, _event, reason) => {
+                if (!nextOpen && reason === 'outside-press') onOutsideClick?.();
             }}
         >
             <Button onClick={toggleOpen} ref={setAnchor} size="s" view={open ? 'normal' : 'raised'}>
@@ -47,8 +47,8 @@ export const TooltipButton: React.FC<TooltipButtonProps> = ({
             <Popup
                 open={open}
                 anchorElement={anchor}
-                onOpenChange={(open) => {
-                    if (!open) hide();
+                onOpenChange={(nextOpen) => {
+                    if (!nextOpen) hide();
                 }}
                 placement={placement}
             >

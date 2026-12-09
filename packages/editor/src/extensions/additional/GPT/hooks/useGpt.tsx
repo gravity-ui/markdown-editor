@@ -1,10 +1,11 @@
-import {useCallback, useState} from 'react';
+import {useCallback, useMemo, useState} from 'react';
 
 import type {TextInputProps} from '@gravity-ui/uikit';
 
+import {enterKeyHandler} from 'src/utils/handlers';
+
 import type {CommonAnswer, GptRequestData} from '../ErrorScreen/types';
 import type {GptDialogProps, PresetListProps} from '../types';
-import {isEnter} from '../utils';
 
 type UseGptProps<
     AnswerData extends CommonAnswer = CommonAnswer,
@@ -138,16 +139,8 @@ export const useGpt = <
         await makeRequest(onCustomPromptApply, gptRequestData);
     }, [customPrompt, makeRequest, markup, onCustomPromptApply]);
 
-    const handleCustomPromptKeyDown = useCallback<NonNullable<TextInputProps['onKeyDown']>>(
-        async (event) => {
-            const {isComposing, keyCode} = event.nativeEvent;
-            // IME confirmation may report keyCode 229 after isComposing becomes false.
-            if (!isEnter(event) || isComposing || keyCode === 229) {
-                return;
-            }
-
-            await handleCustomPromptApply();
-        },
+    const handleCustomPromptKeyDown = useMemo<NonNullable<TextInputProps['onKeyDown']>>(
+        () => enterKeyHandler(handleCustomPromptApply),
         [handleCustomPromptApply],
     );
 

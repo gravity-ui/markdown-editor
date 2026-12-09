@@ -52,20 +52,23 @@ describe.each([
         const tabs = container.querySelectorAll<HTMLButtonElement>('[role="tab"]');
         expect(tabs).toHaveLength(2);
         expect(tabs[0].getAttribute('aria-selected')).toBe('true');
-        expect(container.querySelector('input[type="file"]')).not.toBeNull();
+        const panelFor = (tab: HTMLButtonElement) =>
+            container.querySelector(`[role="tabpanel"][id="${tab.getAttribute('aria-controls')}"]`);
+        expect(panelFor(tabs[0])?.querySelector('input[type="file"]')).toBeTruthy();
+        expect(panelFor(tabs[1])).toBeTruthy();
 
         await act(async () => tabs[1].click());
 
         expect(onHostTabChange).not.toHaveBeenCalled();
         expect(tabs[1].getAttribute('aria-selected')).toBe('true');
-        expect(container.querySelector('input[placeholder="https://"]')).not.toBeNull();
+        expect(panelFor(tabs[1])?.querySelector('input[placeholder="https://"]')).toBeTruthy();
     });
 
     it('should show the link fields when upload becomes unavailable', async () => {
         await render();
         await render(false);
 
-        expect(container.querySelector('[role="tablist"]')).toBeNull();
+        expect(container.querySelector('[role="tablist"], [role="tabpanel"]')).toBeNull();
         expect(container.querySelector('input[placeholder="https://"]')).not.toBeNull();
     });
 

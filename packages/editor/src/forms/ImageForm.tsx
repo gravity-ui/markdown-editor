@@ -1,13 +1,6 @@
-import {useLayoutEffect, useState} from 'react';
+import {useState} from 'react';
 
-import {
-    Tab,
-    TabList,
-    TabProvider,
-    TextInput,
-    type TextInputProps,
-    useUniqId,
-} from '@gravity-ui/uikit';
+import {TextInput, type TextInputProps, useUniqId} from '@gravity-ui/uikit';
 
 import {type ClassNameProps, cn} from '../classname';
 import {i18n} from '../i18n/forms';
@@ -17,15 +10,11 @@ import {enterKeyHandler} from '../utils/handlers';
 import {TextInputFixed} from './TextInput';
 import Form from './base';
 import {ButtonAttach, NumberInput} from './components';
+import {UploadForm} from './components/UploadForm';
 
 import './ImageForm.scss';
 
 const b = cn('image-form');
-
-const enum ImageTabId {
-    Attach = 'attach',
-    Link = 'link',
-}
 
 export type ImageFormSubmitParams = {
     url: string;
@@ -61,9 +50,6 @@ export const ImageForm: React.FC<ImageFormProps> = ({
     multiple = true,
     accept = 'image/*',
 }) => {
-    const [tabId, setTabId] = useState<string>(() =>
-        isFunction(onAttach) ? ImageTabId.Attach : ImageTabId.Link,
-    );
     const [url, setUrl] = useState('');
     const [name, setName] = useState(providedName ?? '');
     const [alt, setAlt] = useState('');
@@ -71,13 +57,6 @@ export const ImageForm: React.FC<ImageFormProps> = ({
     const [height, setHeight] = useState<number | undefined>();
 
     const linkLabelId = useUniqId();
-    const shouldRenderTabs = isFunction(onAttach);
-    useLayoutEffect(() => {
-        if (!shouldRenderTabs && tabId === ImageTabId.Attach) {
-            setTabId(ImageTabId.Link);
-        }
-    }, [shouldRenderTabs, tabId]);
-
     const handleSubmit = () => {
         const data: ImageFormSubmitParams = {
             url: url.trim(),
@@ -95,31 +74,26 @@ export const ImageForm: React.FC<ImageFormProps> = ({
     });
 
     return (
-        <Form.Form className={b(null, [className])}>
-            {shouldRenderTabs && (
-                <TabProvider value={tabId} onUpdate={setTabId}>
-                    <TabList>
-                        <Tab value={ImageTabId.Attach}>{i18n('common_tab_attach')}</Tab>
-                        <Tab value={ImageTabId.Link}>{i18n('common_tab_link')}</Tab>
-                    </TabList>
-                </TabProvider>
-            )}
-            {tabId === ImageTabId.Attach && onAttach && (
-                <>
-                    <Form.Layout>{uploadHint ?? i18n('image_upload_help')}</Form.Layout>
-                    <Form.Footer onCancel={onCancel}>
-                        <ButtonAttach
-                            multiple={multiple}
-                            accept={accept}
-                            onUpdate={onAttach}
-                            buttonProps={{size: 's', view: 'action', loading}}
-                        >
-                            {i18n('common_action_upload')}
-                        </ButtonAttach>
-                    </Form.Footer>
-                </>
-            )}
-            {tabId === ImageTabId.Link && (
+        <UploadForm
+            className={b(null, [className])}
+            attach={
+                isFunction(onAttach) && (
+                    <>
+                        <Form.Layout>{uploadHint ?? i18n('image_upload_help')}</Form.Layout>
+                        <Form.Footer onCancel={onCancel}>
+                            <ButtonAttach
+                                multiple={multiple}
+                                accept={accept}
+                                onUpdate={onAttach}
+                                buttonProps={{size: 's', view: 'action', loading}}
+                            >
+                                {i18n('common_action_upload')}
+                            </ButtonAttach>
+                        </Form.Footer>
+                    </>
+                )
+            }
+            link={
                 <>
                     <Form.Layout>
                         <Form.Row
@@ -202,7 +176,7 @@ export const ImageForm: React.FC<ImageFormProps> = ({
                     </Form.Layout>
                     <Form.Footer onCancel={onCancel} onSubmit={handleSubmit} />
                 </>
-            )}
-        </Form.Form>
+            }
+        />
     );
 };
