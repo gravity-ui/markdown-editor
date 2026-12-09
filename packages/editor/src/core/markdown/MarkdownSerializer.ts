@@ -28,7 +28,7 @@ export interface RenderInlineOptions {
     textLineBreaks?: 'preserve' | 'space';
     /** Escape indentation that could start a code block. */
     escapeLeadingIndent?: boolean;
-    /** Escape `|` in the raw content of marks with `escape: false`, such as inline code. Use in GFM table cells. */
+    /** Escape `|` in the raw content of marks with `escape: false`, such as inline code. Use in GFM table cells. Nested calls inherit it. */
     escapeRawPipes?: boolean;
 }
 
@@ -389,7 +389,8 @@ export class MarkdownSerializerState {
         }
         const previousEscapeLeadingSpace = this.escapeLeadingSpace;
         const previousEscapeRawPipes = this.escapeRawPipes;
-        this.escapeRawPipes = typeof options === 'object' && Boolean(options.escapeRawPipes);
+        // Nested inline content, such as a custom inline node, is written to the same table row.
+        this.escapeRawPipes = previousEscapeRawPipes || (typeof options === 'object' && Boolean(options.escapeRawPipes));
         this.escapeLeadingSpace = typeof options === 'object' && Boolean(options.escapeLeadingIndent) && hasCodeBlockIndent(parent);
         this.atBlockStart = typeof options === 'boolean' ? options : options.atBlockStart ?? true;
         const inlineStart = this.out.length;
