@@ -22,7 +22,6 @@ import {getCellAttrs, getTableAttrs} from './YfmTableSpecs/dom';
 import {createYfmTableGeometry, hasSupportedYfmTableSize, readYfmSpan} from './geometry';
 import {
     countYfmHeaderRows,
-    mergeCellStyles,
     normalizeYfmCellAttrs,
     serializeYfmCell,
     writeYfmCellAttrs,
@@ -69,15 +68,15 @@ function createCellSpec(schema: Schema, input: TableMatrixCellInput) {
     const native = input.origin.table.type === schema.nodes[YfmTableNode.Table];
     const attrs = native ? normalizeYfmCellAttrs(input.source.node) : getCellAttrs(input.html);
     if (input.target) {
-        const target = document.createElement('td');
-        writeYfmCellAttrs(target, input.target.cell);
-        const source = native ? document.createElement('td') : input.html;
-        if (native) writeYfmCellAttrs(source, input.source.node);
-        const merged = getCellAttrs(mergeCellStyles(target, source));
-        attrs[YfmTableAttr.CellAlign] =
-            merged[YfmTableAttr.CellAlign] ?? attrs[YfmTableAttr.CellAlign];
+        const target = readNativeCellFormatting(input.target.cell);
+        const source = native ? readNativeCellFormatting(input.source.node) : attrs;
+        attrs[YfmTableAttr.CellHAlign] =
+            source[YfmTableAttr.CellHAlign] ?? target[YfmTableAttr.CellHAlign];
+        attrs[YfmTableAttr.CellVAlign] =
+            source[YfmTableAttr.CellVAlign] ?? target[YfmTableAttr.CellVAlign];
         attrs[YfmTableAttr.CellBg] =
-            merged[YfmTableAttr.CellBg] ??
+            source[YfmTableAttr.CellBg] ??
+            target[YfmTableAttr.CellBg] ??
             normalizeYfmCellAttrs(input.target.cell)[YfmTableAttr.CellBg];
     }
     const {rect} = input;
@@ -96,6 +95,12 @@ function createCellSpec(schema: Schema, input: TableMatrixCellInput) {
         },
         marks: native ? input.source.node.marks : undefined,
     };
+}
+
+function readNativeCellFormatting(node: Node) {
+    const cell = document.createElement('td');
+    writeYfmCellAttrs(cell, node);
+    return getCellAttrs(cell);
 }
 
 function buildTable(schema: Schema, {rows, origin}: TableBuildInput): TableMatrixSnapshot | null {

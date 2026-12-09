@@ -19,6 +19,7 @@ import {createMarkdownTableGeometry} from './geometry';
 import {
     countMarkdownHeaderRows,
     normalizeMarkdownAlignment,
+    readHtmlAlignment,
     serializeMarkdownCell,
 } from './matrix-html';
 import {createMarkdownCell, markdownSourceSlice, readMarkdownSlice} from './matrix-paste';
@@ -52,7 +53,7 @@ function createCellSpec(schema: Schema, input: TableMatrixCellInput) {
     if (!type) return null;
     const sourceAlign = native
         ? source.node.attrs[TableAttrs.CellAlign]
-        : input.html.style.textAlign || input.html.getAttribute('align');
+        : readHtmlAlignment(input.html);
     const align = normalizeMarkdownAlignment(
         target?.cell.attrs[TableAttrs.CellAlign] ?? sourceAlign,
     );

@@ -36,7 +36,7 @@ describe.each([false, true])('YFM merge/split with preserveEmptyRows=%s', (prese
     });
 });
 
-it('should reopen an aligned cell next to a merged column with legacy alignment syntax', () => {
+it('should reopen a legacy aligned cell next to a merged column with both axes', () => {
     const {p, table, body, row, cell, reopen} = tableSelectionBuilders;
     const attrs = {'data-bg': 'blue', 'data-cell-align': 'cell-align-center'};
     const original = table(
@@ -53,5 +53,7 @@ it('should reopen an aligned cell next to a merged column with legacy alignment 
     );
     const secondRow = reopenedBody.child(1);
     expect(secondRow.childCount).toBe(1);
-    expect(secondRow.child(0)).toMatchObject({attrs, textContent: 'D'});
+    expect(secondRow.child(0)).toMatchNodeJson(
+        cell({'data-bg': 'blue', 'data-halign': 'center', 'data-valign': 'center'}, p('D')),
+    );
 });

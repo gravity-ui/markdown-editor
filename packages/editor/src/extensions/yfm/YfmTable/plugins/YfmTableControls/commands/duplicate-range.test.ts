@@ -60,7 +60,13 @@ describe('duplicateRange', () => {
         (type) => {
             const paragraph = markupParser.parse('**bold**').child(0);
             const cell = schema.nodes.yfm_td.create(
-                {id: 'cell', 'data-bg': 'yellow', 'data-cell-align': 'cell-align-center'},
+                {
+                    id: 'cell',
+                    'data-bg': 'yellow',
+                    'data-cell-align': 'cell-align-center',
+                    'data-halign': 'end',
+                    'data-valign': 'bottom',
+                },
                 [paragraph, markupParser.parse('#|\n|| nested ||\n|#').child(0)],
             );
             const row = schema.nodes.yfm_tr.create({id: 'row'}, cell);

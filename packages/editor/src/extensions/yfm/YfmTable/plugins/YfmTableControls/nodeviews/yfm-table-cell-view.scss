@@ -1,5 +1,5 @@
 .yfm.ProseMirror {
-    table td[role='columnheader'] {
+    table td[role='columnheader']:not([data-valign]) {
         vertical-align: inherit;
     }
 }
