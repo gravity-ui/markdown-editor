@@ -62,12 +62,15 @@ const {doc, p, i, bq, img, note, noteTitle, noteContent} = builders<
 const {same} = createMarkupChecker({parser, serializer});
 
 describe('YfmNote extension', () => {
-    it('should preserve a note without an author title', () => {
-        same(
-            '{% note info %}\n\nBody\n\n{% endnote %}',
-            doc(note(noteTitle(), noteContent(p('Body')))),
-        );
-    });
+    it.each(['{% note warning %}', '{% note warning "" %}'])(
+        'should save an explicitly empty title for %s',
+        (opening) => {
+            const markup = opening + '\n\nBody\n\n{% endnote %}';
+            expect(serializer.serialize(parser.parse(markup))).toBe(
+                '{% note warning "" %}\n\nBody\n\n{% endnote %}',
+            );
+        },
+    );
 
     it('should parse yfm-note', () => {
         const markup = `
