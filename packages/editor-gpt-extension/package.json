@@ -1,7 +1,7 @@
 {
   "name": "@gravity-ui/markdown-editor-gpt-extension",
   "version": "0.0.0",
-  "description": "GPT dialog and editor plugins for Markdown Editor",
+  "description": "GPT extension for @gravity-ui/markdown-editor",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -98,7 +98,7 @@
     "@gravity-ui/uikit": "^7.51.1",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
-    "@gravity-ui/markdown-editor": "workspace:^"
+    "@gravity-ui/markdown-editor": "workspace:^15.52.0 || ^16.0.0"
   },
   "sideEffects": [
     "*.css",
