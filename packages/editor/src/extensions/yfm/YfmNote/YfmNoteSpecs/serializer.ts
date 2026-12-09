@@ -1,6 +1,5 @@
 import type {ExtensionAuto, SerializerNodeToken} from '#core';
 import {isNodeEmpty} from 'src/utils/nodes';
-import {getPlaceholderContent} from 'src/utils/placeholder';
 
 import {NoteAttrs, NoteNode} from './const';
 
@@ -21,7 +20,6 @@ const serializerTokens: Record<NoteNode, SerializerNodeToken> = {
 
     [NoteNode.NoteContent]: (state, node) => {
         if (!isNodeEmpty(node)) state.renderInline(node);
-        else state.write(getPlaceholderContent(node) + '\n\n');
     },
 };
 
