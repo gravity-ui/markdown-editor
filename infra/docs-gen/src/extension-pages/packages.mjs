@@ -93,6 +93,27 @@ export const QUOTE_LINK_PACKAGE = {
     toolbarFiles: ['toolbar/view/items.ts', 'toolbar/wysiwyg/items.ts'],
 };
 
+export const FOLDING_HEADING_PACKAGE = {
+    name: '@gravity-ui/markdown-editor-folding-heading-extension',
+    dir: 'packages/editor-folding-heading-extension',
+    title: 'the folding heading extension',
+    discovery: {
+        extensions: [
+            {dir: 'wysiwyg/extensions/FoldingHeading', name: 'FoldingHeading'},
+            {
+                dir: 'wysiwyg/extensions/FoldingHeading/FoldingHeadingSpecs',
+                name: 'FoldingHeadingSpecs',
+            },
+        ],
+    },
+    entries: [
+        {subpath: '', file: 'index.ts'},
+        {subpath: '/wysiwyg', file: 'wysiwyg/index.ts'},
+        {subpath: '/wysiwyg/specs', file: 'wysiwyg/specs.ts'},
+    ],
+    toolbarFiles: ['toolbar/view/items.ts', 'toolbar/wysiwyg/items.ts'],
+};
+
 /** Places package directories under a root directory. */
 export function packagesAt(root, packages) {
     return packages.map((descriptor) => ({...descriptor, dir: join(root, descriptor.dir)}));
@@ -105,6 +126,7 @@ export const REPO_PACKAGES = packagesAt(REPO_ROOT, [
     PAGE_CONSTRUCTOR_PACKAGE,
     MERMAID_PACKAGE,
     QUOTE_LINK_PACKAGE,
+    FOLDING_HEADING_PACKAGE,
 ]);
 
 /** Returns the `src` directory of a package. */

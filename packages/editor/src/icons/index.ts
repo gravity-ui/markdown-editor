@@ -59,5 +59,4 @@ export {
     //
     LogoDrawIo as DrawIoIcon,
     FolderCode as HtmlBlockIcon,
-    ArrowChevronRight as FoldingHeadingIcon,
 } from '@gravity-ui/icons';

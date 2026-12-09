@@ -190,4 +190,17 @@ describe('Heading extension', () => {
             );
         },
     );
+
+    it('should parse html of a folding heading as a common heading', () => {
+        parseDOM(
+            schema,
+            '<h2 data-folded="true">Heading</h2>',
+            doc(h({[YfmHeadingAttr.Level]: 2}, 'Heading')),
+        );
+        expect(schema.nodes[headingNodeName].spec.attrs).not.toHaveProperty('folded');
+    });
+
+    it('should parse the folding heading syntax as a paragraph', () => {
+        expect(parser.parse('#+ heading')).toMatchNode(doc(p('#+ heading')));
+    });
 });

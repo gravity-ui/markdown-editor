@@ -6,6 +6,7 @@ import {
     yfmHtmlBlockItemView,
     yfmHtmlBlockItemWysiwyg,
 } from '@gravity-ui/markdown-editor/toolbars';
+import {toolbarFoldingHeadingItem} from '@gravity-ui/markdown-editor-folding-heading-extension';
 import {
     latexBlockItemView,
     latexBlockItemWysiwyg,
@@ -18,12 +19,14 @@ import {
 } from '@gravity-ui/markdown-editor-page-constructor-extension/configs';
 import {toolbarMermaidItem} from '@gravity-ui/markdown-editor-yfm-mermaid-extension';
 
+const foldingHeading = 'foldingHeading';
 const mermaid = 'mermaid';
 const pageConstructor = 'pageConstructor';
 
 export const playgroundToolbarsPreset: ToolbarsPreset = {
     items: {
         ...full.items,
+        [foldingHeading]: toolbarFoldingHeadingItem,
         [Action.mathInline]: {view: latexInlineItemView, wysiwyg: latexInlineItemWysiwyg},
         [Action.mathBlock]: {view: latexBlockItemView, wysiwyg: latexBlockItemWysiwyg},
         [mermaid]: toolbarMermaidItem,
@@ -32,6 +35,10 @@ export const playgroundToolbarsPreset: ToolbarsPreset = {
     },
     orders: {
         ...full.orders,
+        [Toolbar.wysiwygSelection]: [
+            [foldingHeading, Action.text],
+            ...full.orders[Toolbar.wysiwygSelection].slice(1),
+        ],
         [Toolbar.wysiwygSlash]: [
             [
                 ...full.orders[Toolbar.wysiwygSlash].flat(),
