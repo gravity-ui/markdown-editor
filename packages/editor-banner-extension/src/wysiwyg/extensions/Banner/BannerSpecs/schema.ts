@@ -90,6 +90,17 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
             ? `(${BaseNode.Paragraph} | ${headingNodeName})+`
             : `${BaseNode.Paragraph}+`,
         isolating: true,
+        // The command menu offers only what the description accepts.
+        commandMenu: [
+            'paragraph',
+            'heading1',
+            'heading2',
+            'heading3',
+            'heading4',
+            'heading5',
+            'heading6',
+            'link',
+        ],
         placeholder: {
             content: placeholder?.[bannerContentTokenName] ?? (() => i18n('content-placeholder')),
             alwaysVisible: true,
