@@ -87,28 +87,3 @@ function writeLegacyClipboardAlignment(element: HTMLTableCellElement, align: str
         element.style.setProperty('text-align', align);
     }
 }
-
-export function mergeCellStyles(
-    target: HTMLElement,
-    source: HTMLTableCellElement,
-): HTMLTableCellElement {
-    const result = source.cloneNode(false) as HTMLTableCellElement;
-    result.removeAttribute('style');
-    for (const element of [target, source]) {
-        for (const [attribute, property] of [
-            ['align', 'text-align'],
-            ['valign', 'vertical-align'],
-            ['bgcolor', 'background-color'],
-        ]) {
-            const value = element.getAttribute(attribute);
-            if (value) result.style.setProperty(property, value);
-        }
-        for (const property of Array.from(element.style))
-            result.style.setProperty(
-                property,
-                element.style.getPropertyValue(property),
-                element.style.getPropertyPriority(property),
-            );
-    }
-    return result;
-}

@@ -27,6 +27,8 @@ If the pasted cells form a rectangle, they stay selected, even in a separate tab
 
 For Markdown and YFM, source formatting after parsing overrides supported target properties; missing properties keep target values. New cells inherit formatting from the nearest original cell. New rows are data rows.
 
+On the first WYSIWYG save, legacy YFM cell alignment is written as `halign` and `valign`. Transform 5.0.1 ignores the old `bottom-center`, `middle-left`, `middle-center` and `middle-right` values. After saving, the viewer applies the alignment. For example, `align="bottom-center"` becomes `halign="center" valign="bottom"`.
+
 YFM keeps pasted blocks; Markdown joins inline content with spaces and keeps column alignment. New columns use the last column alignment. Unsupported formatting and custom metadata may be lost between table types. If content or growth is not supported, Paste tries a separate source table after the target, if the schema and parent allow it. Otherwise, the document stays unchanged. Separate tables prefer their source format.
 
 A cursor in a Markdown cell or a YFM cell with one paragraph also supports table paste. For example, pasting a 1×1 table with `x` at `ab|cd` replaces the whole cell with `x`. For a YFM cell with several blocks, select cells or touch every block with a text selection. In such cells, partial text selections keep ordinary paste. Code and mixed content also use ordinary paste.
@@ -55,6 +57,8 @@ The helper supports `table → row → cell` or `table → body → row → cell
 The helper keeps source cell attributes for the same cell type and uses schema defaults for new empty cells. It does not merge target formatting. For other table types, cell formatting comes from HTML through the destination cell's `parseDOM` rules. Selectors must match a standalone cell; rules with a parent context are skipped. Without a matching rule, default attributes apply. Content stays in ProseMirror nodes.
 
 Multiple sections, different header cell types and cell wrappers need a separate implementation. The underlying `tableMatrix` contract is internal, not a supported public API.
+
+For consumers upgrading to v16, the deep import `@gravity-ui/markdown-editor/_/extensions/yfm/YfmTable/matrix-html.js` no longer exports `mergeCellStyles`.
 
 ### Limits
 
