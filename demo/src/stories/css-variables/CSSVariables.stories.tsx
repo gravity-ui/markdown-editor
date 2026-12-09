@@ -20,7 +20,7 @@ export const Story: StoryObj<typeof component> = {
             control: {type: 'text'},
             description: 'Toolbar offset in sticky mode',
         },
-        '--g-md-toolbar-sticky-additional-offset': {
+        '--g-md-toolbar-sticky-top-gap': {
             control: {type: 'text'},
             description: 'Extra space above the sticky toolbar (8px by default, 0px removes it)',
         },

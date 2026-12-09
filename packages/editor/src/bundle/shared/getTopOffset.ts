@@ -1,16 +1,15 @@
 export function getTopOffset(elem: Element) {
     const TOOLBAR_HEIGHT = 36; //px
     const TOOLBAR_BOTTOM_OFFSET = 8; // px
-    const TOOLBAR_TOP_ADDITIONAL_OFFSET_VAR = '--g-md-toolbar-sticky-additional-offset';
+    const TOOLBAR_TOP_GAP_VAR = '--g-md-toolbar-sticky-top-gap';
     const TOOLBAR_TOP_OFFSET_VAR = '--g-md-toolbar-sticky-offset';
 
     const topOffsetValue =
         window.getComputedStyle(elem).getPropertyValue(TOOLBAR_TOP_OFFSET_VAR).trim() || '0px';
-    const topAdditionalOffsetValue =
-        window.getComputedStyle(elem).getPropertyValue(TOOLBAR_TOP_ADDITIONAL_OFFSET_VAR).trim() ||
-        '8px';
+    const topGapValue =
+        window.getComputedStyle(elem).getPropertyValue(TOOLBAR_TOP_GAP_VAR).trim() || '8px';
     const toolbarTopOffset =
-        calculateCSSNumberValue(topOffsetValue) + calculateCSSNumberValue(topAdditionalOffsetValue);
+        calculateCSSNumberValue(topOffsetValue) + calculateCSSNumberValue(topGapValue);
 
     return toolbarTopOffset + TOOLBAR_HEIGHT + TOOLBAR_BOTTOM_OFFSET;
 }
