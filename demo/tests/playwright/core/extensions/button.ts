@@ -84,7 +84,8 @@ export class ButtonBlock {
 
     async openSettings(block = this.blocks.first()) {
         await block.click();
-        await this.label.waitFor({state: 'visible'});
+        // The window focuses the label after it opens and would take the focus from another field.
+        await this.label.and(this.page.locator(':focus')).waitFor();
     }
 
     /** The theme root defines the variables, so a value set above it has no effect. */

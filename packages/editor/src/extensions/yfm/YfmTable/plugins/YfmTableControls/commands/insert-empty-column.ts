@@ -2,6 +2,7 @@ import {type Command, TextSelection} from '#pm/state';
 import {isEqual, uniqWith} from 'src/lodash';
 import {
     type CellPos,
+    MAX_COLSPAN,
     type RealCellPos,
     type TableCellRealDesc,
     TableDesc,
@@ -11,17 +12,21 @@ import {yfmTableCellType} from '../../../YfmTableSpecs';
 import {YfmTableAttr} from '../../../YfmTableSpecs/const';
 import {getCellBg} from '../utils';
 
+import {isValidCursor, setTableResultSelection} from './table-result';
+
 export type InsertEmptyColumnParams = {
     tablePos: number;
     colIndex: number;
     sourceColIndex?: number;
+    /** Sets the cursor across the changed strip. By default, keeps the existing behavior. */
+    cursorRow?: number;
 };
 
 export const insertEmptyColumn = (params: InsertEmptyColumnParams): Command => {
     return (state, dispatch) => {
         const table = state.doc.nodeAt(params.tablePos);
         const tableDesc = table && TableDesc.create(table)?.bind(params.tablePos);
-        if (!tableDesc) return false;
+        if (!tableDesc || !isValidCursor(params.cursorRow, tableDesc.rows)) return false;
 
         const colIdx = Math.min(Math.max(params.colIndex, 0), tableDesc.cols);
 
@@ -71,8 +76,10 @@ export const insertEmptyColumn = (params: InsertEmptyColumnParams): Command => {
             const td = yfmTableCellType(state.schema);
             for (const [rowIdx, colIdx] of uniqWith(incrementColspan, isEqual)) {
                 const cell = tableDesc.base.rowsDesc[rowIdx].cells[colIdx] as TableCellRealDesc;
+                const colspan = (cell.colspan ?? 1) + 1;
+                if (colspan > MAX_COLSPAN) return false;
                 const cellPos = tableDesc.getPosForCell(rowIdx, colIdx) as RealCellPos;
-                tr.setNodeAttribute(cellPos.from, 'colspan', cell.colspan! + 1);
+                tr.setNodeAttribute(cellPos.from, 'colspan', colspan);
             }
             for (const {pos, bg} of cellsToInsert) {
                 tr.insert(
@@ -81,11 +88,14 @@ export const insertEmptyColumn = (params: InsertEmptyColumnParams): Command => {
                 );
             }
 
-            const firstCell = cellsToInsert[0];
-            if (firstCell) {
-                tr.setSelection(TextSelection.near(tr.doc.resolve(firstCell.pos), 1));
+            if (params.cursorRow === undefined) {
+                const firstCell = cellsToInsert[0];
+                if (firstCell) {
+                    tr.setSelection(TextSelection.near(tr.doc.resolve(firstCell.pos), 1));
+                }
+            } else if (!setTableResultSelection(tr, params.tablePos, params.cursorRow, colIdx)) {
+                return false;
             }
-
             dispatch(tr.scrollIntoView());
         }
 

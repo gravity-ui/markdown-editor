@@ -1,3 +1,6 @@
+@use 'sass:map';
+@use 'sass:math';
+
 $bg-colors: (
     'gray-light': var(--g-color-base-neutral-light),
     'gray-medium': var(--g-color-base-neutral-medium),
@@ -19,6 +22,22 @@ $bg-colors: (
     'violet-heavy': var(--g-color-base-utility-heavy),
 );
 
+$heights: (
+    's': 236,
+    'm': 300,
+    'l': 420,
+);
+
+$widths: (
+    's': 740,
+    'm': 900,
+    'l': 1200,
+);
+
+// The image frame of the wide layout: half of the block and its full height, less the inset
+// of 8 px on both sides. Unitless for `aspect-ratio`.
+$image-insets: 16;
+
 .g-root {
     // Declared on every theme root, so a fixed theme resolves its own colors.
     @each $name, $color in $bg-colors {
@@ -28,6 +47,7 @@ $bg-colors: (
 
 .g-md-banner-plugin {
     $image: '#{&}__image';
+    $actions: '#{&}__actions';
 
     --_--padding: var(--g-md-banner-plugin-padding, var(--g-spacing-8, 32px));
     --_--image-padding: var(--g-md-banner-plugin-image-padding, var(--g-spacing-2, 8px));
@@ -37,8 +57,8 @@ $bg-colors: (
 
     position: relative;
 
-    // The parts of the block stack in the `text` column. The alignment of the text goes to
-    // `align-content` (vertical) and `justify-items` (horizontal).
+    // The parts of the block stack in the `text` column. The vertical alignment goes to
+    // `align-content`, the horizontal one to `text-align` and the place of the column.
     display: grid;
     align-content: start;
     grid-template-columns: [text] minmax(0, 1fr);
@@ -51,6 +71,8 @@ $bg-colors: (
     margin-inline: var(--g-md-banner-plugin-margin-inline, 0);
     padding: var(--_--padding);
 
+    text-align: start;
+
     border-radius: var(--g-border-radius-2xl, 16px);
     background-color: var(--_--bg-color, transparent);
 
@@ -60,32 +82,52 @@ $bg-colors: (
         }
     }
 
-    &_height_s {
-        --_--height: var(--g-md-banner-plugin-height-s, 236px);
+    @each $name, $height in $heights {
+        &_height_#{$name} {
+            --_--height: var(--g-md-banner-plugin-height-#{$name}, #{$height}px);
+            --_--image-ratio-height: var(
+                --g-md-banner-plugin-image-ratio-height-#{$name},
+                #{$height - $image-insets}
+            );
+        }
     }
 
-    &_height_m {
-        --_--height: var(--g-md-banner-plugin-height-m, 300px);
+    @each $name, $width in $widths {
+        &_width_#{$name} {
+            --_--width: var(--g-md-banner-plugin-width-#{$name}, #{$width}px);
+            --_--image-ratio-width: var(
+                --g-md-banner-plugin-image-ratio-width-#{$name},
+                #{math.div($width, 2) - $image-insets}
+            );
+        }
     }
 
-    &_height_l {
-        --_--height: var(--g-md-banner-plugin-height-l, 420px);
-    }
-
-    &_width_s {
-        --_--width: var(--g-md-banner-plugin-width-s, 740px);
-    }
-
-    &_width_m {
-        --_--width: var(--g-md-banner-plugin-width-m, 900px);
-    }
-
-    &_width_l {
-        --_--width: var(--g-md-banner-plugin-width-l, 1200px);
-    }
-
+    // A full-width block takes the proportion of the widest one.
     &_width_full {
         --_--width: none;
+        --_--image-ratio-width: var(
+            --g-md-banner-plugin-image-ratio-width-l,
+            #{math.div(map.get($widths, 'l'), 2) - $image-insets}
+        );
+    }
+
+    &_halign_center {
+        text-align: center;
+    }
+
+    // The lines keep the start alignment: the column takes the width of the widest part
+    // and moves to the end.
+    &_halign_end {
+        justify-content: end;
+        grid-template-columns: [text] minmax(0, max-content);
+    }
+
+    &_valign_center {
+        align-content: center;
+    }
+
+    &_valign_bottom {
+        align-content: end;
     }
 
     > * {
@@ -98,8 +140,29 @@ $bg-colors: (
         margin-block-end: 0;
     }
 
+    // Grid margins add up: with the 16 px margin of the text, the buttons stand 32 px below it.
+    // The image frame is not a block above the buttons.
+    > #{$actions}:not(:nth-child(1 of :not(#{$image}))) {
+        margin-block-start: var(--g-spacing-4, 16px);
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--g-spacing-1, 4px);
+    }
+
+    &_halign_center > #{$actions} {
+        justify-content: center;
+    }
+
+    // Half of the content box: the text ends one padding before the middle of the block.
     &:has(> #{$image}) {
-        grid-template-columns: [text] minmax(0, 1fr) [image] minmax(0, 1fr);
+        grid-template-columns: [text] minmax(0, 1fr) [image] minmax(0, 50%);
+    }
+
+    &_halign_end:has(> #{$image}) {
+        grid-template-columns: [image] minmax(0, 50%) [text] minmax(0, 1fr);
     }
 
     // The frame lies over the whole height of the block, with its own small inset.
@@ -118,6 +181,10 @@ $bg-colors: (
             --g-md-banner-image-plugin-border-radius,
             var(--g-border-radius-xl, 10px)
         );
+    }
+
+    &_halign_end > #{$image} {
+        inset-inline: 0 50%;
     }
 
     // Doubled class: the `background` shorthand of `.g-root` resets these in a fixed theme.
@@ -158,5 +225,121 @@ $bg-colors: (
         font: inherit;
 
         background-color: var(--_--bg-color, var(--g-color-base-background));
+    }
+}
+
+// The mobile version, by the width of the screen: the image stands above the text,
+// and the buttons take the XL size and the width of the text.
+
+@media (width < 600px) {
+    .g-md-banner-plugin {
+        $image: '#{&}__image';
+        $actions: '#{&}__actions';
+        // The side columns and the padding add up to the 16 px inset of the text. The image
+        // spans the columns and keeps its own inset from the edge of the block.
+        $side: var(--g-spacing-2, 8px);
+
+        reading-flow: source-order;
+
+        column-gap: 0;
+
+        padding: var(--g-spacing-4, 16px) var(--_--image-padding);
+
+        &,
+        &:has(> #{$image}),
+        &_halign_end:has(> #{$image}) {
+            grid-template-columns: $side [text] minmax(0, 1fr) $side;
+        }
+
+        &_halign_end {
+            grid-template-columns: $side [text] minmax(0, max-content) $side;
+        }
+
+        &:has(> #{$image}) {
+            padding-block-start: var(--_--image-padding);
+        }
+
+        > #{$image} {
+            position: relative;
+            inset: auto;
+
+            order: -1;
+            reading-order: -1;
+
+            grid-column: 1 / -1;
+
+            margin: 0 0 var(--g-spacing-6, 24px);
+
+            aspect-ratio: var(--_--image-ratio-width) / var(--_--image-ratio-height);
+        }
+
+        // The background keeps its size of the wide layout: the block shows the part of it
+        // that lay under the text, and clips the rest.
+        &_bg-image {
+            isolation: isolate;
+
+            overflow: clip;
+        }
+
+        // A full-width block has no wide size and keeps the cover.
+        &_bg-image:not(#{&}_width_full)::after {
+            position: absolute;
+            z-index: -2;
+            inset-block: 0;
+            inset-inline-start: 0;
+
+            width: var(--_--width);
+            min-width: 100%;
+
+            content: '';
+            pointer-events: none;
+
+            background: inherit;
+        }
+
+        &_bg-image#{&}_halign_end::after {
+            inset-inline: auto 0;
+        }
+
+        // In RTL the inline start of the layer is `right`.
+        &_bg-image#{&}_halign_center::after {
+            right: auto;
+            left: 50%;
+
+            translate: -50%;
+        }
+
+        // Two buttons share a row while their labels fit; three and more stack.
+        > #{$actions} {
+            gap: var(--g-spacing-4, 16px);
+
+            > .g-md-button-plugin {
+                --_--height: var(--g-md-button-plugin-height, 44px);
+                --_--padding: var(--g-md-button-plugin-padding, var(--g-spacing-6, 24px));
+                --_--padding-block: var(
+                    --g-md-button-plugin-padding-block,
+                    var(--g-spacing-3, 12px)
+                );
+                --_--border-radius: var(
+                    --g-md-button-plugin-border-radius,
+                    var(--g-border-radius-xl, 10px)
+                );
+                --_--font-size: var(
+                    --g-md-button-plugin-font-size,
+                    var(--g-text-body-2-font-size, 15px)
+                );
+                --_--line-height: var(
+                    --g-md-button-plugin-line-height,
+                    var(--g-text-body-2-line-height, 20px)
+                );
+
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+        }
+
+        > #{$actions}:has(> .g-md-button-plugin:nth-of-type(3)) {
+            flex-direction: column;
+        }
     }
 }

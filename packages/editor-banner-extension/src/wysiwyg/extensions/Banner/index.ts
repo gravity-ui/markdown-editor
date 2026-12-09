@@ -9,11 +9,16 @@ import {WBannerNodeView} from './BannerNodeView';
 import {BannerSpecs, bannerNodeName} from './BannerSpecs';
 import {insertBanner} from './commands';
 import {insertBannerAction} from './const';
+import {bannerImageWindow} from './plugins/BannerImageWindowPlugin';
+import {bannerLinePlugin} from './plugins/BannerLinePlugin';
+import {bannerSelectionPlugin} from './plugins/BannerSelectionPlugin';
 import {
+    bannerArrowKeymap,
     bannerKeymap,
     bannerTitleTooltipPlugin,
     bannerTooltipPlugin,
 } from './plugins/BannerTooltipPlugin';
+import {bannerInputPlugin} from './plugins/bannerInputPlugin';
 
 import '@gravity-ui/markdown-plugin-banner/styles.css';
 
@@ -26,8 +31,8 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
         .addNodeView(
             bannerImageTokenName,
             ({markupParser}) =>
-                (node, view, getPos) =>
-                    new WBannerImageNodeView(node, view, getPos, {
+                (node, view, getPos, decorations) =>
+                    new WBannerImageNodeView(node, view, getPos, decorations, {
                         ...options,
                         parser: markupParser,
                         fileUploadHandler: builder.context.get('fileUploadHandler'),
@@ -41,9 +46,14 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
         )
         .addPlugin(bannerTitleTooltipPlugin)
         .addPlugin(nodeUploadPlugin)
+        .addPlugin(bannerLinePlugin)
+        .addPlugin(bannerSelectionPlugin)
+        .addPlugin(bannerImageWindow.plugin)
+        .addPlugin(bannerInputPlugin, builder.Priority.Highest)
         .addAction(insertBannerAction, () => ({isEnable: insertBanner, run: insertBanner}))
         // Blocks inside the banner handle Tab first.
-        .addKeymap(bannerKeymap, builder.Priority.Low);
+        .addKeymap(bannerKeymap, builder.Priority.Low)
+        .addKeymap(bannerArrowKeymap, builder.Priority.High);
 };
 
 declare global {

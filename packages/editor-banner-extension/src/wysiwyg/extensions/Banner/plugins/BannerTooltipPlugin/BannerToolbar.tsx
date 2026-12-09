@@ -7,27 +7,36 @@ import {
     cn,
 } from '@gravity-ui/markdown-editor';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {
     type LinkParser,
     bannerBackground,
     bannerDimensions,
+    bannerLayout,
 } from '@gravity-ui/markdown-plugin-banner';
 import {ClipboardButton} from '@gravity-ui/uikit';
 
 import {i18n} from '../../../../../i18n';
 import {imageUploader} from '../../../../components/settings';
 import {uploadNodeFile} from '../../../../plugins/NodeUploadPlugin';
+import {buttonNodeType} from '../../../Button/ButtonSpecs';
 import {
     bannerBackgroundSources,
     removeBanner,
     setBannerBackground,
     setBannerDimension,
+    setBannerLayout,
+    toggleBannerButton,
+    toggleBannerPart,
 } from '../../commands';
 import type {BannerOptions} from '../../index';
+import {bannerParts} from '../../parts';
 
 import type {BackgroundControls} from './Settings/BackgroundField';
 import {BannerSettings} from './Settings/BannerSettings';
+import type {LayoutControls, PartsControls} from './Settings/SettingsFields';
+import {bannerSessionOf} from './utils';
 
 import './BannerToolbar.scss';
 
@@ -61,7 +70,20 @@ export function BannerToolbar({
     imageTypes,
     maxImageSize,
 }: BannerToolbarProps) {
+    const run = (command: Command) => command(view.state, view.dispatch, view);
     const uploadImage = fileUploadHandler && imageUploader(fileUploadHandler, parser);
+    const session = bannerSessionOf(block);
+    const parts: PartsControls = {
+        value: bannerParts(node, session.buttons),
+        onPartChange: (part, enabled) => run(toggleBannerPart(pos, part, enabled, session)),
+        onButtonChange: buttonNodeType(view.state.schema)
+            ? (index, enabled) => run(toggleBannerButton(pos, index, enabled, session))
+            : undefined,
+    };
+    const layout: LayoutControls = {
+        value: bannerLayout(node.attrs),
+        onChange: (name, value) => run(setBannerLayout(pos, name, value, session)),
+    };
     const background: BackgroundControls = {
         value: bannerBackground(node.attrs),
         parser,
@@ -98,6 +120,8 @@ export function BannerToolbar({
                         onChange={(name, value) =>
                             setBannerDimension(pos, name, value)(view.state, view.dispatch)
                         }
+                        parts={parts}
+                        layout={layout}
                         background={background}
                         onClose={hide}
                     />

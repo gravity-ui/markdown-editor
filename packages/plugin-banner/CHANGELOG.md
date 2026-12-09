@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.1.2](https://github.com/gravity-ui/markdown-editor/compare/markdown-plugin-banner-v0.1.1...markdown-plugin-banner-v0.1.2) (2026-12-08)
+
+
+### Features
+
+* **banner:** add the :::banner-actions block for the banner buttons ([#1618](https://github.com/gravity-ui/markdown-editor/issues/1618)) ([bfb3119](https://github.com/gravity-ui/markdown-editor/commit/bfb31197a97438f0941ae9b86dc0bbddee4aae85))
+* **banner:** keep buttons only in the banner actions ([#1276](https://github.com/gravity-ui/markdown-editor/issues/1276)) ([ad5e76f](https://github.com/gravity-ui/markdown-editor/commit/ad5e76ffcfc8c76efa44fb534430c18ef87b06f8))
+
+## [0.1.1](https://github.com/gravity-ui/markdown-editor/compare/markdown-plugin-banner-v0.1.0...markdown-plugin-banner-v0.1.1) (2026-12-06)
+
+
+### Features
+
+* **banner:** add the mobile layout and match the spacing to the mockup ([#1600](https://github.com/gravity-ui/markdown-editor/issues/1600)) ([4f29d94](https://github.com/gravity-ui/markdown-editor/commit/4f29d945011b94e65aefe6c11e70d74391e28465))
+* **banner:** align the banner content horizontally and vertically ([#1369](https://github.com/gravity-ui/markdown-editor/issues/1369)) ([407ea12](https://github.com/gravity-ui/markdown-editor/commit/407ea12405d17042ebf762c4aed183121f69ff51))
+* **banner:** turn the title, the description, the buttons and the image on and off ([#1303](https://github.com/gravity-ui/markdown-editor/issues/1303)) ([177c838](https://github.com/gravity-ui/markdown-editor/commit/177c838a6a24ecd5012fddbab7288ac1cebb3014))
+
 ## 0.1.0 (2026-11-30)
 
 

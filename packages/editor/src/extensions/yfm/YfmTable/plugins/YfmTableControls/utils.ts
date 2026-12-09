@@ -10,6 +10,33 @@ import {YfmTableAttr} from '../../YfmTableSpecs/const';
 
 import type {SelectedCellPos} from './plugins/dnd-plugin';
 
+export type RemoveRangeParams =
+    | {rangeIdx: number; range?: never}
+    | {range: {startIdx: number; endIdx: number}; rangeIdx?: never};
+
+export function resolveRemovalRange(
+    table: TableDesc,
+    axis: 'row' | 'column',
+    {range, rangeIdx}: RemoveRangeParams,
+) {
+    const size = axis === 'row' ? table.rows : table.cols;
+    if (size < 2) return null;
+    if (!range) {
+        const ranges = axis === 'row' ? table.getRowRanges() : table.getColumnRanges();
+        return ranges[rangeIdx];
+    }
+    if (
+        rangeIdx !== undefined ||
+        !Number.isInteger(range.startIdx) ||
+        !Number.isInteger(range.endIdx) ||
+        range.startIdx < 0 ||
+        range.startIdx > range.endIdx ||
+        range.endIdx >= size
+    )
+        return null;
+    return range;
+}
+
 export function getSelectedCellsForRows(
     tableDesc: TableDescBinded,
     range: TableRowRange,

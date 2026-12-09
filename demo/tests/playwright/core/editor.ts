@@ -15,8 +15,7 @@ type YfmTableActionKind =
     | 'add-row-before'
     | 'add-row-after'
     | 'header-toggle'
-    | 'row-cell-bg-open'
-    | 'column-cell-bg-open';
+    | 'cell-bg-open';
 
 type MarkdownEditorToolbarsLocators = Record<
     'main' | 'additional' | 'selection' | 'commandMenu',
@@ -41,6 +40,12 @@ class Colorify {
         this.mainToolbar = locators.toolbars.main;
         this.selectionToolbar = locators.toolbars.selection;
     }
+    getMarks(container?: Locator, color?: string) {
+        return (container ?? this.page.locator('.ProseMirror')).locator(
+            color ? `[data-color="${color}"]` : '.yfm-colorify',
+        );
+    }
+
     /**
      * Asserts that the main toolbar color button has the "default" qa attribute.
      */
@@ -78,11 +83,36 @@ class Image {
     protected readonly imageSettingsButton: Locator;
     protected readonly imageSettingsMenu: Locator;
     protected readonly image: Locator;
+    private readonly page: Page;
 
     constructor(page: Page) {
+        this.page = page;
         this.imageSettingsButton = page.getByTestId('g-md-image-settings-button');
         this.imageSettingsMenu = page.getByTestId('g-md-image-settings-menu');
         this.image = page.getByTestId('g-md-image');
+    }
+
+    getElement(container?: Locator) {
+        return (container ?? this.image).locator('img');
+    }
+
+    async startDrag() {
+        const image = this.getElement();
+        await image.scrollIntoViewIfNeeded();
+        const box = await image.boundingBox();
+        if (!box) throw new Error('Image must be visible');
+        const x = box.x + box.width / 2;
+        const y = box.y + box.height / 2;
+        await this.page.mouse.move(x, y);
+        await this.page.mouse.down();
+        await this.page.mouse.move(x + 30, y + 10, {steps: 6});
+    }
+
+    async dropInto(target: Locator) {
+        const box = await target.boundingBox();
+        if (!box) throw new Error('Drop target must be visible');
+        await this.page.mouse.move(box.x + 5, box.y + box.height / 2, {steps: 6});
+        await this.page.mouse.up();
     }
 
     async clickImageSettingsButton() {
@@ -181,8 +211,7 @@ class YfmTable {
             'duplicate-column': page.getByTestId('g-md-yfm-table-action-duplicate-column'),
             'remove-table': page.getByTestId('g-md-yfm-table-action-remove-table'),
             'header-toggle': page.getByTestId('g-md-yfm-table-row-header-toggle'),
-            'row-cell-bg-open': page.getByTestId('g-md-yfm-table-row-cell-bg'),
-            'column-cell-bg-open': page.getByTestId('g-md-yfm-table-column-cell-bg'),
+            'cell-bg-open': page.getByTestId('g-md-yfm-table-action-cell-bg'),
         };
         this.cellBgPaletteLocator = page.locator('.g-md-yfm-table-cell-bg-palette');
     }
@@ -207,6 +236,10 @@ class YfmTable {
         return (table || (await this.getTable()))
             .first()
             .locator('> tbody > tr > th, > tbody > tr > td');
+    }
+
+    getSelectedCells(table: Locator) {
+        return table.locator('.g-md-yfm-table-selected-cell');
     }
 
     async getRowButtons(_table?: Locator) {
@@ -271,9 +304,7 @@ class YfmTable {
     async openCellBgPalette(menuType: YfmTableCellMenuType) {
         const menu = this.cellMenus[menuType];
         await menu.waitFor({state: 'visible'});
-        const actionKey: YfmTableActionKind =
-            menuType === 'row' ? 'row-cell-bg-open' : 'column-cell-bg-open';
-        await menu.locator(this.cellMenuActions[actionKey]).hover({scroll: 'none'});
+        await this.getCellActionLocator(menuType, 'cell-bg-open').hover({scroll: 'none'});
         await this.cellBgPaletteLocator.waitFor({state: 'visible'});
     }
 
@@ -416,6 +447,7 @@ const DEFAULT_DELAY = 100;
 export class MarkdownEditorPage {
     readonly locators;
     readonly yfmTable;
+    readonly tableCellSelection;
     readonly colorify;
     readonly yfmNote;
     readonly image;
@@ -431,6 +463,7 @@ export class MarkdownEditorPage {
 
         this.locators = new MarkdownEditorLocators(page);
         this.yfmTable = new YfmTable(page, expect);
+        this.tableCellSelection = new TableCellSelection(page, expect);
         this.colorify = new Colorify(page, expect, this.locators);
         this.yfmNote = new YfmNote(page);
         this.image = new Image(page);
@@ -566,6 +599,18 @@ export class MarkdownEditorPage {
         const mode = value as MarkdownEditorMode | null;
         if (mode === 'wysiwyg' || mode === 'markup') return mode;
         throw new Error(`MarkdownEditorPage.getMode(): unknown editor mode "${mode}"`);
+    }
+
+    getWysiwygState() {
+        return this.page.evaluate(() => {
+            // @ts-expect-error Internal view is available in the demo.
+            const state = window.mdEditor._wysiwygView.state;
+            return {
+                doc: state.doc.toJSON(),
+                selection: state.selection.toJSON(),
+                selectedNode: state.doc.nodeAt(state.selection.from)?.toJSON(),
+            };
+        });
     }
 
     /**
@@ -901,7 +946,7 @@ export class MarkdownEditorPage {
             const clipboardData = new DataTransfer();
 
             for (const [key, value] of Object.entries(data)) {
-                clipboardData.setData(key, value);
+                if (value !== undefined) clipboardData.setData(key, value);
             }
 
             element.focus();
@@ -970,5 +1015,219 @@ export class MarkdownEditorPage {
         await this.focus();
         await this.locators.contenteditable.press('Meta+F');
         await this.searchPanel.waitForVisible();
+    }
+}
+
+class TableCellSelection {
+    readonly editor: Locator;
+    readonly tableWithoutControls: Locator;
+    readonly selectionButton: Locator;
+    readonly markdownCellButton: Locator;
+    readonly selectionMenu: Locator;
+    readonly scrollContainer: Locator;
+    private readonly page: Page;
+    private readonly expect: Expect;
+
+    constructor(page: Page, expect: Expect) {
+        this.page = page;
+        this.expect = expect;
+        this.editor = page.getByTestId('demo-md-editor');
+        this.tableWithoutControls = page.locator('.ProseMirror table:not(:has(> thead))').first();
+        this.selectionButton = page.getByTestId('g-md-yfm-table-cell-selection-btn');
+        this.markdownCellButton = page.locator('.table-cell-floating-button');
+        this.selectionMenu = page.getByTestId('g-md-yfm-table-cell-selection-menu');
+        this.scrollContainer = page.getByTestId('table-cell-selection-scroll');
+    }
+
+    getTable(kind: 'markdown' | 'yfm', index = 0) {
+        return this.page
+            .locator(
+                kind === 'markdown'
+                    ? '.ProseMirror table:has(> thead)'
+                    : '.ProseMirror .g-md-yfm-table-view',
+            )
+            .nth(index);
+    }
+
+    getCells(table: Locator) {
+        return table.locator(':scope > thead > tr > th, :scope > tbody > tr > td');
+    }
+
+    getNestedTable(table: Locator) {
+        return table.locator('table');
+    }
+
+    getInlineCode(cell: Locator) {
+        return cell.locator('code');
+    }
+
+    getSelectedCells(table: Locator) {
+        return table.locator('.g-md-table-selected-cell');
+    }
+
+    getBodyCells(table: Locator) {
+        return table.locator(':scope > tbody > tr > td');
+    }
+
+    async selectCells(from: Locator, to: Locator) {
+        await from.click();
+        await to.click({modifiers: ['Shift']});
+    }
+
+    async selectCell(cell: Locator) {
+        await cell.click({clickCount: 3});
+        await this.expect(cell).toHaveClass(/g-md-table-selected-cell/);
+    }
+
+    async clickCell(cell: Locator) {
+        await cell.click();
+        await this.expect
+            .poll(() =>
+                cell.evaluate((element) => {
+                    // @ts-expect-error Internal view is available in the demo.
+                    const view = window.mdEditor?._wysiwygView;
+                    if (!view) return false;
+                    const selection = view.state.selection;
+                    return (
+                        selection.toJSON().type === 'text' &&
+                        selection.from >= view.posAtDOM(element, 0) &&
+                        selection.to <= view.posAtDOM(element, element.childNodes.length)
+                    );
+                }),
+            )
+            .toBe(true);
+    }
+
+    async composeText(text: string, finish: 'commit' | 'cancel' = 'commit') {
+        const client = await this.page.context().newCDPSession(this.page);
+        await client.send('Input.imeSetComposition', {
+            text,
+            selectionStart: text.length,
+            selectionEnd: text.length,
+        });
+        if (finish === 'cancel') {
+            await client.send('Input.imeSetComposition', {
+                text: '',
+                selectionStart: 0,
+                selectionEnd: 0,
+            });
+        } else {
+            await client.send('Input.insertText', {text});
+        }
+        await client.detach();
+    }
+
+    async waitForSelectedText(text: string) {
+        await this.expect
+            .poll(() =>
+                this.page.evaluate(() => {
+                    // @ts-expect-error Internal view is available in the demo.
+                    const state = window.mdEditor?._wysiwygView?.state;
+                    return state?.doc.textBetween(state.selection.from, state.selection.to);
+                }),
+            )
+            .toBe(text);
+    }
+
+    async drag(from: Locator, to: Locator) {
+        await this.startDrag(from, to);
+        await this.page.mouse.up();
+    }
+
+    async startDrag(from: Locator, to: Locator) {
+        await from.scrollIntoViewIfNeeded();
+        const first = await from.boundingBox();
+        const last = await to.boundingBox();
+        if (!first || !last) throw new Error('Table cells must be visible');
+        await this.page.mouse.move(first.x + first.width / 2, first.y + first.height / 2);
+        await this.page.mouse.down();
+        await this.page.mouse.move(last.x + last.width / 2, last.y + last.height / 2, {steps: 6});
+    }
+
+    getSelectionAction(action: string) {
+        return this.selectionMenu.getByTestId(`g-md-yfm-table-action-${action}`);
+    }
+
+    getSelectionMenuItems() {
+        return this.selectionMenu.getByRole('menuitem');
+    }
+
+    getBackgroundSwatch(name: string) {
+        return this.page.getByRole('button', {name, exact: true});
+    }
+
+    getSelectedBackgroundSwatches() {
+        return this.page.locator('.g-md-yfm-table-cell-bg-palette button[aria-pressed="true"]');
+    }
+
+    async openSelectionMenu() {
+        await this.selectionButton.click();
+        await this.expect(this.selectionMenu).toBeVisible();
+    }
+
+    async openSelectionPalette() {
+        await this.openSelectionMenu();
+        // Scrolling closes the menu, even when Playwright scrolls during an animation retry.
+        await this.getSelectionAction('cell-bg').click({scroll: 'none'});
+        await this.expect(this.getBackgroundSwatch('No color')).toBeVisible();
+    }
+
+    async clearSelectedCells() {
+        await this.getSelectionAction('clear-cells').click({scroll: 'none'});
+    }
+
+    async scrollBy(top: number) {
+        await this.scrollContainer.evaluate((element, amount) => element.scrollBy(0, amount), top);
+    }
+
+    async scrollTableBy(table: Locator, left: number) {
+        await table.evaluate((element, amount) => element.scrollBy(amount, 0), left);
+    }
+
+    getSelectedStyles(cell: Locator) {
+        return cell.evaluate((element) => {
+            const normal = getComputedStyle(element);
+            const after = getComputedStyle(element, '::after');
+            return {
+                position: normal.position,
+                overflow: normal.overflow,
+                borderColor: normal.borderColor,
+                top: after.top,
+                bottom: after.bottom,
+                left: after.left,
+                right: after.right,
+                border: after.border,
+                borderRadius: after.borderRadius,
+                zIndex: after.zIndex,
+                pointerEvents: after.pointerEvents,
+            };
+        });
+    }
+
+    getCellText(cell: Locator) {
+        return cell.evaluate((element) => {
+            const content = element.cloneNode(true) as Element;
+            content
+                .querySelectorAll('.g-md-placeholder')
+                .forEach((placeholder) => placeholder.remove());
+            return content.textContent;
+        });
+    }
+
+    async getTextRect(cell: Locator) {
+        await cell.scrollIntoViewIfNeeded();
+        return cell.evaluate((element) => {
+            const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+            const text = walker.nextNode();
+            if (!text) throw new Error('Cell text is missing');
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            return range.getBoundingClientRect().toJSON() as {
+                left: number;
+                right: number;
+                top: number;
+                bottom: number;
+            };
+        });
     }
 }

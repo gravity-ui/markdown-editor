@@ -1,5 +1,6 @@
 packages:
   - 'demo'
+  - 'examples/*'
   - 'infra/*'
   - 'packages/*'
   - 'packages/viewer/tests/react19'

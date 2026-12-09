@@ -1,5 +1,22 @@
 # Changelog
 
+## [15.52.0](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-v15.51.0...markdown-editor-v15.52.0) (2026-12-08)
+
+
+### Features
+
+* disable insert and format actions where the schema does not accept their node or mark ([#1527](https://github.com/gravity-ui/markdown-editor/issues/1527)) ([9fc1399](https://github.com/gravity-ui/markdown-editor/commit/9fc139949accccd1c0e295d8c5966c0bff6525b2))
+* **tables:** copy, cut, paste and delete selected cells ([#1505](https://github.com/gravity-ui/markdown-editor/issues/1505)) ([c392708](https://github.com/gravity-ui/markdown-editor/commit/c3927086891f311122ace10b2ab4bc1443c53c12))
+* **wysiwyg:** add cell selection for Markdown and YFM tables ([#1256](https://github.com/gravity-ui/markdown-editor/issues/1256)) ([da95d99](https://github.com/gravity-ui/markdown-editor/commit/da95d999d1b53507ca9f4848ca9aa84f0e69bd57))
+* **YfmTable:** add controls for selected cells ([#1540](https://github.com/gravity-ui/markdown-editor/issues/1540)) ([73055ab](https://github.com/gravity-ui/markdown-editor/commit/73055ab44034cf8fae2d365b47bc1701b4098131))
+* **YfmTable:** add duplication and update removal icons ([#1590](https://github.com/gravity-ui/markdown-editor/issues/1590)) ([f5ef745](https://github.com/gravity-ui/markdown-editor/commit/f5ef7455750a56e732dd3c57275cf7068792dd52))
+* **YfmTable:** merge and split selected cells ([#1554](https://github.com/gravity-ui/markdown-editor/issues/1554)) ([d1b5568](https://github.com/gravity-ui/markdown-editor/commit/d1b5568afdc8008a3ada89a8af85f0eda42141a6))
+
+
+### Bug Fixes
+
+* **tables:** preserve cell selections during drag and table content on paste ([#1623](https://github.com/gravity-ui/markdown-editor/issues/1623)) ([621238d](https://github.com/gravity-ui/markdown-editor/commit/621238d9f8ea0e0afa9b8e07c7469e2d2b29d723))
+
 ## [15.51.0](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-v15.50.0...markdown-editor-v15.51.0) (2026-12-01)
 
 

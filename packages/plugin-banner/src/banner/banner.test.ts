@@ -10,7 +10,12 @@ import {
     buttonTokenName,
 } from '../index';
 
-import {bannerContentTokenName, bannerImageTokenName, bannerTitleTokenName} from './const';
+import {
+    bannerActionsTokenName,
+    bannerContentTokenName,
+    bannerImageTokenName,
+    bannerTitleTokenName,
+} from './const';
 import {bannerTitle} from './utils';
 
 const md = new MarkdownIt().use(bannerPlugin);
@@ -81,9 +86,9 @@ describe('Banner content Markdown', () => {
         expect(rendered).toContain('<p><a href="/page">Second</a></p>');
     });
 
-    it('should ignore content attributes and keep the following button inside the banner', () => {
+    it('should ignore content attributes and keep the following actions inside the banner', () => {
         const markup =
-            ':::banner\n:::banner-content{size="1"}\nDescription\n:::\n\n:button[Open](/page)\n:::';
+            ':::banner\n:::banner-content{size="1"}\nDescription\n:::\n\n:::banner-actions\n:button[Open](/page)\n:::\n:::';
         const tokens = new MarkdownIt().use(bannerPlugin).use(buttonPlugin).parse(markup, {});
         expect(tokens.map((token) => token.type)).toEqual([
             bannerOpen,
@@ -92,13 +97,12 @@ describe('Banner content Markdown', () => {
             'inline',
             'paragraph_close',
             `${bannerContentTokenName}_close`,
-            'paragraph_open',
-            'inline',
-            'paragraph_close',
+            `${bannerActionsTokenName}_open`,
+            buttonTokenName,
+            `${bannerActionsTokenName}_close`,
             bannerClose,
         ]);
         expect(tokens[1].attrs).toEqual([['class', 'g-md-banner-content-plugin']]);
-        expect(tokens[7].children?.map((token) => token.type)).toContain(buttonTokenName);
     });
 
     it('should preserve empty content tokens without rendering a container', () => {
@@ -181,8 +185,14 @@ describe('Banner image Markdown', () => {
         expect(md.render('::banner-image[Team](/team.png)')).toBe(
             '<div class="g-md-banner-plugin__image"><img class="g-md-banner-image-plugin" data-files-gallery-exclude="true" src="/team.png" alt="Team">\n</div>\n',
         );
-        expect(md.render(`::banner-image[Team](${scriptUrl})`)).toBe('');
     });
+
+    it.each(['::banner-image', `::banner-image[Team](${scriptUrl})`])(
+        'should render an empty frame for %s without an image',
+        (markup) => {
+            expect(md.render(markup)).toBe('<div class="g-md-banner-plugin__image"></div>\n');
+        },
+    );
 
     it('should render decorative images with an empty alternative text', () => {
         const [token] = md.parse('::banner-image{src="/team.png"}', {});
@@ -202,9 +212,23 @@ describe('Banner Markdown', () => {
     }
 
     it.each([
+        ['halign', 'center'],
+        ['halign', 'end'],
+        ['valign', 'center'],
+        ['valign', 'bottom'],
+    ])('should add a modifier and a data attribute for %s %s', (name, value) => {
+        const [token] = md.parse(`:::banner{${name}="${value}"}\n:::`, {});
+        expect(token.attrGet('class')).toBe(
+            `g-md-banner-plugin g-md-banner-plugin_height_s g-md-banner-plugin_width_m g-md-banner-plugin_${name}_${value}`,
+        );
+        expect(token.attrGet(`data-${name}`)).toBe(value);
+    });
+
+    it.each([
         [':::banner\n:::', 's', 'm'],
         [':::banner{width=full}\n:::', 's', 'full'],
         [":::banner{height='l'}\n:::", 'l', 'm'],
+        [':::banner{halign="start" valign="top"}\n:::', 's', 'm'],
     ])('should apply independent defaults for %j', (markup, height, width) => {
         expect(md.render(markup)).toBe(html(height, width));
     });
@@ -222,6 +246,7 @@ describe('Banner Markdown', () => {
         [':::banner{height="m" width="100%"}\n:::', 'm', 'm'],
         [':::banner{width="full" width="s"}\n:::', 's', 'm'],
         [':::banner{height="<script>alert(1)</script>"}\n:::', 's', 'm'],
+        [':::banner{halign="justify" valign="middle"}\n:::', 's', 'm'],
     ])('should use the default for an unsupported value in %j', (markup, height, width) => {
         expect(md.render(markup)).toBe(html(height, width));
     });
@@ -307,5 +332,38 @@ describe('Banner Markdown', () => {
     ])('should check the background image %j like a Markdown image', (address, expected) => {
         const [token] = md.parse(`:::banner{bg-image="${address}"}\n:::`, {});
         expect(token.attrGet('data-bg-image')).toBe(expected);
+    });
+});
+
+describe('Banner actions Markdown', () => {
+    const withButtons = new MarkdownIt().use(bannerPlugin).use(buttonPlugin);
+    const inActions = (markup: string) => `:::banner-actions\n${markup}\n:::`;
+
+    it('should render the buttons of the actions in one row', () => {
+        expect(withButtons.render(inActions(':button[One]\n:button[Two]'))).toMatch(
+            /^<div class="g-md-banner-plugin__actions">\n<a [^>]+>One<\/a><a [^>]+>Two<\/a><\/div>\n$/,
+        );
+    });
+
+    it('should keep the first three buttons and drop the rest of the actions', () => {
+        const tokens = withButtons.parse(
+            inActions(
+                'Press :button[One] **now** :button[Two]\n\n# Heading\n\n:button[Three] :button[Four]',
+            ),
+            {},
+        );
+        expect(
+            tokens.map(({type, content}) => (type === buttonTokenName ? content : type)),
+        ).toEqual([
+            `${bannerActionsTokenName}_open`,
+            'One',
+            'Two',
+            'Three',
+            `${bannerActionsTokenName}_close`,
+        ]);
+    });
+
+    it.each(['', 'Text'])('should render nothing for the actions %j', (content) => {
+        expect(withButtons.render(inActions(content))).toBe('');
     });
 });
