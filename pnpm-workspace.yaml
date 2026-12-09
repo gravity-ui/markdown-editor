@@ -22,14 +22,14 @@ catalogs:
   peer-diplodoc:
     '@diplodoc/color-extension': ^2.0.0
     '@diplodoc/cut-extension': ^2.0.0
-    '@diplodoc/file-extension': ^1.0.0
+    '@diplodoc/file-extension': ^1.0.1
     '@diplodoc/folding-headings-extension': ^1.0.0
-    '@diplodoc/html-extension': ^3.0.0
+    '@diplodoc/html-extension': ^3.0.1
     '@diplodoc/latex-extension': ^3.0.0
     '@diplodoc/mermaid-extension': ^3.0.0
     '@diplodoc/notes-extension': 1.0.0
-    '@diplodoc/page-constructor-extension': ^1.0.0
-    '@diplodoc/quote-link-extension': ^1.0.0
+    '@diplodoc/page-constructor-extension': ^1.1.0
+    '@diplodoc/quote-link-extension': ^1.0.1
     '@diplodoc/tabs-extension': ^4.0.0
     '@diplodoc/transform': ^5.0.1
 

@@ -9,7 +9,7 @@ pnpm add @gravity-ui/markdown-viewer-yfm-html-extension @gravity-ui/markdown-vie
 ```
 
 Requires React 18 or 19, MarkdownViewer `^0.1.0`, and the Diplodoc HTML
-extension `^3.0.0`.
+extension `^3.0.1`.
 
 ## Usage
 
