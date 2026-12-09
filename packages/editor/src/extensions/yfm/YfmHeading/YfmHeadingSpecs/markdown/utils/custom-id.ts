@@ -25,13 +25,6 @@ export const getCustomIds = (content: string) => {
 
 export const removeCustomId = (content: string) => stripCustomId(content, false);
 
-export const removeCustomIds = (token: Token) => {
-    token.content = removeCustomId(token.content);
-    token.children?.forEach((child, index) => {
-        child.content = stripCustomId(child.content, index > 0);
-    });
-};
-
 function stripCustomId(content: string, preserveLeadingSpace: boolean) {
     if (CUSTOM_ID_REGEXP.test(content)) {
         const text = content.replace(CUSTOM_ID_REGEXP, (match) => {
@@ -46,3 +39,10 @@ function stripCustomId(content: string, preserveLeadingSpace: boolean) {
 
     return content;
 }
+
+export const removeCustomIds = (token: Token) => {
+    token.content = removeCustomId(token.content);
+    token.children?.forEach((child, index) => {
+        child.content = stripCustomId(child.content, index > 0);
+    });
+};
