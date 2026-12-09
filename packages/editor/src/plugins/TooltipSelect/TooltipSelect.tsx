@@ -1,4 +1,4 @@
-import {useLayoutEffect, useRef, useState} from 'react';
+import {type Ref, useLayoutEffect, useRef, useState} from 'react';
 
 import {
     ArrowToggle,
@@ -7,9 +7,8 @@ import {
     Select,
     type SelectOptionGroupProps,
     type SelectOptionProps,
+    type SelectProps,
 } from '@gravity-ui/uikit';
-
-import {useBooleanState} from '../../react-utils';
 
 /** @deprecated */
 type TooltipButtonProps = {
@@ -17,6 +16,7 @@ type TooltipButtonProps = {
     domRef: HTMLElement | null;
     buttonTitle?: string;
     items?: SelectOptionProps[] | SelectOptionGroupProps[];
+    getOptionText?: SelectProps['getOptionText'];
     onUpdate: (s: string) => void;
     withSearch?: boolean;
 };
@@ -26,12 +26,12 @@ export const TooltipButton: React.FC<TooltipButtonProps> = ({
     domRef,
     buttonTitle = 'Settings',
     items,
+    getOptionText,
     onUpdate,
     withSearch,
     onOutsideClick,
 }) => {
     const [width, setWidth] = useState(0);
-    const [open, , , toggleOpen] = useBooleanState(false);
     const ref = useRef<HTMLButtonElement>(null);
 
     useLayoutEffect(() => {
@@ -53,14 +53,19 @@ export const TooltipButton: React.FC<TooltipButtonProps> = ({
             }}
         >
             <Select
-                onOpenChange={toggleOpen}
-                renderControl={() => (
-                    <Button ref={ref} view={'flat'}>
+                ref={ref}
+                renderControl={({open, ref: controlRef, triggerProps}) => (
+                    <Button
+                        {...triggerProps}
+                        ref={controlRef as Ref<HTMLButtonElement>}
+                        view="flat"
+                    >
                         {buttonTitle}
                         <ArrowToggle direction={open ? 'top' : 'bottom'} />
                     </Button>
                 )}
                 options={items}
+                getOptionText={getOptionText}
                 onUpdate={(v) => onUpdate(v[0])}
                 filterable={withSearch}
             />

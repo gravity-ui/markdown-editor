@@ -1,4 +1,4 @@
-import {Provider} from '@gravity-ui/uikit';
+import {Provider, TabProvider} from '@gravity-ui/uikit';
 import {type Root, createRoot} from 'react-dom/client';
 import {Simulate, act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -15,6 +15,7 @@ describe.each([
     const onSubmit = vi.fn();
     const onAttach = vi.fn();
     const onCancel = vi.fn();
+    const onHostTabChange = vi.fn();
 
     beforeEach(() => {
         vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -34,17 +35,19 @@ describe.each([
         await act(async () => {
             root.render(
                 <Provider>
-                    <Component
-                        onSubmit={onSubmit}
-                        onCancel={onCancel}
-                        onAttach={attach ? onAttach : undefined}
-                    />
+                    <TabProvider value="outer" onUpdate={onHostTabChange}>
+                        <Component
+                            onSubmit={onSubmit}
+                            onCancel={onCancel}
+                            onAttach={attach ? onAttach : undefined}
+                        />
+                    </TabProvider>
                 </Provider>,
             );
         });
     }
 
-    it('should switch from upload to link with the tabs', async () => {
+    it('should switch from upload to link independently of the host tabs', async () => {
         await render();
         const tabs = container.querySelectorAll<HTMLButtonElement>('[role="tab"]');
         expect(tabs).toHaveLength(2);
@@ -53,6 +56,7 @@ describe.each([
 
         await act(async () => tabs[1].click());
 
+        expect(onHostTabChange).not.toHaveBeenCalled();
         expect(tabs[1].getAttribute('aria-selected')).toBe('true');
         expect(container.querySelector('input[placeholder="https://"]')).not.toBeNull();
     });
