@@ -30,6 +30,7 @@ import './yfm-table-view.scss';
 type GetPos = () => number | undefined;
 type CellSelectionOptions = {
     cellSelectionEnabled: boolean;
+    cellBackgroundEnabled: boolean;
 };
 
 export const yfmTableView =
@@ -89,7 +90,9 @@ class YfmTableNewView implements NodeView {
                             selection={selection}
                             onOpen={this._onCellMenuOpen}
                             currentCellBg={currentCellBg}
-                            onCellBgChange={this._onCellBgChange}
+                            onCellBgChange={
+                                this._opts.cellBackgroundEnabled ? this._onCellBgChange : undefined
+                            }
                             onMergeCellsClick={
                                 mergeSelectedCells(this._view.state)
                                     ? this._onMergeCellsClick
@@ -233,15 +236,17 @@ class YfmTableNewView implements NodeView {
     private _onCellBgChange = (bg: string | null) =>
         this._runCellCommand(
             {event: 'selection-set-cell-bg', value: bg || 'no-color'},
-            (selection) =>
-                setCellBg({
+            (selection) => {
+                if (!this._opts.cellBackgroundEnabled) return false;
+                return setCellBg({
                     tablePos: selection.tablePos,
                     bg,
                     cells: selection.geometry.cellsInRect(selection.rect).map((cell) => ({
                         row: cell.rect.top,
                         col: cell.rect.left,
                     })),
-                }),
+                });
+            },
         );
 
     private _onMergeCellsClick = () =>

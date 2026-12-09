@@ -31,7 +31,7 @@ catalogs:
     '@diplodoc/page-constructor-extension': ^1.0.0
     '@diplodoc/quote-link-extension': ^1.0.0
     '@diplodoc/tabs-extension': ^4.0.0
-    '@diplodoc/transform': 5.0.1
+    '@diplodoc/transform': ^5.0.1
 
   peer-gravity:
     '@gravity-ui/components': 5.1.0

@@ -7,12 +7,14 @@ import {markup} from './markup';
 
 export function TableCellSelectionDemo({
     controls = true,
+    cellBackground = true,
     scrollHeight,
     enabled = true,
     initialMarkup = markup,
     viewWidth = 960,
 }: {
     controls?: boolean;
+    cellBackground?: boolean;
     scrollHeight?: number;
     enabled?: boolean;
     initialMarkup?: string;
@@ -24,12 +26,12 @@ export function TableCellSelectionDemo({
             wysiwygConfig: {
                 tableCellSelection: enabled,
                 extensionOptions: {
-                    yfmTable: {controls},
+                    yfmTable: {controls, cellBackground},
                     yfmConfigs: {mods: {'no-stripe-table': true}},
                 },
             },
         },
-        [controls, enabled, initialMarkup],
+        [controls, cellBackground, enabled, initialMarkup],
     );
 
     return (

@@ -263,6 +263,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
                     },
                     yfmTable: {
                         headerRows: true,
+                        cellBackground: true,
                         table_ignoreSplittersInBlockMath: true,
                         table_ignoreSplittersInInlineMath: true,
                     },

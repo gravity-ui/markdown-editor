@@ -21,7 +21,10 @@ const renderPreview: RenderPreview = ({getValue, md}) => {
         pluginConfiguration: {
             plugins: [{
                 id: 'editor-linkify',
-                plugin: (parser) => parser.linkify.set({fuzzyLink: md.fuzzyLink ?? true}),
+                plugin: (parser) => parser.linkify.set({
+                    fuzzyLink: md.fuzzyLink ?? true,
+                    urlAuth: md.urlAuth ?? true,
+                }),
             }],
         },
     }).result;

@@ -85,9 +85,14 @@ test.describe('Table cell controls @wysiwyg', () => {
         });
     }
 
-    test('should merge and split nested cells', async ({mount, editor, expectScreenshot}) => {
+    test('should merge and split nested cells without the background palette', async ({
+        mount,
+        editor,
+        expectScreenshot,
+    }) => {
         await mount(
             <TableCellSelection
+                cellBackground={false}
                 initialMarkup={'#|\n|| Outer |\n\n#|\n|| A | > | B | > ||\n|#\n\n||\n|#'}
             />,
         );
@@ -97,7 +102,6 @@ test.describe('Table cell controls @wysiwyg', () => {
         await controls.selectCells(cells.first(), cells.last());
         await controls.openSelectionMenu();
         await expect(controls.getSelectionMenuItems()).toHaveText([
-            'Background color',
             'Merge cells',
             'Split cells',
             'Add row before',

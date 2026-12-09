@@ -5,7 +5,20 @@ import type {Node} from '#pm/model';
 
 import {YfmTableAttr, YfmTableNode} from './const';
 
-export const YfmTableSerializerSpecs: ExtensionAuto = (builder) => {
+export type YfmTableSerializerOptions = {
+    /**
+     * Writes cell alignment as `::{align="..."}` instead of a content class.
+     * @default false
+     */
+    // TODO [MAJOR]: enable by default and remove newCellAlignSyntax.
+    newCellAlignSyntax?: boolean;
+};
+
+export const YfmTableSerializerSpecs: ExtensionAuto<YfmTableSerializerOptions> = (
+    builder,
+    options,
+) => {
+    const newCellAlignSyntax = options.newCellAlignSyntax === true;
     builder
         .addNodeSerializerSpec(YfmTableNode.Table, () => (state, node) => {
             state.ensureNewLine();
@@ -29,7 +42,9 @@ export const YfmTableSerializerSpecs: ExtensionAuto = (builder) => {
 
             tbody.forEach((trow) => {
                 const firstCellAttrs =
-                    rowspanStack[0] > 0 ? '' : serializeCellAttrs(trow.firstChild);
+                    newCellAlignSyntax && rowspanStack[0] > 0
+                        ? ''
+                        : serializeCellAttrs(trow.firstChild, newCellAlignSyntax);
                 state.write(`||${firstCellAttrs}`);
                 state.ensureNewLine();
                 state.write('\n');
@@ -49,12 +64,16 @@ export const YfmTableSerializerSpecs: ExtensionAuto = (builder) => {
                     }
 
                     if (colIndex > 0) {
-                        const cellAttrs = serializeCellAttrs(td);
+                        const cellAttrs = serializeCellAttrs(td, newCellAlignSyntax);
                         state.write(cellAttrs ? `|${cellAttrs}` : '|');
                         state.ensureNewLine();
                         state.write('\n');
                     }
                     state.renderContent(td);
+                    if (td.attrs[YfmTableAttr.CellAlign] && !newCellAlignSyntax) {
+                        state.write(`{.${td.attrs[YfmTableAttr.CellAlign]}}`);
+                        state.ensureNewLine();
+                    }
                     colIndex++;
 
                     if (isNumber(td.attrs[YfmTableAttr.Colspan])) {
@@ -105,13 +124,13 @@ export const YfmTableSerializerSpecs: ExtensionAuto = (builder) => {
         });
 };
 
-function serializeCellAttrs(node: Node | null): string {
+function serializeCellAttrs(node: Node | null, newCellAlignSyntax: boolean): string {
     const attrs: string[] = [];
     const cellBg = node?.attrs[YfmTableAttr.CellBg];
     const cellAlign = node?.attrs[YfmTableAttr.CellAlign];
 
     if (typeof cellBg === 'string') attrs.push(`bg="${escapeQuotedAttr(cellBg)}"`);
-    if (typeof cellAlign === 'string' && cellAlign) {
+    if (newCellAlignSyntax && typeof cellAlign === 'string' && cellAlign) {
         attrs.push(`align="${escapeQuotedAttr(cellAlign.replace(/^cell-align-/, ''))}"`);
     }
 
