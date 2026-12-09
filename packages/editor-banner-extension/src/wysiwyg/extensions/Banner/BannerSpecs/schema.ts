@@ -1,4 +1,5 @@
 import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import {BaseNode, headingNodeName} from '@gravity-ui/markdown-editor/specs';
 import {
     bannerActionsClassName,
     bannerActionsTokenName,
@@ -84,7 +85,10 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
 
     builder.addNodeSpec(bannerContentTokenName, () => ({
         group: 'block',
-        content: 'block+',
+        // The design allows only paragraphs and headings in the description.
+        content: builder.hasNodeSpec(headingNodeName)
+            ? `(${BaseNode.Paragraph} | ${headingNodeName})+`
+            : `${BaseNode.Paragraph}+`,
         isolating: true,
         placeholder: {
             content: placeholder?.[bannerContentTokenName] ?? (() => i18n('content-placeholder')),
