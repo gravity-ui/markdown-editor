@@ -179,6 +179,7 @@ Image URLs use `currentSrc` (absolute), then the HTML `src` value. Links use the
 | `resolveCustomItem(source)` | Create an item for a source with type `file`, or return `undefined` to skip it. |
 | `transformItem(item, source)` | Replace the final item, or return `null` to exclude it. |
 | `onLinkCopied(url)` | Called only after a successful copy, with the copied URL. |
+| `onOpenChange(open)` | Called with `true` when this gallery opens and `false` when it closes or is replaced. |
 
 For each HTML item, a standard item or `resolveCustomItem` result gets copy/download actions, then passes through `transformItem`. Resolver actions are kept. The transform result replaces the whole item.
 

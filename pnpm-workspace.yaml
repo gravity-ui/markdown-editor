@@ -33,7 +33,7 @@ catalogs:
     '@diplodoc/transform': 4.75.1
 
   peer-gravity:
-    '@gravity-ui/components': 5.0.0
+    '@gravity-ui/components': 5.1.0
     '@gravity-ui/page-constructor': ^7.0.0
     '@gravity-ui/uikit': ^8.3.0
 
@@ -64,4 +64,4 @@ catalogs:
     react-dom: ^19.0.0
 
 overrides:
-  '@gravity-ui/page-constructor>@gravity-ui/components': 5.0.0
+  '@gravity-ui/page-constructor>@gravity-ui/components': 5.1.0

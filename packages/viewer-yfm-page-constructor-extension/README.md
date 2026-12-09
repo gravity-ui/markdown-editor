@@ -10,7 +10,7 @@ pnpm add @gravity-ui/markdown-viewer-yfm-page-constructor-extension @gravity-ui/
 ```
 
 Requires React 18 or 19, MarkdownViewer `^0.1.0`, Page Constructor `^7.21.0 || ^9.0.0`,
-UIKit `^7.39.0 || ^8.0.0`, and the Diplodoc extension `^0.13.3`. Client and server builds
+UIKit `^8.3.0`, and the Diplodoc extension `^0.13.3`. Client and server builds
 must support dynamic imports and handle CSS imports.
 
 ## Usage

@@ -73,6 +73,21 @@ describe('FilesGallery', () => {
         expect(dialog?.textContent).toContain('2 / 2');
     });
 
+    it('should report when the gallery opens and closes', async () => {
+        const onOpenChange = vi.fn();
+        await render(
+            <MarkdownViewer html='<p>Text</p><img src="/image.png">'>
+                <FilesGallery onOpenChange={onOpenChange} />
+            </MarkdownViewer>,
+        );
+
+        await click('p');
+        expect(onOpenChange).not.toHaveBeenCalled();
+        await click('img');
+        await closeGallery();
+        expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+    });
+
     it.each([-1, 0, 2])('should keep an explicit tabindex of %s', async (tabIndex) => {
         const html = `<img src="/image.png" tabindex="${tabIndex}">`;
         await render(
