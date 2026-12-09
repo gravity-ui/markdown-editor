@@ -147,11 +147,22 @@ Exports in `package.json`:
 | `./wysiwyg/core` | WYSIWYG core, root editor package only |
 | `./pm/*`, `./cm/*` | ProseMirror and CodeMirror re-exports, root editor package only |
 
+## Extension packages
+
+- Files: `package.json`, `README.md`, `LICENSE`, `tsconfig.json`, `gulpfile.mjs`, `vitest.config.mjs`, `.prettierignore`.
+- `description`: `<Name> extension for @gravity-ui/markdown-editor`.
+- The editor peer starts at the first version that provides all imported APIs and supports the same peer dependencies. Use `workspace:^<min> || ^<major>.0.0` when both the current and upcoming majors work, or `workspace:^<major>.0.0` when the extension requires the upcoming major.
+- README: a requirements line, then `Installation`, `Usage` and, for code moved out of the editor, `Migration from @gravity-ui/markdown-editor`.
+- A new package is registered in `.release-please/config.json` with `initial-version`, in `.release-please/manifest.json` as `0.0.0`, in the `package` input of `.github/workflows/publish.yml` and in `eslint.config.mjs`.
+- `initial-version` is `1.0.0` for a stable API and `0.1.0` while the API is expected to change.
+- An extension moves out of the editor in one `feat!: move <Name> extension to its own package` pull request that also removes it and its toolbar items from the editor.
+
 ## Dependencies
 
 - A package that published code imports at runtime goes to `dependencies`, unless the application provides it.
 - A package that the application provides is a peer: React, UIKit, `@gravity-ui/components`, `markdown-it`, Diplodoc packages, and the editor or the viewer that an extension package extends.
 - A third-party package used only by the demo goes to `devDependencies` of `demo/package.json`.
+- A published workspace package used by the demo goes to `dependencies` of `demo/package.json`.
 
 ## Moving code
 
