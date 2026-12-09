@@ -301,7 +301,7 @@
     "@diplodoc/notes-extension": "^1.0.0",
     "@diplodoc/quote-link-extension": "^1.0.0",
     "@diplodoc/tabs-extension": "^4.0.0",
-    "@diplodoc/transform": "^5.0.0",
+    "@diplodoc/transform": "^5.0.1",
     "@gravity-ui/components": "^5.1.0",
     "@gravity-ui/uikit": "^8.3.0",
     "@hello-pangea/dnd": "^18.0.1",

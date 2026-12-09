@@ -69,8 +69,8 @@ catalogs:
       specifier: ^4.0.0
       version: 4.0.0
     '@diplodoc/transform':
-      specifier: 5.0.0
-      version: 5.0.0
+      specifier: 5.0.1
+      version: 5.0.1
   peer-gravity:
     '@gravity-ui/components':
       specifier: 5.1.0
@@ -189,7 +189,7 @@ importers:
         version: 1.0.0(markdown-it@15.0.3)(react@18.2.0)
       '@diplodoc/html-extension':
         specifier: catalog:peer-diplodoc
-        version: 3.0.0(@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@18.2.0))(markdown-it@15.0.3)(react@18.2.0)
+        version: 3.0.0(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(markdown-it@15.0.3)(react@18.2.0)
       '@diplodoc/latex-extension':
         specifier: catalog:peer-diplodoc
         version: 3.0.0(katex@0.16.47)(markdown-it@15.0.3)(react@18.2.0)
@@ -201,7 +201,7 @@ importers:
         version: 1.0.0(markdown-it@15.0.3)
       '@diplodoc/page-constructor-extension':
         specifier: catalog:peer-diplodoc
-        version: 1.0.0(@babel/runtime@7.29.2)(@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@18.2.0))(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(markdown-it@15.0.3)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
+        version: 1.0.0(@babel/runtime@7.29.2)(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(markdown-it@15.0.3)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
       '@diplodoc/quote-link-extension':
         specifier: catalog:peer-diplodoc
         version: 1.0.0(markdown-it@15.0.3)(react@18.2.0)
@@ -210,7 +210,7 @@ importers:
         version: 4.0.0(markdown-it@15.0.3)(react@18.2.0)
       '@diplodoc/transform':
         specifier: catalog:peer-diplodoc
-        version: 5.0.0(highlight.js@11.11.1)(react@18.2.0)
+        version: 5.0.1(highlight.js@11.11.1)(react@18.2.0)
       '@gravity-ui/components':
         specifier: catalog:peer-gravity
         version: 5.1.0(@gravity-ui/uikit@8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -246,7 +246,7 @@ importers:
         version: link:../packages/viewer-yfm-page-constructor-extension
       '@gravity-ui/page-constructor':
         specifier: catalog:peer-gravity
-        version: 9.0.0(@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@18.2.0))(@gravity-ui/uikit@8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(js-yaml@4.3.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0)
+        version: 9.0.0(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(@gravity-ui/uikit@8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(js-yaml@4.3.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0)
       '@gravity-ui/uikit':
         specifier: catalog:peer-gravity
         version: 8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
@@ -743,7 +743,7 @@ importers:
         version: 1.0.0(markdown-it@15.0.3)(react@18.2.0)
       '@diplodoc/html-extension':
         specifier: catalog:peer-diplodoc
-        version: 3.0.0(@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@18.2.0))(markdown-it@15.0.3)(react@18.2.0)
+        version: 3.0.0(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(markdown-it@15.0.3)(react@18.2.0)
       '@diplodoc/latex-extension':
         specifier: catalog:peer-diplodoc
         version: 3.0.0(katex@0.16.27)(markdown-it@15.0.3)(react@18.2.0)
@@ -764,7 +764,7 @@ importers:
         version: 1.2.0
       '@diplodoc/transform':
         specifier: catalog:peer-diplodoc
-        version: 5.0.0(highlight.js@11.11.1)(react@18.2.0)
+        version: 5.0.1(highlight.js@11.11.1)(react@18.2.0)
       '@gravity-ui/components':
         specifier: catalog:peer-gravity
         version: 5.1.0(@gravity-ui/uikit@8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -983,13 +983,13 @@ importers:
     devDependencies:
       '@diplodoc/page-constructor-extension':
         specifier: catalog:peer-diplodoc
-        version: 1.0.0(@babel/runtime@7.29.2)(@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@18.2.0))(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(markdown-it@15.0.3)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
+        version: 1.0.0(@babel/runtime@7.29.2)(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(markdown-it@15.0.3)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
       '@gravity-ui/markdown-editor':
         specifier: workspace:*
         version: link:../editor
       '@gravity-ui/page-constructor':
         specifier: catalog:peer-gravity
-        version: 9.0.0(@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@18.2.0))(@gravity-ui/uikit@8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(js-yaml@4.3.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0)
+        version: 9.0.0(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(@gravity-ui/uikit@8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(js-yaml@4.3.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0)
       '@gravity-ui/uikit':
         specifier: catalog:peer-gravity
         version: 8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
@@ -1142,7 +1142,7 @@ importers:
     devDependencies:
       '@diplodoc/html-extension':
         specifier: catalog:peer-diplodoc
-        version: 3.0.0(@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@18.2.0))(markdown-it@15.0.3)(react@18.2.0)
+        version: 3.0.0(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(markdown-it@15.0.3)(react@18.2.0)
       '@gravity-ui/markdown-viewer':
         specifier: workspace:*
         version: link:../viewer
@@ -1313,13 +1313,13 @@ importers:
     devDependencies:
       '@diplodoc/page-constructor-extension':
         specifier: catalog:peer-diplodoc
-        version: 1.0.0(@babel/runtime@7.29.2)(@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@18.2.0))(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(markdown-it@15.0.3)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
+        version: 1.0.0(@babel/runtime@7.29.2)(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(markdown-it@15.0.3)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
       '@gravity-ui/markdown-viewer':
         specifier: workspace:*
         version: link:../viewer
       '@gravity-ui/page-constructor':
         specifier: catalog:peer-gravity
-        version: 9.0.0(@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@18.2.0))(@gravity-ui/uikit@8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(js-yaml@4.3.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0)
+        version: 9.0.0(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(@gravity-ui/uikit@8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(js-yaml@4.3.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0)
       '@gravity-ui/uikit':
         specifier: catalog:peer-gravity
         version: 8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
@@ -2350,6 +2350,15 @@ packages:
 
   '@diplodoc/transform@5.0.0':
     resolution: {integrity: sha512-Mfb+6xEvhpxtb8Kf5nIBPolsHCr8b1ExgZLz7mSI/2UnFEhKbw5GdfzMhcNRlY2yZqQm7HlPqBGKMhEnKr2TeA==}
+    engines: {node: '>=24', npm: '>=11.5.1'}
+    peerDependencies:
+      highlight.js: ^10.0.3 || ^11
+    peerDependenciesMeta:
+      highlight.js:
+        optional: true
+
+  '@diplodoc/transform@5.0.1':
+    resolution: {integrity: sha512-WqrCyTES1BmQjmKOGBotgN3Wk1fVrCaYOL74Qa6ibJ4kMf9HLUnqeqfuUcD19pQ1GTaUQJjlriuvZFEw42Xi5g==}
     engines: {node: '>=24', npm: '>=11.5.1'}
     peerDependencies:
       highlight.js: ^10.0.3 || ^11
@@ -10799,13 +10808,13 @@ snapshots:
     transitivePeerDependencies:
       - react
 
-  '@diplodoc/html-extension@3.0.0(@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@18.2.0))(markdown-it@15.0.3)(react@18.2.0)':
+  '@diplodoc/html-extension@3.0.0(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(markdown-it@15.0.3)(react@18.2.0)':
     dependencies:
       '@diplodoc/directive': 1.0.0(markdown-it@15.0.3)
       markdown-it: 15.0.3
       parse5: 7.3.0
     optionalDependencies:
-      '@diplodoc/transform': 5.0.0(highlight.js@11.11.1)(react@18.2.0)
+      '@diplodoc/transform': 5.0.1(highlight.js@11.11.1)(react@18.2.0)
       react: 18.2.0
 
   '@diplodoc/latex-extension@3.0.0(katex@0.16.27)(markdown-it@15.0.3)(react@18.2.0)':
@@ -10843,12 +10852,12 @@ snapshots:
       '@diplodoc/directive': 1.0.0(markdown-it@15.0.3)
       markdown-it: 15.0.3
 
-  '@diplodoc/page-constructor-extension@1.0.0(@babel/runtime@7.29.2)(@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@18.2.0))(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(markdown-it@15.0.3)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)':
+  '@diplodoc/page-constructor-extension@1.0.0(@babel/runtime@7.29.2)(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(markdown-it@15.0.3)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)':
     dependencies:
       '@diplodoc/directive': 1.0.0(markdown-it@15.0.3)
-      '@diplodoc/transform': 5.0.0(highlight.js@11.11.1)(react@18.2.0)
+      '@diplodoc/transform': 5.0.1(highlight.js@11.11.1)(react@18.2.0)
       '@diplodoc/utils': 3.0.0(markdown-it@15.0.3)(react@18.2.0)
-      '@gravity-ui/page-constructor': 9.0.0(@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@18.2.0))(@gravity-ui/uikit@8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(js-yaml@4.3.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0)
+      '@gravity-ui/page-constructor': 9.0.0(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(@gravity-ui/uikit@8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(js-yaml@4.3.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0)
       '@gravity-ui/uikit': 8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
       cheerio: 1.2.0
       js-yaml: 4.3.2
@@ -10894,14 +10903,14 @@ snapshots:
 
   '@diplodoc/themes@1.2.0': {}
 
-  '@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@18.2.0)':
+  '@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@19.3.1)':
     dependencies:
-      '@diplodoc/cut-extension': 2.0.0(markdown-it@15.0.3)(react@18.2.0)
+      '@diplodoc/cut-extension': 2.0.0(markdown-it@15.0.3)(react@19.3.1)
       '@diplodoc/directive': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/file-extension': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/notes-extension': 1.0.0(markdown-it@15.0.3)
-      '@diplodoc/tabs-extension': 4.0.0(markdown-it@15.0.3)(react@18.2.0)
-      '@diplodoc/utils': 3.0.0(markdown-it@15.0.3)(react@18.2.0)
+      '@diplodoc/tabs-extension': 4.0.0(markdown-it@15.0.3)(react@19.3.1)
+      '@diplodoc/utils': 3.0.0(markdown-it@15.0.3)(react@19.3.1)
       '@mdit/plugin-tasklist': 1.1.4(markdown-it@15.0.3)
       '@types/lodash': 4.17.28
       '@types/sanitize-html': 2.16.2
@@ -10930,14 +10939,14 @@ snapshots:
     transitivePeerDependencies:
       - react
 
-  '@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@19.3.1)':
+  '@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0)':
     dependencies:
-      '@diplodoc/cut-extension': 2.0.0(markdown-it@15.0.3)(react@19.3.1)
+      '@diplodoc/cut-extension': 2.0.0(markdown-it@15.0.3)(react@18.2.0)
       '@diplodoc/directive': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/file-extension': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/notes-extension': 1.0.0(markdown-it@15.0.3)
-      '@diplodoc/tabs-extension': 4.0.0(markdown-it@15.0.3)(react@19.3.1)
-      '@diplodoc/utils': 3.0.0(markdown-it@15.0.3)(react@19.3.1)
+      '@diplodoc/tabs-extension': 4.0.0(markdown-it@15.0.3)(react@18.2.0)
+      '@diplodoc/utils': 3.0.0(markdown-it@15.0.3)(react@18.2.0)
       '@mdit/plugin-tasklist': 1.1.4(markdown-it@15.0.3)
       '@types/lodash': 4.17.28
       '@types/sanitize-html': 2.16.2
@@ -11408,10 +11417,10 @@ snapshots:
     optionalDependencies:
       react: 19.3.1
 
-  '@gravity-ui/page-constructor@9.0.0(@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@18.2.0))(@gravity-ui/uikit@8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(js-yaml@4.3.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0)':
+  '@gravity-ui/page-constructor@9.0.0(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(@gravity-ui/uikit@8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(js-yaml@4.3.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0)':
     dependencies:
       '@bem-react/classname': 1.8.0
-      '@diplodoc/transform': 5.0.0(highlight.js@11.11.1)(react@18.2.0)
+      '@diplodoc/transform': 5.0.1(highlight.js@11.11.1)(react@18.2.0)
       '@gravity-ui/components': 5.1.0(@gravity-ui/uikit@8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
       '@gravity-ui/dynamic-forms': 6.1.0(@gravity-ui/uikit@8.3.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(final-form@4.20.10)(react-dom@18.2.0(react@18.2.0))(react-final-form@6.5.9(final-form@4.20.10)(react@18.2.0))(react-is@18.3.1)(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
       '@gravity-ui/i18n': 1.8.0
