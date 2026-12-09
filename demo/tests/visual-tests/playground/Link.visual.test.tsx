@@ -224,6 +224,48 @@ test.describe('Link', () => {
         });
     });
 
+    test.describe('closing an existing link popup by clicking outside', () => {
+        test.beforeEach(async ({editor, page}) => {
+            await editor.fill('[ab](https://example.com)');
+            await editor.press('Home');
+            await editor.press('ArrowRight');
+
+            await expect(page.getByRole('textbox', {name: 'Link address'})).toBeVisible();
+            await expect(page.locator('.playground__pm-selection')).toHaveText(
+                /CursorSelection\s*Cursor: 2$/,
+            );
+        });
+
+        test('should move the cursor to the end of the link when the URL changes @wysiwyg', async ({
+            editor,
+            page,
+        }) => {
+            const address = page.getByRole('textbox', {name: 'Link address'});
+            await address.fill('https://example.org');
+            await page.getByRole('button', {name: 'More actions'}).click();
+
+            await expect(address).toBeHidden();
+            await expect(editor.getBySelectorInContenteditable('a')).toHaveAttribute(
+                'href',
+                'https://example.org',
+            );
+            await expect(page.locator('.playground__pm-selection')).toHaveText(
+                /CursorSelection\s*Cursor: 3$/,
+            );
+        });
+
+        test('should keep the cursor in place when the URL is unchanged @wysiwyg', async ({
+            page,
+        }) => {
+            await page.getByRole('button', {name: 'More actions'}).click();
+
+            await expect(page.getByRole('textbox', {name: 'Link address'})).toBeHidden();
+            await expect(page.locator('.playground__pm-selection')).toHaveText(
+                /CursorSelection\s*Cursor: 2$/,
+            );
+        });
+    });
+
     test('should save new link on outside click when url is filled @wysiwyg', async ({
         browserName,
         editor,

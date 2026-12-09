@@ -200,8 +200,7 @@ class SelectionTooltip implements PluginView {
             return;
         }
 
-        const attrs = this.getMarkAttrs();
-        if (attrs?.[LinkAttr.IsPlaceholder] || url !== attrs?.[LinkAttr.Href]) {
+        if (url !== this.getMarkAttrs()?.[LinkAttr.Href]) {
             this.changeAttrs({href: url});
         }
         this.hideTooltip();
