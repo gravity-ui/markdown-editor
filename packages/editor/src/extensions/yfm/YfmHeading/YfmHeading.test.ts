@@ -1,6 +1,6 @@
 import {builders} from 'prosemirror-test-builder';
 import dd from 'ts-dedent';
-import {describe, it} from 'vitest';
+import {describe, expect, it} from 'vitest';
 
 import {parseDOM} from '../../../../tests/parse-dom';
 import {createMarkupChecker} from '../../../../tests/sameMarkup';
@@ -115,6 +115,17 @@ describe('Heading extension', () => {
     });
 
     describe('custom heading IDs', () => {
+        // FIXME: Transform 5.0.1 leaves extra spaces when it removes a non-final heading ID.
+        it.fails.each([
+            ['# {#id} Title', '# Title {#id}'],
+            ['# a {#x} **b**', '# a **b** {#x}'],
+        ])('should preserve spacing across two saves of %s', (source, expected) => {
+            const first = serializer.serialize(parser.parse(source));
+            const second = serializer.serialize(parser.parse(first));
+
+            expect([first, second]).toEqual([expected, expected]);
+        });
+
         it('should parse id with dots', () => {
             const markup = dd`
             ## Heading2 {#heading.two}

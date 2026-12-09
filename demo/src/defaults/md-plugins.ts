@@ -50,7 +50,7 @@ export function getPlugins(
     {directiveSyntax, fuzzyLink = true, urlAuth = true, ...options}: GetPluginsOptions = {},
     extraPlugins: readonly ConfiguredPlugin[] = [],
 ): ConfiguredPlugin[] {
-    const plugins: ConfiguredPlugin[] = [
+    return [
         {
             id: 'yfm-anchors',
             plugin: (md, opts) => anchors(md, {...opts, transformLink: (url) => url}),
@@ -90,7 +90,7 @@ export function getPlugins(
                 },
             }),
         },
-        {id: 'yfm-video', plugin: (md) => video(md)},
+        {id: 'yfm-video', plugin: video},
         {
             id: 'yfm-table',
             plugin: (md, opts) => yfmTable(md, {...opts, ...options}),
@@ -98,7 +98,7 @@ export function getPlugins(
         {id: 'banner', plugin: bannerPlugin},
         {id: 'button', plugin: buttonPlugin},
         {id: 'emoji', plugin: (md) => md.use(emoji, {defs: emojiDefs})},
-        {id: 'checkbox', plugin: (md) => checkbox(md)},
+        {id: 'checkbox', plugin: checkbox},
         {
             id: 'color',
             plugin: (md) =>
@@ -131,6 +131,7 @@ export function getPlugins(
             id: 'html',
             plugin: yfmHtmlBlock({
                 bundle: false,
+                // The runtime reads the iframe document to resize it and follow anchors.
                 sandbox: 'allow-same-origin',
                 runtimeJsPath: YFM_HTML_BLOCK_RUNTIME,
                 head: `
@@ -147,11 +148,6 @@ export function getPlugins(
         {id: 'folding-headings', plugin: foldingHeadings({bundle: false})},
         ...extraPlugins,
         {id: 'line-numbers', plugin: lineNumbersPlugin},
+        {id: 'linkify-options', plugin: (md) => md.linkify.set({fuzzyLink, urlAuth})},
     ];
-
-    if (!fuzzyLink || !urlAuth) {
-        plugins.push({id: 'linkify-options', plugin: (md) => md.linkify.set({fuzzyLink, urlAuth})});
-    }
-
-    return plugins;
 }

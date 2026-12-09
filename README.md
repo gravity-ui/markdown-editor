@@ -20,7 +20,7 @@ npm install @gravity-ui/markdown-editor
 
 ### Required dependencies
 
-Please note that to start using the package, your project must also have the following installed: `@diplodoc/transform`, `react`, `react-dom`, `@gravity-ui/uikit`, `@gravity-ui/components`, `@hello-pangea/dnd`, `@tanstack/react-virtual`, `react-virtualized-auto-sizer`, `react-window` and some others. Check out the `peerDependencies` section of `package.json` for accurate information.
+Please note that to start using the package, your project must also have the following installed: `@diplodoc/transform`, `@diplodoc/color-extension@^2.0.0`, `@diplodoc/notes-extension@^1.0.0`, `react`, `react-dom`, `@gravity-ui/uikit`, `@gravity-ui/components`, `@hello-pangea/dnd`, `@tanstack/react-virtual`, `react-virtualized-auto-sizer`, `react-window` and some others. Check out the `peerDependencies` section of `package.json` for accurate information.
 
 ## Getting started
 

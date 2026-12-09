@@ -2,34 +2,45 @@
 
 ## How to Add Preview for Markup Mode
 
-Use the browser entry point of Transform 5 to render the editor's current Markdown. It sanitizes the HTML before the preview displays it. The editor calls `renderPreview` when the source changes.
+Use the browser entry point of Transform 5 to render the editor's current Markdown. It sanitizes the HTML before the preview displays it. The example waits 200 ms after the last edit before rendering the document.
 
 ```tsx
+import {useEffect, useState} from 'react';
 import transform from '@diplodoc/transform/browser';
-import {MarkdownEditorView, type RenderPreview, useMarkdownEditor} from '@gravity-ui/markdown-editor';
+import {MarkdownEditorView, type RenderPreview, type RenderPreviewParams, useMarkdownEditor} from '@gravity-ui/markdown-editor';
 import {YfmStaticView} from '@gravity-ui/markdown-editor/view';
 
 import '@diplodoc/transform/styles';
 
-const renderPreview: RenderPreview = ({getValue, md}) => {
-    const source = getValue();
-    const {html} = transform(source, {
-        allowHTML: md.html,
-        breaks: md.breaks,
-        linkify: md.linkify,
-        linkifyTlds: md.linkifyTlds,
-        pluginConfiguration: {
-            plugins: [{
-                id: 'editor-linkify',
-                plugin: (parser) => parser.linkify.set({
-                    fuzzyLink: md.fuzzyLink ?? true,
-                    urlAuth: md.urlAuth ?? true,
-                }),
-            }],
-        },
-    }).result;
+function Preview({source, md}: {source: string; md: RenderPreviewParams['md']}) {
+    const [html, setHtml] = useState('');
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            const {result} = transform(source, {
+                allowHTML: md.html,
+                breaks: md.breaks,
+                linkify: md.linkify,
+                linkifyTlds: md.linkifyTlds,
+                pluginConfiguration: {
+                    plugins: [{
+                        id: 'editor-linkify',
+                        plugin: (parser) => parser.linkify.set({
+                            fuzzyLink: md.fuzzyLink ?? true,
+                            urlAuth: md.urlAuth ?? true,
+                        }),
+                    }],
+                },
+            });
+            setHtml(result.html);
+        }, 200);
+        return () => clearTimeout(timer);
+    }, [source, md]);
+
     return <YfmStaticView html={html} mods={{'no-list-reset': true}} />;
-};
+}
+
+const renderPreview: RenderPreview = ({getValue, md}) => <Preview source={getValue()} md={md} />;
 
 export function Editor() {
     const editor = useMarkdownEditor({
@@ -37,7 +48,7 @@ export function Editor() {
         markupConfig: {renderPreview, splitMode: 'horizontal'},
     });
 
-    return <MarkdownEditorView editor={editor} />;
+    return <MarkdownEditorView editor={editor} stickyToolbar={false} />;
 }
 ```
 

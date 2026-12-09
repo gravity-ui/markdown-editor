@@ -20,7 +20,6 @@ describe('SplitModePreview', () => {
         await act(async () => root.unmount());
         container.remove();
         vi.useRealTimers();
-        vi.restoreAllMocks();
     });
 
     it('should sanitize HTML and preserve image dimensions from the Markdown plugin', async () => {
