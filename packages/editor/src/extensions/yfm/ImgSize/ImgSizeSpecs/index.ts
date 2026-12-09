@@ -4,11 +4,11 @@ import isNumber from 'is-number';
 import type {NodeSpec} from 'prosemirror-model';
 
 import type {ExtensionAuto} from '#core';
+import {formatImageDimensions} from 'src/utils/format-image-dimensions';
 
-import {ImageSpecs} from '../../../markdown/Image/ImageSpecs';
+import {ImageSpecs, imageToMarkdown} from '../../../markdown/Image/ImageSpecs';
 
 import {ImgSizeAttr, imageNodeName} from './const';
-import {imageToMarkdown, renderImgSizeExtra} from './utils';
 
 export {ImgSizeAttr};
 
@@ -71,7 +71,9 @@ export const ImgSizeSpecs: ExtensionAuto<ImgSizeSpecsOptions> = (builder, opts) 
         }),
     }));
 
-    builder.overrideNodeSerializerSpec(imageNodeName, () =>
-        imageToMarkdown({renderExtra: renderImgSizeExtra}),
-    );
+    const serializeImage = imageToMarkdown();
+    builder.overrideNodeSerializerSpec(imageNodeName, () => (state, node, parent, index) => {
+        serializeImage(state, node, parent, index);
+        state.write(formatImageDimensions(node.attrs));
+    });
 };

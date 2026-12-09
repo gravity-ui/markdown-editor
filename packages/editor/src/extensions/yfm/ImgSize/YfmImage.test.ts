@@ -58,11 +58,27 @@ describe('Image extension', () => {
     });
 
     it('should parse image with size', () => {
-        same('![](img3.png =200x100)', doc(p(img3())));
+        same('![](img3.png){width="200" height="100"}', doc(p(img3())));
     });
 
     it('should parse image with size, alt and title', () => {
-        same('![alt text 2](img4.png "title text 2" =400x300)', doc(p(img4())));
+        same('![alt text 2](img4.png "title text 2"){width="400" height="300"}', doc(p(img4())));
+    });
+
+    it.each([
+        ['200x100', '{width="200" height="100"}'],
+        ['50%x', '{width="50%"}'],
+        ['x100', '{height="100"}'],
+    ])('should migrate legacy size %s on save', (size, attributes) => {
+        const expected = `![alt](img.png "title")${attributes}`;
+        const saved = serializer.serialize(parser.parse(`![alt](img.png "title" =${size})`));
+        expect(saved).toBe(expected);
+        expect(serializer.serialize(parser.parse(saved))).toBe(expected);
+    });
+
+    it('should omit a nonnumeric width and quote a percentage height', () => {
+        const markup = '![](img.png){width="calc(50% - 10px)" height=25%}';
+        expect(serializer.serialize(parser.parse(markup))).toBe('![](img.png){height="25%"}');
     });
 
     it('should correctly parse width and height from HTML img element', () => {
