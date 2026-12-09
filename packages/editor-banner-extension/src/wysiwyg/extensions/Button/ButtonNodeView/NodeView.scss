@@ -1,6 +1,4 @@
 .g-md-button-nodeview {
-    --_--placeholder-opacity: 0.6;
-
     cursor: pointer;
 
     // A click selects the button in the editor; only the link of the rendered page is pressed.
@@ -8,7 +6,11 @@
         transform: none;
     }
 
+    // Without a box: Chrome takes a block inside a button as the edge of a paragraph and puts a line
+    // break in place of the last character removed between two such buttons.
     &__placeholder {
-        opacity: var(--_--placeholder-opacity);
+        display: contents;
+
+        color: color-mix(in sRGB, currentColor 60%, transparent);
     }
 }

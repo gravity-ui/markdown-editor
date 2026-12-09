@@ -1,5 +1,6 @@
 import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
 import {
+    bannerActionsTokenName,
     buttonAttrs,
     buttonClassName,
     buttonDefaults,
@@ -13,8 +14,8 @@ import {buttonLabel} from './utils';
 
 export const ButtonSchemaSpecs: ExtensionAuto = (builder) => {
     const placeholder = builder.context.get('placeholder')?.[buttonNodeName];
+    // Without a group, a button stands only where a content expression names it.
     builder.addNodeSpec(buttonNodeName, () => ({
-        group: 'inline',
         inline: true,
         atom: true,
         selectable: true,
@@ -30,6 +31,7 @@ export const ButtonSchemaSpecs: ExtensionAuto = (builder) => {
         parseDOM: [
             {
                 tag: `a.${buttonClassName}`,
+                context: `${bannerActionsTokenName}/`,
                 priority: 60,
                 getAttrs: (dom) => ({
                     ...buttonFromAttrs((name) => dom.getAttribute(name)),

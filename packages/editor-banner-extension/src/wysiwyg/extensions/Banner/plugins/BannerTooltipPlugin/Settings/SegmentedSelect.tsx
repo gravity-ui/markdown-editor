@@ -7,7 +7,6 @@ type SegmentedSelectProps<T extends string> = {
     value: T;
     options: readonly {value: T; label: string; icon: IconData}[];
     onUpdate: (value: T) => void;
-    disabled?: boolean;
     className?: string;
 };
 
@@ -16,7 +15,6 @@ export function SegmentedSelect<T extends string>({
     value,
     options,
     onUpdate,
-    disabled,
     className,
 }: SegmentedSelectProps<T>) {
     const select = (next: string) => onUpdate(next as T);
@@ -28,7 +26,6 @@ export function SegmentedSelect<T extends string>({
                     size="m"
                     aria-labelledby={labelId}
                     value={value}
-                    disabled={disabled}
                     onUpdate={select}
                 >
                     {options.map((option) => (

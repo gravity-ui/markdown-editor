@@ -1,4 +1,5 @@
 import type {ActionSpec, ExtensionDeps} from '../../../../core';
+import {canInsertImage} from '../../../markdown/Image/commands';
 
 import {type ImageWidgetDescriptorOpts, addWidget} from './widget';
 
@@ -6,10 +7,8 @@ export const addImageWidget: (
     deps: ExtensionDeps,
     opts: ImageWidgetDescriptorOpts,
 ) => ActionSpec = (deps, opts) => ({
-    isEnable: (state) => state.selection.empty,
+    isEnable: canInsertImage,
     run(state, dispatch) {
-        if (!state.selection.empty) return;
-
-        dispatch(addWidget(state.tr, deps, opts));
+        if (canInsertImage(state)) dispatch(addWidget(state.tr, deps, opts));
     },
 });

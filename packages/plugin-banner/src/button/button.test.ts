@@ -5,10 +5,15 @@ import {bannerPlugin, buttonAttrs, buttonFromAttrs, buttonPlugin} from '../index
 
 import {buttonDefaults, buttonTokenName, buttonViewColors} from './const';
 
-const md = new MarkdownIt({html: true}).use(buttonPlugin);
-const inlineTokens = (markup: string) => md.parseInline(markup, {})[0].children ?? [];
+const md = new MarkdownIt({html: true}).use(bannerPlugin).use(buttonPlugin);
+const inActions = (markup: string) => `:::banner-actions\n${markup}\n:::`;
 const openToken = (markup: string) =>
-    inlineTokens(markup).find((token) => token.type === buttonTokenName);
+    md.parse(inActions(markup), {}).find((token) => token.type === buttonTokenName);
+const inlineTokens = (markup: string) => md.parseInline(markup, {})[0].children ?? [];
+const renderRow = (markup: string) =>
+    md
+        .render(inActions(markup))
+        .match(/^<div class="g-md-banner-plugin__actions">\n(.*)<\/div>\n$/s)?.[1];
 const scriptUrl = ['javascript', 'alert(1)'].join(':');
 
 describe('Button Markdown', () => {
@@ -25,14 +30,29 @@ describe('Button Markdown', () => {
         expect(buttonFromAttrs((name) => attrs[name as keyof typeof attrs])).toEqual(model);
     });
     it('should render a button with defaults', () => {
-        expect(md.renderInline(':button[Read more](/page)')).toBe(
+        expect(renderRow(':button[Read more](/page)')).toBe(
             '<a class="g-md-button-plugin g-md-button-plugin_view_action g-md-button-plugin_color_standard" href="/page" data-view="action" data-color="standard">Read more</a>',
         );
     });
-    it('should keep the text around a button and between buttons', () => {
-        expect(md.render('Press :button[One] or :button[Two] now')).toMatch(
-            /^<p>Press <a [^>]+>One<\/a> or <a [^>]+>Two<\/a> now<\/p>\n$/,
+    it('should drop the text between the buttons of the actions', () => {
+        expect(renderRow('Press :button[One] or\n:button[Two] now')).toMatch(
+            /^<a [^>]+>One<\/a><a [^>]+>Two<\/a>$/,
         );
+    });
+    it.each([
+        ['outside a banner', (source: string) => source],
+        ['in a quote', (source: string) => `> ${source}`],
+        ['in a list', (source: string) => `- ${source}`],
+        ['in a heading', (source: string) => `# ${source}`],
+        [
+            'in the banner description',
+            (source: string) => `:::banner\n:::banner-content\n${source}\n:::\n:::`,
+        ],
+        ['in a paragraph of the banner', (source: string) => `:::banner\n${source}\n:::`],
+    ])('should leave a button outside the actions to Markdown %s', (_, wrap) => {
+        const html = md.render(wrap('Press :button[Go](/page){view="flat"} please'));
+        expect(html).toContain('Press :button<a href="/page">Go</a>{view=&quot;flat&quot;} please');
+        expect(html).not.toContain('g-md-button-plugin');
     });
     for (const [view, colors] of Object.entries(buttonViewColors)) {
         for (const color of colors) {
@@ -44,7 +64,7 @@ describe('Button Markdown', () => {
         }
     }
     it('should render the label as plain text', () => {
-        const html = md.renderInline(':button[**Bold** & <b>tag</b> \\] [pair]]');
+        const html = renderRow(':button[**Bold** & <b>tag</b> \\] [pair]]');
         expect(html).toContain('>**Bold** &amp; &lt;b&gt;tag&lt;/b&gt; ] [pair]</a>');
     });
     it.each([
@@ -55,10 +75,10 @@ describe('Button Markdown', () => {
         ':button(/page)',
         ':button{view="flat"}',
     ])('should render an empty link for the empty button %j', (markup) => {
-        expect(md.renderInline(`Before ${markup} After`)).toMatch(/^Before <a [^>]+><\/a> After$/);
+        expect(renderRow(markup)).toMatch(/^<a [^>]+><\/a>$/);
     });
     it('should protect links opened in a new tab', () => {
-        expect(md.renderInline(':button[Open](https://example.com){target="_blank"}')).toContain(
+        expect(renderRow(':button[Open](https://example.com){target="_blank"}')).toContain(
             'target="_blank" rel="noopener noreferrer"',
         );
     });
@@ -79,9 +99,7 @@ describe('Button Markdown', () => {
             parser
                 .use(bannerFirst ? bannerPlugin : buttonPlugin)
                 .use(bannerFirst ? buttonPlugin : bannerPlugin);
-            const tokens = parser
-                .parse(':::banner\n:button[One] :button[Two]\n:::', {})
-                .flatMap((token) => token.children ?? []);
+            const tokens = parser.parse(inActions(':button[One] :button[Two]'), {});
             expect(tokens.filter((token) => token.type === buttonTokenName)).toHaveLength(2);
         },
     );

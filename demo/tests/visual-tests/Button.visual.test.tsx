@@ -1,16 +1,26 @@
+import type {CSSProperties} from 'react';
+
 import {expect} from 'playwright/core';
 import {test} from 'playwright/core/extensions/button';
 
 import {ButtonStories} from './Button.helpers';
 
+const inBanner = (buttons: string) => `:::banner\n:::banner-actions\n${buttons}\n:::\n:::`;
+
+// Host sizes keep the screenshots of the story banners small.
+const compactBanners = {
+    '--g-md-banner-plugin-height-s': '0px',
+    '--g-md-banner-plugin-padding': 'var(--g-spacing-2)',
+} as CSSProperties;
+
 const singleButton = ':button[Кнопка](https://example.com){view="action" color="standard"}';
 
 const paragraphs = '\n\nТекст'.repeat(15);
-const withSpace = `${singleButton}${paragraphs}`;
+const withSpace = `${inBanner(singleButton)}${paragraphs}`;
 
 const scriptUrl = ['javascript', 'alert(1)'].join(':');
 
-const EXAMPLES_COUNT = 34;
+const EXAMPLES_COUNT = 28;
 
 const stateStyles = [
     ['action', 'standard'],
@@ -23,14 +33,19 @@ const stateStyles = [
     ['flat', 'gray'],
     ['flat', 'blue'],
 ] as const;
-const statesMarkup = stateStyles
-    .map(([view, color]) => `:button[Button](https://example.com){view="${view}" color="${color}"}`)
-    .join(' ');
+const stateButtons = stateStyles.map(
+    ([view, color]) => `:button[Button](https://example.com){view="${view}" color="${color}"}`,
+);
+const statesMarkup = [0, 3, 6]
+    .map((start) => inBanner(stateButtons.slice(start, start + 3).join(' ')))
+    .join('\n\n');
 
 test.describe('Button', () => {
     test('should take the colors from the theme @wysiwyg', async ({mount, button}) => {
         await mount(
-            <ButtonStories.Button initial={':button[Кнопка]{view="action" color="blue"}'} />,
+            <ButtonStories.Button
+                initial={inBanner(':button[Кнопка]{view="action" color="blue"}')}
+            />,
         );
         await expect(button.blocks).toHaveCount(1);
         await button.setThemeVariable('--g-color-base-info-heavy', 'rgb(100, 110, 120)');
@@ -43,7 +58,11 @@ test.describe('Button', () => {
         button,
         expectScreenshot,
     }) => {
-        await mount(<ButtonStories.Button width={500} />);
+        await mount(
+            <div style={compactBanners}>
+                <ButtonStories.Button width={500} />
+            </div>,
+        );
         await editor.assertMode('wysiwyg');
         await expect(button.blocks).toHaveCount(EXAMPLES_COUNT);
         expect(await button.getFilledBackgrounds()).not.toContain('rgba(0, 0, 0, 0)');
@@ -58,7 +77,11 @@ test.describe('Button', () => {
         wait,
         expectScreenshot,
     }) => {
-        await mount(<ButtonStories.Button width={560} />);
+        await mount(
+            <div style={compactBanners}>
+                <ButtonStories.Button width={560} />
+            </div>,
+        );
         await expect(button.blocks).toHaveCount(EXAMPLES_COUNT);
         const before = await button.getValues();
         await editor.switchMode('markup');
@@ -216,7 +239,7 @@ test.describe('Button', () => {
     }) => {
         await mount(
             <ButtonStories.Button
-                initial={`:button[Кнопка]{view="action" color="standard"} и текст${paragraphs}`}
+                initial={`${inBanner(':button[Кнопка]{view="action" color="standard"}')}${paragraphs}`}
                 width={440}
             />,
         );
@@ -225,6 +248,8 @@ test.describe('Button', () => {
         await editor.press('Control+Home');
         await editor.press('ArrowRight');
         await expect(button.selectedBlocks).toHaveCount(1);
+        await expect(button.settings).toBeVisible();
+        await expect(editor.locators.contenteditable).toBeFocused();
         await editor.press('Enter');
         await expect(button.label).toBeFocused();
         await page.keyboard.press('Tab');
@@ -263,6 +288,7 @@ test.describe('Button', () => {
         await expect(button.selectedBlocks).toHaveCount(0);
         await editor.press('Backspace');
         await expect(button.selectedBlocks).toHaveCount(1);
+        await expect(button.settings).toBeVisible();
         await editor.press('Backspace');
         await expect(button.blocks).toHaveCount(0);
     });

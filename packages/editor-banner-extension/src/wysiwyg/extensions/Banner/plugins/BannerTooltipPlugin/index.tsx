@@ -9,7 +9,7 @@ import {bannerNodeType} from '../../BannerSpecs';
 import {BannerTitleToolbar} from './BannerTitleToolbar';
 import {BannerToolbar, type BannerToolbarOptions} from './BannerToolbar';
 
-export {bannerKeymap} from './keymap';
+export {bannerArrowKeymap, bannerKeymap} from './keymap';
 
 class BannerTooltipView extends BaseTooltipPlugin.BaseTooltipPluginView {
     protected setCurrentNode(nodeType: NodeType) {

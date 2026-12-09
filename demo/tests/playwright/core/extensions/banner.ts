@@ -9,6 +9,7 @@ export class BannerBlock {
     readonly titleSizeButton: Locator;
     readonly titleColorButton: Locator;
     readonly content: Locator;
+    readonly actions: Locator;
     readonly selectionColorButton: Locator;
     readonly imageRemoveButton: Locator;
     readonly imagePlaceholder: Locator;
@@ -35,6 +36,7 @@ export class BannerBlock {
         this.titleSizeButton = titleToolbar.getByTestId('g-md-banner-title-size');
         this.titleColorButton = titleToolbar.getByRole('button', {name: 'Text color'});
         this.content = this.blocks.locator('.g-md-banner-content-plugin');
+        this.actions = this.blocks.locator('.g-md-banner-plugin__actions');
         this.selectionColorButton = page
             .getByTestId('g-md-toolbar-selection')
             .getByRole('button', {name: 'Text color'});
@@ -66,6 +68,10 @@ export class BannerBlock {
 
     toggle(name: string) {
         return this.settings.getByRole('switch', {name, exact: true});
+    }
+
+    async clickToggle(name: string) {
+        await this.settings.getByText(name, {exact: true}).click();
     }
 
     section(name: string) {

@@ -1205,20 +1205,13 @@ cell11
     });
 
     describe('cell-bg serialization', () => {
-        it('should serialize cell-bg on first cell (same line as ||)', () => {
-            const markup = dd`
-                #|
-                ||::{bg="info"}
-
-                cell11
-
-                ||
-                |#
-
-                
-                `.trimStart();
-
-            same(markup, doc(table(tbody(tr(td({[YfmTableAttr.CellBg]: 'info'}, p('cell11')))))));
+        it('should escape quotes and backslashes in the first cell background', () => {
+            const bg = String.raw`custom\name"blue`;
+            const escaped = String.raw`custom\\name\"blue`;
+            same(
+                `#|\n||::{bg="${escaped}"}\n\ncell11\n\n||\n|#\n\n`,
+                doc(table(tbody(tr(td({[YfmTableAttr.CellBg]: bg}, p('cell11')))))),
+            );
         });
 
         it('should serialize cell-bg on non-first cell (same line as |)', () => {

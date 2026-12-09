@@ -7,31 +7,34 @@ import {Button, Icon, Popup} from '@gravity-ui/uikit';
 
 import {i18n} from 'src/i18n';
 import {type BannerUploadLimits, ImageSource} from 'src/wysiwyg/components/settings';
+import type {NodeWindow} from 'src/wysiwyg/plugins/NodeWindowPlugin';
 import {closeOnTabOut, closeUnlessAnchor} from 'src/wysiwyg/utils/popup';
 
 const b = cn('banner-image-nodeview');
 
-const PLACEHOLDER_ICON_SIZE = 64;
+const PLACEHOLDER_ICON_SIZE = 118;
 const REMOVE_ICON_SIZE = 16;
 
 type BannerImageControlsProps = {
     image: string | null;
-    popupOpen: boolean;
+    popup: NodeWindow | undefined;
     limits: BannerUploadLimits;
     parser: LinkParser;
     upload?: (file: File, signal: AbortSignal) => Promise<boolean>;
-    onPopupOpenChange: (open: boolean) => void;
+    onOpen: () => void;
+    onClose: (reason?: string) => void;
     onLink: (address: string) => void;
     onRemove: () => void;
 };
 
 export function BannerImageControls({
     image,
-    popupOpen,
+    popup,
     limits,
     parser,
     upload,
-    onPopupOpenChange,
+    onOpen,
+    onClose,
     onLink,
     onRemove,
 }: BannerImageControlsProps) {
@@ -51,12 +54,7 @@ export function BannerImageControls({
         );
     }
 
-    const open = () => onPopupOpenChange(true);
-    const close = (reason?: string) => {
-        onPopupOpenChange(false);
-        if (reason !== 'outside-press') placeholder?.focus();
-    };
-    const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => closeOnTabOut(event, close);
+    const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => closeOnTabOut(event, onClose);
 
     return (
         <>
@@ -66,17 +64,24 @@ export function BannerImageControls({
                 className={b('placeholder')}
                 aria-label={i18n('image-add')}
                 aria-haspopup="dialog"
-                aria-expanded={popupOpen}
-                onClick={open}
+                aria-expanded={Boolean(popup)}
+                onClick={onOpen}
             >
-                <Icon data={Picture} size={PLACEHOLDER_ICON_SIZE} />
+                <Icon
+                    className={b('placeholder-icon')}
+                    data={Picture}
+                    size={PLACEHOLDER_ICON_SIZE}
+                />
             </button>
-            {popupOpen && placeholder && (
+            {popup && placeholder && (
                 <Popup
                     open
+                    returnFocus={false}
                     anchorElement={placeholder}
                     placement={['bottom', 'top']}
-                    onOpenChange={closeUnlessAnchor(placeholder, close)}
+                    // Floating UI moves the focus when the value changes from -1.
+                    initialFocus={popup.focus ? 0 : -1}
+                    onOpenChange={closeUnlessAnchor(placeholder, onClose)}
                 >
                     <dialog
                         open
@@ -91,7 +96,7 @@ export function BannerImageControls({
                             parser={parser}
                             upload={upload}
                             onLink={onLink}
-                            onClose={close}
+                            onClose={onClose}
                         >
                             {(file) => file}
                         </ImageSource>
