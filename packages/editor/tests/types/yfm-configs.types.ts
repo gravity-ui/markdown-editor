@@ -15,3 +15,10 @@ export function shouldAcceptSharedYfmPresetOptions(
 ) {
     builder.use(YfmSpecsPreset, options);
 }
+
+export function shouldRejectRemovedYfmConfigOptions(builder: ExtensionBuilder) {
+    // @ts-expect-error The specs no longer support disableAttrs.
+    builder.use(YfmConfigsSpecs, {disableAttrs: true});
+    // @ts-expect-error The preset no longer supports attrs.
+    builder.use(YfmSpecsPreset, {yfmConfigs: {attrs: {allowedAttributes: ['class']}}});
+}
