@@ -51,7 +51,7 @@ export const YfmTableParserSpecs: ExtensionAuto<YfmTableParserOptions> = (builde
     const {
         table_ignoreSplittersInBlockCode,
         table_ignoreSplittersInBlockMath,
-        table_ignoreSplittersInInlineCode = true,
+        table_ignoreSplittersInInlineCode,
         table_ignoreSplittersInInlineMath,
     } = options;
     /* eslint-enable camelcase */

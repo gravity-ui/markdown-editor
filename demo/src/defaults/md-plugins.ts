@@ -38,6 +38,7 @@ export const PAGE_CONSTRUCTOR_RUNTIME = 'extension:page-constructor';
 export type GetPluginsOptions = {
     directiveSyntax?: RenderPreviewParams['directiveSyntax'];
     fuzzyLink?: boolean;
+    urlAuth?: boolean;
 } & Pick<
     YfmTablePluginOptions,
     'table_ignoreSplittersInBlockMath' | 'table_ignoreSplittersInInlineMath'
@@ -46,7 +47,7 @@ export type GetPluginsOptions = {
 const notes = createNotesPlugin();
 
 export function getPlugins(
-    {directiveSyntax, fuzzyLink, ...options}: GetPluginsOptions = {},
+    {directiveSyntax, fuzzyLink = true, urlAuth = true, ...options}: GetPluginsOptions = {},
     extraPlugins: readonly ConfiguredPlugin[] = [],
 ): ConfiguredPlugin[] {
     const plugins: ConfiguredPlugin[] = [
@@ -73,7 +74,7 @@ export function getPlugins(
         {id: 'yfm-imsize', plugin: (md) => md.use(imsize, {enableInlineStyling: true})},
         {id: 'yfm-meta', plugin: meta},
         {id: 'yfm-monospace', plugin: monospace},
-        {id: 'yfm-notes', plugin: (md, opts) => notes(md, {...opts, notesAutotitle: true})},
+        {id: 'yfm-notes', plugin: (md, opts) => notes(md, {...opts, notesAutotitle: false})},
         {id: 'yfm-sup', plugin: sup},
         {
             id: 'yfm-tabs',
@@ -92,12 +93,7 @@ export function getPlugins(
         {id: 'yfm-video', plugin: (md) => video(md)},
         {
             id: 'yfm-table',
-            plugin: (md, opts) =>
-                yfmTable(md, {
-                    ...opts,
-                    table_ignoreSplittersInBlockMath: options.table_ignoreSplittersInBlockMath,
-                    table_ignoreSplittersInInlineMath: options.table_ignoreSplittersInInlineMath,
-                }),
+            plugin: (md, opts) => yfmTable(md, {...opts, ...options}),
         },
         {id: 'banner', plugin: bannerPlugin},
         {id: 'button', plugin: buttonPlugin},
@@ -105,7 +101,12 @@ export function getPlugins(
         {id: 'checkbox', plugin: (md) => checkbox(md)},
         {
             id: 'color',
-            plugin: (md) => md.use(colorPlugin, {escape: true, defaultClassName: colorClassName}),
+            plugin: (md) =>
+                md.use(colorPlugin, {
+                    escape: true,
+                    inline: false,
+                    defaultClassName: colorClassName,
+                }),
         },
         {id: 'ins', plugin: ins},
         {
@@ -148,8 +149,8 @@ export function getPlugins(
         {id: 'line-numbers', plugin: lineNumbersPlugin},
     ];
 
-    if (fuzzyLink === false) {
-        plugins.push({id: 'fuzzy-link', plugin: (md) => md.linkify.set({fuzzyLink: false})});
+    if (!fuzzyLink || !urlAuth) {
+        plugins.push({id: 'linkify-options', plugin: (md) => md.linkify.set({fuzzyLink, urlAuth})});
     }
 
     return plugins;

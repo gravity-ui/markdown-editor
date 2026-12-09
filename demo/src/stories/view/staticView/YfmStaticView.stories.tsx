@@ -14,7 +14,10 @@ export const Story: StoryObj<typeof YFMViewer> = {
     args: {
         html: transform(markup, {
             highlighter: previewHighlighter,
-            pluginConfiguration: {disable: ['underline', 'subscript']},
+            pluginConfiguration: {
+                disable: ['underline', 'subscript'],
+                options: {notes: {notesAutotitle: false}},
+            },
         }).result.html,
     },
 };

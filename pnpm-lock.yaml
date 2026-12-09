@@ -723,8 +723,8 @@ importers:
         specifier: catalog:ts
         version: 2.8.1
       uc.micro:
-        specifier: 1.0.6
-        version: 1.0.6
+        specifier: ^3.0.0
+        version: 3.0.0
       uuid:
         specifier: 14.0.3
         version: 14.0.3
@@ -9139,9 +9139,6 @@ packages:
   typograf@7.7.0:
     resolution: {integrity: sha512-VaUj5T5KjAeXVsGdSJsaKaxiPq/dC1WB+xo+Y0aclUQ+omBQvCejqCk3t5QEY8n0OnTRYvUiPd2/rod1KAQzxA==}
     engines: {node: '>= 4'}
-
-  uc.micro@1.0.6:
-    resolution: {integrity: sha512-8Y75pvTYkLJW2hWQHXxoqRgV7qb9B+9vFEtidML+7koHUFapnVJAZ6cKs+Qjz5Aw3aZWHMC6u0wJE3At+nSGwA==}
 
   uc.micro@3.0.0:
     resolution: {integrity: sha512-U3PppEkleoTnIfi8BozMx3yju3qc/L6SwqWo2Sw+54PX+PX0q9I+r1Um5HCmqD7n9VDX5/v3vQH/AjA6deDdtw==}
@@ -19023,8 +19020,6 @@ snapshots:
   typescript@5.9.3: {}
 
   typograf@7.7.0: {}
-
-  uc.micro@1.0.6: {}
 
   uc.micro@3.0.0: {}
 

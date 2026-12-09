@@ -1,12 +1,6 @@
+import {getCustomIds, removeCustomIds} from '@diplodoc/transform/plugins/anchors/custom-id';
 import type {MarkdownIt} from 'markdown-it';
 
-import {getCustomIds, removeCustomIds} from './utils/custom-id';
-
-/**
- * MarkdownIt plugin for parsing custom IDs in headings.
- * It replicates the logic of '@diplodoc/transform'.
- * @see https://github.com/diplodoc-platform/transform/blob/master/src/transform/plugins/anchors/index.ts
- */
 export const headingIdsPlugin = (md: MarkdownIt) => {
     md.core.ruler.push('heading-attrs', (state) => {
         const {tokens} = state;

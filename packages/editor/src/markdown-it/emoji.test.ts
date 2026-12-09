@@ -1,21 +1,12 @@
-import MarkdownIt from 'markdown-it';
+import * as upstream from 'markdown-it-emoji';
 import {describe, expect, it} from 'vitest';
 
 import emoji, {bare, light} from './emoji';
 
 describe('Emoji plugins', () => {
-    it('should render the full and light dictionaries with the native parser', () => {
-        expect(new MarkdownIt().use(emoji).renderInline(':smile:')).toBe('😄');
-        expect(new MarkdownIt().use(light).renderInline(':smile:')).toBe('😄');
-    });
-
-    it('should keep custom definitions, shortcuts and enabled names', () => {
-        const md = new MarkdownIt().use(bare, {
-            defs: {wave: '👋', smile: '😄'},
-            shortcuts: {wave: ['hi']},
-            enabled: ['wave'],
-        });
-
-        expect(md.renderInline(':wave: hi :smile:')).toBe('👋 👋 :smile:');
+    it('should export the full plugin by default and bare and light by name', () => {
+        expect(emoji).toBe(upstream.full);
+        expect(bare).toBe(upstream.bare);
+        expect(light).toBe(upstream.light);
     });
 });

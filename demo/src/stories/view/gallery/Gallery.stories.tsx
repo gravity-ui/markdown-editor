@@ -9,7 +9,9 @@ import '@diplodoc/file-extension/runtime/styles.css';
 
 export const Story: StoryObj<typeof ViewWithGallery> = {
     args: {
-        html: transform(galleryMarkup).result.html,
+        html: transform(galleryMarkup, {
+            pluginConfiguration: {options: {notes: {notesAutotitle: false}}},
+        }).result.html,
     },
 };
 Story.storyName = 'View gallery';

@@ -65,7 +65,6 @@ export function MarkdownViewerDemo({
         () =>
             transform(document.source, {
                 allowHTML: true,
-                enableMarkdownAttrs: true,
                 highlighter: previewHighlighter,
                 pluginConfiguration: {
                     ...previewPreset,

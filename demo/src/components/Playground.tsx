@@ -62,6 +62,7 @@ export type PlaygroundProps = {
     breaks?: boolean;
     linkify?: boolean;
     fuzzyLink?: boolean;
+    urlAuth?: boolean;
     linkifyTlds?: string | string[];
     placeholderOptions?: WysiwygPlaceholderOptions;
     sanitizeHtml?: boolean;
@@ -115,6 +116,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
         linkify,
         preserveEmptyRows,
         fuzzyLink,
+        urlAuth,
         linkifyTlds,
         sanitizeHtml,
         prepareRawMarkup,
@@ -164,6 +166,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
                 allowHTML={md.html}
                 linkify={md.linkify}
                 fuzzyLink={md.fuzzyLink}
+                urlAuth={md.urlAuth}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
                 needToSanitizeHtml={sanitizeHtml}
@@ -270,6 +273,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
                 html: allowHTML,
                 linkify,
                 fuzzyLink,
+                urlAuth,
                 linkifyTlds,
                 breaks: breaks ?? true,
             },
@@ -308,6 +312,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
             allowHTML,
             linkify,
             fuzzyLink,
+            urlAuth,
             linkifyTlds,
             breaks,
             splitModeOrientation,

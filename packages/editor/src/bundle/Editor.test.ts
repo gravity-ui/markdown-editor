@@ -207,11 +207,12 @@ function createEditorWithPreview(
 
 describe('EditorImpl: automatic links', () => {
     it.each([
-        {md: {linkify: true}, links: ['example.com', 'https://example.org']},
-        {md: {linkify: true, fuzzyLink: false}, links: ['https://example.org']},
+        {md: {linkify: true}, links: ['http://example.com', 'https://reader@example.org/doc']},
+        {md: {linkify: true, fuzzyLink: false}, links: ['https://reader@example.org/doc']},
+        {md: {linkify: true, urlAuth: false}, links: ['http://example.com', 'https://reader']},
         {md: {linkify: false, fuzzyLink: true}, links: []},
     ])('should respect $md for initial Markdown and pasted text', ({md, links}) => {
-        const source = 'example.com and https://example.org';
+        const source = 'example.com and https://reader@example.org/doc';
         const editor = createModeEditor({
             preset: 'default',
             md,
@@ -221,14 +222,14 @@ describe('EditorImpl: automatic links', () => {
                     builder.use(BaseSchemaSpecs, {}).use(LinkSpecs).use(Clipboard, {}),
             },
         }).wysiwygEditor;
-        const linkTexts = () =>
-            Array.from(editor.dom.querySelectorAll('a'), (link) => link.textContent);
+        const linkTargets = () =>
+            Array.from(editor.dom.querySelectorAll('a'), (link) => link.getAttribute('href'));
 
-        expect(linkTexts()).toEqual(links);
+        expect(linkTargets()).toEqual(links);
         editor.clear();
         dispatchPasteEvent(editor.view, {'text/plain': source});
         expect(editor.dom.textContent).toBe(source);
-        expect(linkTexts()).toEqual(links);
+        expect(linkTargets()).toEqual(links);
     });
 });
 

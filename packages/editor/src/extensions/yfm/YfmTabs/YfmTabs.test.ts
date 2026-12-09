@@ -228,6 +228,25 @@ describe('YfmTabs extension', () => {
         expect(serializer.serialize(tr.doc).split('\n')[0]).toBe('{% list tabs %}');
     });
 
+    it('should link tabs to their own panels across documents', () => {
+        let sequence = 0;
+        vi.mocked(Math.random).mockImplementation(() => ++sequence / 10);
+
+        const ids = new Set<string>();
+        for (let i = 0; i < 2; i++) {
+            const {tr} = applyCommand(EditorState.create({schema}), createYfmTabsCommand);
+            const tabsNode = tr.doc.child(0);
+            const tabNode = tabsNode.child(0).child(0);
+            const panel = tabsNode.child(1);
+
+            expect(tabNode.attrs['aria-controls']).toBe(panel.attrs.id);
+            expect(panel.attrs['aria-labelledby']).toBe(tabNode.attrs.id);
+            ids.add(tabNode.attrs.id);
+            ids.add(panel.attrs.id);
+        }
+        expect(ids.size).toBe(4);
+    });
+
     it('should omit a missing group after importing tabs from HTML', () => {
         const container = document.createElement('div');
         container.innerHTML = dd`

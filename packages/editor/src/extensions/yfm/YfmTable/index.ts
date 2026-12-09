@@ -38,8 +38,6 @@ export type YfmTableOptions = YfmTableSpecsOptions & {
     /**
      * Enables header rows functionality in table (toggle row as header, visual decoration).
      * The `controls` property must also be `true`.
-     *
-     * Available with @diplodoc/transform v4.75.0 or higher.
      * @default false
      */
     headerRows?: boolean;

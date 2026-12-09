@@ -35,7 +35,7 @@ const {doc, b, p, h, h1, h2, h3, h4, h5, h6} = builders<
     h6: {nodeType: headingNodeName, [YfmHeadingAttr.Id]: '', [YfmHeadingAttr.Level]: 6},
 });
 
-const {same} = createMarkupChecker({parser, serializer});
+const {same, parse} = createMarkupChecker({parser, serializer});
 
 describe('Heading extension', () => {
     it('should parse h1', () => {
@@ -73,6 +73,13 @@ describe('Heading extension', () => {
         same(
             '## Open the **next** chapter {#chapter}',
             doc(h2({[YfmHeadingAttr.Id]: 'chapter'}, 'Open the ', b('next'), ' chapter')),
+        );
+    });
+
+    it('should preserve a leading non-breaking space when removing a heading id', () => {
+        parse(
+            '## &#160;Before **bold** after {#id}',
+            doc(h2({[YfmHeadingAttr.Id]: 'id'}, '\u00a0Before ', b('bold'), ' after')),
         );
     });
 

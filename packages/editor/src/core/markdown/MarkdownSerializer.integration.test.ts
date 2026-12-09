@@ -334,6 +334,7 @@ describe('MarkdownSerializer production marks', () => {
                 {prefix: '中', prefixName: 'CJK text'},
                 {prefix: '🙂', prefixName: 'emoji'},
                 {prefix: '©', prefixName: 'copyright sign'},
+                {prefix: 'a\u166d', prefixName: 'U+166D'},
                 {prefix: 'A\u2028', prefixName: 'U+2028'},
                 {prefix: 'A\u2029', prefixName: 'U+2029'},
             ].map((prefixCase) => ({name, ...prefixCase})),
@@ -417,9 +418,8 @@ describe('MarkdownSerializer production marks', () => {
         const {doc, p, a, em, strong, s, parser, serializer} = createFixture();
         const mark = {italic: em, bold: strong, strike: s}[name];
         const input = doc(p(prefix, a(mark('B '))));
-        const expected = doc(p(prefix, a(mark('B'))));
 
-        expect(parser.parse(serializer.serialize(input))).toMatchNode(expected);
+        expect(parser.parse(serializer.serialize(input))).toMatchNode(input);
     });
 
     it('should keep a whitespace-only link inside emphasis', () => {

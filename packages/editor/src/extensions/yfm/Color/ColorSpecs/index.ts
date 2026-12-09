@@ -22,7 +22,9 @@ export const ColorSpecs: ExtensionAuto<ColorSpecsOptions> = (builder, opts) => {
     const {validateClassNameColorName, parseStyleColorValue} = opts;
 
     builder
-        .configureMd((md) => md.use(colorPlugin, {escape: true, defaultClassName: colorClassName}))
+        .configureMd((md) =>
+            md.use(colorPlugin, {escape: true, inline: false, defaultClassName: colorClassName}),
+        )
         .addMarkSpec(colorMarkName, () => ({
             attrs: {[colorMarkName]: {}},
             parseDOM: [

@@ -1,11 +1,5 @@
 declare const __VERSION__: string;
 
-declare module 'markdown-it-deflist' {
-    import type {MarkdownIt} from 'markdown-it';
-    declare const plugin: (md: MarkdownIt) => void;
-    export = plugin;
-}
-
 declare module 'markdown-it-mark' {
     import type {MarkdownIt} from 'markdown-it';
     declare const plugin: (md: MarkdownIt) => void;
@@ -22,11 +16,6 @@ declare module 'markdown-it-ins' {
     import type {MarkdownIt} from 'markdown-it';
     declare const plugin: (md: MarkdownIt) => void;
     export = plugin;
-}
-
-declare module 'uc.micro/categories/P/regex.js' {
-    const punctuation: RegExp;
-    export = punctuation;
 }
 
 declare module 'markdown-it-emoji' {

@@ -5,11 +5,8 @@ import hljs from 'highlight.js';
 export const previewHighlighter = createHighlightJsHighlighter(hljs);
 
 export const previewPreset: BrowserPluginConfiguration = {
-    disable: ['underline', 'subscript', 'footnotes', 'task-list'],
+    disable: ['footnotes', 'task-list'],
     options: {
-        cut: {directiveSyntax: 'disabled'},
-        notes: {directiveSyntax: 'disabled'},
-        tabs: {directiveSyntax: 'disabled'},
-        table: {table_ignoreSplittersInInlineCode: false},
+        notes: {notesAutotitle: false},
     },
 };

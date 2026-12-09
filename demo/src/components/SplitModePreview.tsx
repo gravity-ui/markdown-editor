@@ -1,8 +1,7 @@
 import {useMemo, useState} from 'react';
 
 import '@diplodoc/folding-headings-extension/runtime';
-import transform from '@diplodoc/transform/browser/minimal';
-import type {ConfiguredPlugin} from '@diplodoc/transform/browser/minimal';
+import transform, {type ConfiguredPlugin} from '@diplodoc/transform/browser/minimal';
 import {sanitize} from '@diplodoc/transform/sanitize';
 import {GalleryProvider} from '@gravity-ui/components';
 import type {MarkupString} from '@gravity-ui/markdown-editor';
@@ -46,6 +45,7 @@ export type SplitModePreviewProps = {
     breaks?: boolean;
     linkify?: boolean;
     fuzzyLink?: boolean;
+    urlAuth?: boolean;
     needToSanitizeHtml?: boolean;
     linkifyTlds?: string | string[];
     htmlRuntimeConfig?: YfmHtmlRuntimeConfig;
@@ -61,6 +61,7 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
         breaks,
         linkify,
         fuzzyLink,
+        urlAuth,
         needToSanitizeHtml = true,
         linkifyTlds,
         htmlRuntimeConfig,
@@ -78,6 +79,7 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
             getPlugins(
                 {
                     fuzzyLink,
+                    urlAuth,
                     directiveSyntax,
                     table_ignoreSplittersInBlockMath: ignoreSplittersInBlockMath,
                     table_ignoreSplittersInInlineMath: ignoreSplittersInInlineMath,
@@ -87,6 +89,7 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
         [
             directiveSyntax,
             fuzzyLink,
+            urlAuth,
             ignoreSplittersInBlockMath,
             ignoreSplittersInInlineMath,
             extraPlugins,

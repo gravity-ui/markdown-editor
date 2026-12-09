@@ -41,7 +41,6 @@ export function RevealYfmElementDemo() {
                 {% endcut %}
             `,
                 {
-                    enableMarkdownAttrs: true,
                     highlighter: previewHighlighter,
                     pluginConfiguration: previewPreset,
                 },

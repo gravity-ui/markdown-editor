@@ -275,8 +275,7 @@ class YfmTableCellView implements NodeView {
 
         if (this._node.attrs[YfmTableAttr.CellAlign]) {
             this.dom.classList.add(this._node.attrs[YfmTableAttr.CellAlign]);
-            // FIXME: The DOM alignment attribute receives the row span for aligned cells.
-            this.dom.setAttribute(YfmTableAttr.CellAlign, this._node.attrs[YfmTableAttr.Rowspan]);
+            this.dom.setAttribute(YfmTableAttr.CellAlign, this._node.attrs[YfmTableAttr.CellAlign]);
         } else {
             this.dom.removeAttribute(YfmTableAttr.CellAlign);
         }

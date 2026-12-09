@@ -56,23 +56,27 @@ describe('SplitModePreview', () => {
         expect(container.querySelector('form b')?.textContent).toBe('Caption');
     });
 
-    it('should keep bare domain names as text when fuzzy links are disabled', async () => {
+    it.each([
+        {options: {}, links: ['http://example.com', 'https://reader@example.org/doc']},
+        {options: {fuzzyLink: false}, links: ['https://reader@example.org/doc']},
+        {options: {urlAuth: false}, links: ['http://example.com', 'https://reader']},
+    ])('should respect automatic link options $options', async ({options, links}) => {
         await act(async () => {
             root.render(
                 <ThemeProvider>
                     <SplitModePreview
-                        getValue={() => 'example.com and https://example.org'}
+                        getValue={() => 'example.com and https://reader@example.org/doc'}
                         linkify
-                        fuzzyLink={false}
+                        {...options}
                     />
                 </ThemeProvider>,
             );
         });
         await act(async () => vi.advanceTimersByTime(200));
 
-        expect(Array.from(container.querySelectorAll('a'), (link) => link.textContent)).toEqual([
-            'https://example.org',
-        ]);
+        expect(
+            Array.from(container.querySelectorAll('a'), (link) => link.getAttribute('href')),
+        ).toEqual(links);
     });
 
     it('should preserve HTML block content inside a sandboxed iframe', async () => {

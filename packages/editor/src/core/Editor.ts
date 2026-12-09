@@ -45,6 +45,8 @@ export type WysiwygEditorOptions = {
     linkify?: boolean;
     /** Recognize domains without a protocol, such as example.com, as links. Defaults to true. */
     fuzzyLink?: boolean;
+    /** Include user information in automatic URLs, such as https://user@example.org. Defaults to true. */
+    urlAuth?: boolean;
     pmTransformers?: TransformFn[];
     linkifyTlds?: string | string[];
     escapeConfig?: EscapeConfig;
@@ -104,6 +106,7 @@ export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStora
         mdPreset,
         linkify,
         fuzzyLink,
+        urlAuth,
         pmTransformers,
         linkifyTlds,
         escapeConfig,
@@ -141,6 +144,7 @@ export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStora
                 // "breaks" option only affects the renderer, but not the parser
                 mdOpts: {html: allowHTML, linkify, breaks: true, preset: mdPreset},
                 fuzzyLink,
+                urlAuth,
                 linkifyTlds,
                 pmTransformers,
                 dynamicModifiers,

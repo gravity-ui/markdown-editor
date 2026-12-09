@@ -7,16 +7,20 @@ import {describe, expect, it} from 'vitest';
 import {dispatchPasteEvent} from '../../../../tests/dispatch-event';
 import {parseDOM} from '../../../../tests/parse-dom';
 import {createMarkupChecker} from '../../../../tests/sameMarkup';
-import {ExtensionsManager} from '../../../core';
+import {ExtensionsManager, WysiwygEditor} from '../../../core';
+import {ReactRenderStorage} from '../../../modules/react-renderer';
 import {appendColumn, appendRow} from '../../../table-utils';
 import {TableDesc} from '../../../table-utils/table-desc';
 import {BaseNode, BaseSchemaSpecs} from '../../base/specs';
+import {ReactRendererExtension} from '../../behavior/ReactRenderer';
 import {BlockquoteSpecs, blockquoteNodeName} from '../../markdown/Blockquote/BlockquoteSpecs';
 import {CodeSpecs} from '../../markdown/Code/CodeSpecs';
 
 import {YfmTableNode, YfmTableSpecs} from './YfmTableSpecs';
 import {YfmTableAttr} from './const';
 import {fixPastedTableBodies, unpackSingleCellTable} from './paste';
+
+import {YfmTable} from './index';
 
 const {
     schema,
@@ -42,6 +46,23 @@ const {doc, p, bq, table, tbody, tr, td} = builders<
 const {parse, same} = createMarkupChecker({parser, serializer});
 
 describe('YfmTable extension', () => {
+    it('should render the alignment attribute on a cell spanning two rows', () => {
+        const editor = new WysiwygEditor({
+            initialContent: '#|\n||::{align="bottom-right"} A | B ||\n|| ^ | C ||\n|#',
+            extensions: (builder) =>
+                builder
+                    .use(BaseSchemaSpecs, {})
+                    .use(ReactRendererExtension, new ReactRenderStorage())
+                    .use(YfmTable, {}),
+        });
+        try {
+            const cell = editor.dom.querySelector('td[rowspan="2"]');
+            expect(cell?.getAttribute('data-cell-align')).toBe('cell-align-bottom-right');
+        } finally {
+            editor.destroy();
+        }
+    });
+
     it('should parse yfm-table', () => {
         const markup = `
 #|

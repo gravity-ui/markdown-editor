@@ -46,6 +46,7 @@ export const QuoteLink = memo(() => {
                 allowHTML={md.html}
                 linkify={md.linkify}
                 fuzzyLink={md.fuzzyLink}
+                urlAuth={md.urlAuth}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
                 needToSanitizeHtml
