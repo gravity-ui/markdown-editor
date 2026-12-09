@@ -940,8 +940,7 @@ nested table
 
             `;
 
-        expect(serializer.serialize(tableDoc)).toBe(expected);
-        expect(parser.parse(expected)).toMatchNodeJson(tableDoc);
+        same(expected, tableDoc);
     });
 
     it('should place cell attributes after a leading rowspan marker', () => {
@@ -984,8 +983,7 @@ nested table
 
             `;
 
-        expect(serializer.serialize(tableDoc)).toBe(expected);
-        expect(parser.parse(expected)).toMatchNodeJson(tableDoc);
+        same(expected, tableDoc);
     });
 
     it.each([
@@ -1032,8 +1030,7 @@ nested table
                 table(tbody(tr(td({[YfmTableAttr.CellAlign]: 'cell-align-center'}, content)))),
             );
 
-            expect(serializer.serialize(expectedDoc)).toBe(expectedMarkup);
-            expect(parser.parse(expectedMarkup)).toMatchNodeJson(expectedDoc);
+            same(expectedMarkup, expectedDoc);
         },
     );
 

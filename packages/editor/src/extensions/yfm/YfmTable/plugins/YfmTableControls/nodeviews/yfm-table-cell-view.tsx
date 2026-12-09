@@ -17,6 +17,7 @@ import {
     type TableRowRange,
 } from 'src/table-utils/table-desc';
 
+import {getCellBackgroundClass} from '../../../YfmTableSpecs/dom';
 import {YfmTableAttr} from '../../../const';
 import {removeYfmTable} from '../actions';
 import {clearCells} from '../commands/clear-cells';
@@ -124,7 +125,7 @@ class YfmTableCellView implements NodeView {
 
                 const tableElem = this._view.domAtPos(tablePos + 1).node as Element;
 
-                const currentCellBg = this._node.attrs[YfmTableAttr.CellBg] ?? null;
+                const currentCellBg = this._node.attrs[YfmTableAttr.CellBg] || null;
 
                 return (
                     <ErrorLoggerBoundary>
@@ -261,9 +262,8 @@ class YfmTableCellView implements NodeView {
             this.dom.classList.remove(prev.attrs[YfmTableAttr.CellAlign]);
         }
 
-        if (prev?.attrs[YfmTableAttr.CellBg]) {
-            this.dom.classList.remove(`cell-bg-${prev.attrs[YfmTableAttr.CellBg]}`);
-        }
+        const prevBgClass = getCellBackgroundClass(prev?.attrs[YfmTableAttr.CellBg]);
+        if (prevBgClass) this.dom.classList.remove(prevBgClass);
 
         if (this._node.attrs[YfmTableAttr.Colspan])
             this.dom.setAttribute('colspan', this._node.attrs[YfmTableAttr.Colspan]);
@@ -280,12 +280,11 @@ class YfmTableCellView implements NodeView {
             this.dom.removeAttribute(YfmTableAttr.CellAlign);
         }
 
-        if (this._node.attrs[YfmTableAttr.CellBg]) {
-            this.dom.classList.add(`cell-bg-${this._node.attrs[YfmTableAttr.CellBg]}`);
-            this.dom.setAttribute(YfmTableAttr.CellBg, this._node.attrs[YfmTableAttr.CellBg]);
-        } else {
-            this.dom.removeAttribute(YfmTableAttr.CellBg);
-        }
+        const bg = this._node.attrs[YfmTableAttr.CellBg];
+        const bgClass = getCellBackgroundClass(bg);
+        if (bgClass) this.dom.classList.add(bgClass);
+        if (bg) this.dom.setAttribute(YfmTableAttr.CellBg, bg);
+        else this.dom.removeAttribute(YfmTableAttr.CellBg);
     }
 
     private _onRowControlOpenToggle = (open: boolean) => {

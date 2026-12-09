@@ -29,6 +29,25 @@ afterEach(() => {
 });
 
 describe('table cell controls integration', () => {
+    it.each([true, false])('should render a cell background with controls=%s', (controls) => {
+        const {editor} = createEditor({controls, initialContent: '#|\n||::{bg="red"} A ||\n|#'});
+        expect(editor.dom.querySelector('td.cell-bg-red')?.textContent).toBe('A');
+    });
+
+    it.each([true, false])(
+        'should preserve a multiword background as data with controls=%s',
+        (controls) => {
+            const {editor} = createEditor({
+                controls,
+                initialContent: '#|\n||::{bg="custom blue"} A ||\n|#',
+            });
+            const cell = required(editor.dom.querySelector('td'));
+            expect(cell.getAttribute('data-bg')).toBe('custom blue');
+            expect(cell.matches('.cell-bg-custom, .blue')).toBe(false);
+            expect(editor.getValue()).toContain('::{bg="custom blue"}');
+        },
+    );
+
     it.each(['onMergeCellsClick', 'onSplitCellsClick'] as const)(
         'should apply retained %s to the latest cells and undo it separately from typing',
         (action) => {

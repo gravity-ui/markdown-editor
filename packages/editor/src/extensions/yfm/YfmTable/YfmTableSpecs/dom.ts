@@ -32,6 +32,10 @@ export function getCellAttrs(dom: HTMLElement) {
     };
 }
 
+export function getCellBackgroundClass(bg: string | null | undefined) {
+    return bg && !/[\t\n\f\r ]/.test(bg) ? `cell-bg-${bg}` : null;
+}
+
 function getRowSpan(cell: HTMLTableCellElement): string | null {
     if (!cell.hasAttribute(YfmTableAttr.Rowspan)) return null;
 
