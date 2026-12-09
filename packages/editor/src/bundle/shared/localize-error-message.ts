@@ -1,8 +1,5 @@
+import {parseErrorPrefix} from 'src/core/markdown/const';
 import {i18n} from 'src/i18n/errors';
-
-import en from 'src/i18n/errors/en.json';
-
-const parseErrorPrefix = en['parse-markup'];
 
 export function localizeErrorMessage(message: string): string {
     if (typeof message === 'string' && message.startsWith(parseErrorPrefix)) {

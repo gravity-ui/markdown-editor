@@ -6,6 +6,7 @@ import {type Logger2, logger} from '../../logger';
 import type {LinkMatch, Parser, ParserToken} from '../types/parser';
 
 import {ProseMirrorTransformer, type TransformFn} from './ProseMirrorTransformer';
+import {parseErrorPrefix} from './const';
 
 export type TokenAttrs = {[name: string]: unknown};
 
@@ -87,7 +88,7 @@ export class MarkdownParser implements Parser {
                 }
             } catch (err) {
                 const e = err as Error;
-                e.message = 'Unable to parse your markup. Please check for errors. ' + e.message;
+                e.message = parseErrorPrefix + ' ' + e.message;
                 this.logger.error(e);
                 throw e;
             }

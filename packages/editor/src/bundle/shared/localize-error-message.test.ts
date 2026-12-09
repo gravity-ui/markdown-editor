@@ -1,6 +1,7 @@
 import {afterEach, describe, expect, it} from 'vitest';
 
 import {configure, getConfig} from 'src/configure';
+import {i18n} from 'src/i18n/i18n';
 
 import {localizeErrorMessage} from './localize-error-message';
 
@@ -32,5 +33,21 @@ describe('localizeErrorMessage', () => {
         const message = 'No token spec for token: $t{missing-key}';
 
         expect(localizeErrorMessage(message)).toBe(message);
+    });
+
+    it('should recognize parser errors after overriding the English translation', () => {
+        const initialKeyset = i18n.getLanguageData('en')?.errors;
+        const hint = 'Check the Markdown input.';
+        const details = 'Tokenizer failed: $t{missing-key}';
+        const message = `Unable to parse your markup. Please check for errors. ${details}`;
+
+        configure({lang: 'en'});
+        i18n.registerKeyset('en', 'errors', {...initialKeyset, 'parse-markup': hint});
+
+        try {
+            expect(localizeErrorMessage(message)).toBe(`${hint} ${details}`);
+        } finally {
+            i18n.registerKeyset('en', 'errors', initialKeyset);
+        }
     });
 });
