@@ -1,3 +1,4 @@
+import {isDefaultOrEmptySelection} from '@gravity-ui/markdown-editor/_/utils/selection.js';
 import {type Command, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
 
 import {type GptWidgetMeta, pluginKey} from './plugin';

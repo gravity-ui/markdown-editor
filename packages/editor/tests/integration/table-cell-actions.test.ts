@@ -3,7 +3,6 @@ import {EditorView} from 'prosemirror-view';
 import {describe, expect, it, vi} from 'vitest';
 
 import {type ActionSpec, ExtensionsManager} from 'src/core';
-import {showGptWidget} from 'src/extensions/additional/GPT/actions';
 import {addMermaid} from 'src/extensions/additional/Mermaid/actions';
 import {addYfmHtmlBlock} from 'src/extensions/additional/YfmHtmlBlock/actions';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
@@ -53,7 +52,6 @@ const actions: typeof cursorActions = [
     ['Markdown table', createTableAction(deps)],
     ['YFM table', createYfmTable],
     ['tabs', createYfmTabs],
-    ['GPT', showGptWidget(deps)],
 ];
 
 describe.each([
