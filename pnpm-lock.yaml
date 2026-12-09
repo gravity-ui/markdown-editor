@@ -2348,15 +2348,6 @@ packages:
   '@diplodoc/themes@1.2.0':
     resolution: {integrity: sha512-fb1iPz9TN0PjLXaKT4fudJxoBPdyR6AxYG9yp40a+A833vGtIKXBLrrKhNWk/eGdAheTgROtGk5N6o2vYnnltg==}
 
-  '@diplodoc/transform@5.0.0':
-    resolution: {integrity: sha512-Mfb+6xEvhpxtb8Kf5nIBPolsHCr8b1ExgZLz7mSI/2UnFEhKbw5GdfzMhcNRlY2yZqQm7HlPqBGKMhEnKr2TeA==}
-    engines: {node: '>=24', npm: '>=11.5.1'}
-    peerDependencies:
-      highlight.js: ^10.0.3 || ^11
-    peerDependenciesMeta:
-      highlight.js:
-        optional: true
-
   '@diplodoc/transform@5.0.1':
     resolution: {integrity: sha512-WqrCyTES1BmQjmKOGBotgN3Wk1fVrCaYOL74Qa6ibJ4kMf9HLUnqeqfuUcD19pQ1GTaUQJjlriuvZFEw42Xi5g==}
     engines: {node: '>=24', npm: '>=11.5.1'}
@@ -10735,7 +10726,7 @@ snapshots:
       '@diplodoc/liquid': 1.5.3
       '@diplodoc/notes-extension': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/tabs-extension': 4.0.0(markdown-it@15.0.3)(react@19.3.1)
-      '@diplodoc/transform': 5.0.0(highlight.js@11.11.1)(react@19.3.1)
+      '@diplodoc/transform': 5.0.1(highlight.js@11.11.1)(react@19.3.1)
       '@diplodoc/translation': 2.0.0(highlight.js@11.11.1)(markdown-it@15.0.3)(react@19.3.1)
       '@diplodoc/utils': 3.0.0(markdown-it@15.0.3)(react@19.3.1)
       '@gravity-ui/uikit-themer': 2.1.0
@@ -10903,14 +10894,14 @@ snapshots:
 
   '@diplodoc/themes@1.2.0': {}
 
-  '@diplodoc/transform@5.0.0(highlight.js@11.11.1)(react@19.3.1)':
+  '@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0)':
     dependencies:
-      '@diplodoc/cut-extension': 2.0.0(markdown-it@15.0.3)(react@19.3.1)
+      '@diplodoc/cut-extension': 2.0.0(markdown-it@15.0.3)(react@18.2.0)
       '@diplodoc/directive': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/file-extension': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/notes-extension': 1.0.0(markdown-it@15.0.3)
-      '@diplodoc/tabs-extension': 4.0.0(markdown-it@15.0.3)(react@19.3.1)
-      '@diplodoc/utils': 3.0.0(markdown-it@15.0.3)(react@19.3.1)
+      '@diplodoc/tabs-extension': 4.0.0(markdown-it@15.0.3)(react@18.2.0)
+      '@diplodoc/utils': 3.0.0(markdown-it@15.0.3)(react@18.2.0)
       '@mdit/plugin-tasklist': 1.1.4(markdown-it@15.0.3)
       '@types/lodash': 4.17.28
       '@types/sanitize-html': 2.16.2
@@ -10939,14 +10930,14 @@ snapshots:
     transitivePeerDependencies:
       - react
 
-  '@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0)':
+  '@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@19.3.1)':
     dependencies:
-      '@diplodoc/cut-extension': 2.0.0(markdown-it@15.0.3)(react@18.2.0)
+      '@diplodoc/cut-extension': 2.0.0(markdown-it@15.0.3)(react@19.3.1)
       '@diplodoc/directive': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/file-extension': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/notes-extension': 1.0.0(markdown-it@15.0.3)
-      '@diplodoc/tabs-extension': 4.0.0(markdown-it@15.0.3)(react@18.2.0)
-      '@diplodoc/utils': 3.0.0(markdown-it@15.0.3)(react@18.2.0)
+      '@diplodoc/tabs-extension': 4.0.0(markdown-it@15.0.3)(react@19.3.1)
+      '@diplodoc/utils': 3.0.0(markdown-it@15.0.3)(react@19.3.1)
       '@mdit/plugin-tasklist': 1.1.4(markdown-it@15.0.3)
       '@types/lodash': 4.17.28
       '@types/sanitize-html': 2.16.2
@@ -10985,7 +10976,7 @@ snapshots:
       '@diplodoc/notes-extension': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/sentenizer': 0.0.12
       '@diplodoc/tabs-extension': 4.0.0(markdown-it@15.0.3)(react@19.3.1)
-      '@diplodoc/transform': 5.0.0(highlight.js@11.11.1)(react@19.3.1)
+      '@diplodoc/transform': 5.0.1(highlight.js@11.11.1)(react@19.3.1)
       '@shellscape/i18n-iso-countries': 7.5.0-shellscape.v1
       ajv: 8.20.0
       ajv-keywords: 5.1.0(ajv@8.20.0)
