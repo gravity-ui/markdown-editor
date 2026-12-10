@@ -1,13 +1,13 @@
 import {useRef, useState} from 'react';
 
 import {Popup, TextInput, type TextInputProps} from '@gravity-ui/uikit';
-import isNumber from 'is-number';
 import type {Mark, Node} from 'prosemirror-model';
 import type {EditorView} from 'prosemirror-view';
 
+import {normalizeImageDimension} from 'src/utils/format-image-dimensions';
+
 import {cn} from '../../../../../../classname';
 import Form from '../../../../../../forms/base';
-import {NumberInput} from '../../../../../../forms/components';
 import {i18n} from '../../../../../../i18n/forms';
 import {enterKeyHandler} from '../../../../../../utils/handlers';
 import {LinkAttr, linkType} from '../../../../../markdown';
@@ -29,16 +29,16 @@ export const ImageForm: React.FC<{
 
     const [name, setName] = useState(attrs[ImgSizeAttr.Title] || '');
     const [alt, setAlt] = useState(attrs[ImgSizeAttr.Alt] || '');
-    const [width, setWidth] = useState(attrs[ImgSizeAttr.Width] || '');
-    const [height, setHeight] = useState(attrs[ImgSizeAttr.Height] || '');
+    const [width, setWidth] = useState(String(attrs[ImgSizeAttr.Width] ?? ''));
+    const [height, setHeight] = useState(String(attrs[ImgSizeAttr.Height] ?? ''));
     const [linkHref, setLinkHref] = useState(link?.attrs.href || '');
     const handleSubmit = () => {
         updateAttributes(
             {
                 title: name.trim(),
                 alt: alt.trim(),
-                width: isNumber(width) && Number(width) >= 0 ? String(width) : '',
-                height: isNumber(height) && Number(height) >= 0 ? String(height) : '',
+                width: normalizeImageDimension(width),
+                height: normalizeImageDimension(height),
             },
             link
                 ? [
@@ -121,8 +121,7 @@ export const ImageForm: React.FC<{
                         label={i18n('common_sizes')}
                         control={
                             <div className={b('size-controls')}>
-                                <NumberInput
-                                    min={0}
+                                <TextInput
                                     size="s"
                                     view="normal"
                                     value={width}
@@ -132,8 +131,7 @@ export const ImageForm: React.FC<{
                                     onKeyDown={inputEnterKeyHandler}
                                 />
                                 x
-                                <NumberInput
-                                    min={0}
+                                <TextInput
                                     size="s"
                                     view="normal"
                                     value={height}

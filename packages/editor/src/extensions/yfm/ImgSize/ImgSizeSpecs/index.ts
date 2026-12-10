@@ -1,14 +1,13 @@
 import {log} from '@diplodoc/transform/log';
 import imsize from '@diplodoc/transform/plugins/imsize';
-import isNumber from 'is-number';
 import type {NodeSpec} from 'prosemirror-model';
 
 import type {ExtensionAuto} from '#core';
+import {formatImageDimensions, normalizeImageDimension} from 'src/utils/format-image-dimensions';
 
-import {ImageSpecs} from '../../../markdown/Image/ImageSpecs';
+import {ImageSpecs, imageToMarkdown} from '../../../markdown/Image/ImageSpecs';
 
 import {ImgSizeAttr, imageNodeName} from './const';
-import {imageToMarkdown, renderImgSizeExtra} from './utils';
 
 export {ImgSizeAttr};
 
@@ -49,8 +48,8 @@ export const ImgSizeSpecs: ExtensionAuto<ImgSizeSpecsOptions> = (builder, opts) 
                         [ImgSizeAttr.Alt]: (dom as Element).getAttribute(ImgSizeAttr.Alt),
                         [ImgSizeAttr.Title]: (dom as Element).getAttribute(ImgSizeAttr.Title),
                         [ImgSizeAttr.Loading]: (dom as Element).getAttribute(ImgSizeAttr.Loading),
-                        [ImgSizeAttr.Height]: isNumber(height) ? height : null,
-                        [ImgSizeAttr.Width]: isNumber(width) ? width : null,
+                        [ImgSizeAttr.Height]: normalizeImageDimension(height) || null,
+                        [ImgSizeAttr.Width]: normalizeImageDimension(width) || null,
                         [ImgSizeAttr.Id]: (dom as Element).getAttribute(ImgSizeAttr.Id),
                     };
                 },
@@ -71,7 +70,9 @@ export const ImgSizeSpecs: ExtensionAuto<ImgSizeSpecsOptions> = (builder, opts) 
         }),
     }));
 
-    builder.overrideNodeSerializerSpec(imageNodeName, () =>
-        imageToMarkdown({renderExtra: renderImgSizeExtra}),
-    );
+    const serializeImage = imageToMarkdown();
+    builder.overrideNodeSerializerSpec(imageNodeName, () => (state, node, parent, index) => {
+        serializeImage(state, node, parent, index);
+        state.write(formatImageDimensions(node.attrs));
+    });
 };

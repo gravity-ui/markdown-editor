@@ -4,7 +4,7 @@ import {MarkdownEditorView, useMarkdownEditor} from '@gravity-ui/markdown-editor
 
 import {PlaygroundLayout} from '../../../components/PlaygroundLayout';
 
-const INITIAL_MARKUP = `![Avatar](./avatar.jpg =320x200)`;
+const INITIAL_MARKUP = `![Avatar](./avatar.jpg){width="320" height="200"}`;
 
 const resolveImageSrc = (src: string): string => {
     const imageMap: Record<string, string> = {

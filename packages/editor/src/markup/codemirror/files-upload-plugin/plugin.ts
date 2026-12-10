@@ -9,6 +9,8 @@ import {
     WidgetType,
 } from '@codemirror/view';
 
+import {formatImageDimensions} from 'src/utils/format-image-dimensions';
+
 import type {RendererItem} from '../../../modules/react-renderer';
 import {type FileUploadHandler, type FileUploadResult, getProportionalSize} from '../../../utils';
 import {FileUploadHandlerFacet} from '../files-upload-facet';
@@ -152,36 +154,23 @@ class FileUploadPresenter {
     private async formatFileMarkup(res: FileUploadResult) {
         const fileName = res.name ?? this.file.name ?? '';
 
-        let markup = `![${fileName}](${res.url}`;
-
-        if (isImageFile(this.file)) {
-            if (this.needDimensionsForImages) {
-                try {
-                    const fileSize = await getImageDimensions(this.file);
-
-                    if (this.enableNewImageSizeCalculation) {
-                        const {width, height} = getProportionalSize({
-                            width: fileSize.width,
-                            height: fileSize.height,
-                            imgMaxHeight: IMG_MAX_HEIGHT,
-                        });
-
-                        markup += ` =${width}x${height}`;
-                    } else {
-                        const height = Math.min(fileSize.height, IMG_MAX_HEIGHT);
-                        markup += ` =x${height}`;
-                    }
-                } catch (err) {
-                    console.error(err);
-                }
-            }
-
-            markup += `)`;
-        } else {
-            markup = `{% file src="${res.url}" name="${fileName.replace('"', '')}" %}`;
+        if (!isImageFile(this.file)) {
+            return `{% file src="${res.url}" name="${fileName.replace('"', '')}" %}`;
         }
 
-        return markup;
+        const markup = `![${fileName}](${res.url})`;
+        if (!this.needDimensionsForImages) return markup;
+
+        try {
+            const size = await getImageDimensions(this.file);
+            const dimensions = this.enableNewImageSizeCalculation
+                ? getProportionalSize({...size, imgMaxHeight: IMG_MAX_HEIGHT})
+                : {height: Math.min(size.height, IMG_MAX_HEIGHT)};
+            return markup + formatImageDimensions(dimensions);
+        } catch (err) {
+            console.error(err);
+            return markup;
+        }
     }
 }
 

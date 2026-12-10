@@ -1,5 +1,6 @@
-import isNumber from 'is-number';
 import type {Schema} from 'prosemirror-model';
+
+import {normalizeImageDimension} from 'src/utils/format-image-dimensions';
 
 import type {ActionSpec} from '../../../core';
 import {type AddImageAttrs as AddImageAttrsBase, imageType} from '../../markdown/Image';
@@ -20,18 +21,13 @@ export const addImage = (schema: Schema): ActionSpec => {
 
             if (params?.src) {
                 const {src, title, alt, width, height} = params;
-                const imgAttrs: {[key: string]: string} = {
+                const imgAttrs = {
                     [ImgSizeAttr.Src]: src,
                     [ImgSizeAttr.Title]: title ?? '',
                     [ImgSizeAttr.Alt]: alt ?? '',
+                    [ImgSizeAttr.Width]: normalizeImageDimension(width) || null,
+                    [ImgSizeAttr.Height]: normalizeImageDimension(height) || null,
                 };
-
-                if (isNumber(width)) {
-                    imgAttrs[ImgSizeAttr.Width] = String(width);
-                }
-                if (isNumber(height)) {
-                    imgAttrs[ImgSizeAttr.Height] = String(height);
-                }
 
                 insertImage(imageType(schema).create(imgAttrs))(state, dispatch);
             }
