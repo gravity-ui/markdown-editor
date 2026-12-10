@@ -1,3 +1,5 @@
+import {runInNewContext} from 'node:vm';
+
 import MarkdownIt from 'markdown-it';
 import type Token from 'markdown-it/lib/token';
 import {type Node, Schema} from 'prosemirror-model';
@@ -13,6 +15,8 @@ import {
     strong,
 } from 'prosemirror-test-builder';
 import {describe, expect, it} from 'vitest';
+
+import {MarkdownEditorError} from 'src/common';
 
 import {Logger2} from '../../logger';
 import type {Parser, ParserToken} from '../types/parser';
@@ -57,6 +61,46 @@ function parseWith(parser: Parser) {
 
 describe('MarkdownParser', () => {
     const testParser = createTestParser(baseSchema);
+
+    it('should report a tokenizer failure with a public code and the original cause', () => {
+        expect.assertions(4);
+        const detail = 'Tokenizer rejected $t{missing-key}';
+        const cause = Object.assign(new SyntaxError(detail), {code: 'PLUGIN_SYNTAX'});
+        const tokenizer = MarkdownIt('commonmark');
+        tokenizer.core.ruler.push('fail', () => {
+            throw cause;
+        });
+        const parser = createTestParser(baseSchema, {tokenizer});
+
+        try {
+            parser.parse('text');
+        } catch (error) {
+            expect(error).toBeInstanceOf(MarkdownEditorError);
+            expect(error).toMatchObject({
+                code: 'MARKDOWN_PARSE_FAILED',
+                message: `Unable to parse your markup. Please check for errors. ${detail}`,
+                details: detail,
+            });
+            expect(error instanceof Error && error.cause).toBe(cause);
+            expect(cause).toMatchObject({code: 'PLUGIN_SYNTAX', message: detail});
+        }
+    });
+
+    it('should preserve the message of an error from another JS context', () => {
+        const detail = 'Tokenizer rejected $t{missing-key}';
+        const tokenizer = MarkdownIt('commonmark');
+        tokenizer.core.ruler.push('fail', () => {
+            runInNewContext('throw new SyntaxError(detail)', {detail});
+        });
+        const parser = createTestParser(baseSchema, {tokenizer});
+
+        expect(() => parser.parse('text')).toThrow(
+            expect.objectContaining({
+                message: `Unable to parse your markup. Please check for errors. ${detail}`,
+                details: detail,
+            }),
+        );
+    });
 
     it('should ignore a blockquote', () => parseWith(testParser)('> hello!', doc(p('hello!'))));
 
