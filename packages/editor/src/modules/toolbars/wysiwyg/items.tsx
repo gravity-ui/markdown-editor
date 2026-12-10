@@ -116,20 +116,6 @@ export const tabsItemWysiwyg: ToolbarItemWysiwyg = {
     isEnable: (e) => e.actions.toYfmTabs.isEnable(),
 };
 
-/** @deprecated Use latexInlineItemWysiwyg from `@gravity-ui/markdown-editor-latex-extension` */
-export const mathInlineItemWysiwyg: ToolbarItemWysiwyg = {
-    exec: (e) => e.actions.addMathInline.run(),
-    isActive: (e) => e.actions.addMathInline.isActive(),
-    isEnable: (e) => e.actions.addMathInline.isEnable(),
-};
-
-/** @deprecated Use latexBlockItemWysiwyg from `@gravity-ui/markdown-editor-latex-extension` */
-export const mathBlockItemWysiwyg: ToolbarItemWysiwyg = {
-    exec: (e) => e.actions.toMathBlock.run(),
-    isActive: (e) => e.actions.toMathBlock.isActive(),
-    isEnable: (e) => e.actions.toMathBlock.isEnable(),
-};
-
 export const yfmHtmlBlockItemWysiwyg: ToolbarItemWysiwyg = {
     exec: (e) => e.actions.createYfmHtmlBlock.run(),
     isActive: (e) => e.actions.createYfmHtmlBlock.isActive(),

@@ -202,6 +202,23 @@ export default defineConfig(
         },
     },
     {
+        files: ['./packages/latex-extension/**/*'],
+        languageOptions: {
+            parserOptions: {
+                project: './packages/latex-extension/tsconfig.json',
+                tsconfigRootDir: import.meta.dirname,
+            },
+        },
+        settings: {
+            'import/resolver': {
+                typescript: {
+                    alwaysTryTypes: true,
+                    project: './packages/latex-extension/tsconfig.json',
+                },
+            },
+        },
+    },
+    {
         files: ['./packages/plugin-banner/**/*'],
         languageOptions: {
             parserOptions: {

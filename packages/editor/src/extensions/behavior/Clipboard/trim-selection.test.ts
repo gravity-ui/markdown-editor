@@ -2,14 +2,27 @@ import {TextSelection} from 'prosemirror-state';
 import {builders} from 'prosemirror-test-builder';
 import {describe, expect, it} from 'vitest';
 
-import {ExtensionsManager} from '../../../core';
-import {MathNode, MathSpecs} from '../../additional/Math/MathSpecs';
+import {type ExtensionAuto, ExtensionsManager} from '../../../core';
 import {BaseNode, BaseSchemaSpecs} from '../../base/BaseSchema/BaseSchemaSpecs';
 import {BlockquoteSpecs, blockquoteNodeName} from '../../markdown/Blockquote/BlockquoteSpecs';
 import {TableNode, TableSpecs} from '../../markdown/Table/TableSpecs';
 import {YfmTableNode, YfmTableSpecs} from '../../yfm/YfmTable/YfmTableSpecs';
 
 import {trimTextSelection, trimTextSelectionOnEdge} from './trim-selection';
+
+const MathInlineSpecs: ExtensionAuto = (builder) => {
+    builder
+        .addNodeSpec('math_inline', () => ({
+            group: 'inline',
+            content: 'text*',
+            inline: true,
+            marks: '',
+            code: true,
+            toDOM: () => ['span', 0],
+        }))
+        .addMarkdownTokenParserSpec('math_inline', () => ({name: 'math_inline', type: 'block'}))
+        .addNodeSerializerSpec('math_inline', () => () => {});
+};
 
 // Build schema tables
 function buildDeps() {
@@ -20,7 +33,7 @@ function buildDeps() {
                 .use(BlockquoteSpecs)
                 .use(TableSpecs)
                 .use(YfmTableSpecs, {})
-                .use(MathSpecs);
+                .use(MathInlineSpecs);
         },
     }).buildDeps();
 }
@@ -71,7 +84,7 @@ const {
     yfmTbody: {nodeType: YfmTableNode.Body},
     yfmTr: {nodeType: YfmTableNode.Row},
     yfmTd: {nodeType: YfmTableNode.Cell},
-    mathInline: {nodeType: MathNode.Inline},
+    mathInline: {nodeType: 'math_inline'},
 });
 
 describe('trimTextSelectionOnEdge', () => {

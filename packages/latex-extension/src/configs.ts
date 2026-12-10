@@ -1,36 +1,96 @@
 import {
-    mMathBlockItemData,
-    mMathInlineItemData,
-    mMathListConfig,
-    mMathListItem,
-    wMathBlockItemData,
-    wMathInlineItemData,
-    wMathListConfig,
-    wMathListItem,
-} from '@gravity-ui/markdown-editor/_/bundle/config/index.js';
-import {
-    mathBlockItemMarkup,
-    mathBlockItemView,
-    mathBlockItemWysiwyg,
-    mathInlineItemMarkup,
-    mathInlineItemView,
-    mathInlineItemWysiwyg,
-    mathListItemView,
-} from '@gravity-ui/markdown-editor/_/modules/toolbars/items.js';
+    type MToolbarListButtonData,
+    type MToolbarListItemData,
+    ToolbarDataType,
+    type ToolbarListButtonItemData,
+    type WToolbarListButtonData,
+    type WToolbarListItemData,
+    type WToolbarSingleItemData,
+} from '@gravity-ui/markdown-editor';
+import type {CodeEditor} from '@gravity-ui/markdown-editor/_/markup/editor.js';
 
-export const mLatexBlockItemData = mMathBlockItemData;
-export const mLatexInlineItemData = mMathInlineItemData;
-export const mLatexListConfig = mMathListConfig;
-export const mLatexListItem = mMathListItem;
-export const wLatexBlockItemData = wMathBlockItemData;
-export const wLatexInlineItemData = wMathInlineItemData;
-export const wLatexListConfig = wMathListConfig;
-export const wLatexListItem = wMathListItem;
+import {i18n} from './i18n';
+import {wrapToLatexBlock, wrapToLatexInline} from './markup/commands';
+import {latexBlockIcon, latexHint, latexInlineIcon} from './toolbar/items';
 
-export const latexBlockItemMarkup = mathBlockItemMarkup;
-export const latexBlockItemView = mathBlockItemView;
-export const latexBlockItemWysiwyg = mathBlockItemWysiwyg;
-export const latexInlineItemMarkup = mathInlineItemMarkup;
-export const latexInlineItemView = mathInlineItemView;
-export const latexInlineItemWysiwyg = mathInlineItemWysiwyg;
-export const latexListItemView = mathListItemView;
+export {
+    latexBlockItemMarkup,
+    latexBlockItemView,
+    latexBlockItemWysiwyg,
+    latexInlineItemMarkup,
+    latexInlineItemView,
+    latexInlineItemWysiwyg,
+    latexListItemView,
+} from './toolbar/items';
+
+export const mLatexInlineItemData: ToolbarListButtonItemData<CodeEditor> = {
+    id: 'math_inline',
+    title: i18n.bind(null, 'math_inline'),
+    icon: latexInlineIcon,
+    exec: (e) => wrapToLatexInline(e.cm),
+    isActive: () => false,
+    isEnable: () => true,
+};
+
+export const mLatexBlockItemData: ToolbarListButtonItemData<CodeEditor> = {
+    id: 'math_block',
+    title: i18n.bind(null, 'math_block'),
+    icon: latexBlockIcon,
+    exec: (e) => wrapToLatexBlock(e.cm),
+    isActive: () => false,
+    isEnable: () => true,
+};
+
+export const mLatexListItem: MToolbarListItemData = {
+    id: 'math',
+    type: ToolbarDataType.ListButton,
+    icon: latexInlineIcon,
+    withArrow: true,
+    title: i18n.bind(null, 'math'),
+    data: [mLatexInlineItemData, mLatexBlockItemData],
+};
+
+export const mLatexListConfig: MToolbarListButtonData = {
+    icon: latexInlineIcon,
+    withArrow: true,
+    title: i18n.bind(null, 'math'),
+    data: [mLatexInlineItemData, mLatexBlockItemData],
+};
+
+export const wLatexInlineItemData: WToolbarSingleItemData = {
+    id: 'math_inline',
+    type: ToolbarDataType.SingleButton,
+    title: i18n.bind(null, 'math_inline'),
+    icon: latexInlineIcon,
+    hint: latexHint,
+    exec: (e) => e.actions.addMathInline.run(),
+    isActive: (e) => e.actions.addMathInline.isActive(),
+    isEnable: (e) => e.actions.addMathInline.isEnable(),
+};
+
+export const wLatexBlockItemData: WToolbarSingleItemData = {
+    id: 'math_block',
+    type: ToolbarDataType.SingleButton,
+    title: i18n.bind(null, 'math_block'),
+    icon: latexBlockIcon,
+    hint: latexHint,
+    exec: (e) => e.actions.toMathBlock.run(),
+    isActive: (e) => e.actions.toMathBlock.isActive(),
+    isEnable: (e) => e.actions.toMathBlock.isEnable(),
+};
+
+export const wLatexListItem: WToolbarListItemData = {
+    id: 'math',
+    type: ToolbarDataType.ListButton,
+    icon: latexInlineIcon,
+    withArrow: true,
+    title: i18n.bind(null, 'math'),
+    data: [wLatexInlineItemData, wLatexBlockItemData],
+};
+
+export const wLatexListConfig: WToolbarListButtonData = {
+    icon: latexInlineIcon,
+    withArrow: true,
+    title: i18n.bind(null, 'math'),
+    data: [wLatexInlineItemData, wLatexBlockItemData],
+};

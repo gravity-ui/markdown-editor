@@ -2,7 +2,6 @@ import {Schema} from 'prosemirror-model';
 import {builders} from 'prosemirror-test-builder';
 import {describe, expect, it} from 'vitest';
 
-import {MathSpecs} from '../../extensions/additional/Math/MathSpecs';
 import {Logger2} from '../../logger';
 import {DefaultSpecsPreset} from '../../presets/default-specs';
 import {ExtensionsManager} from '../ExtensionsManager';
@@ -196,17 +195,6 @@ describe('MarkdownSerializer paragraph indentation', () => {
         const input = doc(p('    \u00a0', sb(), '---'));
 
         expect(parser.parse(serializer.serialize(input))).toMatchNode(input);
-    });
-
-    it('should keep a whitespace-only inline formula after NBSP indentation', () => {
-        const {markupParser: parser, serializer} = new ExtensionsManager({
-            extensions: (builder) => builder.use(DefaultSpecsPreset, {}).use(MathSpecs),
-        }).buildDeps();
-        const input = parser.parse('&#32;   \u00a0$\u00a0$');
-        const result = parser.parse(serializer.serialize(input));
-
-        expect(result).toMatchNode(input);
-        expect(parser.parse(serializer.serialize(result))).toMatchNode(input);
     });
 
     // TODO: Preserve whitespace-only paragraphs.

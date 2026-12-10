@@ -1,7 +1,6 @@
 import {icons} from 'src/bundle/config/icons';
 import {HeadingPreview} from 'src/bundle/config/previews/HeadingPreview';
 import {TextPreview} from 'src/bundle/config/previews/TextPreview';
-import {i18n as i18nHint} from 'src/i18n/hints';
 import {i18n} from 'src/i18n/menubar';
 import {Action as A, formatter as f} from 'src/shortcuts';
 import {ToolbarDataType} from 'src/toolbar/types';
@@ -155,24 +154,6 @@ export const tabsItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
     title: i18n.bind(null, 'tabs'),
     icon: icons.tabs,
-};
-
-// ---- Math Inline ----
-/** @deprecated Use latexInlineItemView from `@gravity-ui/markdown-editor-latex-extension` */
-export const mathInlineItemView: ToolbarItemView = {
-    type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'math_inline'),
-    icon: icons.functionInline,
-    hint: () => `${i18nHint.bind(null, 'math_hint')()} ${i18nHint.bind(null, 'math_hint_katex')()}`,
-};
-
-// ---- Math Block ----
-/** @deprecated Use latexBlockItemView from `@gravity-ui/markdown-editor-latex-extension` */
-export const mathBlockItemView: ToolbarItemView = {
-    type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'math_block'),
-    icon: icons.functionBlock,
-    hint: () => `${i18nHint.bind(null, 'math_hint')()} ${i18nHint.bind(null, 'math_hint_katex')()}`,
 };
 
 // ---- Yfm Html Block ----
@@ -347,13 +328,4 @@ export const codeBlocksListItemView: ToolbarItemView<ToolbarDataType.ListButton>
     icon: icons.code,
     title: i18n.bind(null, 'code'),
     withArrow: true,
-};
-
-// ---- Math list ----
-/** @deprecated Use latexListItemView from `@gravity-ui/markdown-editor-latex-extension` */
-export const mathListItemView: ToolbarItemView<ToolbarDataType.ListButton> = {
-    type: ToolbarDataType.ListButton,
-    icon: icons.functionInline,
-    withArrow: true,
-    title: i18n.bind(null, 'math'),
 };

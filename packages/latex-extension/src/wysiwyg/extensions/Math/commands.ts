@@ -1,6 +1,5 @@
-import {type Command, NodeSelection, TextSelection} from 'prosemirror-state';
-
-import {get$Cursor} from '../../../utils/selection';
+import {get$Cursor} from '@gravity-ui/markdown-editor';
+import {type Command, NodeSelection, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
 
 import {mathIType} from './const';
 

@@ -20,6 +20,8 @@ import {toolbarFoldingHeadingItem} from '@gravity-ui/markdown-editor-yfm-folding
 import {toolbarMermaidItem} from '@gravity-ui/markdown-editor-yfm-mermaid-extension';
 
 const foldingHeading = 'foldingHeading';
+const mathBlock = 'mathBlock';
+const mathInline = 'mathInline';
 const mermaid = 'mermaid';
 const pageConstructor = 'pageConstructor';
 const [firstGroup, ...otherGroups] = full.orders[Toolbar.wysiwygSelection];
@@ -28,8 +30,8 @@ export const playgroundToolbarsPreset: ToolbarsPreset = {
     items: {
         ...full.items,
         [foldingHeading]: toolbarFoldingHeadingItem,
-        [Action.mathInline]: {view: latexInlineItemView, wysiwyg: latexInlineItemWysiwyg},
-        [Action.mathBlock]: {view: latexBlockItemView, wysiwyg: latexBlockItemWysiwyg},
+        [mathInline]: {view: latexInlineItemView, wysiwyg: latexInlineItemWysiwyg},
+        [mathBlock]: {view: latexBlockItemView, wysiwyg: latexBlockItemWysiwyg},
         [mermaid]: toolbarMermaidItem,
         [pageConstructor]: {view: pageConstructorItemView, wysiwyg: pageConstructorItemWysiwyg},
         [Action.htmlBlock]: {view: yfmHtmlBlockItemView, wysiwyg: yfmHtmlBlockItemWysiwyg},
@@ -40,8 +42,8 @@ export const playgroundToolbarsPreset: ToolbarsPreset = {
         [Toolbar.wysiwygSlash]: [
             [
                 ...full.orders[Toolbar.wysiwygSlash].flat(),
-                Action.mathInline,
-                Action.mathBlock,
+                mathInline,
+                mathBlock,
                 mermaid,
                 pageConstructor,
                 Action.htmlBlock,

@@ -114,6 +114,23 @@ export const FOLDING_HEADING_PACKAGE = {
     toolbarFiles: ['toolbar/view/items.ts', 'toolbar/wysiwyg/items.ts'],
 };
 
+export const LATEX_PACKAGE = {
+    name: '@gravity-ui/markdown-editor-latex-extension',
+    dir: 'packages/latex-extension',
+    title: 'the LaTeX extension',
+    discovery: {
+        extensions: [
+            {dir: '', name: 'Latex'},
+            {dir: '', name: 'LatexSpecs'},
+        ],
+    },
+    entries: [
+        {subpath: '', file: 'index.ts'},
+        {subpath: '/specs', file: 'specs.ts'},
+    ],
+    toolbarFiles: ['toolbar/items.ts'],
+};
+
 /** Places package directories under a root directory. */
 export function packagesAt(root, packages) {
     return packages.map((descriptor) => ({...descriptor, dir: join(root, descriptor.dir)}));
@@ -127,6 +144,7 @@ export const REPO_PACKAGES = packagesAt(REPO_ROOT, [
     MERMAID_PACKAGE,
     QUOTE_LINK_PACKAGE,
     FOLDING_HEADING_PACKAGE,
+    LATEX_PACKAGE,
 ]);
 
 /** Returns the `src` directory of a package. */

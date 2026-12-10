@@ -1,8 +1,6 @@
-import {Plugin} from 'prosemirror-state';
-
-import {getLoggerFromState} from '#core';
-import {Fragment, Slice} from '#pm/model';
-import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
+import {TableCellSelection, getLoggerFromState} from '@gravity-ui/markdown-editor';
+import {Fragment, Slice} from '@gravity-ui/markdown-editor/pm/model';
+import {Plugin} from '@gravity-ui/markdown-editor/pm/state';
 
 import {MathNode} from './const';
 import {getLatexData, parseLatexFormulas} from './utils';

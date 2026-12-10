@@ -1,13 +1,14 @@
-import {chainCommands} from 'prosemirror-commands';
-import {type Command, TextSelection} from 'prosemirror-state';
-// @ts-ignore // TODO: fix cjs build
-import {hasParentNodeOfType} from 'prosemirror-utils';
-
-import type {Action, ExtensionAuto} from '../../../core';
-import {inlineNodeInputRule} from '../../../utils/inputrules';
-import {textblockTypeInputRule} from '../../../utils/rulebuilders';
-import {canReplaceInlineInTextblock, setAllowedBlockType} from '../../../utils/schema';
-import {isTextSelection} from '../../../utils/selection';
+import {
+    canReplaceInlineInTextblock,
+    inlineNodeInputRule,
+    isTextSelection,
+    setAllowedBlockType,
+} from '@gravity-ui/markdown-editor';
+import {textblockTypeInputRule} from '@gravity-ui/markdown-editor/_/utils/rulebuilders.js';
+import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import {chainCommands} from '@gravity-ui/markdown-editor/pm/commands';
+import {type Command, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {hasParentNodeOfType} from '@gravity-ui/markdown-editor/pm/utils';
 
 import {MathSpecs} from './MathSpecs';
 import {
@@ -21,24 +22,16 @@ import {type MathNodeViewOptions, mathViewAndEditPlugin} from './view-and-edit';
 
 import './index.scss';
 
-export {MathNode, mathBType, mathIType} from './MathSpecs';
-export {MathBlockNodeView, MathInlineNodeView} from './view-and-edit';
-export {isLatexMode, parseLatexFormulas} from './utils';
-
 const mathIAction = 'addMathInline';
 const mathBAction = 'toMathBlock';
 
 const mathITemplate = 'f(x)=';
 
-// !!! YfmPreset/YfmSpecsPreset does not use or re-export the Math extension
-
-/** @deprecated Use LatexExtensionOptions from `@gravity-ui/markdown-editor-latex-extension` */
 export type MathOptions = Pick<
     MathNodeViewOptions,
     'loadRuntimeScript' | 'sanitize' | 'katexOptions'
 >;
 
-/** @deprecated Use LatexExtension from `@gravity-ui/markdown-editor-latex-extension` */
 export const Math: ExtensionAuto<MathOptions> = (builder, opts) => {
     builder.use(MathSpecs);
 

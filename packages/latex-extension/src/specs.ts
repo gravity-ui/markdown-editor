@@ -1,9 +1,4 @@
-import {
-    MathNode,
-    MathSpecs,
-    mathBType,
-    mathIType,
-} from '@gravity-ui/markdown-editor/_/extensions/additional/Math/MathSpecs/index.js';
+import {MathNode, MathSpecs, mathBType, mathIType} from './wysiwyg/extensions/Math/MathSpecs';
 
 export const LatexSpecsExtension = MathSpecs;
 export const LatexNodeName = {

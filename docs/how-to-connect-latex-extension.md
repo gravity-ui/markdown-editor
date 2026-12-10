@@ -2,9 +2,9 @@
 
 ## How to Connect the Latex Extension in the Editor
 
-To integrate the LaTeX extension in your editor, you will use the specified versions of the necessary packages. Here’s a detailed guide:
+The LaTeX extension is the `@gravity-ui/markdown-editor-latex-extension` package. It contains the WYSIWYG extension, the toolbar buttons and the markup mode commands. Starting with version 16, `@gravity-ui/markdown-editor` does not include LaTeX.
 
-First to integrate this extension, you need to use the following versions of the packages:
+The package requires the following versions:
 
 - `@gravity-ui/markdown-editor@^16`
 - `@diplodoc/latex-extension@^3.0.0`
@@ -17,16 +17,16 @@ First, ensure that you have all the necessary packages installed. You can use np
 
 ```bash
 npm install @gravity-ui/markdown-editor@^16
+npm install @gravity-ui/markdown-editor-latex-extension
 npm install @diplodoc/latex-extension@^3.0.0
 ```
-
 
 ### 2. Integrate the Plugin in the Transformer
 
 You will need to import and configure the transformers in your editor setup. Below is an example of how to do this:
 
 ```typescript
-import { transform as transformLatex } from '@diplodoc/latex-extension';
+import {transform as transformLatex} from '@diplodoc/latex-extension';
 
 // Define the runtime marker constant
 const LATEX_RUNTIME = 'latex-runtime';
@@ -34,7 +34,7 @@ const LATEX_RUNTIME = 'latex-runtime';
 // Configure the plugins in your transformer setup
 const plugins: PluginWithParams[] = [
   // Add LaTeX transformer plugin
-  transformLatex({ bundle: false, runtime: LATEX_RUNTIME }),
+  transformLatex({bundle: false, runtime: LATEX_RUNTIME}),
 
   // Add other plugins as needed
 ];
@@ -52,49 +52,13 @@ const editor = new MarkdownEditor({
 });
 ```
 
-### 4. Adding a Higher-Order Component (HOC) in Static Render to Load Runtime and Apply Styling Hooks
+### 4. Integrate the WYSiWYG Extension
 
 ```ts
-import {useEffect} from 'react';
-
-import {YfmHtml} from '@gravity-ui/markdown-editor/view/components/YfmHtml';
-import {useEffect, useState} from 'react';
-
-import {useThemeValue} from '@gravity-ui/uikit';
-
-// HOC
-export const LATEX_RUNTIME = 'latex';
-
-const YfmStaticView = withLatex({runtime: LATEX_RUNTIME})(YfmHtml);
-
-// render
-const HtmlRenderer = React.forwardRef<HTMLDivElement, HtmlRendererProps>((props, ref) => {
-  // ...
-  const theme = useThemeType(); // your hook for get theme
-
-  // ...
-  return (
-    <div>
-      <YfmStaticView
-        html={html}
-        meta={meta}
-        ref={elementRef}
-      />
-      {props.children}
-    </div>
-  );
-});
-
-```
-
-
-### 5. Integrate the WYSiWYG Extension
-
-```ts
-import {Math} from '@gravity-ui/markdown-editor/extensions/yfm/Math';
+import {LatexExtension} from '@gravity-ui/markdown-editor-latex-extension';
 
 // ...
-builder.use(Math, {
+builder.use(LatexExtension, {
   loadRuntimeScript: () => {
     import('@diplodoc/latex-extension/runtime');
     // @ts-expect-error no types for styles
@@ -103,34 +67,36 @@ builder.use(Math, {
 });
 ```
 
-### 6. Add Buttons to the Toolbar
+### 5. Add Buttons to the Toolbar
 
 Add the buttons to the [toolbars preset](./how-to-customize-toolbars.md) and pass the preset to `MarkdownEditorView` through the `toolbarsPreset` prop. The example puts both formulas into the slash menu and extends the built-in `full` preset; the main toolbars come only from the preset, so extend the one matching your editor preset:
 
 ```tsx
 import type {ToolbarsPreset} from '@gravity-ui/markdown-editor';
+import {ToolbarName as Toolbar, full} from '@gravity-ui/markdown-editor/toolbars';
 import {
-  ActionName as Action,
-  ToolbarName as Toolbar,
-  full,
-  mathBlockItemView,
-  mathBlockItemWysiwyg,
-  mathInlineItemView,
-  mathInlineItemWysiwyg,
-} from '@gravity-ui/markdown-editor/toolbars';
+  latexBlockItemView,
+  latexBlockItemWysiwyg,
+  latexInlineItemView,
+  latexInlineItemWysiwyg,
+} from '@gravity-ui/markdown-editor-latex-extension/configs';
+
+const mathInline = 'mathInline';
+const mathBlock = 'mathBlock';
 
 const toolbarsPreset: ToolbarsPreset = {
   items: {
     ...full.items,
-    [Action.mathInline]: {view: mathInlineItemView, wysiwyg: mathInlineItemWysiwyg},
-    [Action.mathBlock]: {view: mathBlockItemView, wysiwyg: mathBlockItemWysiwyg},
+    [mathInline]: {view: latexInlineItemView, wysiwyg: latexInlineItemWysiwyg},
+    [mathBlock]: {view: latexBlockItemView, wysiwyg: latexBlockItemWysiwyg},
   },
   orders: {
     ...full.orders,
-    [Toolbar.wysiwygSlash]: [
-      [...full.orders[Toolbar.wysiwygSlash].flat(), Action.mathInline, Action.mathBlock],
-    ],
+    [Toolbar.wysiwygSlash]: [[...full.orders[Toolbar.wysiwygSlash].flat(), mathInline, mathBlock]],
   },
 };
 ```
 
+### 6. Migrate from `@gravity-ui/markdown-editor` 15
+
+The entities moved to the package under `Latex` names. The full table is in the [package README](https://github.com/gravity-ui/markdown-editor/tree/main/packages/latex-extension#migration-from-gravity-uimarkdown-editor).

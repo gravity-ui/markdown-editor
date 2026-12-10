@@ -1,7 +1,7 @@
 {
   "name": "@gravity-ui/markdown-editor-latex-extension",
   "version": "0.1.1",
-  "description": "Latex extension for @gravity-ui/markdown-editor",
+  "description": "LaTeX extension for @gravity-ui/markdown-editor",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -23,7 +23,9 @@
     "lint:js": "eslint './**/*.{js,jsx,mjs,ts,tsx}'",
     "lint:styles": "stylelint './**/*.{css,scss}' --allow-empty-input",
     "lint:prettier": "prettier --check './**/*.{js,jsx,mjs,ts,tsx,css,scss}'",
-    "test": "exit 0",
+    "test": "run-s test:unit test:package",
+    "test:unit": "vitest run",
+    "test:package": "pnpm build && node --test \"tests/package-imports/*.mjs\"",
     "prepublishOnly": "nx lint && nx clean && nx build"
   },
   "exports": {
@@ -66,17 +68,29 @@
     "README.md"
   ],
   "dependencies": {
-    "tslib": "catalog:ts"
+    "@gravity-ui/icons": "^2.12.0",
+    "tslib": "catalog:ts",
+    "ts-dedent": "2.3.0"
   },
   "devDependencies": {
     "@diplodoc/latex-extension": "catalog:peer-diplodoc",
     "@gravity-ui/markdown-editor": "workspace:*",
     "@gravity-ui/uikit": "catalog:peer-gravity",
     "@markdown-editor/gulp-tasks": "workspace:*",
+    "@markdown-editor/linters": "workspace:*",
     "@markdown-editor/tsconfig": "workspace:*",
+    "@markdown-editor/vitest-config": "workspace:*",
+    "@types/katex": "0.16.7",
+    "@types/react": "catalog:react",
+    "@types/react-dom": "catalog:react",
     "gulp-cli": "catalog:",
+    "jsdom": "catalog:testing",
+    "katex": "catalog:peers",
     "npm-run-all": "^4.1.5",
-    "typescript": "catalog:ts"
+    "react": "catalog:react",
+    "react-dom": "catalog:react",
+    "typescript": "catalog:ts",
+    "vitest": "catalog:testing"
   },
   "peerDependencies": {
     "@diplodoc/latex-extension": "^3.0.0",

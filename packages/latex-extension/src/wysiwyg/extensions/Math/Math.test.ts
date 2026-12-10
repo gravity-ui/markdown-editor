@@ -1,16 +1,30 @@
-import {builders} from 'prosemirror-test-builder';
+// @vitest-environment jsdom
+import {
+    BaseNode,
+    BaseSchemaSpecs,
+    ExtensionsManager,
+    type Parser,
+    type Serializer,
+} from '@gravity-ui/markdown-editor';
+import {configure, getConfig} from '@gravity-ui/markdown-editor/_/configure.js';
+import {DefaultSpecsPreset} from '@gravity-ui/markdown-editor/_/presets/default-specs.js';
+import {ReactRenderStorage} from '@gravity-ui/markdown-editor/extensions';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
 import {describe, expect, it, onTestFinished} from 'vitest';
-
-import {configure, getConfig} from 'src/configure';
-import {ExtensionsManager} from 'src/core';
-import {ReactRenderStorage} from 'src/modules/react-renderer';
-
-import {createMarkupChecker} from '../../../../tests/sameMarkup';
-import {BaseNode, BaseSchemaSpecs} from '../../base/specs';
 
 import {MathNode, MathSpecs} from './MathSpecs';
 import {isLatexMode, parseLatexFormulas} from './utils';
 import {MathInlineNodeView} from './view-and-edit';
+
+function createMarkupChecker({parser, serializer}: {parser: Parser; serializer: Serializer}) {
+    return {
+        same(text: string, doc: Node) {
+            expect(parser.parse(text).toJSON()).toEqual(doc.toJSON());
+            expect(serializer.serialize(doc)).toBe(text);
+        },
+    };
+}
 
 const {
     schema,
@@ -88,6 +102,19 @@ describe('Math extension', () => {
             expect(errorElement?.children).toHaveLength(0);
         },
     );
+
+    it('should keep a whitespace-only inline formula after NBSP indentation', () => {
+        const deps = new ExtensionsManager({
+            extensions: (builder) => builder.use(DefaultSpecsPreset, {}).use(MathSpecs),
+        }).buildDeps();
+        const input = deps.markupParser.parse('&#32;   \u00a0$\u00a0$');
+        const result = deps.markupParser.parse(deps.serializer.serialize(input));
+
+        expect(result.toJSON()).toEqual(input.toJSON());
+        expect(deps.markupParser.parse(deps.serializer.serialize(result)).toJSON()).toEqual(
+            input.toJSON(),
+        );
+    });
 });
 
 describe('latex-paste-plugin utilities', () => {

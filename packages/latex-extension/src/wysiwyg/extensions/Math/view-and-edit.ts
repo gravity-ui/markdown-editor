@@ -1,12 +1,15 @@
-import {keydownHandler} from 'prosemirror-keymap';
-import type {Node} from 'prosemirror-model';
-import {Plugin} from 'prosemirror-state';
-import {Decoration, DecorationSet, type NodeView, type ViewMutationRecord} from 'prosemirror-view';
+import {type ReactRenderer, type RendererItem, isTextSelection} from '@gravity-ui/markdown-editor';
+import {keydownHandler} from '@gravity-ui/markdown-editor/pm/keymap';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import {Plugin} from '@gravity-ui/markdown-editor/pm/state';
+import {
+    Decoration,
+    DecorationSet,
+    type NodeView,
+    type ViewMutationRecord,
+} from '@gravity-ui/markdown-editor/pm/view';
 
-import {i18n} from 'src/i18n/math-hint';
-
-import type {ReactRenderer, RendererItem} from '../../../modules/react-renderer';
-import {isTextSelection} from '../../../utils/selection';
+import {i18n} from '../../../i18n';
 
 import {moveCursorLeftOfMathInline, moveCursorRightOfMathInline} from './commands';
 import {CLASSNAMES, MathNode} from './const';

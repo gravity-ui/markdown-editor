@@ -20,10 +20,7 @@ export function isSameNodeType(a: Node | NodeType, b: Node | NodeType): boolean 
     return aType === bType;
 }
 
-/**
- * The textblock of the selection accepts `node` in place of the selection.
- * @internal
- */
+/** The textblock of the selection accepts `node` in place of the selection. */
 export function canReplaceInlineInTextblock(selection: Selection, node: Node): boolean {
     const {$from, $to} = selection;
     if (!$from.sameParent($to) || !$from.parent.inlineContent) return false;
@@ -59,7 +56,6 @@ export function allowsBlockAtCursor(selection: Selection, block: NodeType): bool
     return true;
 }
 
-/** @internal */
 export function setAllowedBlockType(type: NodeType, attrs?: Attrs | null): Command {
     const command = setBlockType(type, attrs);
     return (state, dispatch, view) =>

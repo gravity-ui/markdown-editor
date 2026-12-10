@@ -4,7 +4,7 @@ import MarkdownIt from 'markdown-it';
 import {describe, expect, it} from 'vitest';
 
 import {wrapToInlineCode} from './code';
-import {toggleInlineMarkupFactory} from './helpers';
+import {inlineWrapTo, toggleInlineMarkupFactory} from './helpers';
 import {
     colorify,
     toggleBold,
@@ -14,7 +14,8 @@ import {
     toggleStrikethrough,
     toggleUnderline,
 } from './marks';
-import {wrapToMathInline} from './math';
+
+const wrapToMathInline = inlineWrapTo('$');
 
 describe('inline paragraph formatting', () => {
     it.each([

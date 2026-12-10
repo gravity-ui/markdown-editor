@@ -7,7 +7,6 @@ import {type ExtensionAuto, ExtensionsManager} from '#core';
 import {BundlePreset} from 'src/bundle/wysiwyg-preset';
 import {bindActions} from 'src/core/utils/actions';
 import {LoggerFacet} from 'src/core/utils/logger';
-import {Math} from 'src/extensions/additional/Math';
 import {YfmHtmlBlock} from 'src/extensions/additional/YfmHtmlBlock';
 import {GapCursorSelection} from 'src/extensions/behavior/Cursor/GapCursorSelection';
 import {Logger2} from 'src/logger';
@@ -25,7 +24,6 @@ const restrictedNodes: Record<string, NodeSpec> = {
         toDOM: () => ['div', 0],
     },
     title: {group: 'block', content: 'text*', isolating: true, marks: '', toDOM: () => ['h2', 0]},
-    formula: {group: 'block', content: 'text | math_inline', toDOM: () => ['p', 0]},
     picture: {group: 'block', content: 'image? text*', toDOM: () => ['p', 0]},
 };
 
@@ -52,7 +50,6 @@ const {
                 directiveSyntax: new DirectiveSyntaxContext(undefined),
                 searchPanel: false,
             })
-            .use(Math, {loadRuntimeScript: () => {}})
             .use(YfmHtmlBlock, {})
             .use(Restricted),
 }).build();
@@ -155,7 +152,6 @@ describe('Action availability under schema constraints', () => {
         'toCodeBlock',
         'toH2',
         'toParagraph',
-        'toMathBlock',
         'toBulletList',
         'quote',
         'link',
@@ -165,7 +161,6 @@ describe('Action availability under schema constraints', () => {
         'video',
         'addFile',
         'openEmojiSuggest',
-        'addMathInline',
     ])('should neither enable nor run %s in a node without children and marks', (name) => {
         const {enabled, dispatched} = runAction(textblock('title'), name, {
             href,
@@ -266,18 +261,5 @@ describe('Action availability under schema constraints', () => {
     it('should neither enable nor run an image insert that splits the text before it', () => {
         const {enabled, dispatched} = runAction(textblock('picture'), 'addImage', {src});
         expect({enabled, dispatched}).toEqual({enabled: false, dispatched: 0});
-    });
-
-    it('should put the selected text into an inline formula in place of the selection', () => {
-        const doc = textblock('formula');
-        const {enabled, state} = runAction(
-            doc,
-            'addMathInline',
-            {},
-            TextSelection.create(doc, 1, 3),
-        );
-        expect(enabled).toBe(true);
-        expect(state.doc.toString()).toBe('doc(formula(math_inline("ab")))');
-        expect(state.selection.$from.parent.type).toBe(nodes.math_inline);
     });
 });

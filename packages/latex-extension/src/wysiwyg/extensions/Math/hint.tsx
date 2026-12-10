@@ -1,9 +1,9 @@
+import {cn} from '@gravity-ui/markdown-editor';
 import {HelpMark, type HelpMarkProps, Link, Portal} from '@gravity-ui/uikit';
 
-import {cn} from '../../../classname';
-import {i18n} from '../../../i18n/math-hint';
+import {i18n} from '../../../i18n';
 
-export const b = cn('MathHint');
+export const b: ReturnType<typeof cn> = cn('MathHint');
 
 const MathHintContent: React.FC = function MathHintContent() {
     return (

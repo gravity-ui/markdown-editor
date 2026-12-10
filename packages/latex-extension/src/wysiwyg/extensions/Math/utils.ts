@@ -1,6 +1,5 @@
+import {DataTransferType, isVSCode, tryParseVSCodeData} from '@gravity-ui/markdown-editor';
 import dd from 'ts-dedent';
-
-import {DataTransferType, isVSCode, tryParseVSCodeData} from 'src/utils/clipboard';
 
 import {LATEX_MODES} from './const';
 

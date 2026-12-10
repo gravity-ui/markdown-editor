@@ -50,8 +50,6 @@ export {
     Code as CodeInlineIcon,
     FileCode as CodeBlockIcon,
     //
-    Function as FunctionInlineIcon,
-    CurlyBracketsFunction as FunctionBlockIcon,
     //
     Hashtag as AnchorIcon,
     SquareDashedText as BlockIcon,
