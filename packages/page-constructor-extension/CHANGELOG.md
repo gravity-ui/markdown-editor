@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-page-constructor-extension-v0.1.1...markdown-editor-page-constructor-extension-v0.1.2) (2026-12-10)
+
+
+### Features
+
+* disable insert and format actions where the schema does not accept their node or mark ([#1527](https://github.com/gravity-ui/markdown-editor/issues/1527)) ([9fc1399](https://github.com/gravity-ui/markdown-editor/commit/9fc139949accccd1c0e295d8c5966c0bff6525b2))
+
 ## [0.1.1](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-page-constructor-extension-v0.1.0...markdown-editor-page-constructor-extension-v0.1.1) (2026-10-02)
 
 
