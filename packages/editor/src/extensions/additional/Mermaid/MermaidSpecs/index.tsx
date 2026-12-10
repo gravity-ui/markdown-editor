@@ -6,7 +6,10 @@ import {generateEntityId} from 'src/utils/entity-id';
 import {MermaidConsts, defaultMermaidEntityId, mermaidNodeName} from './const';
 export {mermaidNodeName, MermaidConsts} from './const';
 
-export type MermaidSpecsOptions = {};
+export type MermaidSpecsOptions = {
+    /** Register the view with builder.addNodeView() after the specs. */
+    nodeView?: never;
+};
 
 const MermaidSpecsExtension: ExtensionAuto<MermaidSpecsOptions> = (builder) => {
     builder
