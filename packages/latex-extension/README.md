@@ -38,8 +38,8 @@ const editor = new useMarkdownEditor({
 - `@diplodoc/latex-extension` (^1.0.3)
 - `katex` (^0.16.9)
 - `markdown-it` (^13.0.0)
-- `react` (^16.14.0 || ^17.0.0 || ^18.0.0 || ^19.0.0)
-- `react-dom` (^16.14.0 || ^17.0.0 || ^18.0.0 || ^19.0.0)
+- `react` (^18.0.0 || ^19.0.0)
+- `react-dom` (^18.0.0 || ^19.0.0)
 
 ## License
 
