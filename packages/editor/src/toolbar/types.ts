@@ -77,7 +77,7 @@ export type ToolbarListItemData<E> = ToolbarListButtonData<E> & {
     className?: string;
 };
 
-export type ToolbarReactComponentData<E> = {
+export type ToolbarReactComponentData<E> = QAProps & {
     id: string;
     type: ToolbarDataType.ReactComponent;
     width: number;

@@ -245,3 +245,29 @@ export function shouldRejectLegacyToolbarConfigs(
     const configs = api.wysiwygToolbarConfigs;
     return {props, configs};
 }
+
+export function shouldAcceptUnthemedToolbarViews(
+    types: typeof Public.ToolbarDataType,
+    type: Public.ToolbarDataType,
+    icon: Public.ToolbarIconData,
+) {
+    const list: Public.ToolbarItemView = {type: types.ListButton, title: 'List', icon};
+    const dynamic: Public.ToolbarItemView = {type, title: 'Action', icon};
+    return {list, dynamic};
+}
+
+export function shouldLimitToolbarThemesToSupportedButtons(
+    types: typeof Public.ToolbarDataType,
+    button: Pick<Public.ToolbarItemView, 'title' | 'icon'>,
+) {
+    const preset: Public.ToolbarsPreset = {
+        items: {
+            single: {view: {...button, theme: 'danger'}},
+            popup: {view: {...button, type: types.ButtonPopup, theme: 'danger'}},
+            // @ts-expect-error List buttons do not render a theme.
+            list: {view: {...button, type: types.ListButton, theme: 'danger'}},
+        },
+        orders: {},
+    };
+    return preset;
+}

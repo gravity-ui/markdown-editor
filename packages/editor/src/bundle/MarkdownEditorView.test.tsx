@@ -350,6 +350,36 @@ describe('MarkdownEditorView', () => {
         expect(globalActions).toEqual(actions);
     });
 
+    it.each([
+        {source: 'component defaults', qa: undefined, props: undefined, expected: 'default-qa'},
+        {source: 'view', qa: 'view-qa', props: undefined, expected: 'view-qa'},
+        {source: 'component props', qa: 'view-qa', props: {qa: 'props-qa'}, expected: 'props-qa'},
+    ])('should use qa from $source for a custom toolbar component', ({qa, props, expected}) => {
+        renderEditor({
+            options: {initial: {mode: 'markup'}, mobile: true},
+            view: {
+                toolbarsPreset: {
+                    items: {
+                        custom: {
+                            view: {type: ToolbarDataType.ReactComponent, qa},
+                            markup: {
+                                width: 32,
+                                component: (componentProps) => {
+                                    const button = {qa: 'default-qa', ...componentProps};
+                                    return <button data-qa={button.qa} />;
+                                },
+                                props,
+                            },
+                        },
+                    },
+                    orders: {[ToolbarName.markupMain]: [['custom']]},
+                },
+            },
+        });
+
+        expect(container.querySelector(`button[data-qa="${expected}"]`)).not.toBeNull();
+    });
+
     it('should open an always active preset list when all its actions are disabled', async () => {
         document.body.appendChild(container);
         renderEditor({

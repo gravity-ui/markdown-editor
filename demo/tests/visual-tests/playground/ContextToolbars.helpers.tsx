@@ -13,7 +13,7 @@ import {
     legacyQuoteItem,
     legacyStrikethroughItem,
     legacyTextItem,
-} from '../legacyToolbarItems';
+} from '../utils/legacyToolbarItems';
 
 import {Playground} from './Playground.helpers';
 

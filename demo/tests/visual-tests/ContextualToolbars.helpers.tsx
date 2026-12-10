@@ -14,7 +14,7 @@ import {
 
 import {useEditorHandle} from '../../src/hooks/useEditorHandle';
 
-import {legacyHeading1Item, legacyItalicItem} from './legacyToolbarItems';
+import {legacyHeading1Item, legacyItalicItem} from './utils/legacyToolbarItems';
 
 const custom: ToolbarsPreset = {
     items: {

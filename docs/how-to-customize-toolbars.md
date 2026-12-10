@@ -165,7 +165,7 @@ Version 16 removes the `MarkdownEditorView` props for the main and hidden toolba
 | `markupToolbarConfig` | `ToolbarName.markupMain` |
 | `markupHiddenActionsConfig` | `ToolbarName.markupHidden` |
 
-Start from the toolbar preset that matches the editor configuration and change only the orders you need. A custom button moves to `items`: its presentation, including `qa`, `theme` and the `alwaysActive` flag of a list, goes to `view`, and its actions go to `wysiwyg` and `markup`. A list button becomes `{id, items}` in the order.
+Start from the toolbar preset that matches the editor configuration and change only the orders you need. Move a custom button to `items`. Put its presentation in `view` and its actions in `wysiwyg` and `markup`. Single buttons and popup buttons support `view.theme`. A list button uses `view.alwaysActive` and appears as `{id, items}` in the order. A custom React component receives `view.qa` unless its mode-specific `props.qa` overrides it.
 
 ```ts
 import {PaperPlane} from '@gravity-ui/icons';
