@@ -5,11 +5,21 @@ import {ActionTooltip, Button, type DOMProps, Icon, type QAProps} from '@gravity
 
 import {i18n} from 'src/i18n/viewer';
 
+/**
+ * @deprecated Will be removed in the next major version.
+ * Set `lineWrappingButton` on `YfmCodeBlockActions` from
+ * `@gravity-ui/markdown-viewer/extensions` to configure wrapping in the viewer.
+ */
 export type CodeTextWrappingToggleButtonProps = DOMProps &
     QAProps & {
         codeElement: HTMLElement;
     };
 
+/**
+ * @deprecated Will be removed in the next major version.
+ * For code wrapping in the viewer, use `YfmCodeBlockActions` from
+ * `@gravity-ui/markdown-viewer/extensions` with `lineWrappingButton`.
+ */
 export function CodeTextWrappingToggleButton({
     qa,
     style,

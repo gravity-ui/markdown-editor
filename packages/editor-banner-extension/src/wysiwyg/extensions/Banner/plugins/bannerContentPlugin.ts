@@ -1,0 +1,88 @@
+import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
+import {Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
+import {
+    BaseNode,
+    BreakNodeName,
+    YfmHeadingAttr,
+    headingNodeName,
+} from '@gravity-ui/markdown-editor/specs';
+import {
+    bannerActionsTokenName,
+    bannerContentTokenName,
+    bannerImageTokenName,
+    bannerTitleTokenName,
+} from '@gravity-ui/markdown-plugin-banner';
+
+import {bannerNodeName} from '../BannerSpecs/const';
+
+const parts = [
+    bannerTitleTokenName,
+    bannerContentTokenName,
+    bannerImageTokenName,
+    bannerActionsTokenName,
+];
+const blocks: string[] = [BaseNode.Paragraph, headingNodeName];
+const breaks: string[] = [BreakNodeName.HardBreak, BreakNodeName.SoftBreak];
+const formats = ['strong', 'em', 'ins', 'strike', 'monospace', 'code', 'mark', 'color', 'link'];
+
+/**
+ * An edit in the banner description removes other formats and heading folding and moves other
+ * inline content to a paragraph after the banner. A paste puts blocks into the banner: paragraphs
+ * and headings join the description, other blocks move after the banner.
+ */
+export const bannerContentPlugin = () =>
+    new Plugin({
+        appendTransaction(transactions, {doc: oldDoc}, {doc, tr}) {
+            if (!transactions.some(({docChanged}) => docChanged)) return null;
+            const from = oldDoc.content.findDiffStart(doc.content);
+            const diffEnd = oldDoc.content.findDiffEnd(doc.content);
+            if (from === null || !diffEnd) return null;
+
+            // Unchanged nodes are shared with the old document.
+            const old = new Set<Node>();
+            oldDoc.nodesBetween(from, Math.max(from, diffEnd.a), (node) => {
+                old.add(node);
+            });
+            let after = 0;
+            let description: number | undefined;
+            doc.nodesBetween(from, Math.max(from, diffEnd.b), (node, pos, parent) => {
+                if (old.has(node)) return false;
+                if (node.type.name === bannerNodeName) {
+                    after = pos + node.nodeSize;
+                    description = undefined;
+                    node.forEach((child, offset) => {
+                        if (child.type.name !== bannerContentTokenName) return;
+                        description ??= pos + offset + child.nodeSize;
+                    });
+                }
+                if (parent?.type.name === bannerNodeName && !parts.includes(node.type.name)) {
+                    const target = blocks.includes(node.type.name) ? description : after;
+                    if (target === undefined) return false;
+                    tr.delete(tr.mapping.map(pos), tr.mapping.map(pos + node.nodeSize));
+                    tr.insert(tr.mapping.map(target), node);
+                    return false;
+                }
+                if (parent?.type.name !== bannerContentTokenName) return true;
+                if (typeof node.attrs[YfmHeadingAttr.Folding] === 'boolean') {
+                    tr.setNodeAttribute(tr.mapping.map(pos), YfmHeadingAttr.Folding, null);
+                }
+                const inline: Node[] = [];
+                node.forEach((child, offset) => {
+                    const start = tr.mapping.map(pos + 1 + offset);
+                    const end = start + child.nodeSize;
+                    child.marks
+                        .filter((mark) => !formats.includes(mark.type.name))
+                        .forEach((mark) => tr.removeMark(start, end, mark));
+                    if (child.isText || breaks.includes(child.type.name)) return;
+                    tr.delete(start, end);
+                    inline.push(child);
+                });
+                if (inline.length) {
+                    const paragraph = node.type.schema.nodes[BaseNode.Paragraph];
+                    tr.insert(tr.mapping.map(after), paragraph.create(null, inline));
+                }
+                return false;
+            });
+            return tr.docChanged ? tr : null;
+        },
+    });

@@ -1,6 +1,6 @@
 {
   "name": "@gravity-ui/markdown-plugin-banner",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "markdown-it plugin for the banner block markup",
   "license": "MIT",
   "repository": {

@@ -8,6 +8,8 @@ import type {PluginSimple} from 'markdown-it';
 import type Core from 'markdown-it/lib/parser_core';
 import type Renderer from 'markdown-it/lib/renderer';
 import type StateBlock from 'markdown-it/lib/rules_block/state_block';
+import type StateCore from 'markdown-it/lib/rules_core/state_core';
+import type Token from 'markdown-it/lib/token';
 
 import {parseButtons} from '../button/plugin';
 import {normalizeLinkUrl} from '../url';
@@ -84,6 +86,76 @@ const tokenizeActions = (state: StateBlock, {raw}: {raw: string}) => {
 
 const bannerOpenTokenName = `${bannerTokenName}_open`;
 const bannerCloseTokenName = `${bannerTokenName}_close`;
+const contentOpenTokenName = `${bannerContentTokenName}_open`;
+const contentCloseTokenName = `${bannerContentTokenName}_close`;
+
+const contentBlockTokens = [
+    'paragraph_open',
+    'paragraph_close',
+    'heading_open',
+    'heading_close',
+    'inline',
+    contentCloseTokenName,
+];
+const contentInlineTokens = [
+    'text',
+    'softbreak',
+    'hardbreak',
+    'strong',
+    'em',
+    'ins',
+    's',
+    'code_inline',
+    'link',
+    'mark',
+    'monospace',
+    'color',
+];
+
+const paragraph = ({Token}: StateCore, children: Token[]) => {
+    const open = new Token('paragraph_open', 'p', 1);
+    const inline = new Token('inline', '', 0);
+    inline.children = children;
+    const close = new Token('paragraph_close', 'p', -1);
+    open.block = close.block = true;
+    return [open, inline, close];
+};
+
+// The description keeps paragraphs and headings. Other blocks move after the banner, other inline
+// content moves to a paragraph after them, other formats leave their text.
+const keepContentText: Core.RuleCore = (state) => {
+    const tokens: Token[] = [];
+    const blocks: Token[] = [];
+    const inline: Token[] = [];
+    let banners = 0;
+    let content = false;
+    let depth = 0;
+    for (const token of state.tokens) {
+        if (content && (depth || !contentBlockTokens.includes(token.type))) {
+            depth += token.nesting;
+            if (!token.type.startsWith(bannerContentTokenName)) blocks.push(token);
+            continue;
+        }
+        if (content && token.children) {
+            token.children = token.children.filter((child) => {
+                if (contentInlineTokens.includes(child.type.replace(/_(open|close)$/, ''))) {
+                    return true;
+                }
+                if (!child.nesting) inline.push(child);
+                return false;
+            });
+        }
+        tokens.push(token);
+        if (token.type === bannerOpenTokenName) banners++;
+        if (token.type === contentOpenTokenName) content = banners > 0;
+        if (token.type === contentCloseTokenName) content = false;
+        if (token.type !== bannerCloseTokenName) continue;
+        banners--;
+        tokens.push(...blocks.splice(0));
+        if (inline.length) tokens.push(...paragraph(state, inline.splice(0)));
+    }
+    state.tokens = tokens;
+};
 
 // The horizontal alignment puts the text and the image side by side; a centered text leaves
 // no side for the image.
@@ -132,6 +204,7 @@ export const bannerPlugin: PluginSimple = (md) => {
         contentTokenizer: tokenizeActions,
     });
     registerLeafBlockDirective(md, 'banner-image', bannerImageHandler);
+    md.core.ruler.push(`${bannerContentTokenName}_keep_text`, keepContentText);
     md.core.ruler.push(`${bannerContentTokenName}_hide_empty`, hideEmpty(bannerContentTokenName));
     md.core.ruler.push(`${bannerActionsTokenName}_hide_empty`, hideEmpty(bannerActionsTokenName));
     md.core.ruler.push(`${bannerImageTokenName}_drop_centered`, dropCenteredImage);

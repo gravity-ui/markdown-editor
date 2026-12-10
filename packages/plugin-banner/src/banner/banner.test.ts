@@ -105,6 +105,39 @@ describe('Banner content Markdown', () => {
         expect(tokens[1].attrs).toEqual([['class', 'g-md-banner-content-plugin']]);
     });
 
+    it('should move other blocks and inline content after the banner', () => {
+        const markup = [
+            ':::banner',
+            ':::banner-content',
+            'Text',
+            '',
+            '- a',
+            '',
+            '> ## Quote',
+            '',
+            '![Team](/team.png)',
+            ':::',
+            ':::',
+        ].join('\n');
+        expect(md.render(markup)).toBe(
+            [
+                `${html('s', 'm').slice(0, -7)}`,
+                '<div class="g-md-banner-content-plugin">',
+                '<p>Text</p>',
+                '<p></p>',
+                '</div>',
+                '</div>',
+                '<ul>',
+                '<li>a</li>',
+                '</ul>',
+                '<blockquote>',
+                '<h2>Quote</h2>',
+                '</blockquote>',
+                '<p><img src="/team.png" alt="Team"></p>\n',
+            ].join('\n'),
+        );
+    });
+
     it('should preserve empty content tokens without rendering a container', () => {
         const markup = ':::banner-content\n\n:::';
         const tokens = md.parse(markup, {});
