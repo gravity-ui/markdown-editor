@@ -72,15 +72,15 @@ describe('ExtensionBuilder', () => {
         expect(changes).toEqual(['first', 'second']);
     });
 
-    it('allows views before schema specs without calling their factories', () => {
+    it('should register views after their specs without calling their factories', () => {
         const factory = () => {
             throw new Error('View factory must stay deferred');
         };
         const spec = new ExtensionBuilder(new Logger2())
-            .addNodeView('node', factory)
-            .addMarkView('mark', factory)
             .addNodeSpec('node', () => ({}))
             .addMarkSpec('mark', () => ({}))
+            .addNodeView('node', factory)
+            .addMarkView('mark', factory)
             .build();
 
         expect(spec.nodeViews.get('node')).toBe(factory);
@@ -204,8 +204,24 @@ describe('ExtensionBuilder', () => {
         expect(builder.hasMarkSpec('node')).toBe(false);
     });
 
-    it.each(['node', 'mark'] as const)('rejects duplicate %s views', (type) => {
-        const builder = new ExtensionBuilder(logger);
+    it('should reject views without a matching schema spec at registration', () => {
+        const builder = new ExtensionBuilder(logger)
+            .addNodeSpec('paragraph', () => ({}))
+            .addMarkSpec('em', () => ({}));
+        const factory = () => {
+            throw new Error('View factory must stay deferred');
+        };
+
+        expect(() => builder.addNodeView('em', factory)).toThrow('Cannot add node view "em"');
+        expect(() => builder.addMarkView('paragraph', factory)).toThrow(
+            'Cannot add mark view "paragraph"',
+        );
+    });
+
+    it.each(['node', 'mark'] as const)('should reject duplicate %s views', (type) => {
+        const builder = new ExtensionBuilder(logger)
+            .addNodeSpec('view', () => ({}))
+            .addMarkSpec('view', () => ({}));
         const factory = () => {
             throw new Error('Must stay deferred');
         };
@@ -217,11 +233,15 @@ describe('ExtensionBuilder', () => {
         expect(add).toThrow('view for "view" is already registered');
     });
 
-    it('preserves view collections across builds', () => {
+    it('should preserve view collections across builds', () => {
         const factory = () => {
             throw new Error('Must stay deferred');
         };
-        const builder = new ExtensionBuilder(logger).addNodeView('first', factory);
+        const builder = new ExtensionBuilder(logger)
+            .addNodeSpec('first', () => ({}))
+            .addNodeSpec('second', () => ({}))
+            .addMarkSpec('mark', () => ({}))
+            .addNodeView('first', factory);
         const first = builder.build();
         builder.addNodeView('second', factory).addMarkView('mark', factory);
         const second = builder.build();

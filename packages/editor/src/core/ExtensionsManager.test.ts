@@ -226,29 +226,11 @@ describe('ExtensionsManager spec validation', () => {
             'mark',
             (builder) => builder.addMarkSerializerSpec('missing', () => ({open: '*', close: '*'})),
         ],
-        [
-            'node view',
-            'node',
-            (builder) =>
-                builder.addNodeView('missing', () => {
-                    throw new Error('Unexpected view factory call');
-                }),
-        ],
-        [
-            'mark view',
-            'mark',
-            (builder) =>
-                builder.addMarkView('missing', () => {
-                    throw new Error('Unexpected view factory call');
-                }),
-        ],
     ] satisfies [string, string, Extension][])(
-        'skips a %s without a schema entity and warns',
+        'should skip a %s without a schema entity and warn',
         (label, type, extension) => {
             const {result, warnings} = buildWithWarnings(extension);
             expect(warnings).toEqual([`Skipping ${label} "missing": unknown ${type} "missing"`]);
-            expect(result.nodeViews).toEqual({});
-            expect(result.markViews).toEqual({});
             expect(result.serializer.serialize(result.textParser.parse('text'))).toBe('text');
         },
     );
@@ -266,26 +248,8 @@ describe('ExtensionsManager spec validation', () => {
             'paragraph',
             (builder) => builder.addMarkSerializerSpec('paragraph', () => ({open: '', close: ''})),
         ],
-        [
-            'node view',
-            'node',
-            'emphasis',
-            (builder) =>
-                builder.addNodeView('emphasis', () => {
-                    throw new Error('Unexpected view factory call');
-                }),
-        ],
-        [
-            'mark view',
-            'mark',
-            'paragraph',
-            (builder) =>
-                builder.addMarkView('paragraph', () => {
-                    throw new Error('Unexpected view factory call');
-                }),
-        ],
     ] satisfies [string, string, string, Extension][])(
-        'skips a %s targeting the wrong schema type and warns',
+        'should skip a %s targeting the wrong schema type and warn',
         (label, type, name, extension) => {
             const {result, warnings} = buildWithWarnings((builder) => {
                 builder
@@ -295,8 +259,6 @@ describe('ExtensionsManager spec validation', () => {
                     .use(extension);
             });
             expect(warnings).toEqual([`Skipping ${label} "${name}": unknown ${type} "${name}"`]);
-            expect(result.nodeViews).toEqual({});
-            expect(result.markViews).toEqual({});
             expect(result.serializer.serialize(result.textParser.parse('*text*'))).toBe('*text*');
         },
     );
@@ -367,23 +329,6 @@ describe('ExtensionsManager spec validation', () => {
                 }));
             }),
         ).toThrow('Parser spec "paragraph" targets unknown node "missing"');
-    });
-
-    it('allows views registered before their schema specs', () => {
-        const nodeView = () => contentView('section');
-        const markView = () => contentView('em');
-        const result = new ExtensionsManager({
-            extensions: (builder) => {
-                builder
-                    .addNodeView('paragraph', () => nodeView)
-                    .addMarkView('custom', () => markView)
-                    .use(baseSpecs)
-                    .addMarkSpec('custom', () => ({}))
-                    .addMarkSerializerSpec('custom', () => ({open: '*', close: '*'}));
-            },
-        }).build();
-        expect(result.nodeViews['paragraph']).toBe(nodeView);
-        expect(result.markViews.custom).toBe(markView);
     });
 });
 

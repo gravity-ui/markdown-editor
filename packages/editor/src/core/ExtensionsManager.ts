@@ -207,18 +207,8 @@ export class ExtensionsManager {
 
         this.#spec = {
             ...this.#spec,
-            nodeSerializers: this.filterSpecsBySchema(
-                this.#spec.nodeSerializers,
-                'node',
-                'serializer',
-            ),
-            markSerializers: this.filterSpecsBySchema(
-                this.#spec.markSerializers,
-                'mark',
-                'serializer',
-            ),
-            nodeViews: this.filterSpecsBySchema(this.#spec.nodeViews, 'node', 'view'),
-            markViews: this.filterSpecsBySchema(this.#spec.markViews, 'mark', 'view'),
+            nodeSerializers: this.filterSerializersBySchema(this.#spec.nodeSerializers, 'node'),
+            markSerializers: this.filterSerializersBySchema(this.#spec.markSerializers, 'mark'),
         };
 
         for (const name of this.#spec.nodeSpecs.keys()) {
@@ -240,10 +230,9 @@ export class ExtensionsManager {
         }
     }
 
-    private filterSpecsBySchema<T>(
+    private filterSerializersBySchema<T>(
         specs: ReadonlyMap<string, T>,
         entityType: 'node' | 'mark',
-        specType: 'serializer' | 'view',
     ): ReadonlyMap<string, T> {
         const filtered = new Map<string, T>();
         for (const [name, spec] of specs) {
@@ -251,7 +240,7 @@ export class ExtensionsManager {
                 filtered.set(name, spec);
             } else {
                 this.#logger.warn(
-                    `Skipping ${entityType} ${specType} "${name}": unknown ${entityType} "${name}"`,
+                    `Skipping ${entityType} serializer "${name}": unknown ${entityType} "${name}"`,
                 );
             }
         }

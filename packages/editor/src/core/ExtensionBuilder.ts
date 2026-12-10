@@ -186,6 +186,11 @@ export class ExtensionBuilder {
 
     /** Adds a node view factory. The factory runs after the dependencies are built. */
     addNodeView(name: string, cb: NodeViewFactory): this {
+        if (!this.#nodeSpecs.has(name)) {
+            throw new Error(
+                `Cannot add node view "${name}": node is not registered. Use addNodeSpec() first.`,
+            );
+        }
         if (this.#nodeViews.has(name)) {
             throw new Error(`Node view for "${name}" is already registered`);
         }
@@ -195,6 +200,11 @@ export class ExtensionBuilder {
 
     /** Adds a mark view factory. The factory runs after the dependencies are built. */
     addMarkView(name: string, cb: MarkViewFactory): this {
+        if (!this.#markSpecs.has(name)) {
+            throw new Error(
+                `Cannot add mark view "${name}": mark is not registered. Use addMarkSpec() first.`,
+            );
+        }
         if (this.#markViews.has(name)) {
             throw new Error(`Mark view for "${name}" is already registered`);
         }

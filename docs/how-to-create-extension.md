@@ -85,7 +85,7 @@ The factory receives the extension dependencies (`schema`, `textParser`, `markup
 
 See [Exporters](./core-exporters.md) for `getExporter`.
 
-A node or mark can have only one view; a second registration throws. `ExtensionsManager` checks that each view targets a schema entity of the correct type.
+Register the node or mark spec before its view. `addNodeView` and `addMarkView` throw immediately if the matching spec is missing or already has a view.
 
 See the [full example of the extension](https://github.com/gravity-ui/markdown-editor/tree/main/src/extensions/yfm/Mermaid/MermaidNodeView) for more details.
 
@@ -95,11 +95,11 @@ The extension can be enhanced with [plugins](https://prosemirror.net/docs/guide/
 
 ### Registration and Validation
 
-Schema specs, Markdown token parsers, serializers, and views are registered independently. Multiple Markdown tokens can target the same schema entity without adding extra nodes or marks to the schema.
+Schema specs, Markdown token parsers, serializers, and views have separate registration methods. Multiple Markdown tokens can target the same schema entity without adding extra nodes or marks to the schema.
 
 - `addNodeSpec` and `addMarkSpec` register schema specs. Mark priority controls the order of marks in the schema; equal priorities keep registration order.
 - `addMarkdownTokenParserSpec` uses a Markdown token name as its key. The returned spec's `name` is the target schema entity; `node` and `block` require a node, and `mark` requires a mark. An ignored token (`ignore: true`) does not need a schema entity or serializer.
 - `addNodeSerializerSpec` and `addMarkSerializerSpec` use schema entity names as keys. Every schema node and mark needs a serializer, except the root node.
 - Duplicate registrations throw immediately. Each `override*` method requires a previous registration in the same collection. Overrides run in registration order and receive the previous result.
 
-`ExtensionsManager` resolves spec callbacks after extensions are registered, then validates their final values against the registered schema specs before creating the ProseMirror schema. Unknown non-ignored parser targets and missing serializers cause a build error. Serializers and views whose target is absent from the corresponding schema collection are skipped with a warning. Skipped view factories are not called. A schema entity without a non-ignored parser spec emits a warning through the configured logger. Root and text nodes are excluded from these warnings because the parser handles them directly.
+`ExtensionsManager` resolves spec callbacks after extensions are registered, then validates their final values against the registered schema specs before creating the ProseMirror schema. Unknown non-ignored parser targets and missing serializers cause a build error. Serializers whose target is absent from the corresponding schema collection are skipped with a warning. A schema entity without a non-ignored parser spec emits a warning through the configured logger. Root and text nodes are excluded from these warnings because the parser handles them directly.
