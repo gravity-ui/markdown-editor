@@ -4,7 +4,6 @@ import {describe, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
 import {BlockquoteSpecs} from 'src/extensions/markdown/Blockquote/BlockquoteSpecs';
-import {YfmConfigsSpecs} from 'src/extensions/yfm/YfmConfigs/YfmConfigsSpecs';
 
 import {parseDOM} from '../../../../tests/parse-dom';
 import {createMarkupChecker} from '../../../../tests/sameMarkup';
@@ -18,11 +17,7 @@ const {
     serializer,
 } = new ExtensionsManager({
     extensions: (builder) =>
-        builder
-            .use(BaseSchemaSpecs, {})
-            .use(YfmConfigsSpecs, {attrs: {allowedAttributes: ['data-quotelink', 'data-content']}})
-            .use(BlockquoteSpecs)
-            .use(QuoteLinkSpecs),
+        builder.use(BaseSchemaSpecs, {}).use(BlockquoteSpecs).use(QuoteLinkSpecs),
 }).buildDeps();
 
 const {doc, p, quoteLink} = builders<'doc' | 'p' | 'quoteLink'>(schema, {

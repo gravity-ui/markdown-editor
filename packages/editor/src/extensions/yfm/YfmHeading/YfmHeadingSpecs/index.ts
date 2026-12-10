@@ -15,7 +15,6 @@ export {renderYfmHeadingAttributes, renderYfmHeadingMarkup} from './utils';
 
 export type YfmHeadingSpecsOptions = HeadingSpecsOptions & {};
 
-/** YfmHeading extension needs markdown-it-attrs plugin */
 export const YfmHeadingSpecs: ExtensionAuto<YfmHeadingSpecsOptions> = (builder, opts) => {
     if (!builder.hasNodeSpec(headingNodeName)) {
         builder.use(HeadingSpecs, opts);

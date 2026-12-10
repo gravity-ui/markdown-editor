@@ -56,7 +56,6 @@ export type SplitModePreviewProps = {
     linkifyTlds?: string | string[];
     needToSanitizeHtml?: boolean;
     htmlRuntimeConfig?: YfmHtmlRuntimeConfig;
-    disableMarkdownItAttrs?: boolean;
     onHeadingEdit?: (line: number, source: MarkupString) => void;
 };
 
@@ -71,7 +70,6 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
         linkifyTlds,
         needToSanitizeHtml,
         htmlRuntimeConfig,
-        disableMarkdownItAttrs,
         onHeadingEdit,
     } = props;
     const {
@@ -104,6 +102,7 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
             setResult({
                 ...transform(source, {
                     disableLiquid: true,
+                    enableMarkdownAttrs: false,
                     allowHTML,
                     breaks,
                     linkify,
@@ -112,13 +111,7 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
                     sanitizeOptions,
                     linkAttrs: [[ML_ATTR, true]],
                     defaultClassName: colorClassName,
-                    plugins: [
-                        ...mdPlugins,
-                        ...(disableMarkdownItAttrs
-                            ? [(md: MarkdownIt) => md.core.ruler.disable('curly_attributes')]
-                            : []),
-                        lineNumbersPlugin,
-                    ],
+                    plugins: [...mdPlugins, lineNumbersPlugin],
                 }).result,
                 source,
             });

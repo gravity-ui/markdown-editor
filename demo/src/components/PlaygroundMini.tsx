@@ -29,7 +29,6 @@ export type PlaygroundMiniProps = Pick<
     | 'onChangeSplitModeEnabled'
     | 'directiveSyntax'
     | 'disabledHTMLBlockModes'
-    | 'disableMarkdownItAttrs'
     | 'storyAdditionalControls'
 > & {withDefaultInitialContent?: boolean};
 

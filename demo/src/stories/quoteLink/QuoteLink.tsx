@@ -60,13 +60,6 @@ export const QuoteLink = memo(() => {
         markupConfig: {renderPreview},
         wysiwygConfig: {
             extensions: QuoteLinkExtension,
-            extensionOptions: {
-                yfmConfigs: {
-                    attrs: {
-                        allowedAttributes: ['data-quotelink'],
-                    },
-                },
-            },
         },
     });
 
