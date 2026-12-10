@@ -1,4 +1,4 @@
-import {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {useLayoutEffect, useRef} from 'react';
 
 import {Popup} from '@gravity-ui/uikit';
 
@@ -39,7 +39,6 @@ export const SearchPopup: React.FC<SearchPopupProps> = ({
     ...props
 }) => {
     const {isCompact, searchState, handlers} = useSearch(props);
-    const [popupOpen, setPopupOpen] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
     const floatingRef = useRef<HTMLDivElement>(null);
     const {intersection} = useObserveIntersection({
@@ -49,12 +48,6 @@ export const SearchPopup: React.FC<SearchPopupProps> = ({
         observerOptions: intersectionTracking.observerOptions,
     });
 
-    useEffect(() => {
-        // TODO(next major): Require UIKit >= 7.39.0 and remove delayed opening.
-        // UIKit 7.13 needs its anchor registered before the popup opens.
-        setPopupOpen(open);
-    }, [open]);
-
     useLayoutEffect(() => {
         // The full form replaces the input while Popup stays open.
         if (!isCompact) inputRef.current?.focus({preventScroll: true});
@@ -62,7 +55,7 @@ export const SearchPopup: React.FC<SearchPopupProps> = ({
 
     return (
         <Popup
-            open={popupOpen}
+            open={open}
             initialFocus={inputRef}
             qa={SearchQA.Panel}
             anchorElement={anchor}

@@ -1,3 +1,6 @@
+import type {ReactElement} from 'react';
+
+import {Provider} from '@gravity-ui/uikit';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it, vi} from 'vitest';
 
@@ -11,8 +14,8 @@ describe('upload hints', () => {
         onAttach: () => {},
     };
 
-    it('ImageForm should display custom upload hint', () => {
-        const html = renderToStaticMarkup(
+    it('should display a custom image upload hint', () => {
+        const html = renderMarkup(
             <ImageForm {...commonImageProps} uploadHint="custom image hint" />,
         );
 
@@ -21,15 +24,13 @@ describe('upload hints', () => {
 
     it('should allow choosing a single file', () => {
         const container = document.createElement('div');
-        container.innerHTML = renderToStaticMarkup(
-            <ImageForm {...commonImageProps} multiple={false} />,
-        );
+        container.innerHTML = renderMarkup(<ImageForm {...commonImageProps} multiple={false} />);
         expect(container.querySelector<HTMLInputElement>('input[type=file]')?.multiple).toBe(false);
     });
 
     it('should limit the file types', () => {
         const container = document.createElement('div');
-        container.innerHTML = renderToStaticMarkup(
+        container.innerHTML = renderMarkup(
             <ImageForm {...commonImageProps} accept="image/png,image/webp" />,
         );
         expect(container.querySelector('input[type=file]')?.getAttribute('accept')).toBe(
@@ -39,7 +40,7 @@ describe('upload hints', () => {
 
     it('should render just the labelled link field when no extra fields are requested', () => {
         const container = document.createElement('div');
-        container.innerHTML = renderToStaticMarkup(
+        container.innerHTML = renderMarkup(
             <ImageForm {...commonImageProps} onAttach={undefined} fields={[]} />,
         );
         const inputs = container.querySelectorAll('input');
@@ -48,11 +49,13 @@ describe('upload hints', () => {
         expect(container.querySelector(`[id="${labelId}"]`)?.textContent).toBeTruthy();
     });
 
-    it('FileForm should display custom upload hint', () => {
-        const html = renderToStaticMarkup(
-            <FileForm {...commonImageProps} uploadHint="custom file hint" />,
-        );
+    it('should display a custom file upload hint', () => {
+        const html = renderMarkup(<FileForm {...commonImageProps} uploadHint="custom file hint" />);
 
         expect(html).toContain('custom file hint');
     });
 });
+
+function renderMarkup(element: ReactElement) {
+    return renderToStaticMarkup(<Provider>{element}</Provider>);
+}

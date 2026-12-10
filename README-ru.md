@@ -20,7 +20,7 @@ npm install @gravity-ui/markdown-editor
 
 ### Необходимые зависимости
 
-Для начала работы с пакетом в проекте необходимо предварительно установить следующие зависимости: `@diplodoc/transform`, `react`, `react-dom` и др. Подробную информацию можно найти в разделе `peerDependencies` файла `package.json`.
+Для начала работы с пакетом в проекте необходимо предварительно установить следующие зависимости: `@diplodoc/transform`, `react`, `react-dom`, `@hello-pangea/dnd`, `@tanstack/react-virtual`, `react-virtualized-auto-sizer`, `react-window` и др. Подробную информацию можно найти в разделе `peerDependencies` файла `package.json`.
 
 ## Начало работы
 

@@ -1,11 +1,7 @@
-import type React from 'react';
-
 import {i18n} from '../../../i18n/gpt/dialog';
 
 import type {CommonAnswer} from './ErrorScreen/types';
 import type {GptDialogProps, GptWidgetOptions} from './types';
-
-type CombinedKeyboardEvent = KeyboardEvent | React.KeyboardEvent;
 
 export function getAlertGptInfo(gptAlert: GptDialogProps['gptAlertProps']) {
     return {
@@ -26,9 +22,6 @@ export function getInputPlaceHolder(
 ) {
     return disablePromptPresets ? disabledPromptPlaceholder : customPromptPlaceholder;
 }
-
-export const isEnter = (event: CombinedKeyboardEvent) =>
-    event.code === 'Enter' || event.code === 'NumpadEnter';
 
 export function focusWithoutScroll(element?: HTMLElement | null) {
     const x = window.scrollX;

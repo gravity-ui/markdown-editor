@@ -5,3 +5,9 @@
 
     padding: 12px 12px 20px;
 }
+
+.g-md-form__tab-panel:not(:empty) {
+    display: flex;
+    flex-direction: column;
+    row-gap: inherit;
+}

@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {useRef, useState} from 'react';
 
 import {Popup, TextInput, type TextInputProps} from '@gravity-ui/uikit';
 import isNumber from 'is-number';
@@ -27,7 +27,6 @@ export const ImageForm: React.FC<{
     const {attrs, marks} = node;
     const link = marks.find((m) => m.type.name === linkType(view.state.schema).name);
 
-    const [open, setOpen] = useState(false);
     const [name, setName] = useState(attrs[ImgSizeAttr.Title] || '');
     const [alt, setAlt] = useState(attrs[ImgSizeAttr.Alt] || '');
     const [width, setWidth] = useState(attrs[ImgSizeAttr.Width] || '');
@@ -56,17 +55,11 @@ export const ImageForm: React.FC<{
     const linkRef = useRef<HTMLInputElement>(null);
     const imageNameRef = useRef<HTMLInputElement>(null);
 
-    useEffect(() => {
-        // TODO(next major): Require UIKit >= 7.39.0 and use initialFocus without delayed opening.
-        // UIKit 7.13 needs its anchor registered before the popup opens.
-        setOpen(Boolean(anchorElement));
-    }, [anchorElement]);
-
-    const inputEnterKeyHandler: TextInputProps['onKeyPress'] = enterKeyHandler(handleSubmit);
+    const inputEnterKeyHandler: TextInputProps['onKeyDown'] = enterKeyHandler(handleSubmit);
 
     return (
         <Popup
-            open={open}
+            open={Boolean(anchorElement)}
             modal
             initialFocus={link ? linkRef : imageNameRef}
             // An outside click sets the cursor. Returning focus can scroll to the selected image.
@@ -91,7 +84,7 @@ export const ImageForm: React.FC<{
                                     value={linkHref}
                                     onUpdate={setLinkHref}
                                     className={b('input', {type: 'link'})}
-                                    onKeyPress={inputEnterKeyHandler}
+                                    onKeyDown={inputEnterKeyHandler}
                                 />
                             }
                         />
@@ -106,7 +99,7 @@ export const ImageForm: React.FC<{
                                 value={name}
                                 onUpdate={setName}
                                 className={b('input', {type: 'name'})}
-                                onKeyPress={inputEnterKeyHandler}
+                                onKeyDown={inputEnterKeyHandler}
                             />
                         }
                     />
@@ -120,7 +113,7 @@ export const ImageForm: React.FC<{
                                 value={alt}
                                 onUpdate={setAlt}
                                 className={b('input', {type: 'alt'})}
-                                onKeyPress={inputEnterKeyHandler}
+                                onKeyDown={inputEnterKeyHandler}
                             />
                         }
                     />
@@ -136,7 +129,7 @@ export const ImageForm: React.FC<{
                                     onUpdate={setWidth}
                                     placeholder={i18n('image_size_width')}
                                     className={b('input', {type: 'width'})}
-                                    onKeyPress={inputEnterKeyHandler}
+                                    onKeyDown={inputEnterKeyHandler}
                                 />
                                 x
                                 <NumberInput
@@ -147,7 +140,7 @@ export const ImageForm: React.FC<{
                                     onUpdate={setHeight}
                                     placeholder={i18n('image_size_height')}
                                     className={b('input', {type: 'height'})}
-                                    onKeyPress={inputEnterKeyHandler}
+                                    onKeyDown={inputEnterKeyHandler}
                                 />
                             </div>
                         }

@@ -6,7 +6,8 @@ import {
     ChevronsExpandToLines,
     EllipsisVertical,
 } from '@gravity-ui/icons';
-import {Button, DropdownMenu, Icon, Menu, useDirection} from '@gravity-ui/uikit';
+import {Button, Icon, useDirection} from '@gravity-ui/uikit';
+import {DropdownMenu, Menu} from '@gravity-ui/uikit/legacy';
 
 import type {EditorView} from '#pm/view';
 import {i18n} from 'src/i18n/yfm-table';
@@ -141,11 +142,10 @@ export function CellSelectionControl({
                     zIndex: 1010,
                     placement: ['bottom-end', 'bottom-start', 'top-end', 'top-start'],
                     returnFocus: false,
-                    onClose: (event, reason) => {
-                        setOpen(false);
-                        if (reason === 'escapeKeyDown') {
-                            event.preventDefault();
-                            event.stopPropagation();
+                    onOpenChange: (isOpen, event, reason) => {
+                        if (!isOpen && reason === 'escape-key') {
+                            event?.preventDefault();
+                            event?.stopPropagation();
                             view.focus();
                         }
                     },

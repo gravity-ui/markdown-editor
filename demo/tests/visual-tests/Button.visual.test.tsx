@@ -177,6 +177,7 @@ test.describe('Button', () => {
         button,
         expectScreenshot,
     }) => {
+        await page.setViewportSize({width: 1280, height: 1000});
         await mount(<ButtonStories.Button initial={withSpace} width={600} />);
         await button.openSettings();
         await button.styleSelect.click();

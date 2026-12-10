@@ -6,7 +6,8 @@ import {
     BroomMotion as ClearCellsIcon,
     TrashBin as RemoveIcon,
 } from '@gravity-ui/icons';
-import {DropdownMenu, Icon} from '@gravity-ui/uikit';
+import {Icon} from '@gravity-ui/uikit';
+import {DropdownMenu} from '@gravity-ui/uikit/legacy';
 
 import {i18n} from 'src/i18n/yfm-table';
 
