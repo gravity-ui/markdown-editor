@@ -12,6 +12,7 @@ import {
     type TableDescBinded,
     type TableRowRange,
 } from 'src/table-utils/table-desc';
+import {throttleMouseMove} from 'src/utils/throttle-mouse-move';
 
 import {YfmTableNode} from '../../../YfmTableSpecs';
 import {YfmTableAttr} from '../../../YfmTableSpecs/const';
@@ -250,12 +251,11 @@ class YfmTableRowDnDHandler extends YfmTableDnDAbstractHandler {
             ? new DnDAutoScroller(scrollContainer, 'vertical')
             : null;
 
-        const onMoveDebounced = createMoveHandler((event) => {
-            this._moveDragging(event, {
-                rangeIdx: draggedRangeIdx,
-                tableDesc,
-            });
-        });
+        const onMoveDebounced = throttleMouseMove(
+            (move) => this._moveDragging(move, {rangeIdx: draggedRangeIdx, tableDesc}),
+            MOUSE_MOVE_DEBOUNCE,
+            {leading: false},
+        );
 
         const onMove = (event: MouseEvent) => {
             ghost.move(event);
@@ -475,12 +475,11 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler {
         const autoScroller =
             tableElem instanceof HTMLElement ? new DnDAutoScroller(tableElem, 'horizontal') : null;
 
-        const onMoveDebounced = createMoveHandler((event) => {
-            this._moveDragging(event, {
-                rangeIdx: draggedRangeIdx,
-                tableDesc,
-            });
-        });
+        const onMoveDebounced = throttleMouseMove(
+            (move) => this._moveDragging(move, {rangeIdx: draggedRangeIdx, tableDesc}),
+            MOUSE_MOVE_DEBOUNCE,
+            {leading: false},
+        );
 
         const onMove = (event: MouseEvent) => {
             ghost.move(event);
@@ -670,28 +669,6 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler {
 function getCellPos(pos: CellPos, dir: 'start' | 'end'): number {
     if (pos.type === 'virtual') return pos.closestPos;
     return dir === 'start' ? pos.from : pos.to;
-}
-
-/** Applies the latest move `MOUSE_MOVE_DEBOUNCE` ms after the first move of the series. */
-function createMoveHandler(handler: (event: MouseEvent) => void) {
-    let lastEvent: MouseEvent | null = null;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    const flush = () => {
-        clearTimeout(timer);
-        timer = undefined;
-        const event = lastEvent;
-        lastEvent = null;
-        if (event) handler(event);
-    };
-
-    return Object.assign(
-        (event: MouseEvent) => {
-            lastEvent = event;
-            timer ??= setTimeout(flush, MOUSE_MOVE_DEBOUNCE);
-        },
-        {flush},
-    );
 }
 
 function isDragThresholdPassed(init: PageCoords, curr: PageCoords): boolean {
