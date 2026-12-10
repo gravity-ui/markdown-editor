@@ -5,13 +5,6 @@ import {ActionName, ToolbarName} from '../../../modules/toolbars/constants';
 import {textContextItemWisywig} from '../../../modules/toolbars/items';
 import {commonmark, defaultPreset, full, yfm, zero} from '../../../modules/toolbars/presets';
 import type {ToolbarsPreset} from '../../../modules/toolbars/types';
-import {mHiddenData, mToolbarConfig} from '../../config/markup';
-import {
-    wCommandMenuConfigByPreset,
-    wHiddenData,
-    wSelectionMenuConfigByPreset,
-    wToolbarConfig,
-} from '../../config/wysiwyg';
 import type {MarkdownEditorPreset} from '../../types';
 import {ToolbarDataType} from '../types';
 
@@ -23,35 +16,45 @@ import {
 } from './toolbarsConfigs';
 
 const presets = {zero, commonmark, default: defaultPreset, yfm, full};
-const migratedIds: Record<string, string> = {
-    'folding-heading': ActionName.foldingHeading,
-    code_inline: ActionName.codeInline,
-    code_block: ActionName.codeBlock,
-    horizontalrule: ActionName.horizontalRule,
-    yfm_note: ActionName.note,
-    yfm_cut: ActionName.cut,
+const A = ActionName;
+const legacySelectionIds: Record<MarkdownEditorPreset, string[][]> = {
+    zero: [],
+    commonmark: [[A.text], [A.bold, A.italic, A.codeInline], [A.link]],
+    default: [[A.text], [A.bold, A.italic, A.strike, A.codeInline], [A.link]],
+    yfm: [[A.text], [A.bold, A.italic, A.strike, A.mono, A.codeInline], [A.link]],
+    full: [
+        [A.foldingHeading, A.text],
+        [A.bold, A.italic, A.underline, A.strike, A.mono, A.mark, A.codeInline],
+        [A.colorify, A.link],
+    ],
 };
-const migrateId = ({id}: {id: string}) => migratedIds[id] ?? id;
+const legacySlashBlocks = [
+    A.paragraph,
+    A.heading1,
+    A.heading2,
+    A.heading3,
+    A.heading4,
+    A.heading5,
+    A.heading6,
+    A.bulletList,
+    A.orderedList,
+    A.sinkListItem,
+    A.liftListItem,
+    A.link,
+    A.quote,
+];
+const legacyYfmSlashIds = [...legacySlashBlocks, A.note, A.cut, A.codeBlock, A.checkbox];
+const legacySlashIds: Record<MarkdownEditorPreset, string[]> = {
+    zero: [],
+    commonmark: [...legacySlashBlocks, A.codeBlock, A.horizontalRule],
+    default: [...legacySlashBlocks, A.codeBlock, A.horizontalRule],
+    yfm: [...legacyYfmSlashIds, A.table, A.image, A.horizontalRule, A.file, A.tabs],
+    full: [...legacyYfmSlashIds, A.table, A.image, A.horizontalRule, A.emoji, A.file, A.tabs],
+};
 
 describe('Toolbar configuration priority', () => {
-    const props = {
-        markupToolbarConfig: mToolbarConfig,
-        wysiwygToolbarConfig: wToolbarConfig,
-        markupHiddenActionsConfig: mHiddenData,
-        wysiwygHiddenActionsConfig: wHiddenData,
-    };
-
-    it('should use each direct configuration before the preset default', () => {
-        const result = getToolbarsConfigs({props, preset: 'zero'});
-
-        for (const key of Object.keys(props) as (keyof typeof props)[]) {
-            expect(result[key]).toBe(props[key]);
-        }
-    });
-
-    it('should use toolbarsPreset before all deprecated configurations', () => {
+    it('should use toolbarsPreset before the editor preset', () => {
         const result = getToolbarsConfigs({
-            props,
             preset: 'full',
             toolbarsPreset: {items: {}, orders: {}},
         });
@@ -71,10 +74,10 @@ describe('Contextual toolbar presets', () => {
         (preset) => {
             const selection = createSelectionToolbarConfig(preset);
             expect(selection.map((group) => group.map(({id}) => id))).toEqual(
-                wSelectionMenuConfigByPreset[preset].map((group) => group.map(migrateId)),
+                legacySelectionIds[preset],
             );
             expect(createSlashToolbarConfig(preset).map(({id}) => id)).toEqual(
-                wCommandMenuConfigByPreset[preset].map(migrateId),
+                legacySlashIds[preset],
             );
         },
     );

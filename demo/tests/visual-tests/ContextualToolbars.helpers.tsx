@@ -5,8 +5,6 @@ import {
     MarkdownEditorView,
     type ToolbarsPreset,
     useMarkdownEditor,
-    wHeading1ItemData,
-    wItalicItemData,
 } from '@gravity-ui/markdown-editor';
 import {
     ActionName as Action,
@@ -15,6 +13,8 @@ import {
 } from '@gravity-ui/markdown-editor/toolbars';
 
 import {useEditorHandle} from '../../src/hooks/useEditorHandle';
+
+import {legacyHeading1Item, legacyItalicItem} from './utils/legacyToolbarItems';
 
 const custom: ToolbarsPreset = {
     items: {
@@ -102,8 +102,8 @@ export function ContextualToolbars({
         wysiwygConfig: legacy
             ? {
                   extensionOptions: {
-                      selectionContext: {config: legacy === 'empty' ? [] : [[wItalicItemData]]},
-                      commandMenu: {actions: legacy === 'empty' ? [] : [wHeading1ItemData]},
+                      selectionContext: {config: legacy === 'empty' ? [] : [[legacyItalicItem]]},
+                      commandMenu: {actions: legacy === 'empty' ? [] : [legacyHeading1Item]},
                   },
               }
             : undefined,

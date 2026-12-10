@@ -154,6 +154,52 @@ function MyEditor() {
 
 > **Key point:** By providing `toolbarsPreset`, you override the default toolbar configuration. Without it, the editor would use the built-in `'default'` toolbar preset (matching the editor preset name).
 
+### Migrating Main and Hidden Toolbars
+
+Version 16 removes the `MarkdownEditorView` props for the main and hidden toolbars. Their content moves to the orders of `toolbarsPreset`:
+
+| Removed prop | Order |
+| --- | --- |
+| `wysiwygToolbarConfig` | `ToolbarName.wysiwygMain` |
+| `wysiwygHiddenActionsConfig` | `ToolbarName.wysiwygHidden` |
+| `markupToolbarConfig` | `ToolbarName.markupMain` |
+| `markupHiddenActionsConfig` | `ToolbarName.markupHidden` |
+
+Start from the toolbar preset that matches the editor configuration and change only the orders you need. Move a custom button to `items`. Put its presentation in `view` and its actions in `wysiwyg` and `markup`. Single buttons and popup buttons support `view.theme`. A list button uses `view.alwaysActive` and appears as `{id, items}` in the order. A custom React component receives `view.qa` unless its mode-specific `props.qa` overrides it.
+
+```ts
+import {PaperPlane} from '@gravity-ui/icons';
+import type {ToolbarsPreset} from '@gravity-ui/markdown-editor';
+import {ToolbarName as Toolbar, yfm} from '@gravity-ui/markdown-editor/toolbars';
+
+const publishActions = {exec: publish, isActive: () => false, isEnable: () => true};
+
+const toolbarsPreset: ToolbarsPreset = {
+    items: {
+        ...yfm.items,
+        publish: {
+            view: {title: 'Publish', icon: {data: PaperPlane}, qa: 'publish'},
+            wysiwyg: publishActions,
+            markup: publishActions,
+        },
+    },
+    orders: {
+        ...yfm.orders,
+        [Toolbar.wysiwygMain]: [...yfm.orders[Toolbar.wysiwygMain], ['publish']],
+        [Toolbar.markupMain]: [...yfm.orders[Toolbar.markupMain], ['publish']],
+    },
+};
+```
+
+If the editor still uses the `selectionContext.config` or `commandMenu.actions` extension option, omit the matching order so the option keeps working:
+
+```ts
+const {[Toolbar.wysiwygSelection]: _selection, [Toolbar.wysiwygSlash]: _slash, ...orders} =
+    yfm.orders;
+
+const toolbarsPreset: ToolbarsPreset = {items: yfm.items, orders};
+```
+
 ### Selection and Slash Toolbars
 
 Use `ToolbarName.wysiwygSelection` for the toolbar shown when selecting text, and `ToolbarName.wysiwygSlash` for the menu opened by `/`. Both use the same `items` dictionary and WYSIWYG actions as the main toolbar.
