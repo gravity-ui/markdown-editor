@@ -5,7 +5,7 @@ import {TableRole} from 'src/table-utils';
 import type {PlaceholderOptions} from 'src/utils/placeholder';
 
 import {DEFAULT_CELL_PLACEHOLDER, YfmTableAttr, YfmTableNode} from './const';
-import {getCellAttrs, getTableAttrs} from './dom';
+import {getCellAttrs, getCellBackgroundClass, getTableAttrs} from './dom';
 
 export type YfmTableSchemaOptions = {
     /**
@@ -102,7 +102,11 @@ export const getSchemaSpecs = (
             {tag: 'th', priority: 200, getAttrs: getCellAttrs},
         ],
         toDOM(node) {
-            return ['td', node.attrs, 0];
+            return [
+                'td',
+                {...node.attrs, class: getCellBackgroundClass(node.attrs[YfmTableAttr.CellBg])},
+                0,
+            ];
         },
         placeholder: {
             content:

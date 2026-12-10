@@ -26,7 +26,7 @@ export type CellSelectionControlProps = {
     selection: TableCellSelection;
     onOpen: () => void;
     currentCellBg?: string | null;
-    onCellBgChange?: (color: string | null) => void;
+    onCellBgChange: (color: string | null) => void;
     onMergeCellsClick?: () => void;
     onSplitCellsClick?: () => void;
     onClearCellsClick: () => void;
@@ -152,17 +152,15 @@ export function CellSelectionControl({
                 }}
             >
                 <Menu qa="g-md-yfm-table-cell-selection-menu">
-                    {onCellBgChange && (
-                        <Menu.Group>
-                            <CellBgMenuItem
-                                currentCellBg={currentCellBg}
-                                onCellBgChange={(color) => {
-                                    onCellBgChange(color);
-                                    setOpen(false);
-                                }}
-                            />
-                        </Menu.Group>
-                    )}
+                    <Menu.Group>
+                        <CellBgMenuItem
+                            currentCellBg={currentCellBg}
+                            onCellBgChange={(color) => {
+                                onCellBgChange(color);
+                                setOpen(false);
+                            }}
+                        />
+                    </Menu.Group>
                     <Menu.Group>
                         {onMergeCellsClick && (
                             <DropdownMenu.Item
