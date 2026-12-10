@@ -12,6 +12,8 @@ import {type QAProps, useToaster} from '@gravity-ui/uikit';
 import {ErrorBoundary} from 'react-error-boundary';
 import {useEnsuredForwardedRef, useKey, useUpdate} from 'react-use';
 
+import {MarkdownEditorError} from 'src/common/MarkdownEditorError';
+
 import {type ClassNameProps, cn} from '../classname';
 import {contextualToolbarsKey} from '../extensions/behavior/ContextualToolbars';
 import {i18n} from '../i18n/bundle';
@@ -31,7 +33,6 @@ import {cnEditorComponent} from './editor-classname';
 import type {MarkdownEditorInstance} from './editor-public-types';
 import {EditorSettings, type EditorSettingsProps, type SettingItems} from './settings';
 import {resolveContenteditableAttributes} from './shared/contenteditable-attributes';
-import {localizeErrorMessage} from './shared/localize-error-message';
 import {stickyCn} from './sticky';
 import type {ToolbarConfigs} from './toolbar/types';
 import {getContextualToolbarsConfig, getToolbarsConfigs} from './toolbar/utils/toolbarsConfigs';
@@ -371,11 +372,16 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
                     editor.logger.error(e);
                 }}
                 fallbackRender={({error, resetErrorBoundary}) => {
+                    const {code, details} = error as Partial<MarkdownEditorError>;
                     toaster.add({
                         theme: 'danger',
                         name: 'g-md-editor-error',
                         title: i18n('error-title'),
-                        content: localizeErrorMessage(error.message),
+                        content:
+                            code === MarkdownEditorError.CODES.MarkdownParseFailed &&
+                            typeof details === 'string'
+                                ? `${i18n('parse-error-hint')} ${details}`
+                                : error.message,
                     });
                     setTimeout(() => {
                         resetErrorBoundary();

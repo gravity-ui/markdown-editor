@@ -8,6 +8,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
+import {MarkdownEditorError} from 'src/common';
 import {configure} from 'src/configure';
 import {Logger2, globalLogger} from 'src/logger';
 import {Action, formatter} from 'src/shortcuts';
@@ -180,9 +181,25 @@ describe('MarkdownEditorView', () => {
         },
     );
 
-    it('should recover the initial markup after lazy WYSIWYG initialization fails', async () => {
+    const errorDetails = 'Tokenizer rejected $t{missing-key}\nOriginal details.';
+    const englishError = `Unable to parse your markup. Please check for errors. ${errorDetails}`;
+    const russianError = `Не удалось разобрать разметку. Проверьте её на ошибки. ${errorDetails}`;
+
+    it.each([
+        ['an unrelated extension error', 'ru', false, englishError],
+        ['a parser error in English', 'en', true, englishError],
+        ['a parser error in Russian', 'ru', true, russianError],
+    ] as const)('should recover after %s', async (_name, lang, isParserError, content) => {
+        configure({lang});
         vi.useFakeTimers();
-        const error = new Error('extension initialization failed');
+        const error = isParserError
+            ? new MarkdownEditorError(MarkdownEditorError.CODES.MarkdownParseFailed, englishError, {
+                  cause: new Error(errorDetails),
+                  details: errorDetails,
+              })
+            : new Error(englishError);
+        const toaster = new Toaster();
+        const addToast = vi.spyOn(toaster, 'add');
         const handleError = (event: ErrorEvent) => {
             if (event.error === error) event.preventDefault();
         };
@@ -192,17 +209,16 @@ describe('MarkdownEditorView', () => {
         const logger = new Logger2();
         logger.on('error', (data) => errors.push(data.error));
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
-        renderEditor({
-            options: {
-                initial: {markup: 'source', toolbarVisible: false},
-                logger,
-                wysiwygConfig: {
-                    extensions: () => {
-                        throw error;
-                    },
+        const options: MarkdownEditorOptions = {
+            initial: {markup: 'source', toolbarVisible: false},
+            logger,
+            wysiwygConfig: {
+                extensions: () => {
+                    throw error;
                 },
             },
-        });
+        };
+        renderEditor({options}, toaster);
         const modes: unknown[] = [];
         testEditor.on('change-editor-mode', (value) => modes.push(value));
 
@@ -214,6 +230,7 @@ describe('MarkdownEditorView', () => {
         expect(testEditor.getValue()).toBe('source');
         expect(container.querySelector('.cm-content')?.textContent).toBe('source');
         expect(errors).toContain(error);
+        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({content}));
         expect(modes).toEqual([]);
     });
 
@@ -773,10 +790,10 @@ describe('MarkdownEditorView', () => {
         return content;
     }
 
-    function renderEditor(props: HarnessProps) {
+    function renderEditor(props: HarnessProps, toaster = new Toaster()) {
         act(() =>
             root.render(
-                <ToasterProvider toaster={new Toaster()}>
+                <ToasterProvider toaster={toaster}>
                     <ThemeProvider>
                         <Harness {...props} />
                     </ThemeProvider>
