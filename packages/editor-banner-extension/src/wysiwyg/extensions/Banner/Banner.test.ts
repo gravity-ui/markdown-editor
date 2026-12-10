@@ -29,10 +29,16 @@ import {
     BaseSchemaSpecs,
     BlockquoteSpecs,
     BoldSpecs,
+    BreaksSpecs,
     CodeBlockSpecs,
     HeadingSpecs,
+    HorizontalRuleSpecs,
+    ImageSpecs,
     LinkSpecs,
     ListsSpecs,
+    SuperscriptSpecs,
+    YfmHeadingAttr,
+    YfmHeadingSpecs,
     boldMarkName,
 } from '@gravity-ui/markdown-editor/specs';
 import {
@@ -149,6 +155,101 @@ function pressKey(editor: EditorView, init: KeyboardEventInit) {
 }
 
 describe('Banner extension', () => {
+    it('should accept only paragraphs and headings in the description', () => {
+        const description = schema.nodes[bannerContentTokenName].contentMatch;
+        const names = ['paragraph', 'heading', 'bullet_list', 'code_block', bannerImageTokenName];
+        expect(names.filter((name) => description.matchType(schema.nodes[name]))).toEqual([
+            'paragraph',
+            'heading',
+        ]);
+    });
+
+    it('should keep only text in the description formats and move an image after the banner', () => {
+        const editor = createNodeView(
+            ':::banner\n:::banner-content\n## Title\n\nText\n:::\n:::\n\nAfter',
+            (builder) =>
+                builder
+                    .use(BoldSpecs)
+                    .use(SuperscriptSpecs)
+                    .use(BreaksSpecs, {})
+                    .use(ImageSpecs)
+                    .use(YfmHeadingSpecs, {}),
+        );
+        const {marks, nodes} = editor.state.schema;
+        // Heading at 2, description text at 10–14, text after the banner at 18–23.
+        editor.dispatch(
+            editor.state.tr
+                .setNodeAttribute(2, YfmHeadingAttr.Folding, true)
+                .addMark(10, 12, marks.sup.create())
+                .addMark(12, 14, marks.strong.create())
+                .addMark(18, 23, marks.sup.create())
+                .insert(12, nodes.hard_break.create())
+                .insert(4, nodes.image.create({src: '/a.png'})),
+        );
+        expect(editor.state.doc.toString()).toBe(
+            'doc(banner(g_md_banner_content(heading("Title"), paragraph("Te", hard_break, strong("xt")))), paragraph(image), paragraph(sup("After")))',
+        );
+        expect(editor.state.doc.nodeAt(2)?.attrs[YfmHeadingAttr.Folding]).toBeNull();
+    });
+
+    it.each([
+        [3, 'paragraph("b")', 'paragraph("cText")'],
+        [5, 'paragraph("Teb")', 'paragraph("cxt")'],
+        [7, 'paragraph("Textb")', 'paragraph("c")'],
+    ])(
+        'should move a list pasted at %i in the description after the banner',
+        (pos, content, item) => {
+            const editor = createNodeView(
+                ':::banner\n:::banner-content\nText\n:::\n::banner-image{src="/a.png"}\n:::',
+                (builder) => builder.use(ListsSpecs),
+            );
+            editor.dispatch(
+                editor.state.tr.setSelection(TextSelection.create(editor.state.doc, pos)),
+            );
+            editor.pasteHTML('<ul><li>b</li><li>c</li></ul>', new Event('paste') as ClipboardEvent);
+            expect(editor.state.doc.toString()).toBe(
+                `doc(banner(g_md_banner_content(${content}), g_md_banner_image), bullet_list(list_item(${item})))`,
+            );
+        },
+    );
+
+    it('should move a pasted paragraph into the description', () => {
+        const editor = createNodeView(':::banner\n:::banner-content\nText\n:::\n:::', (builder) =>
+            builder.use(ListsSpecs),
+        );
+        editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 5)));
+        editor.pasteHTML(
+            '<p>x</p><ul><li>b</li></ul><p>y</p>',
+            new Event('paste') as ClipboardEvent,
+        );
+        expect(editor.state.doc.toString()).toBe(
+            'doc(banner(g_md_banner_content(paragraph("Tex"), paragraph("yxt"))), bullet_list(list_item(paragraph("b"))))',
+        );
+    });
+
+    it('should leave unchanged blocks of the banner', () => {
+        const editor = createNodeView(
+            ':::banner\n:::banner-content\nA\n:::\n\n---\n\n:::',
+            (builder) => builder.use(HorizontalRuleSpecs).use(SuperscriptSpecs),
+        );
+        const {marks, nodes} = editor.state.schema;
+        // The mark is set without the plugins: an edit in the description removes it.
+        const marked = editor.state.tr.addMark(3, 4, marks.sup.create()).doc;
+        editor.updateState(EditorState.create({doc: marked, plugins: editor.state.plugins}));
+        const paragraph = (text: string) =>
+            nodes.paragraph.create(null, marked.type.schema.text(text));
+        editor.dispatch(
+            editor.state.tr.insert(marked.content.size, paragraph('C')).insert(0, paragraph('B')),
+        );
+        expect(editor.state.doc.toString()).toBe(
+            'doc(paragraph("B"), banner(g_md_banner_content(paragraph(sup("A"))), horizontal_rule), paragraph("C"))',
+        );
+        editor.dispatch(editor.state.tr.insertText('!', 6));
+        expect(editor.state.doc.toString()).toBe(
+            'doc(paragraph("B"), banner(g_md_banner_content(paragraph("!A")), horizontal_rule), paragraph("C"))',
+        );
+    });
+
     it('should paste a button anchor as a link outside the banner', () => {
         const editor = createNodeView('', (builder) => builder.use(Button).use(LinkSpecs));
         const html = '<p><a class="g-md-button-plugin" href="/page">Open</a></p>';
@@ -560,9 +661,9 @@ describe('Banner extension', () => {
     );
 
     it.each([
-        ':::banner-content\n- One\n- Two\n:::',
-        ':::banner-content\n> Quoted **text**\n:::',
-        ':::banner-content\n:::banner-content\nNested\n:::\n:::',
+        ':::banner-content\nText\n\n- One\n- Two\n:::',
+        ':::banner-content\nText\n\n> Quoted **text**\n:::',
+        ':::banner-content\nText\n\n:::banner-content\nNested\n:::\n:::',
         String.raw`::banner-image{src="/team.png?a=1&b=2" alt="A &amp; B \\\"team\\\"" title="[Team]"}`,
     ])('should preserve nested blocks and image attributes in %j', (part) => {
         const doc = markupParser.parse(`:::banner\n\n${part}\n\n:::`);
