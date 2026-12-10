@@ -31,7 +31,7 @@ const parserTokens: Record<YfmTableNode, ParserToken> = {
             const legacy =
                 (rawAttrs?.align && getLegacyCellAlignment(`cell-align-${rawAttrs.align}`)) ||
                 String(attrs.class ?? '')
-                    .split(' ')
+                    .split(/\s+/)
                     .map(getLegacyCellAlignment)
                     .find(Boolean);
             const {halign, valign} = getCellAlignmentAxes(attrs, legacy);

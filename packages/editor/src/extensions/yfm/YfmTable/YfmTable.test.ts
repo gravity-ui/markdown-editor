@@ -1,3 +1,5 @@
+import yfmTable from '@diplodoc/transform/plugins/table';
+import MarkdownIt from 'markdown-it';
 import {DOMSerializer} from 'prosemirror-model';
 import {EditorState} from 'prosemirror-state';
 import {builders} from 'prosemirror-test-builder';
@@ -1247,6 +1249,16 @@ nested table
             expect(tableParser.parse(expectedMarkup)).toMatchNodeJson(expectedDoc);
         },
     );
+
+    it('should read a legacy alignment between other token classes', () => {
+        const tokens = new MarkdownIt().use(yfmTable, {}).parse('#|\n|| A ||\n|#', {});
+        const cell = tokens.find((token) => token.type === 'yfm_td_open');
+        cell?.attrSet('class', 'first\tcell-align-bottom-right\nlast');
+
+        expect(serializer.serialize(parser.parse(tokens))).toContain(
+            '::{halign="end" valign="bottom"}',
+        );
+    });
 
     it('should read a legacy alignment on a separate line', () => {
         const markup = `
