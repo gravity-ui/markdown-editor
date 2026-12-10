@@ -10,7 +10,8 @@ import {backToNoteTitle, exitFromNoteTitle, liftEmptyBlockFromNote, removeNote} 
 import {yfmNoteTooltipPlugin} from './plugins/YfmNoteTooltipPlugin';
 import {noteType} from './utils';
 
-import './index.scss';
+import '@diplodoc/notes-extension/runtime/styles.css';
+import './index.scss'; // eslint-disable-line import/order
 
 const noteAction = 'toYfmNote';
 

@@ -17,8 +17,6 @@ export const CheckboxAttr = {
     Tight: 'data-tight',
 } as const;
 
-export const idPrefix = 'yfm-editor-checkbox';
-
 // TODO [MAJOR]: remove custom classname
 export const b = cn('checkbox');
 

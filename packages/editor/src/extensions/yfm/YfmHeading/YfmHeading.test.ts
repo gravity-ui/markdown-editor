@@ -1,6 +1,6 @@
 import {builders} from 'prosemirror-test-builder';
 import dd from 'ts-dedent';
-import {describe, it} from 'vitest';
+import {describe, expect, it} from 'vitest';
 
 import {parseDOM} from '../../../../tests/parse-dom';
 import {createMarkupChecker} from '../../../../tests/sameMarkup';
@@ -35,7 +35,7 @@ const {doc, b, p, h, h1, h2, h3, h4, h5, h6} = builders<
     h6: {nodeType: headingNodeName, [YfmHeadingAttr.Id]: '', [YfmHeadingAttr.Level]: 6},
 });
 
-const {same} = createMarkupChecker({parser, serializer});
+const {same, parse} = createMarkupChecker({parser, serializer});
 
 describe('Heading extension', () => {
     it('should parse h1', () => {
@@ -76,6 +76,13 @@ describe('Heading extension', () => {
         );
     });
 
+    it('should preserve a leading non-breaking space when removing a heading id', () => {
+        parse(
+            '## &#160;Before **bold** after {#id}',
+            doc(h2({[YfmHeadingAttr.Id]: 'id'}, '\u00a0Before ', b('bold'), ' after')),
+        );
+    });
+
     it('should parse few headings', () => {
         const markup = dd`
             # h1 {#one}
@@ -108,6 +115,17 @@ describe('Heading extension', () => {
     });
 
     describe('custom heading IDs', () => {
+        // FIXME: Transform 5.0.1 leaves extra spaces when it removes a non-final heading ID.
+        it.fails.each([
+            ['# {#id} Title', '# Title {#id}'],
+            ['# a {#x} **b**', '# a **b** {#x}'],
+        ])('should preserve spacing across two saves of %s', (source, expected) => {
+            const first = serializer.serialize(parser.parse(source));
+            const second = serializer.serialize(parser.parse(first));
+
+            expect([first, second]).toEqual([expected, expected]);
+        });
+
         it('should parse id with dots', () => {
             const markup = dd`
             ## Heading2 {#heading.two}

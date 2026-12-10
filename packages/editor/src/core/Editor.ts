@@ -1,4 +1,3 @@
-import type {PresetName} from 'markdown-it';
 import type {Node, Schema} from 'prosemirror-model';
 import {EditorState} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
@@ -18,7 +17,7 @@ import {MarkdownSerializerDynamicModifier} from './markdown/MarkdownSerializer';
 import type {TransformFn} from './markdown/ProseMirrorTransformer';
 import type {ActionStorage} from './types/actions';
 import type {DynamicModifiers} from './types/dynamicModifiers';
-import type {Parser} from './types/parser';
+import type {MarkdownItPresetName, Parser} from './types/parser';
 import type {Serializer} from './types/serializer';
 import {bindActions} from './utils/actions';
 import {convertDynamicModifiersConfigs} from './utils/dynamicModifiers';
@@ -41,9 +40,13 @@ export type WysiwygEditorOptions = {
     extensions?: Extension;
     exporters?: readonly ExporterRegistration[];
     /** @default 'default' */
-    mdPreset?: PresetName;
+    mdPreset?: MarkdownItPresetName;
     allowHTML?: boolean;
     linkify?: boolean;
+    /** Recognize domains without a protocol, such as example.com, as links. Defaults to true. */
+    fuzzyLink?: boolean;
+    /** Include user information in automatic URLs, such as https://user@example.org. Defaults to true. */
+    urlAuth?: boolean;
     pmTransformers?: TransformFn[];
     linkifyTlds?: string | string[];
     escapeConfig?: EscapeConfig;
@@ -102,6 +105,8 @@ export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStora
         allowHTML,
         mdPreset,
         linkify,
+        fuzzyLink,
+        urlAuth,
         pmTransformers,
         linkifyTlds,
         escapeConfig,
@@ -138,6 +143,8 @@ export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStora
             {
                 // "breaks" option only affects the renderer, but not the parser
                 mdOpts: {html: allowHTML, linkify, breaks: true, preset: mdPreset},
+                fuzzyLink,
+                urlAuth,
                 linkifyTlds,
                 pmTransformers,
                 dynamicModifiers,

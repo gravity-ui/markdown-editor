@@ -12,6 +12,8 @@ export type PlaygroundMiniProps = Pick<
     | 'breaks'
     | 'allowHTML'
     | 'linkify'
+    | 'fuzzyLink'
+    | 'urlAuth'
     | 'linkifyTlds'
     | 'sanitizeHtml'
     | 'prepareRawMarkup'

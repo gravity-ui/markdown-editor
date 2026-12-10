@@ -50,9 +50,17 @@ export type RenderPreviewParams = {
 export type RenderPreview = (params: RenderPreviewParams) => ReactNode;
 
 export type MarkdownEditorMdOptions = {
+    /** Parse raw HTML in Markdown. Defaults to false. */
     html?: boolean;
+    /** Prefer soft line breaks in WYSIWYG. Defaults to false (hard breaks). */
     breaks?: boolean;
+    /** Turn URLs in plain text into links. Defaults to false. */
     linkify?: boolean;
+    /** Recognize domains without a protocol, such as example.com, as links. Defaults to true. */
+    fuzzyLink?: boolean;
+    /** Include user information in automatic URLs, such as https://user@example.org. Defaults to true. */
+    urlAuth?: boolean;
+    /** Add top-level domains for automatic links. Defaults to the built-in list. */
     linkifyTlds?: string | string[];
 };
 

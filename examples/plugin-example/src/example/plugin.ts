@@ -1,10 +1,10 @@
 import {directiveParser, registerContainerDirective} from '@diplodoc/directive';
-import type {PluginSimple} from 'markdown-it';
+import type {MarkdownIt} from 'markdown-it';
 
 import {exampleAttrs} from './attrs';
 import {exampleTokenName} from './const';
 
-export const examplePlugin: PluginSimple = (md) => {
+export const examplePlugin = (md: MarkdownIt) => {
     md.use(directiveParser());
     registerContainerDirective(md, {
         name: exampleTokenName,

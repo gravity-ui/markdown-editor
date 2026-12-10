@@ -8,11 +8,9 @@ import {YfmTableAttr, YfmTableNode} from './const';
 export type YfmTableSerializerOptions = {
     /**
      * Writes cell alignment as `::{align="..."}` instead of a content class.
-     * Available with @diplodoc/transform v4.75.0 or higher.
      * @default false
      */
-    // TODO [MAJOR]: require transform >=4.75.0, enable by default,
-    // and remove newCellAlignSyntax.
+    // TODO [MAJOR]: enable by default and remove newCellAlignSyntax.
     newCellAlignSyntax?: boolean;
 };
 

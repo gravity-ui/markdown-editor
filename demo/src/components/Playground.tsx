@@ -61,6 +61,8 @@ export type PlaygroundProps = {
     preserveEmptyRows?: boolean;
     breaks?: boolean;
     linkify?: boolean;
+    fuzzyLink?: boolean;
+    urlAuth?: boolean;
     linkifyTlds?: string | string[];
     placeholderOptions?: WysiwygPlaceholderOptions;
     sanitizeHtml?: boolean;
@@ -113,6 +115,8 @@ export const Playground = memo<PlaygroundProps>((props) => {
         breaks,
         linkify,
         preserveEmptyRows,
+        fuzzyLink,
+        urlAuth,
         linkifyTlds,
         sanitizeHtml,
         prepareRawMarkup,
@@ -161,6 +165,8 @@ export const Playground = memo<PlaygroundProps>((props) => {
                 getValue={getValue}
                 allowHTML={md.html}
                 linkify={md.linkify}
+                fuzzyLink={md.fuzzyLink}
+                urlAuth={md.urlAuth}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
                 needToSanitizeHtml={sanitizeHtml}
@@ -258,9 +264,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
                     yfmTable: {
                         headerRows: true,
                         cellBackground: true,
-                        table_ignoreSplittersInBlockCode: true,
                         table_ignoreSplittersInBlockMath: true,
-                        table_ignoreSplittersInInlineCode: true,
                         table_ignoreSplittersInInlineMath: true,
                     },
                     ...wysiwygConfig?.extensionOptions,
@@ -269,6 +273,8 @@ export const Playground = memo<PlaygroundProps>((props) => {
             md: {
                 html: allowHTML,
                 linkify,
+                fuzzyLink,
+                urlAuth,
                 linkifyTlds,
                 breaks: breaks ?? true,
             },
@@ -306,6 +312,8 @@ export const Playground = memo<PlaygroundProps>((props) => {
             wysiwygConfig?.tableCellSelection,
             allowHTML,
             linkify,
+            fuzzyLink,
+            urlAuth,
             linkifyTlds,
             breaks,
             splitModeOrientation,

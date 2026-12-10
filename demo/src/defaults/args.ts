@@ -10,6 +10,8 @@ export const args: Meta<PlaygroundMiniProps>['args'] = {
     allowHTML: true,
     breaks: true,
     linkify: true,
+    fuzzyLink: true,
+    urlAuth: true,
     linkifyTlds: [],
     sanitizeHtml: false,
     prepareRawMarkup: false,

@@ -18,7 +18,12 @@ export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEdit
 }
 
 export function shouldKeepNestedOptions(logger: Public.Logger2.ILogger) {
-    const md: Public.MarkdownEditorMdOptions = {html: true, breaks: false, linkifyTlds: ['com']};
+    const md: Public.MarkdownEditorMdOptions = {
+        html: true,
+        breaks: false,
+        fuzzyLink: false,
+        linkifyTlds: ['com'],
+    };
     const initial: Public.MarkdownEditorInitialOptions = {
         mode: 'markup',
         markup: '',

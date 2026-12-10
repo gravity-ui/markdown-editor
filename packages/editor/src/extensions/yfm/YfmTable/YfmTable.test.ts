@@ -7,15 +7,20 @@ import {describe, expect, it} from 'vitest';
 import {dispatchPasteEvent} from '../../../../tests/dispatch-event';
 import {parseDOM} from '../../../../tests/parse-dom';
 import {createMarkupChecker} from '../../../../tests/sameMarkup';
-import {ExtensionsManager} from '../../../core';
+import {ExtensionsManager, WysiwygEditor} from '../../../core';
+import {ReactRenderStorage} from '../../../modules/react-renderer';
 import {appendColumn, appendRow} from '../../../table-utils';
 import {TableDesc} from '../../../table-utils/table-desc';
 import {BaseNode, BaseSchemaSpecs} from '../../base/specs';
+import {ReactRendererExtension} from '../../behavior/ReactRenderer';
 import {BlockquoteSpecs, blockquoteNodeName} from '../../markdown/Blockquote/BlockquoteSpecs';
+import {CodeSpecs} from '../../markdown/Code/CodeSpecs';
 
 import {YfmTableNode, YfmTableSpecs} from './YfmTableSpecs';
 import {YfmTableAttr} from './const';
 import {fixPastedTableBodies, unpackSingleCellTable} from './paste';
+
+import {YfmTable} from './index';
 
 const {
     schema,
@@ -41,6 +46,23 @@ const {doc, p, bq, table, tbody, tr, td} = builders<
 const {same} = createMarkupChecker({parser, serializer});
 
 describe('YfmTable extension', () => {
+    it('should render the alignment attribute on a cell spanning two rows', () => {
+        const editor = new WysiwygEditor({
+            initialContent: '#|\n||::{align="bottom-right"} A | B ||\n|| ^ | C ||\n|#',
+            extensions: (builder) =>
+                builder
+                    .use(BaseSchemaSpecs, {})
+                    .use(ReactRendererExtension, new ReactRenderStorage())
+                    .use(YfmTable, {}),
+        });
+        try {
+            const cell = editor.dom.querySelector('td[rowspan="2"]');
+            expect(cell?.getAttribute('data-cell-align')).toBe('cell-align-bottom-right');
+        } finally {
+            editor.destroy();
+        }
+    });
+
     it('should parse yfm-table', () => {
         const markup = `
 #|
@@ -78,6 +100,22 @@ Text 4
             ),
         );
     });
+
+    it.each([
+        {options: {}, count: 2},
+        {options: {table_ignoreSplittersInInlineCode: false}, count: 3},
+    ])(
+        'should parse inline code with a pipe into $count cells for $options',
+        ({options, count}) => {
+            const {markupParser} = new ExtensionsManager({
+                extensions: (builder) =>
+                    builder.use(BaseSchemaSpecs, {}).use(CodeSpecs).use(YfmTableSpecs, options),
+            }).buildDeps();
+            const tableDoc = markupParser.parse('#|\n|| A | `B|C` ||\n|#');
+
+            expect(tableDoc.child(0).child(0).child(0).childCount).toBe(count);
+        },
+    );
 
     it('should parse nested yfm-table', () => {
         const markup = `

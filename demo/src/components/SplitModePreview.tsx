@@ -1,12 +1,10 @@
 import {useMemo, useState} from 'react';
 
-import '@diplodoc/cut-extension/runtime';
 import '@diplodoc/folding-headings-extension/runtime';
-import {buildYfmHtmlBlockOptions} from '@diplodoc/html-extension';
-import '@diplodoc/tabs-extension/runtime';
-import transform from '@diplodoc/transform';
+import transform, {type ConfiguredPlugin} from '@diplodoc/transform/browser/minimal';
+import {sanitize} from '@diplodoc/transform/sanitize';
 import {GalleryProvider} from '@gravity-ui/components';
-import {type MarkupString, colorClassName} from '@gravity-ui/markdown-editor';
+import type {MarkupString} from '@gravity-ui/markdown-editor';
 import {MarkdownViewer, cnYFM} from '@gravity-ui/markdown-viewer';
 import {
     FilesGallery,
@@ -21,7 +19,6 @@ import {
 import {YfmLatex} from '@gravity-ui/markdown-viewer-yfm-latex-extension';
 import {YfmMermaid} from '@gravity-ui/markdown-viewer-yfm-mermaid-extension';
 import {YfmPageConstructor} from '@gravity-ui/markdown-viewer-yfm-page-constructor-extension';
-import type MarkdownIt from 'markdown-it';
 import {useDebounce} from 'react-use';
 
 import {
@@ -32,29 +29,25 @@ import {
     YFM_HTML_BLOCK_RUNTIME,
     getPlugins,
 } from '../defaults/md-plugins';
+import '../defaults/preview-assets';
+import {previewHighlighter} from '../defaults/preview-options';
 import useYfmHtmlBlockStyles from '../hooks/useYfmHtmlBlockStyles';
-import {lineNumbersPlugin} from '../utils/line-numbers';
 
-import '@diplodoc/cut-extension/runtime/styles.css';
 import '@diplodoc/folding-headings-extension/runtime/styles.css';
-import '@diplodoc/tabs-extension/runtime/styles.css';
-import '@diplodoc/transform/dist/css/yfm.css';
 import '@gravity-ui/markdown-plugin-banner/styles.css';
-
-const ML_ATTR = 'data-ml';
-// Keep the iframe content created by HTML blocks after the outer sanitizer runs.
-const sanitizeOptions = buildYfmHtmlBlockOptions({allowedAttributes: {iframe: ['srcdoc']}});
 
 export type SplitModePreviewProps = {
     pluginsOptions?: GetPluginsOptions;
     /** Appended to the default plugin set */
-    extraPlugins?: MarkdownIt.PluginSimple[];
+    extraPlugins?: readonly ConfiguredPlugin[];
     getValue: () => MarkupString;
     allowHTML?: boolean;
     breaks?: boolean;
     linkify?: boolean;
-    linkifyTlds?: string | string[];
+    fuzzyLink?: boolean;
+    urlAuth?: boolean;
     needToSanitizeHtml?: boolean;
+    linkifyTlds?: string | string[];
     htmlRuntimeConfig?: YfmHtmlRuntimeConfig;
     onHeadingEdit?: (line: number, source: MarkupString) => void;
 };
@@ -67,8 +60,10 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
         allowHTML,
         breaks,
         linkify,
+        fuzzyLink,
+        urlAuth,
+        needToSanitizeHtml = true,
         linkifyTlds,
-        needToSanitizeHtml,
         htmlRuntimeConfig,
         onHeadingEdit,
     } = props;
@@ -80,15 +75,25 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
 
     // Use option fields because callers build the options object on each render.
     const mdPlugins = useMemo(
-        () => [
-            ...getPlugins({
-                directiveSyntax,
-                table_ignoreSplittersInBlockMath: ignoreSplittersInBlockMath,
-                table_ignoreSplittersInInlineMath: ignoreSplittersInInlineMath,
-            }),
-            ...(extraPlugins ?? []),
+        () =>
+            getPlugins(
+                {
+                    fuzzyLink,
+                    urlAuth,
+                    directiveSyntax,
+                    table_ignoreSplittersInBlockMath: ignoreSplittersInBlockMath,
+                    table_ignoreSplittersInInlineMath: ignoreSplittersInInlineMath,
+                },
+                extraPlugins,
+            ),
+        [
+            directiveSyntax,
+            fuzzyLink,
+            urlAuth,
+            ignoreSplittersInBlockMath,
+            ignoreSplittersInInlineMath,
+            extraPlugins,
         ],
-        [directiveSyntax, ignoreSplittersInBlockMath, ignoreSplittersInInlineMath, extraPlugins],
     );
     const [result, setResult] = useState<{
         html: string;
@@ -99,22 +104,20 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
     useDebounce(
         () => {
             const source = getValue();
-            setResult({
-                ...transform(source, {
-                    disableLiquid: true,
-                    enableMarkdownAttrs: false,
-                    allowHTML,
-                    breaks,
-                    linkify,
-                    linkifyTlds,
-                    needToSanitizeHtml,
-                    sanitizeOptions,
-                    linkAttrs: [[ML_ATTR, true]],
-                    defaultClassName: colorClassName,
-                    plugins: [...mdPlugins, lineNumbersPlugin],
-                }).result,
-                source,
+            const {result: document} = transform(source, {
+                allowHTML,
+                breaks,
+                linkify,
+                linkifyTlds,
+                highlighter: previewHighlighter,
+                pluginConfiguration: {plugins: mdPlugins},
             });
+            const html = needToSanitizeHtml
+                ? sanitize(document.html, undefined, {
+                      cssWhiteList: document.additionalOptionsCssWhiteList,
+                  })
+                : document.html;
+            setResult({html, meta: document.meta, source});
         },
         200,
         [props],

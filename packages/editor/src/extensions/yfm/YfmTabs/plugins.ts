@@ -1,4 +1,3 @@
-import {generateID} from '@diplodoc/transform/lib/plugins/utils.js';
 import type {Node} from 'prosemirror-model';
 import {type Command, Plugin, type PluginView, TextSelection} from 'prosemirror-state';
 import {
@@ -33,6 +32,7 @@ import {
     tabsListType,
     tabsType,
 } from './const';
+import {generateId} from './generateId';
 import {atEndOfPanel, execAfterPaint, switchTabByElem, switchTabById} from './utils';
 
 export const dragAutoSwitch = () =>
@@ -184,8 +184,8 @@ export const createTab: (afterTab: NodeWithPos, tabsParentNode: NodeWithPos) => 
                 afterTab.node.attrs[TabAttrs.dataDiplodocid],
         )[0];
 
-        const tabId = generateID();
-        const panelId = generateID();
+        const tabId = generateId();
+        const panelId = generateId();
 
         const newPanel = tabPanelType(state.schema).create(
             {

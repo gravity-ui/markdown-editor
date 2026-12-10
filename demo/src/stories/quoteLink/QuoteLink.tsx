@@ -16,13 +16,12 @@ import {
     quoteLinkItemView,
     quoteLinkItemWysiwyg,
 } from '@gravity-ui/markdown-editor/toolbars';
-import type {PluginWithParams} from 'markdown-it/lib';
 
 import {PlaygroundLayout} from '../../components/PlaygroundLayout';
 import {SplitModePreviewLazy} from '../../components/SplitModePreviewLazy';
 import {useLogs} from '../../hooks/useLogs';
 
-const extraPlugins: PluginWithParams[] = [quoteLink({bundle: false})];
+const extraPlugins = [{id: 'quote-link', plugin: quoteLink({bundle: false})}];
 
 const toolbarsPreset: ToolbarsPreset = {
     items: {
@@ -46,6 +45,8 @@ export const QuoteLink = memo(() => {
                 getValue={getValue}
                 allowHTML={md.html}
                 linkify={md.linkify}
+                fuzzyLink={md.fuzzyLink}
+                urlAuth={md.urlAuth}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
                 needToSanitizeHtml
