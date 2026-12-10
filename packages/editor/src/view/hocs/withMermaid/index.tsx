@@ -13,12 +13,26 @@ import {useForkRef} from '@gravity-ui/uikit';
 import type {PluginRuntime, TransformMeta} from './types';
 import {useMermaidRuntime} from './useMermaidRuntime';
 
+/**
+ * @deprecated Will be removed in the next major version.
+ * Use `YfmMermaidOptions` and `YfmMermaidTheme` from
+ * `@gravity-ui/markdown-viewer-yfm-mermaid-extension` for the `options` and `theme` props.
+ */
 export type MermaidConfig = Parameters<ReturnType<typeof useMermaid>>[0];
 
+/**
+ * @deprecated Will be removed in the next major version.
+ * Use the `runtime` prop of `YfmMermaid` from
+ * `@gravity-ui/markdown-viewer-yfm-mermaid-extension`.
+ */
 export type WithMermaidOptions = {
     runtime: PluginRuntime;
 };
 
+/**
+ * @deprecated Will be removed in the next major version.
+ * Use `YfmMermaidProps` from `@gravity-ui/markdown-viewer-yfm-mermaid-extension`.
+ */
 export type WithMermaidProps = {
     meta: TransformMeta;
     mermaidConfig: MermaidConfig;
@@ -30,6 +44,11 @@ type MermaidRendererProps = WithMermaidProps & {
     runtime: PluginRuntime;
 };
 
+/**
+ * @deprecated Will be removed in the next major version.
+ * Render `YfmMermaid` from `@gravity-ui/markdown-viewer-yfm-mermaid-extension` inside
+ * `MarkdownViewer`.
+ */
 export function withMermaid(opts: WithMermaidOptions) {
     return <T extends {html: string}>(
         Component: ComponentType<T & RefAttributes<HTMLDivElement>>,

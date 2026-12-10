@@ -21,6 +21,11 @@ const FoldingHeadingsCN = {
     Section: 'heading-section',
 } as const;
 
+/**
+ * @deprecated Will be removed in the next major version.
+ * Render `RevealYfmElement` from `@gravity-ui/markdown-viewer/extensions` inside
+ * `MarkdownViewer`.
+ */
 export function useYfmShowElemWithId(ref: RefObject<HTMLElement>, id: string) {
     useEffect(() => {
         const {current: containerDom} = ref;

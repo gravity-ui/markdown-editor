@@ -17,6 +17,10 @@ const YfmHtmlBlockStyles = {
 
 type Styles = Partial<Record<keyof typeof YfmHtmlBlockStyles, string>>;
 
+/**
+ * @deprecated Will be removed in the next major version.
+ * Use `toIframeCssVariables` from `@gravity-ui/markdown-viewer-yfm-html-extension`.
+ */
 export const getYfmHtmlBlockCssVariables = (styles: Styles) => {
     const obj: Record<string, string> = {};
 
