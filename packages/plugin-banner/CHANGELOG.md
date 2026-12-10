@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/gravity-ui/markdown-editor/compare/markdown-plugin-banner-v0.1.2...markdown-plugin-banner-v0.1.3) (2026-12-10)
+
+
+### Features
+
+* **banner:** limit the banner description to paragraphs, headings and text formats ([#1529](https://github.com/gravity-ui/markdown-editor/issues/1529)) ([86611a4](https://github.com/gravity-ui/markdown-editor/commit/86611a46cc828a2e09d2a13cc4add364639fb628))
+
 ## [0.1.2](https://github.com/gravity-ui/markdown-editor/compare/markdown-plugin-banner-v0.1.1...markdown-plugin-banner-v0.1.2) (2026-12-08)
 
 
