@@ -39,8 +39,8 @@ catalogs:
       specifier: ^2.0.0
       version: 2.0.0
     '@diplodoc/cut-extension':
-      specifier: ^2.0.0
-      version: 2.0.0
+      specifier: ^2.0.1
+      version: 2.0.1
     '@diplodoc/file-extension':
       specifier: ^1.0.1
       version: 1.0.1
@@ -180,7 +180,7 @@ importers:
         version: 2.0.0(markdown-it@15.0.3)
       '@diplodoc/cut-extension':
         specifier: catalog:peer-diplodoc
-        version: 2.0.0(markdown-it@15.0.3)(react@18.2.0)
+        version: 2.0.1(markdown-it@15.0.3)(react@18.2.0)
       '@diplodoc/file-extension':
         specifier: catalog:peer-diplodoc
         version: 1.0.1(markdown-it@15.0.3)
@@ -734,7 +734,7 @@ importers:
         version: 2.0.0(markdown-it@15.0.3)
       '@diplodoc/cut-extension':
         specifier: catalog:peer-diplodoc
-        version: 2.0.0(markdown-it@15.0.3)(react@18.2.0)
+        version: 2.0.1(markdown-it@15.0.3)(react@18.2.0)
       '@diplodoc/file-extension':
         specifier: catalog:peer-diplodoc
         version: 1.0.1(markdown-it@15.0.3)
@@ -2250,8 +2250,8 @@ packages:
     peerDependencies:
       markdown-it: ^15.0.3
 
-  '@diplodoc/cut-extension@2.0.0':
-    resolution: {integrity: sha512-YJqmO0wvGzJfB1hjwuMKUricFT50GTZrIo/5wco8ovdwe2eNNy2Bbu9ebieHIPozvqALR/pCOWX1CyDC/sZmjw==}
+  '@diplodoc/cut-extension@2.0.1':
+    resolution: {integrity: sha512-XRVRkKCMY38nOn+ZyYCfyOyXIcadyAFcO6sNCwGXCWgZlC98rnlejA7mo7wFj2ZvMztXev5UbEDjzIzQ19cqbA==}
     engines: {node: '>=24', npm: '>=11.5.1'}
     peerDependencies:
       markdown-it: ^15.0.3
@@ -10721,7 +10721,7 @@ snapshots:
       '@diplodoc/ajv': 0.15.0
       '@diplodoc/client': 5.15.0
       '@diplodoc/color-extension': 2.0.0(markdown-it@15.0.3)
-      '@diplodoc/cut-extension': 2.0.0(markdown-it@15.0.3)(react@19.3.1)
+      '@diplodoc/cut-extension': 2.0.1(markdown-it@15.0.3)(react@19.3.1)
       '@diplodoc/directive': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/liquid': 1.5.3
       '@diplodoc/notes-extension': 1.0.0(markdown-it@15.0.3)
@@ -10767,7 +10767,7 @@ snapshots:
     dependencies:
       markdown-it: 15.0.3
 
-  '@diplodoc/cut-extension@2.0.0(markdown-it@15.0.3)(react@18.2.0)':
+  '@diplodoc/cut-extension@2.0.1(markdown-it@15.0.3)(react@18.2.0)':
     dependencies:
       '@diplodoc/directive': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/utils': 3.0.0(markdown-it@15.0.3)(react@18.2.0)
@@ -10775,7 +10775,7 @@ snapshots:
     transitivePeerDependencies:
       - react
 
-  '@diplodoc/cut-extension@2.0.0(markdown-it@15.0.3)(react@19.3.1)':
+  '@diplodoc/cut-extension@2.0.1(markdown-it@15.0.3)(react@19.3.1)':
     dependencies:
       '@diplodoc/directive': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/utils': 3.0.0(markdown-it@15.0.3)(react@19.3.1)
@@ -10896,7 +10896,7 @@ snapshots:
 
   '@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0)':
     dependencies:
-      '@diplodoc/cut-extension': 2.0.0(markdown-it@15.0.3)(react@18.2.0)
+      '@diplodoc/cut-extension': 2.0.1(markdown-it@15.0.3)(react@18.2.0)
       '@diplodoc/directive': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/file-extension': 1.0.1(markdown-it@15.0.3)
       '@diplodoc/notes-extension': 1.0.0(markdown-it@15.0.3)
@@ -10932,7 +10932,7 @@ snapshots:
 
   '@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@19.3.1)':
     dependencies:
-      '@diplodoc/cut-extension': 2.0.0(markdown-it@15.0.3)(react@19.3.1)
+      '@diplodoc/cut-extension': 2.0.1(markdown-it@15.0.3)(react@19.3.1)
       '@diplodoc/directive': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/file-extension': 1.0.1(markdown-it@15.0.3)
       '@diplodoc/notes-extension': 1.0.0(markdown-it@15.0.3)
@@ -10970,7 +10970,7 @@ snapshots:
     dependencies:
       '@cospired/i18n-iso-languages': 4.2.0
       '@diplodoc/ajv': 0.12.0
-      '@diplodoc/cut-extension': 2.0.0(markdown-it@15.0.3)(react@19.3.1)
+      '@diplodoc/cut-extension': 2.0.1(markdown-it@15.0.3)(react@19.3.1)
       '@diplodoc/directive': 1.0.0(markdown-it@15.0.3)
       '@diplodoc/file-extension': 1.0.1(markdown-it@15.0.3)
       '@diplodoc/notes-extension': 1.0.0(markdown-it@15.0.3)

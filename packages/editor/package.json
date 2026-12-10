@@ -292,7 +292,7 @@
   },
   "peerDependencies": {
     "@diplodoc/color-extension": "^2.0.0",
-    "@diplodoc/cut-extension": "^2.0.0",
+    "@diplodoc/cut-extension": "^2.0.1",
     "@diplodoc/file-extension": "^1.0.1",
     "@diplodoc/folding-headings-extension": "^1.0.0",
     "@diplodoc/html-extension": "^3.0.1",
