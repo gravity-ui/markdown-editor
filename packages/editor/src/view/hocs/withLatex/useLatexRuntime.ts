@@ -1,6 +1,11 @@
 import type {PluginRuntime, TransformMeta} from './types';
 
-/** @internal */
+/**
+ * @internal
+ * @deprecated Will be removed in the next major version.
+ * Let `YfmLatex` from `@gravity-ui/markdown-viewer-yfm-latex-extension` load the
+ * runtime.
+ */
 export function useLatexRuntime(meta: TransformMeta, runtime: PluginRuntime) {
     const [script, style] =
         typeof runtime === 'string' ? [runtime, runtime] : [runtime.script, runtime.style];

@@ -5,12 +5,20 @@ import type {PluginRuntime, TransformMeta} from './types';
 
 /**
  * Default runtime config with shadow mode disabled for XSS protection.
+ * @deprecated Will be removed in the next major version.
+ * Omit `runtimeConfig` on `YfmHtmlBlock` from
+ * `@gravity-ui/markdown-viewer-yfm-html-extension` to use its default.
  */
 export const DEFAULT_HTML_RUNTIME_CONFIG: HTMLRuntimeConfig = {
     disabledModes: ['shadow'],
 };
 
-/** @internal */
+/**
+ * @internal
+ * @deprecated Will be removed in the next major version.
+ * Let `YfmHtmlBlock` from `@gravity-ui/markdown-viewer-yfm-html-extension` load the
+ * runtime.
+ */
 export function useYfmHtmlBlockRuntime(
     meta: TransformMeta,
     runtime: PluginRuntime = '_assets/html-extension.js',

@@ -18,6 +18,10 @@ const VIEWER_CODEBLOCK_BUTTON_CN = 'g-md-viewer-code-button';
 const VIEWER_CODEBLOCK_FLOATING_CN = 'g-md-viewer-code-block-floating-container';
 const CODEBLOCK_DEFAULT_SELECTOR = '.yfm-clipboard, .yfm-code-floating-container';
 
+/**
+ * @deprecated Will be removed in the next major version.
+ * Use `YfmCodeBlockActionsProps` from `@gravity-ui/markdown-viewer/extensions`.
+ */
 export type WithCodeBlockActionsOptions = {
     /** @default true */
     copyButton?: boolean;
@@ -29,6 +33,13 @@ export type WithCodeBlockActionsOptions = {
     getCodeBlockText?: (element: HTMLElement) => string;
 };
 
+/**
+ * @deprecated Will be removed in the next major version.
+ * Render `YfmCodeBlockActions` from `@gravity-ui/markdown-viewer/extensions` inside
+ * `MarkdownViewer`.
+ * Pass `lineWrappingButton={false}` to keep the old default.
+ * See the {@link https://github.com/gravity-ui/markdown-editor/blob/main/packages/viewer/README.md | viewer README}.
+ */
 export function withCodeBlockActions({
     copyButton = true,
     lineWrappingButton = false,
