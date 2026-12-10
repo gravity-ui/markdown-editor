@@ -1,4 +1,5 @@
 {
   "math_hint": "Math uses",
-  "math_hint_katex": "Katex syntax"
+  "math_hint_katex": "Katex syntax",
+  "math_error": "(error)"
 }
