@@ -1,13 +1,17 @@
 import {DOMParser} from 'prosemirror-model';
 import {builders} from 'prosemirror-test-builder';
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, onTestFinished} from 'vitest';
 
 import {createMarkupChecker} from '../../../../tests/sameMarkup';
-import {ExtensionsManager} from '../../../core';
+import {ExtensionsManager, WysiwygEditor} from '../../../core';
+import {ReactRenderStorage} from '../../../modules/react-renderer';
 import {BaseNode, BaseSchema} from '../../base';
+import {ReactRendererExtension} from '../../behavior/ReactRenderer';
 
 import {ImgSizeSpecs} from './ImgSizeSpecs';
 import {ImgSizeAttr, imageNodeName} from './const';
+
+import {ImgSize} from './index';
 
 const {
     schema,
@@ -49,6 +53,22 @@ const {doc, p, img, img2, img3, img4} = builders<'doc' | 'p' | 'img' | 'img2' | 
 const {same} = createMarkupChecker({parser, serializer});
 
 describe('Image extension', () => {
+    it('should preserve dimension units when adding an image', () => {
+        const editor = new WysiwygEditor({
+            initialContent: '',
+            extensions: (builder) =>
+                builder
+                    .use(BaseSchema, {})
+                    .use(ReactRendererExtension, new ReactRenderStorage())
+                    .use(ImgSize, {}),
+        });
+        onTestFinished(() => editor.destroy());
+
+        const attrs = {src: 'img.png', width: '25%', height: '2.5rem'};
+        editor.actions.addImage.run(attrs);
+        expect(editor.getValue()).toBe('![](img.png){width="25%" height="2.5rem"}');
+    });
+
     it('should parse image', () => {
         same('![](img.png)', doc(p(img())));
     });
