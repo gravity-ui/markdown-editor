@@ -1,3 +1,4 @@
+import type {NodeSpec, ResolvedPos} from 'prosemirror-model';
 import type {EditorState} from 'prosemirror-state';
 import type {EditorView} from 'prosemirror-view';
 
@@ -23,7 +24,11 @@ import {findDecoElem} from './utils';
 
 declare module 'prosemirror-model' {
     interface NodeSpec {
-        commandMenu?: boolean;
+        /**
+         * `false` keeps the command menu closed, a list of action ids limits its items.
+         * The closest node around the cursor that sets it applies.
+         */
+        commandMenu?: boolean | readonly string[];
     }
 }
 
@@ -174,9 +179,9 @@ export class CommandHandler implements AutocompleteHandler {
     }
 
     private shouldIgnore(action: AutocompleteAction): boolean {
-        const parentType = action.view.state.doc.resolve(action.range.from).parent.type;
+        const $pos = action.view.state.doc.resolve(action.range.from);
         return (
-            parentType.spec.commandMenu === false || this.#nodesIgnoreList.includes(parentType.name)
+            getCommandMenu($pos) === false || this.#nodesIgnoreList.includes($pos.parent.type.name)
         );
     }
 
@@ -204,8 +209,11 @@ export class CommandHandler implements AutocompleteHandler {
         const currentItem = this.#filteredActionsCarousel?.currentItem;
         const inputText = this.#filterText;
 
-        const enabledActions = this.actions.filter((action) =>
-            action.isEnable(this.#actionStorage),
+        const allowed = this.#view && getCommandMenu(this.#view.state.selection.$from);
+        const enabledActions = this.actions.filter(
+            (action) =>
+                (!Array.isArray(allowed) || allowed.includes(action.id)) &&
+                action.isEnable(this.#actionStorage),
         );
 
         let filteredActions = enabledActions;
@@ -291,6 +299,14 @@ export function filterActions(actions: readonly CommandAction[], text: string): 
 
         return matchesId || matchesTitle || matchesAliases;
     });
+}
+
+export function getCommandMenu($pos: ResolvedPos): NodeSpec['commandMenu'] {
+    for (let depth = $pos.depth; depth > 0; depth--) {
+        const {commandMenu} = $pos.node(depth).type.spec;
+        if (commandMenu !== undefined) return commandMenu;
+    }
+    return undefined;
 }
 
 const CHARS_TO_HIDE = 4;
