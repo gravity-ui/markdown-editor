@@ -2,7 +2,6 @@ import type {Node} from 'prosemirror-model';
 
 import type {ExtensionAuto, SerializerNodeToken} from '#core';
 import {isNodeEmpty} from 'src/utils/nodes';
-import {getPlaceholderContent} from 'src/utils/placeholder';
 
 import {CutAttr, CutNode} from './const';
 
@@ -33,8 +32,7 @@ function getSerializerTokens({
             }
 
             state.write('{% cut "');
-            if (node.nodeSize > 2) state.renderInline(node, {textLineBreaks: 'space'});
-            else state.write(getPlaceholderContent(node));
+            state.renderInline(node, {textLineBreaks: 'space'});
             state.write('" %}\n');
             state.write('\n');
             state.closeBlock();
@@ -47,7 +45,6 @@ function getSerializerTokens({
             }
 
             if (!isNodeEmpty(node)) state.renderInline(node);
-            else state.write(getPlaceholderContent(node) + '\n\n');
         },
     };
 }
