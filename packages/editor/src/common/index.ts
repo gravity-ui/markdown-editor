@@ -1,3 +1,5 @@
+export {MarkdownEditorError, type MarkdownEditorErrorCode} from './MarkdownEditorError';
+
 export type MarkupString = string & {};
 
 export interface CommonEditor extends ContentHandler {
