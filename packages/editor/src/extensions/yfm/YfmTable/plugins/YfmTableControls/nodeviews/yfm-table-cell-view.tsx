@@ -1,3 +1,4 @@
+import iterate from 'es-toolkit/compat/range';
 import {closeHistory} from 'prosemirror-history';
 import type {Command} from 'prosemirror-state';
 
@@ -6,7 +7,6 @@ import type {Node} from '#pm/model';
 import {findParentNodeClosestToPos} from '#pm/utils';
 import type {Decoration, EditorView, NodeView, NodeViewConstructor} from '#pm/view';
 import {getReactRendererFromState} from 'src/extensions/behavior/ReactRenderer';
-import {range as iterate} from 'src/lodash';
 import type {Logger2} from 'src/logger';
 import {ErrorLoggerBoundary} from 'src/react-utils/ErrorBoundary';
 import {isTableNode} from 'src/table-utils';

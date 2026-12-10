@@ -1,8 +1,7 @@
 // Partial realization of Facet from CodeMirror, but for ProseMirror
 
+import uniqueId from 'es-toolkit/compat/uniqueId';
 import {type EditorState, Plugin, PluginKey} from 'prosemirror-state';
-
-import {uniqueId} from '../lodash';
 
 /** @internal @unstable */
 export type FacetConfig<Input, Output> = {

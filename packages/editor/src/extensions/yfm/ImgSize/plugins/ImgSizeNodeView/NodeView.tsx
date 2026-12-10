@@ -43,7 +43,6 @@ export const ImageNodeView: React.FC<ReactNodeViewProps<ImgSizeNodeViewOpts>> = 
     const initialWidth = node.attrs[ImgSizeAttr.Width];
     const rawSrc = node.attrs[ImgSizeAttr.Src] || '';
     const src = extensionOptions?.resolveImageSrc?.(rawSrc) ?? rawSrc;
-    const title = node.attrs[ImgSizeAttr.Title] || '';
 
     const isNodeHovered = useNodeHovered(imageContainerRef);
     const [edit, setEditing, unsetEdit, toggleEdit] = useNodeEditing({
@@ -56,11 +55,9 @@ export const ImageNodeView: React.FC<ReactNodeViewProps<ImgSizeNodeViewOpts>> = 
             updateAttributes({
                 width: width === undefined ? undefined : String(Math.round(width)),
                 height: height === undefined ? undefined : String(Math.round(height)),
-                name: title,
-                alt,
             });
         },
-        [alt, title, updateAttributes],
+        [updateAttributes],
     );
 
     const {state, startResizing} = useNodeResizing({

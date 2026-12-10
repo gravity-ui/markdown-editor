@@ -6,9 +6,9 @@ import {
     type SelectOptionProps,
     type SelectProps,
 } from '@gravity-ui/uikit';
+import isFunction from 'es-toolkit/compat/isFunction';
 
 import {cn} from '../../classname';
-import {isFunction} from '../../lodash';
 import {PreviewTooltip} from '../../toolbar/PreviewTooltip';
 
 import type {WToolbarBaseProps, WToolbarItemData} from './types';

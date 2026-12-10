@@ -4,12 +4,12 @@ import {ChevronDown} from '@gravity-ui/icons';
 import {HelpMark, Hotkey, Icon, Popover, Popup} from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {Menu} from '@gravity-ui/uikit/legacy';
+import isFunction from 'es-toolkit/compat/isFunction';
 
 import {LAYOUT} from 'src/common/layout';
 
 import {cn} from '../classname';
 import {i18n} from '../i18n/common';
-import {isFunction} from '../lodash';
 import {useTargetZIndex} from '../react-utils';
 import {useBooleanState, useElementState} from '../react-utils/hooks';
 

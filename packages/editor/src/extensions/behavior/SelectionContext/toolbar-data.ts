@@ -1,7 +1,7 @@
+import isFunction from 'es-toolkit/compat/isFunction';
 import type {EditorState} from 'prosemirror-state';
 
 import type {ActionStorage} from '../../../core';
-import {isFunction} from '../../../lodash';
 import type {ToolbarData} from '../../../toolbar';
 
 import type {ContextConfig} from './types';

@@ -2,7 +2,6 @@ import {type Node, Slice} from '#pm/model';
 import {TextSelection} from '#pm/state';
 import {findParentNodeClosestToPos} from '#pm/utils';
 import type {EditorView} from '#pm/view';
-import {debounce} from 'src/lodash';
 import type {Logger2} from 'src/logger';
 import {isTableNode} from 'src/table-utils';
 import {
@@ -13,6 +12,7 @@ import {
     type TableDescBinded,
     type TableRowRange,
 } from 'src/table-utils/table-desc';
+import {throttleMouseMove} from 'src/utils/throttle-mouse-move';
 
 import {YfmTableNode} from '../../../YfmTableSpecs';
 import {YfmTableAttr} from '../../../YfmTableSpecs/const';
@@ -251,15 +251,10 @@ class YfmTableRowDnDHandler extends YfmTableDnDAbstractHandler {
             ? new DnDAutoScroller(scrollContainer, 'vertical')
             : null;
 
-        const onMoveDebounced = debounce(
-            (event: MouseEvent) => {
-                this._moveDragging(event, {
-                    rangeIdx: draggedRangeIdx,
-                    tableDesc,
-                });
-            },
+        const onMoveDebounced = throttleMouseMove(
+            (move) => this._moveDragging(move, {rangeIdx: draggedRangeIdx, tableDesc}),
             MOUSE_MOVE_DEBOUNCE,
-            {maxWait: MOUSE_MOVE_DEBOUNCE},
+            {leading: false},
         );
 
         const onMove = (event: MouseEvent) => {
@@ -480,15 +475,10 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler {
         const autoScroller =
             tableElem instanceof HTMLElement ? new DnDAutoScroller(tableElem, 'horizontal') : null;
 
-        const onMoveDebounced = debounce(
-            (event: MouseEvent) => {
-                this._moveDragging(event, {
-                    rangeIdx: draggedRangeIdx,
-                    tableDesc,
-                });
-            },
+        const onMoveDebounced = throttleMouseMove(
+            (move) => this._moveDragging(move, {rangeIdx: draggedRangeIdx, tableDesc}),
             MOUSE_MOVE_DEBOUNCE,
-            {maxWait: MOUSE_MOVE_DEBOUNCE},
+            {leading: false},
         );
 
         const onMove = (event: MouseEvent) => {

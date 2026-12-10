@@ -1,3 +1,4 @@
+import isFunction from 'es-toolkit/compat/isFunction';
 import {InputRule} from 'prosemirror-inputrules';
 import {Fragment, type Mark, type MarkType, type Node} from 'prosemirror-model';
 import {type EditorState, TextSelection} from 'prosemirror-state';
@@ -5,7 +6,6 @@ import {type EditorState, TextSelection} from 'prosemirror-state';
 // TODO: remove explicit import from base and code extensions
 import {pType} from 'src/extensions/base/specs';
 import {codeType} from 'src/extensions/markdown/specs';
-import {isFunction} from 'src/lodash';
 import {isMarkActive} from 'src/utils/marks';
 
 export function hasCodeMark(

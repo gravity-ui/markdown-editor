@@ -1,8 +1,7 @@
 import {useEffect, useState} from 'react';
 
+import isEqual from 'es-toolkit/compat/isEqual';
 import {useLatest} from 'react-use';
-
-import {isEqual} from 'src/lodash';
 
 import {useToolbarContext} from './context';
 import type {ToolbarItemData} from './types';
