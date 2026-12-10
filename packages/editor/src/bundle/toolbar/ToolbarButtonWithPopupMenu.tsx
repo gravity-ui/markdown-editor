@@ -11,12 +11,13 @@ import {
 } from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {Menu} from '@gravity-ui/uikit/legacy';
+import groupBy from 'es-toolkit/compat/groupBy';
+import isFunction from 'es-toolkit/compat/isFunction';
 
 import {LAYOUT} from 'src/common/layout';
 
 import {cn} from '../../classname';
 import type {Action} from '../../core';
-import {groupBy, isFunction} from '../../lodash';
 import {useTargetZIndex} from '../../react-utils';
 import {useBooleanState, useElementState} from '../../react-utils/hooks';
 import {type ToolbarBaseProps, type ToolbarIconData, ToolbarTooltipDelay} from '../../toolbar';

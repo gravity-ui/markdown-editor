@@ -1,7 +1,8 @@
+import isFunction from 'es-toolkit/compat/isFunction';
+
 import type {Action, ExtensionAuto, Keymap, NodeViewFactory} from '#core';
 import type {NodeType} from '#pm/model';
 import {hasParentNodeOfType} from '#pm/utils';
-import {isFunction} from 'src/lodash';
 import {withLogAction} from 'src/utils/keymap';
 import {textblockTypeInputRule} from 'src/utils/rulebuilders';
 

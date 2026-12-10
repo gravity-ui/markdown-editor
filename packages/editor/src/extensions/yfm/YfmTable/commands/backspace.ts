@@ -1,8 +1,9 @@
+import range from 'es-toolkit/compat/range';
+
 import {chainCommands} from '#pm/commands';
 import type {Node, NodeType, ResolvedPos} from '#pm/model';
 import {type Command, TextSelection} from '#pm/state';
 import {pType} from 'src/extensions/base/specs';
-import {range} from 'src/lodash';
 import {isTableCellNode, isTableNode, isTableRowNode} from 'src/table-utils';
 import {TableDesc} from 'src/table-utils/table-desc';
 import {isNodeSelection, isTextSelection} from 'src/utils/selection';

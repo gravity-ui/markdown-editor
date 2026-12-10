@@ -19,6 +19,7 @@ import {
 } from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {Menu} from '@gravity-ui/uikit/legacy';
+import noop from 'es-toolkit/compat/noop';
 
 import {LAYOUT} from 'src/common/layout';
 import {Action, formatter} from 'src/shortcuts';
@@ -26,7 +27,6 @@ import {Action, formatter} from 'src/shortcuts';
 import {type ClassNameProps, cn} from '../../classname';
 import {i18n} from '../../i18n/bundle';
 import WysiwygModeIcon from '../../icons/WysiwygMode';
-import {noop} from '../../lodash';
 import {useTargetZIndex} from '../../react-utils';
 import {useBooleanState} from '../../react-utils/hooks';
 import {ToolbarTooltipDelay} from '../../toolbar';

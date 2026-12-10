@@ -2,7 +2,6 @@ import {type Node, Slice} from '#pm/model';
 import {TextSelection} from '#pm/state';
 import {findParentNodeClosestToPos} from '#pm/utils';
 import type {EditorView} from '#pm/view';
-import {debounce} from 'src/lodash';
 import type {Logger2} from 'src/logger';
 import {isTableNode} from 'src/table-utils';
 import {
@@ -251,16 +250,12 @@ class YfmTableRowDnDHandler extends YfmTableDnDAbstractHandler {
             ? new DnDAutoScroller(scrollContainer, 'vertical')
             : null;
 
-        const onMoveDebounced = debounce(
-            (event: MouseEvent) => {
-                this._moveDragging(event, {
-                    rangeIdx: draggedRangeIdx,
-                    tableDesc,
-                });
-            },
-            MOUSE_MOVE_DEBOUNCE,
-            {maxWait: MOUSE_MOVE_DEBOUNCE},
-        );
+        const onMoveDebounced = createMoveHandler((event) => {
+            this._moveDragging(event, {
+                rangeIdx: draggedRangeIdx,
+                tableDesc,
+            });
+        });
 
         const onMove = (event: MouseEvent) => {
             ghost.move(event);
@@ -480,16 +475,12 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler {
         const autoScroller =
             tableElem instanceof HTMLElement ? new DnDAutoScroller(tableElem, 'horizontal') : null;
 
-        const onMoveDebounced = debounce(
-            (event: MouseEvent) => {
-                this._moveDragging(event, {
-                    rangeIdx: draggedRangeIdx,
-                    tableDesc,
-                });
-            },
-            MOUSE_MOVE_DEBOUNCE,
-            {maxWait: MOUSE_MOVE_DEBOUNCE},
-        );
+        const onMoveDebounced = createMoveHandler((event) => {
+            this._moveDragging(event, {
+                rangeIdx: draggedRangeIdx,
+                tableDesc,
+            });
+        });
 
         const onMove = (event: MouseEvent) => {
             ghost.move(event);
@@ -679,6 +670,28 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler {
 function getCellPos(pos: CellPos, dir: 'start' | 'end'): number {
     if (pos.type === 'virtual') return pos.closestPos;
     return dir === 'start' ? pos.from : pos.to;
+}
+
+/** Applies the latest move `MOUSE_MOVE_DEBOUNCE` ms after the first move of the series. */
+function createMoveHandler(handler: (event: MouseEvent) => void) {
+    let lastEvent: MouseEvent | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const flush = () => {
+        clearTimeout(timer);
+        timer = undefined;
+        const event = lastEvent;
+        lastEvent = null;
+        if (event) handler(event);
+    };
+
+    return Object.assign(
+        (event: MouseEvent) => {
+            lastEvent = event;
+            timer ??= setTimeout(flush, MOUSE_MOVE_DEBOUNCE);
+        },
+        {flush},
+    );
 }
 
 function isDragThresholdPassed(init: PageCoords, curr: PageCoords): boolean {

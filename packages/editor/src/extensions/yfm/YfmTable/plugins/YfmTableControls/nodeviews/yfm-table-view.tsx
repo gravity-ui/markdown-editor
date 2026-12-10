@@ -1,3 +1,4 @@
+import range from 'es-toolkit/compat/range';
 import {closeHistory} from 'prosemirror-history';
 import type {Command, Transaction} from 'prosemirror-state';
 
@@ -5,7 +6,6 @@ import {getLoggerFromState} from '#core';
 import type {Node} from '#pm/model';
 import type {Decoration, EditorView, NodeView, NodeViewConstructor} from '#pm/view';
 import {getReactRendererFromState} from 'src/extensions/behavior/ReactRenderer';
-import {range} from 'src/lodash';
 import type {Logger2} from 'src/logger';
 import {ErrorLoggerBoundary} from 'src/react-utils';
 import {isTableCellSelectionDragging} from 'src/table-utils/cell-selection/plugin';

@@ -1,7 +1,6 @@
+import uniqueId from 'es-toolkit/compat/uniqueId';
 import type {Transaction} from 'prosemirror-state';
 import type {EditorView} from 'prosemirror-view';
-
-import {uniqueId} from '../../../lodash';
 
 import {removeDecoration} from './actions';
 import type {Meta} from './meta';

@@ -1,6 +1,6 @@
 import {type RefObject, useEffect, useState} from 'react';
 
-import throttle from 'lodash/throttle';
+import throttle from 'es-toolkit/compat/throttle';
 
 import {useBooleanState} from './hooks';
 

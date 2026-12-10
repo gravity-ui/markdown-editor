@@ -1,3 +1,4 @@
+import throttle from 'es-toolkit/compat/throttle';
 import type {Node} from 'prosemirror-model';
 import {type Command, Plugin, type PluginView, TextSelection} from 'prosemirror-state';
 import {
@@ -10,7 +11,6 @@ import {
 } from 'prosemirror-utils';
 import type {EditorView} from 'prosemirror-view';
 
-import {throttle} from '../../../lodash';
 import {findChildIndex} from '../../../table-utils/helpers';
 import {isSameNodeType} from '../../../utils';
 import {get$Cursor, isTextSelection} from '../../../utils/selection';
@@ -50,12 +50,13 @@ class TabsAutoSwitchOnDragOver implements PluginView {
     private _tabElem: HTMLElement | null = null;
     private _editorView: EditorView;
     private _timeout: ReturnType<typeof setTimeout> | null = null;
-    private readonly _docListener;
+    private _coords: {left: number; top: number} | null = null;
+    private readonly _throttledUpdate;
 
     constructor(view: EditorView) {
         this._editorView = view;
-        this._docListener = throttle(
-            this._onDocEvent.bind(this),
+        this._throttledUpdate = throttle(
+            this._update.bind(this),
             TabsAutoSwitchOnDragOver.THROTTLE_WAIT,
         );
         document.addEventListener('mousemove', this._docListener);
@@ -64,22 +65,30 @@ class TabsAutoSwitchOnDragOver implements PluginView {
 
     destroy(): void {
         this._clear();
-        this._docListener.cancel();
+        this._throttledUpdate.cancel();
         document.removeEventListener('mousemove', this._docListener);
         document.removeEventListener('dragover', this._docListener);
     }
 
-    private _onDocEvent(event: MouseEvent) {
+    private readonly _docListener = (event: MouseEvent) => {
+        this._coords = {left: event.clientX, top: event.clientY};
+        this._throttledUpdate();
+    };
+
+    private _update() {
+        if (!this._editorView.dragging) return;
+        const tabElem = this._findTabElem();
+        if (tabElem === this._tabElem) return;
+        this._clear();
+        if (tabElem) this._setTabElem(tabElem);
+    }
+
+    private _findTabElem(): HTMLElement | null {
         const view = this._editorView;
-        if (!view.dragging) return;
-        const pos = view.posAtCoords({left: event.clientX, top: event.clientY});
-        if (pos) {
-            const elem = findDomRefAtPos(pos.pos, view.domAtPos.bind(view)) as HTMLElement;
-            const tabElem = elem.closest(TabsAutoSwitchOnDragOver.TAB_SELECTOR);
-            if (tabElem === this._tabElem) return;
-            this._clear();
-            if (tabElem) this._setTabElem(tabElem as HTMLElement);
-        }
+        const pos = this._coords && view.posAtCoords(this._coords);
+        if (!pos) return null;
+        const elem = findDomRefAtPos(pos.pos, view.domAtPos.bind(view)) as HTMLElement;
+        return elem.closest<HTMLElement>(TabsAutoSwitchOnDragOver.TAB_SELECTOR);
     }
 
     private _clear() {
@@ -97,10 +106,11 @@ class TabsAutoSwitchOnDragOver implements PluginView {
     }
 
     private _switchTab() {
-        if (this._editorView.dragging && this._tabElem) {
-            switchTabByElem(this._tabElem);
-        }
+        const tabElem = this._tabElem;
         this._clear();
+        if (this._editorView.dragging && tabElem && this._findTabElem() === tabElem) {
+            switchTabByElem(tabElem);
+        }
     }
 }
 

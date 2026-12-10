@@ -1,10 +1,10 @@
 import {useState} from 'react';
 
 import {TextInput, type TextInputProps} from '@gravity-ui/uikit';
+import isFunction from 'es-toolkit/compat/isFunction';
 
 import {type ClassNameProps, cn} from '../classname';
 import {i18n} from '../i18n/forms';
-import {isFunction} from '../lodash';
 import {enterKeyHandler} from '../utils/handlers';
 
 import {TextInputFixed} from './TextInput';
