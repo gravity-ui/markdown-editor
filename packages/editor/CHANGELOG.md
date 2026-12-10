@@ -1,5 +1,18 @@
 # Changelog
 
+## [15.53.0](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-v15.52.0...markdown-editor-v15.53.0) (2026-12-10)
+
+
+### Features
+
+* **toolbar:** make the sticky top gap configurable ([#1588](https://github.com/gravity-ui/markdown-editor/issues/1588)) ([491361a](https://github.com/gravity-ui/markdown-editor/commit/491361af146e71b862662d68b6ad13f53931d568))
+* **view:** deprecate the editor view API ([#1646](https://github.com/gravity-ui/markdown-editor/issues/1646)) ([d8eb187](https://github.com/gravity-ui/markdown-editor/commit/d8eb18760986a743e02632eba28ac65bcbe90c75))
+
+
+### Bug Fixes
+
+* **i18n:** localize editor error messages ([#1591](https://github.com/gravity-ui/markdown-editor/issues/1591)) ([c071ab6](https://github.com/gravity-ui/markdown-editor/commit/c071ab630ffd0567e880404f7de9c4882a690056))
+
 ## [15.52.0](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-v15.51.0...markdown-editor-v15.52.0) (2026-12-08)
 
 
