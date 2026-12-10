@@ -59,14 +59,29 @@ const {doc, p, i, bq, img, note, noteTitle, noteContent} = builders<
     noteContent: {nodeType: NoteNode.NoteContent},
 });
 
-const {same, parse} = createMarkupChecker({parser, serializer});
+const {same} = createMarkupChecker({parser, serializer});
 
 describe('YfmNote extension', () => {
-    it('should keep the title empty when opening a note without a title', () => {
-        parse(
-            '{% note info %}\n\nBody\n\n{% endnote %}',
-            doc(note(noteTitle(), noteContent(p('Body')))),
-        );
+    it.each(['{% note warning %}', '{% note warning "" %}'])(
+        'should save an explicitly empty title for %s',
+        (opening) => {
+            const markup = opening + '\n\nBody\n\n{% endnote %}';
+            expect(serializer.serialize(parser.parse(markup))).toBe(
+                '{% note warning "" %}\n\nBody\n\n{% endnote %}',
+            );
+        },
+    );
+
+    it.each([
+        ['{% note info "T" %}', 'T'],
+        ['{% note info %}', ''],
+    ])('should preserve an empty body across two saves of %s', (opening, title) => {
+        const expected = `{% note info "${title}" %}\n\n{% endnote %}`;
+        const firstSave = serializer.serialize(parser.parse(opening + '\n\n{% endnote %}'));
+        const secondSave = serializer.serialize(parser.parse(firstSave));
+
+        expect(firstSave).toBe(expected);
+        expect(secondSave).toBe(expected);
     });
 
     it('should parse yfm-note', () => {
