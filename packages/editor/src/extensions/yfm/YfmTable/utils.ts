@@ -1,1 +1,6 @@
-export * from './YfmTableSpecs/utils';
+export {
+    yfmTableType,
+    yfmTableBodyType,
+    yfmTableRowType,
+    yfmTableCellType,
+} from './YfmTableSpecs/utils';

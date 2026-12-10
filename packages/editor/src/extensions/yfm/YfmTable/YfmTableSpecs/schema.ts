@@ -6,6 +6,7 @@ import type {PlaceholderOptions} from 'src/utils/placeholder';
 
 import {DEFAULT_CELL_PLACEHOLDER, YfmTableAttr, YfmTableNode} from './const';
 import {getCellAttrs, getCellBackgroundClass, getTableAttrs} from './dom';
+import {getCellAlignmentAxes} from './utils';
 
 export type YfmTableSchemaOptions = {
     /**
@@ -95,6 +96,8 @@ export const getSchemaSpecs = (
             [YfmTableAttr.Colspan]: {default: null},
             [YfmTableAttr.Rowspan]: {default: null},
             [YfmTableAttr.CellAlign]: {default: null},
+            [YfmTableAttr.CellHAlign]: {default: null},
+            [YfmTableAttr.CellVAlign]: {default: null},
             [YfmTableAttr.CellBg]: {default: null},
         },
         parseDOM: [
@@ -102,9 +105,16 @@ export const getSchemaSpecs = (
             {tag: 'th', priority: 200, getAttrs: getCellAttrs},
         ],
         toDOM(node) {
+            const {halign, valign} = getCellAlignmentAxes(node.attrs);
             return [
                 'td',
-                {...node.attrs, class: getCellBackgroundClass(node.attrs[YfmTableAttr.CellBg])},
+                {
+                    ...node.attrs,
+                    class: getCellBackgroundClass(node.attrs[YfmTableAttr.CellBg]),
+                    [YfmTableAttr.CellAlign]: null,
+                    [YfmTableAttr.CellHAlign]: halign,
+                    [YfmTableAttr.CellVAlign]: valign,
+                },
                 0,
             ];
         },

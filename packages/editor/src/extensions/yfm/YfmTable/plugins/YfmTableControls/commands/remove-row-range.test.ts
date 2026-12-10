@@ -54,7 +54,8 @@ it('should preserve a surviving owner and reduce its span', () => {
     expect(cell.textContent).toBe('A');
     expect(cell.attrs[YfmTableAttr.Rowspan]).toBe(2);
     expect(cell.attrs[YfmTableAttr.CellBg]).toBe('red');
-    expect(cell.attrs[YfmTableAttr.CellAlign]).toBe('cell-align-center');
+    expect(cell.attrs[YfmTableAttr.CellHAlign]).toBe('center');
+    expect(cell.attrs[YfmTableAttr.CellVAlign]).toBe('center');
     expect(getTableDesc(tr.doc.child(0))).toMatchObject({rows: 2, cols: 2});
     expect(() => tr.doc.check()).not.toThrow();
 });
@@ -72,7 +73,8 @@ it('should replace a deleted owner with an empty cell and default attrs', () => 
     expect(cell.textContent).toBe('');
     expect(cell.attrs[YfmTableAttr.Rowspan]).toBe(null);
     expect(cell.attrs[YfmTableAttr.CellBg]).toBe(null);
-    expect(cell.attrs[YfmTableAttr.CellAlign]).toBe(null);
+    expect(cell.attrs[YfmTableAttr.CellHAlign]).toBe(null);
+    expect(cell.attrs[YfmTableAttr.CellVAlign]).toBe(null);
     expect(getTableDesc(tr.doc.child(0))).toMatchObject({rows: 2, cols: 2});
     expect(() => tr.doc.check()).not.toThrow();
 });

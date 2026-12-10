@@ -18,6 +18,7 @@ import {
 } from 'src/table-utils/table-desc';
 
 import {getCellBackgroundClass} from '../../../YfmTableSpecs/dom';
+import {getCellAlignmentAxes} from '../../../YfmTableSpecs/utils';
 import {YfmTableAttr} from '../../../const';
 import {removeYfmTable} from '../actions';
 import {clearCells} from '../commands/clear-cells';
@@ -258,10 +259,6 @@ class YfmTableCellView implements NodeView {
             this.dom.removeAttribute('role');
         }
 
-        if (prev?.attrs[YfmTableAttr.CellAlign]) {
-            this.dom.classList.remove(prev.attrs[YfmTableAttr.CellAlign]);
-        }
-
         const prevBgClass = getCellBackgroundClass(prev?.attrs[YfmTableAttr.CellBg]);
         if (prevBgClass) this.dom.classList.remove(prevBgClass);
 
@@ -273,12 +270,11 @@ class YfmTableCellView implements NodeView {
             this.dom.setAttribute('rowspan', this._node.attrs[YfmTableAttr.Rowspan]);
         else this.dom.removeAttribute('rowspan');
 
-        if (this._node.attrs[YfmTableAttr.CellAlign]) {
-            this.dom.classList.add(this._node.attrs[YfmTableAttr.CellAlign]);
-            this.dom.setAttribute(YfmTableAttr.CellAlign, this._node.attrs[YfmTableAttr.CellAlign]);
-        } else {
-            this.dom.removeAttribute(YfmTableAttr.CellAlign);
-        }
+        const {halign, valign} = getCellAlignmentAxes(this._node.attrs);
+        if (halign) this.dom.setAttribute(YfmTableAttr.CellHAlign, halign);
+        else this.dom.removeAttribute(YfmTableAttr.CellHAlign);
+        if (valign) this.dom.setAttribute(YfmTableAttr.CellVAlign, valign);
+        else this.dom.removeAttribute(YfmTableAttr.CellVAlign);
 
         const bg = this._node.attrs[YfmTableAttr.CellBg];
         const bgClass = getCellBackgroundClass(bg);

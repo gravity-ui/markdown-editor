@@ -5,7 +5,8 @@ import {findHtmlTable} from 'src/table-utils/matrix/html-table';
 import {MAX_ADDED_TABLE_CELLS, placeTableCells} from 'src/table-utils/matrix/rows';
 import {getMatrixPasteTarget} from 'src/table-utils/matrix/target';
 
-import {CellAlign, TableAttrs} from '../const';
+import {TableAttrs} from '../const';
+import {normalizeMarkdownAlignment, readHtmlAlignment} from '../matrix-html';
 
 const MATRIX_PASTE_ATTRIBUTE = 'data-md-table-paste';
 
@@ -138,13 +139,10 @@ function normalizeTable(table: HTMLTableElement): HTMLTableSectionElement {
             }
             element.removeAttribute('rowspan');
             element.removeAttribute('colspan');
-            const align =
-                element.getAttribute(TableAttrs.CellAlign) ||
-                element.style.textAlign ||
-                element.getAttribute('align');
+            const native = element.getAttribute(TableAttrs.CellAlign);
             element.setAttribute(
                 TableAttrs.CellAlign,
-                Object.values<string>(CellAlign).includes(align ?? '') ? align! : CellAlign.Left,
+                native ? normalizeMarkdownAlignment(native) : readHtmlAlignment(element),
             );
             separateBlocks(element);
             result.appendChild(element);

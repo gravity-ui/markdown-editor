@@ -52,10 +52,13 @@ describe('YFM table matrix adapter', () => {
 
     it.each([
         ['cell-align-top-right', 'right', 'top'],
+        ['cell-align-middle-left', 'left', 'middle'],
+        ['cell-align-middle-center', 'center', 'middle'],
+        ['cell-align-middle-right', 'right', 'middle'],
         ['cell-align-bottom-center', 'center', 'bottom'],
         ['cell-align-center', 'center', 'middle'],
         ['cell-align-custom', '', ''],
-    ])('should preserve %s and export its portable alignment', (token, horizontal, vertical) => {
+    ])('should export %s to HTML and Markdown', (token, horizontal, vertical) => {
         const table = createTable([createRow(createCell({'data-cell-align': token}))]);
         const source = readValidMatrixSlice(new Slice(Fragment.from(table), 0, 0));
         const container = document.createElement('div');
@@ -74,6 +77,31 @@ describe('YFM table matrix adapter', () => {
         );
     });
 
+    it('should export independent alignment axes to HTML and Markdown', () => {
+        const table = createTable([
+            createRow(
+                createCell({
+                    'data-cell-align': 'cell-align-top-left',
+                    'data-halign': 'end',
+                    'data-valign': 'center',
+                }),
+            ),
+        ]);
+        const source = readValidMatrixSlice(new Slice(Fragment.from(table), 0, 0));
+        const container = document.createElement('div');
+        container.innerHTML = serializeMatrixHtml(source, schema, yfmTableClipboard);
+        const td = container.querySelector('td');
+        assert(td);
+        expect(td.dataset.halign).toBe('end');
+        expect(td.dataset.valign).toBe('center');
+        expect(td.style.textAlign).toBe('end');
+        expect(td.style.verticalAlign).toBe('middle');
+        const markdown = createMatrixTable(schema, markdownTableMatrix, source);
+        expect(markdown?.table.firstChild?.firstChild?.firstChild?.attrs['cell-align']).toBe(
+            'right',
+        );
+    });
+
     it('should convert Markdown column alignment into a YFM cell', () => {
         const table = markupParser.parse('| H |\n| ---: |\n| A |').firstChild!;
         const source = extractTableMatrix(getTableGeometry(table)!, {
@@ -84,27 +112,36 @@ describe('YFM table matrix adapter', () => {
         })!;
         const result = createMatrixTable(schema, yfmTableMatrix, source)!.table;
 
-        expect(result.firstChild!.firstChild!.firstChild!.attrs['data-cell-align']).toBe(
-            'cell-align-top-right',
-        );
+        expect(result.firstChild!.firstChild!.firstChild!.attrs).toMatchObject({
+            'data-halign': 'end',
+            'data-valign': null,
+        });
     });
 
     it.each([
-        {attrs: {}, align: 'cell-align-bottom-left', background: 'yellow-light'},
-        {attrs: {'data-bg': 'blue'}, align: 'cell-align-bottom-left', background: 'blue'},
+        {attrs: {}, halign: 'start', valign: 'bottom', background: 'yellow-light'},
+        {attrs: {'data-bg': 'blue'}, halign: 'start', valign: 'bottom', background: 'blue'},
         {
             attrs: {'data-bg': 'unknown'},
-            align: 'cell-align-bottom-left',
+            halign: 'start',
+            valign: 'bottom',
             background: 'yellow-light',
         },
         {
             attrs: {'data-cell-align': 'right'},
-            align: 'cell-align-bottom-right',
+            halign: 'end',
+            valign: 'bottom',
+            background: 'yellow-light',
+        },
+        {
+            attrs: {'data-cell-align': 'cell-align-top-right', 'data-valign': 'center'},
+            halign: 'end',
+            valign: 'center',
             background: 'yellow-light',
         },
     ])(
         'should merge native source formatting $attrs with the target',
-        ({attrs, align, background}) => {
+        ({attrs, halign, valign, background}) => {
             const table = createTable([createRow(createCell(attrs))]);
             const source = readValidMatrixSlice(new Slice(Fragment.from(table), 0, 0));
             const target = createCell({
@@ -119,7 +156,11 @@ describe('YFM table matrix adapter', () => {
                 target: {table: createTable([createRow(target)]), cell: target},
             });
 
-            expect(cell?.attrs).toMatchObject({'data-bg': background, 'data-cell-align': align});
+            expect(cell?.attrs).toMatchObject({
+                'data-bg': background,
+                'data-halign': halign,
+                'data-valign': valign,
+            });
             expect(cell?.textContent).toBe('A');
         },
     );
@@ -150,7 +191,8 @@ describe('YFM table matrix adapter', () => {
 
         expect(cell?.attrs).toMatchObject({
             'data-bg': 'yellow-light',
-            'data-cell-align': 'cell-align-bottom-right',
+            'data-halign': 'end',
+            'data-valign': 'bottom',
         });
         expect(cell?.textContent).toBe('A');
     });
@@ -257,7 +299,7 @@ describe('YFM table matrix adapter', () => {
         {bg: null, rowspan: '3'},
     ])('should repair nested YFM cells with bg=$bg and rowspan=$rowspan', ({bg, rowspan}) => {
         function nestedTable(background: string | null, innerSpan: string | null) {
-            const attrs = {'data-bg': background, 'data-cell-align': 'cell-align-center'};
+            const attrs = {'data-bg': background, 'data-halign': 'end', 'data-valign': 'center'};
             const nested = createTable([createRow(createCell({...attrs, rowspan: innerSpan}))]);
             return createTable([createRow(createCell(attrs, nested))]);
         }
@@ -289,9 +331,10 @@ describe('YFM table matrix adapter', () => {
         expect(nested.attrs['data-header-rows']).toBe(1);
         expect(getTableGeometry(nested)?.height).toBe(2);
         expect(nested.textContent).toBe('HB');
-        expect(getTableGeometry(nested)?.cellAt(1, 0)?.node.attrs['data-cell-align']).toBe(
-            'cell-align-top-right',
-        );
+        expect(getTableGeometry(nested)?.cellAt(1, 0)?.node.attrs).toMatchObject({
+            'data-halign': 'end',
+            'data-valign': null,
+        });
     });
 
     it('should preserve covered rows, header count, content and cell attributes', () => {
@@ -302,7 +345,8 @@ describe('YFM table matrix adapter', () => {
                         rowspan: '2',
                         colspan: '2',
                         'data-bg': 'red',
-                        'data-cell-align': 'cell-align-center',
+                        'data-halign': 'center',
+                        'data-valign': 'bottom',
                     }),
                 ),
                 createRow(),

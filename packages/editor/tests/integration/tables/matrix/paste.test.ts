@@ -197,7 +197,8 @@ describe('matrix paste', () => {
             setup.setNodeMarkup(cell.offset, undefined, {
                 ...cell.node.attrs,
                 'data-bg': ['green', 'yellow', 'blue', 'red'][index],
-                'data-cell-align': 'cell-align-bottom-left',
+                'data-halign': 'start',
+                'data-valign': 'bottom',
             });
         }
         const state = matrixState(setup.doc, [1, 1]);
@@ -210,7 +211,8 @@ describe('matrix paste', () => {
                     {
                         ...cell.node.attrs,
                         'data-bg': ['yellow', null, 'blue', null][index],
-                        'data-cell-align': index === 0 ? 'cell-align-top-right' : null,
+                        'data-halign': index === 0 ? 'end' : null,
+                        'data-valign': index === 0 ? 'top' : null,
                     },
                     cell.node.content,
                 ),
@@ -234,8 +236,14 @@ describe('matrix paste', () => {
             'blue',
             'red',
         ]);
-        expect(result.cellAt(1, 1)?.node.attrs['data-cell-align']).toBe('cell-align-top-right');
-        expect(result.cellAt(2, 2)?.node.attrs['data-cell-align']).toBe('cell-align-bottom-left');
+        expect(result.cellAt(1, 1)?.node.attrs).toMatchObject({
+            'data-halign': 'end',
+            'data-valign': 'top',
+        });
+        expect(result.cellAt(2, 2)?.node.attrs).toMatchObject({
+            'data-halign': 'start',
+            'data-valign': 'bottom',
+        });
         expect(tr.selection.ranges).toHaveLength(4);
         tr.doc.check();
         const restored = getTableGeometry(

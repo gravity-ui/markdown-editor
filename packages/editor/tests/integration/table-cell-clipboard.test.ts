@@ -44,6 +44,32 @@ afterEach(() => {
 });
 
 describe('matrix clipboard integration', () => {
+    it.each(['editor', 'html'])(
+        'should merge each axis when pasting selected cells from %s',
+        (format) => {
+            const source = createEditor({initialContent: '#|\n||::{valign="center"} A ||\n|#'});
+            selectCells(source, 0);
+            const data = copySelection(source);
+            const target = createEditor({
+                initialContent: '#|\n||::{halign="end" valign="bottom"} X ||\n|#',
+            });
+            selectCells(target, 0);
+            if (format === 'html') {
+                dispatchPasteEvent(target.view, {
+                    [DataTransferType.Html]: data.getData(DataTransferType.Html),
+                });
+            } else {
+                target.view.dispatchEvent(new ClipboardEventMock('paste', {clipboardData: data}));
+            }
+
+            expect(cellTexts(target)).toEqual(['A']);
+            expect(tableCells(target)[0].node.attrs).toMatchObject({
+                'data-halign': 'end',
+                'data-valign': 'center',
+            });
+        },
+    );
+
     it.each([false, true])(
         'should paste a table at a marked cursor with cell selection enabled=%s',
         (enabled) => {
@@ -93,7 +119,7 @@ describe('matrix clipboard integration', () => {
             target.view.dispatchEvent(new ClipboardEventMock('paste', {clipboardData: data}));
 
             const {doc, table, body, row, cell, p} = tableSelectionBuilders;
-            const attrs = {'data-bg': 'blue', 'data-cell-align': 'cell-align-center'};
+            const attrs = {'data-bg': 'blue', 'data-halign': 'center', 'data-valign': 'center'};
             const expectedRow =
                 action === 'merge'
                     ? row(cell({...attrs, colspan: '2'}, p('A'), p('B')))
@@ -317,24 +343,27 @@ describe('matrix clipboard integration', () => {
         },
     );
 
-    it('should keep all HTML cells and use first-row alignment in a new Markdown table', () => {
-        const editor = createEditor({initialContent: '', withYfm: false});
+    it.each(['align="right"', 'data-halign="end"', 'data-halign="end" align="left"'])(
+        'should apply first-row %s to Markdown columns',
+        (alignment) => {
+            const editor = createEditor({initialContent: '', withYfm: false});
 
-        editor.view.pasteHTML(
-            '<table><tr><th align="right">A</th><th align="left">B</th></tr>' +
-                '<tr><td align="left">C</td><td align="right">D</td></tr></table>',
-        );
+            editor.view.pasteHTML(
+                `<table><tr><th ${alignment}>A</th><th align="left">B</th></tr>` +
+                    '<tr><td align="left">C</td><td align="right">D</td></tr></table>',
+            );
 
-        expect(cellTexts(editor)).toEqual(['A', 'B', 'C', 'D']);
-        expect(tableCells(editor).map((cell) => cell.node.attrs['cell-align'])).toEqual([
-            'right',
-            'left',
-            'right',
-            'left',
-        ]);
-        expect(editor.view.state.selection).toBeInstanceOf(TableCellSelection);
-        editor.doc.check();
-    });
+            expect(cellTexts(editor)).toEqual(['A', 'B', 'C', 'D']);
+            expect(tableCells(editor).map((cell) => cell.node.attrs['cell-align'])).toEqual([
+                'right',
+                'left',
+                'right',
+                'left',
+            ]);
+            expect(editor.view.state.selection).toBeInstanceOf(TableCellSelection);
+            editor.doc.check();
+        },
+    );
 
     it('should paste a table section from an extension without a matrix adapter', () => {
         const editor = createEditor({
@@ -703,7 +732,7 @@ describe('matrix clipboard integration', () => {
                         const row = body.child(0);
                         const source = row.child(0);
                         const replacement = source.type.create(
-                            {...source.attrs, 'data-cell-align': null, 'data-bg': 'blue'},
+                            {...source.attrs, 'data-halign': null, 'data-bg': 'blue'},
                             source.content,
                         );
                         const updatedRow = row.copy(Fragment.from(replacement));
@@ -719,7 +748,8 @@ describe('matrix clipboard integration', () => {
             editor.view.pasteHTML('<table><tr><td style="text-align: right">X</td></tr></table>');
 
             expect(tableCells(editor)[0].node.attrs).toMatchObject({
-                'data-cell-align': transform ? 'cell-align-bottom-left' : 'cell-align-top-right',
+                'data-halign': transform ? 'start' : 'end',
+                'data-valign': 'bottom',
                 'data-bg': transform ? 'blue' : 'yellow',
             });
             expect(cellTexts(editor)).toEqual(['X']);
@@ -908,7 +938,7 @@ describe('matrix clipboard integration', () => {
             sourceMarkup: '| A | B |\n| --- | --- |\n| C | D |',
             targetMarkup: '#|\n|| old | old ||\n|| old | old ||\n|#',
             invalid: {'cell-align': 'invalid'},
-            expected: {'data-cell-align': 'cell-align-top-left', 'data-bg': null, payload: null},
+            expected: {'data-halign': 'start', 'data-valign': null, 'data-bg': null, payload: null},
         },
         {
             name: 'YFM to Markdown',

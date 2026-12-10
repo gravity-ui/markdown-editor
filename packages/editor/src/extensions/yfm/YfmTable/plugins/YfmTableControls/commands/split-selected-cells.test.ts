@@ -44,8 +44,8 @@ it('should split a merged header cell across the header boundary and select all 
 });
 
 it('should copy each owner’s formatting and keep ordinary cells between the split parts', () => {
-    const red = {'data-bg': 'red', 'data-cell-align': 'cell-align-top-left'};
-    const blue = {'data-bg': 'blue', 'data-cell-align': 'cell-align-bottom-right'};
+    const red = {'data-bg': 'red', 'data-halign': 'start'};
+    const blue = {'data-bg': 'blue', 'data-valign': 'bottom'};
     const side = cell({rowspan: 2}, p('side'));
     const ordinary = cell({'data-bg': 'green'}, p('ordinary'));
     const neighbor = cell(p('neighbor'));

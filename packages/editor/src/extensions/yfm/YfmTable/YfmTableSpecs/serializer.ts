@@ -4,6 +4,7 @@ import type {ExtensionAuto} from '#core';
 import type {Node} from '#pm/model';
 
 import {YfmTableAttr, YfmTableNode} from './const';
+import {getCellAlignmentAxes} from './utils';
 
 export const YfmTableSerializerSpecs: ExtensionAuto = (builder) => {
     builder
@@ -106,14 +107,13 @@ export const YfmTableSerializerSpecs: ExtensionAuto = (builder) => {
 };
 
 function serializeCellAttrs(node: Node | null): string {
+    if (!node) return '';
     const attrs: string[] = [];
-    const cellBg = node?.attrs[YfmTableAttr.CellBg];
-    const cellAlign = node?.attrs[YfmTableAttr.CellAlign];
-
+    const cellBg = node.attrs[YfmTableAttr.CellBg];
+    const {halign, valign} = getCellAlignmentAxes(node.attrs);
     if (typeof cellBg === 'string') attrs.push(`bg="${escapeQuotedAttr(cellBg)}"`);
-    if (typeof cellAlign === 'string' && cellAlign) {
-        attrs.push(`align="${escapeQuotedAttr(cellAlign.replace(/^cell-align-/, ''))}"`);
-    }
+    if (halign) attrs.push(`halign="${halign}"`);
+    if (valign) attrs.push(`valign="${valign}"`);
 
     return attrs.length ? `::{${attrs.join(' ')}}` : '';
 }

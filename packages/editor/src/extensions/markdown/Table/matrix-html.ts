@@ -10,6 +10,15 @@ export function normalizeMarkdownAlignment(value: unknown): CellAlign {
     return value === CellAlign.Center || value === CellAlign.Right ? value : CellAlign.Left;
 }
 
+export function readHtmlAlignment(cell: HTMLElement): CellAlign {
+    const native = cell.dataset.halign;
+    const align =
+        native === 'start' || native === 'center' || native === 'end'
+            ? native
+            : cell.style.textAlign || cell.getAttribute('align');
+    return align === 'end' ? CellAlign.Right : normalizeMarkdownAlignment(align);
+}
+
 export function countMarkdownHeaderRows(origin: TableMatrixOrigin): number | null {
     if (origin.rows.some((row) => !Number.isSafeInteger(row) || row < 0)) return null;
     return origin.table.firstChild?.type.name === TableNode.Head

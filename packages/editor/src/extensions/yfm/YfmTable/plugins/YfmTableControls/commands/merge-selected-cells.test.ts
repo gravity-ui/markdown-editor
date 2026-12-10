@@ -18,7 +18,7 @@ import {mergeSelectedCells} from './merge-selected-cells';
 const {schema, p, table, body, row, cell, strong, list, item} = tableSelectionBuilders;
 
 it('should merge a rectangle in row order and keep its covered row', () => {
-    const attrs = {'data-bg': 'red', 'data-cell-align': 'cell-align-center'};
+    const attrs = {'data-bg': 'red', 'data-halign': 'end', 'data-valign': 'bottom'};
     const source = table(
         body(row(cell(attrs, p('A')), cell(p('B'))), row(cell(p('C')), cell(p('D')))),
     );

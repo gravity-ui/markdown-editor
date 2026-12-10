@@ -7,12 +7,16 @@ import type {
 } from 'src/table-utils/matrix/types';
 
 import {YfmTableAttr} from './YfmTableSpecs/const';
+import {getCellAlignmentAxes, getLegacyCellAlignment} from './YfmTableSpecs/utils';
 
 export function normalizeYfmCellAttrs(node: Node) {
     const align = node.attrs[YfmTableAttr.CellAlign];
     const background = node.attrs[YfmTableAttr.CellBg];
+    const {halign, valign} = getCellAlignmentAxes(node.attrs, null);
     return {
         ...node.attrs,
+        [YfmTableAttr.CellHAlign]: halign ?? null,
+        [YfmTableAttr.CellVAlign]: valign ?? null,
         [YfmTableAttr.CellAlign]: typeof align === 'string' ? align : null,
         [YfmTableAttr.CellBg]: typeof background === 'string' ? background : null,
     };
@@ -47,20 +51,22 @@ export function serializeYfmCell(
 }
 
 export function writeYfmCellAttrs(element: HTMLTableCellElement, node: Node): void {
-    const {[YfmTableAttr.CellAlign]: align, [YfmTableAttr.CellBg]: background} =
-        normalizeYfmCellAttrs(node);
+    const attrs = normalizeYfmCellAttrs(node);
+    const align = attrs[YfmTableAttr.CellAlign];
+    const background = attrs[YfmTableAttr.CellBg];
+    const horizontal = attrs[YfmTableAttr.CellHAlign];
+    const vertical = attrs[YfmTableAttr.CellVAlign];
     if (align) {
         element.setAttribute(YfmTableAttr.CellAlign, align);
-        const match = /^cell-align-(top|middle|bottom)-(left|center|right)$/.exec(align);
-        if (align === 'cell-align-center') {
-            element.style.setProperty('text-align', 'center');
-            element.style.setProperty('vertical-align', 'middle');
-        } else if (match) {
-            element.style.setProperty('text-align', match[2]);
-            element.style.setProperty('vertical-align', match[1]);
-        } else if (/^(left|center|right)$/.test(align)) {
-            element.style.setProperty('text-align', align);
-        }
+        writeLegacyClipboardAlignment(element, align);
+    }
+    if (horizontal) {
+        element.setAttribute(YfmTableAttr.CellHAlign, horizontal);
+        element.style.setProperty('text-align', horizontal);
+    }
+    if (vertical) {
+        element.setAttribute(YfmTableAttr.CellVAlign, vertical);
+        element.style.setProperty('vertical-align', vertical === 'center' ? 'middle' : vertical);
     }
     if (background) {
         element.setAttribute(YfmTableAttr.CellBg, background);
@@ -68,27 +74,16 @@ export function writeYfmCellAttrs(element: HTMLTableCellElement, node: Node): vo
     }
 }
 
-export function mergeCellStyles(
-    target: HTMLElement,
-    source: HTMLTableCellElement,
-): HTMLTableCellElement {
-    const result = source.cloneNode(false) as HTMLTableCellElement;
-    result.removeAttribute('style');
-    for (const element of [target, source]) {
-        for (const [attribute, property] of [
-            ['align', 'text-align'],
-            ['valign', 'vertical-align'],
-            ['bgcolor', 'background-color'],
-        ]) {
-            const value = element.getAttribute(attribute);
-            if (value) result.style.setProperty(property, value);
-        }
-        for (const property of Array.from(element.style))
-            result.style.setProperty(
-                property,
-                element.style.getPropertyValue(property),
-                element.style.getPropertyPriority(property),
-            );
+function writeLegacyClipboardAlignment(element: HTMLTableCellElement, align: string) {
+    const axes = getLegacyCellAlignment(align);
+    if (axes) {
+        const [horizontal, vertical] = axes;
+        element.style.setProperty(
+            'text-align',
+            {start: 'left', center: 'center', end: 'right'}[horizontal],
+        );
+        element.style.setProperty('vertical-align', vertical === 'center' ? 'middle' : vertical);
+    } else if (['left', 'center', 'right'].includes(align)) {
+        element.style.setProperty('text-align', align);
     }
-    return result;
 }
