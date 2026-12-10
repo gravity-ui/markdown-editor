@@ -43,7 +43,10 @@ describe('table cell controls integration', () => {
             });
             const cell = required(editor.dom.querySelector('td'));
             expect(cell.getAttribute('data-bg')).toBe('custom blue');
-            expect(cell.matches('.cell-bg-custom, .blue')).toBe(false);
+            expect(Array.from(cell.classList)).not.toContainEqual(
+                expect.stringMatching(/^cell-bg-/),
+            );
+            expect(cell.classList.contains('blue')).toBe(false);
             expect(editor.getValue()).toContain('::{bg="custom blue"}');
         },
     );
