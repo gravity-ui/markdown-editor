@@ -3,21 +3,24 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {getStyles} from '@diplodoc/html-extension';
 import type {IHTMLIFrameElementConfig} from '@diplodoc/html-extension/runtime';
 import {Ellipsis as DotsIcon, Eye} from '@gravity-ui/icons';
+import {
+    SharedStateKey,
+    cn,
+    removeNode,
+    useAutoSave,
+    useBooleanState,
+    useElementState,
+    useSharedEditingState,
+} from '@gravity-ui/markdown-editor';
+import {TextAreaFixed as TextArea} from '@gravity-ui/markdown-editor/_/forms/TextInput.js';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {Button, Icon, Label, Popup} from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {Menu} from '@gravity-ui/uikit/legacy';
 import debounce from 'es-toolkit/compat/debounce';
-import type {Node} from 'prosemirror-model';
-import type {EditorView} from 'prosemirror-view';
 
-import {cn} from 'src/classname';
-import {SharedStateKey} from 'src/extensions/behavior/SharedState';
-import {TextAreaFixed as TextArea} from 'src/forms/TextInput';
-import {i18n} from 'src/i18n/common';
-import {useAutoSave, useBooleanState, useElementState} from 'src/react-utils/hooks';
-import {useSharedEditingState} from 'src/react-utils/useSharedEditingState';
-import {removeNode} from 'src/utils/remove-node';
-
+import {i18n} from '../../../../i18n';
 import {YfmHtmlBlockConsts} from '../YfmHtmlBlockSpecs/const';
 import type {YfmHtmlBlockOptions} from '../index';
 import type {YfmHtmlBlockEntitySharedState} from '../types';

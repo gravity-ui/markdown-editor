@@ -22,6 +22,9 @@
     "packages/editor-gpt-extension": {
       "initial-version": "0.1.0"
     },
+    "packages/editor-html-block-extension": {
+      "initial-version": "1.0.0"
+    },
     "packages/editor-yfm-mermaid-extension": {
       "initial-version": "1.0.0"
     },

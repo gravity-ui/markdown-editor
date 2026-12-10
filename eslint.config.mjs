@@ -220,6 +220,23 @@ export default defineConfig(
         },
     },
     {
+        files: ['./packages/editor-html-block-extension/**/*'],
+        languageOptions: {
+            parserOptions: {
+                project: './packages/editor-html-block-extension/tsconfig.json',
+                tsconfigRootDir: import.meta.dirname,
+            },
+        },
+        settings: {
+            'import/resolver': {
+                typescript: {
+                    alwaysTryTypes: true,
+                    project: './packages/editor-html-block-extension/tsconfig.json',
+                },
+            },
+        },
+    },
+    {
         files: ['./packages/plugin-banner/**/*'],
         languageOptions: {
             parserOptions: {

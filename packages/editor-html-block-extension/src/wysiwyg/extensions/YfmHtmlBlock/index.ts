@@ -1,7 +1,11 @@
 import type {PluginOptions} from '@diplodoc/html-extension';
 import type {IHTMLIFrameElementConfig} from '@diplodoc/html-extension/runtime';
-
-import type {Action, ExtensionAuto, ExtensionDeps, NodeViewConstructor} from '#core';
+import type {
+    Action,
+    ExtensionAuto,
+    ExtensionDeps,
+    NodeViewConstructor,
+} from '@gravity-ui/markdown-editor/core';
 
 import {WYfmHtmlBlockNodeView} from './YfmHtmlBlockNodeView';
 import {YfmHtmlBlockSpecs, yfmHtmlBlockNodeName} from './YfmHtmlBlockSpecs';

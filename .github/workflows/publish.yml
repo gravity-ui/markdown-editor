@@ -17,6 +17,7 @@ on:
           - 'packages/editor-banner-extension'
           - 'packages/editor-yfm-folding-heading-extension'
           - 'packages/editor-gpt-extension'
+          - 'packages/editor-html-block-extension'
           - 'packages/editor-yfm-mermaid-extension'
           - 'packages/editor-yfm-quote-link-extension'
           - 'packages/editor-yfm-latex-extension'

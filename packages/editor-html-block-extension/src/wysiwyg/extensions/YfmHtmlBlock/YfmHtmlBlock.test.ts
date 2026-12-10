@@ -1,25 +1,46 @@
-import {builders} from 'prosemirror-test-builder';
-import dd from 'ts-dedent';
-import {describe, it, vi} from 'vitest';
-
-import {createMarkupChecker} from '../../../../tests/sameMarkup';
-import {ExtensionsManager} from '../../../core';
+import type {Parser, Serializer} from '@gravity-ui/markdown-editor';
 import {
     BaseNode,
     BaseSchemaSpecs,
     BlockquoteSpecs,
+    ExtensionsManager,
     ListNode,
     ListsAttr,
     ListsSpecs,
     blockquoteNodeName,
-} from '../../specs';
+} from '@gravity-ui/markdown-editor';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
+import dd from 'ts-dedent';
+import {describe, expect, it, vi} from 'vitest';
 
 import {YfmHtmlBlockSpecs} from './YfmHtmlBlockSpecs';
 import {YfmHtmlBlockAttrs, yfmHtmlBlockNodeName} from './const';
 
-vi.mock('uuid', () => ({
-    v4: vi.fn().mockReturnValue('8bca-mocked-7abc'),
-}));
+vi.mock(import('@gravity-ui/markdown-editor/_/utils/entity-id.js'), async (importOriginal) => {
+    const actual = await importOriginal();
+    return {
+        ...actual,
+        generateEntityId: (name = 'entity') => `${name}-8bca-mocked-7abc`,
+    };
+});
+
+function createMarkupChecker({parser, serializer}: {parser: Parser; serializer: Serializer}) {
+    function parse(text: string, doc: Node) {
+        expect(parser.parse(text).toJSON()).toEqual(doc.toJSON());
+    }
+
+    function serialize(doc: Node, text: string) {
+        expect(serializer.serialize(doc)).toBe(text);
+    }
+
+    function same(text: string, doc: Node) {
+        parse(text, doc);
+        serialize(doc, text);
+    }
+
+    return {same, parse, serialize};
+}
 
 const {
     schema,

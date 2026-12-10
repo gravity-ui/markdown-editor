@@ -39,6 +39,7 @@
     "@gravity-ui/markdown-editor-banner-extension": "workspace:*",
     "@gravity-ui/markdown-editor-yfm-folding-heading-extension": "workspace:*",
     "@gravity-ui/markdown-editor-gpt-extension": "workspace:*",
+    "@gravity-ui/markdown-editor-html-block-extension": "workspace:*",
     "@gravity-ui/markdown-editor-yfm-mermaid-extension": "workspace:*",
     "@gravity-ui/markdown-editor-page-constructor-extension": "workspace:*",
     "@gravity-ui/markdown-editor-yfm-quote-link-extension": "workspace:*",

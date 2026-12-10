@@ -1,7 +1,6 @@
 import {type PluginOptions, transform} from '@diplodoc/html-extension';
-
-import type {ExtensionAuto} from '#core';
-import {generateEntityId} from 'src/utils/entity-id';
+import {generateEntityId} from '@gravity-ui/markdown-editor/_/utils/entity-id.js';
+import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
 
 import {YfmHtmlBlockConsts, defaultYfmHtmlBlockEntityId} from './const';
 

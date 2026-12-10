@@ -1,9 +1,11 @@
+import {
+    generateEntityId,
+    getReactRendererFromState,
+    isInvalidEntityId,
+} from '@gravity-ui/markdown-editor';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import type {EditorView, NodeView} from '@gravity-ui/markdown-editor/pm/view';
 import {Portal} from '@gravity-ui/uikit';
-import type {Node} from 'prosemirror-model';
-import type {EditorView, NodeView} from 'prosemirror-view';
-
-import {getReactRendererFromState} from 'src/extensions/behavior/ReactRenderer';
-import {generateEntityId, isInvalidEntityId} from 'src/utils/entity-id';
 
 import {YfmHtmlBlockConsts, defaultYfmHtmlBlockEntityId} from '../YfmHtmlBlockSpecs/const';
 import type {YfmHtmlBlockOptions} from '../index';

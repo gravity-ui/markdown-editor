@@ -1,11 +1,6 @@
 import type {ToolbarsPreset} from '@gravity-ui/markdown-editor';
-import {
-    ActionName as Action,
-    ToolbarName as Toolbar,
-    full,
-    yfmHtmlBlockItemView,
-    yfmHtmlBlockItemWysiwyg,
-} from '@gravity-ui/markdown-editor/toolbars';
+import {ToolbarName as Toolbar, full} from '@gravity-ui/markdown-editor/toolbars';
+import {toolbarYfmHtmlBlockItem} from '@gravity-ui/markdown-editor-html-block-extension';
 import {
     pageConstructorItemView,
     pageConstructorItemWysiwyg,
@@ -22,6 +17,7 @@ import {toolbarMermaidItem} from '@gravity-ui/markdown-editor-yfm-mermaid-extens
 const foldingHeading = 'foldingHeading';
 const latexBlock = 'latexBlock';
 const latexInline = 'latexInline';
+const htmlBlock = 'htmlBlock';
 const mermaid = 'mermaid';
 const pageConstructor = 'pageConstructor';
 const [firstGroup, ...otherGroups] = full.orders[Toolbar.wysiwygSelection];
@@ -34,7 +30,7 @@ export const playgroundToolbarsPreset: ToolbarsPreset = {
         [latexBlock]: {view: latexBlockItemView, wysiwyg: latexBlockItemWysiwyg},
         [mermaid]: toolbarMermaidItem,
         [pageConstructor]: {view: pageConstructorItemView, wysiwyg: pageConstructorItemWysiwyg},
-        [Action.htmlBlock]: {view: yfmHtmlBlockItemView, wysiwyg: yfmHtmlBlockItemWysiwyg},
+        [htmlBlock]: toolbarYfmHtmlBlockItem,
     },
     orders: {
         ...full.orders,
@@ -46,7 +42,7 @@ export const playgroundToolbarsPreset: ToolbarsPreset = {
                 latexBlock,
                 mermaid,
                 pageConstructor,
-                Action.htmlBlock,
+                htmlBlock,
             ],
         ],
     },

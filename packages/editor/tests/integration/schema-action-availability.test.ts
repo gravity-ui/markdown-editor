@@ -7,7 +7,6 @@ import {type ExtensionAuto, ExtensionsManager} from '#core';
 import {BundlePreset} from 'src/bundle/wysiwyg-preset';
 import {bindActions} from 'src/core/utils/actions';
 import {LoggerFacet} from 'src/core/utils/logger';
-import {YfmHtmlBlock} from 'src/extensions/additional/YfmHtmlBlock';
 import {GapCursorSelection} from 'src/extensions/behavior/Cursor/GapCursorSelection';
 import {Logger2} from 'src/logger';
 import {ReactRenderStorage} from 'src/modules/react-renderer';
@@ -50,7 +49,6 @@ const {
                 directiveSyntax: new DirectiveSyntaxContext(undefined),
                 searchPanel: false,
             })
-            .use(YfmHtmlBlock, {})
             .use(Restricted),
 }).build();
 const plugins = [LoggerFacet.of(new Logger2()), ...extensionPlugins];
