@@ -1,7 +1,7 @@
 import '@diplodoc/transform/runtime/base';
 import '@diplodoc/transform/runtime/yfm-only';
-import '@diplodoc/transform/styles/base';
-import '@diplodoc/transform/styles/yfm-only';
+import '@diplodoc/transform/dist/css/base.css';
+import '@diplodoc/transform/dist/css/_yfm-only.css';
 import {Plugin} from 'prosemirror-state';
 
 import type {ExtensionAuto} from '#core';
