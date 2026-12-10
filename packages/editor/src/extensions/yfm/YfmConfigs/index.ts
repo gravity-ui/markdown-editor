@@ -1,7 +1,5 @@
 import '@diplodoc/transform/runtime/base';
 import '@diplodoc/transform/runtime/yfm-only';
-import '@diplodoc/transform/dist/css/base.css';
-import '@diplodoc/transform/dist/css/_yfm-only.css';
 import {Plugin} from 'prosemirror-state';
 
 import type {ExtensionAuto} from '#core';
@@ -9,7 +7,11 @@ import {type YfmMods, b} from 'src/view/components/YfmHtml/YfmStaticView';
 
 import {YfmConfigsSpecs} from './YfmConfigsSpecs';
 
+/* eslint-disable import/order -- Load the Transform base, then YFM styles, then editor overrides. */
+import '@diplodoc/transform/dist/css/base.css';
+import '@diplodoc/transform/dist/css/_yfm-only.css';
 import './yfm.scss';
+/* eslint-enable import/order */
 
 export type YfmConfigsOptions = {
     mods?: YfmMods;
