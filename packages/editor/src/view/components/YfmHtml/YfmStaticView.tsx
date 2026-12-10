@@ -25,6 +25,8 @@ export type YfmMods = {
 /**
  * @deprecated Will be removed in the next major version.
  * Use `MarkdownViewerProps` from `@gravity-ui/markdown-viewer`.
+ * Build `className` from `mods`, `linksVisited`, and `noListReset` with `cnYFM`.
+ * See the {@link https://github.com/gravity-ui/markdown-editor/blob/main/packages/viewer/README.md | viewer README}.
  */
 export type YfmStaticViewProps = ClassNameProps &
     QAProps & {

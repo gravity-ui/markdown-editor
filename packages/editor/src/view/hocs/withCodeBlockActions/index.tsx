@@ -37,6 +37,8 @@ export type WithCodeBlockActionsOptions = {
  * @deprecated Will be removed in the next major version.
  * Render `YfmCodeBlockActions` from `@gravity-ui/markdown-viewer/extensions` inside
  * `MarkdownViewer`.
+ * Pass `lineWrappingButton={false}` to keep the old default.
+ * See the {@link https://github.com/gravity-ui/markdown-editor/blob/main/packages/viewer/README.md | viewer README}.
  */
 export function withCodeBlockActions({
     copyButton = true,

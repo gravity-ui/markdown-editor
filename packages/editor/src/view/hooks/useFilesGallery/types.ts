@@ -19,6 +19,8 @@ export type FilesGalleryItemType = 'image' | 'video' | 'file';
 /**
  * @deprecated Will be removed in the next major version.
  * Use `FilesGalleryProps` from `@gravity-ui/markdown-viewer/extensions`.
+ * Update the callbacks to take their source data from `FilesGallerySource`.
+ * See the {@link https://github.com/gravity-ui/markdown-editor/blob/main/packages/viewer/README.md | viewer README}.
  */
 export type UseFilesGalleryOptions = {
     download?: (url: string, type: FilesGalleryItemType, element: Element) => string | undefined;

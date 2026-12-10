@@ -1,6 +1,6 @@
 ## useFilesGallery
 
-> **Deprecated.** This hook will be removed in the next major version of `@gravity-ui/markdown-editor`. Render [`FilesGallery` from `@gravity-ui/markdown-viewer/extensions`](../../../../../viewer/README.md#files-gallery) inside `MarkdownViewer`.
+> **Deprecated.** This hook will be removed in the next major version of `@gravity-ui/markdown-editor`. Render [`FilesGallery` from `@gravity-ui/markdown-viewer/extensions`](../../../../../viewer/README.md) inside `MarkdownViewer`.
 
 The hook for opening the gallery from html content with images and videos
 
