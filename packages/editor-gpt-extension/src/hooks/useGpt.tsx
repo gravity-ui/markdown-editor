@@ -1,10 +1,10 @@
-import {useCallback, useState} from 'react';
+import {useCallback, useMemo, useState} from 'react';
 
+import {enterKeyHandler} from '@gravity-ui/markdown-editor/_/utils/handlers.js';
 import type {TextInputProps} from '@gravity-ui/uikit';
 
 import type {CommonAnswer, GptRequestData} from '../components/ErrorScreen/types';
 import type {GptDialogProps, PresetListProps} from '../types';
-import {isEnter} from '../utils';
 
 type UseGptProps<
     AnswerData extends CommonAnswer = CommonAnswer,
@@ -138,14 +138,8 @@ export const useGpt = <
         await makeRequest(onCustomPromptApply, gptRequestData);
     }, [customPrompt, makeRequest, markup, onCustomPromptApply]);
 
-    const handleCustomPromptKeyPress = useCallback<NonNullable<TextInputProps['onKeyPress']>>(
-        async (event) => {
-            if (!isEnter(event)) {
-                return;
-            }
-
-            await handleCustomPromptApply();
-        },
+    const handleCustomPromptKeyDown = useMemo<NonNullable<TextInputProps['onKeyDown']>>(
+        () => enterKeyHandler(handleCustomPromptApply),
         [handleCustomPromptApply],
     );
 
@@ -208,7 +202,7 @@ export const useGpt = <
         handleLike,
         handleDislike,
         handleCustomPromptUpdate: setCustomPrompt,
-        handleCustomPromptKeyPress,
+        handleCustomPromptKeyDown,
         handleCustomPromptApply,
         handlePresetClick,
         handleTryAgain,

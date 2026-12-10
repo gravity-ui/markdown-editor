@@ -1,4 +1,6 @@
-import {ActionTooltip, Button, DropdownMenu} from '@gravity-ui/uikit';
+import {ActionTooltip, Button} from '@gravity-ui/uikit';
+// TODO: migrate to Menu from '@gravity-ui/uikit'
+import {DropdownMenu} from '@gravity-ui/uikit/legacy';
 
 import {gptHotKeys} from '../../constants';
 import {useGptHotKeys} from '../../hooks/useGptHotKeys';

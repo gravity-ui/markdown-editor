@@ -4,6 +4,8 @@ import {type Command, TextSelection} from '@gravity-ui/markdown-editor/pm/state.
 import {type GptWidgetMeta, pluginKey} from './plugin';
 
 export const runGpt: Command = (state, dispatch) => {
+    if (!isDefaultOrEmptySelection(state.selection)) return false;
+
     const {selection: sel} = state;
 
     const meta: GptWidgetMeta = {action: 'show', from: sel.from, to: sel.to};

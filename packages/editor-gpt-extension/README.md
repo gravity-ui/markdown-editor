@@ -2,7 +2,7 @@
 
 GPT dialog for [@gravity-ui/markdown-editor](https://github.com/gravity-ui/markdown-editor) in both editor modes, with a toolbar button.
 
-Requires React and React DOM 18 or 19. Supports `@gravity-ui/markdown-editor` 15.52.0 and higher. Starting with version 16, the editor does not include GPT, and this package provides it.
+Requires `@gravity-ui/markdown-editor` 16, `@gravity-ui/uikit` 8.3 or later in version 8, and React and React DOM 18 or 19.
 
 ## Installation
 
