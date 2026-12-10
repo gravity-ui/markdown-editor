@@ -216,10 +216,7 @@ export function shouldKeepViewAndContextTypes(
         autofocus: false,
         enableSubmitInPreview: true,
         hidePreviewAfterSubmit: false,
-        markupToolbarConfig: [],
-        wysiwygToolbarConfig: [],
-        markupHiddenActionsConfig: [],
-        wysiwygHiddenActionsConfig: [],
+        toolbarsPreset: {items: {}, orders: {}},
     };
     const provider: ComponentProps<typeof Public.MarkdownEditorProvider> = {value: editor};
     provider.value = null;
@@ -234,8 +231,17 @@ export function shouldKeepViewAndContextTypes(
     return {props, provider, hook, missingSticky, invalidRef};
 }
 
-export function shouldKeepToolbarExportTypes(api: typeof Public) {
-    const markup: typeof Public.mBoldItemData = api.markupToolbarConfigs.mBoldItemData;
-    const wysiwyg: typeof Public.wBoldItemData = api.wysiwygToolbarConfigs.wBoldItemData;
-    return {markup, wysiwyg};
+export function shouldRejectLegacyToolbarConfigs(
+    editor: Public.MarkdownEditorInstance,
+    api: typeof Public,
+) {
+    const props: ComponentProps<typeof Public.MarkdownEditorView> = {
+        editor,
+        stickyToolbar: false,
+        // @ts-expect-error Toolbars are configured only through toolbarsPreset.
+        wysiwygToolbarConfig: [],
+    };
+    // @ts-expect-error The legacy toolbar configs are not exported.
+    const configs = api.wysiwygToolbarConfigs;
+    return {props, configs};
 }

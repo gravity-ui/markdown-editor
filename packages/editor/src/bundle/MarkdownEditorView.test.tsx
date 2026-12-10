@@ -11,6 +11,7 @@ import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'v
 import {MarkdownEditorError} from 'src/common';
 import {configure} from 'src/configure';
 import {Logger2, globalLogger} from 'src/logger';
+import {ToolbarName} from 'src/modules/toolbars/constants';
 import {Action, formatter} from 'src/shortcuts';
 import {ToolbarDataType} from 'src/toolbar';
 
@@ -321,21 +322,23 @@ describe('MarkdownEditorView', () => {
         onTestFinished(() => globalLogger.setLogger({action: originalAction}));
         const options: MarkdownEditorOptions = {initial: {mode: 'markup'}, mobile: true, logger};
         const view: Partial<MarkdownEditorViewProps> = {
-            markupToolbarConfig: [
-                [
-                    {
-                        id: 'test-action',
-                        type: ToolbarDataType.SingleButton,
-                        title: 'Test action',
-                        icon: {data: () => <svg />},
-                        exec: () => undefined,
-                        isActive: () => false,
-                        isEnable: () => true,
-                        qa: 'test-action',
+            toolbarsPreset: {
+                items: {
+                    'test-action': {
+                        view: {
+                            title: 'Test action',
+                            icon: {data: () => <svg />},
+                            qa: 'test-action',
+                        },
+                        markup: {
+                            exec: () => undefined,
+                            isActive: () => false,
+                            isEnable: () => true,
+                        },
                     },
-                ],
-            ],
-            markupHiddenActionsConfig: [],
+                },
+                orders: {[ToolbarName.markupMain]: [['test-action']]},
+            },
         };
         renderEditor({options, view});
         renderEditor({options, view: {...view, className: 'updated'}});
@@ -345,6 +348,46 @@ describe('MarkdownEditorView', () => {
 
         expect(actions).toEqual([{mode: 'markup', source: 'toolbar', action: 'test-action'}]);
         expect(globalActions).toEqual(actions);
+    });
+
+    it('should open an always active preset list when all its actions are disabled', async () => {
+        document.body.appendChild(container);
+        renderEditor({
+            options: {initial: {mode: 'markup'}, mobile: true},
+            view: {
+                toolbarsPreset: {
+                    items: {
+                        'test-list': {
+                            view: {
+                                type: ToolbarDataType.ListButton,
+                                title: 'Test list',
+                                icon: {data: () => <svg />},
+                                qa: 'test-list',
+                                alwaysActive: true,
+                            },
+                        },
+                        'test-action': {
+                            view: {title: 'Test action', icon: {data: () => <svg />}},
+                            markup: {
+                                exec: () => undefined,
+                                isActive: () => false,
+                                isEnable: () => false,
+                            },
+                        },
+                    },
+                    orders: {
+                        [ToolbarName.markupMain]: [[{id: 'test-list', items: ['test-action']}]],
+                    },
+                },
+            },
+        });
+        const button = container.querySelector<HTMLButtonElement>('[data-qa="test-list"]');
+        expect(button?.disabled).toBe(false);
+        await act(async () => button?.click());
+
+        expect(
+            document.querySelector('[role="menuitem"][aria-label="Test action"]'),
+        ).not.toBeNull();
     });
 
     describe.each([

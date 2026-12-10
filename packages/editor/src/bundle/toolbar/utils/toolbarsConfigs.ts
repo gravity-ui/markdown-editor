@@ -4,7 +4,7 @@ import {commonmark, defaultPreset, full, yfm, zero} from '../../../modules/toolb
 import type {ToolbarItem, ToolbarsPreset} from '../../../modules/toolbars/types';
 import type {MarkdownEditorPreset} from '../../preset-base-types';
 import {ToolbarDataType} from '../types';
-import type {MToolbarData, ToolbarConfigs, WToolbarData, WToolbarItemData} from '../types';
+import type {MToolbarData, WToolbarData, WToolbarItemData} from '../types';
 
 import {flattenPreset} from './flattenPreset';
 
@@ -96,46 +96,27 @@ export const getContextualToolbarsConfig = (preset?: ToolbarsPreset): Contextual
 
 interface GetToolbarsConfigsArgs {
     toolbarsPreset?: ToolbarsPreset;
-    props: ToolbarConfigs;
     preset: MarkdownEditorPreset;
 }
-export const getToolbarsConfigs = ({toolbarsPreset, props, preset}: GetToolbarsConfigsArgs) => {
-    const wysiwygToolbarConfig = toolbarsPreset
-        ? createToolbarConfig<WToolbarData>('wysiwyg', toolbarsPreset, ToolbarName.wysiwygMain)
-        : (props.wysiwygToolbarConfig ??
-          createToolbarConfig<WToolbarData>('wysiwyg', preset, ToolbarName.wysiwygMain));
-
-    const markupToolbarConfig = toolbarsPreset
-        ? createToolbarConfig<MToolbarData>('markup', toolbarsPreset, ToolbarName.markupMain)
-        : (props.markupToolbarConfig ??
-          createToolbarConfig<MToolbarData>('markup', preset, ToolbarName.markupMain));
-
-    const wysiwygHiddenActionsConfig = toolbarsPreset
-        ? flattenPreset(
-              createToolbarConfig<WToolbarData>(
-                  'wysiwyg',
-                  toolbarsPreset,
-                  ToolbarName.wysiwygHidden,
-              ),
-          )
-        : (props.wysiwygHiddenActionsConfig ??
-          flattenPreset(
-              createToolbarConfig<WToolbarData>('wysiwyg', preset, ToolbarName.wysiwygHidden),
-          ));
-
-    const markupHiddenActionsConfig = toolbarsPreset
-        ? flattenPreset(
-              createToolbarConfig<MToolbarData>('markup', toolbarsPreset, ToolbarName.markupHidden),
-          )
-        : (props.markupHiddenActionsConfig ??
-          flattenPreset(
-              createToolbarConfig<MToolbarData>('markup', preset, ToolbarName.markupHidden),
-          ));
+export const getToolbarsConfigs = ({toolbarsPreset, preset}: GetToolbarsConfigsArgs) => {
+    const source = toolbarsPreset ?? preset;
 
     return {
-        wysiwygToolbarConfig,
-        markupToolbarConfig,
-        wysiwygHiddenActionsConfig,
-        markupHiddenActionsConfig,
+        wysiwygToolbarConfig: createToolbarConfig<WToolbarData>(
+            'wysiwyg',
+            source,
+            ToolbarName.wysiwygMain,
+        ),
+        markupToolbarConfig: createToolbarConfig<MToolbarData>(
+            'markup',
+            source,
+            ToolbarName.markupMain,
+        ),
+        wysiwygHiddenActionsConfig: flattenPreset(
+            createToolbarConfig<WToolbarData>('wysiwyg', source, ToolbarName.wysiwygHidden),
+        ),
+        markupHiddenActionsConfig: flattenPreset(
+            createToolbarConfig<MToolbarData>('markup', source, ToolbarName.markupHidden),
+        ),
     };
 };

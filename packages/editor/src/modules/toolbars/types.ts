@@ -19,6 +19,8 @@ export interface ToolbarList {
  */
 export type ToolbarItemView<T extends ToolbarDataType = ToolbarDataType.SingleButton> = {
     className?: string;
+    qa?: string;
+    theme?: 'normal' | 'danger';
     hint?: string | (() => string);
     hotkey?: HotkeyProps['value'];
     type?: ToolbarDataType;
@@ -38,6 +40,7 @@ export type ToolbarItemView<T extends ToolbarDataType = ToolbarDataType.SingleBu
             title: string | (() => string);
             /** When state changes to active, replace default icon with icon of first active item */
             replaceActiveIcon?: boolean;
+            alwaysActive?: boolean;
         }
       : {});
 

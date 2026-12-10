@@ -1,21 +1,21 @@
-import {type ToolbarsPreset, wysiwygToolbarConfigs} from '@gravity-ui/markdown-editor';
+import type {ToolbarsPreset} from '@gravity-ui/markdown-editor';
 import {
     ActionName as Action,
     ToolbarName as Toolbar,
     full,
 } from '@gravity-ui/markdown-editor/toolbars';
 
-import {Playground} from './Playground.helpers';
+import {
+    legacyBoldItem,
+    legacyBulletListItem,
+    legacyHeading1Item,
+    legacyItalicItem,
+    legacyQuoteItem,
+    legacyStrikethroughItem,
+    legacyTextItem,
+} from '../legacyToolbarItems';
 
-const {
-    wBoldItemData,
-    wBulletListItemData,
-    wHeading1ItemData,
-    wItalicItemData,
-    wQuoteItemData,
-    wStrikethroughItemData,
-    wTextItemData,
-} = wysiwygToolbarConfigs;
+import {Playground} from './Playground.helpers';
 
 // The extension options apply only while the preset omits the contextual orders
 const {
@@ -40,8 +40,8 @@ const toolbarsPreset: ToolbarsPreset = {
 
 const deprecatedOptions = {
     extensionOptions: {
-        selectionContext: {config: [[wStrikethroughItemData]]},
-        commandMenu: {actions: [wTextItemData]},
+        selectionContext: {config: [[legacyStrikethroughItem]]},
+        commandMenu: {actions: [legacyTextItem]},
     },
 };
 
@@ -52,7 +52,7 @@ export function SelectionToolbarPlayground() {
             toolbarsPreset={mainOnlyPreset}
             wysiwygConfig={{
                 extensionOptions: {
-                    selectionContext: {config: [[wItalicItemData, wBoldItemData]]},
+                    selectionContext: {config: [[legacyItalicItem, legacyBoldItem]]},
                 },
             }}
         />
@@ -67,7 +67,7 @@ export function CommandMenuPlayground() {
             wysiwygConfig={{
                 extensionOptions: {
                     commandMenu: {
-                        actions: [wHeading1ItemData, wBulletListItemData, wQuoteItemData],
+                        actions: [legacyHeading1Item, legacyBulletListItem, legacyQuoteItem],
                     },
                 },
             }}
