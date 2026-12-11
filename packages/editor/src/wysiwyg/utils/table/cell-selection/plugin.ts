@@ -327,7 +327,8 @@ export function tableCellSelectionPlugin(): Plugin<InputState> {
                     root.addEventListener('mousemove', move);
                     root.addEventListener('mouseup', stop);
                     root.addEventListener('dragstart', stop);
-                    return extend;
+                    // A click leaving a cell selection already placed the cursor above.
+                    return extend || selection instanceof TableCellSelection;
                 },
                 // Project-specific IME events: keep the cell bookmark for undo.
                 compositionstart(view) {
