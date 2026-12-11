@@ -959,7 +959,7 @@ function select(view: EditorView, anchor: number, head = anchor) {
 }
 
 function hitAt(pos: number) {
-    return {pos, inside: -1, affinity: 0} as const;
+    return {pos, inside: -1};
 }
 
 function handleTextInput(view: EditorView, text: string) {

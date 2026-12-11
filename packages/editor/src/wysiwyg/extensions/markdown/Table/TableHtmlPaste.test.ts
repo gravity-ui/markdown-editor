@@ -177,7 +177,7 @@ describe('Markdown table HTML paste', () => {
             data.setData('text/html', html);
             const event = new Event('drop', {bubbles: true, cancelable: true});
             Object.defineProperty(event, 'dataTransfer', {value: data});
-            vi.spyOn(view, 'posAtCoords').mockReturnValue({pos: 0, inside: -1, affinity: 0});
+            vi.spyOn(view, 'posAtCoords').mockReturnValue({pos: 0, inside: -1});
 
             view.dom.dispatchEvent(event);
 

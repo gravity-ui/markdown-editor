@@ -17,7 +17,6 @@ import {cn} from 'src/common/utils/classname';
 
 import {deleteSelectedCells} from '../matrix/delete';
 
-import {intersects} from './rect';
 import {TableCellSelection, findTableCell, mapCellPosition} from './selection';
 
 import './selection.scss';
@@ -235,25 +234,25 @@ export function tableCellSelectionPlugin(): Plugin<InputState> {
                 // https://github.com/ProseMirror/prosemirror-tables/blob/eb522f25959a1e4515a4ff5ce7e3a939f19c55e9/src/input.ts#L173-L249
                 mousedown(view, event) {
                     if (!view.composing) cancelComposition(view);
-                    if (!view.editable || view.dragging || event.button !== 0) return false;
+                    if (
+                        !view.editable ||
+                        view.dragging ||
+                        event.button !== 0 ||
+                        event.ctrlKey ||
+                        event.metaKey
+                    )
+                        return false;
                     const target = event.target;
-                    if (!(target instanceof Element) || !view.dom.contains(target)) return false;
-                    const selection = view.state.selection;
+                    if (
+                        !(target instanceof Element) ||
+                        !view.dom.contains(target) ||
+                        target.closest('button, input, select, textarea, [contenteditable="false"]')
+                    )
+                        return false;
                     const start = cellAtEvent(view, event);
                     if (!start) return false;
-                    if (
-                        event.ctrlKey ||
-                        event.metaKey ||
-                        target.closest('button, input, select, textarea, [contenteditable="false"]')
-                    ) {
-                        // Keep ProseMirror's mousedown handler from collapsing the selected cells.
-                        return (
-                            selection instanceof TableCellSelection &&
-                            start.tablePos === selection.tablePos &&
-                            intersects(start.cell.rect, selection.rect)
-                        );
-                    }
                     dragCleanups.get(view)?.();
+                    const selection = view.state.selection;
                     if (!event.shiftKey && selection instanceof TableCellSelection) {
                         const hit = view.posAtCoords({left: event.clientX, top: event.clientY});
                         const cellPos = start.tablePos + start.cell.offset;
@@ -327,8 +326,7 @@ export function tableCellSelectionPlugin(): Plugin<InputState> {
                     root.addEventListener('mousemove', move);
                     root.addEventListener('mouseup', stop);
                     root.addEventListener('dragstart', stop);
-                    // A click leaving a cell selection already placed the cursor above.
-                    return extend || selection instanceof TableCellSelection;
+                    return extend;
                 },
                 // Project-specific IME events: keep the cell bookmark for undo.
                 compositionstart(view) {

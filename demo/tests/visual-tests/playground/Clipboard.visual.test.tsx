@@ -25,13 +25,13 @@ test.describe('Clipboard', () => {
         expectScreenshot,
         helpers: {keys},
         editor,
-        page,
     }) => {
         test.skip(browserName === 'webkit', 'Clipboard does not work correctly in webkit');
 
         await editor.switchMode('wysiwyg');
         await editor.paste(emphasisMarkup);
-        await editor.press(keys.selectAll);
+        // Select the current paragraph, then the whole document.
+        await editor.press(keys.selectAll, 2);
         await editor.press(keys.copy);
 
         await editor.switchMode('markup');
@@ -39,7 +39,7 @@ test.describe('Clipboard', () => {
 
         await editor.press(keys.paste);
 
-        await page.waitForTimeout(500);
+        await expect.poll(() => editor.getValue()).toBe(emphasisMarkup);
         await expectScreenshot();
     });
 
