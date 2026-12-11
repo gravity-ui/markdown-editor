@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {rmSync} from 'node:fs';
+import {mkdtempSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {test} from 'node:test';
 
 import {build} from 'esbuild';
 
-const localBuild = path.join(import.meta.dirname, 'build/i18n');
 const consumers = {
     esm: `
         import {configure} from '@gravity-ui/uikit';
@@ -22,6 +22,7 @@ const consumers = {
 };
 
 test('should share the UIKit language with the built editor', async (t) => {
+    const localBuild = mkdtempSync(path.join(tmpdir(), 'markdown-editor-i18n-'));
     t.after(() => rmSync(localBuild, {recursive: true, force: true}));
 
     for (const [format, contents] of Object.entries(consumers)) {
