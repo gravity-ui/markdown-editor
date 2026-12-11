@@ -1,5 +1,6 @@
 import {FolderCode} from '@gravity-ui/icons';
-import {ToolbarDataType, type ToolbarItemView} from '@gravity-ui/markdown-editor';
+import type {ToolbarItemView} from '@gravity-ui/markdown-editor';
+import {ToolbarDataType} from '@gravity-ui/markdown-editor/_/toolbar/types.js';
 
 import {i18n} from '../../i18n';
 

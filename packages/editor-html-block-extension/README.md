@@ -2,7 +2,7 @@
 
 HTML blocks for [@gravity-ui/markdown-editor](https://github.com/gravity-ui/markdown-editor): editing of `::: html` blocks with an iframe preview in the visual editor and a toolbar button for both modes.
 
-Requires React and React DOM 18 or 19. Requires `@gravity-ui/markdown-editor@^16`.
+Requires React and React DOM 18 or 19, `@gravity-ui/markdown-editor@^16`, `@gravity-ui/uikit@^8.3.0`, `@diplodoc/html-extension@^3.0.1` and `@diplodoc/transform@^5.0.1`.
 
 ## Installation
 
@@ -38,7 +38,7 @@ The Markdown plugin for the markup preview comes from `@diplodoc/html-extension`
 
 ## Migration from `@gravity-ui/markdown-editor`
 
-The entities keep their names. Only the import path changes.
+The editor commands and extensions keep their names. The preview uses the viewer extension.
 
 | In `@gravity-ui/markdown-editor` 15                                                                                            | In this package                                                                                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -54,5 +54,7 @@ The entities keep their names. Only the import path changes.
 | `ActionName.htmlBlock`, `ActionName.yfm_html_block`                                                                            | any string key of the preset item, for example `'htmlBlock'`                                                                               |
 | `icons.html`, `HtmlBlockIcon`                                                                                                  | `FolderCode` from `@gravity-ui/icons`                                                                                                      |
 | `withYfmHtmlBlock`, `getYfmHtmlBlockCssVariables` from `/view/hocs/withYfmHtml`                                                | `YfmHtmlBlock`, `toIframeCssVariables` from `@gravity-ui/markdown-viewer-yfm-html-extension`                                               |
+
+Render the viewer's `YfmHtmlBlock` with the transform metadata in place of `useYfmHtmlBlockRuntime`. The viewer package exports `YfmHtmlBlockProps`, `YfmHtmlBlockRuntime` and `YfmHtmlRuntimeConfig` for component props, the runtime asset name and runtime settings. Omit `runtimeConfig` to use the default that replaced `DEFAULT_HTML_RUNTIME_CONFIG`. Import `TransformMeta` from `@gravity-ui/markdown-editor/view`.
 
 The `html` key of the editor's `menubar` keyset is removed. The package registers its own keyset.

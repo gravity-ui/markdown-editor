@@ -17,7 +17,7 @@ First, ensure that you have all the necessary packages installed. You can use np
 
 ```bash
 npm install @gravity-ui/markdown-editor@^16
-npm install @gravity-ui/markdown-editor-html-block-extension
+npm install @gravity-ui/markdown-editor-html-block-extension @gravity-ui/markdown-viewer-yfm-html-extension
 npm install @diplodoc/html-extension@^3.0.1
 ```
 
@@ -120,6 +120,25 @@ const toolbarsPreset: ToolbarsPreset = {
 };
 ```
 
-### 6. Migrate from `@gravity-ui/markdown-editor` 15
+### 6. Render the Markup Preview
+
+Install the viewer:
+
+```bash
+npm install @gravity-ui/markdown-viewer
+```
+
+Pass the HTML and metadata from your transformer to the preview:
+
+```tsx
+import {MarkdownViewer} from '@gravity-ui/markdown-viewer';
+import {YfmHtmlBlock} from '@gravity-ui/markdown-viewer-yfm-html-extension';
+
+<MarkdownViewer html={result.html}>
+  <YfmHtmlBlock meta={result.meta} runtime={HTML_RUNTIME} />
+</MarkdownViewer>;
+```
+
+### 7. Migrate from `@gravity-ui/markdown-editor` 15
 
 The entities keep their names, only the import path changes. The full table is in the [package README](https://github.com/gravity-ui/markdown-editor/tree/main/packages/editor-html-block-extension#migration-from-gravity-uimarkdown-editor).
