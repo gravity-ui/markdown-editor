@@ -3,7 +3,7 @@ import {Mark, type MarkType, type Node, type NodeType, type Schema} from 'prosem
 
 import {MarkdownEditorError} from 'src/common/MarkdownEditorError';
 
-import {type Logger2, logger} from '../../logger';
+import type {Logger} from '../../logger';
 import type {LinkMatch, Parser, ParserToken} from '../types/parser';
 
 import {ProseMirrorTransformer, type TransformFn} from './ProseMirrorTransformer';
@@ -19,7 +19,7 @@ enum TokenType {
 }
 
 type MarkdownParserOptions = {
-    logger: Logger2.ILogger;
+    logger: Logger.ILogger;
     pmTransformers: TransformFn[];
     dynamicModifier?: MarkdownParserDynamicModifier;
 };
@@ -31,7 +31,7 @@ export class MarkdownParser implements Parser {
     pmTransformers: TransformFn[];
     dynamicModifier: MarkdownParserDynamicModifier | null;
 
-    private logger: Logger2.ILogger;
+    private logger: Logger.ILogger;
 
     constructor(
         schema: Schema,
@@ -110,7 +110,6 @@ export class MarkdownParser implements Parser {
 
             return doc ? pmTransformer.transform(doc) : this.schema.topNodeType.createAndFill()!;
         } finally {
-            logger.metrics({component: 'parser', event: 'parse', duration: Date.now() - time});
             this.logger.metrics({component: 'parser', event: 'parse', duration: Date.now() - time});
         }
     }

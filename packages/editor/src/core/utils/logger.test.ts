@@ -2,7 +2,7 @@ import {Schema} from 'prosemirror-model';
 import {EditorState} from 'prosemirror-state';
 import {describe, expect, it, vi} from 'vitest';
 
-import type {Logger2} from '../../logger';
+import type {Logger} from '../../logger';
 
 import {LoggerFacet, getLoggerFromState} from './logger';
 
@@ -15,7 +15,7 @@ const schema = new Schema({
     marks: {},
 });
 
-const mockLogger: Logger2.ILogger = {
+const mockLogger: Logger.ILogger = {
     log: vi.fn(),
     warn: vi.fn(),
     error: vi.fn(),

@@ -4,7 +4,7 @@ import {keymap} from 'prosemirror-keymap';
 import type {MarkSpec, NodeSpec, Schema} from 'prosemirror-model';
 import type {Plugin} from 'prosemirror-state';
 
-import type {Logger2} from '../logger';
+import type {Logger} from '../logger';
 
 import type {ExporterStorage} from './exporters/types';
 import type {ActionSpec, ActionStorage} from './types/actions';
@@ -99,7 +99,7 @@ export class ExtensionBuilder {
     readonly Priority = ExtensionBuilder.Priority;
     /* eslint-enable @typescript-eslint/member-ordering */
 
-    readonly #logger: Logger2.ILogger;
+    readonly #logger: Logger.ILogger;
     #confMdCbs: {cb: ConfigureMdCallback; params: Required<ConfigureMdParams>}[] = [];
     #plugins: {cb: AddPmPluginCallback; priority: number}[] = [];
     #actions: [string, AddActionCallback][] = [];
@@ -114,12 +114,12 @@ export class ExtensionBuilder {
 
     readonly context: BuilderContext<WysiwygEditor.Context>;
 
-    constructor(logger: Logger2.ILogger, context?: BuilderContext<WysiwygEditor.Context>) {
+    constructor(logger: Logger.ILogger, context?: BuilderContext<WysiwygEditor.Context>) {
         this.#logger = logger;
         this.context = context ?? ExtensionBuilder.createContext();
     }
 
-    get logger(): Logger2.ILogger {
+    get logger(): Logger.ILogger {
         return this.#logger;
     }
 

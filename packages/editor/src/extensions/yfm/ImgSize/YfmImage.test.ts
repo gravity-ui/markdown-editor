@@ -1,15 +1,17 @@
 import {DOMParser} from 'prosemirror-model';
 import {builders} from 'prosemirror-test-builder';
-import {describe, expect, it, onTestFinished} from 'vitest';
+import {describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {createMarkupChecker} from '../../../../tests/sameMarkup';
 import {ExtensionsManager, WysiwygEditor} from '../../../core';
+import {Logger} from '../../../logger';
 import {ReactRenderStorage} from '../../../modules/react-renderer';
 import {BaseNode, BaseSchema} from '../../base';
 import {ReactRendererExtension} from '../../behavior/ReactRenderer';
 
 import {ImgSizeSpecs} from './ImgSizeSpecs';
 import {ImgSizeAttr, imageNodeName} from './const';
+import {createImageNode} from './utils';
 
 import {ImgSize} from './index';
 
@@ -53,6 +55,54 @@ const {doc, p, img, img2, img3, img4} = builders<'doc' | 'p' | 'img' | 'img2' | 
 const {same} = createMarkupChecker({parser, serializer});
 
 describe('Image extension', () => {
+    it('should keep the uploaded image and release its object URL when sizing fails', async () => {
+        const error = new Event('error');
+        const revokeObjectURL = vi.fn();
+        vi.stubGlobal(
+            'URL',
+            class extends URL {
+                static revokeObjectURL = revokeObjectURL;
+                static createObjectURL = () => 'blob:test-image';
+            },
+        );
+        onTestFinished(() => {
+            vi.unstubAllGlobals();
+        });
+        failImageLoad(error);
+        const logger = new Logger();
+        const onError = vi.fn();
+        logger.on('error', onError);
+        const create = createImageNode(schema.nodes[imageNodeName], {needDimensions: true}, logger);
+
+        const node = await create({file: new File([], 'image.png'), result: {url: '/image.png'}});
+
+        expect(onError).toHaveBeenCalledExactlyOnceWith({error});
+        expect(node.attrs.src).toBe('/image.png');
+        expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith('blob:test-image');
+    });
+
+    it('should log the image load error event when a pasted URL fails to load', async () => {
+        const error = new Event('error');
+        failImageLoad(error);
+        const logger = new Logger();
+        const reported = new Promise<Logger.ErrorData>((resolve) => logger.on('error', resolve));
+        const editor = new WysiwygEditor({
+            logger,
+            extensions: (builder) =>
+                builder
+                    .use(BaseSchema, {})
+                    .use(ReactRendererExtension, new ReactRenderStorage())
+                    .use(ImgSize, {parseInsertedUrlAsImage: () => ({imageUrl: 'image.png'})}),
+        });
+        onTestFinished(() => editor.destroy());
+
+        editor.dom.dispatchEvent(new Event('paste', {bubbles: true, cancelable: true}));
+
+        const data = await reported;
+        expect(data.event).toBe('img-dimensions-load-failed');
+        expect(data.error).toBe(error);
+    });
+
     it('should preserve dimension units when adding an image', () => {
         const editor = new WysiwygEditor({
             initialContent: '',
@@ -112,3 +162,12 @@ describe('Image extension', () => {
         expect(parsed.child(0).child(0).attrs).toMatchObject({width: '200', height: '30vw'});
     });
 });
+
+function failImageLoad(error: Event) {
+    const src = vi.spyOn(HTMLImageElement.prototype, 'src', 'set').mockImplementation(function (
+        this: HTMLImageElement,
+    ) {
+        queueMicrotask(() => this.dispatchEvent(error));
+    });
+    onTestFinished(() => src.mockRestore());
+}

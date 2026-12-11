@@ -3,7 +3,7 @@ import * as builder from 'prosemirror-test-builder';
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 
 import {createMarkupChecker} from '../../../tests/sameMarkup';
-import {Logger2} from '../../logger';
+import {Logger} from '../../logger';
 import type {Parser} from '../types/parser';
 import type {SerializerNodeToken} from '../types/serializer';
 
@@ -33,7 +33,7 @@ const parser: Parser = new MarkdownParser(
         strong: {type: 'mark', name: 'strong'},
         code_inline: {type: 'mark', name: 'code', noCloseToken: true},
     },
-    {logger: new Logger2().nested({env: 'test'}), pmTransformers: []},
+    {logger: new Logger().nested({env: 'test'}), pmTransformers: []},
 );
 const serializer = new MarkdownSerializer(
     {

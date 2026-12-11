@@ -155,9 +155,8 @@ export const ImagePaste: ExtensionAuto<ImagePasteOptions> = (builder, opts) => {
                                         },
                                     )
                                     .catch((error) => {
-                                        logger.error({
+                                        logger.error(error, {
                                             event: 'img-dimensions-load-failed',
-                                            error: error.message,
                                         });
                                     });
 

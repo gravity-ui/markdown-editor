@@ -1,5 +1,5 @@
 import type {CommonEditor, MarkupString} from 'src/common';
-import type {Logger2} from 'src/logger';
+import type {Logger} from 'src/logger';
 import type {ReactRenderStorage} from 'src/modules/react-renderer';
 import type {DirectiveSyntaxContext} from 'src/utils/directive';
 import type {TabFocusModeState} from 'src/utils/tab-focus-mode';
@@ -20,7 +20,7 @@ export type ModeCoreOptions = Pick<
     'config' | 'experimental' | 'handlers'
 > & {
     preset: MarkdownEditorPreset;
-    logger: Logger2.ILogger;
+    logger: Logger.ILogger;
     renderStorage: ReactRenderStorage;
     directiveSyntax: DirectiveSyntaxContext;
     tabFocusMode?: TabFocusModeState;

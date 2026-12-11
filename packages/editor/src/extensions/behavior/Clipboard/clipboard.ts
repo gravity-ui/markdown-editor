@@ -3,7 +3,7 @@ import {Fragment, type Node, type ResolvedPos, Slice} from '#pm/model';
 import {type EditorState, Plugin, type Selection} from '#pm/state';
 import type {EditorView} from '#pm/view';
 import {isListItemNode} from 'src/extensions/markdown/Lists/utils';
-import {type Logger2, globalLogger} from 'src/logger';
+import type {Logger} from 'src/logger';
 import 'src/types/spec';
 import {tryCatch} from 'src/utils/helpers';
 import {isNodeSelection, isTextSelection, isWholeSelection} from 'src/utils/selection';
@@ -16,7 +16,7 @@ import {trimTextSelection} from './trim-selection';
 import {DataTransferType, extractTextContentFromHtml, isIosSafariShare, trimContent} from './utils';
 
 export type ClipboardPluginOptions = {
-    logger: Logger2.ILogger;
+    logger: Logger.ILogger;
     mdParser: Parser;
     textParser: Parser;
     serializer: Serializer;
@@ -139,12 +139,11 @@ function pasteParsedText(
     text: string,
     parser: Parser,
     dataFormat: DataTransferType,
-    logger: Logger2.ILogger,
+    logger: Logger.ILogger,
 ): boolean {
     const parsed = tryCatch(() => parser.parse(text));
     const html = dataFormat === DataTransferType.Html;
     if (!parsed.success) {
-        globalLogger.error(parsed.error);
         logger.error(parsed.error, html ? {event: 'parse-html'} : {event: 'paste', dataFormat});
         console.error(parsed.error);
         return false;

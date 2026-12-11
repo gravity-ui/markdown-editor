@@ -5,7 +5,7 @@ import MarkdownIt, {
 import type {Schema} from 'prosemirror-model';
 import type {Plugin} from 'prosemirror-state';
 
-import {Logger2} from '../logger';
+import {Logger} from '../logger';
 
 import {ActionsManager} from './ActionsManager';
 import {ExtensionBuilder} from './ExtensionBuilder';
@@ -24,7 +24,7 @@ import type {MarkViewConstructor, NodeViewConstructor} from './types/node-views'
 import type {MarkdownItPresetName} from './types/parser';
 
 type ExtensionsManagerParams = {
-    logger?: Logger2.ILogger;
+    logger?: Logger.ILogger;
     extensions: Extension;
     options?: ExtensionsManagerOptions;
 };
@@ -47,13 +47,13 @@ export class ExtensionsManager {
     static process(
         extensions: Extension,
         options: ExtensionsManagerOptions,
-        logger?: Logger2.ILogger,
+        logger?: Logger.ILogger,
     ) {
         return new this({extensions, options, logger}).build();
     }
 
     readonly #exporterRegistrations: readonly ExporterRegistration[];
-    readonly #logger: Logger2.ILogger;
+    readonly #logger: Logger.ILogger;
 
     #schemaRegistry;
     #parserRegistry;
@@ -75,7 +75,7 @@ export class ExtensionsManager {
     #serializerDynamicModifier?: MarkdownSerializerDynamicModifier;
     #parserDynamicModifier?: MarkdownParserDynamicModifier;
 
-    constructor({extensions, options = {}, logger = new Logger2()}: ExtensionsManagerParams) {
+    constructor({extensions, options = {}, logger = new Logger()}: ExtensionsManagerParams) {
         this.#logger = logger;
         this.#exporterRegistrations = options.exporters ?? [];
 

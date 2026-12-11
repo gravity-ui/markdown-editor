@@ -22,7 +22,7 @@ import {InputState} from 'src/utils/input-state';
 
 import {ActionName} from '../../bundle/config/action-names';
 import type {EventMap} from '../../bundle/events';
-import {type Logger2, globalLogger} from '../../logger';
+import type {Logger} from '../../logger';
 import type {ReactRenderStorage} from '../../modules/react-renderer';
 import {Action as A, formatter as f} from '../../shortcuts';
 import type {Receiver} from '../../utils';
@@ -78,7 +78,7 @@ const completionKeymapWithoutBacktick = completionKeymap.filter(({mac}) => mac !
 export type CreateCodemirrorParams = {
     doc: EditorViewConfig['doc'];
     placeholder: Parameters<typeof placeholder>[0];
-    logger: Logger2.ILogger;
+    logger: Logger.ILogger;
     onCancel: () => void;
     onSubmit: () => void;
     onChange: () => void;
@@ -268,7 +268,6 @@ export function createCodemirror(params: CreateCodemirrorParams) {
                         // If something goes wrong, I just want to fall back to the "default pasting"
                         // rather than break the entire experience for the user.
                         pasteLogger.error(e, {event: 'parse-html-to-md'});
-                        globalLogger.error(e);
                     }
 
                     if (parsedMarkdownMarkup !== undefined) {
@@ -382,7 +381,6 @@ export function withLogger(action: string, command: StateCommand): StateCommand 
     return (...args) => {
         const {state} = args[0];
         state.facet(LoggerFacet).action({source: 'keymap', action});
-        globalLogger.action({mode: 'markup', source: 'keymap', action});
         return command(...args);
     };
 }

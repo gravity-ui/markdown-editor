@@ -10,7 +10,7 @@ import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'v
 
 import {MarkdownEditorError} from 'src/common';
 import {configure} from 'src/configure';
-import {Logger2, globalLogger} from 'src/logger';
+import {Logger} from 'src/logger';
 import {ToolbarName} from 'src/modules/toolbars/constants';
 import {Action, formatter} from 'src/shortcuts';
 import {ToolbarDataType} from 'src/toolbar';
@@ -207,7 +207,7 @@ describe('MarkdownEditorView', () => {
         window.addEventListener('error', handleError);
         onTestFinished(() => window.removeEventListener('error', handleError));
         const errors: unknown[] = [];
-        const logger = new Logger2();
+        const logger = new Logger();
         logger.on('error', (data) => errors.push(data.error));
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
         const options: MarkdownEditorOptions = {
@@ -312,14 +312,24 @@ describe('MarkdownEditorView', () => {
         },
     );
 
+    it('should report the toolbar render time to the editor logger', () => {
+        const logger = new Logger();
+        const onMetrics = vi.fn();
+        logger.on('metrics', onMetrics);
+
+        renderEditor({options: {initial: {mode: 'markup'}, logger}});
+
+        expect(onMetrics).toHaveBeenCalledWith({
+            component: 'toolbar',
+            event: 'render',
+            duration: expect.any(Number),
+        });
+    });
+
     it('should log each toolbar action once after the view rerenders', () => {
-        const logger = new Logger2();
-        const actions: Logger2.ActionData[] = [];
+        const logger = new Logger();
+        const actions: Logger.ActionData[] = [];
         logger.on('action', (data) => actions.push(data));
-        const originalAction = globalLogger.action;
-        const globalActions: Logger2.ActionData[] = [];
-        globalLogger.setLogger({action: (data) => globalActions.push(data)});
-        onTestFinished(() => globalLogger.setLogger({action: originalAction}));
         const options: MarkdownEditorOptions = {initial: {mode: 'markup'}, mobile: true, logger};
         const view: Partial<MarkdownEditorViewProps> = {
             toolbarsPreset: {
@@ -347,7 +357,6 @@ describe('MarkdownEditorView', () => {
         act(() => button?.click());
 
         expect(actions).toEqual([{mode: 'markup', source: 'toolbar', action: 'test-action'}]);
-        expect(globalActions).toEqual(actions);
     });
 
     it.each([

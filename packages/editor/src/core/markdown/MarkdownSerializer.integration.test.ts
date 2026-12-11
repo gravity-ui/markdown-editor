@@ -2,7 +2,7 @@ import {Schema} from 'prosemirror-model';
 import {builders} from 'prosemirror-test-builder';
 import {describe, expect, it} from 'vitest';
 
-import {Logger2} from '../../logger';
+import {Logger} from '../../logger';
 import {DefaultSpecsPreset} from '../../presets/default-specs';
 import {ExtensionsManager} from '../ExtensionsManager';
 
@@ -1284,7 +1284,7 @@ function createFixture(markOrder: string[] = []) {
     const baseParser = deps.markupParser;
     if (!(baseParser instanceof MarkdownParser)) throw new Error('Expected a MarkdownParser');
     const parser = new MarkdownParser(schema, baseParser.tokenizer, baseParser.tokens, {
-        logger: new Logger2(),
+        logger: new Logger(),
         pmTransformers: baseParser.pmTransformers,
     });
     const nodes = builders<

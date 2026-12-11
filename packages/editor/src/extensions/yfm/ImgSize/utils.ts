@@ -1,6 +1,6 @@
 import type {Node, NodeType} from 'prosemirror-model';
 
-import {type Logger2, globalLogger} from '../../../logger';
+import type {Logger} from '../../../logger';
 import {type UploadSuccessItem, getProportionalSize} from '../../../utils';
 import {imageNodeName} from '../../markdown';
 import {ImgSizeAttr} from '../../specs';
@@ -17,7 +17,7 @@ export type CreateImageNodeOptions = {
 };
 
 export const createImageNode =
-    (imgType: NodeType, opts: CreateImageNodeOptions, logger: Logger2.ILogger) =>
+    (imgType: NodeType, opts: CreateImageNodeOptions, logger: Logger.ILogger) =>
     async ({result, file}: UploadSuccessItem) => {
         const attrs: Record<string, string> = {
             [ImgSizeAttr.Src]: result.url,
@@ -31,30 +31,26 @@ export const createImageNode =
                 );
                 Object.assign(attrs, sizes);
             } catch (err) {
-                globalLogger.error(err);
-                logger.error({error: err});
+                logger.error(err);
             }
         }
         return imgType.create(attrs);
     };
 
 export async function loadImage(imgFile: File) {
-    return new Promise<HTMLImageElement>((resolve, reject) => {
-        const img = document.createElement('img');
-        img.src = URL.createObjectURL(imgFile);
-        img.onload = () => {
-            URL.revokeObjectURL(img.src);
-            resolve(img);
-        };
-        img.onerror = (_e, _s, _l, _c, error) => reject(error);
-    });
+    const url = URL.createObjectURL(imgFile);
+    try {
+        return await loadImageFromUrl(url);
+    } finally {
+        URL.revokeObjectURL(url);
+    }
 }
 
-export async function loadImageFromUrl(url: string): Promise<HTMLImageElement> {
+export function loadImageFromUrl(url: string): Promise<HTMLImageElement> {
     return new Promise<HTMLImageElement>((resolve, reject) => {
         const img = new Image();
         img.onload = () => resolve(img);
-        img.onerror = (_e, _s, _l, _c, error) => reject(error);
+        img.onerror = (event, _s, _l, _c, error) => reject(error ?? event);
         img.src = url;
     });
 }

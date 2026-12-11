@@ -1,7 +1,7 @@
 import type {Node} from 'prosemirror-model';
 import type {EditorView} from 'prosemirror-view';
 
-import {type Logger2, globalLogger} from '../../../../logger';
+import type {Logger} from '../../../../logger';
 import {
     type FileUploadHandler,
     type UploadSuccessItem,
@@ -55,7 +55,7 @@ export class ImagesUploadProcess extends FilesBatchUploadProcess {
 async function getSkeletonSize(
     files: readonly File[],
     opts: {enableNewImageSizeCalculation?: boolean},
-    logger: Logger2.ILogger,
+    logger: Logger.ILogger,
 ) {
     const skeletonSize = {width: '300', height: '200'};
     if (files.length === 1) {
@@ -66,8 +66,7 @@ async function getSkeletonSize(
             skeletonSize.width = String(size.width);
             skeletonSize.height = String(size.height);
         } catch (err) {
-            globalLogger.error(err);
-            logger.error({error: err});
+            logger.error(err);
         }
     }
     return skeletonSize;

@@ -5,7 +5,7 @@ import {htmlBlockDefaultSanitizer} from '@diplodoc/html-extension';
 import {
     type DirectiveSyntaxValue,
     type FileUploadHandler,
-    Logger2,
+    Logger,
     type MarkdownEditorMode,
     MarkdownEditorView,
     type MarkdownEditorViewProps,
@@ -17,7 +17,6 @@ import {
     type UseMarkdownEditorProps,
     type WysiwygPlaceholderOptions,
     type YfmMods,
-    logger,
     useMarkdownEditor,
 } from '@gravity-ui/markdown-editor';
 import type {ToolbarActionData} from '@gravity-ui/markdown-editor/_/bundle/Editor.js';
@@ -90,16 +89,6 @@ export type PlaygroundProps = {
         MarkdownEditorViewProps,
         'enableSubmitInPreview' | 'hidePreviewAfterSubmit' | 'contenteditableAttributes'
     >;
-
-logger.setLogger({
-    // eslint-disable-next-line no-console
-    log: (...data) => console.log('[Deprecated logger]', ...data),
-    info: (...data) => console.info('[Deprecated logger]', ...data),
-    warn: (...data) => console.warn('[Deprecated logger]', ...data),
-    error: (...data) => console.error('[Deprecated logger]', ...data),
-    metrics: (...data) => console.info('[Deprecated logger]', ...data),
-    action: (data) => console.info(`[Deprecated logger] Action: ${data.action}`, data),
-});
 
 export const Playground = memo<PlaygroundProps>((props) => {
     const {
@@ -182,7 +171,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
         [sanitizeHtml, htmlRuntimeConfig],
     );
 
-    const logger = useMemo(() => new Logger2().nested({env: 'playground'}), []);
+    const logger = useMemo(() => new Logger().nested({env: 'playground'}), []);
     useLogs(logger);
 
     const mdEditor = useMarkdownEditor(

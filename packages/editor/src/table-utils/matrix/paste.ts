@@ -1,7 +1,7 @@
 import {Fragment, type Node} from 'prosemirror-model';
 import type {EditorState, Transaction} from 'prosemirror-state';
 
-import type {Logger2} from 'src/logger';
+import type {Logger} from 'src/logger';
 
 import {type CellRect, type TableGeometry, getTableGeometry} from '../cell-selection/geometry';
 import {contains, intersects} from '../cell-selection/rect';
@@ -20,7 +20,7 @@ export function prepareMatrixPaste(
     state: EditorState,
     input: TableMatrixSource,
     target: MatrixPasteTarget,
-    logger?: Logger2.ILogger,
+    logger?: Logger.ILogger,
 ): Transaction | null {
     try {
         const source = normalizeTableMatrix(input);

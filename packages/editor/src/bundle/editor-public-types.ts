@@ -1,7 +1,7 @@
 import type {EditorView as PMEditorView} from 'prosemirror-view';
 
 import type {CommonEditor, MarkupString} from '../common';
-import type {Logger2} from '../logger';
+import type {Logger} from '../logger';
 import type {Receiver} from '../utils';
 import type {TabFocusMode} from '../utils/tab-focus-mode';
 
@@ -15,7 +15,7 @@ export type ChangeEditorModeOptions = {
 };
 
 export interface MarkdownEditorInstance extends Receiver<EventMap>, CommonEditor {
-    readonly logger: Logger2.LogReceiver;
+    readonly logger: Logger.LogReceiver;
     readonly currentMode: MarkdownEditorMode;
     readonly toolbarVisible: boolean;
     /**

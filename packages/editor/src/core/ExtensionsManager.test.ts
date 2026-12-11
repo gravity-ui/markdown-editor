@@ -3,7 +3,7 @@ import {EditorState, Plugin} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
 import {describe, expect, it} from 'vitest';
 
-import {Logger2} from '../logger';
+import {Logger} from '../logger';
 
 import type {
     Extension,
@@ -379,7 +379,7 @@ describe('ExtensionsManager parser warnings', () => {
     });
 });
 
-function buildWith(extension: Extension, logger = new Logger2()) {
+function buildWith(extension: Extension, logger = new Logger()) {
     return new ExtensionsManager({
         logger,
         extensions: (builder) => builder.use(baseSpecs).use(extension),
@@ -388,7 +388,7 @@ function buildWith(extension: Extension, logger = new Logger2()) {
 
 function buildWithWarnings(extension: Extension) {
     const warnings: string[] = [];
-    const logger = new Logger2();
+    const logger = new Logger();
     logger.on('warn', ({msg}) => warnings.push(msg));
     const result = buildWith(extension, logger);
     return {warnings, result};

@@ -1,9 +1,9 @@
 import {useEffect, useMemo} from 'react';
 
-import type {Logger2} from '@gravity-ui/markdown-editor';
+import type {Logger} from '@gravity-ui/markdown-editor';
 
 type Listeners = {
-    [K in keyof Logger2.ReceiverDataMap]: (data: Logger2.ReceiverDataMap[K]) => void;
+    [K in keyof Logger.ReceiverDataMap]: (data: Logger.ReceiverDataMap[K]) => void;
 };
 
 const listeners: Listeners = {
@@ -18,14 +18,14 @@ const listeners: Listeners = {
 
 const types = Object.keys(listeners) as (keyof Listeners)[];
 
-export function useLogs(logger: Logger2.LogReceiver) {
+export function useLogs(logger: Logger.LogReceiver) {
     // Child views emit render metrics from mount effects, which run before this hook's effect.
     // Subscription is idempotent, so StrictMode and discarded renders keep one listener per type.
     useMemo(() => subscribe(logger), [logger]);
     useEffect(() => subscribe(logger), [logger]);
 }
 
-function subscribe(logger: Logger2.LogReceiver) {
+function subscribe(logger: Logger.LogReceiver) {
     types.forEach((type) => {
         off(logger, type);
         on(logger, type);
@@ -33,10 +33,10 @@ function subscribe(logger: Logger2.LogReceiver) {
     return () => types.forEach((type) => off(logger, type));
 }
 
-function on<K extends keyof Listeners>(logger: Logger2.LogReceiver, type: K) {
+function on<K extends keyof Listeners>(logger: Logger.LogReceiver, type: K) {
     logger.on(type, listeners[type]);
 }
 
-function off<K extends keyof Listeners>(logger: Logger2.LogReceiver, type: K) {
+function off<K extends keyof Listeners>(logger: Logger.LogReceiver, type: K) {
     logger.off(type, listeners[type]);
 }

@@ -2,7 +2,7 @@ import {Fragment, type Schema, Slice} from 'prosemirror-model';
 import type {EditorView} from 'prosemirror-view';
 
 import type {Serializer} from '#core';
-import type {Logger2} from 'src/logger';
+import type {Logger} from 'src/logger';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import type {TableCellSelection} from 'src/table-utils/cell-selection/selection';
 import {createMatrixTable} from 'src/table-utils/matrix/create';
@@ -36,7 +36,7 @@ export const tableMatrixSection: ClipboardMetadataSection<TableMatrixPayload> = 
 export function readMatrixPayload(
     payload: TableMatrixPayload,
     schema: Schema,
-    logger: Logger2.ILogger,
+    logger: Logger.ILogger,
     serializer: Serializer,
 ): Slice | null {
     try {

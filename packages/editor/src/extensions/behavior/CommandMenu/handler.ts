@@ -3,7 +3,7 @@ import type {EditorState} from 'prosemirror-state';
 import type {EditorView} from 'prosemirror-view';
 
 import type {ActionStorage} from '../../../core';
-import {type Logger2, globalLogger} from '../../../logger';
+import type {Logger} from '../../../logger';
 import type {RendererItem} from '../../../modules/react-renderer';
 import {AutocompletePopupCloser} from '../../../utils/autocomplete-popup';
 import {ArrayCarousel} from '../../../utils/carousel';
@@ -28,14 +28,14 @@ declare module 'prosemirror-model' {
 }
 
 export type CommandHandlerParams = {
-    logger: Logger2.ILogger;
+    logger: Logger.ILogger;
     actions: Config;
     storage: ActionStorage;
     nodesIgnoreList?: readonly string[];
 };
 
 export class CommandHandler implements AutocompleteHandler {
-    readonly #logger: Logger2.ILogger;
+    readonly #logger: Logger.ILogger;
     readonly #actions: readonly CommandAction[];
     readonly #actionStorage: ActionStorage;
     readonly #nodesIgnoreList: readonly string[];
@@ -196,7 +196,6 @@ export class CommandHandler implements AutocompleteHandler {
         action.exec(this.#actionStorage);
         view.focus();
 
-        globalLogger.action({mode: 'wysiwyg', source: 'command-menu', action: action.id});
         this.#logger.action({source: 'command-menu', action: action.id});
     }
 

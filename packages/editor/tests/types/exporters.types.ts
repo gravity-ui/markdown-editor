@@ -30,7 +30,7 @@ export function shouldPreserveConcreteExporter(
 
 export function shouldUseReadonlyFactoryContext(context: Core.ExporterFactoryContext) {
     const schema: Schema = context.schema;
-    const logger: PublicPackage.Logger2.ILogger = context.logger;
+    const logger: PublicPackage.Logger.ILogger = context.logger;
     const factoryContext: Core.ExporterFactoryContext = {schema, logger};
 
     // @ts-expect-error The schema field is read-only.

@@ -3,16 +3,16 @@ import {type MarkSpec, type NodeSpec, Schema} from 'prosemirror-model';
 import {Plugin} from 'prosemirror-state';
 import {describe, expect, it} from 'vitest';
 
-import {Logger2} from '../logger';
+import {Logger} from '../logger';
 
 import {ExtensionBuilder, type ExtensionDeps, type ExtensionSpec} from './ExtensionBuilder';
 import {MarkdownSerializer} from './markdown/MarkdownSerializer';
 
-const logger = new Logger2().nested({env: 'test'});
+const logger = new Logger().nested({env: 'test'});
 
 describe('ExtensionBuilder', () => {
     it('builds a schema spec without a parser or serializer', () => {
-        const spec = new ExtensionBuilder(new Logger2())
+        const spec = new ExtensionBuilder(new Logger())
             .addNodeSpec('block', () => ({group: 'block'}))
             .build();
 
@@ -23,7 +23,7 @@ describe('ExtensionBuilder', () => {
 
     it('resolves parser callbacks once during build', () => {
         const calls: string[] = [];
-        const builder = new ExtensionBuilder(new Logger2())
+        const builder = new ExtensionBuilder(new Logger())
             .addMarkdownTokenParserSpec('lint', () => {
                 calls.push('add');
                 return {name: 'lint', type: 'node', ignore: true};
@@ -42,7 +42,7 @@ describe('ExtensionBuilder', () => {
     });
 
     it('keeps earlier build collections unchanged', () => {
-        const builder = new ExtensionBuilder(new Logger2()).addNodeSpec('a', () => ({}));
+        const builder = new ExtensionBuilder(new Logger()).addNodeSpec('a', () => ({}));
         const first = builder.build();
         builder.addNodeSpec('b', () => ({}));
         const second = builder.build();
@@ -53,7 +53,7 @@ describe('ExtensionBuilder', () => {
 
     it('sorts marks without changing override order', () => {
         const changes: string[] = [];
-        const spec = new ExtensionBuilder(new Logger2())
+        const spec = new ExtensionBuilder(new Logger())
             .addMarkSpec('low', () => ({}), 0)
             .addMarkSpec('first', () => ({}), 10)
             .addMarkSpec('second', () => ({}), 10)
@@ -76,7 +76,7 @@ describe('ExtensionBuilder', () => {
         const factory = () => {
             throw new Error('View factory must stay deferred');
         };
-        const spec = new ExtensionBuilder(new Logger2())
+        const spec = new ExtensionBuilder(new Logger())
             .addNodeSpec('node', () => ({}))
             .addMarkSpec('mark', () => ({}))
             .addNodeView('node', factory)
@@ -90,7 +90,7 @@ describe('ExtensionBuilder', () => {
     it('keeps schema callbacks independent for matching names', () => {
         const node: NodeSpec = {group: 'block'};
         const mark: MarkSpec = {inclusive: false};
-        const spec = new ExtensionBuilder(new Logger2())
+        const spec = new ExtensionBuilder(new Logger())
             .addNodeSpec('same', () => node)
             .addMarkSpec('same', () => mark)
             .build();

@@ -3,7 +3,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {configure} from 'src/configure';
 import type {Extension} from 'src/core';
-import {Logger2} from 'src/logger';
+import {Logger} from 'src/logger';
 import {ReactRenderStorage} from 'src/modules/react-renderer';
 import {ZeroPreset} from 'src/presets/zero';
 import {Action, formatter} from 'src/shortcuts';
@@ -44,7 +44,7 @@ describe('WysiwygCore: Tab focus mode attributes', () => {
         const core = new WysiwygCore(
             {
                 preset: 'zero',
-                logger: new Logger2(),
+                logger: new Logger(),
                 renderStorage,
                 directiveSyntax,
                 tabFocusMode,

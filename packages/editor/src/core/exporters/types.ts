@@ -1,6 +1,6 @@
 import type {Fragment, Node, Schema} from 'prosemirror-model';
 
-import type {Logger2} from '../../logger';
+import type {Logger} from '../../logger';
 
 export interface Exporter<Result = unknown> {
     export(input: Node | Fragment): Result;
@@ -8,7 +8,7 @@ export interface Exporter<Result = unknown> {
 
 export type ExporterFactoryContext = {
     readonly schema: Schema;
-    readonly logger: Logger2.ILogger;
+    readonly logger: Logger.ILogger;
 };
 
 export type ExporterFactory = (context: ExporterFactoryContext) => Exporter;

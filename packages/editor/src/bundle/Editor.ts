@@ -4,7 +4,7 @@ import type {EditorView as PMEditorView} from 'prosemirror-view';
 
 import type {CommonEditor, MarkupString} from 'src/common';
 import type {ActionStorage, EscapeConfig, WysiwygEditor} from 'src/core';
-import type {Logger2} from 'src/logger';
+import type {Logger} from 'src/logger';
 import type {CodeEditor, Editor as MarkupEditor} from 'src/markup/editor';
 import type {ReactRenderStorage, RenderStorage} from 'src/modules/react-renderer';
 import type {DirectiveSyntaxContext} from 'src/utils/directive';
@@ -32,7 +32,7 @@ export type Editor = MarkdownEditorInstance;
 /** @internal */
 export interface EditorInt
     extends CommonEditor, Emitter<EventMapInt>, Receiver<EventMapInt>, ActionStorage, CodeEditor {
-    readonly logger: Logger2.ILogger;
+    readonly logger: Logger.ILogger;
     readonly currentMode: EditorMode;
     readonly toolbarVisible: boolean;
     readonly tabFocusMode: TabFocusMode;
@@ -96,7 +96,7 @@ export class EditorImpl implements EditorInt {
     readonly #wysiwygCore: ModeCore<WysiwygEditor>;
     readonly #markupCore: ModeCore<MarkupEditor>;
     #destroyed = false;
-    #logger: Logger2.ILogger;
+    #logger: Logger.ILogger;
     readonly #markupState: EditorMarkupState;
     #editorMode: EditorMode;
     #toolbarVisible: boolean;
@@ -125,7 +125,7 @@ export class EditorImpl implements EditorInt {
         return this.#wysiwygCore.editor?.view;
     }
 
-    get logger(): Logger2.ILogger {
+    get logger(): Logger.ILogger {
         return this.#logger;
     }
 

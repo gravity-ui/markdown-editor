@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from 'vitest';
 
-import {Logger2} from '../../../logger';
+import {Logger} from '../../../logger';
 
 import {MainHandler, type MainHandlerConfig} from './handler';
 import type {AutocompleteAction, AutocompleteHandler, AutocompleteTrigger} from './types';
@@ -15,7 +15,7 @@ const methodsWithAction = new Set<keyof AutocompleteHandler>([
 
 describe('Autocomplete', () => {
     describe('MainHandler', () => {
-        const logger = new Logger2().nested({env: 'test'});
+        const logger = new Logger().nested({env: 'test'});
 
         for (const method of methodsWithAction) {
             it(`should call ${method} only on the right handlers`, () => {
