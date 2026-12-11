@@ -6,7 +6,7 @@ import {getLoggerFromState} from '#core';
 import type {Node} from '#pm/model';
 import type {Decoration, EditorView, NodeView, NodeViewConstructor} from '#pm/view';
 import {getReactRendererFromState} from 'src/extensions/behavior/ReactRenderer';
-import type {Logger2} from 'src/logger';
+import type {Logger} from 'src/logger';
 import {ErrorLoggerBoundary} from 'src/react-utils';
 import {isTableCellSelectionDragging} from 'src/table-utils/cell-selection/plugin';
 import {TableCellSelection, clearSelectedCells} from 'src/table-utils/cell-selection/selection';
@@ -45,7 +45,7 @@ class YfmTableNewView implements NodeView {
     private readonly _view: EditorView;
     private readonly _getPos: GetPos;
     private readonly _renderer;
-    private readonly _logger: Logger2.ILogger;
+    private readonly _logger: Logger.ILogger;
     private readonly _opts: CellSelectionOptions;
 
     private _isFocused = false;
@@ -205,7 +205,7 @@ class YfmTableNewView implements NodeView {
     }
 
     private _runCellCommand(
-        event: Logger2.EventData,
+        event: Logger.EventData,
         createCommand: (selection: TableCellSelection) => Command | false,
     ) {
         const selection = this._getCellSelection();

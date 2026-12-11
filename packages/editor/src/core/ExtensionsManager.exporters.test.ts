@@ -2,7 +2,7 @@ import {Plugin} from 'prosemirror-state';
 import {describe, expect, it, vi} from 'vitest';
 
 import {BaseSchemaSpecs} from '../extensions/base/BaseSchema/BaseSchemaSpecs';
-import {Logger2} from '../logger';
+import {Logger} from '../logger';
 
 import type {Extension, ExtensionDeps} from './ExtensionBuilder';
 import {ExtensionsManager} from './ExtensionsManager';
@@ -11,7 +11,7 @@ import type {Exporter, ExporterFactory} from './exporters/types';
 
 describe('ExtensionsManager exporters', () => {
     it('should create an exporter with the final schema and logger without UI', () => {
-        const logger = new Logger2();
+        const logger = new Logger();
         const create = vi.fn<ExporterFactory>((context) => ({
             export: () => context.schema.nodes.paragraph.create().attrs,
         }));

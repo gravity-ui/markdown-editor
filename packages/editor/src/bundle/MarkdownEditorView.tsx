@@ -13,11 +13,11 @@ import {ErrorBoundary} from 'react-error-boundary';
 import {useEnsuredForwardedRef, useKey, useUpdate} from 'react-use';
 
 import {MarkdownEditorError} from 'src/common/MarkdownEditorError';
+import {LoggerProvider} from 'src/react-utils/logger-context';
 
 import {type ClassNameProps, cn} from '../classname';
 import {contextualToolbarsKey} from '../extensions/behavior/ContextualToolbars';
 import {i18n} from '../i18n/bundle';
-import {globalLogger} from '../logger';
 import type {ToolbarsPreset} from '../modules/toolbars/types';
 import {useSticky} from '../react-utils';
 import {isMac} from '../utils';
@@ -339,12 +339,9 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
             settingsVisible === true ||
             (Array.isArray(settingsVisible) && settingsVisible.length > 0);
 
-        return (
+        const view = (
             <ErrorBoundary
-                onError={(e) => {
-                    globalLogger.error(e);
-                    editor.logger.error(e);
-                }}
+                onError={(error) => editor.logger.error(error)}
                 fallbackRender={({error, resetErrorBoundary}) => {
                     const {code, details} = error as Partial<MarkdownEditorError>;
                     toaster.add({
@@ -412,6 +409,7 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
                 {editor.tabFocusModeEnabled && <TabFocusModeAnnouncer editor={editor} />}
             </ErrorBoundary>
         );
+        return <LoggerProvider value={editor.logger}>{view}</LoggerProvider>;
     },
 );
 MarkdownEditorView.displayName = 'MarkdownEditorView';

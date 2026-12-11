@@ -1,7 +1,5 @@
 import {useLayoutEffect, useMemo} from 'react';
 
-import {globalLogger} from 'src/logger';
-
 import {EditorImpl} from './Editor';
 import {createEditorRuntime} from './createEditorRuntime';
 import type {MarkdownEditorInstance} from './editor-public-types';
@@ -36,7 +34,6 @@ export function useMarkdownEditor(
 
     useLayoutEffect(() => {
         function onToolbarAction({editorMode, id}: {editorMode: MarkdownEditorMode; id: string}) {
-            globalLogger.action({mode: editorMode, source: 'toolbar', action: id});
             editor.logger.action({mode: editorMode, source: 'toolbar', action: id});
         }
 

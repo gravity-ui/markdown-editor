@@ -2,13 +2,19 @@ import {memo, useEffect} from 'react';
 
 import {useUpdate} from 'react-use';
 
+import type {Logger} from 'src/logger';
+import {LoggerProvider, useLogger} from 'src/react-utils/logger-context';
+
 import type {RenderStorage, RenderStorageItem} from './types';
 
 export type RendererProps = {
     storage: RenderStorage<React.ReactNode>;
+    /** Provides the logger for rendered items. Defaults to the nearest editor or renderer logger. */
+    logger?: Logger.ILogger;
 };
 
-export const Renderer = memo<RendererProps>(({storage}) => {
+export const Renderer = memo<RendererProps>(({storage, logger}) => {
+    const itemLogger = useLogger(logger);
     const update = useUpdate();
     useEffect(() => {
         storage.on('update', update);
@@ -20,11 +26,11 @@ export const Renderer = memo<RendererProps>(({storage}) => {
     }, [storage, update]);
 
     return (
-        <>
+        <LoggerProvider value={itemLogger}>
             {storage.getItems().map((item) => (
                 <ItemRenderer key={item.id} item={item} />
             ))}
-        </>
+        </LoggerProvider>
     );
 });
 Renderer.displayName = 'ReactRenderer';

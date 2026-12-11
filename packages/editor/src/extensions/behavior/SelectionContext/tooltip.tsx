@@ -3,7 +3,7 @@ import type {PopupPlacement, PopupProps} from '@gravity-ui/uikit';
 import type {EditorView} from 'prosemirror-view';
 
 import type {ActionStorage} from '../../../core';
-import {type Logger2, globalLogger} from '../../../logger';
+import type {Logger} from '../../../logger';
 import type {RendererItem} from '../../../modules/react-renderer';
 import {ErrorLoggerBoundary} from '../../../react-utils/ErrorBoundary';
 import type {ToolbarData} from '../../../toolbar';
@@ -24,7 +24,7 @@ export type TooltipViewParams = {
 export class TooltipView {
     #isTooltipOpen = false;
 
-    private readonly logger: Logger2.ILogger;
+    private readonly logger: Logger.ILogger;
     private readonly actions: ActionStorage;
     private toolbarData: ToolbarData<ActionStorage> = [];
     private readonly placement: PopupPlacement;
@@ -35,7 +35,7 @@ export class TooltipView {
     private anchor: PopupProps['anchorElement'] = undefined;
     private _tooltipRenderItem: RendererItem | null = null;
 
-    constructor(actions: ActionStorage, logger: Logger2.ILogger, params: TooltipViewParams) {
+    constructor(actions: ActionStorage, logger: Logger.ILogger, params: TooltipViewParams) {
         this.logger = logger;
         this.actions = actions;
 
@@ -76,7 +76,6 @@ export class TooltipView {
 
     private readonly handleFocus = () => this.view.focus();
     private readonly handleClick = (id: string) => {
-        globalLogger.action({mode: 'wysiwyg', source: 'context-menu', action: id});
         this.logger.action({source: 'context-menu', action: id});
     };
 

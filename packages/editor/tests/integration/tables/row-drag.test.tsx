@@ -4,7 +4,7 @@ import {createRoot} from 'react-dom/client';
 import {assert, expect, it, onTestFinished, vi} from 'vitest';
 
 import {YfmTableDnDHandler} from 'src/extensions/yfm/YfmTable/plugins/YfmTableControls/dnd/dnd';
-import {Logger2} from 'src/logger';
+import {Logger} from 'src/logger';
 
 import {createTableState} from '../../yfm-table-controls';
 
@@ -27,7 +27,7 @@ it('should update the row drop cursor during continuous dragging', () => {
     const handler = new YfmTableDnDHandler(view, {
         cellGetPos: () => cellPos,
         cellNode,
-        logger: new Logger2(),
+        logger: new Logger(),
     });
     const control = document.createElement('div');
     const root = createRoot(control);

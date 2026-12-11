@@ -3,7 +3,7 @@ import {EditorState} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
 
 import type {CommonEditor, ContentHandler, MarkupString} from '../common';
-import {Logger2} from '../logger';
+import {Logger} from '../logger';
 import {filterContenteditableAttributes} from '../utils/contenteditable-attributes';
 
 import type {ActionsManager} from './ActionsManager';
@@ -56,7 +56,7 @@ export type WysiwygEditorOptions = {
     onDocChange?: OnChange;
     /** @internal Modifiers adjust the parser and serializer */
     modifiers?: DynamicModifiers[];
-    logger?: Logger2.ILogger;
+    logger?: Logger.ILogger;
 };
 
 export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStorage {
@@ -113,7 +113,7 @@ export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStora
         onChange,
         onDocChange,
         modifiers,
-        logger = new Logger2(),
+        logger = new Logger(),
     }: WysiwygEditorOptions) {
         const dynamicModifiersConfig = modifiers
             ? convertDynamicModifiersConfigs(modifiers)

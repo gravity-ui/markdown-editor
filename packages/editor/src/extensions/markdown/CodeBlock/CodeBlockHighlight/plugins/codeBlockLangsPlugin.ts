@@ -5,7 +5,6 @@ import type {createLowlight} from 'lowlight' with {'resolution-mode': 'import'};
 import type {EditorState} from '#pm/state';
 import {Plugin, PluginKey} from '#pm/state';
 import type {EditorView} from '#pm/view';
-import {globalLogger} from 'src/logger';
 
 import {PlainTextLang} from '../const';
 
@@ -106,7 +105,6 @@ async function loadAndInit(
             view.dispatch(view.state.tr.setMeta(codeBlockLangsPluginKey, newState));
         }
     } catch (e) {
-        globalLogger.info('Skip code_block highlighting');
         logger.log('Skip code_block highlighting');
     }
 }

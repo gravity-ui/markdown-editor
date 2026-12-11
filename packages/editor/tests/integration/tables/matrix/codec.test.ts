@@ -13,7 +13,7 @@ import {
 import {Bold} from 'src/extensions/markdown/Bold';
 import {Table, TableNode} from 'src/extensions/markdown/Table';
 import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {Logger2} from 'src/logger';
+import {Logger} from 'src/logger';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
 import {DataTransferType} from 'src/utils/clipboard';
@@ -28,7 +28,7 @@ const {schema, markupParser, serializer} = new ExtensionsManager({
 describe('matrix clipboard codec', () => {
     it('should copy only selected body cells into all formats', () => {
         const copied = copyBodyRow();
-        const slice = readMatrixPayload(copied.payload, schema, new Logger2(), serializer);
+        const slice = readMatrixPayload(copied.payload, schema, new Logger(), serializer);
         assert(slice);
         const source = readValidMatrixSlice(slice);
         const html = document.createElement('div');
@@ -53,7 +53,7 @@ describe('matrix clipboard codec', () => {
         payload.rect = {top: 1, left: 1, bottom: 3, right: 2};
 
         const source = readValidMatrixSlice(
-            readMatrixPayload(payload, schema, new Logger2(), serializer)!,
+            readMatrixPayload(payload, schema, new Logger(), serializer)!,
         );
 
         expect([source.width, source.height]).toEqual([1, 2]);
@@ -70,7 +70,7 @@ describe('matrix clipboard codec', () => {
             readMatrixPayload(
                 copyBodyRow().payload,
                 target.schema,
-                new Logger2(),
+                new Logger(),
                 target.serializer,
             ),
         ).toBeNull();
@@ -79,7 +79,7 @@ describe('matrix clipboard codec', () => {
     it('should retain supported marks and their attributes', () => {
         const payload = tablePayload(markupParser.parse('| **H** |\n| --- |\n| A |').firstChild!);
         const source = readValidMatrixSlice(
-            readMatrixPayload(payload, schema, new Logger2(), serializer)!,
+            readMatrixPayload(payload, schema, new Logger(), serializer)!,
         );
         expect(source.cells[0].node.content.firstChild!.marks[0].toJSON()).toEqual({
             type: 'strong',
@@ -90,7 +90,7 @@ describe('matrix clipboard codec', () => {
     it('should refuse a rectangle that splits a merged owner', () => {
         const payload = tablePayload(singleYfmCell(schema.node('paragraph'), {colspan: 2}));
         payload.rect.right = 1;
-        expect(readMatrixPayload(payload, schema, new Logger2(), serializer)).toBeNull();
+        expect(readMatrixPayload(payload, schema, new Logger(), serializer)).toBeNull();
     });
 
     it('should accept whitespace around spans in clipboard metadata', () => {
@@ -98,7 +98,7 @@ describe('matrix clipboard codec', () => {
             singleYfmCell(schema.node('paragraph', null, schema.text('A')), {colspan: ' 2 '}),
         );
 
-        const slice = readMatrixPayload(payload, schema, new Logger2(), serializer);
+        const slice = readMatrixPayload(payload, schema, new Logger(), serializer);
         assert(slice);
         const source = readValidMatrixSlice(slice);
 
@@ -112,7 +112,7 @@ describe('matrix clipboard codec', () => {
         (attrs) => {
             const nested = singleYfmCell(schema.node('paragraph'), attrs);
             const payload = tablePayload(singleYfmCell(nested));
-            expect(readMatrixPayload(payload, schema, new Logger2(), serializer)).toBeNull();
+            expect(readMatrixPayload(payload, schema, new Logger(), serializer)).toBeNull();
         },
     );
 
@@ -147,13 +147,13 @@ describe('matrix clipboard codec', () => {
         if (kind === 'content inside text')
             cell.content[0].content = [{type: 'text', text: 'lost'}];
 
-        expect(readMatrixPayload(payload, schema, new Logger2(), serializer)).toBeNull();
+        expect(readMatrixPayload(payload, schema, new Logger(), serializer)).toBeNull();
     });
 
     it('should accept empty unknown attributes without discarding meaningful data', () => {
         const payload = tablePayload(markupParser.parse('| H |\n| --- |\n| A |').firstChild!);
         payload.slice.content[0].attrs = {custom: null};
-        expect(readMatrixPayload(payload, schema, new Logger2(), serializer)).not.toBeNull();
+        expect(readMatrixPayload(payload, schema, new Logger(), serializer)).not.toBeNull();
     });
 
     it.each([
@@ -166,8 +166,8 @@ describe('matrix clipboard codec', () => {
     });
 
     it('should report invalid fields without logging clipboard content', () => {
-        const logger = new Logger2();
-        const warnings: Logger2.WarnData[] = [];
+        const logger = new Logger();
+        const warnings: Logger.WarnData[] = [];
         logger.on('warn', (warning) => warnings.push(warning));
 
         const payload = {slice: {content: 'private clipboard text'}, rect: {}};
@@ -218,7 +218,7 @@ describe('matrix clipboard codec', () => {
         expect(rows[0].parentElement).toBe(rows[1].parentElement);
         expect(rows[0].firstElementChild!.getAttribute('rowspan')).toBe('2');
         const source = readValidMatrixSlice(
-            readMatrixPayload(copied.payload, schema, new Logger2(), serializer)!,
+            readMatrixPayload(copied.payload, schema, new Logger(), serializer)!,
         );
         expect(source.table.attrs['data-header-rows']).toBe(1);
         expect(source.cells[0].rect).toEqual({top: 0, left: 0, bottom: 2, right: 1});

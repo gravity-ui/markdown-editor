@@ -1,7 +1,6 @@
 import type {QAProps} from '@gravity-ui/uikit';
 
 import {type ClassNameProps, cn} from '../classname';
-import {globalLogger} from '../logger';
 import {ReactRendererComponent} from '../modules/react-renderer';
 import {useRenderTime} from '../react-utils/hooks';
 
@@ -48,11 +47,6 @@ export const WysiwygEditorView: React.FC<WysiwygEditorViewProps> = (props) => {
     } = props;
 
     useRenderTime((time) => {
-        globalLogger.metrics({
-            component: 'wysiwyg-editor',
-            event: 'render',
-            duration: time,
-        });
         editor.logger.metrics({
             component: 'wysiwyg-editor',
             event: 'render',

@@ -1,7 +1,7 @@
 import capitalize from 'es-toolkit/compat/capitalize';
 import isString from 'es-toolkit/compat/isString';
 
-import {type Logger2, globalLogger} from '../../../logger';
+import type {Logger} from '../../../logger';
 
 import type {AutocompleteAction, AutocompleteHandler, AutocompleteItem} from './types';
 
@@ -18,12 +18,11 @@ type MainHandlerLogOptions =
       };
 
 export class MainHandler implements Required<AutocompleteHandler> {
-    private static log(logger: Logger2.ILogger, opts: MainHandlerLogOptions) {
+    private static log(logger: Logger.ILogger, opts: MainHandlerLogOptions) {
         const prefix = '[Autocomplete]';
 
         if (opts.event === 'destroy') {
             logger.log(`${prefix} Destroy`);
-            globalLogger.log(`${prefix} Destroy`);
             return;
         }
 
@@ -38,13 +37,12 @@ export class MainHandler implements Required<AutocompleteHandler> {
         ].join(' ');
 
         logger.log(msg);
-        globalLogger.log(msg);
     }
 
     private readonly config: MainHandlerConfig;
-    private readonly logger: Logger2.ILogger;
+    private readonly logger: Logger.ILogger;
 
-    constructor(config: MainHandlerConfig, logger: Logger2.ILogger) {
+    constructor(config: MainHandlerConfig, logger: Logger.ILogger) {
         this.config = config;
         this.logger = logger.nested({
             module: 'autocomplete-main-handler',

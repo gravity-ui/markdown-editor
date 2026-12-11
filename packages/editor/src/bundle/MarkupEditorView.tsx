@@ -3,7 +3,6 @@ import {memo} from 'react';
 import type {QAProps} from '@gravity-ui/uikit';
 
 import {type ClassNameProps, cn} from '../classname';
-import {globalLogger} from '../logger';
 import {ReactRendererComponent} from '../modules/react-renderer';
 import {useRenderTime} from '../react-utils/hooks';
 
@@ -52,11 +51,6 @@ export const MarkupEditorView = memo<MarkupEditorViewProps>((props) => {
         toolbarDisplay,
     } = props;
     useRenderTime((time) => {
-        globalLogger.metrics({
-            component: 'markup-editor',
-            event: 'render',
-            duration: time,
-        });
         editor.logger.metrics({
             component: 'markup-editor',
             event: 'render',

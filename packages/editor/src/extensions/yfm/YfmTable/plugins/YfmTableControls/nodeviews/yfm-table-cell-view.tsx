@@ -7,7 +7,7 @@ import type {Node} from '#pm/model';
 import {findParentNodeClosestToPos} from '#pm/utils';
 import type {Decoration, EditorView, NodeView, NodeViewConstructor} from '#pm/view';
 import {getReactRendererFromState} from 'src/extensions/behavior/ReactRenderer';
-import type {Logger2} from 'src/logger';
+import type {Logger} from 'src/logger';
 import {ErrorLoggerBoundary} from 'src/react-utils/ErrorBoundary';
 import {isTableNode} from 'src/table-utils';
 import {
@@ -71,7 +71,7 @@ class YfmTableCellView implements NodeView {
     private readonly _view: EditorView;
     private readonly _getPos: GetPos;
     private readonly _renderer;
-    private readonly _logger: Logger2.ILogger;
+    private readonly _logger: Logger.ILogger;
     private readonly _dndEnabled: boolean;
     private readonly _headerRowsEnabled: boolean;
 

@@ -17,7 +17,7 @@ import {describe, expect, it} from 'vitest';
 
 import {MarkdownEditorError} from 'src/common';
 
-import {Logger2} from '../../logger';
+import {Logger} from '../../logger';
 import type {Parser, ParserToken} from '../types/parser';
 
 import {MarkdownParser, MarkdownParserDynamicModifier, type TokenAttrs} from './MarkdownParser';
@@ -46,7 +46,7 @@ const createTestParser = (
             ...tokens,
         },
         {
-            logger: new Logger2().nested({env: 'test'}),
+            logger: new Logger().nested({env: 'test'}),
             pmTransformers: [],
             dynamicModifier,
         },

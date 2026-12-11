@@ -4,7 +4,7 @@ import type {ReactNode} from 'react';
 
 import type {MarkupString} from '../common';
 import type {EscapeConfig, Extension, WysiwygContenteditableAttributes} from '../core';
-import type {Logger2} from '../logger';
+import type {Logger} from '../logger';
 import type {CreateCodemirrorParams, YfmLangOptions} from '../markup';
 import type {MarkupContenteditableAttributes} from '../markup/codemirror/input-attributes';
 import type {FileUploadHandler} from '../utils';
@@ -251,7 +251,7 @@ export type MarkdownEditorOptions = {
     markupConfig?: MarkdownEditorMarkupConfig;
     /** Options for wysiwyg mode */
     wysiwygConfig?: MarkdownEditorWysiwygConfig;
-    logger?: Logger2.ILogger;
+    logger?: Logger.ILogger;
     /** Mobile view */
     mobile?: boolean;
 };

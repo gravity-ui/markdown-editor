@@ -8,7 +8,7 @@ import {BundlePreset} from 'src/bundle/wysiwyg-preset';
 import {bindActions} from 'src/core/utils/actions';
 import {LoggerFacet} from 'src/core/utils/logger';
 import {GapCursorSelection} from 'src/extensions/behavior/Cursor/GapCursorSelection';
-import {Logger2} from 'src/logger';
+import {Logger} from 'src/logger';
 import {ReactRenderStorage} from 'src/modules/react-renderer';
 import {DirectiveSyntaxContext} from 'src/utils/directive';
 
@@ -51,7 +51,7 @@ const {
             })
             .use(Restricted),
 }).build();
-const plugins = [LoggerFacet.of(new Logger2()), ...extensionPlugins];
+const plugins = [LoggerFacet.of(new Logger()), ...extensionPlugins];
 
 const enabledActions = (container: string, textblock: string) => {
     const {nodes} = schema;

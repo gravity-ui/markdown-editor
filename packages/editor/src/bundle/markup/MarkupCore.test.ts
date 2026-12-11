@@ -2,7 +2,7 @@ import {EditorView, ViewPlugin} from '@codemirror/view';
 import {afterEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {i18n} from 'src/i18n/bundle';
-import {Logger2} from 'src/logger';
+import {Logger} from 'src/logger';
 import {ReactRenderStorage} from 'src/modules/react-renderer';
 import {Action, formatter} from 'src/shortcuts';
 import {DirectiveSyntaxContext} from 'src/utils/directive';
@@ -35,7 +35,7 @@ describe('MarkupCore: Tab focus mode', () => {
         const core = new MarkupCore(
             {
                 preset: 'zero',
-                logger: new Logger2(),
+                logger: new Logger(),
                 renderStorage: new ReactRenderStorage(),
                 directiveSyntax: new DirectiveSyntaxContext(undefined),
                 tabFocusMode: state,

@@ -1,19 +1,19 @@
 import type {MarkdownIt} from 'markdown-it';
 import type {Schema} from 'prosemirror-model';
 
-import type {Logger2} from '../logger';
+import type {Logger} from '../logger';
 
 import {MarkdownParser, type MarkdownParserDynamicModifier} from './markdown/MarkdownParser';
 import type {TransformFn} from './markdown/ProseMirrorTransformer';
 import type {Parser, ParserToken} from './types/parser';
 
 type ParserTokensRegistryOptions = {
-    logger: Logger2.ILogger;
+    logger: Logger.ILogger;
 };
 
 export class ParserTokensRegistry {
     #tokens: Record<string, ParserToken> = {};
-    #logger: Logger2.ILogger;
+    #logger: Logger.ILogger;
 
     constructor(opts: ParserTokensRegistryOptions) {
         this.#logger = opts.logger;

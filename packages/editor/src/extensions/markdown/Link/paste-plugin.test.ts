@@ -7,13 +7,13 @@ import {dispatchPasteEvent} from '../../../../tests/dispatch-event';
 import {createMarkupChecker} from '../../../../tests/sameMarkup';
 import {ExtensionsManager} from '../../../core';
 import {LoggerFacet} from '../../../core/utils/logger';
-import {Logger2} from '../../../logger';
+import {Logger} from '../../../logger';
 import {BaseNode, BaseSchemaSpecs} from '../../base/specs';
 
 import {LinkAttr, LinkSpecs, linkMarkName} from './LinkSpecs';
 import {linkPasteEnhance} from './paste-plugin';
 
-const logger = new Logger2();
+const logger = new Logger();
 const {
     schema,
     plugins,

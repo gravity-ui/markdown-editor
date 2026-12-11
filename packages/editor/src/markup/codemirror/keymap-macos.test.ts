@@ -5,7 +5,7 @@ import {MarkupCore} from 'src/bundle/markup/MarkupCore';
 import type {EditorEventMap} from 'src/bundle/shared/events';
 import {EventEmitter} from 'src/utils/event-emitter';
 
-import {Logger2} from '../../logger';
+import {Logger} from '../../logger';
 import {ReactRenderStorage} from '../../modules/react-renderer';
 import {DirectiveSyntaxContext} from '../../utils/directive';
 import {TabFocusModeState} from '../../utils/tab-focus-mode';
@@ -19,7 +19,7 @@ function createView(doc: string, tabFocusState?: TabFocusModeState): EditorView 
     const core = new MarkupCore(
         {
             preset: 'zero',
-            logger: new Logger2(),
+            logger: new Logger(),
             renderStorage: new ReactRenderStorage(),
             directiveSyntax: new DirectiveSyntaxContext(undefined),
             tabFocusMode: tabFocusState,

@@ -1,7 +1,7 @@
 import {Schema} from 'prosemirror-model';
 import {describe, expect, it, vi} from 'vitest';
 
-import {Logger2} from '../../logger';
+import {Logger} from '../../logger';
 
 import {ExporterRegistry} from './ExporterRegistry';
 import type {Exporter, ExporterFactory} from './types';
@@ -13,7 +13,7 @@ describe('ExporterRegistry', () => {
         const create = vi.fn<ExporterFactory>(() => exporter);
         const registry = new ExporterRegistry([{name: 'statistics', create}], {
             schema,
-            logger: new Logger2(),
+            logger: new Logger(),
         });
         const doc = schema.node('doc', null, [schema.node('paragraph')]);
 
@@ -36,14 +36,14 @@ describe('ExporterRegistry', () => {
                         {name: 'statistics', create},
                         {name, create},
                     ],
-                    {schema: createSchema(), logger: new Logger2()},
+                    {schema: createSchema(), logger: new Logger()},
                 ),
         ).toThrow(error);
         expect(create).not.toHaveBeenCalled();
     });
 
     it('should report an unknown name in an empty registry', () => {
-        const registry = new ExporterRegistry([], {schema: createSchema(), logger: new Logger2()});
+        const registry = new ExporterRegistry([], {schema: createSchema(), logger: new Logger()});
 
         expect(() => registry.getExporter('missing')).toThrow('missing');
     });
@@ -63,7 +63,7 @@ describe('ExporterRegistry', () => {
                         },
                         {name: 'next', create: nextCreate},
                     ],
-                    {schema: createSchema(), logger: new Logger2()},
+                    {schema: createSchema(), logger: new Logger()},
                 );
 
             let received: unknown;
@@ -95,7 +95,7 @@ describe('ExporterRegistry', () => {
                             {name: 'invalid', create},
                             {name: 'next', create: nextCreate},
                         ],
-                        {schema: createSchema(), logger: new Logger2()},
+                        {schema: createSchema(), logger: new Logger()},
                     ),
             ).toThrow(
                 new Error(
@@ -127,7 +127,7 @@ describe('ExporterRegistry', () => {
                     },
                 },
             ],
-            {schema, logger: new Logger2()},
+            {schema, logger: new Logger()},
         );
 
         expect(order).toEqual(['Statistics', 'statistics']);
@@ -139,7 +139,7 @@ describe('ExporterRegistry', () => {
         const exporter: Exporter<number> = {export: () => 0};
         const registry = new ExporterRegistry([{name, create: () => exporter}], {
             schema: createSchema(),
-            logger: new Logger2(),
+            logger: new Logger(),
         });
 
         expect(registry.getExporter(name)).toBe(exporter);
@@ -160,7 +160,7 @@ describe('ExporterRegistry', () => {
                     }),
                 },
             ],
-            {schema, logger: new Logger2()},
+            {schema, logger: new Logger()},
         );
         const doc = schema.node('doc', null, [schema.node('paragraph')]);
 

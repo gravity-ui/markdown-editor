@@ -2,7 +2,10 @@ import {useLayoutEffect} from 'react';
 
 import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
+
+import {Logger} from 'src/logger';
+import {ErrorLoggerBoundary} from 'src/react-utils/ErrorBoundary';
 
 import {Renderer} from './react';
 import {ReactRenderStorage} from './storage';
@@ -21,8 +24,43 @@ describe('ReactRenderer', () => {
     afterEach(() => {
         act(() => root.unmount());
         container.remove();
+        vi.restoreAllMocks();
         vi.unstubAllGlobals();
     });
+
+    it.each(['renderer', 'boundary'] as const)(
+        'should report a render error once to the %s logger',
+        (owner) => {
+            const logger = new Logger();
+            const errors: Logger.ErrorData[] = [];
+            logger.on('error', (data) => errors.push(data));
+            const boundaryLogger = owner === 'boundary' ? logger.nested({owner}) : undefined;
+            const error = new Error('Render failed');
+            function BrokenItem(): never {
+                throw error;
+            }
+            const storage = new ReactRenderStorage();
+            storage.createItem('broken', () => (
+                <ErrorLoggerBoundary logger={boundaryLogger}>
+                    <BrokenItem />
+                </ErrorLoggerBoundary>
+            ));
+
+            function handleError(event: ErrorEvent) {
+                if (event.error === error) event.preventDefault();
+            }
+            window.addEventListener('error', handleError);
+            onTestFinished(() => window.removeEventListener('error', handleError));
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+            act(() =>
+                root.render(
+                    <Renderer storage={storage} logger={logger.nested({owner: 'renderer'})} />,
+                ),
+            );
+
+            expect(errors).toEqual([{error, owner}]);
+        },
+    );
 
     it('should render items created between render and subscription', () => {
         const storage = new ReactRenderStorage();

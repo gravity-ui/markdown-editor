@@ -1,7 +1,7 @@
 import type {EditorView} from '@codemirror/view';
 import {describe, expect, it, onTestFinished, vi} from 'vitest';
 
-import {Logger2} from 'src/logger';
+import {Logger} from 'src/logger';
 import {ReactRenderStorage} from 'src/modules/react-renderer';
 import {DirectiveSyntaxContext} from 'src/utils/directive';
 import {EventEmitter} from 'src/utils/event-emitter';
@@ -23,7 +23,7 @@ describe('MarkupCore: Tab focus shortcut priority', () => {
         const core = new MarkupCore(
             {
                 preset: 'zero',
-                logger: new Logger2(),
+                logger: new Logger(),
                 renderStorage: new ReactRenderStorage(),
                 directiveSyntax: new DirectiveSyntaxContext(undefined),
                 tabFocusMode: state,

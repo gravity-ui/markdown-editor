@@ -2,7 +2,7 @@ import type {Node} from 'prosemirror-model';
 import type {EditorView} from 'prosemirror-view';
 
 import {getLoggerFromState} from 'src/core';
-import type {Logger2} from 'src/logger';
+import type {Logger} from 'src/logger';
 import {type FileUploadHandler, type UploadSuccessItem, batchUploadFiles} from 'src/utils/upload';
 
 import type {WidgetDescriptor} from '../WidgetDecoration';
@@ -11,7 +11,7 @@ export abstract class FilesBatchUploadProcess {
     protected readonly view;
     protected readonly files;
     protected readonly uploadHandler;
-    protected readonly logger: Logger2.ILogger;
+    protected readonly logger: Logger.ILogger;
 
     protected skeletonDescriptor?: WidgetDescriptor;
 

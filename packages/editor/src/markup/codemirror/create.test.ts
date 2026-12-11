@@ -1,7 +1,7 @@
 import type {EditorView} from '@codemirror/view';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
-import {Logger2} from '../../logger';
+import {Logger} from '../../logger';
 import {ReactRenderStorage} from '../../modules/react-renderer';
 import {DirectiveSyntaxContext} from '../../utils/directive';
 
@@ -47,7 +47,7 @@ function createView(uploadHandler: (file: File) => Promise<{url: string}>) {
     return createCodemirror({
         doc: '',
         placeholder: '',
-        logger: new Logger2(),
+        logger: new Logger(),
         onCancel: () => undefined,
         onSubmit: () => undefined,
         onChange: () => undefined,

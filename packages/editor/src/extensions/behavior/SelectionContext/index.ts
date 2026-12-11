@@ -15,7 +15,7 @@ import {hasParentNode} from 'prosemirror-utils';
 import type {EditorProps, EditorView} from 'prosemirror-view';
 
 import type {ActionStorage, ExtensionAuto} from '../../../core';
-import type {Logger2} from '../../../logger';
+import type {Logger} from '../../../logger';
 import {isCodeBlock} from '../../../utils/nodes';
 import {contextualToolbarsKey} from '../ContextualToolbars';
 
@@ -73,7 +73,7 @@ class SelectionTooltip implements PluginSpec<PluginState> {
     private readonly config: ContextConfig;
     private readonly getToolbarData = createToolbarDataResolver();
 
-    constructor(actions: ActionStorage, logger: Logger2.ILogger, options: SelectionContextOptions) {
+    constructor(actions: ActionStorage, logger: Logger.ILogger, options: SelectionContextOptions) {
         this.actions = actions;
         this.config = options.config ?? [];
         this.tooltip = new TooltipView(actions, logger, {

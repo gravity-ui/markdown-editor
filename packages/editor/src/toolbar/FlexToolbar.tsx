@@ -3,8 +3,10 @@ import {useMemo} from 'react';
 import {Ellipsis} from '@gravity-ui/icons';
 import {useMeasure} from 'react-use';
 
+import type {Logger} from 'src/logger';
+import {useLogger} from 'src/react-utils/logger-context';
+
 import {cn} from '../classname';
-import {logger} from '../logger';
 import {useRenderTime} from '../react-utils/hooks';
 
 import {Toolbar, type ToolbarProps} from './Toolbar';
@@ -19,11 +21,14 @@ const b = cn('flex-toolbar');
 export type FlexToolbarProps<E> = ToolbarProps<E> & {
     dotsTitle: string | (() => string);
     hiddenActions?: ToolbarItemData<E>[];
+    /** Receives render metrics. Defaults to the nearest editor or renderer logger. */
+    logger?: Logger.ILogger;
 };
 
 export function FlexToolbar<E>(props: FlexToolbarProps<E>) {
+    const logger = useLogger(props.logger);
     useRenderTime((time) => {
-        logger.metrics({
+        logger?.metrics({
             component: 'toolbar',
             event: 'render',
             duration: time,

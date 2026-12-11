@@ -5,7 +5,7 @@ import {describe, expect, it} from 'vitest';
 
 import {dispatchPasteEvent} from '../../../../tests/dispatch-event';
 import {ExtensionsManager} from '../../../core';
-import {Logger2} from '../../../logger';
+import {Logger} from '../../../logger';
 import {BaseNode, BaseSchemaSpecs} from '../../base/specs';
 import {Clipboard} from '../../behavior/Clipboard';
 import {DataTransferType} from '../../behavior/Clipboard/utils';
@@ -34,7 +34,7 @@ const HTML_TABLE = `
 `;
 
 const {schema, plugins} = new ExtensionsManager({
-    logger: new Logger2().nested({env: 'test'}),
+    logger: new Logger().nested({env: 'test'}),
     extensions: (builder) => {
         builder.use(BaseSchemaSpecs, {}).use(TableSpecs).use(Clipboard, {});
         builder.addPlugin(markdownTablePastePlugin, builder.Priority.High);

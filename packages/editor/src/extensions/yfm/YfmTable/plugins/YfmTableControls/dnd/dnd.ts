@@ -2,7 +2,7 @@ import {type Node, Slice} from '#pm/model';
 import {TextSelection} from '#pm/state';
 import {findParentNodeClosestToPos} from '#pm/utils';
 import type {EditorView} from '#pm/view';
-import type {Logger2} from 'src/logger';
+import type {Logger} from 'src/logger';
 import {isTableNode} from 'src/table-utils';
 import {
     type CellPos,
@@ -52,7 +52,7 @@ interface TableHandler {
 export type YfmTableDnDHandlerParams = {
     cellNode: Node;
     cellGetPos: () => number | undefined;
-    logger: Logger2.ILogger;
+    logger: Logger.ILogger;
     dropCursor?: DropCursorParams;
 };
 
@@ -87,7 +87,7 @@ export class YfmTableDnDHandler implements TableHandler {
 abstract class YfmTableDnDAbstractHandler implements TableHandler, DnDControlHandler {
     protected readonly _cellGetPos: () => number | undefined;
     protected readonly _editorView: EditorView;
-    protected readonly _logger: Logger2.ILogger;
+    protected readonly _logger: Logger.ILogger;
     protected readonly _dropCursor: DropCursor;
 
     private __cellNode: Node;

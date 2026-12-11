@@ -4,17 +4,13 @@ import {describe, expect, it, onTestFinished, vi} from 'vitest';
 import {BaseSchemaSpecs} from 'src/extensions/base/BaseSchema/BaseSchemaSpecs';
 import {Clipboard} from 'src/extensions/behavior/Clipboard';
 import {LinkSpecs} from 'src/extensions/markdown/Link/LinkSpecs';
-import {Logger2, globalLogger} from 'src/logger';
-import {ReactRenderStorage} from 'src/modules/react-renderer';
-import {DirectiveSyntaxContext} from 'src/utils/directive';
-import {SafeEventEmitter} from 'src/utils/event-emitter';
-import {TabFocusModeState} from 'src/utils/tab-focus-mode';
 
 import {dispatchPasteEvent} from '../../tests/dispatch-event';
 
-import {EditorImpl, type EditorOptions} from './Editor';
+import {EditorImpl} from './Editor';
+import {createEditorRuntime} from './createEditorRuntime';
 import {MarkupCore} from './markup/MarkupCore';
-import type {EditorEventMap} from './shared/events';
+import type {MarkdownEditorOptions} from './types';
 import {WysiwygCore} from './wysiwyg/WysiwygCore';
 
 describe('EditorImpl: mode changes', () => {
@@ -171,23 +167,11 @@ describe('EditorImpl: events', () => {
     });
 });
 
-function createEditor(overrides: Partial<ConstructorParameters<typeof EditorImpl>[0]> = {}) {
-    const options: EditorOptions = {
-        logger: new Logger2(),
-        renderStorage: new ReactRenderStorage(),
-        preset: 'full',
-        directiveSyntax: new DirectiveSyntaxContext(undefined),
-        tabFocusMode: new TabFocusModeState(overrides.initial?.tabFocusMode),
+function createEditor(overrides: MarkdownEditorOptions = {}) {
+    const {options, events, markupState, getInitialMarkup} = createEditorRuntime({
         ...overrides,
-    };
-    const events = new SafeEventEmitter<EditorEventMap>({
-        onError: (error) => {
-            options.logger.error(error);
-            globalLogger.error(error);
-        },
+        experimental: {tabFocusMode: true, ...overrides.experimental},
     });
-    const markupState = {markup: options.initial?.markup ?? ''};
-    const getInitialMarkup = () => markupState.markup;
     return new EditorImpl(options, {
         events,
         markupState,
@@ -196,9 +180,7 @@ function createEditor(overrides: Partial<ConstructorParameters<typeof EditorImpl
     });
 }
 
-function createEditorWithPreview(
-    overrides: Partial<ConstructorParameters<typeof EditorImpl>[0]> = {},
-) {
+function createEditorWithPreview(overrides: MarkdownEditorOptions = {}) {
     return createEditor({
         markupConfig: {renderPreview: () => null},
         ...overrides,
@@ -368,7 +350,7 @@ describe('EditorImpl: mutual exclusion between preview and split mode', () => {
     });
 });
 
-function createModeEditor(overrides: Partial<ConstructorParameters<typeof EditorImpl>[0]> = {}) {
+function createModeEditor(overrides: MarkdownEditorOptions = {}) {
     const editor = createEditor({
         preset: 'zero',
         wysiwygConfig: {extensions: (builder) => builder.use(BaseSchemaSpecs, {})},

@@ -1,16 +1,20 @@
 import {ErrorBoundary} from 'react-error-boundary';
 
-import {logger} from '../logger';
+import type {Logger} from 'src/logger';
 
-export const ErrorLoggerBoundary: React.FC<{children?: React.ReactNode}> = ({children}) => (
-    <ErrorBoundary
-        onError={(e) => {
-            logger.error(e);
-        }}
-        fallbackRender={() => {
-            return null;
-        }}
-    >
-        {children}
-    </ErrorBoundary>
-);
+import {useLogger} from './logger-context';
+
+type ErrorLoggerBoundaryProps = {
+    children?: React.ReactNode;
+    /** Receives caught errors. Defaults to the nearest editor or renderer logger. */
+    logger?: Logger.ILogger;
+};
+
+export const ErrorLoggerBoundary: React.FC<ErrorLoggerBoundaryProps> = (props) => {
+    const logger = useLogger(props.logger);
+    return (
+        <ErrorBoundary onError={(error) => logger?.error(error)} fallbackRender={() => null}>
+            {props.children}
+        </ErrorBoundary>
+    );
+};

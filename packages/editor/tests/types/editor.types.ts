@@ -17,7 +17,7 @@ export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEdit
     return editor;
 }
 
-export function shouldKeepNestedOptions(logger: Public.Logger2.ILogger) {
+export function shouldKeepNestedOptions(logger: Public.Logger.ILogger) {
     const md: Public.MarkdownEditorMdOptions = {
         html: true,
         breaks: false,
@@ -79,7 +79,7 @@ export function shouldConfigureTableCellSelection() {
 
 export function shouldKeepInstanceMethods(editor: Public.MarkdownEditorInstance) {
     const mode: 'markup' | 'wysiwyg' = editor.currentMode;
-    const logger: Public.Logger2.LogReceiver = editor.logger;
+    const logger: Public.Logger.LogReceiver = editor.logger;
     const getValue: () => string = editor.getValue;
     const focused: boolean = editor.hasFocus();
     const empty: boolean = editor.isEmpty();
