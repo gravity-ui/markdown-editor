@@ -1,0 +1,11 @@
+import {CircleLink} from '@gravity-ui/icons';
+import {ToolbarDataType} from '@gravity-ui/markdown-editor/_/toolbar/types.js';
+import type {ToolbarItemView} from '@gravity-ui/markdown-editor/toolbars';
+
+import {i18n} from '../../i18n';
+
+export const quoteLinkItemView: ToolbarItemView = {
+    type: ToolbarDataType.SingleButton,
+    title: i18n.bind(null, 'insert'),
+    icon: {data: CircleLink},
+};

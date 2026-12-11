@@ -228,7 +228,6 @@
     "@diplodoc/html-extension": "catalog:peer-diplodoc",
     "@diplodoc/latex-extension": "catalog:peer-diplodoc",
     "@diplodoc/notes-extension": "catalog:peer-diplodoc",
-    "@diplodoc/quote-link-extension": "catalog:peer-diplodoc",
     "@diplodoc/tabs-extension": "catalog:peer-diplodoc",
     "@diplodoc/themes": "^1.0.0",
     "@diplodoc/transform": "catalog:peer-diplodoc",
@@ -274,9 +273,6 @@
     "@diplodoc/latex-extension": {
       "optional": true
     },
-    "@diplodoc/quote-link-extension": {
-      "optional": true
-    },
     "highlight.js": {
       "optional": true
     },
@@ -292,7 +288,6 @@
     "@diplodoc/html-extension": "^3.0.1",
     "@diplodoc/latex-extension": "^3.0.0",
     "@diplodoc/notes-extension": "^1.0.0",
-    "@diplodoc/quote-link-extension": "^1.0.1",
     "@diplodoc/tabs-extension": "^4.0.0",
     "@diplodoc/transform": "^5.0.1",
     "@gravity-ui/components": "^5.1.0",

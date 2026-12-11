@@ -1,21 +1,20 @@
 import '@diplodoc/quote-link-extension/runtime';
-import type {NodeType} from 'prosemirror-model';
-// @ts-ignore // TODO: fix cjs build
-import {hasParentNodeOfType} from 'prosemirror-utils';
+import {isMarkActive} from '@gravity-ui/markdown-editor/_/utils/marks.js';
+import {wrappingInputRule} from '@gravity-ui/markdown-editor/_/utils/rulebuilders.js';
+import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import type {NodeType} from '@gravity-ui/markdown-editor/pm/model.js';
+import {hasParentNodeOfType} from '@gravity-ui/markdown-editor/pm/utils.js';
+import {linkType} from '@gravity-ui/markdown-editor/specs';
 
-import type {Action, ExtensionAuto} from '#core';
-import {linkType} from 'src/extensions';
-import {isMarkActive} from 'src/utils';
-import {wrappingInputRule} from 'src/utils/rulebuilders';
+import {QuoteLinkSpecs} from './QuoteLinkSpecs/QuoteLinkSpecs';
+import {quoteLinkType} from './QuoteLinkSpecs/const';
+import {addQuoteLink} from './commands/addQuoteLink';
+import {toggleQuote} from './commands/toggleQuote';
 
-import {QuoteLinkSpecs, quoteLinkType} from './QuoteLinkSpecs';
-import {addQuoteLink, toggleQuote} from './commands';
-
-import './index.scss';
+import './QuoteLink.scss';
 import '@diplodoc/quote-link-extension/runtime/styles.css';
 
 const quoteLinkAction = 'quoteLink';
-
 const addLinkToQuoteLinkAction = 'addLinkToQuoteLink';
 
 export const QuoteLink: ExtensionAuto = (builder) => {

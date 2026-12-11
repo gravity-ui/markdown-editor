@@ -162,6 +162,27 @@ export default defineConfig(
         },
     },
     {
+        files: ['./packages/editor-yfm-quote-link-extension/**/*'],
+        languageOptions: {
+            parserOptions: {
+                project: [
+                    './packages/editor-yfm-quote-link-extension/tsconfig.json',
+                    './packages/editor-yfm-quote-link-extension/tests/types/tsconfig.package.json',
+                ],
+                tsconfigRootDir: import.meta.dirname,
+            },
+        },
+        settings: {
+            'import/internal-regex': '^@gravity-ui/markdown-editor-yfm-quote-link-extension(?:/|$)',
+            'import/resolver': {
+                typescript: {
+                    alwaysTryTypes: true,
+                    project: './packages/editor-yfm-quote-link-extension/tsconfig.json',
+                },
+            },
+        },
+    },
+    {
         files: ['./packages/plugin-banner/**/*'],
         languageOptions: {
             parserOptions: {

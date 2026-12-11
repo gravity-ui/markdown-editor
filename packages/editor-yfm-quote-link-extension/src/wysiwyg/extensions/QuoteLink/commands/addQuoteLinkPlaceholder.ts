@@ -1,8 +1,7 @@
-import type {Command} from 'prosemirror-state';
+import type {ExtensionDeps} from '@gravity-ui/markdown-editor/core';
+import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
 
-import type {ExtensionDeps} from '#core';
-
-import {addPlaceholder} from './descriptor';
+import {addPlaceholder} from '../PlaceholderWidget/descriptor';
 
 export const addQuoteLinkPlaceholder =
     (deps: ExtensionDeps): Command =>

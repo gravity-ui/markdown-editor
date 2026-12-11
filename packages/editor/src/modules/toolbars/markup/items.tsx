@@ -2,7 +2,6 @@ import {MToolbarColors} from 'src/bundle/toolbar/markup/MToolbarColors';
 import {MToolbarFilePopup} from 'src/bundle/toolbar/markup/MToolbarFilePopup';
 import {MToolbarImagePopup} from 'src/bundle/toolbar/markup/MToolbarImagePopup';
 import {
-    insertBlockquoteLink,
     insertHRule,
     insertLink,
     insertYfmHtmlBlock,
@@ -110,12 +109,6 @@ export const linkItemMarkup: ToolbarItemMarkup = {
 
 export const quoteItemMarkup: ToolbarItemMarkup = {
     exec: (e) => wrapToBlockquote(e.cm),
-    isActive: inactive,
-    isEnable: enable,
-};
-
-export const quoteLinkItemMarkup: ToolbarItemMarkup = {
-    exec: (e) => insertBlockquoteLink(e.cm),
     isActive: inactive,
     isEnable: enable,
 };
