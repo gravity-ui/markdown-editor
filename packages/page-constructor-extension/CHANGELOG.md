@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.0](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-page-constructor-extension-v0.1.1...markdown-editor-page-constructor-extension-v0.2.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* migrate to Transform 5 and markdown-it 15 ([#1606](https://github.com/gravity-ui/markdown-editor/issues/1606))
+* migrate to UIKit 8 ([#1408](https://github.com/gravity-ui/markdown-editor/issues/1408))
+* require React 18 or 19 ([#1648](https://github.com/gravity-ui/markdown-editor/issues/1648))
+
+### Features
+
+* disable insert and format actions where the schema does not accept their node or mark ([#1527](https://github.com/gravity-ui/markdown-editor/issues/1527)) ([9fc1399](https://github.com/gravity-ui/markdown-editor/commit/9fc139949accccd1c0e295d8c5966c0bff6525b2))
+* migrate to Transform 5 and markdown-it 15 ([#1606](https://github.com/gravity-ui/markdown-editor/issues/1606)) ([15e355a](https://github.com/gravity-ui/markdown-editor/commit/15e355a0dea2b7765c38d9283ed218d57fa66f73))
+* migrate to UIKit 8 ([#1408](https://github.com/gravity-ui/markdown-editor/issues/1408)) ([b9b7ee8](https://github.com/gravity-ui/markdown-editor/commit/b9b7ee8c9aaf2c78858f12b8bd9bac83cb88535c))
+* require React 18 or 19 ([#1648](https://github.com/gravity-ui/markdown-editor/issues/1648)) ([a3306c7](https://github.com/gravity-ui/markdown-editor/commit/a3306c74149072381367c2a4ca0699ecc82c803b))
+
 ## [0.1.1](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-page-constructor-extension-v0.1.0...markdown-editor-page-constructor-extension-v0.1.1) (2026-10-02)
 
 
