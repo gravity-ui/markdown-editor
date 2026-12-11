@@ -1,20 +1,20 @@
 // @vitest-environment jsdom
-import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
-import {DOMParser, DOMSerializer} from '@gravity-ui/markdown-editor/pm/model';
-import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
+import {type ExtensionAuto, ExtensionsManager} from '@gravity-ui/markdown-editor/core';
+import {DOMParser, DOMSerializer} from '@gravity-ui/markdown-editor/pm/model.js';
+import {builders} from '@gravity-ui/markdown-editor/pm/test-builder.js';
 import {
     BaseNode,
     BaseSchemaSpecs,
-    YfmHeadingAttr,
     YfmHeadingSpecs,
-    headingNodeName,
+    headingToMarkdown,
 } from '@gravity-ui/markdown-editor/specs';
 import dd from 'ts-dedent';
 import {describe, expect, it} from 'vitest';
 
-import {FoldingHeadingAttr} from './const';
+import {renderFoldingHeadingMarkup} from '../../../specs';
 
-import {FoldingHeadingSpecs} from './index';
+import {FoldingHeadingSpecs} from './FoldingHeadingSpecs';
+import {FoldingHeadingAttr, headingNodeName} from './const';
 
 const {schema, markupParser, serializer} = new ExtensionsManager({
     extensions: (builder) =>
@@ -24,14 +24,22 @@ const {schema, markupParser, serializer} = new ExtensionsManager({
 const {doc, p, h1, h2, h3, h4} = builders<'doc' | 'p' | 'h1' | 'h2' | 'h3' | 'h4'>(schema, {
     doc: {nodeType: BaseNode.Doc},
     p: {nodeType: BaseNode.Paragraph},
-    h1: {nodeType: headingNodeName, [YfmHeadingAttr.Level]: 1},
-    h2: {nodeType: headingNodeName, [YfmHeadingAttr.Level]: 2},
-    h3: {nodeType: headingNodeName, [YfmHeadingAttr.Level]: 3},
-    h4: {nodeType: headingNodeName, [YfmHeadingAttr.Level]: 4},
+    h1: {nodeType: headingNodeName, [FoldingHeadingAttr.Level]: 1},
+    h2: {nodeType: headingNodeName, [FoldingHeadingAttr.Level]: 2},
+    h3: {nodeType: headingNodeName, [FoldingHeadingAttr.Level]: 3},
+    h4: {nodeType: headingNodeName, [FoldingHeadingAttr.Level]: 4},
 });
 
 const folded = {[FoldingHeadingAttr.Folding]: true};
 const unfolded = {[FoldingHeadingAttr.Folding]: false};
+const CustomHeading: ExtensionAuto = (builder) => {
+    builder.overrideNodeSerializerSpec(headingNodeName, () =>
+        headingToMarkdown({
+            renderMarkup: renderFoldingHeadingMarkup,
+            renderAttributes: (state) => state.write(' {#custom}'),
+        }),
+    );
+};
 
 function same(markup: string, expected: ReturnType<typeof doc>) {
     expect(markupParser.parse(markup).toJSON()).toEqual(expected.toJSON());
@@ -83,13 +91,34 @@ describe('Folding Headings', () => {
     it('should keep the anchor of a folding heading', () => {
         same(
             '##+ heading {#anchor}',
-            doc(h2({...folded, [YfmHeadingAttr.Id]: 'anchor'}, 'heading')),
+            doc(h2({...folded, [FoldingHeadingAttr.Id]: 'anchor'}, 'heading')),
         );
     });
 
     it('should serialize an unfolded heading as a folding heading', () => {
         expect(serializer.serialize(doc(h2(unfolded, 'heading')))).toBe('##+ heading');
     });
+
+    it.each([
+        {order: 'before', first: CustomHeading, second: FoldingHeadingSpecs, markup: '## heading'},
+        {order: 'after', first: FoldingHeadingSpecs, second: CustomHeading, markup: '##+ heading'},
+    ])(
+        'should preserve a custom heading serializer registered $order FoldingHeadingSpecs',
+        ({first, second, markup}) => {
+            const editor = new ExtensionsManager({
+                extensions: (builder) =>
+                    builder
+                        .use(BaseSchemaSpecs, {})
+                        .use(YfmHeadingSpecs, {})
+                        .use(first)
+                        .use(second),
+            }).buildDeps();
+
+            expect(editor.serializer.serialize(editor.markupParser.parse(markup))).toBe(
+                markup + ' {#custom}',
+            );
+        },
+    );
 
     it('should parse the folding state from html', () => {
         const parsed = parseHtml(dd`
@@ -100,7 +129,7 @@ describe('Folding Headings', () => {
         expect(parsed.toJSON()).toEqual(
             doc(
                 h2(folded, 'folded'),
-                h3({...unfolded, [YfmHeadingAttr.Id]: 'anchor'}, 'unfolded'),
+                h3({...unfolded, [FoldingHeadingAttr.Id]: 'anchor'}, 'unfolded'),
                 h4('common'),
             ).toJSON(),
         );

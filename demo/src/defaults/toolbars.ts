@@ -22,6 +22,7 @@ import {toolbarMermaidItem} from '@gravity-ui/markdown-editor-yfm-mermaid-extens
 const foldingHeading = 'foldingHeading';
 const mermaid = 'mermaid';
 const pageConstructor = 'pageConstructor';
+const [firstGroup, ...otherGroups] = full.orders[Toolbar.wysiwygSelection];
 
 export const playgroundToolbarsPreset: ToolbarsPreset = {
     items: {
@@ -35,10 +36,7 @@ export const playgroundToolbarsPreset: ToolbarsPreset = {
     },
     orders: {
         ...full.orders,
-        [Toolbar.wysiwygSelection]: [
-            [foldingHeading, Action.text],
-            ...full.orders[Toolbar.wysiwygSelection].slice(1),
-        ],
+        [Toolbar.wysiwygSelection]: [[foldingHeading, ...firstGroup], ...otherGroups],
         [Toolbar.wysiwygSlash]: [
             [
                 ...full.orders[Toolbar.wysiwygSlash].flat(),

@@ -1,19 +1,17 @@
 import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model';
-import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
+import {builders} from '@gravity-ui/markdown-editor/pm/test-builder.js';
 import {
     BaseNode,
     BaseSchemaSpecs,
     ItalicSpecs,
     YfmHeadingSpecs,
-    headingNodeName,
     italicMarkName,
 } from '@gravity-ui/markdown-editor/specs';
 import {describe, expect, it} from 'vitest';
 
-import {YfmHeadingAttr} from '../const';
-
 import {FoldingHeadingSpecs} from './FoldingHeadingSpecs';
+import {FoldingHeadingAttr, headingNodeName} from './const';
 
 const {schema, markupParser, serializer} = new ExtensionsManager({
     extensions: (builder) =>
@@ -29,12 +27,12 @@ const {doc, h1, h2, h3, h4, h5, h6, i} = builders<
     'i'
 >(schema, {
     doc: {nodeType: BaseNode.Doc},
-    h1: {nodeType: headingNodeName, [YfmHeadingAttr.Level]: 1},
-    h2: {nodeType: headingNodeName, [YfmHeadingAttr.Level]: 2},
-    h3: {nodeType: headingNodeName, [YfmHeadingAttr.Level]: 3},
-    h4: {nodeType: headingNodeName, [YfmHeadingAttr.Level]: 4},
-    h5: {nodeType: headingNodeName, [YfmHeadingAttr.Level]: 5},
-    h6: {nodeType: headingNodeName, [YfmHeadingAttr.Level]: 6},
+    h1: {nodeType: headingNodeName, [FoldingHeadingAttr.Level]: 1},
+    h2: {nodeType: headingNodeName, [FoldingHeadingAttr.Level]: 2},
+    h3: {nodeType: headingNodeName, [FoldingHeadingAttr.Level]: 3},
+    h4: {nodeType: headingNodeName, [FoldingHeadingAttr.Level]: 4},
+    h5: {nodeType: headingNodeName, [FoldingHeadingAttr.Level]: 5},
+    h6: {nodeType: headingNodeName, [FoldingHeadingAttr.Level]: 6},
     i: {markType: italicMarkName},
 });
 
@@ -62,12 +60,12 @@ describe('Folding Headings', () => {
         return same(
             markup,
             doc(
-                h1({[YfmHeadingAttr.Folding]: true}, 'heading 1'),
-                h2({[YfmHeadingAttr.Folding]: true}, 'heading 2'),
-                h3({[YfmHeadingAttr.Folding]: true}, 'heading 3'),
-                h4({[YfmHeadingAttr.Folding]: true}, 'heading 4'),
-                h5({[YfmHeadingAttr.Folding]: true}, 'heading 5'),
-                h6({[YfmHeadingAttr.Folding]: true}, 'heading 6'),
+                h1({[FoldingHeadingAttr.Folding]: true}, 'heading 1'),
+                h2({[FoldingHeadingAttr.Folding]: true}, 'heading 2'),
+                h3({[FoldingHeadingAttr.Folding]: true}, 'heading 3'),
+                h4({[FoldingHeadingAttr.Folding]: true}, 'heading 4'),
+                h5({[FoldingHeadingAttr.Folding]: true}, 'heading 5'),
+                h6({[FoldingHeadingAttr.Folding]: true}, 'heading 6'),
             ),
         );
     });
@@ -105,6 +103,6 @@ describe('Folding Headings', () => {
 ##+ *heading* 2
 `.trim();
 
-        return same(markup, doc(h2({[YfmHeadingAttr.Folding]: true}, i('heading'), ' 2')));
+        return same(markup, doc(h2({[FoldingHeadingAttr.Folding]: true}, i('heading'), ' 2')));
     });
 });

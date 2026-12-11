@@ -7,7 +7,7 @@ import {
     type ToolbarsPreset,
     useMarkdownEditor,
 } from '@gravity-ui/markdown-editor';
-import {ActionName as Action, ToolbarName, commonmark} from '@gravity-ui/markdown-editor/toolbars';
+import {ToolbarName, commonmark} from '@gravity-ui/markdown-editor/toolbars';
 import {
     FoldingHeading,
     toolbarFoldingHeadingItem,
@@ -17,6 +17,7 @@ import {PlaygroundLayout} from '../../components/PlaygroundLayout';
 import {SplitModePreviewLazy} from '../../components/SplitModePreviewLazy';
 
 const foldingHeading = 'foldingHeading';
+const [firstGroup, ...otherGroups] = commonmark.orders[ToolbarName.wysiwygSelection];
 
 const toolbars: ToolbarsPreset = {
     items: {
@@ -31,10 +32,7 @@ const toolbars: ToolbarsPreset = {
         ],
         [ToolbarName.wysiwygHidden]: [],
         [ToolbarName.markupHidden]: [],
-        [ToolbarName.wysiwygSelection]: [
-            [foldingHeading, Action.text],
-            ...commonmark.orders[ToolbarName.wysiwygSelection].slice(1),
-        ],
+        [ToolbarName.wysiwygSelection]: [[foldingHeading, ...firstGroup], ...otherGroups],
     },
 };
 

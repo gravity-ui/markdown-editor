@@ -1,9 +1,9 @@
-import {TokenType as MdTokenType} from '@diplodoc/folding-headings-extension';
+import {YfmHeadingAttr} from '@gravity-ui/markdown-editor/specs';
 
 export {headingNodeName} from '@gravity-ui/markdown-editor/specs';
 
-export const TokenType = MdTokenType as Pick<typeof MdTokenType, 'Section' | 'Heading' | 'Content'>;
-
 export const FoldingHeadingAttr = {
+    Level: YfmHeadingAttr.Level,
+    Id: YfmHeadingAttr.Id,
     Folding: 'folded',
 } as const;

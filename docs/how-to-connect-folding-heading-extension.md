@@ -2,84 +2,73 @@
 
 ## How to Connect the Folding Heading Extension in the Editor
 
-The folding heading extension is the `@gravity-ui/markdown-editor-folding-heading-extension` package. It contains the WYSIWYG extension and the toolbar button. Starting with version 16, `@gravity-ui/markdown-editor` does not include the folding heading extension.
+Starting with editor 16, install `@gravity-ui/markdown-editor-folding-heading-extension` to edit collapsible Markdown sections such as `##+ Section`.
 
-The package requires the following versions:
-
-- @gravity-ui/markdown-editor version 15.47.0 or higher
-- @diplodoc/folding-headings-extension version 0.1.0 or higher
-
-## Usage
-
-### 1. Install the Packages
+## Installation
 
 ```bash
-npm install @gravity-ui/markdown-editor
-npm install @gravity-ui/markdown-editor-folding-heading-extension
-npm install @diplodoc/folding-headings-extension
+npm install @gravity-ui/markdown-editor@^16 @gravity-ui/markdown-editor-folding-heading-extension @diplodoc/folding-headings-extension@^1.0.0 markdown-it@^15.0.3
 ```
 
-### 2. Integrate the Plugin in the Preview
+## Editor and toolbar
 
-The markup mode preview renders folding headings with the Markdown plugin from `@diplodoc/folding-headings-extension`. The runtime and its styles collapse and expand the sections:
+Register `FoldingHeading` in the WYSIWYG config. To toggle folding on the current heading, add `toolbarFoldingHeadingItem` to the selection toolbar in your [toolbars preset](./how-to-customize-toolbars.md).
+
+```tsx
+import {MarkdownEditorView, type ToolbarsPreset, useMarkdownEditor} from '@gravity-ui/markdown-editor';
+import {ToolbarName as Toolbar, full} from '@gravity-ui/markdown-editor/toolbars';
+import {FoldingHeading, toolbarFoldingHeadingItem} from '@gravity-ui/markdown-editor-folding-heading-extension';
+
+const [firstGroup, ...otherGroups] = full.orders[Toolbar.wysiwygSelection];
+const toolbarsPreset: ToolbarsPreset = {
+  items: {...full.items, foldingHeading: toolbarFoldingHeadingItem},
+  orders: {
+    ...full.orders,
+    [Toolbar.wysiwygSelection]: [['foldingHeading', ...firstGroup], ...otherGroups],
+  },
+};
+
+export function Editor() {
+  const editor = useMarkdownEditor({wysiwygConfig: {extensions: FoldingHeading}});
+  return <MarkdownEditorView editor={editor} toolbarsPreset={toolbarsPreset} stickyToolbar={false} />;
+}
+```
+
+For parsing and serialization without the editor UI, register `FoldingHeadingSpecs` from `@gravity-ui/markdown-editor-folding-heading-extension/wysiwyg/specs` after the editor's `YfmHeadingSpecs`.
+
+## Markdown preview
+
+In a Diplodoc Transform 5 browser preview, register the folding headings plugin and load its runtime and styles. Pass the HTML to your [preview component](./how-to-add-preview.md).
 
 ```ts
 import {transform as foldingHeadings} from '@diplodoc/folding-headings-extension';
+import transform from '@diplodoc/transform/browser';
 import '@diplodoc/folding-headings-extension/runtime';
 import '@diplodoc/folding-headings-extension/runtime/styles.css';
 
-const plugins: PluginWithParams[] = [foldingHeadings({bundle: false})];
+export function renderFoldingHeadingHtml(source: string) {
+  const {result} = transform(source, {
+    pluginConfiguration: {
+      plugins: [{id: 'folding-headings', plugin: foldingHeadings({bundle: false})}],
+    },
+  });
+  return result.html;
+}
 ```
 
-Pass the plugins to the renderer of the preview, see [How to add preview](./how-to-add-preview.md).
+## Migration from editor 15
 
-### 3. Integrate the WYSIWYG Extension
+Register `YfmHeadingSpecs` **before** `FoldingHeadingSpecs` in custom presets. The extension adds `folded` to the existing heading schema. For the editor's `full` toolbar preset, add the button back to the selection toolbar as shown above.
 
-`FoldingHeading` extends the heading of `YfmHeading`, so add it after the editor preset:
+The replacement paths below are relative to `@gravity-ui/markdown-editor-folding-heading-extension`.
 
-```ts
-import {useMarkdownEditor} from '@gravity-ui/markdown-editor';
-import {FoldingHeading} from '@gravity-ui/markdown-editor-folding-heading-extension';
-
-const editor = useMarkdownEditor({
-  wysiwygConfig: {
-    extensions: (builder) => builder.use(FoldingHeading),
-  },
-});
-```
-
-For parsing and serialization without the editor UI, for example in Node.js, use `FoldingHeadingSpecs` from `@gravity-ui/markdown-editor-folding-heading-extension/wysiwyg/specs` after `YfmHeadingSpecs`.
-
-### 4. Add the Button to the Toolbar
-
-The button turns the heading under the cursor into a folding heading and back. Add it to the selection toolbar of the [toolbars preset](./how-to-customize-toolbars.md) and pass the preset to `MarkdownEditorView` through the `toolbarsPreset` prop:
-
-```tsx
-import type {ToolbarsPreset} from '@gravity-ui/markdown-editor';
-import {
-  ActionName as Action,
-  ToolbarName as Toolbar,
-  full,
-} from '@gravity-ui/markdown-editor/toolbars';
-import {toolbarFoldingHeadingItem} from '@gravity-ui/markdown-editor-folding-heading-extension';
-
-const foldingHeading = 'foldingHeading';
-
-const toolbarsPreset: ToolbarsPreset = {
-  items: {
-    ...full.items,
-    [foldingHeading]: toolbarFoldingHeadingItem,
-  },
-  orders: {
-    ...full.orders,
-    [Toolbar.wysiwygSelection]: [
-      [foldingHeading, Action.text],
-      ...full.orders[Toolbar.wysiwygSelection].slice(1),
-    ],
-  },
-};
-```
-
-### 5. Migrate from `@gravity-ui/markdown-editor` 15
-
-The entities keep their names, only the import path changes. The full table is in the [package README](https://github.com/gravity-ui/markdown-editor/tree/main/packages/editor-folding-heading-extension#migration-from-gravity-uimarkdown-editor).
+| Previous API | Replacement |
+| --- | --- |
+| `FoldingHeading` from `/extensions/additional/FoldingHeading/index.js` | Import `FoldingHeading` from the package root or `/wysiwyg`. |
+| `FoldingHeadingSpecs` from `/extensions/additional/FoldingHeading/FoldingHeadingSpec/index.js` | Import `FoldingHeadingSpecs` from `/wysiwyg/specs`. |
+| `YfmHeadingAttr.Folding` | Use `FoldingHeadingAttr.Folding` from `/wysiwyg/specs`. |
+| `renderYfmHeadingMarkup` in a custom heading serializer | Register the serializer after `FoldingHeadingSpecs`. Pass `renderFoldingHeadingMarkup` from `/wysiwyg/specs` to `headingToMarkdown` as `renderMarkup` to preserve the `+` marker. |
+| `toggleHeadingFoldingItemView`, `toggleHeadingFoldingItemWysiwyg` from `/toolbars` | Use `toolbarFoldingHeadingItem` from the package root or `/wysiwyg` as the complete preset item. For a custom button, both parts are available from the package root. |
+| `ActionName.foldingHeading` | Use the key assigned to the preset item, e.g. `'foldingHeading'`. |
+| `icons.foldingHeading`, `FoldingHeadingIcon` | Import `ArrowChevronRight` from `@gravity-ui/icons`. |
+| `folding-heading` and `folding-heading__hint` in the editor's `menubar` keyset | Use the same keys in the `folding-heading-extension` keyset. |

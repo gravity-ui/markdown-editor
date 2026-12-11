@@ -1,19 +1,23 @@
 import {isNonStructuralTr} from '@gravity-ui/markdown-editor/_/utils/transaction.js';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model';
-import {Plugin} from '@gravity-ui/markdown-editor/pm/state';
-import {findChildren} from '@gravity-ui/markdown-editor/pm/utils';
-import {Decoration, type DecorationAttrs, DecorationSet} from '@gravity-ui/markdown-editor/pm/view';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
+import {Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
+import {findChildren} from '@gravity-ui/markdown-editor/pm/utils.js';
+import {
+    Decoration,
+    type DecorationAttrs,
+    DecorationSet,
+} from '@gravity-ui/markdown-editor/pm/view.js';
 
-import {YfmHeadingAttr} from '../const';
+import {FoldingHeadingAttr} from '../../FoldingHeadingSpecs/const';
 import {
     isFoldedHeading,
     isFoldingHeading,
     isHeading,
     isUnfoldedHeading,
     parseLevel,
-} from '../utils';
+} from '../../utils';
 
-import './folding.scss';
+import './FoldingPlugin.scss';
 
 const CHANGE_META_KEY = 'folding-heading-changed';
 
@@ -47,8 +51,8 @@ export const foldingPlugin = () => {
                         view.state.tr
                             .setNodeAttribute(
                                 nodePos,
-                                YfmHeadingAttr.Folding,
-                                !node.attrs[YfmHeadingAttr.Folding],
+                                FoldingHeadingAttr.Folding,
+                                !node.attrs[FoldingHeadingAttr.Folding],
                             )
                             .setMeta(CHANGE_META_KEY, true),
                     );

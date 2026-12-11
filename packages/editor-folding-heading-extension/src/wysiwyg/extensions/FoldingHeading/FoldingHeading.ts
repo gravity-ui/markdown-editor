@@ -1,14 +1,14 @@
 import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import {headingType} from '@gravity-ui/markdown-editor/specs';
 
-import {FoldingHeadingSpecs} from './FoldingHeadingSpecs';
+import {FoldingHeadingSpecs} from './FoldingHeadingSpecs/FoldingHeadingSpecs';
 import {toggleHeadingFoldingAction} from './actions';
 import {
     openHeadingAndCreateParagraphAfterIfCursorAtEndOfHeading,
     removeFoldingIfCursorAtStartOfHeading,
 } from './commands';
 import {foldingHeadingRule} from './input-rules';
-import {foldingPlugin} from './plugins/Folding';
-import {headingType} from './utils';
+import {foldingPlugin} from './plugins/FoldingPlugin/FoldingPlugin';
 
 import '@diplodoc/folding-headings-extension/runtime/styles.css';
 

@@ -4,18 +4,13 @@ import {
     EditorState,
     TextSelection,
     type Transaction,
-} from '@gravity-ui/markdown-editor/pm/state';
-import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
-import {
-    BaseNode,
-    BaseSchemaSpecs,
-    YfmHeadingAttr,
-    YfmHeadingSpecs,
-    headingNodeName,
-} from '@gravity-ui/markdown-editor/specs';
+} from '@gravity-ui/markdown-editor/pm/state.js';
+import {builders} from '@gravity-ui/markdown-editor/pm/test-builder.js';
+import {BaseNode, BaseSchemaSpecs, YfmHeadingSpecs} from '@gravity-ui/markdown-editor/specs';
 import {describe, expect, it} from 'vitest';
 
-import {FoldingHeadingAttr, FoldingHeadingSpecs} from '../FoldingHeadingSpecs';
+import {FoldingHeadingSpecs} from '../FoldingHeadingSpecs/FoldingHeadingSpecs';
+import {FoldingHeadingAttr, headingNodeName} from '../FoldingHeadingSpecs/const';
 
 import {
     openHeadingAndCreateParagraphAfterIfCursorAtEndOfHeading,
@@ -31,7 +26,7 @@ const {schema} = new ExtensionsManager({
 const {doc, p, h2} = builders<'doc' | 'p' | 'h2'>(schema, {
     doc: {nodeType: BaseNode.Doc},
     p: {nodeType: BaseNode.Paragraph},
-    h2: {nodeType: headingNodeName, [YfmHeadingAttr.Level]: 2},
+    h2: {nodeType: headingNodeName, [FoldingHeadingAttr.Level]: 2},
 });
 
 const folded = {[FoldingHeadingAttr.Folding]: true};

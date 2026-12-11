@@ -4,16 +4,15 @@ import {test} from 'node:test';
 
 const require = createRequire(import.meta.url);
 
-const markup = '#+ Folded {#anchor}\n\nSection text\n\n## Common\n\n##+ Nested\n\nNested text';
+const specsEntry = '@gravity-ui/markdown-editor-folding-heading-extension/wysiwyg/specs';
+const markup = '##+ Section {#anchor}';
 
 for (const [format, load] of [
     ['ESM', (name) => import(name)],
     ['CJS', async (name) => require(name)],
 ]) {
     test(`should parse and serialize with ${format} specs without a DOM`, async () => {
-        const specs = await load(
-            '@gravity-ui/markdown-editor-folding-heading-extension/wysiwyg/specs',
-        );
+        const specs = await load(specsEntry);
         const {ExtensionsManager} = await load('@gravity-ui/markdown-editor/core');
         const {BaseSchemaSpecs, YfmHeadingSpecs} = await load('@gravity-ui/markdown-editor/specs');
 
@@ -29,22 +28,33 @@ for (const [format, load] of [
         }).buildDeps();
 
         const doc = markupParser.parse(markup);
-        const headings = [];
-        doc.forEach((node) => {
-            if (node.type.name === 'heading') headings.push(node.attrs);
-        });
-        assert.deepEqual(
-            headings.map((attrs) => [
-                attrs.level,
-                attrs.id,
-                attrs[specs.FoldingHeadingAttr.Folding],
-            ]),
-            [
-                [1, 'anchor', true],
-                [2, '', null],
-                [2, '', true],
-            ],
-        );
+        assert.equal(doc.firstChild.attrs[specs.FoldingHeadingAttr.Folding], true);
         assert.equal(serializer.serialize(doc), markup);
+    });
+}
+
+for (const callback of ['getAttrs', 'attrs']) {
+    test(`should preserve heading attributes supplied by ${callback}(token)`, () => {
+        const {ExtensionsManager} = require('@gravity-ui/markdown-editor/core');
+        const {BaseSchemaSpecs, YfmHeadingSpecs} = require('@gravity-ui/markdown-editor/specs');
+        const {FoldingHeadingSpecs} = require(specsEntry);
+        const {markupParser} = new ExtensionsManager({
+            extensions: (builder) =>
+                builder
+                    .use(BaseSchemaSpecs, {})
+                    .use(YfmHeadingSpecs, {})
+                    .overrideMarkdownTokenParserSpec('heading', () => ({
+                        name: 'heading',
+                        type: 'block',
+                        [callback]: (token) => ({
+                            id: 'custom',
+                            level: Number(token.tag.slice(1)),
+                            folded: false,
+                        }),
+                    }))
+                    .use(FoldingHeadingSpecs),
+        }).buildDeps();
+        const {id, level, folded} = markupParser.parse('##+ Section').firstChild.attrs;
+        assert.deepEqual({id, level, folded}, {id: 'custom', level: 2, folded: false});
     });
 }

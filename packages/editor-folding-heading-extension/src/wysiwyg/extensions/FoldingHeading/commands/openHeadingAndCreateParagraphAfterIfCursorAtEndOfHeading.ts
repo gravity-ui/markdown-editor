@@ -1,9 +1,9 @@
-import {get$Cursor} from '@gravity-ui/markdown-editor';
-import type {ResolvedPos} from '@gravity-ui/markdown-editor/pm/model';
-import {type Command, type Selection, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {get$Cursor} from '@gravity-ui/markdown-editor/_/utils/selection.js';
+import type {ResolvedPos} from '@gravity-ui/markdown-editor/pm/model.js';
+import {type Command, type Selection, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
 import {pType} from '@gravity-ui/markdown-editor/specs';
 
-import {YfmHeadingAttr} from '../const';
+import {FoldingHeadingAttr} from '../FoldingHeadingSpecs/const';
 import {isFoldedHeading} from '../utils';
 
 export const openHeadingAndCreateParagraphAfterIfCursorAtEndOfHeading: Command = (
@@ -15,7 +15,7 @@ export const openHeadingAndCreateParagraphAfterIfCursorAtEndOfHeading: Command =
 
     if (dispatch) {
         const tr = state.tr
-            .setNodeAttribute($cursor.before(), YfmHeadingAttr.Folding, false)
+            .setNodeAttribute($cursor.before(), FoldingHeadingAttr.Folding, false)
             .insert($cursor.after(), pType(state.schema).createAndFill()!);
         dispatch(
             tr.setSelection(TextSelection.create(tr.doc, $cursor.after() + 1)).scrollIntoView(),

@@ -1,17 +1,17 @@
 import {transform} from '@diplodoc/folding-headings-extension';
 import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
-import type {DOMOutputSpec, TagParseRule} from '@gravity-ui/markdown-editor/pm/model';
-import {
-    headingLevelAttr,
-    headingToMarkdown,
-    renderYfmHeadingAttributes,
-} from '@gravity-ui/markdown-editor/specs';
+import type {DOMOutputSpec, TagParseRule} from '@gravity-ui/markdown-editor/pm/model.js';
+import {headingToMarkdown, renderYfmHeadingAttributes} from '@gravity-ui/markdown-editor/specs';
 
 import {FoldingHeadingAttr, headingNodeName} from './const';
 import {skipSectionsPlugin} from './md/skip-heading-sections';
 import {renderFoldingHeadingMarkup} from './utils';
 
 const HEADING_TAG = /^h[1-6]$/;
+const serializeFoldingHeading = headingToMarkdown({
+    renderMarkup: renderFoldingHeadingMarkup,
+    renderAttributes: renderYfmHeadingAttributes,
+});
 
 /** Needs YfmHeadingSpecs before it */
 export const FoldingHeadingSpecs: ExtensionAuto = (builder) => {
@@ -26,7 +26,7 @@ export const FoldingHeadingSpecs: ExtensionAuto = (builder) => {
         parseDOM: prev.parseDOM?.map(withFoldingAttr),
         toDOM: (node) => {
             const spec: DOMOutputSpec = prev.toDOM?.(node) ?? [
-                'h' + node.attrs[headingLevelAttr],
+                'h' + node.attrs[FoldingHeadingAttr.Level],
                 0,
             ];
             const folding = node.attrs[FoldingHeadingAttr.Folding];
@@ -39,22 +39,26 @@ export const FoldingHeadingSpecs: ExtensionAuto = (builder) => {
     builder.overrideMarkdownTokenParserSpec(headingNodeName, (prev) => ({
         ...prev,
         getAttrs: (token, tokens, index) => {
-            const attrs = prev.getAttrs ? prev.getAttrs(token, tokens, index) : prev.attrs;
-            if (token.type.endsWith('_close')) return attrs ?? {};
-
+            let attrs;
+            if (prev.getAttrs) {
+                attrs = prev.getAttrs(token, tokens, index);
+            } else {
+                attrs = prev.attrs instanceof Function ? prev.attrs(token) : prev.attrs;
+            }
             return {
-                ...attrs,
                 [FoldingHeadingAttr.Folding]: token.meta?.folding === true ? true : null,
+                ...attrs,
             };
         },
     }));
 
-    builder.overrideNodeSerializerSpec(headingNodeName, () =>
-        headingToMarkdown({
-            renderMarkup: renderFoldingHeadingMarkup,
-            renderAttributes: renderYfmHeadingAttributes,
-        }),
-    );
+    builder.overrideNodeSerializerSpec(headingNodeName, (prev) => (state, node, ...rest) => {
+        const serialize =
+            typeof node.attrs[FoldingHeadingAttr.Folding] === 'boolean'
+                ? serializeFoldingHeading
+                : prev;
+        serialize(state, node, ...rest);
+    });
 };
 
 function withFoldingAttr(rule: TagParseRule): TagParseRule {

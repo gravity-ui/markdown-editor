@@ -1,6 +1,3 @@
 export {toggleHeadingFoldingItemView} from './toolbar/view/items';
-export {
-    FoldingHeading,
-    toggleHeadingFoldingItemWysiwyg,
-    toolbarFoldingHeadingItem,
-} from './wysiwyg';
+export {toggleHeadingFoldingItemWysiwyg, toolbarFoldingHeadingItem} from './toolbar/wysiwyg/items';
+export {FoldingHeading} from './wysiwyg/extensions/FoldingHeading/FoldingHeading';

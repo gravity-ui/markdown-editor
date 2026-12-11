@@ -1,7 +1,7 @@
-import type {Command} from '@gravity-ui/markdown-editor/pm/state';
+import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
 import {pType} from '@gravity-ui/markdown-editor/specs';
 
-import {YfmHeadingAttr} from '../const';
+import {FoldingHeadingAttr} from '../FoldingHeadingSpecs/const';
 import {insideHeading, isFoldingHeading, parseLevel} from '../utils';
 
 export const toggleFoldingOfHeading: Command = (state, dispatch) => {
@@ -13,7 +13,7 @@ export const toggleFoldingOfHeading: Command = (state, dispatch) => {
 
         const tr = state.tr.setNodeAttribute(
             $head.before(),
-            YfmHeadingAttr.Folding,
+            FoldingHeadingAttr.Folding,
             folding ? null : false,
         );
 
