@@ -136,7 +136,7 @@ function pasteClipboardData(
         view.someProp('transformPasted', (transform) => {
             transformed = inheritMatrixSliceOrigin(
                 transformed,
-                transform(transformed, view, format === DataTransferType.Text),
+                transform(transformed, view, false),
             );
         });
         // Keep plugin order and pass the chosen format to our own handler.

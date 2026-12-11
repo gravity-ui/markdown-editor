@@ -6,6 +6,7 @@ import {
     indentWithTab,
     insertNewlineKeepIndent,
     insertTab,
+    toggleBlockComment,
     toggleTabFocusMode,
 } from '@codemirror/commands';
 import {syntaxHighlighting} from '@codemirror/language';
@@ -187,7 +188,9 @@ export function createCodemirror(params: CreateCodemirrorParams) {
             indentWithTab,
             ...defaultKeymap.filter(
                 (binding) =>
-                    !(tabFocusModeEnabled && isMac() && binding.run === toggleTabFocusMode),
+                    !isMac() ||
+                    (binding.run !== toggleBlockComment &&
+                        (!tabFocusModeEnabled || binding.run !== toggleTabFocusMode)),
             ),
             ...(disabledExtensions.history ? [] : historyKeymap),
             ...keymaps,
@@ -208,11 +211,11 @@ export function createCodemirror(params: CreateCodemirrorParams) {
             },
             keydown(event, view) {
                 inputState.keydown(event);
-                // Option+Shift+M can produce a printable character on macOS layouts.
+                // Option can change event.key, so match the logical key code.
                 if (
                     !tabFocusModeEnabled &&
                     isMac() &&
-                    event.code === 'KeyM' &&
+                    event.keyCode === 77 &&
                     event.altKey &&
                     event.shiftKey &&
                     !event.ctrlKey &&

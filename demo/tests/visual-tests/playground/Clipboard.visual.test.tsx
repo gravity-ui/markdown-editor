@@ -25,13 +25,19 @@ test.describe('Clipboard', () => {
         expectScreenshot,
         helpers: {keys},
         editor,
+        page,
     }) => {
         test.skip(browserName === 'webkit', 'Clipboard does not work correctly in webkit');
 
         await editor.switchMode('wysiwyg');
         await editor.paste(emphasisMarkup);
-        // Select the current paragraph, then the whole document.
-        await editor.press(keys.selectAll, 2);
+        // Playwright sends a different key for an uppercase A.
+        const selectAll = 'ControlOrMeta+a';
+        await editor.press(selectAll);
+        await expect
+            .poll(() => page.evaluate(() => document.getSelection()?.toString()))
+            .toBe('Strikethrough');
+        await editor.press(selectAll);
         await editor.press(keys.copy);
 
         await editor.switchMode('markup');
