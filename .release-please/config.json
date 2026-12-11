@@ -34,7 +34,9 @@
     "packages/editor-yfm-latex-extension": {
       "initial-version": "1.0.0"
     },
-    "packages/page-constructor-extension": {},
+    "packages/editor-yfm-page-constructor-extension": {
+      "initial-version": "1.0.0"
+    },
     "packages/plugin-banner": {
       "initial-version": "0.1.0"
     },

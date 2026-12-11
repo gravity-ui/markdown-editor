@@ -110,10 +110,10 @@ export default defineConfig(
         },
     },
     {
-        files: ['./packages/page-constructor-extension/**/*'],
+        files: ['./packages/editor-yfm-page-constructor-extension/**/*'],
         languageOptions: {
             parserOptions: {
-                project: './packages/page-constructor-extension/tsconfig.json',
+                project: './packages/editor-yfm-page-constructor-extension/tsconfig.json',
                 tsconfigRootDir: import.meta.dirname,
             },
         },
@@ -121,7 +121,7 @@ export default defineConfig(
             'import/resolver': {
                 typescript: {
                     alwaysTryTypes: true,
-                    project: './packages/page-constructor-extension/tsconfig.json',
+                    project: './packages/editor-yfm-page-constructor-extension/tsconfig.json',
                 },
             },
         },

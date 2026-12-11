@@ -41,8 +41,8 @@ const GPT_PACKAGE = {
 };
 
 export const PAGE_CONSTRUCTOR_PACKAGE = {
-    name: '@gravity-ui/markdown-editor-page-constructor-extension',
-    dir: 'packages/page-constructor-extension',
+    name: '@gravity-ui/markdown-editor-yfm-page-constructor-extension',
+    dir: 'packages/editor-yfm-page-constructor-extension',
     title: 'the page constructor extension',
     discovery: {
         extensions: [

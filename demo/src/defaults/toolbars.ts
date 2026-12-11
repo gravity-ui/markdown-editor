@@ -1,9 +1,5 @@
 import type {ToolbarsPreset} from '@gravity-ui/markdown-editor';
 import {ToolbarName as Toolbar, full} from '@gravity-ui/markdown-editor/toolbars';
-import {
-    pageConstructorItemView,
-    pageConstructorItemWysiwyg,
-} from '@gravity-ui/markdown-editor-page-constructor-extension/configs';
 import {toolbarFoldingHeadingItem} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg';
 import {toolbarYfmHtmlBlockItem} from '@gravity-ui/markdown-editor-yfm-html-block-extension/wysiwyg';
 import {
@@ -13,6 +9,10 @@ import {
     latexInlineItemWysiwyg,
 } from '@gravity-ui/markdown-editor-yfm-latex-extension/wysiwyg';
 import {toolbarMermaidItem} from '@gravity-ui/markdown-editor-yfm-mermaid-extension';
+import {
+    pageConstructorItemView,
+    pageConstructorItemWysiwyg,
+} from '@gravity-ui/markdown-editor-yfm-page-constructor-extension/configs';
 
 const foldingHeading = 'foldingHeading';
 const latexBlock = 'latexBlock';
