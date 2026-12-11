@@ -58,8 +58,8 @@ export const PAGE_CONSTRUCTOR_PACKAGE = {
 };
 
 export const MERMAID_PACKAGE = {
-    name: '@gravity-ui/markdown-editor-mermaid-extension',
-    dir: 'packages/editor-mermaid-extension',
+    name: '@gravity-ui/markdown-editor-yfm-mermaid-extension',
+    dir: 'packages/editor-yfm-mermaid-extension',
     title: 'the Mermaid extension',
     discovery: {
         extensions: [

@@ -12,11 +12,11 @@ import {
     latexInlineItemView,
     latexInlineItemWysiwyg,
 } from '@gravity-ui/markdown-editor-latex-extension/configs';
-import {toolbarMermaidItem} from '@gravity-ui/markdown-editor-mermaid-extension';
 import {
     pageConstructorItemView,
     pageConstructorItemWysiwyg,
 } from '@gravity-ui/markdown-editor-page-constructor-extension/configs';
+import {toolbarMermaidItem} from '@gravity-ui/markdown-editor-yfm-mermaid-extension';
 
 const mermaid = 'mermaid';
 const pageConstructor = 'pageConstructor';

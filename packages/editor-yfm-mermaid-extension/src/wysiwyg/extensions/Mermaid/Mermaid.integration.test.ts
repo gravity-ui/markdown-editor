@@ -13,6 +13,7 @@ import {
     Table,
     YfmTable,
 } from '@gravity-ui/markdown-editor/extensions';
+import {type Node, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
 import {EditorState, type Selection, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
 import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/specs';
@@ -20,7 +21,7 @@ import {assert, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {Mermaid} from './Mermaid';
 
-const {markupParser, plugins, nodeViews, rawActions} = new ExtensionsManager({
+const {schema, markupParser, plugins, nodeViews, rawActions} = new ExtensionsManager({
     extensions: (builder) =>
         builder
             .use(BaseSchemaSpecs, {})
@@ -57,6 +58,19 @@ describe('Mermaid integration', () => {
         expectInsertionDisabled(view, TextSelection.create(view.state.doc, 1, 5));
     });
 
+    it('should disable diagram insertion inside a box that only allows line nodes', () => {
+        const restricted = new Schema({
+            nodes: schema.spec.nodes.append({
+                box: {group: 'block', content: 'line+', isolating: true, toDOM: () => ['div', 0]},
+                line: {content: 'text*', marks: '', toDOM: () => ['p', 0]},
+            }),
+            marks: schema.spec.marks,
+        });
+        const line = restricted.node('line', null, restricted.text('ab'));
+        const doc = restricted.node('doc', null, restricted.node('box', null, line));
+        expectInsertionDisabled(createView(doc), TextSelection.create(doc, 3));
+    });
+
     it('should disable diagram insertion at a cursor in an inline-only table cell', () => {
         const view = createView(markdownTable);
         expectInsertionDisabled(view, TextSelection.atStart(view.state.doc));
@@ -78,8 +92,9 @@ describe('Mermaid integration', () => {
     });
 });
 
-function createView(markup: string) {
-    const state = EditorState.create({doc: markupParser.parse(markup), plugins});
+function createView(content: string | Node) {
+    const doc = typeof content === 'string' ? markupParser.parse(content) : content;
+    const state = EditorState.create({doc, plugins});
     const view = new EditorView(null, {state, nodeViews});
     onTestFinished(() => view.destroy());
     return view;

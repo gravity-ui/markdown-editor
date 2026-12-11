@@ -16,7 +16,7 @@ on:
           - 'packages/editor'
           - 'packages/editor-banner-extension'
           - 'packages/editor-gpt-extension'
-          - 'packages/editor-mermaid-extension'
+          - 'packages/editor-yfm-mermaid-extension'
           - 'packages/latex-extension'
           - 'packages/page-constructor-extension'
           - 'packages/plugin-banner'

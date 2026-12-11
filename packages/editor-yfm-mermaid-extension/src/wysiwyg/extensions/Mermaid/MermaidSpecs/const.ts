@@ -1,5 +1,6 @@
 import {entityIdAttr} from '@gravity-ui/markdown-editor/_/utils/entity-id.js';
 import {nodeTypeFactory} from '@gravity-ui/markdown-editor/_/utils/schema.js';
+import type {NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
 
 export enum MermaidAttrs {
     // @ts-expect-error error TS18055
@@ -12,7 +13,7 @@ export enum MermaidAttrs {
 }
 
 export const mermaidNodeName = 'mermaid';
-export const mermaidNodeType = nodeTypeFactory(mermaidNodeName);
+export const mermaidNodeType: (schema: Schema) => NodeType = nodeTypeFactory(mermaidNodeName);
 
 export const MermaidConsts = {
     NodeName: mermaidNodeName,

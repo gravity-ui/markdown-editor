@@ -7,14 +7,14 @@ Requires `@gravity-ui/markdown-editor` 16, `@gravity-ui/uikit` 8.3 or higher in 
 ## Installation
 
 ```bash
-npm install @gravity-ui/markdown-editor-mermaid-extension @diplodoc/mermaid-extension
+npm install @gravity-ui/markdown-editor-yfm-mermaid-extension @diplodoc/mermaid-extension
 ```
 
 ## Usage
 
 ```ts
 import {useMarkdownEditor} from '@gravity-ui/markdown-editor';
-import {Mermaid} from '@gravity-ui/markdown-editor-mermaid-extension';
+import {Mermaid} from '@gravity-ui/markdown-editor-yfm-mermaid-extension/wysiwyg';
 
 const editor = useMarkdownEditor({
   wysiwygConfig: {

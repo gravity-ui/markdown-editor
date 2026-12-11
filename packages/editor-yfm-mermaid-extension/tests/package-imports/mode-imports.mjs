@@ -1,17 +1,45 @@
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
-import {cwd} from 'node:process';
+import {cwd, execPath} from 'node:process';
 import {test} from 'node:test';
 
 import {build} from 'esbuild';
 
 const require = createRequire(import.meta.url);
-const packageName = '@gravity-ui/markdown-editor-mermaid-extension';
+const packageName = '@gravity-ui/markdown-editor-yfm-mermaid-extension';
 
 for (const [format, load] of [
     ['ESM', (entry) => import(entry)],
     ['CJS', (entry) => require(entry)],
 ]) {
+    test(`should expose both modes from the ${format} root entry`, async () => {
+        const loadRoot =
+            format === 'ESM'
+                ? `import * as api from '${packageName}';`
+                : `const api = require('${packageName}');`;
+        const contents = `${loadRoot}
+            const assert = require('node:assert/strict');
+            assert.equal(typeof api.Mermaid, 'function');
+            assert.equal(typeof api.insertMermaidDiagram, 'function');
+            assert.equal(typeof api.toolbarMermaidItem.wysiwyg.exec, 'function');
+            assert.equal(typeof api.toolbarMermaidItem.markup.exec, 'function');
+        `;
+        const {metafile, outputFiles} = await build({
+            stdin: {contents, resolveDir: cwd()},
+            bundle: true,
+            platform: 'node',
+            format: 'cjs',
+            outfile: 'consumer.cjs',
+            metafile: true,
+            write: false,
+            external: ['*.woff', '*.woff2', '*.ttf', '*.eot'],
+        });
+        assert.ok(metafile.inputs[`build/${format.toLowerCase()}/index.js`]);
+        const js = outputFiles.find((file) => file.path.endsWith('.cjs'));
+        execFileSync(execPath, ['--input-type=commonjs'], {input: js.contents});
+    });
+
     test(`should load the ${format} markup entry without a DOM or CSS loader`, async () => {
         assert.equal(typeof globalThis.document, 'undefined');
         const {insertMermaidDiagram, toolbarMermaidItem} = await load(packageName + '/markup');

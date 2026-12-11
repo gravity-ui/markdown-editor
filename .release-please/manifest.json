@@ -2,7 +2,7 @@
   "packages/editor": "15.53.0",
   "packages/editor-banner-extension": "0.1.4",
   "packages/editor-gpt-extension": "0.0.0",
-  "packages/editor-mermaid-extension": "0.0.0",
+  "packages/editor-yfm-mermaid-extension": "0.0.0",
   "packages/latex-extension": "0.1.1",
   "packages/page-constructor-extension": "0.1.1",
   "packages/plugin-banner": "0.1.3",

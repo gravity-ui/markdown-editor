@@ -2,21 +2,21 @@
 
 ## How to Connect the Mermaid Extension in the Editor
 
-Starting with editor 16, install `@gravity-ui/markdown-editor-mermaid-extension` to edit Mermaid diagrams.
+Starting with editor 16, install `@gravity-ui/markdown-editor-yfm-mermaid-extension` to edit Mermaid diagrams.
 
 ## Usage
 
 ### 1. Install the Packages
 
 ```bash
-npm install @gravity-ui/markdown-editor@^16 @gravity-ui/markdown-editor-mermaid-extension @diplodoc/mermaid-extension@^3
+npm install @gravity-ui/markdown-editor@^16 @gravity-ui/markdown-editor-yfm-mermaid-extension @diplodoc/mermaid-extension@^3
 ```
 
 ### 2. Register the WYSIWYG extension
 
 ```ts
 import {useMarkdownEditor} from '@gravity-ui/markdown-editor';
-import {Mermaid} from '@gravity-ui/markdown-editor-mermaid-extension';
+import {Mermaid} from '@gravity-ui/markdown-editor-yfm-mermaid-extension/wysiwyg';
 
 function useMermaidEditor() {
   return useMarkdownEditor({
@@ -68,7 +68,7 @@ Add `toolbarMermaidItem` to the [toolbar preset](./how-to-customize-toolbars.md)
 ```tsx
 import type {ToolbarsPreset} from '@gravity-ui/markdown-editor';
 import {ToolbarName as Toolbar, full} from '@gravity-ui/markdown-editor/toolbars';
-import {toolbarMermaidItem} from '@gravity-ui/markdown-editor-mermaid-extension';
+import {toolbarMermaidItem} from '@gravity-ui/markdown-editor-yfm-mermaid-extension';
 
 const toolbarsPreset: ToolbarsPreset = {
   items: {
@@ -86,9 +86,9 @@ const toolbarsPreset: ToolbarsPreset = {
 
 | Previous API | Replacement |
 | --- | --- |
-| `Mermaid`, `MermaidOptions`, `MermaidAction`, `MermaidEntitySharedState` from the editor's Mermaid extension | Import from `@gravity-ui/markdown-editor-mermaid-extension/wysiwyg` or the package root. |
-| `MermaidSpecs`, its options and node constants | Import from `@gravity-ui/markdown-editor-mermaid-extension/wysiwyg/specs`. |
-| `MarkupCommands.insertMermaidDiagram` | Import `insertMermaidDiagram` from `@gravity-ui/markdown-editor-mermaid-extension/markup` or the package root. |
+| `Mermaid`, `MermaidOptions`, `MermaidAction`, `MermaidEntitySharedState` from the editor's Mermaid extension | Import from `@gravity-ui/markdown-editor-yfm-mermaid-extension/wysiwyg` or the package root. |
+| `MermaidSpecs`, its options and node constants | Import from `@gravity-ui/markdown-editor-yfm-mermaid-extension/wysiwyg/specs`. |
+| `MarkupCommands.insertMermaidDiagram` | Import `insertMermaidDiagram` from `@gravity-ui/markdown-editor-yfm-mermaid-extension/markup` or the package root. |
 | `mermaidItemView`, `mermaidItemWysiwyg`, `mermaidItemMarkup`, `wMermaidItemData`, `mMermaidButton`, `mMermaidItemData` | Use `toolbarMermaidItem` as the complete preset item. For a custom button, `mermaidItemView` is available from the package root. |
 | `ActionName.mermaid` | Use the key assigned to the preset item, e.g. `'mermaid'`. |
 | `icons.mermaid`, `MermaidIcon` | Import `LogoMermaid` from `@gravity-ui/icons`. |

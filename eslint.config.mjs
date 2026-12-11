@@ -144,10 +144,10 @@ export default defineConfig(
         },
     },
     {
-        files: ['./packages/editor-mermaid-extension/**/*'],
+        files: ['./packages/editor-yfm-mermaid-extension/**/*'],
         languageOptions: {
             parserOptions: {
-                project: './packages/editor-mermaid-extension/tsconfig.json',
+                project: true,
                 tsconfigRootDir: import.meta.dirname,
             },
         },
@@ -155,7 +155,7 @@ export default defineConfig(
             'import/resolver': {
                 typescript: {
                     alwaysTryTypes: true,
-                    project: './packages/editor-mermaid-extension/tsconfig.json',
+                    project: './packages/editor-yfm-mermaid-extension/tsconfig.json',
                 },
             },
         },

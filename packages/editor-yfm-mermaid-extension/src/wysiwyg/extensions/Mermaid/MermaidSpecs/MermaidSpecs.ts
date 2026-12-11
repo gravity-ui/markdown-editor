@@ -48,4 +48,5 @@ const MermaidSpecsExtension: ExtensionAuto<MermaidSpecsOptions> = (builder) => {
         });
 };
 
-export const MermaidSpecs = Object.assign(MermaidSpecsExtension, MermaidConsts);
+export const MermaidSpecs: ExtensionAuto<MermaidSpecsOptions> & typeof MermaidConsts =
+    Object.assign(MermaidSpecsExtension, MermaidConsts);
