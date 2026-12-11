@@ -3,7 +3,6 @@ import {EditorView} from 'prosemirror-view';
 import {describe, expect, it, vi} from 'vitest';
 
 import {type ActionSpec, ExtensionsManager} from 'src/core';
-import {addMermaid} from 'src/extensions/additional/Mermaid/actions';
 import {addYfmHtmlBlock} from 'src/extensions/additional/YfmHtmlBlock/actions';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
 import {GapCursorSelection} from 'src/extensions/behavior/Cursor/GapCursorSelection';
@@ -42,7 +41,6 @@ const cursorActions: [string, ActionSpec, Record<string, unknown>?][] = [
     ['image widget', addImageWidget(deps, {needToSetDimensionsForUploadedImages: false})],
     ['file widget', addFileWidget(deps)],
     ['video', addVideo, {service: 'youtube', url: 'https://www.youtube.com/watch?v=some-video'}],
-    ['Mermaid', addMermaid],
     ['HTML block', addYfmHtmlBlock],
 ];
 const actions: typeof cursorActions = [

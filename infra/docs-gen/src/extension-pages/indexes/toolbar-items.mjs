@@ -4,12 +4,11 @@ import {dirname, join} from 'node:path';
 import ts from 'typescript';
 
 import {NOT_FOUND, NOT_RECOGNIZED} from '../markdown.mjs';
-import {resolveDeclaration} from '../symbols.mjs';
+import {resolveDeclaration, resolveString} from '../symbols.mjs';
 import {asFunction, objectProperty, unwrapExpression} from '../syntax.mjs';
 
 /** `<name>ItemView` holds the title, `<name>ItemWysiwyg` holds the action; some WYSIWYG items are spelled `Wisywig`. */
 const ITEM_NAME = /^(\w+)Item(View|Wysiwyg|Wisywig)$/;
-const KEYSET_FILE = 'en.json';
 
 /** Reads the i18n function and the key of `title: i18n.bind(null, '<key>')` or `title: () => i18n('<key>')`. */
 function titleCall(object) {
@@ -54,17 +53,27 @@ function actionName(object) {
     return name;
 }
 
-/** Reads the English keyset placed next to the module that declares the i18n function. */
-function keyset(index, i18n) {
+/** Reads a toolbar title from the English keyset next to the i18n module. */
+function keysetValue(index, {i18n, key}) {
     const declaration = resolveDeclaration(index.checker, i18n);
     if (!declaration) return null;
 
-    const file = join(dirname(declaration.getSourceFile().fileName), KEYSET_FILE);
+    const dir = dirname(declaration.getSourceFile().fileName);
+    const source = index.files.get(join(dir, 'en.ts'));
+    if (source) {
+        const dictionary = unwrapExpression(
+            source.statements.find(ts.isExportAssignment)?.expression,
+        );
+        if (!dictionary || !ts.isObjectLiteralExpression(dictionary)) return null;
+        return resolveString(index, objectProperty(dictionary, key)?.initializer);
+    }
+
+    const file = join(dir, 'en.json');
     if (!index.keysets.has(file)) {
         index.keysets.set(file, existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null);
     }
 
-    return index.keysets.get(file);
+    return index.keysets.get(file)?.[key];
 }
 
 /** Records the view and the WYSIWYG parts of toolbar items by item name. */
@@ -86,7 +95,7 @@ export function collectToolbarItem(node, {index}) {
 function titleText(index, title) {
     if (!title) return NOT_RECOGNIZED;
 
-    return keyset(index, title.i18n)?.[title.key] ?? NOT_FOUND;
+    return keysetValue(index, title) ?? NOT_FOUND;
 }
 
 /** Builds the toolbar titles of every action from the recorded item parts. */

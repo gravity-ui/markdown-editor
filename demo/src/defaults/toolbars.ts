@@ -3,8 +3,6 @@ import {
     ActionName as Action,
     ToolbarName as Toolbar,
     full,
-    mermaidItemView,
-    mermaidItemWysiwyg,
     yfmHtmlBlockItemView,
     yfmHtmlBlockItemWysiwyg,
 } from '@gravity-ui/markdown-editor/toolbars';
@@ -18,7 +16,9 @@ import {
     pageConstructorItemView,
     pageConstructorItemWysiwyg,
 } from '@gravity-ui/markdown-editor-page-constructor-extension/configs';
+import {toolbarMermaidItem} from '@gravity-ui/markdown-editor-yfm-mermaid-extension';
 
+const mermaid = 'mermaid';
 const pageConstructor = 'pageConstructor';
 
 export const playgroundToolbarsPreset: ToolbarsPreset = {
@@ -26,7 +26,7 @@ export const playgroundToolbarsPreset: ToolbarsPreset = {
         ...full.items,
         [Action.mathInline]: {view: latexInlineItemView, wysiwyg: latexInlineItemWysiwyg},
         [Action.mathBlock]: {view: latexBlockItemView, wysiwyg: latexBlockItemWysiwyg},
-        [Action.mermaid]: {view: mermaidItemView, wysiwyg: mermaidItemWysiwyg},
+        [mermaid]: toolbarMermaidItem,
         [pageConstructor]: {view: pageConstructorItemView, wysiwyg: pageConstructorItemWysiwyg},
         [Action.htmlBlock]: {view: yfmHtmlBlockItemView, wysiwyg: yfmHtmlBlockItemWysiwyg},
     },
@@ -37,7 +37,7 @@ export const playgroundToolbarsPreset: ToolbarsPreset = {
                 ...full.orders[Toolbar.wysiwygSlash].flat(),
                 Action.mathInline,
                 Action.mathBlock,
-                Action.mermaid,
+                mermaid,
                 pageConstructor,
                 Action.htmlBlock,
             ],

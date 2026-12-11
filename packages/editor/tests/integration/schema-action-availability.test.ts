@@ -14,7 +14,6 @@ import {BundlePreset} from 'src/bundle/wysiwyg-preset';
 import {bindActions} from 'src/core/utils/actions';
 import {LoggerFacet} from 'src/core/utils/logger';
 import {Math} from 'src/extensions/additional/Math';
-import {Mermaid} from 'src/extensions/additional/Mermaid';
 import {QuoteLink} from 'src/extensions/additional/QuoteLink';
 import {QuoteLinkWidgetDescriptor} from 'src/extensions/additional/QuoteLink/PlaceholderWidget/descriptor';
 import {QuoteLinkAttr, quoteLinkType} from 'src/extensions/additional/QuoteLink/QuoteLinkSpecs';
@@ -64,7 +63,6 @@ const {
                 searchPanel: false,
             })
             .use(Math, {loadRuntimeScript: () => {}})
-            .use(Mermaid, {loadRuntimeScript: () => {}})
             .use(YfmHtmlBlock, {})
             .use(QuoteLink)
             .use(Restricted),

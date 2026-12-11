@@ -87,7 +87,7 @@ See [Exporters](./core-exporters.md) for `getExporter`.
 
 Register the node or mark spec before its view. `addNodeView` and `addMarkView` throw immediately if the matching spec is missing or already has a view.
 
-See the [full example of the extension](https://github.com/gravity-ui/markdown-editor/tree/main/src/extensions/yfm/Mermaid/MermaidNodeView) for more details.
+See the [full example of the extension](https://github.com/gravity-ui/markdown-editor/tree/main/packages/editor-yfm-mermaid-extension/src/wysiwyg/extensions/Mermaid/MermaidNodeView) for more details.
 
 #### 3. Add Plugins
 

@@ -144,6 +144,24 @@ export default defineConfig(
         },
     },
     {
+        files: ['./packages/editor-yfm-mermaid-extension/**/*'],
+        languageOptions: {
+            parserOptions: {
+                project: true,
+                tsconfigRootDir: import.meta.dirname,
+            },
+        },
+        settings: {
+            'import/internal-regex': '^@gravity-ui/markdown-editor-yfm-mermaid-extension(?:/|$)',
+            'import/resolver': {
+                typescript: {
+                    alwaysTryTypes: true,
+                    project: './packages/editor-yfm-mermaid-extension/tsconfig.json',
+                },
+            },
+        },
+    },
+    {
         files: ['./packages/plugin-banner/**/*'],
         languageOptions: {
             parserOptions: {
