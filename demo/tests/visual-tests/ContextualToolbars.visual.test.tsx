@@ -162,6 +162,7 @@ test.describe('Contextual toolbar configuration', () => {
         await expect(editor.locators.contenteditable.locator('strong')).toHaveText(
             'Select this text',
         );
+        await editor.press('ControlOrMeta+a');
         await expect(editor.locators.toolbars.selection.getByRole('button')).toHaveAttribute(
             'aria-label',
             'Strikethrough',

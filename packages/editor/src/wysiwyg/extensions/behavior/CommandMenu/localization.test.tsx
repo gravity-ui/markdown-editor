@@ -107,7 +107,8 @@ function makeEditor(actions: CommandAction[]) {
     async function open() {
         await act(async () => {
             const {from, to} = view.state.selection;
-            view.someProp('handleTextInput', (handle) => handle(view, from, to, '/'));
+            const defaultInput = () => view.state.tr.insertText('/', from, to);
+            view.someProp('handleTextInput', (handle) => handle(view, from, to, '/', defaultInput));
         });
     }
 

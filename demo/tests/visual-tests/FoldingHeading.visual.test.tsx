@@ -31,7 +31,8 @@ test.describe('FoldingHeading', () => {
         await mount(
             <FoldingHeadingStories.FoldingHeading width={660} initial={`## ${title}\n\nText`} />,
         );
-        await editor.selectTextIn('h2');
+        await editor.getByTextInContenteditable(title).click();
+        await editor.press('ControlOrMeta+a');
         await editor.clickSelectionToolbarButton('Collapsed section');
         await expect(foldingHeading.heading(title)).toHaveAttribute('data-folded', 'false');
         await editor.assertSelectionToolbarButtonSelected('Collapsed section');
