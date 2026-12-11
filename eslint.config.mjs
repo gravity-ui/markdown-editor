@@ -15,11 +15,12 @@ export default defineConfig(
         files: ['./packages/editor-gpt-extension/**/*'],
         languageOptions: {
             parserOptions: {
-                project: './packages/editor-gpt-extension/tsconfig.json',
+                project: true,
                 tsconfigRootDir: import.meta.dirname,
             },
         },
         settings: {
+            'import/internal-regex': '^@gravity-ui/markdown-editor-gpt-extension(?:/|$)',
             'import/resolver': {
                 typescript: {
                     alwaysTryTypes: true,
