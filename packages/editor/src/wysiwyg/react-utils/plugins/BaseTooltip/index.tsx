@@ -77,6 +77,7 @@ export class BaseTooltipPluginView implements PluginView {
     private renderItem?: RendererItem;
     private selectionUpdate: object | null = null;
     private popupAnchor: HTMLElement | null = null;
+    private popupAnchorOnMouseDown?: HTMLElement | null;
 
     constructor(view: EditorView, options: BaseTooltipPluginOptions) {
         this.view = view;
@@ -85,6 +86,10 @@ export class BaseTooltipPluginView implements PluginView {
         this.nodeType = options.nodeType;
         this.popupPlacement = options.popupPlacement;
         this.disableHideOnEscapeKeyDown = options.disableHideOnEscapeKeyDown;
+        if (this.content) {
+            view.dom.addEventListener('mousedown', this.rememberPopupAnchor, true);
+            view.dom.addEventListener('click', this.normalizeSelectionAfterClick);
+        }
     }
 
     update(view: EditorView) {
@@ -95,6 +100,8 @@ export class BaseTooltipPluginView implements PluginView {
 
     destroy() {
         this.destroyed = true;
+        this.view.dom.removeEventListener('mousedown', this.rememberPopupAnchor, true);
+        this.view.dom.removeEventListener('click', this.normalizeSelectionAfterClick);
         this.selectionUpdate = null;
         this.stopTrackingViewFocus();
         this.renderItem?.remove();
@@ -273,6 +280,19 @@ export class BaseTooltipPluginView implements PluginView {
             ) : null,
         );
     }
+
+    private rememberPopupAnchor = (event: MouseEvent) => {
+        this.popupAnchorOnMouseDown = event.button === 0 ? this.popupAnchor : undefined;
+    };
+
+    private normalizeSelectionAfterClick = (event: MouseEvent) => {
+        const anchor = this.popupAnchorOnMouseDown;
+        this.popupAnchorOnMouseDown = undefined;
+        // The mouse press can open the popup before the click selects the block.
+        if (event.detail > 0 && anchor !== undefined && anchor !== this.popupAnchor) {
+            this.scheduleTextSelection();
+        }
+    };
 
     private scheduleTextSelection() {
         this.selectionUpdate = null;

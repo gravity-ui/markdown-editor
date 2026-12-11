@@ -36,7 +36,7 @@ beforeEach(() => {
             </Provider>,
         ),
     );
-    const image = editor.dom.querySelector('img');
+    const image = editor.dom.querySelector('img[src="img.png"]');
     const rightHandle = editor.dom.querySelector('.g-md-resizable__resizer-wrapper_right');
     if (!image || !rightHandle) throw new Error('Image or resize handle is missing');
     vi.spyOn(image, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 80));

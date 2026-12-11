@@ -94,7 +94,7 @@ class Image {
     }
 
     getElement(container?: Locator) {
-        return (container ?? this.image).locator('img');
+        return (container ? container.locator(this.image) : this.image).locator('img');
     }
 
     async startDrag() {

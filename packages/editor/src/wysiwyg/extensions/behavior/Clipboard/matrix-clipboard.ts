@@ -134,7 +134,10 @@ function pasteClipboardData(
     function pasteWithFiles(source: Slice, format?: DataTransferType) {
         let transformed = source;
         view.someProp('transformPasted', (transform) => {
-            transformed = inheritMatrixSliceOrigin(transformed, transform(transformed, view));
+            transformed = inheritMatrixSliceOrigin(
+                transformed,
+                transform(transformed, view, false),
+            );
         });
         // Keep plugin order and pass the chosen format to our own handler.
         const handled = view.someProp('handlePaste', (handler) =>

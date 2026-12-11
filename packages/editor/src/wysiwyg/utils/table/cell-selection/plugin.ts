@@ -234,21 +234,26 @@ export function tableCellSelectionPlugin(): Plugin<InputState> {
                 // https://github.com/ProseMirror/prosemirror-tables/blob/eb522f25959a1e4515a4ff5ce7e3a939f19c55e9/src/input.ts#L173-L249
                 mousedown(view, event) {
                     if (!view.composing) cancelComposition(view);
-                    if (
-                        !view.editable ||
-                        view.dragging ||
-                        event.button !== 0 ||
-                        event.ctrlKey ||
-                        event.metaKey
-                    )
-                        return false;
+                    if (!view.editable || view.dragging || event.button !== 0) return false;
                     const target = event.target;
-                    if (
-                        !(target instanceof Element) ||
-                        !view.dom.contains(target) ||
-                        target.closest('button, input, select, textarea, [contenteditable="false"]')
-                    )
-                        return false;
+                    if (!(target instanceof Element) || !view.dom.contains(target)) return false;
+                    const hasModifier = event.ctrlKey || event.metaKey;
+                    const control = target.closest('button, input, select, textarea');
+                    if (hasModifier || control || target.closest('[contenteditable="false"]')) {
+                        const selection = view.state.selection;
+                        if (
+                            !(selection instanceof TableCellSelection) ||
+                            !view.nodeDOM(selection.tablePos)?.contains(target)
+                        )
+                            return false;
+
+                        // ProseMirror selects draggable nodes on mouseup.
+                        return (
+                            !hasModifier ||
+                            Boolean(control) ||
+                            !isDraggableNodeAtEvent(view, event, target)
+                        );
+                    }
                     const start = cellAtEvent(view, event);
                     if (!start) return false;
                     dragCleanups.get(view)?.();
@@ -585,6 +590,18 @@ function selectionInCell(doc: Node, cellPos: number, cell: Node) {
     return textPos === undefined
         ? TableCellSelection.create(doc, cellPos)
         : TextSelection.create(doc, textPos);
+}
+
+function isDraggableNodeAtEvent(view: EditorView, event: MouseEvent, target: Element): boolean {
+    const pos = view.posAtCoords({left: event.clientX, top: event.clientY})?.inside ?? -1;
+    if (pos < 0) return false;
+
+    const node = view.state.doc.nodeAt(pos);
+    return Boolean(
+        node?.type.spec.draggable &&
+        NodeSelection.isSelectable(node) &&
+        view.nodeDOM(pos)?.contains(target),
+    );
 }
 
 // Adapted from cellUnderMouse: tries DOM positions first and scopes the table.

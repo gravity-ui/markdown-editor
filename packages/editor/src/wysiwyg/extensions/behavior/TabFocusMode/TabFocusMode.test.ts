@@ -143,6 +143,7 @@ describe('WYSIWYG Tab focus mode', () => {
         editor.dom.dispatchEvent(new CompositionEvent('compositionstart', {bubbles: true}));
 
         const event = dispatchKey(editor, {
+            isComposing: true,
             key: 'm',
             code: 'KeyM',
             keyCode: 77,

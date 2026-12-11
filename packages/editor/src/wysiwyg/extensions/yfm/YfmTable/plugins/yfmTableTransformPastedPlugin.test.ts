@@ -24,7 +24,7 @@ describe('YFM table paste transforms', () => {
             const view = createView(enabled);
             let slice = new Slice(Fragment.from(table()), 0, 0);
             view.someProp('transformPasted', (transform) => {
-                slice = transform(slice, view);
+                slice = transform(slice, view, false);
             });
             expect(slice.content.firstChild!.type.name).toBe(enabled ? 'yfm_table' : 'paragraph');
             expect(slice.content.firstChild!.textContent).toBe('A');
@@ -37,7 +37,7 @@ describe('YFM table paste transforms', () => {
         for (let index = 0; index < depth; index++) node = node.firstChild!;
         let slice = new Slice(Fragment.from(node), 0, 0);
         view.someProp('transformPasted', (transform) => {
-            slice = transform(slice, view);
+            slice = transform(slice, view, false);
         });
         expect(slice.content.firstChild!.type.name).toBe('paragraph');
         expect(slice.content.firstChild!.textContent).toBe('A');
@@ -51,7 +51,7 @@ describe('YFM table paste transforms', () => {
         const view = createView(true);
         let slice = new Slice(Fragment.from(table()), openStart, openEnd);
         view.someProp('transformPasted', (transform) => {
-            slice = transform(slice, view);
+            slice = transform(slice, view, false);
         });
         expect(slice.content.firstChild!.type.name).toBe('paragraph');
         expect(slice.openStart).toBe(0);
