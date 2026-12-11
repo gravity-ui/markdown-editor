@@ -1,7 +1,7 @@
-import {setBlockType} from '#pm/commands';
 import type {Command} from '#pm/state';
 import {findParentNodeOfType} from '#pm/utils';
 
+import {setAllowedBlockType} from '../../../utils/schema';
 import {toParagraph} from '../../base/BaseSchema';
 import {headingLevelAttr, headingType} from '../Heading/HeadingSpecs';
 
@@ -35,5 +35,5 @@ export const toHeading =
 
         attrs[headingLevelAttr] = level;
 
-        return setBlockType(headingType(state.schema), attrs)(state, dispatch);
+        return setAllowedBlockType(headingType(state.schema), attrs)(state, dispatch);
     };

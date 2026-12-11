@@ -1,10 +1,10 @@
+import isFunction from 'es-toolkit/compat/isFunction';
 import {Fragment, type Node, type Schema, Slice} from 'prosemirror-model';
 import {Plugin} from 'prosemirror-state';
 import {dropPoint} from 'prosemirror-transform';
 import type {EditorView} from 'prosemirror-view';
 
 import {type ExtensionAuto, getLoggerFromState} from '../../../../core';
-import {isFunction} from '../../../../lodash';
 import type {FileUploadHandler, UploadSuccessItem} from '../../../../utils';
 import {clipboardUtils} from '../../../behavior/Clipboard';
 import {imageType} from '../../../markdown';

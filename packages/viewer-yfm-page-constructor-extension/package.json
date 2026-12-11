@@ -1,6 +1,6 @@
 {
   "name": "@gravity-ui/markdown-viewer-yfm-page-constructor-extension",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Diplodoc Page Constructor extension for @gravity-ui/markdown-viewer",
   "license": "MIT",
   "repository": {
@@ -72,10 +72,10 @@
     "vitest": "catalog:testing"
   },
   "peerDependencies": {
-    "@diplodoc/page-constructor-extension": "^0.13.3",
+    "@diplodoc/page-constructor-extension": "^1.1.0",
     "@gravity-ui/markdown-viewer": "^0.1.0",
-    "@gravity-ui/page-constructor": "^7.21.0",
-    "@gravity-ui/uikit": "^7.39.0",
+    "@gravity-ui/page-constructor": "^9.0.0",
+    "@gravity-ui/uikit": "^8.3.0",
     "react": "^18.0.0 || ^19.0.0"
   },
   "sideEffects": false

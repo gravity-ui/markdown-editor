@@ -45,7 +45,9 @@ describe('table matrix format conversion', () => {
                     attrs: {alignment: {default: 'center'}, shade: {default: 'red'}},
                     toDOM: ({attrs}) => [
                         'th',
-                        {style: `text-align:${attrs.alignment};background-color:${attrs.shade}`},
+                        {
+                            style: `text-align:${attrs.alignment};vertical-align:baseline;background-color:${attrs.shade}`,
+                        },
                         0,
                     ],
                 },
@@ -76,9 +78,20 @@ describe('table matrix format conversion', () => {
         );
         expect(yfm?.table.attrs['data-header-rows']).toBe(1);
         expect(yfm?.table.firstChild?.firstChild?.firstChild?.attrs).toMatchObject({
-            'data-cell-align': 'cell-align-top-center',
+            'data-halign': 'center',
+            'data-valign': null,
             'data-bg': 'red',
         });
+
+        const target = markupParser.parse('#|\n||::{valign="bottom"} Target ||\n|#').child(0);
+        const pasted = createMatrixCell(foreign, yfmTableMatrix, {
+            source: source.cells[0],
+            contributions: source.cells,
+            origin: source,
+            rect: source.cells[0].rect,
+            target: {table: target, cell: target.child(0).child(0).child(0)},
+        });
+        expect(pasted?.attrs).toMatchObject({'data-halign': 'center', 'data-valign': 'bottom'});
     });
 
     it('should refuse a table when the schema has no table cell type', () => {
@@ -273,9 +286,10 @@ describe('table matrix format conversion', () => {
 
             const result = createMatrixTable(schema, yfmTableMatrix, source);
 
-            expect(result?.table.firstChild?.firstChild?.firstChild?.attrs['data-cell-align']).toBe(
-                'cell-align-top-left',
-            );
+            expect(result?.table.firstChild?.firstChild?.firstChild?.attrs).toMatchObject({
+                'data-halign': 'start',
+                'data-valign': null,
+            });
         },
     );
 });

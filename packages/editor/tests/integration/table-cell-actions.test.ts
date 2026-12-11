@@ -17,7 +17,9 @@ import {Table} from 'src/extensions/markdown/Table';
 import {createTableAction} from 'src/extensions/markdown/Table/actions/tableActions';
 import {addImageWidget} from 'src/extensions/yfm/ImgSize/ImageWidget/actions';
 import {addImage as addSizedImage} from 'src/extensions/yfm/ImgSize/actions';
+import {VideoSpecs} from 'src/extensions/yfm/Video/VideoSpecs';
 import {addVideo} from 'src/extensions/yfm/Video/actions';
+import {YfmFileSpecs} from 'src/extensions/yfm/YfmFile/YfmFileSpecs';
 import {addFileWidget} from 'src/extensions/yfm/YfmFile/YfmFileWidget/actions';
 import {YfmTable} from 'src/extensions/yfm/YfmTable';
 import {createYfmTable} from 'src/extensions/yfm/YfmTable/actions';
@@ -31,6 +33,8 @@ const deps = new ExtensionsManager({
             .use(Table)
             .use(YfmTable, {})
             .use(ImageSpecs)
+            .use(VideoSpecs, {})
+            .use(YfmFileSpecs)
             .use(LinkSpecs),
 }).buildDeps();
 const cursorActions: [string, ActionSpec, Record<string, unknown>?][] = [

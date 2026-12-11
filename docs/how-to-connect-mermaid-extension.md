@@ -6,8 +6,8 @@ To integrate the Mermaid extension in your editor, you will use the specified ve
 
 First to integrate this extension, you need to use the following versions of the packages:
 
-- @gravity-ui/markdown-editor version 15.48.0 or higher
-- @diplodoc/mermaid-extension version 1.2.3 or higher
+- `@gravity-ui/markdown-editor@^16`
+- `@diplodoc/mermaid-extension@^3.0.0`
 
 ## Usage
 
@@ -16,8 +16,8 @@ First to integrate this extension, you need to use the following versions of the
 First, ensure that you have all the necessary packages installed. You can use npm or yarn to add them to your project:
 
 ```bash
-npm install @gravity-ui/markdown-editor@^15.48.0
-npm install @diplodoc/mermaid-extension@^1.2.3
+npm install @gravity-ui/markdown-editor@^16
+npm install @diplodoc/mermaid-extension@^3.0.0
 ```
 
 

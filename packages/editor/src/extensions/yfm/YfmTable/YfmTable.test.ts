@@ -1,3 +1,6 @@
+import yfmTable from '@diplodoc/transform/plugins/table';
+import MarkdownIt from 'markdown-it';
+import {DOMSerializer} from 'prosemirror-model';
 import {EditorState} from 'prosemirror-state';
 import {builders} from 'prosemirror-test-builder';
 import {EditorView} from 'prosemirror-view';
@@ -7,15 +10,20 @@ import {describe, expect, it} from 'vitest';
 import {dispatchPasteEvent} from '../../../../tests/dispatch-event';
 import {parseDOM} from '../../../../tests/parse-dom';
 import {createMarkupChecker} from '../../../../tests/sameMarkup';
-import {ExtensionsManager} from '../../../core';
+import {ExtensionsManager, WysiwygEditor} from '../../../core';
+import {ReactRenderStorage} from '../../../modules/react-renderer';
 import {appendColumn, appendRow} from '../../../table-utils';
 import {TableDesc} from '../../../table-utils/table-desc';
 import {BaseNode, BaseSchemaSpecs} from '../../base/specs';
+import {ReactRendererExtension} from '../../behavior/ReactRenderer';
 import {BlockquoteSpecs, blockquoteNodeName} from '../../markdown/Blockquote/BlockquoteSpecs';
+import {CodeSpecs} from '../../markdown/Code/CodeSpecs';
 
 import {YfmTableNode, YfmTableSpecs} from './YfmTableSpecs';
 import {YfmTableAttr} from './const';
 import {fixPastedTableBodies, unpackSingleCellTable} from './paste';
+
+import {YfmTable} from './index';
 
 const {
     schema,
@@ -38,9 +46,29 @@ const {doc, p, bq, table, tbody, tr, td} = builders<
     td: {nodeType: YfmTableNode.Cell},
 });
 
-const {same} = createMarkupChecker({parser, serializer});
+const {parse, same} = createMarkupChecker({parser, serializer});
 
 describe('YfmTable extension', () => {
+    it('should render the alignment attribute on a cell spanning two rows', () => {
+        const editor = new WysiwygEditor({
+            initialContent:
+                '#|\n||::{align="bottom-right" halign="end" valign="top"} A | B ||\n|| ^ | C ||\n|#',
+            extensions: (builder) =>
+                builder
+                    .use(BaseSchemaSpecs, {})
+                    .use(ReactRendererExtension, new ReactRenderStorage())
+                    .use(YfmTable, {}),
+        });
+        try {
+            const cell = editor.dom.querySelector('td[rowspan="2"]');
+            expect(cell?.hasAttribute('data-cell-align')).toBe(false);
+            expect(cell?.getAttribute('data-halign')).toBe('end');
+            expect(cell?.getAttribute('data-valign')).toBe('top');
+        } finally {
+            editor.destroy();
+        }
+    });
+
     it('should parse yfm-table', () => {
         const markup = `
 #|
@@ -78,6 +106,22 @@ Text 4
             ),
         );
     });
+
+    it.each([
+        {options: {}, count: 2},
+        {options: {table_ignoreSplittersInInlineCode: false}, count: 3},
+    ])(
+        'should parse inline code with a pipe into $count cells for $options',
+        ({options, count}) => {
+            const {markupParser} = new ExtensionsManager({
+                extensions: (builder) =>
+                    builder.use(BaseSchemaSpecs, {}).use(CodeSpecs).use(YfmTableSpecs, options),
+            }).buildDeps();
+            const tableDoc = markupParser.parse('#|\n|| A | `B|C` ||\n|#');
+
+            expect(tableDoc.child(0).child(0).child(0).childCount).toBe(count);
+        },
+    );
 
     it('should parse nested yfm-table', () => {
         const markup = `
@@ -149,18 +193,11 @@ nested table
         );
     });
 
-    it.each([
-        ['align="right" bgcolor="red"', 'cell-align-top-right', 'red'],
-        ['style="text-align:center;vertical-align:bottom;background-color:red"', null, 'red'],
-        [
-            'cell-align="cell-align-bottom-right" data-bg="blue-100"',
-            'cell-align-bottom-right',
-            null,
-        ],
-    ])('should parse external HTML cell attributes %s', (attrs, align, background) => {
-        expectPastedCell(attrs, {
-            [YfmTableAttr.CellAlign]: align,
-            [YfmTableAttr.CellBg]: background,
+    it('should read an old cell alignment and a native background from HTML', () => {
+        expectPastedCell('cell-align="cell-align-bottom-right" data-bg="blue"', {
+            [YfmTableAttr.CellHAlign]: 'end',
+            [YfmTableAttr.CellVAlign]: 'bottom',
+            [YfmTableAttr.CellBg]: 'blue',
         });
     });
 
@@ -190,20 +227,31 @@ nested table
     });
 
     it.each([
-        ['valign="bottom"', 'cell-align-bottom-left'],
-        ['style="vertical-align: middle"', 'cell-align-center'],
-        ['align="center" valign="middle"', 'cell-align-center'],
-        ['align="right" valign="middle"', null],
-        ['align="justify"', null],
-        ['data-cell-align="two classes"', null],
-        [
-            'align="left" valign="bottom" style="text-align: right; vertical-align: top"',
-            'cell-align-top-right',
-        ],
-        ['data-cell-align="cell-align-center" style="text-align: right"', 'cell-align-center'],
-    ])('should map HTML alignment %s to a supported YFM value', (attrs, align) => {
-        expectPastedCell(attrs, {[YfmTableAttr.CellAlign]: align});
-    });
+        ['valign="bottom"', null, 'bottom'],
+        ['style="vertical-align: middle"', null, 'center'],
+        ['align="right" valign="middle"', 'end', 'center'],
+        ['align="justify"', null, null],
+        ['align="center"', 'center', null],
+        ['data-cell-align="two classes"', null, null],
+        ['data-cell-align="cell-align-center" style="text-align:right"', 'center', 'center'],
+        ['align="left" valign="bottom" style="text-align: end; vertical-align: top"', 'end', 'top'],
+        ['data-halign="start" style="text-align: right"', 'start', null],
+        ['data-halign="center" data-valign="top"', 'center', 'top'],
+        ['class="cell-align-center" data-halign="end"', 'end', 'center'],
+        ['class="cell-align-top-left" style="text-align:right"', 'end', 'top'],
+        ['data-halign="" data-valign="invalid" align="right" valign="bottom"', 'end', 'bottom'],
+        ['cell-align=" CELL-ALIGN-TOP-RIGHT "', 'end', 'top'],
+        ['data-cell-align="cell-align-center" data-valign="bottom"', 'center', 'bottom'],
+        ['cell-align="cell-align-middle-right"', null, null],
+    ] as const)(
+        'should read the horizontal and vertical HTML axes from %s',
+        (attrs, halign, valign) => {
+            expectPastedCell(attrs, {
+                [YfmTableAttr.CellHAlign]: halign,
+                [YfmTableAttr.CellVAlign]: valign,
+            });
+        },
+    );
 
     it.each([
         ['0', 0],
@@ -258,7 +306,8 @@ nested table
             [YfmTableAttr.Colspan]: '2',
             [YfmTableAttr.Rowspan]: '2',
             [YfmTableAttr.CellBg]: 'red',
-            [YfmTableAttr.CellAlign]: 'cell-align-bottom-right',
+            [YfmTableAttr.CellHAlign]: 'end',
+            [YfmTableAttr.CellVAlign]: 'bottom',
         };
         parseDOM(
             schema,
@@ -845,49 +894,65 @@ nested table
         );
     });
 
-    it.each([
-        ['cell-align-top-left', 'top-left'],
-        ['cell-align-top-center', 'top-center'],
-        ['cell-align-top-right', 'top-right'],
-        ['cell-align-center', 'center'],
-        ['cell-align-bottom-left', 'bottom-left'],
-        ['cell-align-bottom-center', 'bottom-center'],
-        ['cell-align-bottom-right', 'bottom-right'],
-    ])('should serialize %s as a cell attribute when enabled', (cellAlign, align) => {
-        const {markupParser: tableParser, serializer: tableSerializer} = new ExtensionsManager({
-            extensions: (builder) =>
-                builder.use(BaseSchemaSpecs, {}).use(YfmTableSpecs, {newCellAlignSyntax: true}),
-        }).buildDeps();
-        const tableDoc = doc(
-            table(tbody(tr(td({[YfmTableAttr.CellAlign]: cellAlign}, p('Cell'))))),
-        );
-        const expected = `#|\n||::{align="${align}"}\n\nCell\n\n||\n|#\n\n`;
-
-        expect(tableSerializer.serialize(tableDoc)).toBe(expected);
-        expect(tableParser.parse(expected)).toMatchNodeJson(tableDoc);
-    });
-
-    it.each([{}, {newCellAlignSyntax: false}])(
-        'should keep legacy alignment serialization with options %j',
-        (options) => {
-            const {serializer: tableSerializer} = new ExtensionsManager({
-                extensions: (builder) =>
-                    builder.use(BaseSchemaSpecs, {}).use(YfmTableSpecs, options),
-            }).buildDeps();
-            const tableDoc = doc(
-                table(tbody(tr(td({[YfmTableAttr.CellAlign]: 'cell-align-center'}, p('Cell'))))),
-            );
-            const expected = '#|\n||\n\nCell\n\n{.cell-align-center}\n||\n|#\n\n';
-
-            expect(tableSerializer.serialize(tableDoc)).toBe(expected);
+    it.each(['halign="start"', 'valign="bottom"', 'halign="end" valign="center"'])(
+        'should preserve %s through two Markdown saves',
+        (attrs) => {
+            const markup = `#|\n||::{${attrs}}\n\nCell\n\n||\n|#\n\n`;
+            const saved = serializer.serialize(parser.parse(markup));
+            expect(saved).toBe(markup);
+            expect(serializer.serialize(parser.parse(saved))).toBe(markup);
         },
     );
 
+    it.each([
+        ['align="top-left"', 'start', 'top'],
+        ['align="top-center"', 'center', 'top'],
+        ['align="top-right"', 'end', 'top'],
+        ['align="center"', 'center', 'center'],
+        ['align="middle-left"', 'start', 'center'],
+        ['align="middle-center"', 'center', 'center'],
+        ['align="middle-right"', 'end', 'center'],
+        ['align="bottom-left"', 'start', 'bottom'],
+        ['align="bottom-center"', 'center', 'bottom'],
+        ['align="bottom-right"', 'end', 'bottom'],
+        ['align="top-right" valign="bottom"', 'end', 'bottom'],
+        ['align="bottom-left" halign="end"', 'end', 'bottom'],
+    ])('should migrate %s to independent axes on save', (attrs, halign, valign) => {
+        const input = `#|\n||::{${attrs}}\n\nCell\n\n||\n|#\n\n`;
+        const expected = input.replace(attrs, `halign="${halign}" valign="${valign}"`);
+        const saved = serializer.serialize(parser.parse(input));
+        expect(saved).toBe(expected);
+        expect(serializer.serialize(parser.parse(saved))).toBe(saved);
+    });
+
+    it('should keep a supported alignment class when the Markdown align value is unknown', () => {
+        const input = '#|\n||::{align="unknown"} Cell {.cell-align-top-right} ||\n|#';
+        const expected = parser.parse('#|\n||::{halign="end" valign="top"} Cell ||\n|#');
+        expect(parser.parse(input)).toMatchNodeJson(expected);
+    });
+
+    it('should ignore an unknown cell alignment in Markdown', () => {
+        const input = '#|\n||::{align="middle-justify"} Cell ||\n|#';
+        const expected = parser.parse('#|\n|| Cell ||\n|#');
+        expect(parser.parse(input)).toMatchNodeJson(expected);
+    });
+
+    it('should render and save a cell from legacy JSON with the new axes', () => {
+        const cell = schema.nodeFromJSON({
+            type: YfmTableNode.Cell,
+            attrs: {'data-cell-align': 'cell-align-bottom-right'},
+            content: [p('Cell').toJSON()],
+        });
+        const element = DOMSerializer.fromSchema(schema).serializeNode(cell) as HTMLElement;
+        expect(element.getAttribute('data-halign')).toBe('end');
+        expect(element.getAttribute('data-valign')).toBe('bottom');
+        expect(element.hasAttribute('data-cell-align')).toBe(false);
+
+        const saved = serializer.serialize(doc(table(tbody(tr(cell)))));
+        expect(saved).toBe('#|\n||::{halign="end" valign="bottom"}\n\nCell\n\n||\n|#\n\n');
+    });
+
     it('should serialize alignment and background in the same cell attributes', () => {
-        const {markupParser: tableParser, serializer: tableSerializer} = new ExtensionsManager({
-            extensions: (builder) =>
-                builder.use(BaseSchemaSpecs, {}).use(YfmTableSpecs, {newCellAlignSyntax: true}),
-        }).buildDeps();
         const tableDoc = doc(
             table(
                 tbody(
@@ -895,14 +960,16 @@ nested table
                         td(
                             {
                                 [YfmTableAttr.CellBg]: 'info',
-                                [YfmTableAttr.CellAlign]: 'cell-align-center',
+                                [YfmTableAttr.CellHAlign]: 'center',
+                                [YfmTableAttr.CellVAlign]: 'center',
                             },
                             p('First'),
                         ),
                         td(
                             {
                                 [YfmTableAttr.CellBg]: 'warning',
-                                [YfmTableAttr.CellAlign]: 'cell-align-bottom-right',
+                                [YfmTableAttr.CellHAlign]: 'end',
+                                [YfmTableAttr.CellVAlign]: 'bottom',
                             },
                             p('Second'),
                         ),
@@ -912,11 +979,11 @@ nested table
         );
         const expected = dd`
             #|
-            ||::{bg="info" align="center"}
+            ||::{bg="info" halign="center" valign="center"}
 
             First
 
-            |::{bg="warning" align="bottom-right"}
+            |::{bg="warning" halign="end" valign="bottom"}
 
             Second
 
@@ -926,15 +993,10 @@ nested table
 
             `;
 
-        expect(tableSerializer.serialize(tableDoc)).toBe(expected);
-        expect(tableParser.parse(expected)).toMatchNodeJson(tableDoc);
+        same(expected, tableDoc);
     });
 
     it('should place cell attributes after a leading rowspan marker', () => {
-        const {markupParser: tableParser, serializer: tableSerializer} = new ExtensionsManager({
-            extensions: (builder) =>
-                builder.use(BaseSchemaSpecs, {}).use(YfmTableSpecs, {newCellAlignSyntax: true}),
-        }).buildDeps();
         const tableDoc = doc(
             table(
                 tbody(
@@ -943,7 +1005,8 @@ nested table
                         td(
                             {
                                 [YfmTableAttr.CellBg]: 'warning',
-                                [YfmTableAttr.CellAlign]: 'cell-align-bottom-right',
+                                [YfmTableAttr.CellHAlign]: 'end',
+                                [YfmTableAttr.CellVAlign]: 'bottom',
                             },
                             p('Second'),
                         ),
@@ -964,7 +1027,7 @@ nested table
             ||
             ||
 
-            ^|::{bg="warning" align="bottom-right"}
+            ^|::{bg="warning" halign="end" valign="bottom"}
 
             Second
 
@@ -974,8 +1037,7 @@ nested table
 
             `;
 
-        expect(tableSerializer.serialize(tableDoc)).toBe(expected);
-        expect(tableParser.parse(expected)).toMatchNodeJson(tableDoc);
+        same(expected, tableDoc);
     });
 
     it.each([
@@ -984,7 +1046,7 @@ nested table
             content: bq(p('Cell')),
             expectedMarkup: dd`
                 #|
-                ||::{align="center"}
+                ||::{halign="center" valign="center"}
 
                 > Cell
 
@@ -999,7 +1061,7 @@ nested table
             content: table(tbody(tr(td(p('Cell'))))),
             expectedMarkup: dd`
                 #|
-                ||::{align="center"}
+                ||::{halign="center" valign="center"}
 
                 #|
                 ||
@@ -1018,19 +1080,23 @@ nested table
     ])(
         'should serialize and parse alignment in cells containing $name',
         ({content, expectedMarkup}) => {
-            const {markupParser: tableParser, serializer: tableSerializer} = new ExtensionsManager({
-                extensions: (builder) =>
-                    builder
-                        .use(BaseSchemaSpecs, {})
-                        .use(BlockquoteSpecs)
-                        .use(YfmTableSpecs, {newCellAlignSyntax: true}),
-            }).buildDeps();
             const expectedDoc = doc(
-                table(tbody(tr(td({[YfmTableAttr.CellAlign]: 'cell-align-center'}, content)))),
+                table(
+                    tbody(
+                        tr(
+                            td(
+                                {
+                                    [YfmTableAttr.CellHAlign]: 'center',
+                                    [YfmTableAttr.CellVAlign]: 'center',
+                                },
+                                content,
+                            ),
+                        ),
+                    ),
+                ),
             );
 
-            expect(tableSerializer.serialize(expectedDoc)).toBe(expectedMarkup);
-            expect(tableParser.parse(expectedMarkup)).toMatchNodeJson(expectedDoc);
+            same(expectedMarkup, expectedDoc);
         },
     );
 
@@ -1039,9 +1105,7 @@ nested table
         (preserveEmptyRows) => {
             const {markupParser: tableParser, serializer: tableSerializer} = new ExtensionsManager({
                 extensions: (builder) =>
-                    builder
-                        .use(BaseSchemaSpecs, {preserveEmptyRows})
-                        .use(YfmTableSpecs, {newCellAlignSyntax: true}),
+                    builder.use(BaseSchemaSpecs, {preserveEmptyRows}).use(YfmTableSpecs, {}),
             }).buildDeps();
             const markup = dd`
             #|
@@ -1066,7 +1130,8 @@ nested table
                             td(
                                 {
                                     [YfmTableAttr.Rowspan]: '2',
-                                    [YfmTableAttr.CellAlign]: 'cell-align-center',
+                                    [YfmTableAttr.CellHAlign]: 'center',
+                                    [YfmTableAttr.CellVAlign]: 'center',
                                 },
                                 p('Cell 1'),
                             ),
@@ -1074,7 +1139,10 @@ nested table
                         ),
                         tr(
                             td(
-                                {[YfmTableAttr.CellAlign]: 'cell-align-center'},
+                                {
+                                    [YfmTableAttr.CellHAlign]: 'center',
+                                    [YfmTableAttr.CellVAlign]: 'center',
+                                },
                                 p('Cell 100000000000'),
                             ),
                         ),
@@ -1083,7 +1151,7 @@ nested table
             );
             const expectedMarkup = dd`
                 #|
-                ||::{align="center"}
+                ||::{halign="center" valign="center"}
 
                 Cell 1
 
@@ -1094,7 +1162,7 @@ nested table
                 ||
                 ||
 
-                ^|::{align="center"}
+                ^|::{halign="center" valign="center"}
 
                 Cell 100000000000
 
@@ -1119,7 +1187,7 @@ nested table
                     builder
                         .use(BaseSchemaSpecs, {preserveEmptyRows: true})
                         .use(BlockquoteSpecs)
-                        .use(YfmTableSpecs, {newCellAlignSyntax: true}),
+                        .use(YfmTableSpecs, {}),
             }).buildDeps();
             const markup = dd`
             #|
@@ -1132,7 +1200,16 @@ nested table
         `;
             const tableNode = table(
                 tbody(
-                    tr(td({[YfmTableAttr.CellAlign]: 'cell-align-center'}, p('Cell'), p('\u00a0'))),
+                    tr(
+                        td(
+                            {
+                                [YfmTableAttr.CellHAlign]: 'center',
+                                [YfmTableAttr.CellVAlign]: 'center',
+                            },
+                            p('Cell'),
+                            p('\u00a0'),
+                        ),
+                    ),
                 ),
             );
             const expectedDoc = doc(blockquote ? bq(tableNode) : tableNode);
@@ -1140,7 +1217,7 @@ nested table
                 ? dd`
                     >\u0020
                     > #|
-                    > ||::{align="center"}
+                    > ||::{halign="center" valign="center"}
                     >\u0020
                     > Cell
                     >
@@ -1153,7 +1230,7 @@ nested table
                     `
                 : dd`
                     #|
-                    ||::{align="center"}
+                    ||::{halign="center" valign="center"}
 
                     Cell
 
@@ -1173,7 +1250,17 @@ nested table
         },
     );
 
-    it('should preserve cell-align', () => {
+    it('should read a legacy alignment between other token classes', () => {
+        const tokens = new MarkdownIt().use(yfmTable, {}).parse('#|\n|| A ||\n|#', {});
+        const cell = tokens.find((token) => token.type === 'yfm_td_open');
+        cell?.attrSet('class', 'first\tcell-align-bottom-right\nlast');
+
+        expect(serializer.serialize(parser.parse(tokens))).toContain(
+            '::{halign="end" valign="bottom"}',
+        );
+    });
+
+    it('should read a legacy alignment on a separate line', () => {
         const markup = `
 #|
 ||
@@ -1186,14 +1273,17 @@ cell11
 
 `.trimStart();
 
-        same(
+        parse(
             markup,
             doc(
                 table(
                     tbody(
                         tr(
                             td(
-                                {[YfmTableAttr.CellAlign]: 'cell-align-bottom-right'},
+                                {
+                                    [YfmTableAttr.CellHAlign]: 'end',
+                                    [YfmTableAttr.CellVAlign]: 'bottom',
+                                },
                                 p('cell11'),
                                 p(''),
                             ),

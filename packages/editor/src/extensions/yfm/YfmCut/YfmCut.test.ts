@@ -63,6 +63,16 @@ const {doc, p, i, bq, img, cut, cutTitle, cutContent} = builders<
 const {same} = createMarkupChecker({parser, serializer});
 
 describe('YfmCut extension', () => {
+    it.each(['Title', ''])('should preserve an empty legacy cut with title "%s"', (title) => {
+        const markdown = `{% cut "${title}" %}\n\n{% endcut %}`;
+        const firstSave = serializer.serialize(parser.parse(markdown));
+        const reopened = parser.parse(firstSave);
+
+        expect(firstSave).toBe(markdown);
+        expect(reopened.firstChild?.type.name).toBe(CutNode.Cut);
+        expect(serializer.serialize(reopened)).toBe(markdown);
+    });
+
     it('should parse yfm-cut', () => {
         const markup = dd`
         {% cut "cut title" %}

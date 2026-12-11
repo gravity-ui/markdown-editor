@@ -3,6 +3,7 @@ import {SharedStateKey, generateEntityId, get$Cursor, pType} from '@gravity-ui/m
 import type {Command} from '@gravity-ui/markdown-editor/pm/state';
 
 import {YfmPageConstructorConsts} from './YfmPageConstructorSpecs/const';
+import {allowsBlockAtCursor} from './schema';
 import type {YfmPageConstructorEntitySharedState} from './types';
 
 const defaultYfmPageConstructorContent = [
@@ -15,12 +16,16 @@ const defaultYfmPageConstructorContent = [
 const createYfmPageConstructor: Command = (state, dispatch) => {
     const $cursor = get$Cursor(state.selection);
 
-    if ($cursor?.parent.type !== pType(state.schema)) {
+    const type = YfmPageConstructorConsts.nodeType(state.schema);
+    if (
+        $cursor?.parent.type !== pType(state.schema) ||
+        !allowsBlockAtCursor(state.selection, type)
+    ) {
         return false;
     }
 
     const newEntityId = generateEntityId(YfmPageConstructorConsts.NodeName);
-    const node = YfmPageConstructorConsts.nodeType(state.schema).create({
+    const node = type.create({
         [YfmPageConstructorConsts.NodeAttrs.content]: defaultYfmPageConstructorContent,
         [YfmPageConstructorConsts.NodeAttrs.EntityId]: newEntityId,
     });

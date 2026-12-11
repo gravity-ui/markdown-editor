@@ -7,6 +7,7 @@ type LinkObject = {
     link: string;
 };
 
+/** @deprecated Will be removed in the next major version. */
 export function buildLinkObject(elem: Element): LinkObject | null {
     let obj: LinkObject | null = null;
 

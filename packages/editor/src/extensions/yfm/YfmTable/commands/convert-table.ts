@@ -2,12 +2,19 @@ import type {Node} from 'prosemirror-model';
 import type {Command} from 'prosemirror-state';
 
 import {pType} from '../../../base/BaseSchema';
+import {CellAlign, TableAttrs} from '../../../markdown/Table/const';
 import {
     findTableCells as findMdTableCells,
     findTableRows as findMdTableRows,
     findParentTable as findParentMdTable,
 } from '../../../markdown/Table/helpers';
+import {YfmTableAttr} from '../const';
 import {yfmTableBodyType, yfmTableCellType, yfmTableRowType, yfmTableType} from '../utils';
+
+const horizontalAlignments = new Map([
+    [CellAlign.Center, 'center'],
+    [CellAlign.Right, 'end'],
+]);
 
 export const convertToYfmTable: Command = (state, dispatch) => {
     const mdTable = findParentMdTable(state);
@@ -27,7 +34,11 @@ export const convertToYfmTable: Command = (state, dispatch) => {
             for (const cell of mdRowCells) {
                 yfmTableCellNodes.push(
                     yfmTableCellType(schema).create(
-                        null,
+                        {
+                            [YfmTableAttr.CellHAlign]:
+                                horizontalAlignments.get(cell.node.attrs[TableAttrs.CellAlign]) ??
+                                null,
+                        },
                         pType(schema).create(null, cell.node.content),
                     ),
                 );

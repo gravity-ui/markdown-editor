@@ -1,6 +1,6 @@
 import {isFilesFromHtml, isFilesOnly} from '../../../utils';
 
-export {uniqueId} from '../../../lodash';
+export {default as uniqueId} from 'es-toolkit/compat/uniqueId';
 export {isImageFile} from '../../../utils/clipboard';
 
 export async function getImageDimensions(imgFile: File) {

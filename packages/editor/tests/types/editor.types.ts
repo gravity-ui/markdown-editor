@@ -18,7 +18,12 @@ export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEdit
 }
 
 export function shouldKeepNestedOptions(logger: Public.Logger2.ILogger) {
-    const md: Public.MarkdownEditorMdOptions = {html: true, breaks: false, linkifyTlds: ['com']};
+    const md: Public.MarkdownEditorMdOptions = {
+        html: true,
+        breaks: false,
+        fuzzyLink: false,
+        linkifyTlds: ['com'],
+    };
     const initial: Public.MarkdownEditorInitialOptions = {
         mode: 'markup',
         markup: '',
@@ -211,10 +216,7 @@ export function shouldKeepViewAndContextTypes(
         autofocus: false,
         enableSubmitInPreview: true,
         hidePreviewAfterSubmit: false,
-        markupToolbarConfig: [],
-        wysiwygToolbarConfig: [],
-        markupHiddenActionsConfig: [],
-        wysiwygHiddenActionsConfig: [],
+        toolbarsPreset: {items: {}, orders: {}},
     };
     const provider: ComponentProps<typeof Public.MarkdownEditorProvider> = {value: editor};
     provider.value = null;
@@ -229,8 +231,43 @@ export function shouldKeepViewAndContextTypes(
     return {props, provider, hook, missingSticky, invalidRef};
 }
 
-export function shouldKeepToolbarExportTypes(api: typeof Public) {
-    const markup: typeof Public.mBoldItemData = api.markupToolbarConfigs.mBoldItemData;
-    const wysiwyg: typeof Public.wBoldItemData = api.wysiwygToolbarConfigs.wBoldItemData;
-    return {markup, wysiwyg};
+export function shouldRejectLegacyToolbarConfigs(
+    editor: Public.MarkdownEditorInstance,
+    api: typeof Public,
+) {
+    const props: ComponentProps<typeof Public.MarkdownEditorView> = {
+        editor,
+        stickyToolbar: false,
+        // @ts-expect-error Toolbars are configured only through toolbarsPreset.
+        wysiwygToolbarConfig: [],
+    };
+    // @ts-expect-error The legacy toolbar configs are not exported.
+    const configs = api.wysiwygToolbarConfigs;
+    return {props, configs};
+}
+
+export function shouldAcceptUnthemedToolbarViews(
+    types: typeof Public.ToolbarDataType,
+    type: Public.ToolbarDataType,
+    icon: Public.ToolbarIconData,
+) {
+    const list: Public.ToolbarItemView = {type: types.ListButton, title: 'List', icon};
+    const dynamic: Public.ToolbarItemView = {type, title: 'Action', icon};
+    return {list, dynamic};
+}
+
+export function shouldLimitToolbarThemesToSupportedButtons(
+    types: typeof Public.ToolbarDataType,
+    button: Pick<Public.ToolbarItemView, 'title' | 'icon'>,
+) {
+    const preset: Public.ToolbarsPreset = {
+        items: {
+            single: {view: {...button, theme: 'danger'}},
+            popup: {view: {...button, type: types.ButtonPopup, theme: 'danger'}},
+            // @ts-expect-error List buttons do not render a theme.
+            list: {view: {...button, type: types.ListButton, theme: 'danger'}},
+        },
+        orders: {},
+    };
+    return preset;
 }

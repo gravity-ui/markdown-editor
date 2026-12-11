@@ -5,6 +5,7 @@ import type {Command, Transaction} from 'prosemirror-state';
 import {ReplaceAroundStep, liftTarget} from 'prosemirror-transform';
 
 import {joinPreviousBlock} from '../../../commands/join';
+import {allowsBlockAtCursor} from '../../../utils/schema';
 import {get$CursorAtBlockStart} from '../../../utils/selection';
 
 import {findAnyParentList, isListNode, isListOrItemNode} from './utils';
@@ -18,7 +19,9 @@ export function toList(listType: NodeType): Command {
             dispatch?.(state.tr.setNodeMarkup(parentList.pos, listType));
             return true;
         }
-        return wrapInList(listType)(state, dispatch);
+        return (
+            allowsBlockAtCursor(state.selection, listType) && wrapInList(listType)(state, dispatch)
+        );
     };
 }
 

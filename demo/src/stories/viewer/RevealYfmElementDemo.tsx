@@ -1,15 +1,17 @@
 import {useMemo, useState} from 'react';
 
-import transform from '@diplodoc/transform';
+import transform from '@diplodoc/transform/browser';
 import {MarkdownViewer, cnYFM} from '@gravity-ui/markdown-viewer';
 import {RevealYfmElement} from '@gravity-ui/markdown-viewer/extensions';
 import {Button, Flex, SegmentedRadioGroup, Text, sp} from '@gravity-ui/uikit';
 import dd from 'ts-dedent';
 
+import '../../defaults/preview-assets';
+import {previewHighlighter, previewPreset} from '../../defaults/preview-options';
+
 import {cn} from './cn';
 
 import './MarkdownViewerDemo.scss';
-import '@diplodoc/transform/dist/css/yfm.css';
 
 export function RevealYfmElementDemo() {
     const [targetId, setTargetId] = useState<'first' | 'second'>('first');
@@ -18,7 +20,8 @@ export function RevealYfmElementDemo() {
     const [revealCount, setRevealCount] = useState(0);
     const html = useMemo(
         () =>
-            transform(dd`
+            transform(
+                dd`
                 HTML version: ${version}
 
                 {% cut "First section" %}
@@ -36,17 +39,22 @@ export function RevealYfmElementDemo() {
                 ### Second target {#second}
 
                 {% endcut %}
-            `).result.html,
+            `,
+                {
+                    highlighter: previewHighlighter,
+                    pluginConfiguration: previewPreset,
+                },
+            ).result.html,
         [version],
     );
 
     return (
-        <Flex className={cn(null, sp({p: 6}))} direction="column" gap={3}>
+        <Flex className={cn(null, sp({p: 6}))} direction="column" gap="spacing-3">
             <Text>
                 Choose a target to reveal it. Close its section and repeat. Updating HTML resets the
                 sections without another reveal or scroll.
             </Text>
-            <Flex gap={3} wrap="wrap" alignItems="center">
+            <Flex gap="spacing-3" wrap="wrap" alignItems="center">
                 <SegmentedRadioGroup
                     aria-label="Reveal target"
                     value={targetId}

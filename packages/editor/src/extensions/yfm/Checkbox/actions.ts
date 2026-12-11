@@ -2,6 +2,7 @@ import type {Fragment, Node, Schema} from 'prosemirror-model';
 import {type Command, TextSelection, type Transaction} from 'prosemirror-state';
 
 import type {ActionSpec} from '../../../core';
+import {allowsBlockAtCursor} from '../../../utils/schema';
 import {get$Cursor, isNodeSelection} from '../../../utils/selection';
 import {pType} from '../../base/BaseSchema';
 
@@ -26,7 +27,7 @@ export const addCheckboxCmd: Command = (state, dispatch) => {
     }
 
     const $cursor = get$Cursor(state.selection);
-    if (!$cursor) return false;
+    if (!$cursor || !allowsBlockAtCursor(state.selection, checkboxType(state.schema))) return false;
 
     const inCheckbox =
         $cursor.parent.type === checkboxLabelType(state.schema) &&

@@ -9,7 +9,7 @@ $block: 'g-md-editor-sticky';
 
     &_sticky {
         position: sticky;
-        top: calc(var(--g-md-toolbar-sticky-offset, 0px) + 8px);
+        top: calc(var(--g-md-toolbar-sticky-offset, 0px) + var(--g-md-toolbar-sticky-top-gap, 8px));
     }
 
     &_sticky-active:not(.#{$block}_clear) {

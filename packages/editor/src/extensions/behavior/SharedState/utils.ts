@@ -1,5 +1,6 @@
+import uniqueId from 'es-toolkit/compat/uniqueId';
+
 import type {EditorState, Transaction} from '#pm/state';
-import {uniqueId} from 'src/lodash';
 
 import {pluginKey} from './plugin';
 import type {TrMeta} from './types';

@@ -1,5 +1,6 @@
 import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
 import {
+    bannerActionsTokenName,
     bannerContentTokenName,
     bannerFromAttrs,
     bannerImageFromAttrs,
@@ -27,6 +28,10 @@ export const BannerParserSpecs: ExtensionAuto = (builder) => {
         }))
         .addMarkdownTokenParserSpec(bannerContentTokenName, () => ({
             name: bannerContentTokenName,
+            type: 'block',
+        }))
+        .addMarkdownTokenParserSpec(bannerActionsTokenName, () => ({
+            name: bannerActionsTokenName,
             type: 'block',
         }))
         .addMarkdownTokenParserSpec(bannerImageTokenName, () => ({

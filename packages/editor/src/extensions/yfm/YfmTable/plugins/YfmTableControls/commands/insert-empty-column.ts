@@ -1,5 +1,7 @@
+import isEqual from 'es-toolkit/compat/isEqual';
+import uniqWith from 'es-toolkit/compat/uniqWith';
+
 import {type Command, TextSelection} from '#pm/state';
-import {isEqual, uniqWith} from 'src/lodash';
 import {
     type CellPos,
     MAX_COLSPAN,

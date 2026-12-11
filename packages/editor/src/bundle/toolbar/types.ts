@@ -35,14 +35,3 @@ export type MToolbarReactComponentData = ToolbarReactComponentData<CodeEditor>;
 export type MToolbarListButtonData = ToolbarListButtonData<CodeEditor>;
 export type MToolbarListItemData = ToolbarListItemData<CodeEditor>;
 export type MToolbarButtonPopupData = ToolbarButtonPopupData<CodeEditor>;
-
-export type ToolbarConfigs = {
-    /** @deprecated use `toolbarsPreset` instead */
-    markupToolbarConfig?: MToolbarData;
-    /** @deprecated use `toolbarsPreset` instead */
-    wysiwygToolbarConfig?: WToolbarData;
-    /** @deprecated use `toolbarsPreset` instead */
-    markupHiddenActionsConfig?: MToolbarItemData[];
-    /** @deprecated use `toolbarsPreset` instead */
-    wysiwygHiddenActionsConfig?: WToolbarItemData[];
-};

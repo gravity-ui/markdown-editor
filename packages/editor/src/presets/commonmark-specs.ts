@@ -1,3 +1,5 @@
+import isFunction from 'es-toolkit/compat/isFunction';
+
 import type {Extension, ExtensionAuto} from '../core';
 import {
     BlockquoteSpecs,
@@ -16,7 +18,6 @@ import {
     LinkSpecs,
     ListsSpecs,
 } from '../extensions/markdown/specs';
-import {isFunction} from '../lodash';
 
 import {type ZeroSpecPresetOptions, ZeroSpecsPreset} from './zero-specs';
 

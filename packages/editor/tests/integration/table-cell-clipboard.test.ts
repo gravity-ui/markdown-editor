@@ -12,6 +12,10 @@ import {DataTransferType} from 'src/extensions/behavior/Clipboard/utils';
 import {History} from 'src/extensions/behavior/History';
 import {ReactRendererExtension} from 'src/extensions/behavior/ReactRenderer';
 import {TableCellSelectionExtension} from 'src/extensions/behavior/TableCellSelection/TableCellSelectionExtension';
+import {
+    BlockquoteSpecs,
+    blockquoteNodeName,
+} from 'src/extensions/markdown/Blockquote/BlockquoteSpecs';
 import {Bold} from 'src/extensions/markdown/Bold';
 import {Code} from 'src/extensions/markdown/Code';
 import {CodeBlockSpecs} from 'src/extensions/markdown/CodeBlock/CodeBlockSpecs';
@@ -22,6 +26,7 @@ import {YfmTable, YfmTableNode} from 'src/extensions/yfm/YfmTable';
 import {YfmTableSpecs} from 'src/extensions/yfm/YfmTable/YfmTableSpecs';
 import {mergeSelectedCells} from 'src/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/merge-selected-cells';
 import {splitSelectedCells} from 'src/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/split-selected-cells';
+import {TabsNode, YfmTabsSpecs} from 'src/extensions/yfm/YfmTabs/YfmTabsSpecs';
 import {ReactRenderStorage} from 'src/modules/react-renderer';
 import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
 import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
@@ -39,6 +44,32 @@ afterEach(() => {
 });
 
 describe('matrix clipboard integration', () => {
+    it.each(['editor', 'html'])(
+        'should merge each axis when pasting selected cells from %s',
+        (format) => {
+            const source = createEditor({initialContent: '#|\n||::{valign="center"} A ||\n|#'});
+            selectCells(source, 0);
+            const data = copySelection(source);
+            const target = createEditor({
+                initialContent: '#|\n||::{halign="end" valign="bottom"} X ||\n|#',
+            });
+            selectCells(target, 0);
+            if (format === 'html') {
+                dispatchPasteEvent(target.view, {
+                    [DataTransferType.Html]: data.getData(DataTransferType.Html),
+                });
+            } else {
+                target.view.dispatchEvent(new ClipboardEventMock('paste', {clipboardData: data}));
+            }
+
+            expect(cellTexts(target)).toEqual(['A']);
+            expect(tableCells(target)[0].node.attrs).toMatchObject({
+                'data-halign': 'end',
+                'data-valign': 'center',
+            });
+        },
+    );
+
     it.each([false, true])(
         'should paste a table at a marked cursor with cell selection enabled=%s',
         (enabled) => {
@@ -88,7 +119,7 @@ describe('matrix clipboard integration', () => {
             target.view.dispatchEvent(new ClipboardEventMock('paste', {clipboardData: data}));
 
             const {doc, table, body, row, cell, p} = tableSelectionBuilders;
-            const attrs = {'data-bg': 'blue', 'data-cell-align': 'cell-align-center'};
+            const attrs = {'data-bg': 'blue', 'data-halign': 'center', 'data-valign': 'center'};
             const expectedRow =
                 action === 'merge'
                     ? row(cell({...attrs, colspan: '2'}, p('A'), p('B')))
@@ -140,27 +171,67 @@ describe('matrix clipboard integration', () => {
         expect(cellTexts(editor)).toEqual(['X', '', 'Y', 'D', 'E', 'F']);
     });
 
-    it.each(['wrapped HTML', 'a closed PM body cell'])(
-        'should paste %s without overwriting the row below',
-        (source) => {
-            const editor = createEditor({
-                initialContent: '| x | B |\n| --- | --- |\n| IMPORTANT | D |',
-                withYfm: false,
-            });
-            selectCells(editor, 0);
-            const row = '<tr><td>ONE</td></tr>';
-            if (source === 'wrapped HTML') {
-                dispatchPasteEvent(editor.view, {
-                    [DataTransferType.Html]: `<div><table>${row}</table></div>`,
-                });
-            } else {
-                editor.view.pasteHTML(`<table data-pm-slice="0 0 []">${row}</table>`);
-            }
+    const singleCell = '<table><tr><td>ONE</td></tr></table>';
+    it.each([
+        ['a plain wrapper', `<div>${singleCell}</div>`],
+        ['a styled wrapper', `<div class="table-container">${singleCell}</div>`],
+        ['a directional wrapper', `<div dir="ltr">${singleCell}</div>`],
+        ['a section', `<section>${singleCell}</section>`],
+        ['a closed PM body cell', '<table data-pm-slice="0 0 []"><tr><td>ONE</td></tr></table>'],
+    ])('should paste %s without overwriting the row below', (source, html) => {
+        const editor = createEditor({
+            initialContent: '| x | B |\n| --- | --- |\n| IMPORTANT | D |',
+            withYfm: false,
+        });
+        selectCells(editor, 0);
 
-            expect(cellTexts(editor)).toEqual(['ONE', 'B', 'IMPORTANT', 'D']);
-            expect(editor.view.state.selection.ranges).toHaveLength(1);
-        },
-    );
+        if (source === 'a closed PM body cell') editor.view.pasteHTML(html);
+        else dispatchPasteEvent(editor.view, {[DataTransferType.Html]: html});
+
+        expect(cellTexts(editor)).toEqual(['ONE', 'B', 'IMPORTANT', 'D']);
+        expect(editor.view.state.selection.ranges).toHaveLength(1);
+    });
+
+    it('should keep a pasted table inside a YFM tab panel', () => {
+        const editor = createEditor({
+            initialContent: '',
+            withYfm: false,
+            extra: (builder) => builder.use(YfmTabsSpecs, {}),
+        });
+
+        dispatchPasteEvent(editor.view, {
+            [DataTransferType.Html]: `<div class="yfm-tab-panel">${singleCell}</div>`,
+        });
+
+        expect(editor.doc.firstChild?.type.name).toBe(TabsNode.TabPanel);
+        expect(editor.doc.firstChild?.firstChild?.type.name).toBe(TableNode.Table);
+        expect(editor.doc.textContent).toBe('ONE');
+    });
+
+    it('should prefer a wrapped HTML table when the parser declines its wrapper', () => {
+        const editor = createEditor({
+            initialContent: '| x |\n| --- |\n| IMPORTANT |',
+            withYfm: false,
+            extra: (builder) =>
+                builder.use(BlockquoteSpecs).overrideNodeSpec(blockquoteNodeName, (spec) => ({
+                    ...spec,
+                    parseDOM: [
+                        {
+                            tag: 'div',
+                            getAttrs: (node) => (node.classList.contains('quote') ? null : false),
+                        },
+                    ],
+                })),
+        });
+        selectCells(editor, 0);
+
+        dispatchPasteEvent(editor.view, {
+            [DataTransferType.Html]: `<div dir="ltr">${singleCell}</div>`,
+            [DataTransferType.Yfm]: 'OTHER',
+        });
+
+        expect(cellTexts(editor)).toEqual(['ONE', 'IMPORTANT']);
+    });
 
     it.each(['html', 'json', 'markup'] as const)(
         'should use the final transformed %s slice exactly once',
@@ -202,9 +273,13 @@ describe('matrix clipboard integration', () => {
 
     it.each([
         '<p>HTML</p><!-- <table> -->',
+        `<div class="math-block">${singleCell}</div>`,
         '<p>before</p><table><tr><td>cell</td></tr></table><p>after</p>',
     ])('should prefer editor markup for a fragment without a standalone table: %s', (html) => {
-        const editor = createEditor({initialContent: ''});
+        const editor = createEditor({
+            initialContent: '',
+            extra: (builder) => builder.use(MathSpecs),
+        });
         dispatchPasteEvent(editor.view, {
             [DataTransferType.Html]: html,
             [DataTransferType.Yfm]: 'from markup',
@@ -268,24 +343,27 @@ describe('matrix clipboard integration', () => {
         },
     );
 
-    it('should keep all HTML cells and use first-row alignment in a new Markdown table', () => {
-        const editor = createEditor({initialContent: '', withYfm: false});
+    it.each(['align="right"', 'data-halign="end"', 'data-halign="end" align="left"'])(
+        'should apply first-row %s to Markdown columns',
+        (alignment) => {
+            const editor = createEditor({initialContent: '', withYfm: false});
 
-        editor.view.pasteHTML(
-            '<table><tr><th align="right">A</th><th align="left">B</th></tr>' +
-                '<tr><td align="left">C</td><td align="right">D</td></tr></table>',
-        );
+            editor.view.pasteHTML(
+                `<table><tr><th ${alignment}>A</th><th align="left">B</th></tr>` +
+                    '<tr><td align="left">C</td><td align="right">D</td></tr></table>',
+            );
 
-        expect(cellTexts(editor)).toEqual(['A', 'B', 'C', 'D']);
-        expect(tableCells(editor).map((cell) => cell.node.attrs['cell-align'])).toEqual([
-            'right',
-            'left',
-            'right',
-            'left',
-        ]);
-        expect(editor.view.state.selection).toBeInstanceOf(TableCellSelection);
-        editor.doc.check();
-    });
+            expect(cellTexts(editor)).toEqual(['A', 'B', 'C', 'D']);
+            expect(tableCells(editor).map((cell) => cell.node.attrs['cell-align'])).toEqual([
+                'right',
+                'left',
+                'right',
+                'left',
+            ]);
+            expect(editor.view.state.selection).toBeInstanceOf(TableCellSelection);
+            editor.doc.check();
+        },
+    );
 
     it('should paste a table section from an extension without a matrix adapter', () => {
         const editor = createEditor({
@@ -486,6 +564,28 @@ describe('matrix clipboard integration', () => {
         },
     );
 
+    it.each(['outside a table', 'in selected cells'])(
+        'should preserve a nested YFM table with an oversized colspan %s',
+        (target) => {
+            const inTable = target === 'in selected cells';
+            const editor = createEditor({
+                initialContent: inTable ? '#|\n|| A | B | Keep ||\n|#' : '',
+                withMarkdown: false,
+            });
+            if (inTable) selectCells(editor, 0);
+            const markup = `#|\n|| Outer |\n\n#|\n||::{bg="custom"}\nInner ${'|>'.repeat(1000)} ||\n|#\n\n||\n|#`;
+
+            dispatchPasteEvent(editor.view, {[DataTransferType.Yfm]: markup});
+
+            const {doc, table, body, row, cell, p} = tableSelectionBuilders;
+            const inner = table(body(row(cell({colspan: '1001'}, p('Inner')))));
+            const cells = [cell(p('Outer')), cell(inner)];
+            if (inTable) cells.push(cell(p('Keep')));
+            expect(editor.doc).toMatchNodeJson(doc(table(body(row(...cells)))));
+            expect(editor.view.state.selection).toBeInstanceOf(TableCellSelection);
+        },
+    );
+
     it('should refuse an oversized YFM colspan when pasting into selected cells', () => {
         const editor = createEditor({withMarkdown: false});
         selectCells(editor, 0, 3);
@@ -632,7 +732,7 @@ describe('matrix clipboard integration', () => {
                         const row = body.child(0);
                         const source = row.child(0);
                         const replacement = source.type.create(
-                            {...source.attrs, 'data-cell-align': null, 'data-bg': 'blue'},
+                            {...source.attrs, 'data-halign': null, 'data-bg': 'blue'},
                             source.content,
                         );
                         const updatedRow = row.copy(Fragment.from(replacement));
@@ -648,7 +748,8 @@ describe('matrix clipboard integration', () => {
             editor.view.pasteHTML('<table><tr><td style="text-align: right">X</td></tr></table>');
 
             expect(tableCells(editor)[0].node.attrs).toMatchObject({
-                'data-cell-align': transform ? 'cell-align-bottom-left' : 'cell-align-top-right',
+                'data-halign': transform ? 'start' : 'end',
+                'data-valign': 'bottom',
                 'data-bg': transform ? 'blue' : 'yellow',
             });
             expect(cellTexts(editor)).toEqual(['X']);
@@ -837,7 +938,7 @@ describe('matrix clipboard integration', () => {
             sourceMarkup: '| A | B |\n| --- | --- |\n| C | D |',
             targetMarkup: '#|\n|| old | old ||\n|| old | old ||\n|#',
             invalid: {'cell-align': 'invalid'},
-            expected: {'data-cell-align': 'cell-align-top-left', 'data-bg': null, payload: null},
+            expected: {'data-halign': 'start', 'data-valign': null, 'data-bg': null, payload: null},
         },
         {
             name: 'YFM to Markdown',

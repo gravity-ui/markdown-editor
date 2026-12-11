@@ -1,10 +1,11 @@
-import {log} from '@diplodoc/transform/lib/log.js';
-import yfmPlugin from '@diplodoc/transform/lib/plugins/notes/index.js';
+import {createNotesPlugin} from '@diplodoc/notes-extension/plugin';
+import {log} from '@diplodoc/transform/log';
 
 import type {ExtensionAuto, ParserToken} from '#core';
-import {getConfig} from 'src/configure';
 
 import {NoteAttrs, NoteNode} from './const';
+
+const notesPlugin = createNotesPlugin();
 
 const parserTokens: Record<NoteNode, ParserToken> = {
     [NoteNode.Note]: {
@@ -31,7 +32,7 @@ const parserTokens: Record<NoteNode, ParserToken> = {
 
 export const YfmNoteParserSpecs: ExtensionAuto = (builder) => {
     builder
-        .configureMd((md) => md.use(yfmPlugin, {log, lang: getConfig().lang || 'en'}))
+        .configureMd((md) => md.use(notesPlugin, {log, notesAutotitle: false}))
         .addMarkdownTokenParserSpec('yfm_note', () => parserTokens[NoteNode.Note])
         .addMarkdownTokenParserSpec('yfm_note_title', () => parserTokens[NoteNode.NoteTitle])
         .addMarkdownTokenParserSpec('yfm_note_content', () => parserTokens[NoteNode.NoteContent]);

@@ -87,7 +87,13 @@ describe('TableCellSelection with table extensions', () => {
     });
 
     it('should expand reverse selections to merged owners and preserve all cell attributes on clear', () => {
-        const attrs = {rowspan: '2', colspan: '2', 'data-bg': 'red', 'data-cell-align': 'center'};
+        const attrs = {
+            rowspan: '2',
+            colspan: '2',
+            'data-bg': 'red',
+            'data-halign': 'end',
+            'data-valign': 'bottom',
+        };
         const table = yfmTable(yfmRow(yfmCell('a', attrs), yfmCell('b')), yfmRow(yfmCell('c')));
         const doc = schema.node(BaseNode.Doc, null, table);
         const geometry = getTableGeometry(table)!;
@@ -105,7 +111,9 @@ describe('TableCellSelection with table extensions', () => {
         });
         expect(state.doc.textContent).toBe('');
         const selected = state.selection as TableCellSelection;
-        expect(selected.geometry.cellAt(0, 0)!.node.attrs).toEqual(attrs);
+        expect(selected.geometry.cellAt(0, 0)!.node.attrs).toEqual(
+            geometry.cellAt(0, 0)?.node.attrs,
+        );
         expect(selected.ranges).toHaveLength(3);
         expect(selected.$anchorCell.pos).toBeGreaterThan(selected.$headCell.pos);
         state.doc.check();

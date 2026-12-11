@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 
-import {clamp} from '../lodash';
+import clamp from 'es-toolkit/compat/clamp';
 
 import type {EditorInt} from './Editor';
 import {cnEditorComponent} from './editor-classname';

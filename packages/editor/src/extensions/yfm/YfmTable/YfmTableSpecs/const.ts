@@ -9,20 +9,31 @@ export enum YfmTableAttr {
     Colspan = 'colspan',
     Rowspan = 'rowspan',
     CellBg = 'data-bg',
+    /**
+     * Reads alignment from older ProseMirror documents.
+     * @deprecated Use CellHAlign and CellVAlign. This attribute will be removed in v17.
+     */
     CellAlign = 'data-cell-align',
+    CellHAlign = 'data-halign',
+    CellVAlign = 'data-valign',
     HeaderRows = 'data-header-rows',
 }
 
 export const DEFAULT_CELL_PLACEHOLDER = 'Table cell';
+export const CELL_HORIZONTAL_ALIGNMENTS = ['start', 'center', 'end'] as const;
+export const CELL_VERTICAL_ALIGNMENTS = ['top', 'center', 'bottom'] as const;
+/** @deprecated Use CELL_HORIZONTAL_ALIGNMENTS and CELL_VERTICAL_ALIGNMENTS. Will be removed in v17. */
 export const CELL_ALIGNMENTS = [
     'cell-align-top-left',
     'cell-align-top-center',
     'cell-align-top-right',
     'cell-align-center',
     'cell-align-bottom-left',
+    'cell-align-bottom-center',
     'cell-align-bottom-right',
 ] as const;
 
+/** @deprecated Use the horizontal and vertical alignment values. Removed in v17. */
 export type CellAlignment = (typeof CELL_ALIGNMENTS)[number];
 
 export const CELL_BACKGROUNDS = [

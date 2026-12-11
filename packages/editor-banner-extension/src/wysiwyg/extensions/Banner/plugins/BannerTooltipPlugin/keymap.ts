@@ -4,12 +4,7 @@ import {chainCommands, deleteSelection} from '@gravity-ui/markdown-editor/pm/com
 import {type Command, NodeSelection} from '@gravity-ui/markdown-editor/pm/state.js';
 import {bannerImageTokenName} from '@gravity-ui/markdown-plugin-banner';
 
-import {
-    deleteWordAfter,
-    deleteWordBefore,
-    selectButtonAfter,
-    selectButtonBefore,
-} from '../../../Button/commands';
+import {selectButtonAfter, selectButtonBefore} from '../../../Button/commands';
 import {bannerNodeType} from '../../BannerSpecs';
 import {
     clearBannerImage,
@@ -68,22 +63,19 @@ const deleteForward = chainCommands(
     crossBannerEdge(1),
 );
 // The Button extension handles the keys without a modifier.
-const backspaceChar = chainCommands(backspace, deleteSelection, selectButtonBefore);
-const deleteChar = chainCommands(deleteForward, deleteSelection, selectButtonAfter);
-const backspaceWord = chainCommands(backspaceChar, deleteWordBefore);
-const deleteWord = chainCommands(deleteChar, deleteWordAfter);
+const backspaceWithModifier = chainCommands(backspace, deleteSelection, selectButtonBefore);
+const deleteWithModifier = chainCommands(deleteForward, deleteSelection, selectButtonAfter);
 
 /** Every key that deletes, so the browser never deletes across the edge of a part on its own. */
 function deleteKeys(): Keymap {
-    // With these the keys remove one character, with the rest, a word or a line.
-    const charModifiers = isMac() ? ['Shift-', 'Ctrl-'] : ['Shift-'];
     const keys: Keymap = {Backspace: backspace, Delete: deleteForward};
-    for (const modifier of ['Mod-', 'Alt-', 'Ctrl-Alt-', ...charModifiers]) {
-        const char = charModifiers.includes(modifier);
-        keys[`${modifier}Backspace`] = char ? backspaceChar : backspaceWord;
-        keys[`${modifier}Delete`] = char ? deleteChar : deleteWord;
+    for (const modifier of ['Mod-', 'Alt-', 'Ctrl-Alt-', 'Shift-', ...(isMac() ? ['Ctrl-'] : [])]) {
+        keys[`${modifier}Backspace`] = backspaceWithModifier;
+        keys[`${modifier}Delete`] = deleteWithModifier;
     }
-    if (isMac()) Object.assign(keys, {'Ctrl-h': backspaceChar, 'Ctrl-d': deleteChar});
+    if (isMac()) {
+        Object.assign(keys, {'Ctrl-h': backspaceWithModifier, 'Ctrl-d': deleteWithModifier});
+    }
     return keys;
 }
 

@@ -47,6 +47,7 @@ $image-insets: 16;
 
 .g-md-banner-plugin {
     $image: '#{&}__image';
+    $actions: '#{&}__actions';
 
     --_--padding: var(--g-md-banner-plugin-padding, var(--g-spacing-8, 32px));
     --_--image-padding: var(--g-md-banner-plugin-image-padding, var(--g-spacing-2, 8px));
@@ -140,9 +141,19 @@ $image-insets: 16;
     }
 
     // Grid margins add up: with the 16 px margin of the text, the buttons stand 32 px below it.
-    // The image frame is not a block above the buttons; a mark may wrap a button.
-    > p:has(.g-md-button-plugin):not(:nth-child(1 of :not(#{$image}))) {
+    // The image frame is not a block above the buttons.
+    > #{$actions}:not(:nth-child(1 of :not(#{$image}))) {
         margin-block-start: var(--g-spacing-4, 16px);
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--g-spacing-1, 4px);
+    }
+
+    &_halign_center > #{$actions} {
+        justify-content: center;
     }
 
     // Half of the content box: the text ends one padding before the middle of the block.
@@ -223,6 +234,7 @@ $image-insets: 16;
 @media (width < 600px) {
     .g-md-banner-plugin {
         $image: '#{&}__image';
+        $actions: '#{&}__actions';
         // The side columns and the padding add up to the 16 px inset of the text. The image
         // spans the columns and keeps its own inset from the edge of the block.
         $side: var(--g-spacing-2, 8px);
@@ -298,9 +310,7 @@ $image-insets: 16;
         }
 
         // Two buttons share a row while their labels fit; three and more stack.
-        > p:has(> .g-md-button-plugin) {
-            display: flex;
-            flex-wrap: wrap;
+        > #{$actions} {
             gap: var(--g-spacing-4, 16px);
 
             > .g-md-button-plugin {
@@ -328,7 +338,7 @@ $image-insets: 16;
             }
         }
 
-        > p:has(> .g-md-button-plugin:nth-of-type(3)) {
+        > #{$actions}:has(> .g-md-button-plugin:nth-of-type(3)) {
             flex-direction: column;
         }
     }

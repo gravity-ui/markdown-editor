@@ -1,22 +1,22 @@
-import {useLayoutEffect, useRef, useState} from 'react';
+import {type Ref, useLayoutEffect, useRef, useState} from 'react';
 
 import {
     ArrowToggle,
     Button,
     Popup,
-    type PopupProps,
     Select,
-    type SelectOption,
-    type SelectOptionGroup,
+    type SelectOptionGroupProps,
+    type SelectOptionProps,
+    type SelectProps,
 } from '@gravity-ui/uikit';
 
-import {useBooleanState} from '../../react-utils';
-
 /** @deprecated */
-type TooltipButtonProps = Pick<PopupProps, 'onOutsideClick'> & {
+type TooltipButtonProps = {
+    onOutsideClick?: () => void;
     domRef: HTMLElement | null;
     buttonTitle?: string;
-    items?: SelectOption[] | SelectOptionGroup[];
+    items?: SelectOptionProps[] | SelectOptionGroupProps[];
+    getOptionText?: SelectProps['getOptionText'];
     onUpdate: (s: string) => void;
     withSearch?: boolean;
 };
@@ -26,12 +26,12 @@ export const TooltipButton: React.FC<TooltipButtonProps> = ({
     domRef,
     buttonTitle = 'Settings',
     items,
+    getOptionText,
     onUpdate,
     withSearch,
     onOutsideClick,
 }) => {
     const [width, setWidth] = useState(0);
-    const [open, , , toggleOpen] = useBooleanState(false);
     const ref = useRef<HTMLButtonElement>(null);
 
     useLayoutEffect(() => {
@@ -48,17 +48,24 @@ export const TooltipButton: React.FC<TooltipButtonProps> = ({
             anchorElement={domRef}
             placement={'right-start'}
             offset={{crossAxis: 10, mainAxis: -(width + 10)}}
-            onOutsideClick={onOutsideClick}
+            onOpenChange={(nextOpen, _event, reason) => {
+                if (!nextOpen && reason === 'outside-press') onOutsideClick?.();
+            }}
         >
             <Select
-                onOpenChange={toggleOpen}
-                renderControl={() => (
-                    <Button ref={ref} view={'flat'}>
+                ref={ref}
+                renderControl={({open, ref: controlRef, triggerProps}) => (
+                    <Button
+                        {...triggerProps}
+                        ref={controlRef as Ref<HTMLButtonElement>}
+                        view="flat"
+                    >
                         {buttonTitle}
                         <ArrowToggle direction={open ? 'top' : 'bottom'} />
                     </Button>
                 )}
                 options={items}
+                getOptionText={getOptionText}
                 onUpdate={(v) => onUpdate(v[0])}
                 filterable={withSearch}
             />

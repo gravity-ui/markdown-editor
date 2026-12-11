@@ -29,6 +29,8 @@ export interface FilesGalleryProps {
     getCopyUrl?: (source: FilesGallerySource) => string | undefined;
     /** Called after a successful copy, even if the copy control has unmounted. Default: no callback. */
     onLinkCopied?: (url: string) => void;
+    /** Called when this gallery opens or closes. Default: no callback. */
+    onOpenChange?: (open: boolean) => void;
     /**
      * Replace the whole item after copy/download actions are added, or return null to skip it.
      * This does not remove image keyboard attributes. Default: keep the built item.

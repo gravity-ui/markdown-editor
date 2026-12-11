@@ -3,6 +3,18 @@ import type {Node, Schema} from 'prosemirror-model';
 import type * as PublicPackage from '../../src';
 import type * as Core from '../../src/core';
 
+interface PreviewEnvironment {
+    pageId: string;
+}
+
+export function shouldParseWithAnApplicationEnvironment(
+    parser: Core.Parser,
+    env: PreviewEnvironment,
+) {
+    const doc: Node = parser.parse('text', env);
+    return doc;
+}
+
 export function shouldExposeReadonlyDocumentAndSchema(editor: Core.WysiwygEditor) {
     const publicEditor: PublicPackage.WysiwygEditor = editor;
     const doc: Node = editor.doc;

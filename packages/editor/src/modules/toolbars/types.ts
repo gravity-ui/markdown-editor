@@ -14,14 +14,19 @@ export interface ToolbarList {
     items: ToolbarItemId[];
 }
 
+type ThemedButton = ToolbarDataType.SingleButton | ToolbarDataType.ButtonPopup;
+type ToolbarItemTheme<T extends ToolbarDataType> =
+    | {type?: ToolbarDataType; theme?: never}
+    | (T extends ThemedButton ? {type?: ThemedButton; theme?: 'normal' | 'danger'} : never);
+
 /**
  * The default value for the `type` property is `ToolbarDataType.SingleButton`.
  */
 export type ToolbarItemView<T extends ToolbarDataType = ToolbarDataType.SingleButton> = {
     className?: string;
+    qa?: string;
     hint?: string | (() => string);
     hotkey?: HotkeyProps['value'];
-    type?: ToolbarDataType;
     doNotActivateList?: boolean;
     /** Alternative search terms for the slash toolbar. */
     aliases?: string[];
@@ -38,8 +43,10 @@ export type ToolbarItemView<T extends ToolbarDataType = ToolbarDataType.SingleBu
             title: string | (() => string);
             /** When state changes to active, replace default icon with icon of first active item */
             replaceActiveIcon?: boolean;
+            alwaysActive?: boolean;
         }
-      : {});
+      : {}) &
+    ToolbarItemTheme<T>;
 
 export interface EditorActions<E> {
     exec(editor: E): void;

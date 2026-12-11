@@ -1,6 +1,7 @@
-import type MarkdownIt from 'markdown-it';
-import type Token from 'markdown-it/lib/token';
+import type {Env, MarkdownIt, Token} from 'markdown-it';
 import {Mark, type MarkType, type Node, type NodeType, type Schema} from 'prosemirror-model';
+
+import {MarkdownEditorError} from 'src/common/MarkdownEditorError';
 
 import {type Logger2, logger} from '../../logger';
 import type {LinkMatch, Parser, ParserToken} from '../types/parser';
@@ -70,7 +71,7 @@ export class MarkdownParser implements Parser {
 
     parse(src: string, markdownEnv?: object): Node;
     parse(tokens: Token[]): Node;
-    parse(src: string | Token[], markdownEnv: object = {}) {
+    parse(src: string | Token[], markdownEnv: Env = {}) {
         const time = Date.now();
 
         try {
@@ -85,11 +86,15 @@ export class MarkdownParser implements Parser {
                         typeof src === 'string' ? src : null,
                     );
                 }
-            } catch (err) {
-                const e = err as Error;
-                e.message = 'Unable to parse your markup. Please check for errors. ' + e.message;
-                this.logger.error(e);
-                throw e;
+            } catch (cause) {
+                const details = String((cause as {message?: unknown} | null)?.message ?? cause);
+                const error = new MarkdownEditorError(
+                    MarkdownEditorError.CODES.MarkdownParseFailed,
+                    `Unable to parse your markup. Please check for errors. ${details}`,
+                    {cause, details},
+                );
+                this.logger.error(error);
+                throw error;
             }
 
             state.parseTokens(mdItTokens);

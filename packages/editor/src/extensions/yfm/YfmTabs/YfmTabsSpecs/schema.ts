@@ -1,8 +1,9 @@
-import {generateID} from '@diplodoc/transform/lib/plugins/utils.js';
 import type {Node, NodeSpec} from 'prosemirror-model';
 
 import type {ExtensionAuto} from '#core';
 import type {PlaceholderOptions} from 'src/utils/placeholder';
+
+import {generateId} from '../generateId';
 
 import {TabAttrs, TabPanelAttrs, TabsAttrs, TabsListAttrs, TabsNode} from './const';
 
@@ -195,6 +196,6 @@ function getTabsDOMAttrs(node: Node) {
     return {
         ...node.attrs,
         [TabsAttrs.dataDiplodocGroup]:
-            node.attrs[TabsAttrs.dataDiplodocGroup] ?? generateID('defaultTabsGroup'),
+            node.attrs[TabsAttrs.dataDiplodocGroup] ?? generateId('defaultTabsGroup'),
     };
 }

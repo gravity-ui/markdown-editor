@@ -8,8 +8,10 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
+import {MarkdownEditorError} from 'src/common';
 import {configure} from 'src/configure';
 import {Logger2, globalLogger} from 'src/logger';
+import {ToolbarName} from 'src/modules/toolbars/constants';
 import {Action, formatter} from 'src/shortcuts';
 import {ToolbarDataType} from 'src/toolbar';
 
@@ -180,9 +182,25 @@ describe('MarkdownEditorView', () => {
         },
     );
 
-    it('should recover the initial markup after lazy WYSIWYG initialization fails', async () => {
+    const errorDetails = 'Tokenizer rejected $t{missing-key}\nOriginal details.';
+    const englishError = `Unable to parse your markup. Please check for errors. ${errorDetails}`;
+    const russianError = `Не удалось разобрать разметку. Проверьте её на ошибки. ${errorDetails}`;
+
+    it.each([
+        ['an unrelated extension error', 'ru', false, englishError],
+        ['a parser error in English', 'en', true, englishError],
+        ['a parser error in Russian', 'ru', true, russianError],
+    ] as const)('should recover after %s', async (_name, lang, isParserError, content) => {
+        configure({lang});
         vi.useFakeTimers();
-        const error = new Error('extension initialization failed');
+        const error = isParserError
+            ? new MarkdownEditorError(MarkdownEditorError.CODES.MarkdownParseFailed, englishError, {
+                  cause: new Error(errorDetails),
+                  details: errorDetails,
+              })
+            : new Error(englishError);
+        const toaster = new Toaster();
+        const addToast = vi.spyOn(toaster, 'add');
         const handleError = (event: ErrorEvent) => {
             if (event.error === error) event.preventDefault();
         };
@@ -192,17 +210,16 @@ describe('MarkdownEditorView', () => {
         const logger = new Logger2();
         logger.on('error', (data) => errors.push(data.error));
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
-        renderEditor({
-            options: {
-                initial: {markup: 'source', toolbarVisible: false},
-                logger,
-                wysiwygConfig: {
-                    extensions: () => {
-                        throw error;
-                    },
+        const options: MarkdownEditorOptions = {
+            initial: {markup: 'source', toolbarVisible: false},
+            logger,
+            wysiwygConfig: {
+                extensions: () => {
+                    throw error;
                 },
             },
-        });
+        };
+        renderEditor({options}, toaster);
         const modes: unknown[] = [];
         testEditor.on('change-editor-mode', (value) => modes.push(value));
 
@@ -214,6 +231,7 @@ describe('MarkdownEditorView', () => {
         expect(testEditor.getValue()).toBe('source');
         expect(container.querySelector('.cm-content')?.textContent).toBe('source');
         expect(errors).toContain(error);
+        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({content}));
         expect(modes).toEqual([]);
     });
 
@@ -304,21 +322,23 @@ describe('MarkdownEditorView', () => {
         onTestFinished(() => globalLogger.setLogger({action: originalAction}));
         const options: MarkdownEditorOptions = {initial: {mode: 'markup'}, mobile: true, logger};
         const view: Partial<MarkdownEditorViewProps> = {
-            markupToolbarConfig: [
-                [
-                    {
-                        id: 'test-action',
-                        type: ToolbarDataType.SingleButton,
-                        title: 'Test action',
-                        icon: {data: () => <svg />},
-                        exec: () => undefined,
-                        isActive: () => false,
-                        isEnable: () => true,
-                        qa: 'test-action',
+            toolbarsPreset: {
+                items: {
+                    'test-action': {
+                        view: {
+                            title: 'Test action',
+                            icon: {data: () => <svg />},
+                            qa: 'test-action',
+                        },
+                        markup: {
+                            exec: () => undefined,
+                            isActive: () => false,
+                            isEnable: () => true,
+                        },
                     },
-                ],
-            ],
-            markupHiddenActionsConfig: [],
+                },
+                orders: {[ToolbarName.markupMain]: [['test-action']]},
+            },
         };
         renderEditor({options, view});
         renderEditor({options, view: {...view, className: 'updated'}});
@@ -328,6 +348,76 @@ describe('MarkdownEditorView', () => {
 
         expect(actions).toEqual([{mode: 'markup', source: 'toolbar', action: 'test-action'}]);
         expect(globalActions).toEqual(actions);
+    });
+
+    it.each([
+        {source: 'component defaults', qa: undefined, props: undefined, expected: 'default-qa'},
+        {source: 'view', qa: 'view-qa', props: undefined, expected: 'view-qa'},
+        {source: 'component props', qa: 'view-qa', props: {qa: 'props-qa'}, expected: 'props-qa'},
+    ])('should use qa from $source for a custom toolbar component', ({qa, props, expected}) => {
+        renderEditor({
+            options: {initial: {mode: 'markup'}, mobile: true},
+            view: {
+                toolbarsPreset: {
+                    items: {
+                        custom: {
+                            view: {type: ToolbarDataType.ReactComponent, qa},
+                            markup: {
+                                width: 32,
+                                component: (componentProps) => {
+                                    const button = {qa: 'default-qa', ...componentProps};
+                                    return <button data-qa={button.qa} />;
+                                },
+                                props,
+                            },
+                        },
+                    },
+                    orders: {[ToolbarName.markupMain]: [['custom']]},
+                },
+            },
+        });
+
+        expect(container.querySelector(`button[data-qa="${expected}"]`)).not.toBeNull();
+    });
+
+    it('should open an always active preset list when all its actions are disabled', async () => {
+        document.body.appendChild(container);
+        renderEditor({
+            options: {initial: {mode: 'markup'}, mobile: true},
+            view: {
+                toolbarsPreset: {
+                    items: {
+                        'test-list': {
+                            view: {
+                                type: ToolbarDataType.ListButton,
+                                title: 'Test list',
+                                icon: {data: () => <svg />},
+                                qa: 'test-list',
+                                alwaysActive: true,
+                            },
+                        },
+                        'test-action': {
+                            view: {title: 'Test action', icon: {data: () => <svg />}},
+                            markup: {
+                                exec: () => undefined,
+                                isActive: () => false,
+                                isEnable: () => false,
+                            },
+                        },
+                    },
+                    orders: {
+                        [ToolbarName.markupMain]: [[{id: 'test-list', items: ['test-action']}]],
+                    },
+                },
+            },
+        });
+        const button = container.querySelector<HTMLButtonElement>('[data-qa="test-list"]');
+        expect(button?.disabled).toBe(false);
+        await act(async () => button?.click());
+
+        expect(
+            document.querySelector('[role="menuitem"][aria-label="Test action"]'),
+        ).not.toBeNull();
     });
 
     describe.each([
@@ -773,10 +863,10 @@ describe('MarkdownEditorView', () => {
         return content;
     }
 
-    function renderEditor(props: HarnessProps) {
+    function renderEditor(props: HarnessProps, toaster = new Toaster()) {
         act(() =>
             root.render(
-                <ToasterProvider toaster={new Toaster()}>
+                <ToasterProvider toaster={toaster}>
                     <ThemeProvider>
                         <Harness {...props} />
                     </ThemeProvider>

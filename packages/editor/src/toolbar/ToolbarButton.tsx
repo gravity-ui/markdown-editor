@@ -1,10 +1,10 @@
 import {type ReactNode, forwardRef} from 'react';
 
 import {ActionTooltip, Button, Icon, Popover, setRef} from '@gravity-ui/uikit';
+import isFunction from 'es-toolkit/compat/isFunction';
 
 import {cn} from '../classname';
 import {i18n} from '../i18n/common';
-import {isFunction} from '../lodash';
 
 import {ToolbarTooltipDelay} from './const';
 import {useActionState} from './hooks';

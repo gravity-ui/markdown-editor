@@ -1,8 +1,9 @@
+import throttle from 'es-toolkit/compat/throttle';
+
 import type {ResolvedPos} from '#pm/model';
 import {Plugin, PluginKey, type PluginView} from '#pm/state';
 import {findDomRefAtPos} from '#pm/utils';
 import type {EditorView} from '#pm/view';
-import {throttle} from 'src/lodash';
 import {isTextSelection} from 'src/utils/selection';
 
 import {YfmCutClassName, cutContentType, cutType} from '../const';
@@ -60,12 +61,13 @@ class CutAutoOpenOnDragOver implements PluginView {
     private _cutElem: HTMLElement | null = null;
     private _editorView: EditorView;
     private _timeout: ReturnType<typeof setTimeout> | null = null;
-    private readonly _docListener;
+    private _coords: {left: number; top: number} | null = null;
+    private readonly _throttledUpdate;
 
     constructor(view: EditorView) {
         this._editorView = view;
-        this._docListener = throttle(
-            this._onDocEvent.bind(this),
+        this._throttledUpdate = throttle(
+            this._update.bind(this),
             CutAutoOpenOnDragOver.THROTTLE_WAIT,
         );
         document.addEventListener('mousemove', this._docListener);
@@ -74,21 +76,30 @@ class CutAutoOpenOnDragOver implements PluginView {
 
     destroy(): void {
         this._clear();
-        this._docListener.cancel();
+        this._throttledUpdate.cancel();
         document.removeEventListener('mousemove', this._docListener);
         document.removeEventListener('dragover', this._docListener);
     }
 
-    private _onDocEvent(event: MouseEvent) {
-        const view = this._editorView;
-        if (!view.dragging) return;
-        const pos = view.posAtCoords({left: event.clientX, top: event.clientY});
-        if (!pos) return;
-        const elem = findDomRefAtPos(pos.pos, view.domAtPos.bind(view)) as HTMLElement;
-        const cutElem = elem.closest(CutAutoOpenOnDragOver.YFM_CUT_SELECTOR);
+    private readonly _docListener = (event: MouseEvent) => {
+        this._coords = {left: event.clientX, top: event.clientY};
+        this._throttledUpdate();
+    };
+
+    private _update() {
+        if (!this._editorView.dragging) return;
+        const cutElem = this._findCutElem();
         if (cutElem === this._cutElem) return;
         this._clear();
-        if (cutElem) this._setCutElem(cutElem as HTMLElement);
+        if (cutElem) this._setCutElem(cutElem);
+    }
+
+    private _findCutElem(): HTMLElement | null {
+        const view = this._editorView;
+        const pos = this._coords && view.posAtCoords(this._coords);
+        if (!pos) return null;
+        const elem = findDomRefAtPos(pos.pos, view.domAtPos.bind(view)) as HTMLElement;
+        return elem.closest<HTMLElement>(CutAutoOpenOnDragOver.YFM_CUT_SELECTOR);
     }
 
     private _clear() {
@@ -103,9 +114,10 @@ class CutAutoOpenOnDragOver implements PluginView {
     }
 
     private _openCut() {
-        if (this._editorView.dragging) {
-            this._cutElem?.classList.add(YfmCutClassName.Open);
-        }
+        const cutElem = this._cutElem;
         this._clear();
+        if (this._editorView.dragging && cutElem && this._findCutElem() === cutElem) {
+            cutElem.classList.add(YfmCutClassName.Open);
+        }
     }
 }

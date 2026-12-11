@@ -29,7 +29,9 @@ import {YfmHtmlBlock} from '@gravity-ui/markdown-editor/extensions/additional/Yf
 import {Button as ButtonExtension} from '@gravity-ui/markdown-editor-banner-extension';
 import {LatexExtension} from '@gravity-ui/markdown-editor-latex-extension';
 import {YfmPageConstructorExtension} from '@gravity-ui/markdown-editor-page-constructor-extension';
-import {Button, DropdownMenu} from '@gravity-ui/uikit';
+import {Button} from '@gravity-ui/uikit';
+// TODO: migrate to Menu from '@gravity-ui/uikit'
+import {DropdownMenu} from '@gravity-ui/uikit/legacy';
 
 import {playgroundToolbarsPreset} from '../defaults/toolbars';
 import {useLogs} from '../hooks/useLogs';
@@ -59,6 +61,8 @@ export type PlaygroundProps = {
     preserveEmptyRows?: boolean;
     breaks?: boolean;
     linkify?: boolean;
+    fuzzyLink?: boolean;
+    urlAuth?: boolean;
     linkifyTlds?: string | string[];
     placeholderOptions?: WysiwygPlaceholderOptions;
     sanitizeHtml?: boolean;
@@ -77,7 +81,6 @@ export type PlaygroundProps = {
     onChangeSplitModeEnabled?: (splitModeEnabled: boolean) => void;
     directiveSyntax?: DirectiveSyntaxValue;
     disabledHTMLBlockModes?: EmbeddingMode[];
-    disableMarkdownItAttrs?: boolean;
     markupParseHtmlOnPaste?: boolean;
     style?: React.CSSProperties;
     storyAdditionalControls?: Record<string, any>;
@@ -112,6 +115,8 @@ export const Playground = memo<PlaygroundProps>((props) => {
         breaks,
         linkify,
         preserveEmptyRows,
+        fuzzyLink,
+        urlAuth,
         linkifyTlds,
         sanitizeHtml,
         prepareRawMarkup,
@@ -132,7 +137,6 @@ export const Playground = memo<PlaygroundProps>((props) => {
         experimental,
         directiveSyntax,
         disabledHTMLBlockModes,
-        disableMarkdownItAttrs,
         markupParseHtmlOnPaste,
         style,
         storyAdditionalControls,
@@ -161,6 +165,8 @@ export const Playground = memo<PlaygroundProps>((props) => {
                 getValue={getValue}
                 allowHTML={md.html}
                 linkify={md.linkify}
+                fuzzyLink={md.fuzzyLink}
+                urlAuth={md.urlAuth}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
                 needToSanitizeHtml={sanitizeHtml}
@@ -169,12 +175,11 @@ export const Playground = memo<PlaygroundProps>((props) => {
                     table_ignoreSplittersInBlockMath: true,
                     table_ignoreSplittersInInlineMath: true,
                 }}
-                disableMarkdownItAttrs={disableMarkdownItAttrs}
                 htmlRuntimeConfig={htmlRuntimeConfig}
                 onHeadingEdit={(line, source) => setHeadingEdit({line, source})}
             />
         ),
-        [sanitizeHtml, htmlRuntimeConfig, disableMarkdownItAttrs],
+        [sanitizeHtml, htmlRuntimeConfig],
     );
 
     const logger = useMemo(() => new Logger2().nested({env: 'playground'}), []);
@@ -188,7 +193,6 @@ export const Playground = memo<PlaygroundProps>((props) => {
             wysiwygConfig: {
                 tableCellSelection: wysiwygConfig?.tableCellSelection ?? tableCellSelection,
                 placeholderOptions,
-                disableMarkdownAttrs: disableMarkdownItAttrs,
                 extensions: (builder) => {
                     builder
                         .use(LatexExtension, {
@@ -259,10 +263,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
                     },
                     yfmTable: {
                         headerRows: true,
-                        cellBackground: true,
-                        table_ignoreSplittersInBlockCode: true,
                         table_ignoreSplittersInBlockMath: true,
-                        table_ignoreSplittersInInlineCode: true,
                         table_ignoreSplittersInInlineMath: true,
                     },
                     ...wysiwygConfig?.extensionOptions,
@@ -271,6 +272,8 @@ export const Playground = memo<PlaygroundProps>((props) => {
             md: {
                 html: allowHTML,
                 linkify,
+                fuzzyLink,
+                urlAuth,
                 linkifyTlds,
                 breaks: breaks ?? true,
             },
@@ -308,6 +311,8 @@ export const Playground = memo<PlaygroundProps>((props) => {
             wysiwygConfig?.tableCellSelection,
             allowHTML,
             linkify,
+            fuzzyLink,
+            urlAuth,
             linkifyTlds,
             breaks,
             splitModeOrientation,
@@ -324,7 +329,6 @@ export const Playground = memo<PlaygroundProps>((props) => {
             experimental?.preserveEmptyRows,
             experimental?.tabFocusMode,
             directiveSyntax,
-            disableMarkdownItAttrs,
             markupParseHtmlOnPaste,
         ],
     );

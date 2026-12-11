@@ -83,7 +83,7 @@ const codeExample = dd`
     {% cut "Code actions" %}{#cut-code-example}
 
     ~~~ts
-    import transform from '@diplodoc/transform';
+    import transform from '@diplodoc/transform/browser';
     import {MarkdownViewer, cnYFM} from '@gravity-ui/markdown-viewer';
 
     const {html} = transform(source).result;

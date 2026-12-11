@@ -170,6 +170,8 @@ test.describe('Images', () => {
         }) => {
             test.skip(browserName === 'webkit', 'fillFocused does not work correctly in webkit');
 
+            const expectedImageMarkup =
+                '![Markdown Editor](/assets/test-image.jpg "Title"){width="400"}';
             const markup = dd`
                 some text
 
@@ -216,20 +218,14 @@ test.describe('Images', () => {
                 'width',
                 '400px',
             );
-            await expect(page.locator('.playground__markup')).toContainText(
-                '![Markdown Editor](/assets/test-image.jpg "Title" =400x)',
-            );
+            await expect(page.locator('.playground__markup')).toContainText(expectedImageMarkup);
 
             await page.mouse.move(-1, -1);
             await expectScreenshot();
 
             await editor.switchMode('markup');
 
-            await expect(
-                editor.getByTextInContenteditable(
-                    '![Markdown Editor](/assets/test-image.jpg "Title" =400x)',
-                ),
-            ).toBeVisible();
+            await expect(editor.getByTextInContenteditable(expectedImageMarkup)).toBeVisible();
         });
 
         test('should keep cursor and scroll when closing image form by clicking text @wysiwyg', async ({

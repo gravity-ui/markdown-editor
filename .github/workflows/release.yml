@@ -29,11 +29,18 @@ jobs:
         shell: bash
         run: pnpm test
 
+      - name: Create token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.GRAVITY_UI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GRAVITY_UI_APP_PRIVATE_KEY }}
+
       - name: Release please
         uses: google-github-actions/release-please-action@v4
         id: release
         with:
-          token: ${{ secrets.GRAVITY_UI_BOT_GITHUB_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
           config-file: .release-please/config.json
           manifest-file: .release-please/manifest.json
       

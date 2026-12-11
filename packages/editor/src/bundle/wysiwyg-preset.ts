@@ -46,8 +46,6 @@ export type BundlePresetOptions = ExtensionsOptions &
         enableNewImageSizeCalculation?: boolean;
         directiveSyntax: DirectiveSyntaxContext;
         tabFocusMode?: TabFocusModeState;
-        // MAJOR: remove markdown-it-attrs
-        disableMdAttrs?: boolean;
         mobile?: boolean;
         searchPanel: boolean;
     };
@@ -157,7 +155,6 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
     };
     const yfmOptions: BehaviorPresetOptions & YfmPresetOptions = {
         ...defaultOptions,
-        yfmConfigs: {disableAttrs: opts.disableMdAttrs, ...opts.yfmConfigs},
         selectionContext: {config: createSelectionToolbarConfig('yfm'), ...opts.selectionContext},
         commandMenu: {actions: createSlashToolbarConfig('yfm'), ...opts.commandMenu},
         underline: {underlineKey: f.toPM(A.Underline), ...opts.underline},

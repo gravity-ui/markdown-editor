@@ -1,7 +1,7 @@
+import {sanitize} from '@diplodoc/transform/sanitize';
 import type {NodeSpec} from 'prosemirror-model';
 
 import type {ExtensionAuto} from '#core';
-import {getSanitize} from 'src/utils/getSanitize';
 
 import {HtmlAttr, HtmlNode} from './const';
 
@@ -9,8 +9,6 @@ enum DomAttr {
     Html = 'data-html',
     HtmlRaw = 'data-html-raw',
 }
-
-const sanitize = getSanitize('Html');
 
 const schemaSpecs: Record<HtmlNode, NodeSpec> = {
     [HtmlNode.Block]: {

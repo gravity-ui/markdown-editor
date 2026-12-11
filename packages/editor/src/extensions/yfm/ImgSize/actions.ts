@@ -1,8 +1,10 @@
-import isNumber from 'is-number';
 import type {Schema} from 'prosemirror-model';
+
+import {normalizeImageDimension} from 'src/utils/format-image-dimensions';
 
 import type {ActionSpec} from '../../../core';
 import {type AddImageAttrs as AddImageAttrsBase, imageType} from '../../markdown/Image';
+import {canInsertImage, insertImage} from '../../markdown/Image/commands';
 
 import {ImgSizeAttr} from './const';
 
@@ -13,28 +15,21 @@ export type AddImageAttrs = AddImageAttrsBase & {
 
 export const addImage = (schema: Schema): ActionSpec => {
     return {
-        isEnable: (state) => state.selection.empty,
+        isEnable: canInsertImage,
         run(state, dispatch, _view, attrs) {
-            if (!state.selection.empty) return;
-
             const params = attrs as AddImageAttrs | undefined;
 
             if (params?.src) {
                 const {src, title, alt, width, height} = params;
-                const imgAttrs: {[key: string]: string} = {
+                const imgAttrs = {
                     [ImgSizeAttr.Src]: src,
                     [ImgSizeAttr.Title]: title ?? '',
                     [ImgSizeAttr.Alt]: alt ?? '',
+                    [ImgSizeAttr.Width]: normalizeImageDimension(width) || null,
+                    [ImgSizeAttr.Height]: normalizeImageDimension(height) || null,
                 };
 
-                if (isNumber(width)) {
-                    imgAttrs[ImgSizeAttr.Width] = String(width);
-                }
-                if (isNumber(height)) {
-                    imgAttrs[ImgSizeAttr.Height] = String(height);
-                }
-
-                dispatch(state.tr.insert(state.selection.from, imageType(schema).create(imgAttrs)));
+                insertImage(imageType(schema).create(imgAttrs))(state, dispatch);
             }
         },
     };

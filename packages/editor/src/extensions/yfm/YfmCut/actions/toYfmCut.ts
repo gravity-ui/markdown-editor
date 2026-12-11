@@ -2,6 +2,7 @@ import type {ActionSpec} from '#core';
 import type {Fragment, Node, Schema} from '#pm/model';
 import {type Command, TextSelection} from '#pm/state';
 import {findParentNodeClosestToPos} from '#pm/utils';
+import {allowsBlockAtCursor} from 'src/utils/schema';
 
 import {YfmCutClassName, cutContentType, cutTitleType, cutType} from '../const';
 
@@ -21,7 +22,7 @@ export const createYfmCut: Command = (state, dispatch) => {
         (node: Node) => node.isTextblock && !node.type.spec.complex,
     );
 
-    if (!textblock) return false;
+    if (!textblock || !allowsBlockAtCursor(sel, cutType(schema))) return false;
 
     if (dispatch) {
         const sliceFromPos = textblock.pos;
