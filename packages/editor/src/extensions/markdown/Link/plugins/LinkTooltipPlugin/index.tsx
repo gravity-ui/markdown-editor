@@ -25,6 +25,10 @@ import {Link} from './TooltipView';
 const className = 'pm-link-focus-deco';
 const placement: PopupPlacement = ['bottom-start', 'bottom-end', 'top-start', 'top-end'];
 const clickedLinkKey = new PluginKey<number | null>('clicked-link');
+const graphemeSegmenter =
+    typeof Intl.Segmenter === 'function'
+        ? new Intl.Segmenter(undefined, {granularity: 'grapheme'})
+        : undefined;
 
 function getTextNode(state: EditorState) {
     if (!(state.selection instanceof TextSelection) || !state.selection.empty) return null;
@@ -181,7 +185,11 @@ class SelectionTooltip implements PluginView {
 
         const anchor = event.target instanceof Element && event.target.closest('a[href]');
         if (!anchor || !this.view.dom.contains(anchor)) return false;
-        if ([...(anchor.textContent ?? '')].length !== 1) return false;
+        const text = anchor.textContent ?? '';
+        const isSingleCharacter = graphemeSegmenter
+            ? graphemeSegmenter.segment(text).containing(0)?.segment === text
+            : [...text].length === 1;
+        if (!isSingleCharacter) return false;
 
         const {view} = this;
         const {state} = view;
@@ -191,13 +199,13 @@ class SelectionTooltip implements PluginView {
 
         // A click can place the caret on either side of a one-character link.
         this.manualHidden = false;
-        if (!view.hasFocus()) view.focus();
         view.dispatch(
             state.tr
                 .setSelection(TextSelection.create(state.doc, pos))
                 .setMeta('pointer', true)
                 .setMeta(clickedLinkKey, from),
         );
+        if (!view.isDestroyed && !view.hasFocus()) view.focus();
         return true;
     }
 

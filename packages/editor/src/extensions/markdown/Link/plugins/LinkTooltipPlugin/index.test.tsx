@@ -11,7 +11,7 @@ import {ReactRenderStorage, ReactRendererComponent} from '../../../../../modules
 import {BaseNode, BaseSchemaSpecs} from '../../../../base/specs';
 import {ReactRendererExtension} from '../../../../behavior/ReactRenderer';
 import {ImageSpecs} from '../../../Image/ImageSpecs';
-import {LinkSpecs} from '../../LinkSpecs';
+import {LinkAttr, LinkSpecs, linkType} from '../../LinkSpecs';
 import {addEmptyLink} from '../../actions/linkEnhanceActions';
 
 import {linkTooltipPlugin} from './index';
@@ -119,16 +119,7 @@ describe('link tooltip URL editing', () => {
             });
             await act(async () => Simulate.keyDown(input, {key: 'Enter'}));
 
-            const anchor = view.dom.querySelector('a');
-            assert(anchor);
-            vi.spyOn(view, 'posAtCoords').mockReturnValue({
-                pos: linkPosition + offset,
-                inside: linkPosition,
-            });
-            await act(async () => {
-                anchor.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
-                anchor.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
-            });
+            await clickLinkAt(linkPosition + offset);
 
             const reopenedInput = document.querySelector<HTMLInputElement>(
                 '.g-md-link-tooltip-view input',
@@ -144,4 +135,57 @@ describe('link tooltip URL editing', () => {
             expect(document.querySelector('.g-md-link-tooltip-view')).toBeNull();
         },
     );
+
+    it('should open a saved link when a focus listener changes the document', async () => {
+        const url = 'https://example.com';
+        const tr = view.state.tr.addMark(
+            linkPosition,
+            linkPosition + 1,
+            linkType(deps.schema).create({[LinkAttr.Href]: url}),
+        );
+        await act(async () => view.dispatch(tr.setSelection(TextSelection.create(tr.doc, 1))));
+        expect(view.hasFocus()).toBe(false);
+        view.dom.addEventListener(
+            'focus',
+            () => view.dispatch(view.state.tr.insertText('!', updatePosition)),
+            {once: true},
+        );
+
+        await clickLinkAt(linkPosition);
+
+        expect(deps.serializer.serialize(view.state.doc)).toBe(
+            'before [a](https://example.com) after\n\nother!',
+        );
+        expect(
+            document.querySelector<HTMLInputElement>('.g-md-link-tooltip-view input')?.value,
+        ).toBe(url);
+    });
+
+    it('should open a saved link made of one composed character', async () => {
+        const url = 'https://example.com';
+        const text = '👩‍💻';
+        const mark = linkType(deps.schema).create({[LinkAttr.Href]: url});
+        const tr = view.state.tr.replaceWith(
+            linkPosition,
+            linkPosition + 1,
+            deps.schema.text(text, [mark]),
+        );
+        await act(async () => view.dispatch(tr.setSelection(TextSelection.create(tr.doc, 1))));
+
+        expect(view.dom.querySelector('a')?.textContent).toBe(text);
+        await clickLinkAt(linkPosition);
+        expect(
+            document.querySelector<HTMLInputElement>('.g-md-link-tooltip-view input')?.value,
+        ).toBe(url);
+    });
+
+    async function clickLinkAt(pos: number) {
+        const anchor = view.dom.querySelector('a');
+        assert(anchor);
+        vi.spyOn(view, 'posAtCoords').mockReturnValue({pos, inside: linkPosition});
+        await act(async () => {
+            anchor.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
+            anchor.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
+        });
+    }
 });
