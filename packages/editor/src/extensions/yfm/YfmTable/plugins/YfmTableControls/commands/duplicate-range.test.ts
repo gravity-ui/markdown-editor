@@ -2,17 +2,11 @@ import {history, undo} from 'prosemirror-history';
 import {EditorState, TextSelection} from 'prosemirror-state';
 import {describe, expect, it} from 'vitest';
 
-import {ExtensionsManager, WysiwygEditor} from 'src/core';
-import {YfmHtmlBlock} from 'src/extensions/additional/YfmHtmlBlock';
+import {ExtensionsManager} from 'src/core';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {ReactRendererExtension} from 'src/extensions/behavior/ReactRenderer';
 import {BoldSpecs} from 'src/extensions/markdown/Bold/BoldSpecs';
-import {ReactRenderStorage} from 'src/modules/react-renderer';
 import {TableDesc} from 'src/table-utils/table-desc';
-import {findChildTableCells} from 'src/table-utils/utils';
-import {entityIdAttr} from 'src/utils/entity-id';
 
-import {YfmTable} from '../../..';
 import {applyCommand} from '../../../../../../../tests/utils';
 import {YfmTableNode, YfmTableSpecs} from '../../../YfmTableSpecs';
 
@@ -88,34 +82,6 @@ describe('duplicateRange', () => {
             expect(() => tr.doc.check()).not.toThrow();
         },
     );
-
-    it('should give copied HTML blocks their own entity IDs', () => {
-        const editor = new WysiwygEditor({
-            initialContent: '#|\n||\n::: html\n<p>A</p>\n:::\n||\n|#',
-            extensions: (builder) =>
-                builder
-                    .use(BaseSchemaSpecs, {})
-                    .use(ReactRendererExtension, new ReactRenderStorage())
-                    .use(YfmTable, {})
-                    .use(YfmHtmlBlock, {}),
-        });
-        try {
-            const cellIds = () =>
-                findChildTableCells(editor.doc).map(({node}) =>
-                    node.content.content.map((block) => block.attrs[entityIdAttr]),
-                );
-            const [original] = cellIds();
-            const {view} = editor;
-            duplicateRange({tablePos: 0, type: 'row', rangeIdx: 0})(view.state, view.dispatch);
-            const [source, copy] = cellIds();
-
-            expect(source).toEqual(original);
-            expect(copy).toEqual([expect.any(String)]);
-            expect(new Set([...source, ...copy]).size).toBe(2);
-        } finally {
-            editor.destroy();
-        }
-    });
 
     it('should undo duplication separately from inserting the source row', () => {
         const state = EditorState.create({

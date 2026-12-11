@@ -48,9 +48,6 @@ const names = [
     /** @deprecated use cut */
     'yfm_cut',
     'cut',
-    /** @deprecated use htmlBlock */
-    'yfm_html_block',
-    'htmlBlock',
     /** @deprecated use layout */
     'yfm_layout',
     'layout',

@@ -14,7 +14,6 @@ import {
     Heading5Icon,
     Heading6Icon,
     HeadingIcon,
-    HtmlBlockIcon,
     ImageIcon,
     ItalicIcon,
     LiftIcon,
@@ -73,7 +72,6 @@ type Icon =
     | 'file'
     | 'emoji'
     | 'tabs'
-    | 'html'
     | 'gpt';
 
 type Icons = Record<Icon, ToolbarIconData>;
@@ -119,7 +117,6 @@ export const icons: Icons = {
     quote: {data: QuoteIcon},
     checklist: {data: CheckListIcon},
 
-    html: {data: HtmlBlockIcon},
     horizontalRule: {data: HRuleIcon},
 
     file: {data: FileIcon},

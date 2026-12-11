@@ -56,5 +56,4 @@ export {
     LayoutColumns3 as LayoutIcon,
     //
     LogoDrawIo as DrawIoIcon,
-    FolderCode as HtmlBlockIcon,
 } from '@gravity-ui/icons';

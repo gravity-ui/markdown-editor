@@ -23,10 +23,10 @@ import {
 import type {ToolbarActionData} from '@gravity-ui/markdown-editor/_/bundle/Editor.js';
 import type {SettingItems} from '@gravity-ui/markdown-editor/_/bundle/settings/index.js';
 import type {Extension} from '@gravity-ui/markdown-editor/cm/state';
-import {YfmHtmlBlock} from '@gravity-ui/markdown-editor/extensions/additional/YfmHtmlBlock/index.js';
 import {Button as ButtonExtension} from '@gravity-ui/markdown-editor-banner-extension';
 import {YfmPageConstructorExtension} from '@gravity-ui/markdown-editor-page-constructor-extension';
 import {FoldingHeading} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg';
+import {YfmHtmlBlock} from '@gravity-ui/markdown-editor-yfm-html-block-extension/wysiwyg';
 import {LatexExtension} from '@gravity-ui/markdown-editor-yfm-latex-extension/wysiwyg';
 import {Mermaid} from '@gravity-ui/markdown-editor-yfm-mermaid-extension/wysiwyg';
 import {Button} from '@gravity-ui/uikit';

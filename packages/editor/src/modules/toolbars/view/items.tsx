@@ -156,13 +156,6 @@ export const tabsItemView: ToolbarItemView = {
     icon: icons.tabs,
 };
 
-// ---- Yfm Html Block ----
-export const yfmHtmlBlockItemView: ToolbarItemView = {
-    type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'html'),
-    icon: icons.html,
-};
-
 // ---- Code Block ----
 export const codeBlockItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,

@@ -28,6 +28,9 @@
     "packages/editor-yfm-quote-link-extension": {
       "initial-version": "1.0.0"
     },
+    "packages/editor-yfm-html-block-extension": {
+      "initial-version": "1.0.0"
+    },
     "packages/editor-yfm-latex-extension": {
       "initial-version": "1.0.0"
     },

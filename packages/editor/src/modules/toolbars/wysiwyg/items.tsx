@@ -116,12 +116,6 @@ export const tabsItemWysiwyg: ToolbarItemWysiwyg = {
     isEnable: (e) => e.actions.toYfmTabs.isEnable(),
 };
 
-export const yfmHtmlBlockItemWysiwyg: ToolbarItemWysiwyg = {
-    exec: (e) => e.actions.createYfmHtmlBlock.run(),
-    isActive: (e) => e.actions.createYfmHtmlBlock.isActive(),
-    isEnable: (e) => e.actions.createYfmHtmlBlock.isEnable(),
-};
-
 export const codeBlockItemWysiwyg: ToolbarItemWysiwyg = {
     exec: (e) => e.actions.toCodeBlock.run(),
     isActive: (e) => e.actions.toCodeBlock.isActive(),

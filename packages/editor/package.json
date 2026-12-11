@@ -224,7 +224,6 @@
     "@diplodoc/color-extension": "catalog:peer-diplodoc",
     "@diplodoc/cut-extension": "catalog:peer-diplodoc",
     "@diplodoc/file-extension": "catalog:peer-diplodoc",
-    "@diplodoc/html-extension": "catalog:peer-diplodoc",
     "@diplodoc/notes-extension": "catalog:peer-diplodoc",
     "@diplodoc/tabs-extension": "catalog:peer-diplodoc",
     "@diplodoc/themes": "^1.0.0",
@@ -260,9 +259,6 @@
     "vitest": "catalog:testing"
   },
   "peerDependenciesMeta": {
-    "@diplodoc/html-extension": {
-      "optional": true
-    },
     "highlight.js": {
       "optional": true
     },
@@ -274,7 +270,6 @@
     "@diplodoc/color-extension": "^2.0.0",
     "@diplodoc/cut-extension": "^2.0.1",
     "@diplodoc/file-extension": "^1.0.1",
-    "@diplodoc/html-extension": "^3.0.1",
     "@diplodoc/notes-extension": "^1.0.0",
     "@diplodoc/tabs-extension": "^4.0.0",
     "@diplodoc/transform": "^5.0.1",

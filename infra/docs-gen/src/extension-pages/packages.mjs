@@ -132,6 +132,24 @@ export const LATEX_PACKAGE = {
     toolbarFiles: ['toolbar/view/items.ts', 'toolbar/wysiwyg/items.ts'],
 };
 
+export const HTML_BLOCK_PACKAGE = {
+    name: '@gravity-ui/markdown-editor-yfm-html-block-extension',
+    dir: 'packages/editor-yfm-html-block-extension',
+    title: 'the HTML block extension',
+    discovery: {
+        extensions: [
+            {dir: 'wysiwyg/extensions/YfmHtmlBlock', name: 'YfmHtmlBlock'},
+            {dir: 'wysiwyg/extensions/YfmHtmlBlock/YfmHtmlBlockSpecs', name: 'YfmHtmlBlockSpecs'},
+        ],
+    },
+    entries: [
+        {subpath: '', file: 'index.ts'},
+        {subpath: '/wysiwyg', file: 'wysiwyg/index.ts'},
+        {subpath: '/wysiwyg/specs', file: 'wysiwyg/specs.ts'},
+    ],
+    toolbarFiles: ['toolbar/view/items.ts', 'toolbar/wysiwyg/items.ts'],
+};
+
 /** Places package directories under a root directory. */
 export function packagesAt(root, packages) {
     return packages.map((descriptor) => ({...descriptor, dir: join(root, descriptor.dir)}));
@@ -146,6 +164,7 @@ export const REPO_PACKAGES = packagesAt(REPO_ROOT, [
     QUOTE_LINK_PACKAGE,
     FOLDING_HEADING_PACKAGE,
     LATEX_PACKAGE,
+    HTML_BLOCK_PACKAGE,
 ]);
 
 /** Returns the `src` directory of a package. */

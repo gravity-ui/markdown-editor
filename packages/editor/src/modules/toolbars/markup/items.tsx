@@ -4,7 +4,6 @@ import {MToolbarImagePopup} from 'src/bundle/toolbar/markup/MToolbarImagePopup';
 import {
     insertHRule,
     insertLink,
-    insertYfmHtmlBlock,
     insertYfmTable,
     insertYfmTabs,
     liftListItem as liftListItemCommand,
@@ -151,12 +150,6 @@ export const fileItemMarkup: ToolbarItemMarkup<ToolbarDataType.ButtonPopup> = {
 
 export const tabsItemMarkup: ToolbarItemMarkup = {
     exec: (e) => insertYfmTabs(e.cm),
-    isActive: inactive,
-    isEnable: enable,
-};
-
-export const yfmHtmlBlockItemMarkup: ToolbarItemMarkup = {
-    exec: (e) => insertYfmHtmlBlock(e.cm),
     isActive: inactive,
     isEnable: enable,
 };

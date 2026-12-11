@@ -220,6 +220,27 @@ export default defineConfig(
         },
     },
     {
+        files: ['./packages/editor-yfm-html-block-extension/**/*'],
+        languageOptions: {
+            parserOptions: {
+                project: [
+                    './packages/editor-yfm-html-block-extension/tsconfig.json',
+                    './packages/editor-yfm-html-block-extension/tests/types/tsconfig.package.json',
+                ],
+                tsconfigRootDir: import.meta.dirname,
+            },
+        },
+        settings: {
+            'import/internal-regex': '^@gravity-ui/markdown-editor-yfm-html-block-extension(?:/|$)',
+            'import/resolver': {
+                typescript: {
+                    alwaysTryTypes: true,
+                    project: './packages/editor-yfm-html-block-extension/tsconfig.json',
+                },
+            },
+        },
+    },
+    {
         files: ['./packages/plugin-banner/**/*'],
         languageOptions: {
             parserOptions: {
