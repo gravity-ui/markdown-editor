@@ -227,6 +227,7 @@ describe('link tooltip URL editing', () => {
         const anchor = view.dom.querySelector('a');
         assert(anchor);
         vi.spyOn(view, 'posAtCoords').mockReturnValue({pos, inside: linkPosition});
+        // ProseMirror invokes handleClick on mouseup after tracking mousedown.
         await act(async () => {
             anchor.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
             anchor.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));

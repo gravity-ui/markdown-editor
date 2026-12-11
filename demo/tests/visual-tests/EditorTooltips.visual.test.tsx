@@ -169,6 +169,35 @@ test.describe('Editor tooltips', () => {
     }
 });
 
+test('should reopen single-character links when clicked at either edge @wysiwyg', async ({
+    mount,
+    page,
+}) => {
+    await mount(
+        <EditorTooltips
+            markup={'Before [a](https://example.com), then [b](https://example.net).'}
+        />,
+    );
+    const editor = page.locator('.ProseMirror');
+    const input = page.locator('.g-md-link-tooltip-view input');
+
+    const firstLink = editor.getByRole('link', {name: 'a', exact: true});
+    const firstBounds = await firstLink.boundingBox();
+    if (!firstBounds) throw new Error('First link bounds are missing');
+    await firstLink.click({position: {x: firstBounds.width * 0.3, y: firstBounds.height / 2}});
+    await expect(input).toHaveValue('https://example.com');
+    await input.fill('https://example.org');
+    await input.press('Enter');
+    await expect(firstLink).toHaveAttribute('href', 'https://example.org');
+    await expect(input).toBeHidden();
+
+    const secondLink = editor.getByRole('link', {name: 'b', exact: true});
+    const secondBounds = await secondLink.boundingBox();
+    if (!secondBounds) throw new Error('Second link bounds are missing');
+    await secondLink.click({position: {x: secondBounds.width * 0.65, y: secondBounds.height / 2}});
+    await expect(input).toHaveValue('https://example.net');
+});
+
 test('should keep the link editor anchored inside a note @wysiwyg', async ({mount, page}) => {
     const markup =
         'Before the note\n\n{% note info "Note" %}\n\n[Link in a note](https://example.com)\n\n{% endnote %}';
