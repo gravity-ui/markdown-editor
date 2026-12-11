@@ -17,12 +17,7 @@ import type {
 import type {EditorView} from '@gravity-ui/markdown-editor/cm/view';
 import type {CommonEditor} from '@gravity-ui/markdown-editor/common';
 import type {ToolbarData} from '@gravity-ui/markdown-editor/common/toolbar';
-import {
-    type CodeEditor,
-    type CreateCodemirrorParams,
-    Editor,
-    createCodemirror,
-} from '@gravity-ui/markdown-editor/markup';
+import {type CodeEditor, MarkupEditor} from '@gravity-ui/markdown-editor/markup';
 import type {MToolbarData} from '@gravity-ui/markdown-editor/markup/toolbars';
 import type {NodeSpec, Schema} from '@gravity-ui/markdown-editor/pm/model';
 import {full} from '@gravity-ui/markdown-editor/toolbars';
@@ -78,14 +73,10 @@ export function shouldUseEditorSettingsAndActions(
     return props;
 }
 
-export function shouldBuildAModeEditor(
-    options: WysiwygEditorOptions,
-    params: CreateCodemirrorParams,
-) {
+export function shouldBuildAModeEditor(options: WysiwygEditorOptions, cm: EditorView) {
     const wysiwyg = new WysiwygEditor(options);
     const schema: Schema = wysiwyg.schema;
-    const cm: EditorView = createCodemirror(params);
-    const markup: CommonEditor & CodeEditor = new Editor(cm);
+    const markup: CommonEditor & CodeEditor = new MarkupEditor(cm);
     return {schema, markup};
 }
 

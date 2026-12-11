@@ -15,7 +15,7 @@ Use the existing directory that owns the feature. Keep extension-specific code w
 | `/wysiwyg/utils` | `wysiwyg/utils/` | ProseMirror helpers. |
 | `/wysiwyg/react-utils` | `wysiwyg/react-utils/` | React helpers for extensions and NodeViews. |
 | `/wysiwyg/toolbars` | `wysiwyg/toolbars/` | WYSIWYG toolbar items and presets. |
-| `/markup` | `markup/` | The CodeMirror editor, its factory and their types. |
+| `/markup` | `markup/` | The editor wrapper for a CodeMirror view and its public type. |
 | `/markup/commands` | `markup/commands/` | Built-in markup commands. |
 | `/markup/utils` | `markup/utils/` | CodeMirror helpers and public facets. |
 | `/markup/toolbars` | `markup/toolbars/` | Markup toolbar items and presets. |

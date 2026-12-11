@@ -1,6 +1,1 @@
-export {
-    createCodemirror,
-    type CreateCodemirrorParams,
-    type YfmLangOptions,
-} from './codemirror/create';
-export {Editor, type CodeEditor} from './editor';
+export {MarkupEditor, type CodeEditor} from './editor';

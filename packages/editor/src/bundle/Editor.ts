@@ -9,7 +9,7 @@ import type {DirectiveSyntaxContext} from 'src/common/utils/directive';
 import type {Emitter, Listener, Receiver, SafeEventEmitter} from 'src/common/utils/event-emitter';
 import type {TabFocusMode, TabFocusModeState} from 'src/common/utils/tab-focus-mode';
 import type {FileUploadHandler} from 'src/common/utils/upload';
-import type {CodeEditor, Editor as MarkupEditor} from 'src/markup/editor';
+import type {CodeEditor, MarkupEditor} from 'src/markup/editor';
 import type {ActionStorage, EscapeConfig, WysiwygEditor} from 'src/wysiwyg/core';
 
 import type {ChangeEditorModeOptions, MarkdownEditorInstance} from './editor-public-types';
