@@ -2,7 +2,7 @@
   "packages/editor": "15.53.0",
   "packages/editor-banner-extension": "0.1.4",
   "packages/editor-yfm-folding-heading-extension": "0.0.0",
-  "packages/editor-gpt-extension": "0.0.0",
+  "packages/editor-gpt-extension": "0.1.0",
   "packages/editor-yfm-mermaid-extension": "0.0.0",
   "packages/editor-yfm-quote-link-extension": "0.0.0",
   "packages/editor-yfm-html-block-extension": "0.0.0",
