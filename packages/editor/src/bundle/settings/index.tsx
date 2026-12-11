@@ -49,6 +49,7 @@ export type EditorSettingsProps = Omit<SettingsContentProps, 'onClose' | 'zIndex
 };
 
 export const EditorSettings = memo<EditorSettingsProps>(function EditorSettings(props) {
+    const {t} = i18n.useTranslation();
     const {className, onShowPreviewChange, showPreview, renderPreviewButton, settingsVisible} =
         props;
     const [chevronElement, setChevronElement] = useState<HTMLButtonElement | null>(null);
@@ -65,7 +66,7 @@ export const EditorSettings = memo<EditorSettingsProps>(function EditorSettings(
                     <ActionTooltip
                         openDelay={ToolbarTooltipDelay.Open}
                         closeDelay={ToolbarTooltipDelay.Close}
-                        title={i18n('preview_label')}
+                        title={t('preview_label')}
                         hotkey="mod+shift+p"
                     >
                         <Button
@@ -76,7 +77,7 @@ export const EditorSettings = memo<EditorSettingsProps>(function EditorSettings(
                             className={bSettings('preview-button')}
                             onClick={() => onShowPreviewChange?.(!showPreview)}
                             selected={showPreview}
-                            aria-label={i18n('preview_label')}
+                            aria-label={t('preview_label')}
                         >
                             <Icon data={Eye} />
                         </Button>
@@ -94,7 +95,7 @@ export const EditorSettings = memo<EditorSettingsProps>(function EditorSettings(
                         ref={setChevronElement}
                         qa="g-md-settings-button"
                         className={bSettings('dropdown-button')}
-                        aria-label={i18n('settings_label')}
+                        aria-label={t('settings_label')}
                     >
                         <Icon data={Gear} />
                     </Button>
@@ -160,6 +161,7 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
     disableMark,
     zIndex,
 }) {
+    const {t} = i18n.useTranslation();
     const isSettingsArray = Array.isArray(settingsVisible);
     const showModeSetting = isSettingsArray ? settingsVisible?.includes('mode') : true;
     const showToolbarSetting = isSettingsArray ? settingsVisible?.includes('toolbar') : true;
@@ -182,7 +184,7 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
                         }}
                         iconStart={<Icon data={WysiwygModeIcon} />}
                     >
-                        {i18n('settings_wysiwyg')}
+                        {t('settings_wysiwyg')}
                     </Menu.Item>
                     <Menu.Item
                         qa="g-md-settings-mode-markup"
@@ -193,7 +195,7 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
                         }}
                         iconStart={<Icon data={LogoMarkdown} />}
                     >
-                        {i18n('settings_markup')}
+                        {t('settings_markup')}
                         {!disableMark && (
                             <HelpMark
                                 popoverProps={{
@@ -226,8 +228,8 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
                     checked={toolbarVisibility}
                     className={bContent('toolbar')}
                     onUpdate={onToolbarVisibilityChange}
-                    title={i18n('settings_menubar')}
-                    hint={i18n('settings_hint')}
+                    title={t('settings_menubar')}
+                    hint={t('settings_hint')}
                 />
             )}
             {showSplitModeSetting && splitMode && (
@@ -236,8 +238,8 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
                     disabled={mode !== 'markup'}
                     className={bContent('split-mode')}
                     onUpdate={onSplitModeChange ?? noop}
-                    title={i18n('settings_split-mode')}
-                    hint={i18n('settings_split-mode-hint')}
+                    title={t('settings_split-mode')}
+                    hint={t('settings_split-mode-hint')}
                 />
             )}
             {showTabFocusSetting && (
@@ -245,8 +247,8 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
                     checked={tabFocusMode === 'focus'}
                     className={bContent('tab-focus')}
                     onUpdate={(checked) => onTabFocusModeChange(checked ? 'focus' : 'indent')}
-                    title={i18n('settings_tab-focus')}
-                    hint={i18n('settings_tab-focus-hint', {shortcut: tabFocusShortcut})}
+                    title={t('settings_tab-focus')}
+                    hint={t('settings_tab-focus-hint', {shortcut: tabFocusShortcut})}
                 />
             )}
             <Text variant="code-inline-1" className={bContent('version')}>

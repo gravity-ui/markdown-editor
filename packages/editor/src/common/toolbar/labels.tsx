@@ -1,5 +1,7 @@
 import type {ComponentType, ReactNode} from 'react';
 
+const labelRenderer = Symbol.for('@gravity-ui/markdown-editor/toolbar-label');
+
 type Translator<Key extends string> = (key: Key) => string;
 
 type ToolbarKeyset<Key extends string> = Translator<Key> & {
@@ -9,11 +11,11 @@ type ToolbarKeyset<Key extends string> = Translator<Key> & {
 export function toolbarLabel<Key extends string>(
     keyset: ToolbarKeyset<Key>,
     key: NoInfer<Key> | ((t: Translator<NoInfer<Key>>) => string),
-) {
+): (() => string) & {translate: (t: Translator<Key>) => string} {
     const translate = (t: Translator<Key>) => (typeof key === 'function' ? key(t) : t(key));
     return Object.assign(() => translate(keyset), {
         translate,
-        renderLabel: (children: (text: string) => ReactNode) => (
+        [labelRenderer]: (children: (text: string) => ReactNode) => (
             <keyset.Translation>{({t}) => children(translate(t))}</keyset.Translation>
         ),
     });
@@ -26,8 +28,8 @@ export function renderToolbarLabel<T extends string | boolean | undefined>(
     children: (value: T | string) => ReactNode,
 ): ReactNode {
     if (typeof label !== 'function') return children(label);
-    if ('renderLabel' in label && typeof label.renderLabel === 'function') {
-        return label.renderLabel(children);
+    if (labelRenderer in label && typeof label[labelRenderer] === 'function') {
+        return label[labelRenderer](children);
     }
     return children(label());
 }

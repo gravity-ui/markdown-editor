@@ -35,6 +35,7 @@ type ToolbarButtonContentProps = ToolbarButtonViewProps & {
     title: string;
     hint?: string;
     hintWhenDisabled?: boolean | string;
+    defaultDisabledHint: string;
 };
 
 const ToolbarButtonContent = forwardRef<HTMLButtonElement, ToolbarButtonContentProps>(
@@ -45,6 +46,7 @@ const ToolbarButtonContent = forwardRef<HTMLButtonElement, ToolbarButtonContentP
             hotkey,
             theme = 'normal',
             hintWhenDisabled,
+            defaultDisabledHint,
             active,
             enabled,
             onClick,
@@ -57,10 +59,9 @@ const ToolbarButtonContent = forwardRef<HTMLButtonElement, ToolbarButtonContentP
         ref,
     ) {
         const disabled = !active && !enabled;
-        const {t} = i18n.useTranslation();
         const hideHintWhenDisabled = hintWhenDisabled === false || !disabled;
         const hintWhenDisabledText =
-            typeof hintWhenDisabled === 'string' ? hintWhenDisabled : t('toolbar_action_disabled');
+            typeof hintWhenDisabled === 'string' ? hintWhenDisabled : defaultDisabledHint;
 
         return (
             <Popover
@@ -115,9 +116,17 @@ const ToolbarButtonContent = forwardRef<HTMLButtonElement, ToolbarButtonContentP
 
 export const ToolbarButtonView = forwardRef<HTMLButtonElement, ToolbarButtonViewProps>(
     function ToolbarButtonView(props, ref) {
+        const {t} = i18n.useTranslation();
         return (
             <ToolbarLabels item={props}>
-                {(text) => <ToolbarButtonContent {...props} {...text} ref={ref} />}
+                {(text) => (
+                    <ToolbarButtonContent
+                        {...props}
+                        {...text}
+                        defaultDisabledHint={t('toolbar_action_disabled')}
+                        ref={ref}
+                    />
+                )}
             </ToolbarLabels>
         );
     },

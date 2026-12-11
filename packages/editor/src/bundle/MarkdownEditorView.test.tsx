@@ -200,6 +200,7 @@ describe('MarkdownEditorView', () => {
         configure({lang: 'en'});
         const options: MarkdownEditorOptions = {initial: {mode: 'markup'}};
         const view = {
+            settingsVisible: true,
             toolbarsPreset: {
                 items: full.items,
                 orders: {
@@ -223,10 +224,13 @@ describe('MarkdownEditorView', () => {
         renderToolbar('en');
         const bold = container.querySelector('[data-toolbar-item="bold"]');
         const more = container.querySelector('[data-qa="g-md-toolbar-more-action"]');
+        const settings = container.querySelector('[data-qa="g-md-settings-button"]');
+        expect(settings?.getAttribute('aria-label')).toBe('Settings');
         expect(bold?.getAttribute('aria-label')).toBe('Bold');
         expect(more?.getAttribute('aria-label')).toBe('More actions');
 
         renderToolbar('ru');
+        expect(settings?.getAttribute('aria-label')).toBe('Настройки');
         expect(bold?.getAttribute('aria-label')).toBe('Жирный');
         expect(more?.getAttribute('aria-label')).toBe('Другие действия');
         act(() => (more as HTMLButtonElement).click());

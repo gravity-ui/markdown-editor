@@ -11,17 +11,18 @@ import './MarkdownHints.scss';
 const b = cn('markdown-hints');
 
 export const MarkdownHints = memo(function MarkdownHints() {
+    const {t} = i18n.useTranslation();
     const hints = [
-        {title: i18n('header_title'), hint: i18n('header_hint')},
-        {title: i18n('italic_title'), hint: i18n('italic_hint')},
-        {title: i18n('bold_title'), hint: i18n('bold_hint')},
-        {title: i18n('strikethrough_title'), hint: i18n('strikethrough_hint')},
-        {title: i18n('blockquote_title'), hint: i18n('blockquote_hint')},
-        {title: i18n('code_title'), hint: i18n('code_hint')},
-        {title: i18n('link_title'), hint: i18n('link_hint')},
-        {title: i18n('image_title'), hint: i18n('image_hint')},
-        {title: i18n('list_title'), hint: i18n('list_hint')},
-        {title: i18n('numbered-list_title'), hint: i18n('numbered-list_hint')},
+        {title: t('header_title'), hint: t('header_hint')},
+        {title: t('italic_title'), hint: t('italic_hint')},
+        {title: t('bold_title'), hint: t('bold_hint')},
+        {title: t('strikethrough_title'), hint: t('strikethrough_hint')},
+        {title: t('blockquote_title'), hint: t('blockquote_hint')},
+        {title: t('code_title'), hint: t('code_hint')},
+        {title: t('link_title'), hint: t('link_hint')},
+        {title: t('image_title'), hint: t('image_hint')},
+        {title: t('list_title'), hint: t('list_hint')},
+        {title: t('numbered-list_title'), hint: t('numbered-list_hint')},
     ];
 
     return (
@@ -35,8 +36,8 @@ export const MarkdownHints = memo(function MarkdownHints() {
                 ))}
             </div>
 
-            <Link href={i18n('documentation_link')} target="_blank" className={b('docs-link')}>
-                {i18n('documentation')}
+            <Link href={t('documentation_link')} target="_blank" className={b('docs-link')}>
+                {t('documentation')}
             </Link>
         </div>
     );
