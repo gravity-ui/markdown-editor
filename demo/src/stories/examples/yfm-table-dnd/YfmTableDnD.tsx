@@ -19,7 +19,6 @@ export const YfmTableDnDDemo = memo<YfmTableDnDDemoProps>(function YfmTableDnDDe
 }) {
     const editor = useMarkdownEditor(
         {
-            mobile,
             initial: {
                 mode: 'wysiwyg',
                 markup,

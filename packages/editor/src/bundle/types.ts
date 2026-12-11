@@ -200,7 +200,7 @@ export type MarkdownEditorMarkupConfig = {
 // do not export this type
 type ExtensionsOptions<T extends object = {}> = Omit<
     WysiwygPresetExtensionsOptions,
-    'reactRenderer' | 'tableCellSelection'
+    'mobile' | 'reactRenderer' | 'tableCellSelection'
 > &
     T;
 
@@ -252,6 +252,4 @@ export type MarkdownEditorOptions = {
     /** Options for wysiwyg mode */
     wysiwygConfig?: MarkdownEditorWysiwygConfig;
     logger?: Logger.ILogger;
-    /** Mobile view */
-    mobile?: boolean;
 };

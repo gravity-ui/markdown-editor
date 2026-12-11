@@ -177,7 +177,6 @@ export const Playground = memo<PlaygroundProps>((props) => {
     const mdEditor = useMarkdownEditor(
         {
             logger,
-            mobile,
             preset: 'full',
             wysiwygConfig: {
                 tableCellSelection: wysiwygConfig?.tableCellSelection ?? tableCellSelection,

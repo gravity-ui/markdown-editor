@@ -19,6 +19,7 @@ export type ModeCoreOptions = Pick<
     MarkdownEditorOptions,
     'config' | 'experimental' | 'handlers'
 > & {
+    mobile?: boolean;
     preset: MarkdownEditorPreset;
     logger: Logger.ILogger;
     renderStorage: ReactRenderStorage;

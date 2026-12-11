@@ -83,21 +83,18 @@ export function ContextualToolbars({
     initialConfig = 'custom',
     preset = 'full',
     legacy = false,
-    mobile = false,
     initialMode = 'wysiwyg',
     initialMarkup = 'Select this text',
 }: {
     initialConfig?: keyof typeof configs;
     preset?: MarkdownEditorPreset;
     legacy?: boolean | 'empty';
-    mobile?: boolean;
     initialMode?: 'wysiwyg' | 'markup';
     initialMarkup?: string;
 }) {
     const [config, setConfig] = useState(initialConfig);
     const editor = useMarkdownEditor({
         preset,
-        mobile,
         initial: {markup: initialMarkup, mode: initialMode},
         wysiwygConfig: legacy
             ? {

@@ -15,3 +15,8 @@ You can use CSS variables to make editor contents fit your own needs
 
 The sticky toolbar's final `top` is the sum of `--g-md-toolbar-sticky-offset` and `--g-md-toolbar-sticky-top-gap`.
 Set `--g-md-toolbar-sticky-top-gap: 0px` to remove the extra space.
+
+## Mobile mode
+
+Pass `mobile` to the UIKit `Provider` above the component that calls `useMarkdownEditor`.
+The editor reads this value when it creates an instance. Desktop mode is the default.
