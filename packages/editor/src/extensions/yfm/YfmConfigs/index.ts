@@ -1,9 +1,9 @@
+import {cn} from '@bem-react/classname';
 import '@diplodoc/transform/runtime/base';
 import '@diplodoc/transform/runtime/yfm-only';
 import {Plugin} from 'prosemirror-state';
 
 import type {ExtensionAuto} from '#core';
-import {type YfmMods, b} from 'src/view/components/YfmHtml/YfmStaticView';
 
 import {YfmConfigsSpecs} from './YfmConfigsSpecs';
 
@@ -13,8 +13,15 @@ import '@diplodoc/transform/dist/css/_yfm-only.css';
 import './yfm.scss';
 /* eslint-enable import/order */
 
+const cnYfm = cn('yfm');
+
 export type YfmConfigsOptions = {
-    mods?: YfmMods;
+    mods?: {
+        'links-visited'?: boolean;
+        'no-list-reset'?: boolean;
+        'no-stripe-table'?: boolean;
+        [key: string]: string | number | boolean | undefined;
+    };
     mix?: string;
 };
 
@@ -31,7 +38,7 @@ export const YfmConfigs: ExtensionAuto<YfmConfigsOptions> = (builder, opts) => {
             new Plugin({
                 props: {
                     attributes: {
-                        class: `${b(mods, mix)} yfm-editor`,
+                        class: `${cnYfm(mods, mix)} yfm-editor`,
                     },
                 },
             }),
