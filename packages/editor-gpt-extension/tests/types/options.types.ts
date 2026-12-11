@@ -1,6 +1,8 @@
 import {createElement} from 'react';
 
-import type {GptDialogProps, GptRequestData, GptWidgetOptions} from '../../src/types';
+import type {GptWidgetOptions} from '@gravity-ui/markdown-editor-gpt-extension';
+
+import type {GptDialogProps, GptRequestData} from '../../src/types.js';
 
 type Answer = {rawText: string; id: number};
 type Prompt = {kind: 'correct'};

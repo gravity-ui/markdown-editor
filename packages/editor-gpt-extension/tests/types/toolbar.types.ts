@@ -1,8 +1,8 @@
 import type {ToolbarItemMarkup, ToolbarItemWysiwyg} from '@gravity-ui/markdown-editor/toolbars';
 
-import {toolbarGptItem} from '../../src';
-import {toolbarGptItem as markupItem} from '../../src/markup';
-import {toolbarGptItem as wysiwygItem} from '../../src/wysiwyg';
+import {toolbarGptItem} from '@gravity-ui/markdown-editor-gpt-extension';
+import {toolbarGptItem as markupItem} from '@gravity-ui/markdown-editor-gpt-extension/markup';
+import {toolbarGptItem as wysiwygItem} from '@gravity-ui/markdown-editor-gpt-extension/wysiwyg';
 
 export function shouldProvideBothToolbarActions() {
     const markup: ToolbarItemMarkup = toolbarGptItem.markup;

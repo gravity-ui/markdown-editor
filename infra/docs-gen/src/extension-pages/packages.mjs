@@ -29,6 +29,17 @@ export const EDITOR_PACKAGE = {
     directiveFile: 'utils/directive.ts',
 };
 
+const GPT_PACKAGE = {
+    name: '@gravity-ui/markdown-editor-gpt-extension',
+    dir: 'packages/editor-gpt-extension',
+    title: 'the GPT extension',
+    discovery: {
+        extensions: [{dir: 'wysiwyg/extensions/GPT', name: 'GPT'}],
+    },
+    entries: [{subpath: '/wysiwyg', file: 'wysiwyg/index.ts'}],
+    toolbarFiles: ['toolbar/view/items.ts', 'toolbar/wysiwyg/items.ts'],
+};
+
 export const PAGE_CONSTRUCTOR_PACKAGE = {
     name: '@gravity-ui/markdown-editor-page-constructor-extension',
     dir: 'packages/page-constructor-extension',
@@ -52,7 +63,11 @@ export function packagesAt(root, packages) {
 }
 
 /** Packages of the repository. */
-export const REPO_PACKAGES = packagesAt(REPO_ROOT, [EDITOR_PACKAGE, PAGE_CONSTRUCTOR_PACKAGE]);
+export const REPO_PACKAGES = packagesAt(REPO_ROOT, [
+    EDITOR_PACKAGE,
+    GPT_PACKAGE,
+    PAGE_CONSTRUCTOR_PACKAGE,
+]);
 
 /** Returns the `src` directory of a package. */
 export function sourceDir(descriptor) {
