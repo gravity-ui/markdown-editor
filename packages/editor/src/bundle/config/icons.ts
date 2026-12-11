@@ -6,7 +6,6 @@ import {
     CutIcon,
     EmojiIcon,
     FileIcon,
-    FoldingHeadingIcon,
     FunctionBlockIcon,
     FunctionInlineIcon,
     HRuleIcon,
@@ -79,7 +78,6 @@ type Icon =
     | 'emoji'
     | 'tabs'
     | 'html'
-    | 'foldingHeading'
     | 'gpt';
 
 type Icons = Record<Icon, ToolbarIconData>;
@@ -136,8 +134,6 @@ export const icons: Icons = {
     emoji: {data: EmojiIcon},
 
     tabs: {data: TabsIcon},
-
-    foldingHeading: {data: FoldingHeadingIcon},
 
     gpt: {data: GPTIcon},
 };

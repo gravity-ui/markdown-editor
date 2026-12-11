@@ -37,6 +37,7 @@
     "@gravity-ui/components": "catalog:peer-gravity",
     "@gravity-ui/markdown-editor": "workspace:*",
     "@gravity-ui/markdown-editor-banner-extension": "workspace:*",
+    "@gravity-ui/markdown-editor-yfm-folding-heading-extension": "workspace:*",
     "@gravity-ui/markdown-editor-gpt-extension": "workspace:*",
     "@gravity-ui/markdown-editor-latex-extension": "workspace:*",
     "@gravity-ui/markdown-editor-yfm-mermaid-extension": "workspace:*",

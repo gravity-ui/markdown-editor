@@ -1,1 +1,0 @@
-export {FoldingHeading} from './FoldingHeading';

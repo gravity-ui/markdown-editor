@@ -183,6 +183,25 @@ export default defineConfig(
         },
     },
     {
+        files: ['./packages/editor-yfm-folding-heading-extension/**/*'],
+        languageOptions: {
+            parserOptions: {
+                project: true,
+                tsconfigRootDir: import.meta.dirname,
+            },
+        },
+        settings: {
+            'import/internal-regex':
+                '^@gravity-ui/markdown-editor-yfm-folding-heading-extension(?:/|$)',
+            'import/resolver': {
+                typescript: {
+                    alwaysTryTypes: true,
+                    project: './packages/editor-yfm-folding-heading-extension/tsconfig.json',
+                },
+            },
+        },
+    },
+    {
         files: ['./packages/plugin-banner/**/*'],
         languageOptions: {
             parserOptions: {

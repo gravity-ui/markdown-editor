@@ -224,7 +224,6 @@
     "@diplodoc/color-extension": "catalog:peer-diplodoc",
     "@diplodoc/cut-extension": "catalog:peer-diplodoc",
     "@diplodoc/file-extension": "catalog:peer-diplodoc",
-    "@diplodoc/folding-headings-extension": "catalog:peer-diplodoc",
     "@diplodoc/html-extension": "catalog:peer-diplodoc",
     "@diplodoc/latex-extension": "catalog:peer-diplodoc",
     "@diplodoc/notes-extension": "catalog:peer-diplodoc",
@@ -264,9 +263,6 @@
     "vitest": "catalog:testing"
   },
   "peerDependenciesMeta": {
-    "@diplodoc/folding-headings-extension": {
-      "optional": true
-    },
     "@diplodoc/html-extension": {
       "optional": true
     },
@@ -284,7 +280,6 @@
     "@diplodoc/color-extension": "^2.0.0",
     "@diplodoc/cut-extension": "^2.0.1",
     "@diplodoc/file-extension": "^1.0.1",
-    "@diplodoc/folding-headings-extension": "^1.0.0",
     "@diplodoc/html-extension": "^3.0.1",
     "@diplodoc/latex-extension": "^3.0.0",
     "@diplodoc/notes-extension": "^1.0.0",

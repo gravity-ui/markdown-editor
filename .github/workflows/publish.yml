@@ -15,6 +15,7 @@ on:
         options:
           - 'packages/editor'
           - 'packages/editor-banner-extension'
+          - 'packages/editor-yfm-folding-heading-extension'
           - 'packages/editor-gpt-extension'
           - 'packages/editor-yfm-mermaid-extension'
           - 'packages/editor-yfm-quote-link-extension'

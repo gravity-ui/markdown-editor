@@ -16,6 +16,9 @@
     "packages/editor-banner-extension": {
       "initial-version": "0.1.0"
     },
+    "packages/editor-yfm-folding-heading-extension": {
+      "initial-version": "1.0.0"
+    },
     "packages/editor-gpt-extension": {
       "initial-version": "0.1.0"
     },

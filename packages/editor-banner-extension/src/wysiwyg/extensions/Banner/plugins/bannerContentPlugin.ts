@@ -1,11 +1,6 @@
 import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
 import {Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
-import {
-    BaseNode,
-    BreakNodeName,
-    YfmHeadingAttr,
-    headingNodeName,
-} from '@gravity-ui/markdown-editor/specs';
+import {BaseNode, BreakNodeName, headingNodeName} from '@gravity-ui/markdown-editor/specs';
 import {
     bannerActionsTokenName,
     bannerContentTokenName,
@@ -22,6 +17,7 @@ const parts = [
     bannerActionsTokenName,
 ];
 const blocks: string[] = [BaseNode.Paragraph, headingNodeName];
+const foldedAttr = 'folded';
 const breaks: string[] = [BreakNodeName.HardBreak, BreakNodeName.SoftBreak];
 const formats = ['strong', 'em', 'ins', 'strike', 'monospace', 'code', 'mark', 'color', 'link'];
 
@@ -63,8 +59,8 @@ export const bannerContentPlugin = () =>
                     return false;
                 }
                 if (parent?.type.name !== bannerContentTokenName) return true;
-                if (typeof node.attrs[YfmHeadingAttr.Folding] === 'boolean') {
-                    tr.setNodeAttribute(tr.mapping.map(pos), YfmHeadingAttr.Folding, null);
+                if (typeof node.attrs[foldedAttr] === 'boolean') {
+                    tr.setNodeAttribute(tr.mapping.map(pos), foldedAttr, null);
                 }
                 const inline: Node[] = [];
                 node.forEach((child, offset) => {

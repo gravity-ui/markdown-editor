@@ -37,10 +37,13 @@ import {
     LinkSpecs,
     ListsSpecs,
     SuperscriptSpecs,
-    YfmHeadingAttr,
     YfmHeadingSpecs,
     boldMarkName,
 } from '@gravity-ui/markdown-editor/specs';
+import {
+    FoldingHeadingAttr,
+    FoldingHeadingSpecs,
+} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg/specs';
 import {
     type BannerDimensions,
     bannerActionsTokenName,
@@ -179,7 +182,6 @@ describe('Banner extension', () => {
         // Heading at 2, description text at 10–14, text after the banner at 18–23.
         editor.dispatch(
             editor.state.tr
-                .setNodeAttribute(2, YfmHeadingAttr.Folding, true)
                 .addMark(10, 12, marks.sup.create())
                 .addMark(12, 14, marks.strong.create())
                 .addMark(18, 23, marks.sup.create())
@@ -189,7 +191,16 @@ describe('Banner extension', () => {
         expect(editor.state.doc.toString()).toBe(
             'doc(banner(g_md_banner_content(heading("Title"), paragraph("Te", hard_break, strong("xt")))), paragraph(image), paragraph(sup("After")))',
         );
-        expect(editor.state.doc.nodeAt(2)?.attrs[YfmHeadingAttr.Folding]).toBeNull();
+        expect(editor.state.doc.nodeAt(2)?.attrs).not.toHaveProperty(FoldingHeadingAttr.Folding);
+    });
+
+    it.each([true, false])('should clear folded=%s from a heading in the description', (folded) => {
+        const editor = createNodeView(
+            ':::banner\n:::banner-content\n## Title\n:::\n:::',
+            (builder) => builder.use(YfmHeadingSpecs, {}).use(FoldingHeadingSpecs),
+        );
+        editor.dispatch(editor.state.tr.setNodeAttribute(2, FoldingHeadingAttr.Folding, folded));
+        expect(editor.state.doc.nodeAt(2)?.attrs[FoldingHeadingAttr.Folding]).toBeNull();
     });
 
     it.each([
