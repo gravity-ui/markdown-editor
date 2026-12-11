@@ -10,7 +10,7 @@ import {i18n} from '../i18n';
 
 export const pageConstructorItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'page-constructor'),
+    title: () => i18n('page-constructor'),
     icon: {data: PageConstructorIcon},
 } satisfies ToolbarItemView;
 

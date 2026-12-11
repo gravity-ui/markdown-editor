@@ -38,6 +38,7 @@ export const FileForm: React.FC<FileFormProps> = ({
     loading,
     uploadHint,
 }) => {
+    const {t} = i18n.useTranslation();
     const [src, setSrc] = useState('');
     const [name, setName] = useState('');
 
@@ -55,7 +56,7 @@ export const FileForm: React.FC<FileFormProps> = ({
             attach={
                 isFunction(onAttach) && (
                     <>
-                        <Form.Layout>{uploadHint ?? i18n('file_upload_help')}</Form.Layout>
+                        <Form.Layout>{uploadHint ?? t('file_upload_help')}</Form.Layout>
                         <Form.Footer onCancel={onCancel}>
                             <ButtonAttach
                                 multiple
@@ -66,7 +67,7 @@ export const FileForm: React.FC<FileFormProps> = ({
                                 }}
                                 onUpdate={onAttach}
                             >
-                                {i18n('common_action_upload')}
+                                {t('common_action_upload')}
                             </ButtonAttach>
                         </Form.Footer>
                     </>
@@ -76,8 +77,8 @@ export const FileForm: React.FC<FileFormProps> = ({
                 <>
                     <Form.Layout>
                         <Form.Row
-                            label={i18n('common_link')}
-                            help={i18n('file_link_help')}
+                            label={t('common_link')}
+                            help={t('file_link_help')}
                             control={
                                 <TextInputFixed
                                     size="s"
@@ -92,7 +93,7 @@ export const FileForm: React.FC<FileFormProps> = ({
                             }
                         />
                         <Form.Row
-                            label={i18n('file_name')}
+                            label={t('file_name')}
                             control={
                                 <TextInput
                                     size="s"

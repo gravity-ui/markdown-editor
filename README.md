@@ -70,7 +70,7 @@ Read more:
 
 ### i18n
 
-Set the application language once in UIKit.
+Import `configure` and `Lang` from `@gravity-ui/uikit`. Set the application language once in UIKit.
 
 ```ts
 import {configure} from '@gravity-ui/uikit';
@@ -78,7 +78,20 @@ import {configure} from '@gravity-ui/uikit';
 configure({lang: 'ru'});
 ```
 
-Editor commands and plugins use this application-wide language. For custom extension messages, use `registerKeyset` from `@gravity-ui/markdown-editor/i18n`. It registers the keyset in UIKit with the `g-md-` prefix. In React components, use its `useTranslation()` hook to read the nearest provider's language.
+Editor commands and plugins use the application language. In v16, replace `registerKeyset` from `@gravity-ui/markdown-editor/i18n` with `addComponentKeysets` from UIKit. Keep the keyset suffix and add the editor prefix.
+
+```ts
+import {NAMESPACE} from '@gravity-ui/markdown-editor/common';
+import {addComponentKeysets} from '@gravity-ui/uikit/i18n';
+
+import en from './en.json';
+import ru from './ru.json';
+
+const KEYSET = `${NAMESPACE}diagram`;
+const t = addComponentKeysets({en, ru}, KEYSET);
+```
+
+In React components, the translator's `useTranslation()` hook uses the nearest provider's language.
 
 ### Contributing
 

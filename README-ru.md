@@ -71,7 +71,7 @@ function Editor({onSubmit}) {
 
 ### i18n
 
-Задайте язык приложения в UIKit.
+Импортируйте `configure` и `Lang` из `@gravity-ui/uikit`. Задайте язык приложения в UIKit.
 
 ```ts
 import {configure} from '@gravity-ui/uikit';
@@ -79,7 +79,20 @@ import {configure} from '@gravity-ui/uikit';
 configure({lang: 'ru'});
 ```
 
-Команды и плагины редактора используют язык приложения. Для переводов собственного расширения импортируйте `registerKeyset` из `@gravity-ui/markdown-editor/i18n`. Он регистрирует словарь в UIKit с префиксом `g-md-`. В React-компонентах его хук `useTranslation()` использует язык ближайшего провайдера.
+Команды и плагины редактора используют язык приложения. При переходе на v16 замените `registerKeyset` из `@gravity-ui/markdown-editor/i18n` на `addComponentKeysets` из UIKit. Сохраните имя словаря и добавьте к нему префикс редактора.
+
+```ts
+import {NAMESPACE} from '@gravity-ui/markdown-editor/common';
+import {addComponentKeysets} from '@gravity-ui/uikit/i18n';
+
+import en from './en.json';
+import ru from './ru.json';
+
+const KEYSET = `${NAMESPACE}diagram`;
+const t = addComponentKeysets({en, ru}, KEYSET);
+```
+
+В React-компонентах хук `useTranslation()` использует язык ближайшего провайдера.
 
 ### Участие в разработке
 

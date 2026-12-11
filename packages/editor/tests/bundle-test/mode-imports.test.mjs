@@ -25,7 +25,6 @@ const entries = [
     'common/react-utils',
     'common/forms',
     'common/toolbar',
-    'i18n',
 ];
 const wysiwyg = /(?:^|\/)build\/(?:esm|cjs)\/(?:pm|wysiwyg)\/|\/node_modules\/prosemirror-/;
 const markup =

@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
-import {getConfig} from '@gravity-ui/markdown-editor/_/i18n/configure.js';
 import {DefaultSpecsPreset} from '@gravity-ui/markdown-editor/_/wysiwyg/presets/default-specs.js';
-import {configure} from '@gravity-ui/markdown-editor/i18n';
 import {DOMParser, type Node} from '@gravity-ui/markdown-editor/pm/model';
 import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
 import {ExtensionsManager, WysiwygEditor} from '@gravity-ui/markdown-editor/wysiwyg/core';
@@ -10,6 +8,7 @@ import {
     ReactRendererExtension,
 } from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {BaseNode, BaseSchemaSpecs} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
+import {configure, getConfig} from '@gravity-ui/uikit';
 import {describe, expect, it, onTestFinished} from 'vitest';
 
 import {LatexExtension} from './Latex';
@@ -109,7 +108,6 @@ describe('LaTeX extension', () => {
             const initialCallbacks = window.latexJsonp;
             onTestFinished(() => {
                 window.latexJsonp = initialCallbacks;
-                configure({lang: initialLang ?? 'en'});
                 configure({lang: initialLang});
             });
             configure({lang: previousLang});

@@ -8,7 +8,7 @@ Edit a Markdown quote with a link to its source.
 > Quote text
 ```
 
-Requires `@gravity-ui/markdown-editor@^16`, `@diplodoc/quote-link-extension@^1.0.1`, `markdown-it@^15.0.3` and React 18 or 19.
+Requires `@gravity-ui/markdown-editor@^16`, `@gravity-ui/uikit@^8.3`, `@diplodoc/quote-link-extension@^1.0.1`, `markdown-it@^15.0.3` and React 18 or 19.
 
 ## Installation
 

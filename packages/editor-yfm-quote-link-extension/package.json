@@ -86,6 +86,7 @@
   "devDependencies": {
     "@diplodoc/quote-link-extension": "catalog:peer-diplodoc",
     "@gravity-ui/markdown-editor": "workspace:*",
+    "@gravity-ui/uikit": "catalog:peer-gravity",
     "@markdown-editor/gulp-tasks": "workspace:*",
     "@markdown-editor/linters": "workspace:*",
     "@markdown-editor/tsconfig": "workspace:*",
@@ -97,6 +98,7 @@
     "markdown-it": "catalog:peers",
     "npm-run-all": "^4.1.5",
     "react": "catalog:react",
+    "react-dom": "catalog:react",
     "ts-dedent": "2.3.0",
     "typescript": "catalog:ts",
     "vitest": "catalog:testing"
@@ -104,6 +106,7 @@
   "peerDependencies": {
     "@diplodoc/quote-link-extension": "^1.0.1",
     "@gravity-ui/markdown-editor": "workspace:^16.0.0",
+    "@gravity-ui/uikit": "^8.3.0",
     "markdown-it": "^15.0.3",
     "react": "^18.0.0 || ^19.0.0"
   },

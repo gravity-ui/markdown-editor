@@ -1,8 +1,11 @@
-import {registerKeyset} from '../i18n';
+import {addComponentKeysets} from '@gravity-ui/uikit/i18n';
+
+import {NAMESPACE} from 'src/common/utils/classname';
 
 import en from './en.json';
 import ru from './ru.json';
 
-const KEYSET = 'empty-row';
+const KEYSET = `${NAMESPACE}empty-row`;
 
-export const i18n = registerKeyset(KEYSET, {en, ru});
+export const i18n: ReturnType<typeof addComponentKeysets<typeof en, typeof KEYSET>> =
+    addComponentKeysets({en, ru}, KEYSET);

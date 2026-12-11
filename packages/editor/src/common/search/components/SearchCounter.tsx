@@ -10,9 +10,11 @@ export type SearchCounterProps = DOMProps & {
 };
 
 export const SearchCounterText: React.FC<SearchCounterProps> = ({counter, style, className}) => {
+    const {t} = i18n.useTranslation();
+
     return (
         <Text whiteSpace="nowrap" style={style} className={className} qa={SearchQA.Counter}>
-            {i18n('search_counter', {
+            {t('search_counter', {
                 current: String(counter.current),
                 total: String(counter.total),
             })}

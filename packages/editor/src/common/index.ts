@@ -19,4 +19,5 @@ export interface ContentHandler {
 }
 
 export {Logger} from './logger';
+export {NAMESPACE} from './utils/classname';
 export type {FileUploadHandler} from './utils/upload';

@@ -42,6 +42,7 @@ for (const [format, {load, resolve}] of Object.entries(formats)) {
             '/extensions',
             '/extensions/markdown/Bold/index.js',
             '/markdown-it/emoji',
+            '/i18n',
         ]) {
             assert.throws(() => resolve(entry), {code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'});
         }
@@ -53,13 +54,9 @@ for (const [format, {load, resolve}] of Object.entries(formats)) {
         }
     });
 
-    test(`should switch the language through the ${format} i18n entry`, async () => {
-        const {configure, Lang, registerKeyset} = await load('/i18n');
-        const t = registerKeyset('entry-test', {en: {title: 'Title'}, ru: {title: 'Заголовок'}});
-        configure({lang: Lang.Ru});
-        assert.equal(t('title'), 'Заголовок');
-        configure({lang: Lang.En});
-        assert.equal(t('title'), 'Title');
+    test(`should expose the editor namespace through the ${format} common entry`, async () => {
+        const {NAMESPACE} = await load('/common');
+        assert.equal(NAMESPACE, 'g-md-');
     });
 
     test(`should build and serialize a schema with the ${format} specs entry`, async () => {

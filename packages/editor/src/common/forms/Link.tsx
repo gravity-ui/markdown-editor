@@ -37,6 +37,7 @@ export const Link = memo<LinkProps>(function LinkForm({
     onUrlChange,
     onTextChange,
 }) {
+    const {t} = i18n.useTranslation();
     const [url, setUrl] = useState(initialUrl);
     const [text, setText] = useState(initialText);
 
@@ -64,7 +65,7 @@ export const Link = memo<LinkProps>(function LinkForm({
                 value={url}
                 className={b('input')}
                 onUpdate={handleUrlUpdate}
-                placeholder={i18n('link-href-placeholder')}
+                placeholder={t('link-href-placeholder')}
                 autoFocus={autoFocus}
                 onKeyDown={inputEnterKeyHandler}
             />
@@ -74,7 +75,7 @@ export const Link = memo<LinkProps>(function LinkForm({
                 value={text}
                 className={b('input')}
                 onUpdate={handleTextUpdate}
-                placeholder={i18n('link-name-placeholder')}
+                placeholder={t('link-name-placeholder')}
                 disabled={readOnlyText}
                 onKeyDown={inputEnterKeyHandler}
             />
@@ -85,7 +86,7 @@ export const Link = memo<LinkProps>(function LinkForm({
                 size="l"
                 onClick={handleSubmit}
             >
-                {i18n('link_add')}
+                {t('link_add')}
             </Button>
         </div>
     );

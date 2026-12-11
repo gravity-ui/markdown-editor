@@ -24,6 +24,7 @@ export const ImageForm: React.FC<{
     view: EditorView;
     unsetEdit: () => void;
 }> = ({node, updateAttributes, view, unsetEdit, anchorElement}) => {
+    const {t} = i18n.useTranslation();
     const {attrs, marks} = node;
     const link = marks.find((m) => m.type.name === linkType(view.state.schema).name);
 
@@ -74,8 +75,8 @@ export const ImageForm: React.FC<{
                 <Form.Layout>
                     {link && (
                         <Form.Row
-                            label={i18n('image_link_href')}
-                            help={i18n('image_link_href_help')}
+                            label={t('image_link_href')}
+                            help={t('image_link_href_help')}
                             control={
                                 <TextInput
                                     controlRef={linkRef}
@@ -90,7 +91,7 @@ export const ImageForm: React.FC<{
                         />
                     )}
                     <Form.Row
-                        label={i18n('image_name')}
+                        label={t('image_name')}
                         control={
                             <TextInput
                                 controlRef={imageNameRef}
@@ -104,8 +105,8 @@ export const ImageForm: React.FC<{
                         }
                     />
                     <Form.Row
-                        label={i18n('image_alt')}
-                        help={i18n('image_alt_help')}
+                        label={t('image_alt')}
+                        help={t('image_alt_help')}
                         control={
                             <TextInput
                                 size="s"
@@ -118,7 +119,7 @@ export const ImageForm: React.FC<{
                         }
                     />
                     <Form.Row
-                        label={i18n('common_sizes')}
+                        label={t('common_sizes')}
                         control={
                             <div className={b('size-controls')}>
                                 <TextInput
@@ -126,7 +127,7 @@ export const ImageForm: React.FC<{
                                     view="normal"
                                     value={width}
                                     onUpdate={setWidth}
-                                    placeholder={i18n('image_size_width')}
+                                    placeholder={t('image_size_width')}
                                     className={b('input', {type: 'width'})}
                                     onKeyDown={inputEnterKeyHandler}
                                 />
@@ -136,7 +137,7 @@ export const ImageForm: React.FC<{
                                     view="normal"
                                     value={height}
                                     onUpdate={setHeight}
-                                    placeholder={i18n('image_size_height')}
+                                    placeholder={t('image_size_height')}
                                     className={b('input', {type: 'height'})}
                                     onKeyDown={inputEnterKeyHandler}
                                 />

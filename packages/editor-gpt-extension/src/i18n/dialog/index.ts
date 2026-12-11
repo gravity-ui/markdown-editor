@@ -1,8 +1,12 @@
-import {registerKeyset} from '@gravity-ui/markdown-editor/i18n';
+import {NAMESPACE} from '@gravity-ui/markdown-editor/common';
+import {addComponentKeysets} from '@gravity-ui/uikit/i18n';
 
 import en from './en.json';
 import ru from './ru.json';
 
-export const i18n = registerKeyset('gpt-dialog', {en, ru});
+const KEYSET = `${NAMESPACE}gpt-dialog`;
+
+export const i18n: ReturnType<typeof addComponentKeysets<typeof en, typeof KEYSET>> =
+    addComponentKeysets({en, ru}, KEYSET);
 
 export type I18nKey = Parameters<typeof i18n>[0];

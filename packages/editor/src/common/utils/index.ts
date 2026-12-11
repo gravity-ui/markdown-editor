@@ -9,5 +9,5 @@ export type {TabFocusMode} from './tab-focus-mode';
 export * from './upload';
 export * from './get-proportional-size';
 export type {DirectiveSyntaxValue, DirectiveSyntaxOption} from './directive';
-export * from './classname';
+export {cn, type ClassNameProps} from './classname';
 export {getImageDimensions} from './get-image-dimensions';

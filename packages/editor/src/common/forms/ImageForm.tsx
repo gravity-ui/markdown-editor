@@ -51,6 +51,7 @@ export const ImageForm: React.FC<ImageFormProps> = ({
     multiple = true,
     accept = 'image/*',
 }) => {
+    const {t} = i18n.useTranslation();
     const [url, setUrl] = useState('');
     const [name, setName] = useState(providedName ?? '');
     const [alt, setAlt] = useState('');
@@ -80,7 +81,7 @@ export const ImageForm: React.FC<ImageFormProps> = ({
             attach={
                 isFunction(onAttach) && (
                     <>
-                        <Form.Layout>{uploadHint ?? i18n('image_upload_help')}</Form.Layout>
+                        <Form.Layout>{uploadHint ?? t('image_upload_help')}</Form.Layout>
                         <Form.Footer onCancel={onCancel}>
                             <ButtonAttach
                                 multiple={multiple}
@@ -88,7 +89,7 @@ export const ImageForm: React.FC<ImageFormProps> = ({
                                 onUpdate={onAttach}
                                 buttonProps={{size: 's', view: 'action', loading}}
                             >
-                                {i18n('common_action_upload')}
+                                {t('common_action_upload')}
                             </ButtonAttach>
                         </Form.Footer>
                     </>
@@ -98,7 +99,7 @@ export const ImageForm: React.FC<ImageFormProps> = ({
                 <>
                     <Form.Layout>
                         <Form.Row
-                            label={<span id={linkLabelId}>{i18n('common_link')}</span>}
+                            label={<span id={linkLabelId}>{t('common_link')}</span>}
                             control={
                                 <TextInputFixed
                                     size="s"
@@ -115,7 +116,7 @@ export const ImageForm: React.FC<ImageFormProps> = ({
                         />
                         {fields.includes('name') && (
                             <Form.Row
-                                label={i18n('image_name')}
+                                label={t('image_name')}
                                 control={
                                     <TextInput
                                         size="s"
@@ -130,8 +131,8 @@ export const ImageForm: React.FC<ImageFormProps> = ({
                         )}
                         {fields.includes('alt') && (
                             <Form.Row
-                                label={i18n('image_alt')}
-                                help={i18n('image_alt_help')}
+                                label={t('image_alt')}
+                                help={t('image_alt_help')}
                                 control={
                                     <TextInput
                                         size="s"
@@ -146,7 +147,7 @@ export const ImageForm: React.FC<ImageFormProps> = ({
                         )}
                         {fields.includes('size') && (
                             <Form.Row
-                                label={i18n('common_sizes')}
+                                label={t('common_sizes')}
                                 control={
                                     <div className={b('size-controls')}>
                                         <NumberInput
@@ -155,7 +156,7 @@ export const ImageForm: React.FC<ImageFormProps> = ({
                                             view="normal"
                                             value={width}
                                             onUpdate={setWidth}
-                                            placeholder={i18n('image_size_width')}
+                                            placeholder={t('image_size_width')}
                                             className={b('input', {type: 'width'})}
                                             onKeyDown={inputEnterKeyHandler}
                                         />
@@ -166,7 +167,7 @@ export const ImageForm: React.FC<ImageFormProps> = ({
                                             view="normal"
                                             value={height}
                                             onUpdate={setHeight}
-                                            placeholder={i18n('image_size_height')}
+                                            placeholder={t('image_size_height')}
                                             className={b('input', {type: 'height'})}
                                             onKeyDown={inputEnterKeyHandler}
                                         />

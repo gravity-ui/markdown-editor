@@ -25,6 +25,7 @@ export const SearchTextInput: React.FC<SearchTextInputProps> = function SearchTe
     onFindPrevious,
     ...inputProps
 }) {
+    const {t} = i18n.useTranslation();
     const handleKeyDown = useCallback<React.KeyboardEventHandler>(
         (event) => {
             if (event.key === 'Enter') {
@@ -48,7 +49,7 @@ export const SearchTextInput: React.FC<SearchTextInputProps> = function SearchTe
                             size="m"
                             view="flat-secondary"
                             onClick={onFindPrevious}
-                            aria-label={i18n('action_prev')}
+                            aria-label={t('action_prev')}
                             qa={SearchQA.PrevBtn}
                         >
                             <ButtonIcon>
@@ -60,7 +61,7 @@ export const SearchTextInput: React.FC<SearchTextInputProps> = function SearchTe
                             view="flat-secondary"
                             onClick={onFindNext}
                             className={sp({ml: 1})}
-                            aria-label={i18n('action_next')}
+                            aria-label={t('action_next')}
                             qa={SearchQA.NextBtn}
                         >
                             <ButtonIcon>

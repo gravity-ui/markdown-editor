@@ -2,7 +2,15 @@ import {type DependencyList, createRef, useLayoutEffect} from 'react';
 
 import {searchPanelOpen} from '@codemirror/search';
 import {EditorView} from '@codemirror/view';
-import {Provider, ThemeProvider, Toaster, ToasterProvider, configure} from '@gravity-ui/uikit';
+import {
+    LangProvider,
+    Provider,
+    ThemeProvider,
+    Toaster,
+    ToasterProvider,
+    configure,
+} from '@gravity-ui/uikit';
+import {addLanguageKeysets} from '@gravity-ui/uikit/i18n';
 import {type Root, createRoot} from 'react-dom/client';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
@@ -152,6 +160,39 @@ describe('MarkdownEditorView', () => {
         const extensions = vi.fn();
         renderEditor({options: {wysiwygConfig: {extensions}}});
         expect(extensions.mock.lastCall?.[1]).toEqual({mobile: false});
+    });
+
+    it('should use a markup placeholder registered in UIKit', () => {
+        addLanguageKeysets('de', {'g-md-bundle': {markup_placeholder: 'Markdown eingeben'}});
+        configure({lang: 'de'});
+
+        renderEditor({options: {initial: {mode: 'markup', toolbarVisible: false}}});
+
+        expect(container.querySelector('.cm-placeholder')?.textContent).toBe('Markdown eingeben');
+    });
+
+    it('should translate the split preview label using the provider language', () => {
+        configure({lang: 'en'});
+        const options: MarkdownEditorOptions = {
+            initial: {mode: 'markup', splitModeEnabled: true, toolbarVisible: false},
+            markupConfig: {splitMode: 'vertical', renderPreview: () => null},
+        };
+
+        act(() =>
+            root.render(
+                <ToasterProvider toaster={new Toaster()}>
+                    <ThemeProvider>
+                        <LangProvider lang="ru">
+                            <Harness options={options} />
+                        </LangProvider>
+                    </ThemeProvider>
+                </ToasterProvider>,
+            ),
+        );
+
+        expect(container.querySelector('.g-md-markup-preview__preview-sign')?.textContent).toBe(
+            'Предпросмотр',
+        );
     });
 
     it.each(['markup', 'wysiwyg'] as const)(
