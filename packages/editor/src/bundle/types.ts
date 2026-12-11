@@ -19,7 +19,7 @@ import type {
     MarkdownEditorSplitMode,
     WysiwygPlaceholderOptions,
 } from './preset-base-types';
-import type {ExtensionsOptions as WysiwygPresetExtensionsOptions} from './wysiwyg-preset';
+import type {ExtensionsOptions} from './wysiwyg-preset';
 
 export type {
     MarkdownEditorMode,
@@ -197,13 +197,6 @@ export type MarkdownEditorMarkupConfig = {
     searchPanel?: boolean;
 };
 
-// do not export this type
-type ExtensionsOptions<T extends object = {}> = Omit<
-    WysiwygPresetExtensionsOptions,
-    'mobile' | 'reactRenderer' | 'tableCellSelection'
-> &
-    T;
-
 export type MarkdownEditorWysiwygConfig = {
     /**
      * Enable cell selection in Markdown and YFM tables.
@@ -212,7 +205,7 @@ export type MarkdownEditorWysiwygConfig = {
     tableCellSelection?: boolean;
     /** Additional extensions */
     extensions?: Extension;
-    extensionOptions?: ExtensionsOptions;
+    extensionOptions?: Omit<ExtensionsOptions, 'mobile' | 'reactRenderer' | 'tableCellSelection'>;
     escapeConfig?: EscapeConfig;
     placeholderOptions?: WysiwygPlaceholderOptions;
     /**
