@@ -1,35 +1,53 @@
 import assert from 'node:assert/strict';
-import {dirname, resolve, sep} from 'node:path';
+import {resolve, sep} from 'node:path';
 import {test} from 'node:test';
-import {fileURLToPath} from 'node:url';
 
 import ts from 'typescript';
 
-const packageDir = fileURLToPath(new URL('../..', import.meta.url));
+const packageDir = resolve(import.meta.dirname, '../..');
 const configPath = resolve(packageDir, 'tests/types/tsconfig.package.json');
+const config = ts.getParsedCommandLineOfConfigFile(
+    configPath,
+    {},
+    {
+        ...ts.sys,
+        onUnRecoverableConfigFileDiagnostic: (error) =>
+            assert.fail(ts.flattenDiagnosticMessageText(error.messageText, '\n')),
+    },
+);
+assert.deepEqual(config.errors, []);
 
-for (const [format, compilerOptions] of [
-    ['esm', {module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler}],
-    ['cjs', {module: ts.ModuleKind.Node16, moduleResolution: ts.ModuleResolutionKind.Node16}],
+for (const [format, extension] of [
+    ['esm', 'mts'],
+    ['cjs', 'cts'],
 ]) {
-    test(`should expose the published ${format} types to consumers`, () => {
-        const {config} = ts.readConfigFile(configPath, ts.sys.readFile);
-        const {fileNames, options, errors} = ts.parseJsonConfigFileContent(
-            config,
-            ts.sys,
-            dirname(configPath),
-            compilerOptions,
-            configPath,
+    test(`should type-check the published ${format} entries with NodeNext`, () => {
+        // Run every consumer contract in both Node module formats.
+        const entries = new Map(
+            config.fileNames.map((file) => [file.replace(/\.ts$/, '.' + extension), file]),
         );
-        const host = ts.createCompilerHost(options);
-        const program = ts.createProgram(fileNames, options, host);
+        const host = ts.createCompilerHost(config.options);
+        const readFile = host.readFile;
+        host.readFile = (file) => readFile(entries.get(file) ?? file);
+        const program = ts.createProgram([...entries.keys()], config.options, host);
         const buildDir = resolve(packageDir, 'build', format);
-        assert.ok(program.getSourceFile(resolve(buildDir, 'index.d.ts')));
+        for (const entry of [
+            'index.d.ts',
+            'markup/index.d.ts',
+            'wysiwyg/index.d.ts',
+            'wysiwyg/specs.d.ts',
+            'wysiwyg/utils.d.ts',
+            'toolbar/items.d.ts',
+        ]) {
+            assert.ok(program.getSourceFile(resolve(buildDir, entry)), entry);
+        }
 
-        const diagnostics = [...errors, ...program.getOptionsDiagnostics()];
+        const otherBuildDir = resolve(packageDir, 'build', format === 'esm' ? 'cjs' : 'esm');
+        const diagnostics = [...program.getOptionsDiagnostics()];
         for (const file of program.getSourceFiles()) {
-            const published = resolve(file.fileName).startsWith(buildDir + sep);
-            if (!published && !fileNames.includes(file.fileName)) continue;
+            assert.ok(!file.fileName.startsWith(otherBuildDir + sep), file.fileName);
+            const published = file.fileName.startsWith(buildDir + sep);
+            if (!published && !entries.has(file.fileName)) continue;
 
             if (published) {
                 // A workspace may hoist this package even when the consumer has no direct dependency.

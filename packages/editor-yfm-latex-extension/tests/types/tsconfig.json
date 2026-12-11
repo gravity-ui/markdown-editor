@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": [],
+    "paths": {
+      "@gravity-ui/markdown-editor-yfm-latex-extension": ["src/index.ts"],
+      "@gravity-ui/markdown-editor-yfm-latex-extension/configs": ["src/toolbar/items.ts"],
+      "@gravity-ui/markdown-editor-yfm-latex-extension/specs": ["src/wysiwyg/specs.ts"],
+      "@gravity-ui/markdown-editor-yfm-latex-extension/*": ["src/*"]
+    }
+  },
+  "include": ["**/*.types.ts"]
+}

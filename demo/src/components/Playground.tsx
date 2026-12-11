@@ -27,7 +27,7 @@ import {YfmHtmlBlock} from '@gravity-ui/markdown-editor/extensions/additional/Yf
 import {Button as ButtonExtension} from '@gravity-ui/markdown-editor-banner-extension';
 import {YfmPageConstructorExtension} from '@gravity-ui/markdown-editor-page-constructor-extension';
 import {FoldingHeading} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg';
-import {LatexExtension} from '@gravity-ui/markdown-editor-yfm-latex-extension';
+import {LatexExtension} from '@gravity-ui/markdown-editor-yfm-latex-extension/wysiwyg';
 import {Mermaid} from '@gravity-ui/markdown-editor-yfm-mermaid-extension/wysiwyg';
 import {Button} from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'

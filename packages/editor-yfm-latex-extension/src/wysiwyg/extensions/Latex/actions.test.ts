@@ -9,6 +9,8 @@ import {describe, expect, it, vi} from 'vitest';
 import {LatexExtension} from './Latex';
 
 const restrictedNodes: Record<string, NodeSpec> = {
+    box: {group: 'block', content: 'line+', isolating: true, toDOM: () => ['div', 0]},
+    line: {content: 'text*', marks: '', toDOM: () => ['p', 0]},
     title: {group: 'block', content: 'text*', isolating: true, marks: '', toDOM: () => ['h2', 0]},
     formula: {group: 'block', content: 'text | math_inline', toDOM: () => ['p', 0]},
 };
@@ -52,6 +54,16 @@ const runAction = (doc: Node, name: string, selection: Selection) => {
 };
 
 describe('Latex action availability under schema constraints', () => {
+    it.each(['toLatexBlock', 'addLatexInline'])(
+        'should disable %s inside a box that only allows line nodes',
+        (name) => {
+            const line = nodes.line.create(null, schema.text('ab'));
+            const doc = nodes.doc.create(null, nodes.box.create(null, line));
+            const {enabled, dispatched} = runAction(doc, name, TextSelection.create(doc, 3));
+            expect({enabled, dispatched}).toEqual({enabled: false, dispatched: 0});
+        },
+    );
+
     it.each(['toLatexBlock', 'addLatexInline'])(
         'should neither enable nor run %s in a node without children and marks',
         (name) => {

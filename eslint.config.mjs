@@ -205,10 +205,7 @@ export default defineConfig(
         files: ['./packages/editor-yfm-latex-extension/**/*'],
         languageOptions: {
             parserOptions: {
-                project: [
-                    './packages/editor-yfm-latex-extension/tsconfig.json',
-                    './packages/editor-yfm-latex-extension/tests/types/tsconfig.package.json',
-                ],
+                project: true,
                 tsconfigRootDir: import.meta.dirname,
             },
         },
