@@ -1,7 +1,6 @@
 import {MToolbarColors} from 'src/bundle/toolbar/markup/MToolbarColors';
 import {MToolbarFilePopup} from 'src/bundle/toolbar/markup/MToolbarFilePopup';
 import {MToolbarImagePopup} from 'src/bundle/toolbar/markup/MToolbarImagePopup';
-import {showMarkupGpt} from 'src/extensions/additional/GPT/MarkupGpt/commands';
 import {
     insertBlockquoteLink,
     insertHRule,
@@ -280,10 +279,4 @@ export const colorifyItemMarkup: ToolbarItemMarkup<ToolbarDataType.ReactComponen
     component: MToolbarColors,
     noRerenderOnUpdate: true, // static state in markup mode
     width: 42,
-};
-
-export const gptItemMarkup: ToolbarItemMarkup = {
-    exec: (e) => showMarkupGpt(e.cm),
-    isActive: inactive,
-    isEnable: enable,
 };

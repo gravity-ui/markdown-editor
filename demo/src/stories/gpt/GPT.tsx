@@ -3,18 +3,18 @@ import {memo, useState} from 'react';
 import {
     MarkdownEditorView,
     type ToolbarsPreset,
-    gptExtension,
-    mGptExtension,
     useMarkdownEditor,
 } from '@gravity-ui/markdown-editor';
 import {
     ActionName as Action,
     ToolbarName as Toolbar,
     full,
-    gptItemMarkup,
-    gptItemView,
-    gptItemWysiwyg,
 } from '@gravity-ui/markdown-editor/toolbars';
+import {
+    gptExtension,
+    mGptExtension,
+    toolbarGptItem,
+} from '@gravity-ui/markdown-editor-gpt-extension';
 
 import {PlaygroundLayout} from '../../components/PlaygroundLayout';
 import {useLogs} from '../../hooks/useLogs';
@@ -25,7 +25,7 @@ import {gptWidgetProps} from './gptWidgetOptions';
 const toolbarsPreset: ToolbarsPreset = {
     items: {
         ...full.items,
-        [Action.gpt]: {view: gptItemView, wysiwyg: gptItemWysiwyg, markup: gptItemMarkup},
+        [Action.gpt]: toolbarGptItem,
     },
     orders: {
         ...full.orders,

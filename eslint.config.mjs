@@ -12,6 +12,25 @@ export default defineConfig(
     ]),
     common,
     {
+        files: ['./packages/editor-gpt-extension/**/*'],
+        languageOptions: {
+            parserOptions: {
+                project: true,
+                tsconfigRootDir: import.meta.dirname,
+            },
+        },
+        settings: {
+            'import/internal-regex': '^@gravity-ui/markdown-editor-gpt-extension(?:/|$)',
+            'import/resolver': {
+                typescript: {
+                    alwaysTryTypes: true,
+                    project: './packages/editor-gpt-extension/tsconfig.json',
+                },
+            },
+        },
+    },
+
+    {
         files: ['**/src/**/*.{ts,tsx}'],
         rules: {
             'react-hooks/exhaustive-deps': ['warn', {additionalHooks: '^useViewerEffect$'}],

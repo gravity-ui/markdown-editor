@@ -1,8 +1,6 @@
 import {icons} from 'src/bundle/config/icons';
 import {HeadingPreview} from 'src/bundle/config/previews/HeadingPreview';
 import {TextPreview} from 'src/bundle/config/previews/TextPreview';
-import {gptHotKeys} from 'src/extensions/additional/GPT/constants';
-import {i18n as i18nGpt} from 'src/i18n/gpt/extension';
 import {i18n as i18nHint} from 'src/i18n/hints';
 import {i18n} from 'src/i18n/menubar';
 import {Action as A, formatter as f} from 'src/shortcuts';
@@ -338,14 +336,6 @@ export const paragraphItemView: ToolbarItemView = {
 // --- Colorify ----
 export const colorifyItemView: ToolbarItemView<ToolbarDataType.ReactComponent> = {
     type: ToolbarDataType.ReactComponent,
-};
-
-// ---- GPT ----
-export const gptItemView: ToolbarItemView = {
-    type: ToolbarDataType.SingleButton,
-    title: i18nGpt.bind(null, 'help-with-text'),
-    hotkey: gptHotKeys.openGptKeyTooltip,
-    icon: icons.gpt,
 };
 
 // ---- Heading list ----
