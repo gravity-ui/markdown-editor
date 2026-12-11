@@ -1,7 +1,8 @@
 import {useMemo} from 'react';
 
 import type {MarkupString} from 'src/common';
-import type {ModeEvents} from 'src/common/editor/events';
+
+import type {ModeEvents} from '../shared/events';
 
 import {MarkupCore} from './MarkupCore';
 import type {MarkupCoreOptions} from './types';

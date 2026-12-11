@@ -5,12 +5,12 @@ import {setRef} from '@gravity-ui/uikit';
 import {useElementState} from 'src/common/react-utils/hooks';
 import {cn} from 'src/common/utils/classname';
 import {normalizeImageDimension} from 'src/common/utils/format-image-dimensions';
+import {useNodeEditing} from 'src/wysiwyg/react-utils/hooks/useNodeEditing';
+import {useNodeHovered} from 'src/wysiwyg/react-utils/hooks/useNodeHovered';
+import {type ResizeDirection, useNodeResizing} from 'src/wysiwyg/react-utils/hooks/useNodeResizing';
 import type {ReactNodeViewProps} from 'src/wysiwyg/react-utils/react-node-view';
-import {useNodeEditing} from 'src/wysiwyg/react-utils/useNodeEditing';
-import {useNodeHovered} from 'src/wysiwyg/react-utils/useNodeHovered';
 import {removeNode} from 'src/wysiwyg/utils/remove-node';
 
-import {type ResizeDirection, useNodeResizing} from '../../../../../react-utils/useNodeResizing';
 import {Resizable} from '../../../../behavior/Resizable/Resizable';
 import {ImgSizeAttr} from '../../ImgSizeSpecs';
 import {imageRendererKey} from '../../const';

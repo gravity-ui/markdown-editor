@@ -1,4 +1,4 @@
-import type {ContenteditableAttributes} from 'src/bundle/types';
+import type {ContenteditableAttributes} from '../types';
 
 function isModeContenteditableAttributes(
     attributes: ContenteditableAttributes,

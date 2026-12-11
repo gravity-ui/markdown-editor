@@ -1,5 +1,5 @@
-import type {MarkdownEditorOptions} from 'src/bundle/types';
-import type {ModeCoreOptions} from 'src/common/editor/types';
+import type {ModeCoreOptions} from '../shared/types';
+import type {MarkdownEditorOptions} from '../types';
 
 /** @internal */
 export type WysiwygCoreOptions = ModeCoreOptions &

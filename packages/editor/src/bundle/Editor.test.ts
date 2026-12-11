@@ -1,8 +1,6 @@
 import {CompletionContext, type CompletionSource} from '@codemirror/autocomplete';
 import {describe, expect, it, onTestFinished, vi} from 'vitest';
 
-import {MarkupCore} from 'src/markup/MarkupCore';
-import {WysiwygCore} from 'src/wysiwyg/WysiwygCore';
 import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/BaseSchema/BaseSchemaSpecs';
 import {Clipboard} from 'src/wysiwyg/extensions/behavior/Clipboard';
 import {LinkSpecs} from 'src/wysiwyg/extensions/markdown/Link/LinkSpecs';
@@ -11,7 +9,9 @@ import {dispatchPasteEvent} from '../../tests/dispatch-event';
 
 import {EditorImpl} from './Editor';
 import {createEditorRuntime} from './createEditorRuntime';
+import {MarkupCore} from './markup/MarkupCore';
 import type {MarkdownEditorOptions} from './types';
+import {WysiwygCore} from './wysiwyg/WysiwygCore';
 
 describe('EditorImpl: mode changes', () => {
     it('should not create an editor from pending mode focus after destroy', () => {

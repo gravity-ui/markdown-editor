@@ -1,7 +1,6 @@
 import {EditorView, ViewPlugin} from '@codemirror/view';
 import {afterEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
-import type {EditorEventMap} from 'src/common/editor/events';
 import {Logger} from 'src/common/logger';
 import {ReactRenderStorage} from 'src/common/react-renderer';
 import {Action, formatter} from 'src/common/shortcuts';
@@ -9,6 +8,8 @@ import {DirectiveSyntaxContext} from 'src/common/utils/directive';
 import {EventEmitter} from 'src/common/utils/event-emitter';
 import {TabFocusModeState} from 'src/common/utils/tab-focus-mode';
 import {i18n} from 'src/i18n/bundle';
+
+import type {EditorEventMap} from '../shared/events';
 
 import {MarkupCore} from './MarkupCore';
 import type {MarkupCoreOptions} from './types';

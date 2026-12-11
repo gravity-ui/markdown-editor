@@ -1,13 +1,13 @@
 import type {EditorView} from '@codemirror/view';
 import {describe, expect, it, onTestFinished, vi} from 'vitest';
 
-import type {EditorEventMap} from 'src/common/editor/events';
+import {MarkupCore} from 'src/bundle/markup/MarkupCore';
+import type {EditorEventMap} from 'src/bundle/shared/events';
 import {Logger} from 'src/common/logger';
 import {ReactRenderStorage} from 'src/common/react-renderer';
 import {DirectiveSyntaxContext} from 'src/common/utils/directive';
 import {EventEmitter} from 'src/common/utils/event-emitter';
 import {TabFocusModeState} from 'src/common/utils/tab-focus-mode';
-import {MarkupCore} from 'src/markup/MarkupCore';
 
 vi.hoisted(() => {
     // Set the platform before CodeMirror reads it.

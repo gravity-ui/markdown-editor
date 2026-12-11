@@ -1,13 +1,14 @@
-import type {MarkdownEditorPreset} from 'src/bundle/preset-base-types';
 import {ToolbarDataType} from 'src/common/toolbar/types';
 import {ToolbarName} from 'src/common/toolbars/constants';
-import {createToolbarConfig} from 'src/common/toolbars/createToolbarConfig';
-import {flattenPreset} from 'src/common/toolbars/flattenPreset';
 import type {ToolbarsPreset} from 'src/common/toolbars/types';
 import type {ContextualToolbarsConfig} from 'src/wysiwyg/extensions/behavior/ContextualToolbars';
+import {wysiwygToolbarsPresets} from 'src/wysiwyg/toolbars/presets';
+import type {WToolbarData, WToolbarItemData} from 'src/wysiwyg/toolbars/types';
 
-import {wysiwygToolbarsPresets} from './presets';
-import type {WToolbarData, WToolbarItemData} from './types';
+import type {MarkdownEditorPreset} from '../preset-base-types';
+
+import {createToolbarConfig} from './createToolbarConfig';
+import {flattenPreset} from './flattenPreset';
 
 export const createSelectionToolbarConfig = (
     preset: ToolbarsPreset | MarkdownEditorPreset,

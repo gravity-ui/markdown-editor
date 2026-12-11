@@ -1,12 +1,12 @@
 import {ToolbarName} from 'src/common/toolbars/constants';
-import {createToolbarConfig as buildToolbarConfig} from 'src/common/toolbars/createToolbarConfig';
-import {flattenPreset} from 'src/common/toolbars/flattenPreset';
 import type {ToolbarsPreset} from 'src/common/toolbars/types';
 import type {MToolbarData} from 'src/markup/toolbars/types';
 import type {WToolbarData} from 'src/wysiwyg/toolbars/types';
 
 import type {MarkdownEditorPreset} from '../preset-base-types';
 
+import {createToolbarConfig as buildToolbarConfig} from './createToolbarConfig';
+import {flattenPreset} from './flattenPreset';
 import {commonmark, defaultPreset, full, yfm, zero} from './presets';
 
 const defaultPresets: Record<MarkdownEditorPreset, ToolbarsPreset> = {

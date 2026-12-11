@@ -1,11 +1,12 @@
 import {useMemo} from 'react';
 
 import type {MarkupString} from 'src/common';
-import type {ModeEvents} from 'src/common/editor/events';
 import type {Extension} from 'src/wysiwyg/core';
 
+import type {ModeEvents} from '../shared/events';
+import {BundlePreset} from '../wysiwyg-preset';
+
 import {WysiwygCore} from './WysiwygCore';
-import {BundlePreset} from './presets/bundle';
 import type {WysiwygCoreOptions} from './types';
 
 /** @internal */

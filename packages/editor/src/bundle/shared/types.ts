@@ -1,9 +1,10 @@
-import type {MarkdownEditorOptions, MarkdownEditorPreset} from 'src/bundle/types';
 import type {CommonEditor, MarkupString} from 'src/common';
 import type {Logger} from 'src/common/logger';
 import type {ReactRenderStorage} from 'src/common/react-renderer';
 import type {DirectiveSyntaxContext} from 'src/common/utils/directive';
 import type {TabFocusModeState} from 'src/common/utils/tab-focus-mode';
+
+import type {MarkdownEditorOptions, MarkdownEditorPreset} from '../types';
 
 /** @internal */
 export interface ModeCore<TEditor extends CommonEditor> {

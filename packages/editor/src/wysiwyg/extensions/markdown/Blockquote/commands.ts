@@ -3,8 +3,8 @@ import type {ResolvedPos} from 'prosemirror-model';
 import type {Command} from 'prosemirror-state';
 import {findWrapping} from 'prosemirror-transform';
 
-import {joinPreviousBlock} from '../../../commands/join';
 import '../../../types/spec';
+import {joinPreviousBlock} from '../../../utils/join';
 import {allowsBlockAtCursor} from '../../../utils/schema';
 import {get$CursorAtBlockStart, isTextSelection} from '../../../utils/selection';
 

@@ -21,7 +21,7 @@ import yfmTable from '@diplodoc/transform/plugins/table';
 import type {YfmTablePluginOptions} from '@diplodoc/transform/plugins/table/types';
 import video from '@diplodoc/transform/plugins/video';
 import {type RenderPreviewParams, colorClassName} from '@gravity-ui/markdown-editor';
-import {emojiDefs} from '@gravity-ui/markdown-editor/_/common/emoji.js';
+import {emojiDefs} from '@gravity-ui/markdown-editor/_/bundle/emoji.js';
 import {bare as emoji} from '@gravity-ui/markdown-editor/markdown-it/emoji';
 import ins from '@gravity-ui/markdown-editor/markdown-it/ins';
 import mark from '@gravity-ui/markdown-editor/markdown-it/mark';

@@ -2,17 +2,18 @@ import {type Extension, Prec} from '@codemirror/state';
 import {type Command, EditorView, type KeyBinding, keymap} from '@codemirror/view';
 
 import type {MarkupString} from 'src/common';
-import type {ModeEvents} from 'src/common/editor/events';
-import {getTopOffset} from 'src/common/editor/getTopOffset';
-import {getTabFocusModeAttributes} from 'src/common/editor/tab-focus-mode-attributes';
-import type {ModeCore} from 'src/common/editor/types';
-import {emojiDefs} from 'src/common/emoji';
 import {Action, formatter} from 'src/common/shortcuts';
 import type {TabFocusModeState} from 'src/common/utils/tab-focus-mode';
 import {i18n} from 'src/i18n/bundle';
 import {getAutocompleteConfig} from 'src/markup/codemirror/autocomplete';
 import {createCodemirror} from 'src/markup/codemirror/create';
 import {Editor} from 'src/markup/editor';
+
+import {emojiDefs} from '../emoji';
+import type {ModeEvents} from '../shared/events';
+import {getTopOffset} from '../shared/getTopOffset';
+import {getTabFocusModeAttributes} from '../shared/tab-focus-mode-attributes';
+import type {ModeCore} from '../shared/types';
 
 import type {MarkupCoreOptions} from './types';
 

@@ -11,7 +11,7 @@ import {
 } from '@gravity-ui/markdown-editor/_/common/react-utils/hooks.js';
 import {cn} from '@gravity-ui/markdown-editor/_/common/utils/classname.js';
 import {SharedStateKey} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/SharedState/utils.js';
-import {useSharedEditingState} from '@gravity-ui/markdown-editor/_/wysiwyg/react-utils/useSharedEditingState.js';
+import {useSharedEditingState} from '@gravity-ui/markdown-editor/_/wysiwyg/react-utils/hooks/useSharedEditingState.js';
 import {removeNode} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/remove-node.js';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';

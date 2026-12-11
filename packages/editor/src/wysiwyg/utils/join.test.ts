@@ -21,9 +21,9 @@ import {
     blockquoteNodeName,
     isBlockqouteNode,
 } from '../extensions/markdown/specs';
-import {get$Cursor, isNodeSelection} from '../utils/selection';
 
 import {joinPreviousBlock} from './join';
+import {get$Cursor, isNodeSelection} from './selection';
 
 const {schema} = new ExtensionsManager({
     extensions: (builder) =>

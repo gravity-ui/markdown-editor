@@ -4,14 +4,14 @@ import {ToolbarDataType} from 'src/common/toolbar/types';
 import {ActionName, ToolbarName} from 'src/common/toolbars/constants';
 import type {ToolbarsPreset} from 'src/common/toolbars/types';
 import {filterActions} from 'src/wysiwyg/extensions/behavior/CommandMenu/handler';
+
+import type {MarkdownEditorPreset} from '../types';
+
 import {
     createSelectionToolbarConfig,
     createSlashToolbarConfig,
     getContextualToolbarsConfig,
-} from 'src/wysiwyg/toolbars/contextual';
-
-import type {MarkdownEditorPreset} from '../types';
-
+} from './contextual';
 import {boldItemWysiwyg, textContextItemWisywig} from './items';
 import {commonmark, defaultPreset, full, yfm, zero} from './presets';
 import {getToolbarsConfigs} from './toolbarsConfigs';

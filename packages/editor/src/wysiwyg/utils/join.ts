@@ -1,8 +1,8 @@
 import type {Node} from 'prosemirror-model';
 import {type Command, NodeSelection, TextSelection} from 'prosemirror-state';
 
-import {type NodeChild, getLastChildOfNode} from '../utils/nodes';
-import {get$CursorAtBlockStart} from '../utils/selection';
+import {type NodeChild, getLastChildOfNode} from './nodes';
+import {get$CursorAtBlockStart} from './selection';
 
 export type JoinPreviousBlockParams = {
     checkPrevNode: (node: Node) => boolean;

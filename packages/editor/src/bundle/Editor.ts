@@ -3,8 +3,6 @@ import type {ReactNode} from 'react';
 import type {EditorView as PMEditorView} from 'prosemirror-view';
 
 import type {CommonEditor, MarkupString} from 'src/common';
-import type {EditorEventMap as EventMapInt} from 'src/common/editor/events';
-import type {EditorMarkupState, ModeCore, ModeCoreOptions} from 'src/common/editor/types';
 import type {Logger} from 'src/common/logger';
 import type {ReactRenderStorage, RenderStorage} from 'src/common/react-renderer';
 import type {DirectiveSyntaxContext} from 'src/common/utils/directive';
@@ -16,6 +14,8 @@ import type {ActionStorage, EscapeConfig, WysiwygEditor} from 'src/wysiwyg/core'
 
 import type {ChangeEditorModeOptions, MarkdownEditorInstance} from './editor-public-types';
 import type {EventMap, ToolbarActionData} from './events';
+import type {EditorEventMap as EventMapInt} from './shared/events';
+import type {EditorMarkupState, ModeCore, ModeCoreOptions} from './shared/types';
 import type {
     MarkdownEditorMode as EditorMode,
     MarkdownEditorPreset as EditorPreset,

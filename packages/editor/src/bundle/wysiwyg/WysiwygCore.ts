@@ -1,17 +1,18 @@
 import {TextSelection} from 'prosemirror-state';
 
 import type {MarkupString} from 'src/common';
-import type {ModeEvents} from 'src/common/editor/events';
-import {getTopOffset} from 'src/common/editor/getTopOffset';
-import type {ModeCore} from 'src/common/editor/types';
 import {WysiwygEditor, type WysiwygEditorOptions} from 'src/wysiwyg/core';
 import type {TransformFn} from 'src/wysiwyg/core/markdown/ProseMirrorTransformer';
 import {getPMTransformers} from 'src/wysiwyg/core/markdown/ProseMirrorTransformer/getTransformers';
 import type {DynamicModifiers} from 'src/wysiwyg/core/types/dynamicModifiers';
 import {getDescedantByAttribute} from 'src/wysiwyg/utils/node-descedants';
 
-import {MarkupManager} from './MarkupManager';
-import {createDynamicModifiers} from './dynamicModifiers';
+import {MarkupManager} from '../MarkupManager';
+import {createDynamicModifiers} from '../config/dynamicModifiers';
+import type {ModeEvents} from '../shared/events';
+import {getTopOffset} from '../shared/getTopOffset';
+import type {ModeCore} from '../shared/types';
+
 import type {WysiwygCoreOptions} from './types';
 
 /** @internal */

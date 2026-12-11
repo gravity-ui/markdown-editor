@@ -1,32 +1,28 @@
 import type {Node} from 'prosemirror-model';
 
-import type {MarkdownEditorPreset, WysiwygPlaceholderOptions} from 'src/bundle/preset-base-types';
-import {getTabFocusModeAttributes} from 'src/common/editor/tab-focus-mode-attributes';
-import {emojiDefs} from 'src/common/emoji';
 import {Action as A, formatter as f} from 'src/common/shortcuts';
 import type {DirectiveSyntaxContext} from 'src/common/utils/directive';
 import type {TabFocusModeState} from 'src/common/utils/tab-focus-mode';
 import type {FileUploadHandler} from 'src/common/utils/upload';
 import {i18n as i18nPlaceholder} from 'src/i18n/placeholder';
-import {
-    createSelectionToolbarConfig,
-    createSlashToolbarConfig,
-} from 'src/wysiwyg/toolbars/contextual';
-
-import type {ExtensionAuto} from '../core';
-import {BehaviorPreset, type BehaviorPresetOptions} from '../extensions/behavior';
+import type {ExtensionAuto} from 'src/wysiwyg/core';
+import {BehaviorPreset, type BehaviorPresetOptions} from 'src/wysiwyg/extensions/behavior';
 import {
     EditorModeKeymap,
     type EditorModeKeymapOptions,
-} from '../extensions/behavior/EditorModeKeymap';
-import {TabFocusMode} from '../extensions/behavior/TabFocusMode';
-import {BaseNode, YfmHeadingAttr, YfmNoteNode} from '../extensions/specs';
+} from 'src/wysiwyg/extensions/behavior/EditorModeKeymap';
+import {TabFocusMode} from 'src/wysiwyg/extensions/behavior/TabFocusMode';
+import {BaseNode, YfmHeadingAttr, YfmNoteNode} from 'src/wysiwyg/extensions/specs';
+import {CommonMarkPreset, type CommonMarkPresetOptions} from 'src/wysiwyg/presets/commonmark';
+import {DefaultPreset, type DefaultPresetOptions} from 'src/wysiwyg/presets/default';
+import {FullPreset, type FullPresetOptions} from 'src/wysiwyg/presets/full';
+import {YfmPreset, type YfmPresetOptions} from 'src/wysiwyg/presets/yfm';
+import {ZeroPreset, type ZeroPresetOptions} from 'src/wysiwyg/presets/zero';
 
-import {CommonMarkPreset, type CommonMarkPresetOptions} from './commonmark';
-import {DefaultPreset, type DefaultPresetOptions} from './default';
-import {FullPreset, type FullPresetOptions} from './full';
-import {YfmPreset, type YfmPresetOptions} from './yfm';
-import {ZeroPreset, type ZeroPresetOptions} from './zero';
+import {emojiDefs} from './emoji';
+import type {MarkdownEditorPreset, WysiwygPlaceholderOptions} from './preset-base-types';
+import {getTabFocusModeAttributes} from './shared/tab-focus-mode-attributes';
+import {createSelectionToolbarConfig, createSlashToolbarConfig} from './toolbars/contextual';
 
 const DEFAULT_IGNORED_KEYS = ['Tab', 'Shift-Tab'] as const;
 

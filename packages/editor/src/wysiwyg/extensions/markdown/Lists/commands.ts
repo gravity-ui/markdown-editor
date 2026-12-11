@@ -4,7 +4,7 @@ import {wrapInList} from 'prosemirror-schema-list';
 import type {Command, Transaction} from 'prosemirror-state';
 import {ReplaceAroundStep, liftTarget} from 'prosemirror-transform';
 
-import {joinPreviousBlock} from '../../../commands/join';
+import {joinPreviousBlock} from '../../../utils/join';
 import {allowsBlockAtCursor} from '../../../utils/schema';
 import {get$CursorAtBlockStart} from '../../../utils/selection';
 

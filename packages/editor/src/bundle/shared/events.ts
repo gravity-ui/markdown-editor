@@ -1,5 +1,6 @@
-import type {EventMap} from 'src/bundle/events';
 import type {Emitter, Receiver} from 'src/common/utils/event-emitter';
+
+import type {EventMap} from '../events';
 
 /** @internal */
 export interface EditorEventMap extends EventMap {

@@ -13,7 +13,6 @@ import {ErrorBoundary} from 'react-error-boundary';
 import {useEnsuredForwardedRef, useKey, useUpdate} from 'react-use';
 
 import {MarkdownEditorError} from 'src/common/MarkdownEditorError';
-import {resolveContenteditableAttributes} from 'src/common/editor/contenteditable-attributes';
 import {LoggerProvider} from 'src/common/react-utils/logger-context';
 import {useSticky} from 'src/common/react-utils/useSticky';
 import type {ToolbarsPreset} from 'src/common/toolbars/types';
@@ -21,7 +20,6 @@ import {type ClassNameProps, cn} from 'src/common/utils/classname';
 import {isMac} from 'src/common/utils/platform';
 import type {TabFocusMode} from 'src/common/utils/tab-focus-mode';
 import {contextualToolbarsKey} from 'src/wysiwyg/extensions/behavior/ContextualToolbars';
-import {getContextualToolbarsConfig} from 'src/wysiwyg/toolbars/contextual';
 
 import {i18n} from '../i18n/bundle';
 
@@ -34,7 +32,9 @@ import {useMarkdownEditorContext} from './context';
 import {cnEditorComponent} from './editor-classname';
 import type {MarkdownEditorInstance} from './editor-public-types';
 import {EditorSettings, type EditorSettingsProps, type SettingItems} from './settings';
+import {resolveContenteditableAttributes} from './shared/contenteditable-attributes';
 import {stickyCn} from './sticky';
+import {getContextualToolbarsConfig} from './toolbars/contextual';
 import {getToolbarsConfigs} from './toolbars/toolbarsConfigs';
 import type {ContenteditableAttributes, MarkdownEditorMode} from './types';
 

@@ -4,13 +4,13 @@ import {EditorView} from 'prosemirror-view';
 import {describe, expect, it, vi} from 'vitest';
 
 import {type ExtensionAuto, ExtensionsManager} from '#core';
+import {BundlePreset} from 'src/bundle/wysiwyg-preset';
 import {Logger} from 'src/common/logger';
 import {ReactRenderStorage} from 'src/common/react-renderer';
 import {DirectiveSyntaxContext} from 'src/common/utils/directive';
 import {bindActions} from 'src/wysiwyg/core/utils/actions';
 import {LoggerFacet} from 'src/wysiwyg/core/utils/logger';
 import {GapCursorSelection} from 'src/wysiwyg/extensions/behavior/Cursor/GapCursorSelection';
-import {BundlePreset} from 'src/wysiwyg/presets/bundle';
 
 const restrictedNodes: Record<string, NodeSpec> = {
     box: {group: 'block', content: 'line+', isolating: true, toDOM: () => ['div', 0]},

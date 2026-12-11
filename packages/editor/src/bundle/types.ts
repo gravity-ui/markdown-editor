@@ -8,7 +8,6 @@ import type {TabFocusMode} from 'src/common/utils/tab-focus-mode';
 import type {FileUploadHandler, ParseInsertedUrlAsImage} from 'src/common/utils/upload';
 import type {CreateCodemirrorParams, YfmLangOptions} from 'src/markup/codemirror';
 import type {EscapeConfig, Extension, WysiwygContenteditableAttributes} from 'src/wysiwyg/core';
-import type {ExtensionsOptions as WysiwygPresetExtensionsOptions} from 'src/wysiwyg/presets/bundle';
 
 import type {MarkupString} from '../common';
 import type {MarkupContenteditableAttributes} from '../markup/codemirror/input-attributes';
@@ -20,6 +19,7 @@ import type {
     MarkdownEditorSplitMode,
     WysiwygPlaceholderOptions,
 } from './preset-base-types';
+import type {ExtensionsOptions as WysiwygPresetExtensionsOptions} from './wysiwyg-preset';
 
 export type {
     MarkdownEditorMode,

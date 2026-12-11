@@ -1,7 +1,6 @@
 import {type EditorState, Plugin} from 'prosemirror-state';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import type {EditorEventMap} from 'src/common/editor/events';
 import {Logger} from 'src/common/logger';
 import {ReactRenderStorage} from 'src/common/react-renderer';
 import {Action, formatter} from 'src/common/shortcuts';
@@ -12,8 +11,10 @@ import {configure} from 'src/i18n/configure';
 import type {Extension} from 'src/wysiwyg/core';
 import {ZeroPreset} from 'src/wysiwyg/presets/zero';
 
+import type {EditorEventMap} from '../shared/events';
+import {BundlePreset} from '../wysiwyg-preset';
+
 import {WysiwygCore} from './WysiwygCore';
-import {BundlePreset} from './presets/bundle';
 
 vi.hoisted(() => {
     Object.defineProperty(window.navigator, 'platform', {value: 'MacIntel', configurable: true});
