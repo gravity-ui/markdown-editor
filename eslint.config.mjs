@@ -231,6 +231,7 @@ export default defineConfig(
             },
         },
         settings: {
+            'import/internal-regex': '^@gravity-ui/markdown-editor-yfm-html-block-extension(?:/|$)',
             'import/resolver': {
                 typescript: {
                     alwaysTryTypes: true,
