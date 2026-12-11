@@ -12,8 +12,10 @@ for (const [format, load] of [
 ]) {
     test(`should parse and serialize with ${format} specs without a DOM`, async () => {
         const specs = await load('@gravity-ui/markdown-editor-yfm-mermaid-extension/wysiwyg/specs');
-        const {ExtensionsManager} = await load('@gravity-ui/markdown-editor/core');
-        const {BaseSchemaSpecs} = await load('@gravity-ui/markdown-editor/specs');
+        const {ExtensionsManager} = await load('@gravity-ui/markdown-editor/wysiwyg/core');
+        const {BaseSchemaSpecs} = await load(
+            '@gravity-ui/markdown-editor/wysiwyg/extensions/specs',
+        );
 
         assert.equal(typeof globalThis.document, 'undefined');
 

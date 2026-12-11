@@ -1,4 +1,5 @@
-import type {ToolbarDataType, ToolbarItem} from '@gravity-ui/markdown-editor';
+import type {ToolbarDataType} from '@gravity-ui/markdown-editor/common/toolbar';
+import type {ToolbarItem} from '@gravity-ui/markdown-editor/wysiwyg/toolbars';
 
 import {exampleItemView} from '../view/items';
 

@@ -1,10 +1,15 @@
 // @vitest-environment jsdom
-import {Table, TableCellSelection, YfmTable, getTableGeometry} from '@gravity-ui/markdown-editor';
-import {type ExtensionAuto, ExtensionsManager, bindActions} from '@gravity-ui/markdown-editor/core';
-import type {NodeSpec} from '@gravity-ui/markdown-editor/pm/model.js';
-import {EditorState, type Selection, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
-import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/specs';
+import type {NodeSpec} from '@gravity-ui/markdown-editor/pm/model';
+import {EditorState, type Selection, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {
+    type ExtensionAuto,
+    ExtensionsManager,
+    bindActions,
+} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {Table, YfmTable} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
+import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
+import {TableCellSelection, getTableGeometry} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 import {assert, describe, expect, it, vi} from 'vitest';
 
 import {YfmHtmlBlock} from './YfmHtmlBlock';

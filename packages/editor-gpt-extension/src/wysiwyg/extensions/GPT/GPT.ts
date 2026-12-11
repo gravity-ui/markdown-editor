@@ -1,4 +1,4 @@
-import type {Action, ExtensionBuilder} from '@gravity-ui/markdown-editor/core';
+import type {Action, ExtensionBuilder} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {gptHotKeys} from '../../../constants';
 import type {CommonAnswer, GptWidgetOptions} from '../../../types';

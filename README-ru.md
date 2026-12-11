@@ -74,7 +74,7 @@ function Editor({onSubmit}) {
 Для настройки интернационализации используйте `configure`:
 
 ```typescript
-import {configure} from '@gravity-ui/markdown-editor';
+import {configure} from '@gravity-ui/markdown-editor/i18n';
 
 configure({
   lang: 'ru',

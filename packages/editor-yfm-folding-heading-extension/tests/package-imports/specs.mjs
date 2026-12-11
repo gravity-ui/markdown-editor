@@ -13,8 +13,10 @@ for (const [format, load] of [
 ]) {
     test(`should parse and serialize with ${format} specs without a DOM`, async () => {
         const specs = await load(specsEntry);
-        const {ExtensionsManager} = await load('@gravity-ui/markdown-editor/core');
-        const {BaseSchemaSpecs, YfmHeadingSpecs} = await load('@gravity-ui/markdown-editor/specs');
+        const {ExtensionsManager} = await load('@gravity-ui/markdown-editor/wysiwyg/core');
+        const {BaseSchemaSpecs, YfmHeadingSpecs} = await load(
+            '@gravity-ui/markdown-editor/wysiwyg/extensions/specs',
+        );
 
         assert.equal(typeof globalThis.document, 'undefined');
         assert.equal(specs.FoldingHeadingAttr.Folding, 'folded');
@@ -35,8 +37,11 @@ for (const [format, load] of [
 
 for (const callback of ['getAttrs', 'attrs']) {
     test(`should preserve heading attributes supplied by ${callback}(token)`, () => {
-        const {ExtensionsManager} = require('@gravity-ui/markdown-editor/core');
-        const {BaseSchemaSpecs, YfmHeadingSpecs} = require('@gravity-ui/markdown-editor/specs');
+        const {ExtensionsManager} = require('@gravity-ui/markdown-editor/wysiwyg/core');
+        const {
+            BaseSchemaSpecs,
+            YfmHeadingSpecs,
+        } = require('@gravity-ui/markdown-editor/wysiwyg/extensions/specs');
         const {FoldingHeadingSpecs} = require(specsEntry);
         const {markupParser} = new ExtensionsManager({
             extensions: (builder) =>

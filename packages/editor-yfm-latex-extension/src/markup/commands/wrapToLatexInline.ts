@@ -1,4 +1,4 @@
-import {inlineWrapTo} from '@gravity-ui/markdown-editor/_/markup/utils/helpers.js';
-import type {StateCommand} from '@gravity-ui/markdown-editor/cm/state.js';
+import type {StateCommand} from '@gravity-ui/markdown-editor/cm/state';
+import {inlineWrapTo} from '@gravity-ui/markdown-editor/markup/utils';
 
 export const wrapToLatexInline: StateCommand = inlineWrapTo('$');

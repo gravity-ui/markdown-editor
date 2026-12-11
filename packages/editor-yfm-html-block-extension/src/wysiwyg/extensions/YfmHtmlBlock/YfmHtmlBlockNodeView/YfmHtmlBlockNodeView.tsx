@@ -1,10 +1,7 @@
 import {getReactRendererFromState} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/ReactRenderer/ReactRenderer.js';
-import {
-    generateEntityId,
-    isInvalidEntityId,
-} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/entity-id.js';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
-import type {EditorView, NodeView} from '@gravity-ui/markdown-editor/pm/view.js';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import type {EditorView, NodeView} from '@gravity-ui/markdown-editor/pm/view';
+import {generateEntityId, isInvalidEntityId} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 import {Portal} from '@gravity-ui/uikit';
 
 import type {YfmHtmlBlockOptions} from '../YfmHtmlBlock';

@@ -10,18 +10,18 @@ import {
     MarkdownEditorView,
     type MarkdownEditorViewProps,
     type MarkupString,
-    NumberInput,
     type RenderPreview,
+    type SettingItems,
     type TabFocusMode,
+    type ToolbarActionData,
     type ToolbarsPreset,
     type UseMarkdownEditorProps,
     type WysiwygPlaceholderOptions,
     useMarkdownEditor,
 } from '@gravity-ui/markdown-editor';
-import type {ToolbarActionData} from '@gravity-ui/markdown-editor/_/bundle/Editor.js';
-import type {SettingItems} from '@gravity-ui/markdown-editor/_/bundle/settings/index.js';
 import type {Extension} from '@gravity-ui/markdown-editor/cm/state';
-import type {YfmConfigsOptions} from '@gravity-ui/markdown-editor/extensions';
+import {NumberInput} from '@gravity-ui/markdown-editor/common/forms';
+import type {YfmConfigsOptions} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {Button as ButtonExtension} from '@gravity-ui/markdown-editor-banner-extension';
 import {FoldingHeading} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg';
 import {YfmHtmlBlock} from '@gravity-ui/markdown-editor-yfm-html-block-extension/wysiwyg';

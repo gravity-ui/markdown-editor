@@ -1,31 +1,28 @@
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
+import {ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import {
     BaseNode,
     BaseSchemaSpecs,
     BlockquoteSpecs,
-    ExtensionsManager,
     ListNode,
     ListsAttr,
     ListsSpecs,
     blockquoteNodeName,
-} from '@gravity-ui/markdown-editor';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model';
-import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import dd from 'ts-dedent';
 import {describe, expect, it, vi} from 'vitest';
 
 import {YfmHtmlBlockSpecs} from './YfmHtmlBlockSpecs/YfmHtmlBlockSpecs';
 import {YfmHtmlBlockAttrs, yfmHtmlBlockNodeName} from './YfmHtmlBlockSpecs/const';
 
-vi.mock(
-    import('@gravity-ui/markdown-editor/_/wysiwyg/utils/entity-id.js'),
-    async (importOriginal) => {
-        const actual = await importOriginal();
-        return {
-            ...actual,
-            generateEntityId: (name = 'entity') => `${name}-8bca-mocked-7abc`,
-        };
-    },
-);
+vi.mock(import('@gravity-ui/markdown-editor/wysiwyg/utils'), async (importOriginal) => {
+    const actual = await importOriginal();
+    return {
+        ...actual,
+        generateEntityId: (name = 'entity') => `${name}-8bca-mocked-7abc`,
+    };
+});
 
 const {
     schema,

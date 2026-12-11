@@ -6,7 +6,7 @@ export interface CodeEditor {
     readonly cm: EditorView;
 }
 
-export class Editor implements CommonEditor, CodeEditor {
+export class MarkupEditor implements CommonEditor, CodeEditor {
     #cm: EditorView;
 
     get cm() {

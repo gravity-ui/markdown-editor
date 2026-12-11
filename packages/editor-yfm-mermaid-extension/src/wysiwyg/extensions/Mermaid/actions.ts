@@ -1,8 +1,7 @@
 import {SharedStateKey} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/SharedState/utils.js';
-import {generateEntityId} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/entity-id.js';
-import {allowsBlockAtCursor} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/schema.js';
-import type {ActionSpec} from '@gravity-ui/markdown-editor/core';
 import type {EditorState} from '@gravity-ui/markdown-editor/pm/state';
+import type {ActionSpec} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {allowsBlockAtCursor, generateEntityId} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 import {MermaidConsts} from './MermaidSpecs/const';
 import type {MermaidEntitySharedState} from './types';

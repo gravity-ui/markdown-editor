@@ -16,6 +16,7 @@ subscribeConfigure((config) => {
 });
 
 export {i18n};
+export {configure, Lang} from './configure';
 export function registerKeyset<K extends string, D extends KeysData>(
     keyset: K,
     data: Record<'en' | 'ru', D>,

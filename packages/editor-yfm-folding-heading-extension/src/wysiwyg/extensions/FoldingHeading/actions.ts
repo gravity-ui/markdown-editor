@@ -1,4 +1,4 @@
-import type {ActionSpec} from '@gravity-ui/markdown-editor/core';
+import type {ActionSpec} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {toggleFoldingOfHeading} from './commands';
 import {hasFolding} from './utils';

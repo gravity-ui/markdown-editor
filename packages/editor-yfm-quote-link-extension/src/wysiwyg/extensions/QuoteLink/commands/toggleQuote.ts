@@ -1,9 +1,8 @@
-import {allowsBlockAtCursor} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/schema.js';
-import {get$Cursor} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/selection.js';
-import {wrapIn} from '@gravity-ui/markdown-editor/pm/commands.js';
-import type {ResolvedPos} from '@gravity-ui/markdown-editor/pm/model.js';
-import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
-import {findWrapping} from '@gravity-ui/markdown-editor/pm/transform.js';
+import {wrapIn} from '@gravity-ui/markdown-editor/pm/commands';
+import type {ResolvedPos} from '@gravity-ui/markdown-editor/pm/model';
+import type {Command} from '@gravity-ui/markdown-editor/pm/state';
+import {findWrapping} from '@gravity-ui/markdown-editor/pm/transform';
+import {allowsBlockAtCursor, get$Cursor} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 import {isQuoteLinkNode, quoteLinkType} from '../QuoteLinkSpecs/const';
 

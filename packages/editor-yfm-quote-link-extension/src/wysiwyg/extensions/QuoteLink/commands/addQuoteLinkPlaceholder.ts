@@ -1,5 +1,5 @@
-import type {ExtensionDeps} from '@gravity-ui/markdown-editor/core';
-import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
+import type {Command} from '@gravity-ui/markdown-editor/pm/state';
+import type {ExtensionDeps} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {addPlaceholder} from '../PlaceholderWidget/descriptor';
 

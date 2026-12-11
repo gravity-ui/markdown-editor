@@ -1,10 +1,10 @@
 import {type ChangeEvent, type KeyboardEvent, useMemo, useRef, useState} from 'react';
 
 import {Link} from '@gravity-ui/icons';
-import {cn} from '@gravity-ui/markdown-editor';
 import {enterKeyHandler} from '@gravity-ui/markdown-editor/_/common/utils/handlers.js';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
-import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
+import {cn} from '@gravity-ui/markdown-editor/common/utils';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {type LinkParser, normalizeLinkUrl} from '@gravity-ui/markdown-plugin-banner';
 import {Icon, Popup, Switch, TextInput} from '@gravity-ui/uikit';
 

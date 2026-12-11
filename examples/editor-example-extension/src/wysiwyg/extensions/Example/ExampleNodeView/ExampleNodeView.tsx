@@ -1,6 +1,6 @@
-import type {RendererItem} from '@gravity-ui/markdown-editor/_/common/react-renderer/types.js';
-import {cn} from '@gravity-ui/markdown-editor/_/common/utils/classname.js';
 import {getReactRendererFromState} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/ReactRenderer/ReactRenderer.js';
+import type {RendererItem} from '@gravity-ui/markdown-editor/common/react-utils';
+import {cn} from '@gravity-ui/markdown-editor/common/utils';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import type {
     Decoration,

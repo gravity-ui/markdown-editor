@@ -1,7 +1,6 @@
 import type {PopupProps} from '@gravity-ui/uikit';
+import {closeAutocomplete} from 'prosemirror-autocomplete';
 import type {EditorView} from 'prosemirror-view';
-
-import {closeAutocomplete} from '../extensions/behavior/Autocomplete';
 
 export type AutocompletePopupProps = Pick<PopupProps, 'onOpenChange' | 'anchorElement'>;
 

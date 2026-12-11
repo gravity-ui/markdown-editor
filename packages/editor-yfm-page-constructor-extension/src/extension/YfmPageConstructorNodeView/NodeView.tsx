@@ -1,11 +1,11 @@
-import {
-    generateEntityId,
-    getReactRendererFromState,
-    isInvalidEntityId,
-    removeNode,
-} from '@gravity-ui/markdown-editor';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import type {EditorView, NodeView} from '@gravity-ui/markdown-editor/pm/view';
+import {getReactRendererFromState} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
+import {
+    generateEntityId,
+    isInvalidEntityId,
+    removeNode,
+} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 import {Portal} from '@gravity-ui/uikit';
 
 import type {YfmPageConstructorExtensionOptions} from '..';

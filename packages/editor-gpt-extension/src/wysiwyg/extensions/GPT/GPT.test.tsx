@@ -1,20 +1,17 @@
 // @vitest-environment jsdom
 import {type ReactElement, createElement} from 'react';
 
-import {
-    TableCellSelection,
-    getTableGeometry,
-} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/table/cell-selection/index.js';
-import {ExtensionsManager, WysiwygEditor} from '@gravity-ui/markdown-editor/core';
+import {EditorState} from '@gravity-ui/markdown-editor/pm/state';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {ExtensionsManager, WysiwygEditor} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import {
     ReactRenderStorage,
     ReactRendererExtension,
     Table,
     YfmTable,
-} from '@gravity-ui/markdown-editor/extensions';
-import {EditorState} from '@gravity-ui/markdown-editor/pm/state.js';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
-import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/specs';
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
+import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
+import {TableCellSelection, getTableGeometry} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 import {describe, expect, it, vi} from 'vitest';
 
 import type {GptDialogProps} from '../../../types';

@@ -60,7 +60,7 @@ const MermaidSpecsExtension: ExtensionAuto = (builder) => {
 To implement a custom NodeView, you need to implement the [prosemirror NodeView](https://prosemirror.net/docs/guide/#view.node_views) interface.
 
 ```ts
-import {EditorView, NodeView} from 'prosemirror-view';
+import type {EditorView, NodeView} from '@gravity-ui/markdown-editor/pm/view';
 // ...
 
 export class WMermaidNodeView implements NodeView {

@@ -88,7 +88,7 @@ Block/
 - CSS blocks and elements are kebab-case: `.g-md-some-block__some-element`. A NodeView block ends with `-nodeview`.
 - A set of named constants is a plain object with `as const`.
 - Each field of a public options type has a comment with its behavior and default.
-- A markup command lives in its own file in `markup/commands/`. A command that inserts a block calls `replaceOrInsertAfter()` from `packages/editor/src/markup/utils/helpers.ts`. The standalone [markup command](examples/editor-example-extension/src/markup/commands/insertExample.ts) imports the helper directly so its entry can load without WYSIWYG or CSS.
+- A markup command lives in its own file in `markup/commands/`. A command that inserts a block calls `replaceOrInsertAfter()` from `packages/editor/src/markup/utils/helpers.ts`. The standalone [markup command](examples/editor-example-extension/src/markup/commands/insertExample.ts) imports it from `@gravity-ui/markdown-editor/markup/utils` so its entry can load without WYSIWYG or CSS.
 - An unused translation key is deleted.
 - A markdown-it plugin emits one token stream; extra data goes to `token.meta`.
 - A markdown-it plugin only parses. The serializer lives in the extension and writes through `state`.
@@ -109,13 +109,15 @@ Published `@gravity-ui/*` packages live directly in `packages/`. The npm name st
 
 ## Package structure
 
+When changing editor source layout, exports or imports from the editor, follow [the editor package rules](packages/editor/AGENTS.md).
+
 Use the private [editor extension](examples/editor-example-extension) and [markdown-it plugin](examples/plugin-example) as references when adding a block. Copy the parts the block needs. Keep each mode independently importable. Only the combined entry composes both modes.
 
 After building workspace dependencies, run `pnpm --filter @gravity-ui/markdown-editor-example-extension test:package` locally to check the built JavaScript and TypeScript entries.
 
 Run the extracted package's own `test:package` against a fresh build. Check the public entry points in both module formats. Verify that `/markup` and `/wysiwyg` each load without importing code or styles specific to the other mode. Demo code that uses one mode imports that mode's entry.
 
-New editor packages split code by mode:
+Standalone editor extensions split code by mode:
 
 ```
 src/
@@ -138,7 +140,7 @@ src/
     presets.ts     # both modes, optional
 ```
 
-Exports in `package.json`:
+Exports for standalone editor extensions:
 
 | Export | Contents |
 |--------|----------|
@@ -148,8 +150,6 @@ Exports in `package.json`:
 | `./wysiwyg/utils` | WYSIWYG utils, optional |
 | `./markup` | Markup entities only: CodeMirror commands and extensions, toolbar items without `wysiwyg` |
 | `./markup/utils` | Markup utils, optional |
-| `./wysiwyg/core` | WYSIWYG core, root editor package only |
-| `./pm/*`, `./cm/*` | ProseMirror and CodeMirror re-exports, root editor package only |
 
 ## Extension packages
 
@@ -180,7 +180,6 @@ Exports in `package.json`:
 
 - Outside `packages/editor`, a ProseMirror or CodeMirror module re-exported in `packages/editor/src/pm/` or `packages/editor/src/cm/` is imported from `@gravity-ui/markdown-editor/pm/*` or `@gravity-ui/markdown-editor/cm/*`.
 - Outside `packages/editor`, an editor module missing from the public API is imported from `@gravity-ui/markdown-editor/_/…`, not copied.
-- Inside `packages/editor/src`, ProseMirror and CodeMirror modules come from their own packages, and imports between top-level folders use the `src/` alias.
 
 ## Documentation
 

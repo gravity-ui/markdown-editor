@@ -1,4 +1,4 @@
-import type {ExtensionAuto, SerializerNodeToken} from '@gravity-ui/markdown-editor/core';
+import type {ExtensionAuto, SerializerNodeToken} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {FoldingHeading} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension';
 import {

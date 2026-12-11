@@ -1,6 +1,10 @@
-import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
-import {Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
-import {BaseNode, BreakNodeName, headingNodeName} from '@gravity-ui/markdown-editor/specs';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import {Plugin} from '@gravity-ui/markdown-editor/pm/state';
+import {
+    BaseNode,
+    BreakNodeName,
+    headingNodeName,
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {
     bannerActionsTokenName,
     bannerContentTokenName,

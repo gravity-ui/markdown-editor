@@ -1,0 +1,101 @@
+import type {
+    DirectiveSyntaxOption,
+    DirectiveSyntaxValue,
+    FileUploadHandler,
+    FileUploadResult,
+    Logger,
+    MarkdownEditorInstance,
+    MarkdownEditorOptions,
+    MarkdownEditorViewProps,
+    MarkupString,
+    RenderPreviewParams,
+    SettingItems,
+    TabFocusMode,
+    ToolbarActionData,
+    ToolbarsPreset,
+} from '@gravity-ui/markdown-editor';
+import type {EditorView} from '@gravity-ui/markdown-editor/cm/view';
+import type {CommonEditor} from '@gravity-ui/markdown-editor/common';
+import type {ToolbarData} from '@gravity-ui/markdown-editor/common/toolbar';
+import {type CodeEditor, MarkupEditor} from '@gravity-ui/markdown-editor/markup';
+import type {MToolbarData} from '@gravity-ui/markdown-editor/markup/toolbars';
+import type {NodeSpec, Schema} from '@gravity-ui/markdown-editor/pm/model';
+import {full} from '@gravity-ui/markdown-editor/toolbars';
+import {WysiwygEditor, type WysiwygEditorOptions} from '@gravity-ui/markdown-editor/wysiwyg';
+import type {
+    ActionStorage,
+    Extension,
+    ExtensionBuilder,
+} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
+import type {WToolbarData} from '@gravity-ui/markdown-editor/wysiwyg/toolbars';
+import {TableRole, createTableAdapter} from '@gravity-ui/markdown-editor/wysiwyg/utils';
+
+export function shouldKeepTheEditorLoggerContracts(
+    logger: Logger.ILogger,
+    editor: MarkdownEditorInstance,
+) {
+    const options: MarkdownEditorOptions = {logger};
+    const receiver: Logger.LogReceiver = editor.logger;
+    // @ts-expect-error The public logger receives messages.
+    editor.logger.log('message');
+    return {options, receiver};
+}
+
+export function shouldConfigureTheEditor(
+    editor: MarkdownEditorInstance,
+    uploadFile: (file: File) => Promise<FileUploadResult>,
+) {
+    const markup: MarkupString = editor.getValue();
+    const tabFocusMode: TabFocusMode = editor.tabFocusMode;
+    const handler: FileUploadHandler = uploadFile;
+    const options: MarkdownEditorOptions = {
+        initial: {markup, tabFocusMode},
+        handlers: {uploadFile: handler},
+    };
+    return options;
+}
+
+export function shouldConfigureDirectiveSyntax({directiveSyntax}: RenderPreviewParams) {
+    const value: DirectiveSyntaxValue = directiveSyntax.valueFor('yfmCut');
+    const option: DirectiveSyntaxOption = {yfmCut: value};
+    const options: MarkdownEditorOptions = {experimental: {directiveSyntax: option}};
+    return options;
+}
+
+export function shouldUseEditorSettingsAndActions(
+    editor: MarkdownEditorInstance,
+    settingsVisible: SettingItems[],
+    onAction: (action: ToolbarActionData) => void,
+) {
+    editor.on('toolbar-action', onAction);
+    const props: MarkdownEditorViewProps = {editor, settingsVisible, stickyToolbar: true};
+    return props;
+}
+
+export function shouldBuildAModeEditor(options: WysiwygEditorOptions, cm: EditorView) {
+    const wysiwyg = new WysiwygEditor(options);
+    const schema: Schema = wysiwyg.schema;
+    const markup: CommonEditor & CodeEditor = new MarkupEditor(cm);
+    return {schema, markup};
+}
+
+export function shouldRegisterSpecsAndTableCapabilities(builder: ExtensionBuilder) {
+    const extension: Extension = (b) => {
+        b.use(BaseSchemaSpecs, {});
+    };
+    const table: NodeSpec = {
+        tableRole: TableRole.Table,
+        ...createTableAdapter({table: 'table', row: 'row', cell: 'cell'}),
+    };
+    builder.use(extension).addNodeSpec('table', () => table);
+    return table;
+}
+
+export function shouldAcceptModeToolbarItems(markup: MToolbarData, wysiwyg: WToolbarData) {
+    const markupItems: ToolbarData<CodeEditor> = markup;
+    const wysiwygItems: ToolbarData<ActionStorage> = wysiwyg;
+    const combined: ToolbarsPreset = full;
+    const props: Pick<MarkdownEditorViewProps, 'toolbarsPreset'> = {toolbarsPreset: combined};
+    return {markupItems, wysiwygItems, props};
+}

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
-import {history, undo} from '@gravity-ui/markdown-editor/pm/history.js';
-import {EditorState, NodeSelection, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
-import {BaseSchemaSpecs, BoldSpecs} from '@gravity-ui/markdown-editor/specs';
+import {history, undo} from '@gravity-ui/markdown-editor/pm/history';
+import {EditorState, NodeSelection, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {BaseSchemaSpecs, BoldSpecs} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {afterEach, describe, expect, it} from 'vitest';
 
 import {ButtonSpecs} from '../Button/ButtonSpecs';

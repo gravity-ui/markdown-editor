@@ -1,4 +1,4 @@
-import type {SerializerNodeToken} from '@gravity-ui/markdown-editor/core';
+import type {SerializerNodeToken} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {FoldingHeadingAttr} from './const';
 

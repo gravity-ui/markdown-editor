@@ -1,7 +1,7 @@
 import {useMemo} from 'react';
 
 import {loadPageContent} from '@diplodoc/page-constructor-extension/plugin/csr';
-import {cn} from '@gravity-ui/markdown-editor';
+import {cn} from '@gravity-ui/markdown-editor/common/utils';
 import {
     PageConstructor as PageConstructorContent,
     PageConstructorProvider,

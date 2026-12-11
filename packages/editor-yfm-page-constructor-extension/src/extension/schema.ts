@@ -1,6 +1,6 @@
-import {get$Cursor} from '@gravity-ui/markdown-editor';
 import type {ContentMatch, NodeType} from '@gravity-ui/markdown-editor/pm/model';
 import type {Selection} from '@gravity-ui/markdown-editor/pm/state';
+import {get$Cursor} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 /**
  * Every isolating node around the cursor can contain `block` at some depth of its content.

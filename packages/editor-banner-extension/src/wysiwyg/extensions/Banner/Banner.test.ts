@@ -1,6 +1,17 @@
 // @vitest-environment jsdom
-import {EditorState as MarkupEditorState} from '@gravity-ui/markdown-editor/cm/state.js';
-import {type ExtensionAuto, ExtensionsManager} from '@gravity-ui/markdown-editor/core';
+import {EditorState as MarkupEditorState} from '@gravity-ui/markdown-editor/cm/state';
+import {history, redo, undo, undoDepth} from '@gravity-ui/markdown-editor/pm/history';
+import {DOMParser, DOMSerializer, Schema} from '@gravity-ui/markdown-editor/pm/model';
+import {
+    AllSelection,
+    type Command,
+    EditorState,
+    NodeSelection,
+    TextSelection,
+} from '@gravity-ui/markdown-editor/pm/state';
+import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {type ExtensionAuto, ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import {
     Autocomplete,
     BaseKeymap,
@@ -12,18 +23,7 @@ import {
     ReactRendererExtension,
     findFakeParaPosForTextSelection,
     isGapCursorSelection,
-} from '@gravity-ui/markdown-editor/extensions';
-import {history, redo, undo, undoDepth} from '@gravity-ui/markdown-editor/pm/history.js';
-import {DOMParser, DOMSerializer, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
-import {
-    AllSelection,
-    type Command,
-    EditorState,
-    NodeSelection,
-    TextSelection,
-} from '@gravity-ui/markdown-editor/pm/state.js';
-import {builders} from '@gravity-ui/markdown-editor/pm/test-builder.js';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {
     BaseNode,
     BaseSchemaSpecs,
@@ -39,7 +39,7 @@ import {
     SuperscriptSpecs,
     YfmHeadingSpecs,
     boldMarkName,
-} from '@gravity-ui/markdown-editor/specs';
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {
     FoldingHeadingAttr,
     FoldingHeadingSpecs,

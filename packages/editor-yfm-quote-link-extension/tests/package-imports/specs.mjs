@@ -14,8 +14,10 @@ for (const [format, load] of [
         const specs = await load(
             '@gravity-ui/markdown-editor-yfm-quote-link-extension/wysiwyg/specs',
         );
-        const {ExtensionsManager} = await load('@gravity-ui/markdown-editor/core');
-        const {BaseSchemaSpecs, BlockquoteSpecs} = await load('@gravity-ui/markdown-editor/specs');
+        const {ExtensionsManager} = await load('@gravity-ui/markdown-editor/wysiwyg/core');
+        const {BaseSchemaSpecs, BlockquoteSpecs} = await load(
+            '@gravity-ui/markdown-editor/wysiwyg/extensions/specs',
+        );
 
         assert.equal(typeof globalThis.document, 'undefined');
         assert.equal(specs.quoteLinkNodeName, 'yfm_quote-link');

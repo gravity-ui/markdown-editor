@@ -1,9 +1,9 @@
-import {MarkupCommands} from '@gravity-ui/markdown-editor';
 import {
     EditorSelection,
     EditorState,
     type StateCommand,
-} from '@gravity-ui/markdown-editor/cm/state.js';
+} from '@gravity-ui/markdown-editor/cm/state';
+import {toggleItalic} from '@gravity-ui/markdown-editor/markup/commands';
 import {expect, it} from 'vitest';
 
 import {wrapToLatexInline} from './wrapToLatexInline';
@@ -27,9 +27,7 @@ it.each([
                 ? EditorSelection.single(0, expected.length)
                 : EditorSelection.single(expected.length, 0),
         );
-        expect(run(MarkupCommands.toggleItalic, state).doc.toString()).toBe(
-            '_$First$_\n\n_$Second$_',
-        );
+        expect(run(toggleItalic, state).doc.toString()).toBe('_$First$_\n\n_$Second$_');
     },
 );
 

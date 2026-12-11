@@ -1,4 +1,5 @@
-import type {ToolbarDataType, ToolbarItem, ToolbarItemMarkup} from '@gravity-ui/markdown-editor';
+import type {ToolbarDataType} from '@gravity-ui/markdown-editor/common/toolbar';
+import type {ToolbarItem, ToolbarItemMarkup} from '@gravity-ui/markdown-editor/markup/toolbars';
 
 import {insertBlockquoteLink} from '../../markup/commands/insertBlockquoteLink';
 import {quoteLinkItemView} from '../view/items';

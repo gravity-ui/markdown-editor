@@ -1,6 +1,5 @@
-import {entityIdAttr} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/entity-id.js';
-import {nodeTypeFactory} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/schema.js';
-import type {NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model';
+import {entityIdAttr, nodeTypeFactory} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 export enum MermaidAttrs {
     // @ts-expect-error error TS18055

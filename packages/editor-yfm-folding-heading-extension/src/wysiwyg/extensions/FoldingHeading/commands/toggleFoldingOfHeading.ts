@@ -1,5 +1,5 @@
-import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
-import {pType} from '@gravity-ui/markdown-editor/specs';
+import type {Command} from '@gravity-ui/markdown-editor/pm/state';
+import {pType} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 
 import {FoldingHeadingAttr} from '../FoldingHeadingSpecs/const';
 import {insideHeading, isFoldingHeading, parseLevel} from '../utils';

@@ -1,5 +1,5 @@
-import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
 import type {ToolbarItemMarkup, ToolbarItemWysiwyg} from '@gravity-ui/markdown-editor/toolbars';
+import type {ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {
     latexInlineItemMarkup,

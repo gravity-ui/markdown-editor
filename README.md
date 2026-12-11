@@ -73,7 +73,7 @@ Read more:
 To set up internationalization, you just need to use the `configure`:
 
 ```typescript
-import {configure} from '@gravity-ui/markdown-editor';
+import {configure} from '@gravity-ui/markdown-editor/i18n';
 
 configure({
   lang: 'ru',

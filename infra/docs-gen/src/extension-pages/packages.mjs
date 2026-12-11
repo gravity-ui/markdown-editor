@@ -6,7 +6,7 @@ import {REPO_ROOT} from '../repo-root.mjs';
  * Packages with extension pages.
  * `discovery` lists extension directories: `categories` reads every directory of a category,
  * `extensions` names each directory and its export.
- * `entries` are the package exports that re-export extensions; without them the import names the directory.
+ * `entries` are the package exports that re-export extensions; the first matching entry is used.
  */
 export const EDITOR_PACKAGE = {
     name: '@gravity-ui/markdown-editor',
@@ -16,7 +16,6 @@ export const EDITOR_PACKAGE = {
     discovery: {
         categories: ['additional', 'base', 'behavior', 'markdown', 'yfm'],
         categoriesDir: 'wysiwyg/extensions',
-        publicSubpath: 'extensions',
         exclude: [
             'BaseInputRules',
             'BaseKeymap',
@@ -24,8 +23,14 @@ export const EDITOR_PACKAGE = {
             'BehaviorPreset',
             'ReactRendererExtension',
             'SharedState',
+            'TabFocusMode',
         ],
     },
+    entries: [
+        {subpath: '/wysiwyg/extensions/specs', file: 'wysiwyg/extensions/specs.ts'},
+        {subpath: '/wysiwyg/extensions', file: 'wysiwyg/extensions/index.ts'},
+    ],
+    deepSubpath: '/_/',
     toolbarFiles: ['common/toolbars/view/items.tsx', 'wysiwyg/toolbars/items.tsx'],
     directiveFile: 'common/utils/directive.ts',
 };

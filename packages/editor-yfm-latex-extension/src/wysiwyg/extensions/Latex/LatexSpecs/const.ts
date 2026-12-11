@@ -1,6 +1,6 @@
-import {cn} from '@gravity-ui/markdown-editor/_/common/utils/classname.js';
-import {nodeTypeFactory} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/schema.js';
-import type {NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
+import {cn} from '@gravity-ui/markdown-editor/common/utils';
+import type {NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model';
+import {nodeTypeFactory} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 const latexNodeNames = {
     Inline: 'math_inline',

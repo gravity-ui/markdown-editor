@@ -1,4 +1,4 @@
-import type {NodeView} from '@gravity-ui/markdown-editor/pm/view.js';
+import type {NodeView} from '@gravity-ui/markdown-editor/pm/view';
 
 import {
     LatexBlockNodeView,

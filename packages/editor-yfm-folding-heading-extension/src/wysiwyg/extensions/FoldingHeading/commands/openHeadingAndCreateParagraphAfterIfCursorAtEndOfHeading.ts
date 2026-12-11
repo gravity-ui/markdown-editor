@@ -1,7 +1,7 @@
-import {get$Cursor} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/selection.js';
-import type {ResolvedPos} from '@gravity-ui/markdown-editor/pm/model.js';
-import {type Command, type Selection, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
-import {pType} from '@gravity-ui/markdown-editor/specs';
+import type {ResolvedPos} from '@gravity-ui/markdown-editor/pm/model';
+import {type Command, type Selection, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {pType} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
+import {get$Cursor} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 import {FoldingHeadingAttr} from '../FoldingHeadingSpecs/const';
 import {isFoldedHeading} from '../utils';

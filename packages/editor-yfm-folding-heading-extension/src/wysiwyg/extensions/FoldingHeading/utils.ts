@@ -1,5 +1,5 @@
-import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
-import type {Selection} from '@gravity-ui/markdown-editor/pm/state.js';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import type {Selection} from '@gravity-ui/markdown-editor/pm/state';
 
 import {FoldingHeadingAttr, headingNodeName} from './FoldingHeadingSpecs/const';
 

@@ -1,5 +1,5 @@
-import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor';
 import {Plugin} from '@gravity-ui/markdown-editor/pm/state';
+import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {WYfmPageConstructorNodeView} from './YfmPageConstructorNodeView';
 import type {TransformerOptions} from './YfmPageConstructorNodeView/YfmPageConstructorPreview';

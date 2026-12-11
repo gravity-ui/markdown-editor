@@ -1,12 +1,16 @@
-import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
 import {
     type Command,
     EditorState,
     TextSelection,
     type Transaction,
-} from '@gravity-ui/markdown-editor/pm/state.js';
-import {builders} from '@gravity-ui/markdown-editor/pm/test-builder.js';
-import {BaseNode, BaseSchemaSpecs, YfmHeadingSpecs} from '@gravity-ui/markdown-editor/specs';
+} from '@gravity-ui/markdown-editor/pm/state';
+import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
+import {ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {
+    BaseNode,
+    BaseSchemaSpecs,
+    YfmHeadingSpecs,
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {describe, expect, it} from 'vitest';
 
 import {FoldingHeadingSpecs} from '../FoldingHeadingSpecs/FoldingHeadingSpecs';

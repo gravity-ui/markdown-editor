@@ -1,5 +1,5 @@
 import {TokenType, transform as quoteLink} from '@diplodoc/quote-link-extension';
-import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import type {ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {QuoteLinkAttr, quoteLinkNodeName} from './const';
 import {moveLinkToQuoteAttributes} from './md/moveLinkToQuoteAttributes';

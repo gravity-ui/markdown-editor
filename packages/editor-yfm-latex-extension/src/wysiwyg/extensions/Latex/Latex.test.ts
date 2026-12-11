@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
-import {
-    BaseNode,
-    BaseSchemaSpecs,
-    ExtensionsManager,
-    WysiwygEditor,
-} from '@gravity-ui/markdown-editor';
-import {configure, getConfig} from '@gravity-ui/markdown-editor/_/i18n/configure.js';
+import {getConfig} from '@gravity-ui/markdown-editor/_/i18n/configure.js';
 import {DefaultSpecsPreset} from '@gravity-ui/markdown-editor/_/wysiwyg/presets/default-specs.js';
-import {ReactRenderStorage, ReactRendererExtension} from '@gravity-ui/markdown-editor/extensions';
-import {DOMParser, type Node} from '@gravity-ui/markdown-editor/pm/model.js';
-import {builders} from '@gravity-ui/markdown-editor/pm/test-builder.js';
+import {configure} from '@gravity-ui/markdown-editor/i18n';
+import {DOMParser, type Node} from '@gravity-ui/markdown-editor/pm/model';
+import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
+import {ExtensionsManager, WysiwygEditor} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {
+    ReactRenderStorage,
+    ReactRendererExtension,
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
+import {BaseNode, BaseSchemaSpecs} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {describe, expect, it, onTestFinished} from 'vitest';
 
 import {LatexExtension} from './Latex';

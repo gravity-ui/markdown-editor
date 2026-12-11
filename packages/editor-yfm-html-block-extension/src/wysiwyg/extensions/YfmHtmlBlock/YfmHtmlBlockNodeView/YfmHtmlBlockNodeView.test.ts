@@ -1,16 +1,12 @@
 // @vitest-environment jsdom
-import {
-    BaseSchemaSpecs,
-    ExtensionsManager,
-    ReactRenderStorage,
-    ReactRendererExtension,
-    YfmTableSpecs,
-    entityIdAttr,
-    findChildTableCells,
-} from '@gravity-ui/markdown-editor';
 import {duplicateRange} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/duplicate-range.js';
+import {ReactRenderStorage} from '@gravity-ui/markdown-editor/common/react-utils';
 import {EditorState} from '@gravity-ui/markdown-editor/pm/state';
 import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {ReactRendererExtension} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
+import {BaseSchemaSpecs, YfmTableSpecs} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
+import {entityIdAttr, findChildTableCells} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 import {describe, expect, it} from 'vitest';
 
 import {YfmHtmlBlock} from '../YfmHtmlBlock';

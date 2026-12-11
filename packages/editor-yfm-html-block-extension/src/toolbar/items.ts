@@ -1,4 +1,5 @@
-import type {ToolbarDataType, ToolbarItem} from '@gravity-ui/markdown-editor';
+import type {ToolbarDataType} from '@gravity-ui/markdown-editor/common/toolbar';
+import type {ToolbarItem} from '@gravity-ui/markdown-editor/toolbars';
 
 import {yfmHtmlBlockItemMarkup} from './markup/items';
 import {yfmHtmlBlockItemView} from './view/items';

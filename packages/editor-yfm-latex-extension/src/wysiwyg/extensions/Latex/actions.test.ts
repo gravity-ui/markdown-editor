@@ -1,9 +1,14 @@
 // @vitest-environment jsdom
-import {BaseSchema, ReactRenderStorage, ReactRendererExtension} from '@gravity-ui/markdown-editor';
-import {type ExtensionAuto, ExtensionsManager, bindActions} from '@gravity-ui/markdown-editor/core';
-import type {Node, NodeSpec} from '@gravity-ui/markdown-editor/pm/model.js';
-import {EditorState, type Selection, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
+import {ReactRenderStorage} from '@gravity-ui/markdown-editor/common/react-utils';
+import type {Node, NodeSpec} from '@gravity-ui/markdown-editor/pm/model';
+import {EditorState, type Selection, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {
+    type ExtensionAuto,
+    ExtensionsManager,
+    bindActions,
+} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {BaseSchema, ReactRendererExtension} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {describe, expect, it, vi} from 'vitest';
 
 import {LatexExtension} from './Latex';

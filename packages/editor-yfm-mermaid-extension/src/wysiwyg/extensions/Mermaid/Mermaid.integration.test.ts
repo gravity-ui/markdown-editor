@@ -1,22 +1,22 @@
 // @vitest-environment jsdom
 import {duplicateRange} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/duplicate-range.js';
-import {entityIdAttr} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/entity-id.js';
-import {
-    TableCellSelection,
-    getTableGeometry,
-} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/table/cell-selection/index.js';
-import {findChildTableCells} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/table/utils.js';
-import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
+import {type Node, Schema} from '@gravity-ui/markdown-editor/pm/model';
+import {EditorState, type Selection, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import {
     ReactRenderStorage,
     ReactRendererExtension,
     Table,
     YfmTable,
-} from '@gravity-ui/markdown-editor/extensions';
-import {type Node, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
-import {EditorState, type Selection, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
-import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/specs';
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
+import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
+import {
+    TableCellSelection,
+    entityIdAttr,
+    findChildTableCells,
+    getTableGeometry,
+} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 import {assert, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {Mermaid} from './Mermaid';
