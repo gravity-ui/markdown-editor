@@ -132,12 +132,12 @@ The button is declared once in the [toolbars preset](./how-to-customize-toolbars
 ```tsx
 import {MarkdownEditorView, type ToolbarsPreset} from '@gravity-ui/markdown-editor';
 import {ActionName as Action, ToolbarName as Toolbar, full} from '@gravity-ui/markdown-editor/toolbars';
-import {gptItemMarkup, gptItemView, gptItemWysiwyg} from '@gravity-ui/markdown-editor-gpt-extension';
+import {toolbarGptItem} from '@gravity-ui/markdown-editor-gpt-extension';
 
 const toolbarsPreset: ToolbarsPreset = {
     items: {
         ...full.items,
-        [Action.gpt]: {view: gptItemView, wysiwyg: gptItemWysiwyg, markup: gptItemMarkup},
+        [Action.gpt]: toolbarGptItem,
     },
     orders: {
         ...full.orders,
@@ -167,14 +167,14 @@ import React from 'react';
 
 import {MarkdownEditorView, type ToolbarsPreset, useMarkdownEditor} from '@gravity-ui/markdown-editor';
 import {ActionName as Action, ToolbarName as Toolbar, full} from '@gravity-ui/markdown-editor/toolbars';
-import {gptExtension, mGptExtension, gptItemMarkup, gptItemView, gptItemWysiwyg} from '@gravity-ui/markdown-editor-gpt-extension';
+import {gptExtension, mGptExtension, toolbarGptItem} from '@gravity-ui/markdown-editor-gpt-extension';
 
 import {gptWidgetProps} from './gptWidgetProps';
 
 const toolbarsPreset: ToolbarsPreset = {
     items: {
         ...full.items,
-        [Action.gpt]: {view: gptItemView, wysiwyg: gptItemWysiwyg, markup: gptItemMarkup},
+        [Action.gpt]: toolbarGptItem,
     },
     orders: {
         ...full.orders,

@@ -124,44 +124,24 @@
         "default": "./build/cjs/view/*"
       }
     },
-    "./cm/*.js": {
-      "import": {
-        "types": "./build/esm/cm/*.d.ts",
-        "default": "./build/esm/cm/*.js"
-      },
-      "require": {
-        "types": "./build/cjs/cm/*.d.ts",
-        "default": "./build/cjs/cm/*.js"
-      }
-    },
     "./cm/*": {
       "import": {
         "types": "./build/esm/cm/*.d.ts",
-        "default": "./build/esm/cm/*.js"
+        "default": "./build/esm/cm/*"
       },
       "require": {
         "types": "./build/cjs/cm/*.d.ts",
-        "default": "./build/cjs/cm/*.js"
-      }
-    },
-    "./pm/*.js": {
-      "import": {
-        "types": "./build/esm/pm/*.d.ts",
-        "default": "./build/esm/pm/*.js"
-      },
-      "require": {
-        "types": "./build/cjs/pm/*.d.ts",
-        "default": "./build/cjs/pm/*.js"
+        "default": "./build/cjs/cm/*"
       }
     },
     "./pm/*": {
       "import": {
         "types": "./build/esm/pm/*.d.ts",
-        "default": "./build/esm/pm/*.js"
+        "default": "./build/esm/pm/*"
       },
       "require": {
         "types": "./build/cjs/pm/*.d.ts",
-        "default": "./build/cjs/pm/*.js"
+        "default": "./build/cjs/pm/*"
       }
     },
     "./markdown-it/*": {

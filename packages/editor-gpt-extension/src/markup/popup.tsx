@@ -1,10 +1,11 @@
 import {Popup} from '@gravity-ui/uikit';
 
-import type {CommonAnswer} from '../components/ErrorScreen/types';
 import {GptDialog} from '../components/GptDialog/GptDialog';
 import {cnGptPopup} from '../components/GptPopup/classname';
 import {gptPopupPlacement} from '../constants';
-import type {GptDialogProps} from '../types';
+import type {CommonAnswer, GptDialogProps} from '../types';
+
+import '../components/GptPopup/GptPopup.scss';
 
 type Props<AnswerData extends CommonAnswer = CommonAnswer, PromptData extends unknown = unknown> = {
     onClose: () => void;

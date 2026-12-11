@@ -15,7 +15,7 @@ for (const [mode, excluded] of [
             `export * from '${entry}';`,
             `module.exports = require('${entry}');`,
         ]) {
-            const {metafile} = await build({
+            const {metafile, outputFiles} = await build({
                 stdin: {contents, resolveDir: cwd()},
                 bundle: true,
                 platform: 'node',
@@ -32,6 +32,13 @@ for (const [mode, excluded] of [
             for (const input of Object.keys(metafile.inputs)) {
                 assert.doesNotMatch(input, excluded);
             }
+            const css = outputFiles.find((file) => file.path.endsWith('.css'))?.text;
+            assert.ok(css, 'The entry should bundle CSS');
+            assert.ok(/\.g-md-gpt-popup__content\s*\{/.test(css), 'Missing GPT popup styles');
+            assert.ok(
+                /\.g-md-gpt-widget-deco\s*\{[^}]*background-color:/.test(css),
+                'Missing GPT selection highlight',
+            );
         }
     });
 }

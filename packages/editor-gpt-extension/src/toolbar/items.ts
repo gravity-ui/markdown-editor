@@ -1,5 +1,4 @@
-import {gptItemMarkup} from './markup/items';
-import {gptItemView} from './view/items';
-import {gptItemWysiwyg} from './wysiwyg/items';
-export {gptItemView, gptItemWysiwyg, gptItemMarkup};
-export const toolbarGptItem = {view: gptItemView, wysiwyg: gptItemWysiwyg, markup: gptItemMarkup};
+import {toolbarGptItem as markupItem} from './markup/items';
+import {toolbarGptItem as wysiwygItem} from './wysiwyg/items';
+
+export const toolbarGptItem = {...wysiwygItem, ...markupItem};

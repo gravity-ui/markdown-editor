@@ -1,17 +1,12 @@
 import {Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
 import {Decoration, DecorationSet} from '@gravity-ui/markdown-editor/pm/view.js';
 
-import type {CommonAnswer} from '../../../components/ErrorScreen/types';
-import {WIDGET_DECO_CLASS_NAME, WIDGET_DECO_SPEC_FLAG} from '../../../constants';
-import {isEmptyGptPrompts} from '../../../utils';
+import {WIDGET_DECO_CLASS_NAME, WIDGET_DECO_SPEC_FLAG} from '../../../../../constants';
+import type {CommonAnswer} from '../../../../../types';
+import {isEmptyGptPrompts} from '../../../../../utils';
 
-import {pluginKey} from './plugin-key';
-import type {GptWidgetMeta} from './plugin-key';
-import type {GptWidgetDecoViewParams} from './view';
-import {GptWidgetDecoView} from './view';
-
-export {pluginKey};
-export type {GptWidgetMeta};
+import {GptWidgetDecoView, type GptWidgetDecoViewParams} from './GptWidgetDecoView';
+import {type GptWidgetMeta, pluginKey} from './plugin-key';
 
 export const gptWidgetPlugin = <
     AnswerData extends CommonAnswer = CommonAnswer,

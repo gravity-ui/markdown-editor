@@ -1,15 +1,11 @@
 import type {Action, ExtensionBuilder} from '@gravity-ui/markdown-editor/core';
 
-import type {CommonAnswer} from '../../../components/ErrorScreen/types';
 import {gptHotKeys} from '../../../constants';
-import type {GptWidgetOptions} from '../../../types';
+import type {CommonAnswer, GptWidgetOptions} from '../../../types';
 
-import {showGptWidget} from './actions';
-import {runGpt} from './commands';
-import {gptWidgetPlugin} from './plugin';
-
-export type {GptWidgetOptions};
-export const gptActionName = 'addGptWidget';
+import {runGpt} from './commands/runGpt';
+import {gptActionName} from './const';
+import {gptWidgetPlugin} from './plugins/GptWidgetPlugin/GptWidgetPlugin';
 
 export const gptExtension = <
     AnswerData extends CommonAnswer = CommonAnswer,
@@ -18,7 +14,11 @@ export const gptExtension = <
     builder: ExtensionBuilder,
     options: GptWidgetOptions<AnswerData, PromptData>,
 ) => {
-    builder.addAction(gptActionName, showGptWidget);
+    builder.addAction(gptActionName, () => ({
+        isActive: () => false,
+        isEnable: runGpt,
+        run: runGpt,
+    }));
     builder.addPlugin(({serializer, markupParser}) => {
         return gptWidgetPlugin({
             ...options,

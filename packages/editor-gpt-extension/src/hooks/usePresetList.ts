@@ -3,9 +3,8 @@ import {useMemo, useRef} from 'react';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import type {DropdownMenuItem} from '@gravity-ui/uikit/legacy';
 
-import type {CommonAnswer} from '../components/ErrorScreen/types';
 import {cnGptDialogPresetList} from '../components/PresetList/classname';
-import type {GptDialogProps, PresetListProps} from '../types';
+import type {CommonAnswer, GptDialogProps, PresetListProps} from '../types';
 
 import {useOverflowingHorizontalItems} from './useOverflowingHorizontalItems';
 

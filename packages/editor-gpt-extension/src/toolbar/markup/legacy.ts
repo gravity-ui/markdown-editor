@@ -4,10 +4,9 @@ import {
 } from '@gravity-ui/markdown-editor/_/bundle/toolbar/types.js';
 import GPTIcon from '@gravity-ui/markdown-editor/_/icons/GPT.js';
 
-import {gptHotKeys} from '../constants';
-import {i18n} from '../i18n/extension';
-
-import {showMarkupGpt} from './commands/gpt';
+import {gptHotKeys} from '../../constants';
+import {i18n} from '../../i18n/extension';
+import {showMarkupGpt} from '../../markup/commands/showMarkupGpt';
 
 export const mGptToolbarItem: MToolbarSingleItemData = {
     id: 'gpt',

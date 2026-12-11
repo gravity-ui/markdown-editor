@@ -1,7 +1,7 @@
 import {isDefaultOrEmptySelection} from '@gravity-ui/markdown-editor/_/utils/selection.js';
 import {type Command, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
 
-import {type GptWidgetMeta, pluginKey} from './plugin';
+import {type GptWidgetMeta, pluginKey} from '../plugins/GptWidgetPlugin/plugin-key';
 
 export const runGpt: Command = (state, dispatch) => {
     if (!isDefaultOrEmptySelection(state.selection)) return false;

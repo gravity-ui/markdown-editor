@@ -12,10 +12,8 @@ import {
 } from '@gravity-ui/markdown-editor/toolbars';
 import {
     gptExtension,
-    gptItemMarkup,
-    gptItemView,
-    gptItemWysiwyg,
     mGptExtension,
+    toolbarGptItem,
 } from '@gravity-ui/markdown-editor-gpt-extension';
 
 import {PlaygroundLayout} from '../../components/PlaygroundLayout';
@@ -27,7 +25,7 @@ import {gptWidgetProps} from './gptWidgetOptions';
 const toolbarsPreset: ToolbarsPreset = {
     items: {
         ...full.items,
-        [Action.gpt]: {view: gptItemView, wysiwyg: gptItemWysiwyg, markup: gptItemMarkup},
+        [Action.gpt]: toolbarGptItem,
     },
     orders: {
         ...full.orders,

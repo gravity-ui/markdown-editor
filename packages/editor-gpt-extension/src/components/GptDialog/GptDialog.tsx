@@ -9,10 +9,9 @@ import {gptHotKeys} from '../../constants';
 import {useGpt} from '../../hooks/useGpt';
 import {useGptHotKeys} from '../../hooks/useGptHotKeys';
 import {i18n} from '../../i18n/dialog/index';
-import type {GptDialogProps} from '../../types';
+import type {CommonAnswer, GptDialogProps} from '../../types';
 import {getAlertGptInfo, getDisableReplaceButtonText, getInputPlaceHolder} from '../../utils';
 import {ErrorScreen} from '../ErrorScreen/ErrorScreen';
-import type {CommonAnswer} from '../ErrorScreen/types';
 import {IconRefuge} from '../IconRefuge/IconRefuge';
 import {PresetList} from '../PresetList/PresetList';
 

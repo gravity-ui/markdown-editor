@@ -24,6 +24,8 @@ const editor = useMarkdownEditor({
 
 `gptWidgetProps`, the request callbacks and the toolbar setup are described in [How to connect GPT extensions](https://github.com/gravity-ui/markdown-editor/blob/main/docs/how-to-connect-gpt-extensions.md).
 
+For a single-mode editor, import the extension and `toolbarGptItem` from `@gravity-ui/markdown-editor-gpt-extension/markup` or `@gravity-ui/markdown-editor-gpt-extension/wysiwyg`. Each entry includes only its mode's toolbar actions.
+
 ## Migration from `@gravity-ui/markdown-editor`
 
 `gptExtension`, `mGptExtension`, `toolbarGptItem` and the GPT options come from this package. The editor supplies the renderer and language configuration.

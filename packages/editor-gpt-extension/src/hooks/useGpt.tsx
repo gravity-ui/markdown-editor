@@ -3,8 +3,7 @@ import {useCallback, useMemo, useState} from 'react';
 import {enterKeyHandler} from '@gravity-ui/markdown-editor/_/utils/handlers.js';
 import type {TextInputProps} from '@gravity-ui/uikit';
 
-import type {CommonAnswer, GptRequestData} from '../components/ErrorScreen/types';
-import type {GptDialogProps, PresetListProps} from '../types';
+import type {CommonAnswer, GptDialogProps, GptRequestData, PresetListProps} from '../types';
 
 type UseGptProps<
     AnswerData extends CommonAnswer = CommonAnswer,

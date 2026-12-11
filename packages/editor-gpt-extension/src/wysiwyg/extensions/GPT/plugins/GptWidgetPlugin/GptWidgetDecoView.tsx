@@ -10,16 +10,18 @@ import type {PopupProps} from '@gravity-ui/uikit';
 import {Popup} from '@gravity-ui/uikit';
 import {useMount} from 'react-use';
 
-import type {CommonAnswer} from '../../../components/ErrorScreen/types';
-import {GptDialog} from '../../../components/GptDialog/GptDialog';
-import {cnGptPopup} from '../../../components/GptPopup/classname';
-import {WIDGET_DECO_CLASS_NAME, WIDGET_DECO_SPEC_FLAG, gptPopupPlacement} from '../../../constants';
-import type {GptDialogProps} from '../../../types';
+import {GptDialog} from '../../../../../components/GptDialog/GptDialog';
+import {cnGptPopup} from '../../../../../components/GptPopup/classname';
+import {
+    WIDGET_DECO_CLASS_NAME,
+    WIDGET_DECO_SPEC_FLAG,
+    gptPopupPlacement,
+} from '../../../../../constants';
+import type {CommonAnswer, GptDialogProps} from '../../../../../types';
 
-import type {GptWidgetMeta} from './plugin-key';
-import {pluginKey} from './plugin-key';
+import {type GptWidgetMeta, pluginKey} from './plugin-key';
 
-import './view.scss';
+import '../../../../../components/GptPopup/GptPopup.scss';
 
 export type GptWidgetDecoViewParams<
     AnswerData extends CommonAnswer = CommonAnswer,

@@ -6,8 +6,7 @@ import {gptHotKeys} from '../../constants';
 import {useGptHotKeys} from '../../hooks/useGptHotKeys';
 import {usePresetList} from '../../hooks/usePresetList';
 import {i18n} from '../../i18n/dialog/index';
-import type {PresetListProps} from '../../types';
-import type {CommonAnswer, PromptPreset} from '../ErrorScreen/types';
+import type {CommonAnswer, PresetListProps, PromptPreset} from '../../types';
 
 import {cnGptDialogPresetList} from './classname';
 

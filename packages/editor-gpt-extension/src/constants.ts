@@ -1,6 +1,7 @@
+import {cn} from '@gravity-ui/markdown-editor/_/classname.js';
 import type {PopupPlacement} from '@gravity-ui/uikit';
 
-export const WIDGET_DECO_CLASS_NAME = 'g-md-gpt-widget-deco';
+export const WIDGET_DECO_CLASS_NAME = cn('gpt-widget-deco')();
 export const WIDGET_DECO_SPEC_FLAG = 'gpt_widget_deco';
 export const gptPopupPlacement: PopupPlacement = ['bottom-start', 'top-start'];
 
@@ -12,4 +13,4 @@ export const gptHotKeys = {
     freshStartGpt: 'Control+r',
     applyResultGpt: 'Enter',
     closeGpt: 'Escape',
-};
+} as const;

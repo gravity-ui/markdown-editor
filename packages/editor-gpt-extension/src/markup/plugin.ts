@@ -9,12 +9,11 @@ import {
     WidgetType,
 } from '@gravity-ui/markdown-editor/cm/view.js';
 
-import type {CommonAnswer} from '../components/ErrorScreen/types';
 import {WIDGET_DECO_CLASS_NAME} from '../constants';
-import type {GptWidgetOptions} from '../types';
+import type {CommonAnswer, GptWidgetOptions} from '../types';
 import {isEmptyGptPrompts} from '../utils';
 
-import {hideMarkupGpt} from './commands/gpt';
+import {hideMarkupGpt} from './commands/hideMarkupGpt';
 import {HideMarkupGptEffect, ShowMarkupGptEffect} from './effects';
 import {renderPopup} from './popup';
 

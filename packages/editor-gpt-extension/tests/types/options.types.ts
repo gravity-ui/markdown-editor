@@ -1,7 +1,6 @@
 import {createElement} from 'react';
 
-import type {GptRequestData} from '../../src/components/ErrorScreen/types';
-import type {GptDialogProps, GptWidgetOptions} from '../../src/types';
+import type {GptDialogProps, GptRequestData, GptWidgetOptions} from '../../src/types';
 
 type Answer = {rawText: string; id: number};
 type Prompt = {kind: 'correct'};
