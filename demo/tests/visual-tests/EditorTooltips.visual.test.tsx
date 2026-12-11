@@ -182,7 +182,7 @@ test('should keep the link editor anchored inside a note @wysiwyg', async ({moun
         const insertedFallbacks: string[] = [];
         const observer = new MutationObserver((records) => {
             for (const record of records) {
-                for (const node of record.addedNodes) {
+                for (const node of Array.from(record.addedNodes)) {
                     if (
                         node instanceof HTMLElement &&
                         node.matches('span[tabindex="-1"][aria-hidden="true"]')
