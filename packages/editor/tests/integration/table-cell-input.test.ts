@@ -242,9 +242,7 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
     it('should replace selected content when typing and leave a text cursor', () => {
         const {view, positions} = setup(kind);
         select(view, positions[0], positions[3]);
-        const handled = view.someProp('handleTextInput', (handler) =>
-            handler(view, view.state.selection.from, view.state.selection.to, 'X'),
-        );
+        const handled = handleTextInput(view, 'X');
         expect(handled).toBe(true);
         expect(view.state.doc.textContent).toBe('X');
         expect(view.state.selection).toBeInstanceOf(TextSelection);
@@ -440,13 +438,7 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         startComposition(view);
         expect(view.state.doc.textContent).toBe('ABCD');
         expect(view.state.selection).toBeInstanceOf(TableCellSelection);
-        expect(
-            Boolean(
-                view.someProp('handleTextInput', (handler) =>
-                    handler(view, view.state.selection.from, view.state.selection.to, '新'),
-                ),
-            ),
-        ).toBe(false);
+        expect(Boolean(handleTextInput(view, '新'))).toBe(false);
         expect(view.state.doc).toBe(before);
     });
 
@@ -506,9 +498,7 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         expect(view.state.selection).toBeInstanceOf(TableCellSelection);
         expect(view.state.doc.textContent).toBe('');
 
-        const handled = view.someProp('handleTextInput', (handler) =>
-            handler(view, view.state.selection.from, view.state.selection.to, 'new'),
-        );
+        const handled = handleTextInput(view, 'new');
 
         expect(handled).toBe(true);
         expect(view.state.doc.textContent).toBe('new');
@@ -519,19 +509,16 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         const {view, positions} = setup(kind);
         select(view, positions[0], positions[3]);
         startComposition(view);
-        vi.spyOn(view, 'posAtCoords').mockReturnValue({
-            pos: textPosition(view.state.doc, positions[0]),
-            inside: -1,
-        });
+        vi.spyOn(view, 'posAtCoords').mockReturnValue(
+            hitAt(textPosition(view.state.doc, positions[0])),
+        );
         view.dom
             .querySelector('td, th')!
             .dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
         document.dispatchEvent(new MouseEvent('mouseup'));
         select(view, positions[0], positions[3]);
 
-        const handled = view.someProp('handleTextInput', (handler) =>
-            handler(view, view.state.selection.from, view.state.selection.to, 'new'),
-        );
+        const handled = handleTextInput(view, 'new');
 
         expect(handled).toBe(true);
         expect(view.state.doc.textContent).toBe('new');
@@ -557,10 +544,9 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
     ])('should leave mouse selection unchanged with $name', ({name: _name, ...options}) => {
         const {view, positions} = setup(kind);
         select(view, positions[0], positions[3]);
-        vi.spyOn(view, 'posAtCoords').mockReturnValue({
-            pos: textPosition(view.state.doc, positions[0]),
-            inside: -1,
-        });
+        vi.spyOn(view, 'posAtCoords').mockReturnValue(
+            hitAt(textPosition(view.state.doc, positions[0])),
+        );
         const before = view.state;
 
         view.dom
@@ -576,10 +562,9 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         select(view, positions[0], positions[3]);
         const button = document.createElement('button');
         view.dom.querySelector('td, th')!.append(button);
-        vi.spyOn(view, 'posAtCoords').mockReturnValue({
-            pos: textPosition(view.state.doc, positions[0]),
-            inside: -1,
-        });
+        vi.spyOn(view, 'posAtCoords').mockReturnValue(
+            hitAt(textPosition(view.state.doc, positions[0])),
+        );
         const before = view.state;
 
         button.dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
@@ -607,7 +592,7 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         );
         select(view, positions[0], positions[3]);
         const before = view.state;
-        const image = view.dom.querySelector('img');
+        const image = view.dom.querySelector('img[src="image.png"]');
         assert(image);
         const event = new Event('dragstart', {bubbles: true, cancelable: true});
 
@@ -632,10 +617,9 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         const {view, positions} = setup(kind);
         const first = textPosition(view.state.doc, positions[0]);
         view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, first)));
-        vi.spyOn(view, 'posAtCoords').mockReturnValue({
-            pos: textPosition(view.state.doc, positions[3]),
-            inside: -1,
-        });
+        vi.spyOn(view, 'posAtCoords').mockReturnValue(
+            hitAt(textPosition(view.state.doc, positions[3])),
+        );
         const cell = view.dom.querySelectorAll('td, th')[3];
         cell.dispatchEvent(new MouseEvent('mousedown', {bubbles: true, shiftKey: true, button: 0}));
         expect(view.state.selection).toBeInstanceOf(TableCellSelection);
@@ -647,7 +631,7 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         const {view, positions} = setup(kind);
         select(view, positions[0], positions[3]);
         const pos = textPosition(view.state.doc, positions[index]);
-        vi.spyOn(view, 'posAtCoords').mockReturnValue({pos, inside: -1});
+        vi.spyOn(view, 'posAtCoords').mockReturnValue(hitAt(pos));
         view.dom
             .querySelectorAll('td, th')
             [index].dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
@@ -659,7 +643,7 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         const {view, positions} = setup(kind);
         const first = textPosition(view.state.doc, positions[0]);
         view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, first)));
-        vi.spyOn(view, 'posAtCoords').mockReturnValue({pos: first + 1, inside: -1});
+        vi.spyOn(view, 'posAtCoords').mockReturnValue(hitAt(first + 1));
         view.dom
             .querySelector('td, th')!
             .dispatchEvent(new MouseEvent('mousedown', {bubbles: true, shiftKey: true, button: 0}));
@@ -680,11 +664,11 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
 
     it('should start a drag in empty cell space when coordinate mapping misses its content', () => {
         const {view, positions} = setup(kind);
-        const at = vi.spyOn(view, 'posAtCoords').mockReturnValue({pos: 0, inside: -1});
+        const at = vi.spyOn(view, 'posAtCoords').mockReturnValue(hitAt(0));
         view.dom
             .querySelector('td, th')!
             .dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
-        at.mockReturnValue({pos: textPosition(view.state.doc, positions[3]), inside: -1});
+        at.mockReturnValue(hitAt(textPosition(view.state.doc, positions[3])));
         dragMove();
         const selection = view.state.selection as TableCellSelection;
         expect(selection.$anchorCell.pos).toBe(positions[0]);
@@ -696,7 +680,7 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         const {view, positions} = setup(kind);
         const at = vi
             .spyOn(view, 'posAtCoords')
-            .mockReturnValue({pos: textPosition(view.state.doc, positions[0]), inside: -1});
+            .mockReturnValue(hitAt(textPosition(view.state.doc, positions[0])));
         view.dom
             .querySelector('td, th')!
             .dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
@@ -709,7 +693,7 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
                 ),
             );
         expect(nativeSelection()).toBeUndefined();
-        at.mockReturnValue({pos: textPosition(view.state.doc, positions[3]), inside: -1});
+        at.mockReturnValue(hitAt(textPosition(view.state.doc, positions[3])));
         dragMove();
         expect(nativeSelection()).toBe(view.state.selection);
         document.dispatchEvent(new MouseEvent('mouseup'));
@@ -720,12 +704,12 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         const {view, positions} = setup(kind);
         const at = vi
             .spyOn(view, 'posAtCoords')
-            .mockReturnValue({pos: textPosition(view.state.doc, positions[0]), inside: -1});
+            .mockReturnValue(hitAt(textPosition(view.state.doc, positions[0])));
         const cells = view.dom.querySelectorAll('td, th');
         cells[0].dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
         dragMove();
         expect(view.state.selection).not.toBeInstanceOf(TableCellSelection);
-        at.mockReturnValue({pos: textPosition(view.state.doc, positions[3]), inside: -1});
+        at.mockReturnValue(hitAt(textPosition(view.state.doc, positions[3])));
         dragMove();
         expect(view.state.selection).toBeInstanceOf(TableCellSelection);
         const {geometry} = view.state.selection as TableCellSelection;
@@ -799,7 +783,7 @@ describe('cell selection with image NodeViews', () => {
         );
         select(view, positions[0], positions[3]);
         const before = view.state.doc;
-        const image = view.dom.querySelector('img');
+        const image = view.dom.querySelector('img[src="first.png"]');
         assert(image);
         const event = new Event('dragstart', {bubbles: true, cancelable: true});
 
@@ -818,11 +802,11 @@ describe('cell selection drag scope', () => {
         view.dispatch(view.state.tr.insert(positions[3] + 1, table));
         const at = vi
             .spyOn(view, 'posAtCoords')
-            .mockReturnValue({pos: textPosition(view.state.doc, positions[0]), inside: -1});
+            .mockReturnValue(hitAt(textPosition(view.state.doc, positions[0])));
         view.dom
             .querySelector('td')!
             .dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
-        at.mockReturnValue({pos: positions[3] + 6, inside: -1});
+        at.mockReturnValue(hitAt(positions[3] + 6));
         dragMove();
         const selection = view.state.selection as TableCellSelection;
         expect(selection.tablePos).toBe(0);
@@ -833,12 +817,10 @@ describe('cell selection drag scope', () => {
     it('should not let an inner drag escape to the outer table', () => {
         const {view, positions} = setup('yfm');
         view.dispatch(view.state.tr.insert(positions[3] + 1, view.state.doc.firstChild!));
-        const at = vi
-            .spyOn(view, 'posAtCoords')
-            .mockReturnValue({pos: positions[3] + 6, inside: -1});
+        const at = vi.spyOn(view, 'posAtCoords').mockReturnValue(hitAt(positions[3] + 6));
         const cells = view.dom.querySelectorAll('td');
         cells[4].dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
-        at.mockReturnValue({pos: textPosition(view.state.doc, positions[0]), inside: -1});
+        at.mockReturnValue(hitAt(textPosition(view.state.doc, positions[0])));
         dragMove();
         expect(view.state.selection).not.toBeInstanceOf(TableCellSelection);
         document.dispatchEvent(new MouseEvent('mouseup'));
@@ -868,13 +850,13 @@ describe('cell selection drag scope', () => {
         const {view, positions} = setup('markdown');
         const at = vi
             .spyOn(view, 'posAtCoords')
-            .mockReturnValue({pos: textPosition(view.state.doc, positions[0]), inside: -1});
+            .mockReturnValue(hitAt(textPosition(view.state.doc, positions[0])));
         const [start] = view.dom.querySelectorAll('th');
         start.dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
         setCellRightAlign.run(view.state, view.dispatch, view);
         expect(view.state.doc.nodeAt(positions[0])?.attrs[TableAttrs.CellAlign]).toBe('right');
 
-        at.mockReturnValue({pos: textPosition(view.state.doc, positions[1]), inside: -1});
+        at.mockReturnValue(hitAt(textPosition(view.state.doc, positions[1])));
         dragMove();
         document.dispatchEvent(new MouseEvent('mouseup'));
 
@@ -889,16 +871,13 @@ describe('cell selection drag scope', () => {
         const {view, positions} = setup('markdown');
         const at = vi
             .spyOn(view, 'posAtCoords')
-            .mockReturnValue({pos: textPosition(view.state.doc, positions[0]), inside: -1});
+            .mockReturnValue(hitAt(textPosition(view.state.doc, positions[0])));
         view.dom
             .querySelector('th')!
             .dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
         const paragraph = view.state.schema.node('paragraph');
         view.dispatch(view.state.tr.insert(0, paragraph));
-        at.mockReturnValue({
-            pos: textPosition(view.state.doc, positions[3] + paragraph.nodeSize),
-            inside: -1,
-        });
+        at.mockReturnValue(hitAt(textPosition(view.state.doc, positions[3] + paragraph.nodeSize)));
         dragMove();
         const selection = view.state.selection as TableCellSelection;
         expect(selection.tablePos).toBe(paragraph.nodeSize);
@@ -917,7 +896,7 @@ describe('cell selection drag scope', () => {
             ),
         );
         const from = textPosition(view.state.doc, positions[0]);
-        vi.spyOn(view, 'posAtCoords').mockReturnValue({pos: from, inside: -1});
+        vi.spyOn(view, 'posAtCoords').mockReturnValue(hitAt(from));
         view.dom
             .querySelectorAll('td')[0]
             .dispatchEvent(new MouseEvent('mousedown', {bubbles: true, button: 0}));
@@ -976,6 +955,17 @@ function setup(kind: 'markdown' | 'yfm', emptyHead = false) {
 function select(view: EditorView, anchor: number, head = anchor) {
     view.dispatch(
         view.state.tr.setSelection(TableCellSelection.create(view.state.doc, anchor, head)),
+    );
+}
+
+function hitAt(pos: number) {
+    return {pos, inside: -1, affinity: 0} as const;
+}
+
+function handleTextInput(view: EditorView, text: string) {
+    const {from, to} = view.state.selection;
+    return view.someProp('handleTextInput', (handler) =>
+        handler(view, from, to, text, () => view.state.tr.insertText(text, from, to)),
     );
 }
 

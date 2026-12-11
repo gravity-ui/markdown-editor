@@ -6,6 +6,7 @@ import {
     indentWithTab,
     insertNewlineKeepIndent,
     insertTab,
+    toggleTabFocusMode,
 } from '@codemirror/commands';
 import {syntaxHighlighting} from '@codemirror/language';
 import {type Extension, Prec, type StateCommand} from '@codemirror/state';
@@ -184,23 +185,9 @@ export function createCodemirror(params: CreateCodemirrorParams) {
                 shift: insertNewlineKeepIndent,
             },
             indentWithTab,
-            // Temporary workaround, to be dropped once CodeMirror gives Alt-A a mac override
-            // upstream (tracker: https://code.haverbeke.berlin/codemirror/dev/issues).
-            //
-            // Opt+Shift+A types a printable character on macOS ("Å" on the US layout), and key
-            // resolution there goes by key code for Alt combinations, so a binding on it shadows
-            // the character. Upstream gives every other Alt+letter binding a mac override
-            // (Alt-l -> Ctrl-l, Alt-ArrowLeft -> Ctrl-ArrowLeft); Alt-A, bound to
-            // toggleBlockComment, is the only one left without. Its command stays reachable via
-            // Mod-/, since markdown has no line comment syntax and toggleComment then falls back
-            // to block comments.
             ...defaultKeymap.filter(
                 (binding) =>
-                    !(
-                        isMac() &&
-                        ((binding.mac || binding.key) === 'Alt-A' ||
-                            (tabFocusModeEnabled && binding.mac === 'Shift-Alt-m'))
-                    ),
+                    !(tabFocusModeEnabled && isMac() && binding.run === toggleTabFocusMode),
             ),
             ...(disabledExtensions.history ? [] : historyKeymap),
             ...keymaps,
@@ -219,8 +206,21 @@ export function createCodemirror(params: CreateCodemirrorParams) {
             scroll(event) {
                 onScroll(event);
             },
-            keydown(event) {
+            keydown(event, view) {
                 inputState.keydown(event);
+                // Option+Shift+M can produce a printable character on macOS layouts.
+                if (
+                    !tabFocusModeEnabled &&
+                    isMac() &&
+                    event.code === 'KeyM' &&
+                    event.altKey &&
+                    event.shiftKey &&
+                    !event.ctrlKey &&
+                    !event.metaKey &&
+                    !event.isComposing
+                )
+                    return toggleTabFocusMode(view);
+                return false;
             },
             keyup(event) {
                 inputState.keyup(event);

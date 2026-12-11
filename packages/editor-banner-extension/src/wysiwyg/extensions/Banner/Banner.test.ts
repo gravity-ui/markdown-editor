@@ -114,8 +114,13 @@ const inActions = (buttons: string) => `:::banner-actions\n${buttons}\n:::`;
 function typeText(editor: EditorView, typed: string) {
     for (const text of typed) {
         const {from, to} = editor.state.selection;
-        if (!editor.someProp('handleTextInput', (handle) => handle(editor, from, to, text))) {
-            editor.dispatch(editor.state.tr.insertText(text, from, to));
+        const defaultInput = () => editor.state.tr.insertText(text, from, to);
+        if (
+            !editor.someProp('handleTextInput', (handle) =>
+                handle(editor, from, to, text, defaultInput),
+            )
+        ) {
+            editor.dispatch(defaultInput());
         }
     }
 }

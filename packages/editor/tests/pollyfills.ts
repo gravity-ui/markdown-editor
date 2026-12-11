@@ -7,25 +7,21 @@ import {vi} from 'vitest';
 Object.assign(global, {Blob, ReadableStream, TextDecoder, TextEncoder});
 
 // fix from https://github.com/jsdom/jsdom/issues/3002
-document.createRange = () => {
-    const range = new Range();
-    range.getBoundingClientRect = () => ({
-        x: 0,
-        y: 0,
-        width: 0,
-        height: 0,
-        top: 0,
-        right: 0,
-        bottom: 0,
-        left: 0,
-        toJSON() {
-            return JSON.stringify(this);
-        },
-    });
-    range.getClientRects = () => ({
-        length: 0,
-        item: () => null,
-        [Symbol.iterator]: vi.fn(),
-    });
-    return range;
-};
+Range.prototype.getBoundingClientRect = () => ({
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    toJSON() {
+        return JSON.stringify(this);
+    },
+});
+Range.prototype.getClientRects = () => ({
+    length: 0,
+    item: () => null,
+    [Symbol.iterator]: vi.fn(),
+});
