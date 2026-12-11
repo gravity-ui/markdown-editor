@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": "../..",
+    "noEmit": true,
+    "skipLibCheck": false,
+    "verbatimModuleSyntax": false,
+    "types": []
+  },
+  "include": ["*.types.ts"]
+}

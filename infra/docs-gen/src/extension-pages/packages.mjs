@@ -133,8 +133,8 @@ export const LATEX_PACKAGE = {
 };
 
 export const HTML_BLOCK_PACKAGE = {
-    name: '@gravity-ui/markdown-editor-html-block-extension',
-    dir: 'packages/editor-html-block-extension',
+    name: '@gravity-ui/markdown-editor-yfm-html-block-extension',
+    dir: 'packages/editor-yfm-html-block-extension',
     title: 'the HTML block extension',
     discovery: {
         extensions: [

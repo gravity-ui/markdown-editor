@@ -220,10 +220,13 @@ export default defineConfig(
         },
     },
     {
-        files: ['./packages/editor-html-block-extension/**/*'],
+        files: ['./packages/editor-yfm-html-block-extension/**/*'],
         languageOptions: {
             parserOptions: {
-                project: './packages/editor-html-block-extension/tsconfig.json',
+                project: [
+                    './packages/editor-yfm-html-block-extension/tsconfig.json',
+                    './packages/editor-yfm-html-block-extension/tests/types/tsconfig.package.json',
+                ],
                 tsconfigRootDir: import.meta.dirname,
             },
         },
@@ -231,7 +234,7 @@ export default defineConfig(
             'import/resolver': {
                 typescript: {
                     alwaysTryTypes: true,
-                    project: './packages/editor-html-block-extension/tsconfig.json',
+                    project: './packages/editor-yfm-html-block-extension/tsconfig.json',
                 },
             },
         },

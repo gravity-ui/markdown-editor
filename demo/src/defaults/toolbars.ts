@@ -1,11 +1,11 @@
 import type {ToolbarsPreset} from '@gravity-ui/markdown-editor';
 import {ToolbarName as Toolbar, full} from '@gravity-ui/markdown-editor/toolbars';
-import {toolbarYfmHtmlBlockItem} from '@gravity-ui/markdown-editor-html-block-extension';
 import {
     pageConstructorItemView,
     pageConstructorItemWysiwyg,
 } from '@gravity-ui/markdown-editor-page-constructor-extension/configs';
 import {toolbarFoldingHeadingItem} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg';
+import {toolbarYfmHtmlBlockItem} from '@gravity-ui/markdown-editor-yfm-html-block-extension/wysiwyg';
 import {
     latexBlockItemView,
     latexBlockItemWysiwyg,
