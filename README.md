@@ -70,7 +70,7 @@ Read more:
 
 ### i18n
 
-Import `configure` and `Lang` from `@gravity-ui/uikit`. Set the application language once in UIKit.
+Editor commands and plugins use the application language configured in UIKit.
 
 ```ts
 import {configure} from '@gravity-ui/uikit';
@@ -78,7 +78,7 @@ import {configure} from '@gravity-ui/uikit';
 configure({lang: 'ru'});
 ```
 
-Editor commands and plugins use the application language. In v16, replace `registerKeyset` from `@gravity-ui/markdown-editor/i18n` with `addComponentKeysets` from UIKit. Keep the keyset suffix and add the editor prefix.
+Use the editor namespace when registering an extension dictionary.
 
 ```ts
 import {NAMESPACE} from '@gravity-ui/markdown-editor/common';

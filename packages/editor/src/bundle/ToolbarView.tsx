@@ -56,6 +56,8 @@ export function ToolbarView<T>({
     const isStickyActive = useSticky(wrapperRef) && stickyToolbar;
 
     const mobile = editor.mobile;
+    const {t} = i18n.useTranslation();
+    const dotsTitle = useCallback(() => t('more_action'), [t]);
 
     const clickHandle = useCallback<NonNullable<FlexToolbarProps<T>['onClick']>>(
         (id, attrs) => editor.emit('toolbar-action', {id, attrs, editorMode}),
@@ -106,7 +108,7 @@ export function ToolbarView<T>({
                     hiddenActions={hiddenActionsConfig}
                     editor={toolbarEditor}
                     focus={handleFocus}
-                    dotsTitle={i18n('more_action')}
+                    dotsTitle={dotsTitle}
                     onClick={clickHandle}
                     display={toolbarDisplay}
                     disableTooltip={mobile}
