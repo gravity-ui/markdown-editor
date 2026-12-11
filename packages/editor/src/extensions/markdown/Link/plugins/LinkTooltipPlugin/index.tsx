@@ -1,7 +1,13 @@
 import type {PopupPlacement, PopupProps} from '@gravity-ui/uikit';
 import {keydownHandler} from 'prosemirror-keymap';
 import type {Node} from 'prosemirror-model';
-import {type EditorState, Plugin, type PluginView, TextSelection} from 'prosemirror-state';
+import {
+    type EditorState,
+    Plugin,
+    PluginKey,
+    type PluginView,
+    TextSelection,
+} from 'prosemirror-state';
 // @ts-ignore // TODO: fix cjs build
 import {findChildrenByMark, findParentNode} from 'prosemirror-utils';
 import {Decoration, DecorationSet, type EditorView} from 'prosemirror-view';
@@ -16,8 +22,15 @@ import {normalizeUrlFactory} from '../../utils';
 
 import {Link} from './TooltipView';
 
+type ClickedLink = {from: number; to: number};
+
 const className = 'pm-link-focus-deco';
 const placement: PopupPlacement = ['bottom-start', 'bottom-end', 'top-start', 'top-end'];
+const clickedLinkKey = new PluginKey<ClickedLink | null>('clicked-link');
+const graphemeSegmenter =
+    typeof Intl.Segmenter === 'function'
+        ? new Intl.Segmenter(undefined, {granularity: 'grapheme'})
+        : undefined;
 
 function getTextNode(state: EditorState) {
     if (!(state.selection instanceof TextSelection) || !state.selection.empty) return null;
@@ -26,7 +39,14 @@ function getTextNode(state: EditorState) {
     // A one-character placeholder leaves the cursor at the start of a non-inclusive mark.
     const nextNode = state.selection.$from.nodeAfter;
     const nextLink = nextNode && findMark(nextNode, markType);
-    if (!isMarkActive(state, markType) && !nextLink?.attrs[LinkAttr.IsPlaceholder]) return null;
+    const clickedLink = clickedLinkKey.getState(state);
+    if (
+        !clickedLink &&
+        !isMarkActive(state, markType) &&
+        !nextLink?.attrs[LinkAttr.IsPlaceholder]
+    ) {
+        return null;
+    }
 
     const parent = findParentNode(Boolean)(state.selection);
 
@@ -36,11 +56,12 @@ function getTextNode(state: EditorState) {
 
     const contentStart = parent.pos + 1;
     const textNodes = findChildrenByMark(parent.node, markType);
+    const position = clickedLink?.from ?? state.selection.from;
 
     const textNode = textNodes.find((n: {node: Node; pos: number}) => {
         const start = n.pos + contentStart;
         const end = start + n.node.nodeSize;
-        return start <= state.selection.from && end > state.selection.from;
+        return start <= position && end > position;
     })!;
 
     if (!textNode) return null;
@@ -51,19 +72,47 @@ function getTextNode(state: EditorState) {
         ...textNode,
         absolutePos,
         parent,
-        from: absolutePos,
-        to: absolutePos + textNode.node.nodeSize,
+        from: clickedLink?.from ?? absolutePos,
+        to: clickedLink?.to ?? absolutePos + textNode.node.nodeSize,
     };
 }
 
 export const linkTooltipPlugin = (deps: ExtensionDeps) => {
     let viewTooltip: SelectionTooltip | null = null;
-    return new Plugin({
+    return new Plugin<ClickedLink | null>({
+        key: clickedLinkKey,
+        state: {
+            init: () => null,
+            apply(tr, link) {
+                const clickedLink = tr.getMeta(clickedLinkKey) as ClickedLink | undefined;
+                if (clickedLink) return clickedLink;
+                if (!link || tr.selectionSet) return null;
+                if (!tr.docChanged) return link;
+
+                // Insertions at the edges belong outside the saved link.
+                const start = tr.mapping.mapResult(link.from, 1);
+                const end = tr.mapping.mapResult(link.to, -1);
+                if (
+                    start.deleted ||
+                    end.deleted ||
+                    tr.selection.from < start.pos ||
+                    tr.selection.to > end.pos ||
+                    !tr.before.slice(link.from, link.to).eq(tr.doc.slice(start.pos, end.pos))
+                ) {
+                    return null;
+                }
+
+                return {from: start.pos, to: end.pos};
+            },
+        },
         view(view) {
             viewTooltip = new SelectionTooltip(view, deps);
             return viewTooltip;
         },
         props: {
+            handleClick(_view, pos, event) {
+                return viewTooltip?.onLinkClick(pos, event) ?? false;
+            },
             handleKeyDown: keydownHandler({
                 Escape: () => viewTooltip?.onEscapeDown() ?? false,
             }),
@@ -136,6 +185,42 @@ class SelectionTooltip implements PluginView {
         this.show = false;
         this.renderItem?.remove();
         this.renderItem = undefined;
+    }
+
+    onLinkClick(pos: number, event: MouseEvent): boolean {
+        if (
+            event.button !== 0 ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey
+        ) {
+            return false;
+        }
+
+        const anchor = event.target instanceof Element && event.target.closest('a[href]');
+        if (!anchor || !this.view.dom.contains(anchor)) return false;
+        const text = anchor.textContent ?? '';
+        if (!isSingleCharacter(text)) return false;
+
+        const {view} = this;
+        const {state} = view;
+        const from = view.posAtDOM(anchor, 0);
+        const to = view.posAtDOM(anchor, anchor.childNodes.length);
+        if (to - from !== text.length || pos < from || pos > to) return false;
+        const node = state.doc.nodeAt(from);
+        if (!node?.isText || !findMark(node, linkType(state.schema))) return false;
+
+        // A click can place the caret on either side of a one-character link.
+        this.manualHidden = false;
+        view.dispatch(
+            state.tr
+                .setSelection(TextSelection.create(state.doc, pos))
+                .setMeta('pointer', true)
+                .setMeta(clickedLinkKey, {from, to} satisfies ClickedLink),
+        );
+        if (!view.isDestroyed && !view.hasFocus()) view.focus();
+        return true;
     }
 
     onEscapeDown(): boolean {
@@ -231,20 +316,31 @@ class SelectionTooltip implements PluginView {
         }
     }
 
-    private changeAttrs({href}: {href: string}) {
+    private onSubmit = ({href}: {href: string}) => {
+        if (this.changeAttrs({href})) {
+            this.view.focus();
+        }
+    };
+
+    private changeAttrs({href}: {href: string}): boolean {
         const {view, textNode} = this;
-        if (!textNode) return;
+        if (!textNode) return false;
 
         const normalizeResult = this.normalizeUrl(href);
-        if (normalizeResult) {
-            const {url} = normalizeResult;
-            const {from, to} = textNode;
+        if (!normalizeResult) return false;
 
-            const tr = view.state.tr;
-            tr.setSelection(TextSelection.create(tr.doc, tr.mapping.map(to)));
-            tr.addMark(from, to, linkType(view.state.schema).create({href: url}));
-            view.dispatch(tr);
-        }
+        const {url} = normalizeResult;
+        const {from, to} = textNode;
+        const mark = linkType(view.state.schema).create({
+            ...this.getMarkAttrs(),
+            [LinkAttr.Href]: url,
+            [LinkAttr.IsPlaceholder]: false,
+        });
+        const tr = view.state.tr;
+        tr.setSelection(TextSelection.create(tr.doc, to));
+        tr.addMark(from, to, mark);
+        view.dispatch(tr);
+        return true;
     }
 
     private removeLink() {
@@ -278,7 +374,7 @@ class SelectionTooltip implements PluginView {
                     domElem={this.textNodeRef as HTMLElement}
                     onCancel={this.cancelPopup.bind(this)}
                     attrs={this.getMarkAttrs()}
-                    onChange={this.changeAttrs.bind(this)}
+                    onChange={this.onSubmit}
                     onRemove={this.removeLink.bind(this)}
                     onOpenChange={this.onOpenChange}
                     onUrlChange={this.onUrlChange}
@@ -340,3 +436,9 @@ const SelectionTooltipView: React.FC<SelectionTooltipViewProps> = (props) => {
         />
     );
 };
+
+function isSingleCharacter(text: string): boolean {
+    return graphemeSegmenter
+        ? graphemeSegmenter.segment(text).containing(0)?.segment === text
+        : [...text].length === 1;
+}
