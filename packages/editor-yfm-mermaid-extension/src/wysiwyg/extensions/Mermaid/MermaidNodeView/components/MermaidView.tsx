@@ -1,16 +1,16 @@
 import {useEffect, useMemo, useState} from 'react';
 
 import {Ellipsis as DotsIcon} from '@gravity-ui/icons';
-import {cn} from '@gravity-ui/markdown-editor/_/classname.js';
-import {SharedStateKey} from '@gravity-ui/markdown-editor/_/extensions/behavior/SharedState/utils.js';
-import {DelayedTextArea} from '@gravity-ui/markdown-editor/_/react-utils/components/DelayedTextArea.js';
+import {DelayedTextArea} from '@gravity-ui/markdown-editor/_/common/react-utils/components/DelayedTextArea.js';
 import {
     useAutoSave,
     useBooleanState,
     useElementState,
-} from '@gravity-ui/markdown-editor/_/react-utils/hooks.js';
-import {useSharedEditingState} from '@gravity-ui/markdown-editor/_/react-utils/useSharedEditingState.js';
-import {removeNode} from '@gravity-ui/markdown-editor/_/utils/remove-node.js';
+} from '@gravity-ui/markdown-editor/_/common/react-utils/hooks.js';
+import {cn} from '@gravity-ui/markdown-editor/_/common/utils/classname.js';
+import {SharedStateKey} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/SharedState/utils.js';
+import {useSharedEditingState} from '@gravity-ui/markdown-editor/_/wysiwyg/react-utils/useSharedEditingState.js';
+import {removeNode} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/remove-node.js';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {Button, Icon, Loader, Overlay, Popup, useThemeType} from '@gravity-ui/uikit';

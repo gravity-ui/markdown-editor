@@ -5,8 +5,8 @@ import {
     ExtensionsManager,
     WysiwygEditor,
 } from '@gravity-ui/markdown-editor';
-import {configure, getConfig} from '@gravity-ui/markdown-editor/_/configure.js';
-import {DefaultSpecsPreset} from '@gravity-ui/markdown-editor/_/presets/default-specs.js';
+import {configure, getConfig} from '@gravity-ui/markdown-editor/_/i18n/configure.js';
+import {DefaultSpecsPreset} from '@gravity-ui/markdown-editor/_/wysiwyg/presets/default-specs.js';
 import {ReactRenderStorage, ReactRendererExtension} from '@gravity-ui/markdown-editor/extensions';
 import {DOMParser, type Node} from '@gravity-ui/markdown-editor/pm/model.js';
 import {builders} from '@gravity-ui/markdown-editor/pm/test-builder.js';

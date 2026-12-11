@@ -9,19 +9,19 @@ import {act} from 'react-dom/test-utils';
 import {afterEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {type Extension, WysiwygEditor, type WysiwygEditorOptions, getLoggerFromState} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {History} from 'src/extensions/behavior/History';
-import {ReactRendererExtension} from 'src/extensions/behavior/ReactRenderer';
-import {TableCellSelectionExtension} from 'src/extensions/behavior/TableCellSelection/TableCellSelectionExtension';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
+import {ReactRenderStorage} from 'src/common/react-renderer';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {History} from 'src/wysiwyg/extensions/behavior/History';
+import {ReactRendererExtension} from 'src/wysiwyg/extensions/behavior/ReactRenderer';
+import {TableCellSelectionExtension} from 'src/wysiwyg/extensions/behavior/TableCellSelection/TableCellSelectionExtension';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
 import {
     CellSelectionControl,
     type CellSelectionControlProps,
-} from 'src/extensions/yfm/YfmTable/plugins/YfmTableControls/components/CellSelectionControl/CellSelectionControl';
-import {focusPluginKey} from 'src/extensions/yfm/YfmTable/plugins/YfmTableControls/plugins/focus-plugin-key';
-import {ReactRenderStorage} from 'src/modules/react-renderer';
-import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
-import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
+} from 'src/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/components/CellSelectionControl/CellSelectionControl';
+import {focusPluginKey} from 'src/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/plugins/focus-plugin-key';
+import {getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection/geometry';
+import {TableCellSelection} from 'src/wysiwyg/utils/table/cell-selection/selection';
 
 const editors: WysiwygEditor[] = [];
 afterEach(() => {

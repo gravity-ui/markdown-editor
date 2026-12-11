@@ -2,7 +2,7 @@
 import type {Fragment, Node, Schema} from 'prosemirror-model';
 
 import type * as PublicPackage from '../../src';
-import type * as Core from '../../src/core';
+import type * as Core from '../../src/wysiwyg/core';
 
 interface TextExporter extends Core.Exporter<string> {
     clearCache(): void;

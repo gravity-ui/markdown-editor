@@ -2,18 +2,18 @@ import {type Attrs, Fragment, Schema, Slice} from 'prosemirror-model';
 import {assert, describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {Bold, boldMarkName} from 'src/extensions/markdown/Bold';
-import {BreaksSpecs} from 'src/extensions/markdown/Breaks';
-import {Table} from 'src/extensions/markdown/Table';
-import {markdownTableMatrix} from 'src/extensions/markdown/Table/matrix';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {yfmTableMatrix} from 'src/extensions/yfm/YfmTable/matrix';
-import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
-import {createTableAdapter} from 'src/table-utils/matrix/adapter';
-import {createMatrixCell, createMatrixTable} from 'src/table-utils/matrix/create';
-import {extractTableMatrix} from 'src/table-utils/matrix/source';
-import type {TableMatrixCell, TableMatrixSource} from 'src/table-utils/matrix/types';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {Bold, boldMarkName} from 'src/wysiwyg/extensions/markdown/Bold';
+import {BreaksSpecs} from 'src/wysiwyg/extensions/markdown/Breaks';
+import {Table} from 'src/wysiwyg/extensions/markdown/Table';
+import {markdownTableMatrix} from 'src/wysiwyg/extensions/markdown/Table/matrix';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {yfmTableMatrix} from 'src/wysiwyg/extensions/yfm/YfmTable/matrix';
+import {getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection/geometry';
+import {createTableAdapter} from 'src/wysiwyg/utils/table/matrix/adapter';
+import {createMatrixCell, createMatrixTable} from 'src/wysiwyg/utils/table/matrix/create';
+import {extractTableMatrix} from 'src/wysiwyg/utils/table/matrix/source';
+import type {TableMatrixCell, TableMatrixSource} from 'src/wysiwyg/utils/table/matrix/types';
 
 import {readValidMatrixSlice} from '../../../utils';
 

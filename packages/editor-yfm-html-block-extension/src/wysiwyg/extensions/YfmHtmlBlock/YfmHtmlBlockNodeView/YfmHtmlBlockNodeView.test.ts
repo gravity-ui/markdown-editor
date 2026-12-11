@@ -8,7 +8,7 @@ import {
     entityIdAttr,
     findChildTableCells,
 } from '@gravity-ui/markdown-editor';
-import {duplicateRange} from '@gravity-ui/markdown-editor/_/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/duplicate-range.js';
+import {duplicateRange} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/duplicate-range.js';
 import {EditorState} from '@gravity-ui/markdown-editor/pm/state';
 import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {describe, expect, it} from 'vitest';

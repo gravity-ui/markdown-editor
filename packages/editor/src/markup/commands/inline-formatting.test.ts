@@ -3,8 +3,9 @@ import {EditorSelection, EditorState, type StateCommand} from '@codemirror/state
 import MarkdownIt from 'markdown-it';
 import {describe, expect, it} from 'vitest';
 
+import {toggleInlineMarkupFactory} from '../utils/helpers';
+
 import {wrapToInlineCode} from './code';
-import {toggleInlineMarkupFactory} from './helpers';
 import {
     colorify,
     toggleBold,

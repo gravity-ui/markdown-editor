@@ -7,7 +7,7 @@ import ts from 'typescript';
 import {buildSourceIndex} from '../src/extension-pages/indexes/source-index.mjs';
 import {EDITOR_PACKAGE} from '../src/extension-pages/packages.mjs';
 
-export const FIXTURE_FILE = 'src/extensions/markdown/Sample/index.ts';
+export const FIXTURE_FILE = 'src/wysiwyg/extensions/markdown/Sample/index.ts';
 
 const BUILDER_SOURCE = [
     'class ExtensionBuilder {',

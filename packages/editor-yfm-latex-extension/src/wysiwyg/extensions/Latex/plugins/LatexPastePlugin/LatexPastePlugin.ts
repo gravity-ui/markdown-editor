@@ -1,4 +1,4 @@
-import {TableCellSelection} from '@gravity-ui/markdown-editor/_/table-utils/cell-selection/selection.js';
+import {TableCellSelection} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/table/cell-selection/selection.js';
 import {getLoggerFromState} from '@gravity-ui/markdown-editor/core';
 import {Fragment, Slice} from '@gravity-ui/markdown-editor/pm/model.js';
 import {Plugin} from '@gravity-ui/markdown-editor/pm/state.js';

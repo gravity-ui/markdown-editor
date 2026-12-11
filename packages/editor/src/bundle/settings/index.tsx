@@ -21,16 +21,16 @@ import {
 import {Menu} from '@gravity-ui/uikit/legacy';
 import noop from 'es-toolkit/compat/noop';
 
+import WysiwygModeIcon from 'src/common/icons/WysiwygMode';
 import {LAYOUT} from 'src/common/layout';
-import {Action, formatter} from 'src/shortcuts';
+import {useBooleanState} from 'src/common/react-utils/hooks';
+import {useTargetZIndex} from 'src/common/react-utils/useTargetZIndex';
+import {Action, formatter} from 'src/common/shortcuts';
+import {ToolbarTooltipDelay} from 'src/common/toolbar';
+import {type ClassNameProps, cn} from 'src/common/utils/classname';
+import type {TabFocusMode} from 'src/common/utils/tab-focus-mode';
 
-import {type ClassNameProps, cn} from '../../classname';
 import {i18n} from '../../i18n/bundle';
-import WysiwygModeIcon from '../../icons/WysiwygMode';
-import {useTargetZIndex} from '../../react-utils';
-import {useBooleanState} from '../../react-utils/hooks';
-import {ToolbarTooltipDelay} from '../../toolbar';
-import type {TabFocusMode} from '../../utils/tab-focus-mode';
 import {VERSION} from '../../version';
 import type {MarkdownEditorMode, MarkdownEditorSplitMode} from '../types';
 

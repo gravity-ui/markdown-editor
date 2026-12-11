@@ -4,7 +4,7 @@ import {ArrowsRotateRight} from '@gravity-ui/icons';
 import {
     ImageForm,
     type ImageFormSubmitParams,
-} from '@gravity-ui/markdown-editor/_/forms/ImageForm.js';
+} from '@gravity-ui/markdown-editor/_/common/forms/ImageForm.js';
 import {type LinkParser, normalizeLinkUrl} from '@gravity-ui/markdown-plugin-banner';
 import {Button, Icon, Text} from '@gravity-ui/uikit';
 

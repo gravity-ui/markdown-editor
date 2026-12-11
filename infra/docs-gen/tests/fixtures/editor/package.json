@@ -1,0 +1,15 @@
+{
+  "name": "@gravity-ui/markdown-editor",
+  "private": true,
+  "dependencies": {
+    "alpha-plugin": "*",
+    "sample-plugin": "*"
+  },
+  "exports": {
+    "./core": {
+      "import": {
+        "default": "./build/esm/wysiwyg/core/index.js"
+      }
+    }
+  }
+}

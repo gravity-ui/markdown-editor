@@ -1,4 +1,4 @@
-import {isNonStructuralTr} from '@gravity-ui/markdown-editor/_/utils/transaction.js';
+import {isNonStructuralTr} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/transaction.js';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
 import {Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
 import {findChildren} from '@gravity-ui/markdown-editor/pm/utils.js';

@@ -8,16 +8,16 @@ import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import {configure} from 'src/configure';
-import {Action, formatter} from 'src/shortcuts';
+import {Action, formatter} from 'src/common/shortcuts';
+import {configure} from 'src/i18n/configure';
+import {MarkupCore} from 'src/markup/MarkupCore';
+import {WysiwygCore} from 'src/wysiwyg/WysiwygCore';
+import {BundlePreset} from 'src/wysiwyg/presets/bundle';
 
 import {EditorImpl} from '../Editor';
 import {MarkdownEditorView, type MarkdownEditorViewProps} from '../MarkdownEditorView';
 import {createEditorRuntime} from '../createEditorRuntime';
-import {MarkupCore} from '../markup/MarkupCore';
 import type {MarkdownEditorMode} from '../types';
-import {WysiwygCore} from '../wysiwyg/WysiwygCore';
-import {BundlePreset} from '../wysiwyg-preset';
 
 type ContenteditableAttributes = MarkdownEditorViewProps['contenteditableAttributes'];
 

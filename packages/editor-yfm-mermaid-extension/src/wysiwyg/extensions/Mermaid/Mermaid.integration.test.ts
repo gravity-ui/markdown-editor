@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import {duplicateRange} from '@gravity-ui/markdown-editor/_/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/duplicate-range.js';
+import {duplicateRange} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/duplicate-range.js';
+import {entityIdAttr} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/entity-id.js';
 import {
     TableCellSelection,
     getTableGeometry,
-} from '@gravity-ui/markdown-editor/_/table-utils/cell-selection/index.js';
-import {findChildTableCells} from '@gravity-ui/markdown-editor/_/table-utils/utils.js';
-import {entityIdAttr} from '@gravity-ui/markdown-editor/_/utils/entity-id.js';
+} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/table/cell-selection/index.js';
+import {findChildTableCells} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/table/utils.js';
 import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
 import {
     ReactRenderStorage,

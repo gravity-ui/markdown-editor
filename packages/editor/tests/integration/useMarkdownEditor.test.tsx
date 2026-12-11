@@ -5,7 +5,7 @@ import {afterEach, assert, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import type {MarkdownEditorInstance, MarkdownEditorOptions} from 'src/bundle/types';
 import {useMarkdownEditor} from 'src/bundle/useMarkdownEditor';
-import {TableCellSelection, getTableGeometry} from 'src/table-utils/cell-selection';
+import {TableCellSelection, getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection';
 
 describe('Table cell selection configuration', () => {
     let root: Root;

@@ -2,8 +2,8 @@ import type {Slice} from 'prosemirror-model';
 import type {Command, EditorState, Transaction} from 'prosemirror-state';
 import {expect, vi} from 'vitest';
 
-import {readMatrixSlice} from '../src/table-utils/matrix/slice';
-import {DirectiveSyntaxContext, type DirectiveSyntaxOption} from '../src/utils/directive';
+import {DirectiveSyntaxContext, type DirectiveSyntaxOption} from '../src/common/utils/directive';
+import {readMatrixSlice} from '../src/wysiwyg/utils/table/matrix/slice';
 
 export function applyCommand(state: EditorState, command: Command) {
     let tr!: Transaction;

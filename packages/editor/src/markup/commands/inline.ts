@@ -1,7 +1,7 @@
 import {snippet} from '@codemirror/autocomplete';
 import type {StateCommand} from '@codemirror/state';
 
-import {formatImageDimensions} from 'src/utils/format-image-dimensions';
+import {formatImageDimensions} from 'src/common/utils/format-image-dimensions';
 
 import {DirectiveSyntaxFacet} from '../codemirror/directive-facet';
 

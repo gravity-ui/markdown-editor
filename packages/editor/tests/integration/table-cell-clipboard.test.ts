@@ -4,30 +4,30 @@ import {Plugin, TextSelection} from 'prosemirror-state';
 import {afterEach, assert, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {type Extension, WysiwygEditor, type WysiwygEditorOptions, getLoggerFromState} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {Clipboard} from 'src/extensions/behavior/Clipboard';
-import {DataTransferType} from 'src/extensions/behavior/Clipboard/utils';
-import {History} from 'src/extensions/behavior/History';
-import {ReactRendererExtension} from 'src/extensions/behavior/ReactRenderer';
-import {TableCellSelectionExtension} from 'src/extensions/behavior/TableCellSelection/TableCellSelectionExtension';
+import {ReactRenderStorage} from 'src/common/react-renderer';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {Clipboard} from 'src/wysiwyg/extensions/behavior/Clipboard';
+import {DataTransferType} from 'src/wysiwyg/extensions/behavior/Clipboard/utils';
+import {History} from 'src/wysiwyg/extensions/behavior/History';
+import {ReactRendererExtension} from 'src/wysiwyg/extensions/behavior/ReactRenderer';
+import {TableCellSelectionExtension} from 'src/wysiwyg/extensions/behavior/TableCellSelection/TableCellSelectionExtension';
 import {
     BlockquoteSpecs,
     blockquoteNodeName,
-} from 'src/extensions/markdown/Blockquote/BlockquoteSpecs';
-import {Bold} from 'src/extensions/markdown/Bold';
-import {Code} from 'src/extensions/markdown/Code';
-import {CodeBlockSpecs} from 'src/extensions/markdown/CodeBlock/CodeBlockSpecs';
-import {ImageSpecs} from 'src/extensions/markdown/Image/ImageSpecs';
-import {LinkSpecs} from 'src/extensions/markdown/Link/LinkSpecs';
-import {Table, TableNode} from 'src/extensions/markdown/Table';
-import {YfmTable, YfmTableNode} from 'src/extensions/yfm/YfmTable';
-import {YfmTableSpecs} from 'src/extensions/yfm/YfmTable/YfmTableSpecs';
-import {mergeSelectedCells} from 'src/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/merge-selected-cells';
-import {splitSelectedCells} from 'src/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/split-selected-cells';
-import {TabsNode, YfmTabsSpecs} from 'src/extensions/yfm/YfmTabs/YfmTabsSpecs';
-import {ReactRenderStorage} from 'src/modules/react-renderer';
-import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
-import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
+} from 'src/wysiwyg/extensions/markdown/Blockquote/BlockquoteSpecs';
+import {Bold} from 'src/wysiwyg/extensions/markdown/Bold';
+import {Code} from 'src/wysiwyg/extensions/markdown/Code';
+import {CodeBlockSpecs} from 'src/wysiwyg/extensions/markdown/CodeBlock/CodeBlockSpecs';
+import {ImageSpecs} from 'src/wysiwyg/extensions/markdown/Image/ImageSpecs';
+import {LinkSpecs} from 'src/wysiwyg/extensions/markdown/Link/LinkSpecs';
+import {Table, TableNode} from 'src/wysiwyg/extensions/markdown/Table';
+import {YfmTable, YfmTableNode} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {YfmTableSpecs} from 'src/wysiwyg/extensions/yfm/YfmTable/YfmTableSpecs';
+import {mergeSelectedCells} from 'src/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/merge-selected-cells';
+import {splitSelectedCells} from 'src/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/split-selected-cells';
+import {TabsNode, YfmTabsSpecs} from 'src/wysiwyg/extensions/yfm/YfmTabs/YfmTabsSpecs';
+import {getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection/geometry';
+import {TableCellSelection} from 'src/wysiwyg/utils/table/cell-selection/selection';
 
 import {dispatchPasteEvent} from '../dispatch-event';
 import {ClipboardEventMock, DataTransferMock} from '../event-mock';

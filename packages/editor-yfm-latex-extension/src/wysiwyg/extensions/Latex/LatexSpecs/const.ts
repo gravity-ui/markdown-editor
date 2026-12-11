@@ -1,5 +1,5 @@
-import {cn} from '@gravity-ui/markdown-editor/_/classname.js';
-import {nodeTypeFactory} from '@gravity-ui/markdown-editor/_/utils/schema.js';
+import {cn} from '@gravity-ui/markdown-editor/_/common/utils/classname.js';
+import {nodeTypeFactory} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/schema.js';
 import type {NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
 
 const latexNodeNames = {

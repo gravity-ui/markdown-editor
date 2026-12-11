@@ -1,13 +1,13 @@
 import type React from 'react';
 
-import {ReactWidgetDescriptor} from '@gravity-ui/markdown-editor/_/extensions/behavior/WidgetDecoration/ReactWidgetDescriptor.js';
-import {removeDecoration} from '@gravity-ui/markdown-editor/_/extensions/behavior/WidgetDecoration/actions.js';
+import {ReactWidgetDescriptor} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/WidgetDecoration/ReactWidgetDescriptor.js';
+import {removeDecoration} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/WidgetDecoration/actions.js';
 import {
     LinkPlaceholderWidget,
     type LinkPlaceholderWidgetProps,
-} from '@gravity-ui/markdown-editor/_/extensions/markdown/Link/PlaceholderWidget/widget.js';
-import {normalizeUrlFactory} from '@gravity-ui/markdown-editor/_/extensions/markdown/Link/utils.js';
-import {get$Cursor} from '@gravity-ui/markdown-editor/_/utils/selection.js';
+} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/markdown/Link/PlaceholderWidget/widget.js';
+import {normalizeUrlFactory} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/markdown/Link/utils.js';
+import {get$Cursor} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/selection.js';
 import type {ExtensionDeps} from '@gravity-ui/markdown-editor/core';
 import {Fragment} from '@gravity-ui/markdown-editor/pm/model.js';
 import {Selection, type Transaction} from '@gravity-ui/markdown-editor/pm/state.js';

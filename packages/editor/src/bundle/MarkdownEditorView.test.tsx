@@ -9,11 +9,11 @@ import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {MarkdownEditorError} from 'src/common';
-import {configure} from 'src/configure';
-import {Logger} from 'src/logger';
-import {ToolbarName} from 'src/modules/toolbars/constants';
-import {Action, formatter} from 'src/shortcuts';
-import {ToolbarDataType} from 'src/toolbar';
+import {Logger} from 'src/common/logger';
+import {Action, formatter} from 'src/common/shortcuts';
+import {ToolbarDataType} from 'src/common/toolbar';
+import {ToolbarName} from 'src/common/toolbars/constants';
+import {configure} from 'src/i18n/configure';
 
 import {MarkdownEditorView, type MarkdownEditorViewProps} from './MarkdownEditorView';
 import {MarkdownEditorProvider, useMarkdownEditorContext} from './context';

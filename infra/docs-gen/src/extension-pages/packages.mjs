@@ -15,7 +15,8 @@ export const EDITOR_PACKAGE = {
     tsconfig: 'tsconfig.json',
     discovery: {
         categories: ['additional', 'base', 'behavior', 'markdown', 'yfm'],
-        categoriesDir: 'extensions',
+        categoriesDir: 'wysiwyg/extensions',
+        publicSubpath: 'extensions',
         exclude: [
             'BaseInputRules',
             'BaseKeymap',
@@ -25,8 +26,8 @@ export const EDITOR_PACKAGE = {
             'SharedState',
         ],
     },
-    toolbarFiles: ['modules/toolbars/view/items.tsx', 'modules/toolbars/wysiwyg/items.tsx'],
-    directiveFile: 'utils/directive.ts',
+    toolbarFiles: ['common/toolbars/view/items.tsx', 'wysiwyg/toolbars/items.tsx'],
+    directiveFile: 'common/utils/directive.ts',
 };
 
 const GPT_PACKAGE = {

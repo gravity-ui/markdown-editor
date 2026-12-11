@@ -1,5 +1,5 @@
 import type {FileUploadHandler} from '@gravity-ui/markdown-editor';
-import {getConfig} from '@gravity-ui/markdown-editor/_/configure.js';
+import {getConfig} from '@gravity-ui/markdown-editor/_/i18n/configure.js';
 import {type LinkParser, normalizeLinkUrl} from '@gravity-ui/markdown-plugin-banner';
 
 import {i18n} from '../../../i18n';

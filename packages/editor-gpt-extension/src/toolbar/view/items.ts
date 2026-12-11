@@ -1,5 +1,5 @@
-import gptIcon from '@gravity-ui/markdown-editor/_/icons/GPT.js';
-import {ToolbarDataType} from '@gravity-ui/markdown-editor/_/toolbar/types.js';
+import gptIcon from '@gravity-ui/markdown-editor/_/common/icons/GPT.js';
+import {ToolbarDataType} from '@gravity-ui/markdown-editor/_/common/toolbar/types.js';
 import type {ToolbarItemView} from '@gravity-ui/markdown-editor/toolbars';
 
 import {gptHotKeys} from '../../constants';

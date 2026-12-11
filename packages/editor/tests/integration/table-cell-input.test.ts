@@ -5,18 +5,18 @@ import {EditorView} from 'prosemirror-view';
 import {afterEach, assert, describe, expect, it, vi} from 'vitest';
 
 import {ExtensionsManager} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {ImageSpecs, imageType} from 'src/extensions/markdown/Image/ImageSpecs';
-import {Table} from 'src/extensions/markdown/Table';
-import {setCellRightAlign} from 'src/extensions/markdown/Table/actions/cellAlign';
-import {TableAttrs} from 'src/extensions/markdown/Table/const';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {ImageSpecs, imageType} from 'src/wysiwyg/extensions/markdown/Image/ImageSpecs';
+import {Table} from 'src/wysiwyg/extensions/markdown/Table';
+import {setCellRightAlign} from 'src/wysiwyg/extensions/markdown/Table/actions/cellAlign';
+import {TableAttrs} from 'src/wysiwyg/extensions/markdown/Table/const';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection/geometry';
 import {
     tableCellSelectionPlugin,
     tableCellSelectionTextKeymap,
-} from 'src/table-utils/cell-selection/plugin';
-import {TableCellSelection, findTableCell} from 'src/table-utils/cell-selection/selection';
+} from 'src/wysiwyg/utils/table/cell-selection/plugin';
+import {TableCellSelection, findTableCell} from 'src/wysiwyg/utils/table/cell-selection/selection';
 
 const {markupParser} = new ExtensionsManager({
     extensions: (builder) =>

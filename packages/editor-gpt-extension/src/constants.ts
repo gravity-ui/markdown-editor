@@ -1,4 +1,4 @@
-import {cn} from '@gravity-ui/markdown-editor/_/classname.js';
+import {cn} from '@gravity-ui/markdown-editor/_/common/utils/classname.js';
 import type {PopupPlacement} from '@gravity-ui/uikit';
 
 export const WIDGET_DECO_CLASS_NAME = cn('gpt-widget-deco')();

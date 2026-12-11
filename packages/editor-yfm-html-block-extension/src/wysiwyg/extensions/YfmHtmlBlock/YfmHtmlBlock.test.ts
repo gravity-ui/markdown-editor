@@ -16,13 +16,16 @@ import {describe, expect, it, vi} from 'vitest';
 import {YfmHtmlBlockSpecs} from './YfmHtmlBlockSpecs/YfmHtmlBlockSpecs';
 import {YfmHtmlBlockAttrs, yfmHtmlBlockNodeName} from './YfmHtmlBlockSpecs/const';
 
-vi.mock(import('@gravity-ui/markdown-editor/_/utils/entity-id.js'), async (importOriginal) => {
-    const actual = await importOriginal();
-    return {
-        ...actual,
-        generateEntityId: (name = 'entity') => `${name}-8bca-mocked-7abc`,
-    };
-});
+vi.mock(
+    import('@gravity-ui/markdown-editor/_/wysiwyg/utils/entity-id.js'),
+    async (importOriginal) => {
+        const actual = await importOriginal();
+        return {
+            ...actual,
+            generateEntityId: (name = 'entity') => `${name}-8bca-mocked-7abc`,
+        };
+    },
+);
 
 const {
     schema,

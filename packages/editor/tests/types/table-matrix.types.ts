@@ -1,8 +1,8 @@
 import type {Node, NodeSpec, Schema} from 'prosemirror-model';
 
 import {type TableAdapterOptions, createTableAdapter} from '../../src';
-import type {TableGeometryFactory} from '../../src/table-utils/cell-selection/geometry';
-import {createMatrixTable} from '../../src/table-utils/matrix/create';
+import type {TableGeometryFactory} from '../../src/wysiwyg/utils/table/cell-selection/geometry';
+import {createMatrixTable} from '../../src/wysiwyg/utils/table/matrix/create';
 import type {
     TableBuildOrigin,
     TableMatrixAdapter,
@@ -10,7 +10,7 @@ import type {
     TableMatrixSnapshot,
     TableMatrixSource,
     TableStructure,
-} from '../../src/table-utils/matrix/types';
+} from '../../src/wysiwyg/utils/table/matrix/types';
 
 export function shouldUseExplicitMatrixOperations(
     adapter: TableMatrixAdapter,

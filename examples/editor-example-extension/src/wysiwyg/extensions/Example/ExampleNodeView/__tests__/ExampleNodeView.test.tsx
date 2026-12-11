@@ -3,7 +3,7 @@ import {
     ReactRenderStorage,
     ReactRendererComponent,
     ReactRendererExtension,
-} from '@gravity-ui/markdown-editor/_/extensions/behavior/ReactRenderer/index.js';
+} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/ReactRenderer/index.js';
 import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
 import {EditorState, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
 import {EditorView} from '@gravity-ui/markdown-editor/pm/view';

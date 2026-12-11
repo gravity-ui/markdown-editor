@@ -1,10 +1,10 @@
-import {inlineNodeInputRule} from '@gravity-ui/markdown-editor/_/utils/inputrules.js';
-import {textblockTypeInputRule} from '@gravity-ui/markdown-editor/_/utils/rulebuilders.js';
+import {inlineNodeInputRule} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/inputrules.js';
+import {textblockTypeInputRule} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/rulebuilders.js';
 import {
     canReplaceInlineInTextblock,
     setAllowedBlockType,
-} from '@gravity-ui/markdown-editor/_/utils/schema.js';
-import {isTextSelection} from '@gravity-ui/markdown-editor/_/utils/selection.js';
+} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/schema.js';
+import {isTextSelection} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/selection.js';
 import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/core';
 import {chainCommands} from '@gravity-ui/markdown-editor/pm/commands.js';
 import {type Command, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';

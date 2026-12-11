@@ -3,19 +3,19 @@ import type {ReactNode} from 'react';
 import type {EditorView as PMEditorView} from 'prosemirror-view';
 
 import type {CommonEditor, MarkupString} from 'src/common';
-import type {ActionStorage, EscapeConfig, WysiwygEditor} from 'src/core';
-import type {Logger} from 'src/logger';
+import type {EditorEventMap as EventMapInt} from 'src/common/editor/events';
+import type {EditorMarkupState, ModeCore, ModeCoreOptions} from 'src/common/editor/types';
+import type {Logger} from 'src/common/logger';
+import type {ReactRenderStorage, RenderStorage} from 'src/common/react-renderer';
+import type {DirectiveSyntaxContext} from 'src/common/utils/directive';
+import type {Emitter, Listener, Receiver, SafeEventEmitter} from 'src/common/utils/event-emitter';
+import type {TabFocusMode, TabFocusModeState} from 'src/common/utils/tab-focus-mode';
+import type {FileUploadHandler} from 'src/common/utils/upload';
 import type {CodeEditor, Editor as MarkupEditor} from 'src/markup/editor';
-import type {ReactRenderStorage, RenderStorage} from 'src/modules/react-renderer';
-import type {DirectiveSyntaxContext} from 'src/utils/directive';
-import type {Emitter, Listener, Receiver, SafeEventEmitter} from 'src/utils/event-emitter';
-import type {TabFocusMode, TabFocusModeState} from 'src/utils/tab-focus-mode';
-import type {FileUploadHandler} from 'src/utils/upload';
+import type {ActionStorage, EscapeConfig, WysiwygEditor} from 'src/wysiwyg/core';
 
 import type {ChangeEditorModeOptions, MarkdownEditorInstance} from './editor-public-types';
 import type {EventMap, ToolbarActionData} from './events';
-import type {EditorEventMap as EventMapInt} from './shared/events';
-import type {EditorMarkupState, ModeCore, ModeCoreOptions} from './shared/types';
 import type {
     MarkdownEditorMode as EditorMode,
     MarkdownEditorPreset as EditorPreset,
@@ -44,7 +44,10 @@ export interface EditorInt
     readonly directiveSyntax: DirectiveSyntaxContext;
     readonly mobile: boolean;
 
-    /** @internal used in demo for dev-tools */
+    /**
+     * Used in the demo for dev-tools.
+     * @internal
+     */
     readonly _wysiwygView?: PMEditorView;
 
     readonly currentEditor: CommonEditor;

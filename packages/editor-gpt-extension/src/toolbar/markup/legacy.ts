@@ -1,8 +1,6 @@
-import {
-    type MToolbarSingleItemData,
-    ToolbarDataType,
-} from '@gravity-ui/markdown-editor/_/bundle/toolbar/types.js';
-import GPTIcon from '@gravity-ui/markdown-editor/_/icons/GPT.js';
+import GPTIcon from '@gravity-ui/markdown-editor/_/common/icons/GPT.js';
+import {ToolbarDataType} from '@gravity-ui/markdown-editor/_/common/toolbar/types.js';
+import type {MToolbarSingleItemData} from '@gravity-ui/markdown-editor/_/markup/toolbars/types.js';
 
 import {gptHotKeys} from '../../constants';
 import {i18n} from '../../i18n/extension';

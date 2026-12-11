@@ -1,11 +1,12 @@
 import {useLayoutEffect, useMemo} from 'react';
 
+import {useMarkupCore} from 'src/markup/useMarkupCore';
+import {useWysiwygCore} from 'src/wysiwyg/useWysiwygCore';
+
 import {EditorImpl} from './Editor';
 import {createEditorRuntime} from './createEditorRuntime';
 import type {MarkdownEditorInstance} from './editor-public-types';
-import {useMarkupCore} from './markup/useMarkupCore';
 import type {MarkdownEditorMode, MarkdownEditorOptions} from './types';
-import {useWysiwygCore} from './wysiwyg/useWysiwygCore';
 
 export type UseMarkdownEditorProps = MarkdownEditorOptions;
 

@@ -1,5 +1,5 @@
 import type {DataTransferType, MarkdownEditorMode, TabFocusMode} from '@gravity-ui/markdown-editor';
-import {SearchQA} from '@gravity-ui/markdown-editor/_/modules/search/qa.js';
+import {SearchQA} from '@gravity-ui/markdown-editor/_/common/search/qa.js';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import type {Expect, Locator, Page} from '@playwright/test';
 

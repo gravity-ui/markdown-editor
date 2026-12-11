@@ -1,5 +1,5 @@
-import {isNodeEmpty} from '@gravity-ui/markdown-editor/_/utils/nodes.js';
-import {getPlaceholderContent} from '@gravity-ui/markdown-editor/_/utils/placeholder.js';
+import {isNodeEmpty} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/nodes.js';
+import {getPlaceholderContent} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/placeholder.js';
 import type {ExtensionAuto, SerializerState} from '@gravity-ui/markdown-editor/core';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
 import {

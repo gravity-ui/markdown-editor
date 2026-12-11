@@ -1,6 +1,6 @@
 import '@diplodoc/quote-link-extension/runtime';
-import {isMarkActive} from '@gravity-ui/markdown-editor/_/utils/marks.js';
-import {wrappingInputRule} from '@gravity-ui/markdown-editor/_/utils/rulebuilders.js';
+import {isMarkActive} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/marks.js';
+import {wrappingInputRule} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/rulebuilders.js';
 import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/core';
 import type {NodeType} from '@gravity-ui/markdown-editor/pm/model.js';
 import {hasParentNodeOfType} from '@gravity-ui/markdown-editor/pm/utils.js';

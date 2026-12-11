@@ -5,13 +5,13 @@ import {Decoration, DecorationSet} from 'prosemirror-view';
 import {assert, describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {Table, TableNode} from 'src/extensions/markdown/Table';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {YfmTableNode} from 'src/extensions/yfm/YfmTable/YfmTableSpecs/const';
-import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
-import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
-import {prepareMatrixCut} from 'src/table-utils/matrix/cut';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {Table, TableNode} from 'src/wysiwyg/extensions/markdown/Table';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {YfmTableNode} from 'src/wysiwyg/extensions/yfm/YfmTable/YfmTableSpecs/const';
+import {getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection/geometry';
+import {TableCellSelection} from 'src/wysiwyg/utils/table/cell-selection/selection';
+import {prepareMatrixCut} from 'src/wysiwyg/utils/table/matrix/cut';
 
 const {schema, markupParser, serializer} = new ExtensionsManager({
     extensions: (builder) =>

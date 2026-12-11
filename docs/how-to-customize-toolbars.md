@@ -55,7 +55,7 @@ Built-in **toolbar presets** are available in the `gravity-ui/markdown-editor` r
 - `yfm`
 - `full`
 
-See the [combined toolbar presets](../packages/editor/src/modules/toolbars/presets.ts) and the presets for [WYSIWYG](../packages/editor/src/modules/toolbars/wysiwyg/presets.ts) and [Markdown](../packages/editor/src/modules/toolbars/markup/presets.ts).
+See the [combined toolbar presets](../packages/editor/src/bundle/toolbars/presets.ts) and the presets for [WYSIWYG](../packages/editor/src/wysiwyg/toolbars/presets.ts) and [Markdown](../packages/editor/src/markup/toolbars/presets.ts).
 
 The presets, the toolbar items and the `ActionName` and `ToolbarName` constants are exported from `@gravity-ui/markdown-editor/toolbars`, starting with version 15.48.0.
 

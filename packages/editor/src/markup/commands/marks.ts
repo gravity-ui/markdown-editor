@@ -1,4 +1,4 @@
-import {inlineWrapTo, toggleInlineMarkupFactory} from './helpers';
+import {inlineWrapTo, toggleInlineMarkupFactory} from '../utils/helpers';
 
 export const colorify = (color: string) => inlineWrapTo(`{${color}}(`, ')');
 

@@ -1,5 +1,5 @@
-import {cn} from '@gravity-ui/markdown-editor/_/classname.js';
-import GPTLoading from '@gravity-ui/markdown-editor/_/icons/GPTLoading.js';
+import GPTLoading from '@gravity-ui/markdown-editor/_/common/icons/GPTLoading.js';
+import {cn} from '@gravity-ui/markdown-editor/_/common/utils/classname.js';
 import {Skeleton} from '@gravity-ui/uikit';
 
 import {i18n} from '../../../i18n/loading/index';

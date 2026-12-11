@@ -18,18 +18,18 @@ import {
     tooltips,
 } from '@codemirror/view';
 
-import {InputState} from 'src/utils/input-state';
+import type {Logger} from 'src/common/logger';
+import type {ReactRenderStorage} from 'src/common/react-renderer';
+import {Action as A, formatter as f} from 'src/common/shortcuts';
+import {ActionName} from 'src/common/toolbars/action-names';
+import {DataTransferType, shouldSkipHtmlConversion} from 'src/common/utils/clipboard';
+import type {DirectiveSyntaxContext} from 'src/common/utils/directive';
+import type {Receiver} from 'src/common/utils/event-emitter';
+import {InputState} from 'src/common/utils/input-state';
+import {isMac} from 'src/common/utils/platform';
+import type {ParseInsertedUrlAsImage} from 'src/common/utils/upload';
 
-import {ActionName} from '../../bundle/config/action-names';
 import type {EventMap} from '../../bundle/events';
-import type {Logger} from '../../logger';
-import type {ReactRenderStorage} from '../../modules/react-renderer';
-import {Action as A, formatter as f} from '../../shortcuts';
-import type {Receiver} from '../../utils';
-import {DataTransferType, shouldSkipHtmlConversion} from '../../utils/clipboard';
-import type {DirectiveSyntaxContext} from '../../utils/directive';
-import {isMac} from '../../utils/platform';
-import type {ParseInsertedUrlAsImage} from '../../utils/upload';
 import {
     insertEmptyRow,
     insertImages,

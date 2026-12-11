@@ -1,4 +1,4 @@
-import {escapeParenthesesInUrl} from '@gravity-ui/markdown-editor/_/extensions/markdown/Link/LinkSpecs/utils.js';
+import {escapeParenthesesInUrl} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/markdown/Link/LinkSpecs/utils.js';
 import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
 import {buttonDefaults, buttonModel} from '@gravity-ui/markdown-plugin-banner';
 

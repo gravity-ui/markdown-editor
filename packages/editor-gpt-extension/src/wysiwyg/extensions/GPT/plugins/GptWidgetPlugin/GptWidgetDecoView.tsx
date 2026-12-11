@@ -1,6 +1,6 @@
 import {useCallback} from 'react';
 
-import {getReactRendererFromState} from '@gravity-ui/markdown-editor/_/extensions/behavior/ReactRenderer/index.js';
+import {getReactRendererFromState} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/ReactRenderer/ReactRenderer.js';
 import type {Parser, Serializer} from '@gravity-ui/markdown-editor/core';
 import {Slice} from '@gravity-ui/markdown-editor/pm/model.js';
 import type {EditorState, PluginView} from '@gravity-ui/markdown-editor/pm/state.js';

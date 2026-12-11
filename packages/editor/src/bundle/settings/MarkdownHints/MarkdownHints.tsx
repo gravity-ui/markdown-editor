@@ -2,8 +2,9 @@ import {Fragment, memo} from 'react';
 
 import {Link} from '@gravity-ui/uikit';
 
+import {cn} from 'src/common/utils/classname';
+
 import {i18n} from '.././../../i18n/md-hints';
-import {cn} from '../../../classname';
 
 import './MarkdownHints.scss';
 

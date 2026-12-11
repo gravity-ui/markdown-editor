@@ -19,7 +19,7 @@ declare module 'markdown-it-ins' {
 }
 
 declare module 'markdown-it-emoji' {
-    import type emoji from 'src/markdown-it/emoji';
+    import type emoji from 'src/md-it/emoji';
     export const full: typeof emoji;
     export const bare: typeof full;
     export const light: typeof full;

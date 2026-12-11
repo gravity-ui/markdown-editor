@@ -58,7 +58,7 @@ The helper keeps source cell attributes for the same cell type and uses schema d
 
 Multiple sections, different header cell types and cell wrappers need a separate implementation. The underlying `tableMatrix` contract is internal, not a supported public API.
 
-For consumers upgrading to v16, the deep import `@gravity-ui/markdown-editor/_/extensions/yfm/YfmTable/matrix-html.js` no longer exports `mergeCellStyles`.
+For consumers upgrading to v16, the deep import `@gravity-ui/markdown-editor/_/wysiwyg/extensions/yfm/YfmTable/matrix-html.js` no longer exports `mergeCellStyles`.
 
 ### Limits
 

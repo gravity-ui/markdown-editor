@@ -1,5 +1,5 @@
 import {transform} from '@diplodoc/mermaid-extension';
-import {generateEntityId} from '@gravity-ui/markdown-editor/_/utils/entity-id.js';
+import {generateEntityId} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/entity-id.js';
 import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
 
 import {MermaidConsts, defaultMermaidEntityId, mermaidNodeName} from './const';
