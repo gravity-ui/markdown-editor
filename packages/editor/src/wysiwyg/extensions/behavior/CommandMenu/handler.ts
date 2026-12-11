@@ -43,6 +43,7 @@ export class CommandHandler implements AutocompleteHandler {
     #localizedActions: readonly CommandAction[] = [];
     #titles = new WeakMap<CommandAction, string>();
     #titlesRefreshFor?: RendererItem;
+    #waitingForPresetTitles = false;
     #filteredActionsCarousel?: ArrayCarousel<CommandAction>;
 
     #view?: EditorView;
@@ -154,14 +155,7 @@ export class CommandHandler implements AutocompleteHandler {
                 contextualToolbarsKey.getState(prevState)?.slash
         ) {
             this.#view = view;
-            const needToClose = this.filterActions();
-            if (!this.actions.length || needToClose) {
-                this.#menuRenderItem?.remove();
-                this.#menuRenderItem = undefined;
-                this.closeAutocomplete(view);
-            } else {
-                this.render();
-            }
+            this.refreshAfterPresetChange(view);
         }
     }
 
@@ -219,9 +213,7 @@ export class CommandHandler implements AutocompleteHandler {
             const search = (text: string) => filterActions(enabledActions, text, this.getTitle);
             filteredActions = search(inputText);
             needToClose =
-                !filteredActions.length &&
-                this.#localizedActions.every((action) => this.#titles.has(action)) &&
-                needToHide(search, inputText);
+                !filteredActions.length && this.titlesReady && needToHide(search, inputText);
         }
 
         this.#filteredActionsCarousel = new ArrayCarousel(filteredActions);
@@ -236,6 +228,22 @@ export class CommandHandler implements AutocompleteHandler {
         }
 
         return needToClose;
+    }
+
+    private get titlesReady(): boolean {
+        return this.#localizedActions.every((action) => this.#titles.has(action));
+    }
+
+    private refreshAfterPresetChange(view: EditorView) {
+        const needToClose = this.filterActions();
+        this.#waitingForPresetTitles = !this.titlesReady;
+        if (!this.actions.length || needToClose) {
+            this.#menuRenderItem?.remove();
+            this.#menuRenderItem = undefined;
+            this.closeAutocomplete(view);
+        } else {
+            this.render();
+        }
     }
 
     private render() {
@@ -267,11 +275,16 @@ export class CommandHandler implements AutocompleteHandler {
         // Refresh once after all changed labels are reported.
         this.#titlesRefreshFor = menu;
         queueMicrotask(() => {
-            if (this.#menuRenderItem !== menu) return;
+            const view = this.#view;
+            if (this.#menuRenderItem !== menu || !view) return;
 
             this.#titlesRefreshFor = undefined;
-            this.filterActions();
-            this.render();
+            if (this.#waitingForPresetTitles) {
+                this.refreshAfterPresetChange(view);
+            } else {
+                this.filterActions();
+                this.render();
+            }
         });
     };
 
@@ -294,6 +307,7 @@ export class CommandHandler implements AutocompleteHandler {
         this.#localizedActions = [];
         this.#titles = new WeakMap();
         this.#titlesRefreshFor = undefined;
+        this.#waitingForPresetTitles = false;
         this.#filteredActionsCarousel = undefined;
         this.#popupCloser?.cancelTimer();
         this.#popupCloser = undefined;
