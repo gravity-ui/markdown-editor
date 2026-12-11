@@ -12,6 +12,8 @@ import {type QAProps, useToaster} from '@gravity-ui/uikit';
 import {ErrorBoundary} from 'react-error-boundary';
 import {useEnsuredForwardedRef, useKey, useUpdate} from 'react-use';
 
+import {MarkdownEditorError} from 'src/common/MarkdownEditorError';
+
 import {type ClassNameProps, cn} from '../classname';
 import {contextualToolbarsKey} from '../extensions/behavior/ContextualToolbars';
 import {i18n} from '../i18n/bundle';
@@ -32,7 +34,6 @@ import type {MarkdownEditorInstance} from './editor-public-types';
 import {EditorSettings, type EditorSettingsProps, type SettingItems} from './settings';
 import {resolveContenteditableAttributes} from './shared/contenteditable-attributes';
 import {stickyCn} from './sticky';
-import type {ToolbarConfigs} from './toolbar/types';
 import {getContextualToolbarsConfig, getToolbarsConfigs} from './toolbar/utils/toolbarsConfigs';
 import type {ContenteditableAttributes, MarkdownEditorMode} from './types';
 
@@ -42,7 +43,7 @@ import './MarkdownEditorView.scss'; // eslint-disable-line import/order
 const b = cnEditorComponent;
 const visuallyHiddenCn = cn('visually-hidden');
 
-interface EditorWrapperProps extends QAProps, ToolbarConfigs, Omit<ViewProps, 'editor'> {
+interface EditorWrapperProps extends QAProps, Omit<ViewProps, 'editor'> {
     editor: EditorInt;
     editorMode: MarkdownEditorMode;
 }
@@ -53,14 +54,10 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
             editor,
             editorMode,
             contenteditableAttributes,
-            markupHiddenActionsConfig: initialMarkupHiddenActionsConfig,
-            markupToolbarConfig: initialMarkupToolbarConfig,
             qa,
             settingsVisible: settingsVisibleProp,
             stickyToolbar,
             toolbarsPreset,
-            wysiwygHiddenActionsConfig: initialWysiwygHiddenActionsConfig,
-            wysiwygToolbarConfig: initialWysiwygToolbarConfig,
         },
         ref,
     ) => {
@@ -97,25 +94,8 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
             wysiwygHiddenActionsConfig,
             markupHiddenActionsConfig,
         } = useMemo(
-            () =>
-                getToolbarsConfigs({
-                    toolbarsPreset,
-                    props: {
-                        wysiwygToolbarConfig: initialWysiwygToolbarConfig,
-                        markupToolbarConfig: initialMarkupToolbarConfig,
-                        wysiwygHiddenActionsConfig: initialWysiwygHiddenActionsConfig,
-                        markupHiddenActionsConfig: initialMarkupHiddenActionsConfig,
-                    },
-                    preset: editor.preset,
-                }),
-            [
-                toolbarsPreset,
-                initialWysiwygToolbarConfig,
-                initialMarkupToolbarConfig,
-                initialWysiwygHiddenActionsConfig,
-                initialMarkupHiddenActionsConfig,
-                editor.preset,
-            ],
+            () => getToolbarsConfigs({toolbarsPreset, preset: editor.preset}),
+            [toolbarsPreset, editor.preset],
         );
         const onModeChange = useCallback(
             (type: MarkdownEditorMode) => {
@@ -281,7 +261,7 @@ type ViewProps = {
     hidePreviewAfterSubmit?: boolean;
 };
 
-export type MarkdownEditorViewProps = ClassNameProps & ToolbarConfigs & ViewProps & QAProps & {};
+export type MarkdownEditorViewProps = ClassNameProps & ViewProps & QAProps & {};
 
 export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewProps>(
     (props, ref) => {
@@ -306,14 +286,10 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
             enableSubmitInPreview = true,
             hidePreviewAfterSubmit = false,
             contenteditableAttributes,
-            markupHiddenActionsConfig,
-            markupToolbarConfig,
             qa,
             settingsVisible = true,
             stickyToolbar,
             toolbarsPreset,
-            wysiwygHiddenActionsConfig,
-            wysiwygToolbarConfig,
         } = props;
 
         const rerender = useUpdate();
@@ -370,11 +346,16 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
                     editor.logger.error(e);
                 }}
                 fallbackRender={({error, resetErrorBoundary}) => {
+                    const {code, details} = error as Partial<MarkdownEditorError>;
                     toaster.add({
                         theme: 'danger',
                         name: 'g-md-editor-error',
                         title: i18n('error-title'),
-                        content: error.message,
+                        content:
+                            code === MarkdownEditorError.CODES.MarkdownParseFailed &&
+                            typeof details === 'string'
+                                ? `${i18n('parse-error-hint')} ${details}`
+                                : error.message,
                     });
                     setTimeout(() => {
                         resetErrorBoundary();
@@ -404,15 +385,11 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
                         editor={editor}
                         editorMode={editorMode}
                         contenteditableAttributes={contenteditableAttributes}
-                        markupHiddenActionsConfig={markupHiddenActionsConfig}
-                        markupToolbarConfig={markupToolbarConfig}
                         qa="g-md-editor-mode"
                         ref={editorWrapperRef}
                         settingsVisible={settingsVisible}
                         stickyToolbar={stickyToolbar}
                         toolbarsPreset={toolbarsPreset}
-                        wysiwygHiddenActionsConfig={wysiwygHiddenActionsConfig}
-                        wysiwygToolbarConfig={wysiwygToolbarConfig}
                     />
 
                     {markupSplitMode && (

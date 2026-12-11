@@ -1,3 +1,4 @@
+import noop from 'es-toolkit/compat/noop';
 import {history, undo} from 'prosemirror-history';
 import {EditorState, TextSelection} from 'prosemirror-state';
 import {describe, expect, it} from 'vitest';
@@ -8,7 +9,6 @@ import {YfmHtmlBlock} from 'src/extensions/additional/YfmHtmlBlock';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
 import {ReactRendererExtension} from 'src/extensions/behavior/ReactRenderer';
 import {BoldSpecs} from 'src/extensions/markdown/Bold/BoldSpecs';
-import {noop} from 'src/lodash';
 import {ReactRenderStorage} from 'src/modules/react-renderer';
 import {TableDesc} from 'src/table-utils/table-desc';
 import {findChildTableCells} from 'src/table-utils/utils';
@@ -60,7 +60,13 @@ describe('duplicateRange', () => {
         (type) => {
             const paragraph = markupParser.parse('**bold**').child(0);
             const cell = schema.nodes.yfm_td.create(
-                {id: 'cell', 'data-bg': 'yellow', 'data-cell-align': 'cell-align-center'},
+                {
+                    id: 'cell',
+                    'data-bg': 'yellow',
+                    'data-cell-align': 'cell-align-center',
+                    'data-halign': 'end',
+                    'data-valign': 'bottom',
+                },
                 [paragraph, markupParser.parse('#|\n|| nested ||\n|#').child(0)],
             );
             const row = schema.nodes.yfm_tr.create({id: 'row'}, cell);

@@ -1,3 +1,5 @@
+import type {ReactElement} from 'react';
+
 import type {AlertProps} from '@gravity-ui/uikit';
 
 import type {CommonAnswer, GptRequestData, PromptPreset} from './ErrorScreen/types';
@@ -16,7 +18,7 @@ type GptSharedProps<
     AnswerData extends CommonAnswer = CommonAnswer,
     PromptData extends unknown = unknown,
 > = {
-    answerRender: (data: AnswerData) => JSX.Element;
+    answerRender: (data: AnswerData) => ReactElement;
     promptPresets?: PromptPreset<PromptData>[];
     disablePromptPresets?: boolean;
     customPromptPlaceholder?: string;

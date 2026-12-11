@@ -7,7 +7,6 @@ export {YfmHeadingAttr} from './const';
 
 export type YfmHeadingOptions = YfmHeadingSpecsOptions & HeadingOptions & {};
 
-/** YfmHeading extension needs markdown-it-attrs plugin */
 export const YfmHeading: ExtensionAuto<YfmHeadingOptions> = (builder, opts) => {
     builder.use(YfmHeadingSpecs, opts);
 };

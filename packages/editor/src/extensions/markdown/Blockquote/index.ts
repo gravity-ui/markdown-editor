@@ -1,11 +1,13 @@
 import {chainCommands, wrapIn} from 'prosemirror-commands';
 import type {NodeType} from 'prosemirror-model';
+import type {Command} from 'prosemirror-state';
 // @ts-ignore // TODO: fix cjs build
 import {hasParentNodeOfType} from 'prosemirror-utils';
 
 import type {Action, ExtensionAuto} from '../../../core';
 import {withLogAction} from '../../../utils/keymap';
 import {wrappingInputRule} from '../../../utils/rulebuilders';
+import {allowsBlockAtCursor} from '../../../utils/schema';
 
 import {BlockquoteSpecs, blockquoteType} from './BlockquoteSpecs';
 import {joinPrevQuote, liftFromQuote, toggleQuote} from './commands';
@@ -22,9 +24,13 @@ export const Blockquote: ExtensionAuto<BlockquoteOptions> = (builder, opts) => {
 
     if (opts?.qouteKey) {
         const {qouteKey} = opts;
-        builder.addKeymap(({schema}) => ({
-            [qouteKey]: withLogAction('blockquote', wrapIn(blockquoteType(schema))),
-        }));
+        builder.addKeymap(({schema}) => {
+            const type = blockquoteType(schema);
+            const wrap = wrapIn(type);
+            const command: Command = (state, dispatch, view) =>
+                allowsBlockAtCursor(state.selection, type) && wrap(state, dispatch, view);
+            return {[qouteKey]: withLogAction('blockquote', command)};
+        });
     }
 
     builder.addKeymap(() => ({

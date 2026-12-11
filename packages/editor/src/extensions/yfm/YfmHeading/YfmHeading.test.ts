@@ -1,13 +1,12 @@
 import {builders} from 'prosemirror-test-builder';
 import dd from 'ts-dedent';
-import {describe, it} from 'vitest';
+import {describe, expect, it} from 'vitest';
 
 import {parseDOM} from '../../../../tests/parse-dom';
 import {createMarkupChecker} from '../../../../tests/sameMarkup';
 import {ExtensionsManager} from '../../../core';
 import {BaseNode, BaseSchemaSpecs} from '../../base/specs';
 import {BoldSpecs, boldMarkName, headingNodeName} from '../../markdown/specs';
-import {YfmConfigsSpecs} from '../specs';
 
 import {YfmHeadingAttr, YfmHeadingSpecs} from './YfmHeadingSpecs';
 
@@ -17,11 +16,7 @@ const {
     serializer,
 } = new ExtensionsManager({
     extensions: (builder) =>
-        builder
-            .use(BaseSchemaSpecs, {})
-            .use(YfmConfigsSpecs, {attrs: {allowedAttributes: ['id']}})
-            .use(YfmHeadingSpecs, {})
-            .use(BoldSpecs),
+        builder.use(BaseSchemaSpecs, {}).use(YfmHeadingSpecs, {}).use(BoldSpecs),
 }).buildDeps();
 
 const {doc, b, p, h, h1, h2, h3, h4, h5, h6} = builders<
@@ -40,7 +35,7 @@ const {doc, b, p, h, h1, h2, h3, h4, h5, h6} = builders<
     h6: {nodeType: headingNodeName, [YfmHeadingAttr.Id]: '', [YfmHeadingAttr.Level]: 6},
 });
 
-const {same} = createMarkupChecker({parser, serializer});
+const {same, parse} = createMarkupChecker({parser, serializer});
 
 describe('Heading extension', () => {
     it('should parse h1', () => {
@@ -67,10 +62,24 @@ describe('Heading extension', () => {
         same('###### six', doc(h6('six')));
     });
 
-    it('should parse haeding wiht marks', () => {
+    it('should parse a heading with marks', () => {
         same(
             '## heading with **bold** {#heading-with-bold}',
             doc(h2({[YfmHeadingAttr.Id]: 'heading-with-bold'}, 'heading with ', b('bold'))),
+        );
+    });
+
+    it('should keep the space after bold in a heading with a custom id', () => {
+        same(
+            '## Open the **next** chapter {#chapter}',
+            doc(h2({[YfmHeadingAttr.Id]: 'chapter'}, 'Open the ', b('next'), ' chapter')),
+        );
+    });
+
+    it('should preserve a leading non-breaking space when removing a heading id', () => {
+        parse(
+            '## &#160;Before **bold** after {#id}',
+            doc(h2({[YfmHeadingAttr.Id]: 'id'}, '\u00a0Before ', b('bold'), ' after')),
         );
     });
 
@@ -105,60 +114,16 @@ describe('Heading extension', () => {
         );
     });
 
-    describe('without markdown-it-attrs', () => {
-        const {
-            schema,
-            markupParser: parser,
-            serializer,
-        } = new ExtensionsManager({
-            extensions: (builder) =>
-                builder
-                    .use(BaseSchemaSpecs, {})
-                    .use(BoldSpecs)
-                    .use(YfmConfigsSpecs, {disableAttrs: true})
-                    .use(YfmHeadingSpecs, {}),
-        }).buildDeps();
-        const {same} = createMarkupChecker({parser, serializer});
+    describe('custom heading IDs', () => {
+        // FIXME: Transform 5.0.1 leaves extra spaces when it removes a non-final heading ID.
+        it.fails.each([
+            ['# {#id} Title', '# Title {#id}'],
+            ['# a {#x} **b**', '# a **b** {#x}'],
+        ])('should preserve spacing across two saves of %s', (source, expected) => {
+            const first = serializer.serialize(parser.parse(source));
+            const second = serializer.serialize(parser.parse(first));
 
-        const {doc, b, p, h} = builders<
-            'doc' | 'b' | 'p' | 'h' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6',
-            'b'
-        >(schema, {
-            doc: {nodeType: BaseNode.Doc},
-            b: {markType: boldMarkName},
-            p: {nodeType: BaseNode.Paragraph},
-            h: {nodeType: headingNodeName},
-        });
-
-        it('should parse headings with id', () => {
-            const markup = dd`
-            # h1 {#one}
-
-            ## h2 {#two}
-
-            ### h3 {#three}
-
-            #### h4 {#four}
-
-            ##### h5 {#five}
-
-            ###### h6 {#six}
-
-            para
-            `.trim();
-
-            same(
-                markup,
-                doc(
-                    h({[YfmHeadingAttr.Level]: 1, [YfmHeadingAttr.Id]: 'one'}, 'h1'),
-                    h({[YfmHeadingAttr.Level]: 2, [YfmHeadingAttr.Id]: 'two'}, 'h2'),
-                    h({[YfmHeadingAttr.Level]: 3, [YfmHeadingAttr.Id]: 'three'}, 'h3'),
-                    h({[YfmHeadingAttr.Level]: 4, [YfmHeadingAttr.Id]: 'four'}, 'h4'),
-                    h({[YfmHeadingAttr.Level]: 5, [YfmHeadingAttr.Id]: 'five'}, 'h5'),
-                    h({[YfmHeadingAttr.Level]: 6, [YfmHeadingAttr.Id]: 'six'}, 'h6'),
-                    p('para'),
-                ),
-            );
+            expect([first, second]).toEqual([expected, expected]);
         });
 
         it('should parse id with dots', () => {

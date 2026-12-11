@@ -4,10 +4,10 @@ import {
     CELL_ALIGNMENTS,
     CELL_BACKGROUNDS,
     CSS_BACKGROUND_ALIASES,
-    type CellAlignment,
     type CellBackground,
     YfmTableAttr,
 } from './const';
+import {getCellAlignmentAxes, getLegacyCellAlignment} from './utils';
 
 export function getTableAttrs(dom: HTMLElement) {
     const attr = dom.getAttribute(YfmTableAttr.HeaderRows);
@@ -22,14 +22,39 @@ export function getTableAttrs(dom: HTMLElement) {
 
 export function getCellAttrs(dom: HTMLElement) {
     const cell = dom as HTMLTableCellElement;
+    const nativeAlign = cell.getAttribute(YfmTableAttr.CellAlign);
+    const native = getCellAlignmentAxes({
+        [YfmTableAttr.CellAlign]: isSupportedValue(nativeAlign, CELL_ALIGNMENTS)
+            ? nativeAlign
+            : null,
+        [YfmTableAttr.CellHAlign]: cell.getAttribute(YfmTableAttr.CellHAlign),
+        [YfmTableAttr.CellVAlign]: cell.getAttribute(YfmTableAttr.CellVAlign),
+    });
+    const legacy = [
+        cell.getAttribute('align')?.trim().toLowerCase(),
+        cell.getAttribute('cell-align')?.trim().toLowerCase(),
+        ...cell.classList,
+    ].find((value) => isSupportedValue(value ?? null, CELL_ALIGNMENTS));
+    const {halign, valign} = getCellAlignmentAxes(
+        {
+            [YfmTableAttr.CellHAlign]: native.halign ?? readHorizontalAlign(cell),
+            [YfmTableAttr.CellVAlign]: native.valign ?? readVerticalAlign(cell),
+        },
+        getLegacyCellAlignment(legacy),
+    );
     return {
         [YfmTableAttr.Colspan]: cell.hasAttribute(YfmTableAttr.Colspan)
             ? String(cell.colSpan)
             : null,
         [YfmTableAttr.Rowspan]: getRowSpan(cell),
-        [YfmTableAttr.CellAlign]: getCellAlign(cell),
+        [YfmTableAttr.CellHAlign]: halign ?? null,
+        [YfmTableAttr.CellVAlign]: valign ?? null,
         [YfmTableAttr.CellBg]: getCellBackground(cell),
     };
+}
+
+export function getCellBackgroundClass(bg: string | null | undefined) {
+    return bg && !/[\t\n\f\r ]/.test(bg) ? `cell-bg-${bg}` : null;
 }
 
 function getRowSpan(cell: HTMLTableCellElement): string | null {
@@ -44,25 +69,19 @@ function getRowSpan(cell: HTMLTableCellElement): string | null {
     return String(span === 0 ? remaining : Math.min(span, remaining));
 }
 
-function getCellAlign(dom: HTMLElement): CellAlignment | null {
-    const native = dom.getAttribute(YfmTableAttr.CellAlign);
-    if (isSupportedValue(native, CELL_ALIGNMENTS)) return native;
-
-    const horizontal = normalizeAlignment(
-        dom.style.textAlign || dom.getAttribute('align') || dom.getAttribute('cell-align'),
-    );
-    const vertical = normalizeAlignment(dom.style.verticalAlign || dom.getAttribute('valign'));
-    if (!horizontal && !vertical) return null;
-    if (isSupportedValue(horizontal, CELL_ALIGNMENTS)) return horizontal;
-    if (vertical === 'middle' && (!horizontal || horizontal === 'center'))
-        return 'cell-align-center';
-
-    const align = `cell-align-${vertical || 'top'}-${horizontal || 'left'}`;
-    return isSupportedValue(align, CELL_ALIGNMENTS) ? align : null;
+function readHorizontalAlign(cell: HTMLElement) {
+    const value =
+        cell.style.textAlign || cell.getAttribute('align') || cell.getAttribute('cell-align');
+    const align = value?.trim().toLowerCase();
+    if (align === 'left') return 'start';
+    if (align === 'right') return 'end';
+    return align ?? null;
 }
 
-function normalizeAlignment(value: string | null) {
-    return value?.trim().toLowerCase() ?? '';
+function readVerticalAlign(cell: HTMLElement) {
+    const value = cell.style.verticalAlign || cell.getAttribute('valign');
+    const align = value?.trim().toLowerCase();
+    return align === 'middle' ? 'center' : (align ?? null);
 }
 
 function getCellBackground(dom: HTMLElement): CellBackground | null {

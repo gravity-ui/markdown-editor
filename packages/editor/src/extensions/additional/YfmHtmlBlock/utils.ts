@@ -1,9 +1,5 @@
 // MAJOR: delete this file, use `htmlBlockDefaultSanitizer` from `@diplodoc/html-extension`
-import type {SanitizeOptions} from '@diplodoc/transform/lib/sanitize.js';
-
-import {getSanitize} from 'src/utils/getSanitize';
-
-const diplodocSanitize = getSanitize('YfmHtmlBlock');
+import {type SanitizeOptions, sanitize as diplodocSanitize} from '@diplodoc/transform/sanitize';
 
 // yfmHtmlBlock additional css properties white list
 const getYfmHtmlBlockWhiteList = () => {

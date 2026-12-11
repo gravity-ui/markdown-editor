@@ -1,8 +1,10 @@
-import {HelpMark, Hotkey, Icon, List, Popup, type PopupPlacement} from '@gravity-ui/uikit';
+import {HelpMark, Hotkey, Icon, Popup, type PopupPlacement} from '@gravity-ui/uikit';
+// TODO: migrate to List from '@gravity-ui/uikit'
+import {List} from '@gravity-ui/uikit/legacy';
+import isFunction from 'es-toolkit/compat/isFunction';
 
 import {cn} from '../../../classname';
 import {i18n} from '../../../i18n/suggest';
-import {isFunction} from '../../../lodash';
 import {ErrorLoggerBoundary} from '../../../react-utils/ErrorBoundary';
 import {PreviewTooltip} from '../../../toolbar/PreviewTooltip';
 import type {AutocompletePopupProps} from '../../../utils/autocomplete-popup';

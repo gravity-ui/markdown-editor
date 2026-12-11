@@ -1,4 +1,6 @@
-import {capitalize, isString} from '../../../lodash';
+import capitalize from 'es-toolkit/compat/capitalize';
+import isString from 'es-toolkit/compat/isString';
+
 import {type Logger2, globalLogger} from '../../../logger';
 
 import type {AutocompleteAction, AutocompleteHandler, AutocompleteItem} from './types';

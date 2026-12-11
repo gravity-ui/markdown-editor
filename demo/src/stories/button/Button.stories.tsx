@@ -1,4 +1,4 @@
-import {buttonViewColors} from '@gravity-ui/markdown-plugin-banner';
+import {bannerButtonLimit, buttonViewColors} from '@gravity-ui/markdown-plugin-banner';
 import type {Meta, StoryObj} from '@storybook/react';
 
 import {ButtonExample} from './Button';
@@ -10,38 +10,37 @@ export default {
 
 const capitalize = (value: string) => value[0].toUpperCase() + value.slice(1);
 
+const banners = (buttons: string[]) => {
+    const rows: string[] = [];
+    for (let start = 0; start < buttons.length; start += bannerButtonLimit) {
+        const row = buttons.slice(start, start + bannerButtonLimit).join(' ');
+        rows.push(`:::banner\n:::banner-actions\n${row}\n:::\n:::`);
+    }
+    return rows.join('\n\n');
+};
+
 const viewsAndColors = Object.entries(buttonViewColors)
     .map(([view, colors]) =>
         [
             `### ${capitalize(view)}`,
-            colors
-                .map(
+            banners(
+                colors.map(
                     (color) =>
                         `:button[${capitalize(color)}](https://example.com){view="${view}" color="${color}"}`,
-                )
-                .join(' '),
+                ),
+            ),
         ].join('\n\n'),
     )
     .join('\n\n');
 
+const links = banners([
+    ':button[With a link](https://example.com){view="action" color="blue"}',
+    ':button[In a new tab](https://example.com){view="normal" color="blue" target="_blank"}',
+    ':button[Without a link]{view="outline" color="blue"}',
+]);
+
 export const Button: StoryObj<typeof ButtonExample> = {
     args: {
-        initial: `
-## In a paragraph
-
-Press :button[Start](https://example.com/start){view="action" color="blue"} to begin, or read :button[the docs](https://example.com/docs){view="outline" color="gray"} first.
-
-## A row of buttons
-
-:button[Save](https://example.com/save){view="action" color="standard"} :button[Preview](https://example.com/preview){view="normal" color="gray"} :button[Share](https://example.com/share){view="outline" color="blue"} :button[Cancel](https://example.com/cancel){view="flat" color="standard"}
-
-## Views and colors
-
-${viewsAndColors}
-
-## With and without a link
-
-:button[With a link](https://example.com){view="action" color="blue"} :button[In a new tab](https://example.com){view="normal" color="blue" target="_blank"} :button[Without a link]{view="outline" color="blue"}
-`.trim(),
+        initial: `## Views and colors\n\n${viewsAndColors}\n\n## With and without a link\n\n${links}`,
     },
 };

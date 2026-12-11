@@ -1,3 +1,4 @@
+import range from 'es-toolkit/compat/range';
 import {closeHistory} from 'prosemirror-history';
 import type {Command, Transaction} from 'prosemirror-state';
 
@@ -5,7 +6,6 @@ import {getLoggerFromState} from '#core';
 import type {Node} from '#pm/model';
 import type {Decoration, EditorView, NodeView, NodeViewConstructor} from '#pm/view';
 import {getReactRendererFromState} from 'src/extensions/behavior/ReactRenderer';
-import {range} from 'src/lodash';
 import type {Logger2} from 'src/logger';
 import {ErrorLoggerBoundary} from 'src/react-utils';
 import {isTableCellSelectionDragging} from 'src/table-utils/cell-selection/plugin';
@@ -30,7 +30,6 @@ import './yfm-table-view.scss';
 type GetPos = () => number | undefined;
 type CellSelectionOptions = {
     cellSelectionEnabled: boolean;
-    cellBackgroundEnabled: boolean;
 };
 
 export const yfmTableView =
@@ -90,9 +89,7 @@ class YfmTableNewView implements NodeView {
                             selection={selection}
                             onOpen={this._onCellMenuOpen}
                             currentCellBg={currentCellBg}
-                            onCellBgChange={
-                                this._opts.cellBackgroundEnabled ? this._onCellBgChange : undefined
-                            }
+                            onCellBgChange={this._onCellBgChange}
                             onMergeCellsClick={
                                 mergeSelectedCells(this._view.state)
                                     ? this._onMergeCellsClick
@@ -236,17 +233,15 @@ class YfmTableNewView implements NodeView {
     private _onCellBgChange = (bg: string | null) =>
         this._runCellCommand(
             {event: 'selection-set-cell-bg', value: bg || 'no-color'},
-            (selection) => {
-                if (!this._opts.cellBackgroundEnabled) return false;
-                return setCellBg({
+            (selection) =>
+                setCellBg({
                     tablePos: selection.tablePos,
                     bg,
                     cells: selection.geometry.cellsInRect(selection.rect).map((cell) => ({
                         row: cell.rect.top,
                         col: cell.rect.left,
                     })),
-                });
-            },
+                }),
         );
 
     private _onMergeCellsClick = () =>

@@ -1,15 +1,15 @@
-import type {Options} from '@diplodoc/transform';
+import capitalize from 'es-toolkit/compat/capitalize';
+import type {LanguageFn} from 'highlight.js';
 import type {createLowlight} from 'lowlight' with {'resolution-mode': 'import'};
 
 import type {EditorState} from '#pm/state';
 import {Plugin, PluginKey} from '#pm/state';
 import type {EditorView} from '#pm/view';
-import {capitalize} from 'src/lodash';
 import {globalLogger} from 'src/logger';
 
 import {PlainTextLang} from '../const';
 
-export type HighlightLangMap = Options['highlightLangs'];
+export type HighlightLangMap = Record<string, LanguageFn>;
 
 export type Lowlight = ReturnType<typeof createLowlight>;
 export type LLRoot = ReturnType<Lowlight['highlight']>;

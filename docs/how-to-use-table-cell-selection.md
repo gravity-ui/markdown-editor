@@ -27,6 +27,8 @@ If the pasted cells form a rectangle, they stay selected, even in a separate tab
 
 For Markdown and YFM, source formatting after parsing overrides supported target properties; missing properties keep target values. New cells inherit formatting from the nearest original cell. New rows are data rows.
 
+On the first WYSIWYG save, legacy YFM cell alignment is written as `halign` and `valign`. Transform 5.0.1 ignores the old `bottom-center`, `middle-left`, `middle-center` and `middle-right` values. After saving, the viewer applies the alignment. For example, `align="bottom-center"` becomes `halign="center" valign="bottom"`.
+
 YFM keeps pasted blocks; Markdown joins inline content with spaces and keeps column alignment. New columns use the last column alignment. Unsupported formatting and custom metadata may be lost between table types. If content or growth is not supported, Paste tries a separate source table after the target, if the schema and parent allow it. Otherwise, the document stays unchanged. Separate tables prefer their source format.
 
 A cursor in a Markdown cell or a YFM cell with one paragraph also supports table paste. For example, pasting a 1×1 table with `x` at `ab|cd` replaces the whole cell with `x`. For a YFM cell with several blocks, select cells or touch every block with a text selection. In such cells, partial text selections keep ordinary paste. Code and mixed content also use ordinary paste.
@@ -56,6 +58,8 @@ The helper keeps source cell attributes for the same cell type and uses schema d
 
 Multiple sections, different header cell types and cell wrappers need a separate implementation. The underlying `tableMatrix` contract is internal, not a supported public API.
 
+For consumers upgrading to v16, the deep import `@gravity-ui/markdown-editor/_/extensions/yfm/YfmTable/matrix-html.js` no longer exports `mergeCellStyles`.
+
 ### Limits
 
 The helper requires a complete grid of at most 1,000,000 positions. YFM allows a colspan of at most 1,000 and at most 1,000,000 additional positions from spans. These limits apply to matrix clipboard operations and document geometry. Growth allows at most 10,000 new empty cells outside the pasted area.
@@ -70,11 +74,13 @@ The menu can clear cells, insert one row or column at the selection boundary, an
 
 **Merge cells** combines two or more selected cells within the header or within the body. The top-left cell keeps its background and alignment. It receives the content in row order, including lists and nested tables. A cell containing just one plain empty paragraph is skipped. The merged cell stays selected. The rectangle can span up to 1,000 columns and 65,534 rows. The menu hides Merge if the result exceeds the YFM geometry limit.
 
-**Split cells** divides each selected merged cell into single cells and selects the whole rectangle. Each part keeps its original cell's background and alignment. Only the top-left part keeps the content. Split can add up to 10,000 cells in total. The menu hides Split if a required attribute has no default value and new cells do not inherit it. Merge and split also work with the background palette disabled. Each action closes the menu and returns focus to the editor. Undo restores the previous cells and selection.
+**Split cells** divides each selected merged cell into single cells and selects the whole rectangle. Each part keeps its original cell's background and alignment. Only the top-left part keeps the content. Split can add up to 10,000 cells in total. The menu hides Split if a required attribute has no default value and new cells do not inherit it. Each action closes the menu and returns focus to the editor. Undo restores the previous cells and selection.
 
 For small edits, plugins can map decorations in neighboring cells and in text kept in its original cell. For large edits, including a split with many separate changes in a wide row, the editor can replace the range from the first changed row to the last in one step to limit memory use. Plugins may need to recreate decorations inside that range.
 
-Set `wysiwygConfig.extensionOptions.yfmTable.cellBackground` to `true` to include the background palette. Mixed backgrounds leave all samples unselected; **No color** is selected only when all selected cells have no background. Clearing cells preserves their attributes, including background and spans.
+The menu includes a background palette. Mixed backgrounds leave all samples unselected. **No color** is selected when all selected cells have no background. Clearing cells preserves their attributes, including background and spans.
+
+To show cell colors in rendered HTML, import `@gravity-ui/markdown-editor/styles/markdown.css` and wrap the content in an element with the `yfm` class. These styles use UIKit theme colors. You can also style the `cell-bg-*` classes in your application.
 
 After clearing cells or choosing a background, focus returns to the editor and cell selection stays. Inserting or removing rows and columns selects content in the resulting cell, or a nearby position if that content cannot be selected. Removing the whole table places the cursor nearby. Each change has its own Undo step; choosing the current color makes no change. Escape closes the menu and returns focus to the editor. Another Escape leaves cell selection.
 

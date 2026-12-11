@@ -1,10 +1,13 @@
+import type {EditorState} from 'prosemirror-state';
+
 import type {Action, ExtensionAuto} from '../../../../core';
+import {canStartInlineInsert} from '../../../../utils/schema';
 import {
     Autocomplete,
     type AutocompleteItem,
     openAutocomplete,
 } from '../../../behavior/Autocomplete';
-import type {EmojiSpecsOptions} from '../EmojiSpecs';
+import {EmojiConsts, type EmojiSpecsOptions} from '../EmojiSpecs';
 
 import {EmojiHandler} from './EmojiHandler';
 import {DecoClassName} from './const';
@@ -33,12 +36,15 @@ export const EmojiSuggest: ExtensionAuto<EmojiSpecsOptions> = (builder, {defs, s
     builder.context.get('autocomplete')!.add(item);
 
     builder.addAction(emojiSuggestActionName, () => {
+        const canOpen = (state: EditorState) =>
+            canStartInlineInsert(
+                state.selection,
+                EmojiConsts.nodeType(state.schema).create({[EmojiConsts.NodeAttrs.Markup]: ''}),
+            );
         return {
-            isEnable: (state) => {
-                return state.selection.empty;
-            },
-            run: (_s, _d, view, attrs?: EmojiSuggestActionAttrs) => {
-                return openAutocomplete(view, ':', attrs?.text);
+            isEnable: canOpen,
+            run: (state, _d, view, attrs?: EmojiSuggestActionAttrs) => {
+                if (canOpen(state)) openAutocomplete(view, ':', attrs?.text);
             },
         };
     });

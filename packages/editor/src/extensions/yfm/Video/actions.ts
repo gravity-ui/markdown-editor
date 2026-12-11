@@ -1,4 +1,7 @@
+import type {EditorState} from 'prosemirror-state';
+
 import type {ActionSpec} from '../../../core';
+import {canStartInlineInsert} from '../../../utils/schema';
 
 import {VideoAttr} from './VideoSpecs/const';
 import type {VideoService} from './VideoSpecs/md-video';
@@ -10,12 +13,16 @@ export type VideoActionAttrs = {
     url: string;
 };
 
+const canAddVideo = (state: EditorState) =>
+    canStartInlineInsert(
+        state.selection,
+        videoType(state.schema).create({[VideoAttr.Service]: '', [VideoAttr.VideoID]: ''}),
+    );
+
 export const addVideo: ActionSpec = {
-    isEnable(state) {
-        return state.selection.empty;
-    },
+    isEnable: canAddVideo,
     run(state, dispatch, _view, attrs: VideoActionAttrs) {
-        if (!state.selection.empty) return;
+        if (!canAddVideo(state)) return;
 
         if (!attrs || !attrs.service || !attrs.url) {
             return;

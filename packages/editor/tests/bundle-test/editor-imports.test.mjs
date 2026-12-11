@@ -14,8 +14,7 @@ const consumers = {
     esm: `
         export {
             MarkdownEditorProvider, MarkdownEditorView, MarkupCommands, MarkupHelpers,
-            mBoldItemData, markupToolbarConfigs, useMarkdownEditor, useMarkdownEditorContext,
-            wBoldItemData, wysiwygToolbarConfigs,
+            useMarkdownEditor, useMarkdownEditorContext,
         } from '@gravity-ui/markdown-editor';
         export {MarkdownEditorProvider as directProvider} from '@gravity-ui/markdown-editor/_/bundle/context.js';
         export {useMarkdownEditor as directHook} from '@gravity-ui/markdown-editor/_/bundle/useMarkdownEditor.js';
@@ -58,11 +57,7 @@ test('should support ESM and CommonJS editor imports', async (t) => {
         assert.ok(api.MarkdownEditorProvider);
         assert.ok(api.MarkupCommands);
         assert.ok(api.MarkupHelpers);
-        assert.ok(api.mBoldItemData);
-        assert.ok(api.wBoldItemData);
         assert.equal(api.useMarkdownEditor, api.directHook);
         assert.equal(api.MarkdownEditorProvider, api.directProvider);
-        assert.equal(api.markupToolbarConfigs.mBoldItemData, api.mBoldItemData);
-        assert.equal(api.wysiwygToolbarConfigs.wBoldItemData, api.wBoldItemData);
     }
 });

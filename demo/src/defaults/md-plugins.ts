@@ -1,32 +1,34 @@
+import {colorPlugin} from '@diplodoc/color-extension';
 import {transform as yfmCut} from '@diplodoc/cut-extension';
 import {transform as yfmFile} from '@diplodoc/file-extension';
 import {transform as foldingHeadings} from '@diplodoc/folding-headings-extension';
 import {transform as yfmHtmlBlock} from '@diplodoc/html-extension';
 import {transform as latex} from '@diplodoc/latex-extension';
 import {transform as mermaid} from '@diplodoc/mermaid-extension';
+import {createNotesPlugin} from '@diplodoc/notes-extension/plugin';
 import {transform as yfmPageConstructor} from '@diplodoc/page-constructor-extension/plugin/csr';
 import {transform as yfmTabs} from '@diplodoc/tabs-extension';
-import anchors from '@diplodoc/transform/lib/plugins/anchors';
-import checkbox from '@diplodoc/transform/lib/plugins/checkbox';
-import code from '@diplodoc/transform/lib/plugins/code';
-import deflist from '@diplodoc/transform/lib/plugins/deflist';
-import imsize from '@diplodoc/transform/lib/plugins/imsize';
-import meta from '@diplodoc/transform/lib/plugins/meta';
-import monospace from '@diplodoc/transform/lib/plugins/monospace';
-import notes from '@diplodoc/transform/lib/plugins/notes';
-import sup from '@diplodoc/transform/lib/plugins/sup';
-import yfmTable from '@diplodoc/transform/lib/plugins/table';
-import type {YfmTablePluginOptions} from '@diplodoc/transform/lib/plugins/table/types';
-import video from '@diplodoc/transform/lib/plugins/video';
+import type {ConfiguredPlugin} from '@diplodoc/transform/browser';
+import anchors from '@diplodoc/transform/plugins/anchors';
+import checkbox from '@diplodoc/transform/plugins/checkbox';
+import code from '@diplodoc/transform/plugins/code';
+import deflist from '@diplodoc/transform/plugins/deflist';
+import imsize from '@diplodoc/transform/plugins/imsize';
+import meta from '@diplodoc/transform/plugins/meta';
+import monospace from '@diplodoc/transform/plugins/monospace';
+import sup from '@diplodoc/transform/plugins/sup';
+import yfmTable from '@diplodoc/transform/plugins/table';
+import type {YfmTablePluginOptions} from '@diplodoc/transform/plugins/table/types';
+import video from '@diplodoc/transform/plugins/video';
 import {type RenderPreviewParams, colorClassName} from '@gravity-ui/markdown-editor';
 import {emojiDefs} from '@gravity-ui/markdown-editor/_/bundle/emoji.js';
-import color from '@gravity-ui/markdown-editor/markdown-it/color';
 import {bare as emoji} from '@gravity-ui/markdown-editor/markdown-it/emoji';
 import ins from '@gravity-ui/markdown-editor/markdown-it/ins';
 import mark from '@gravity-ui/markdown-editor/markdown-it/mark';
 import sub from '@gravity-ui/markdown-editor/markdown-it/sub';
 import {bannerPlugin, buttonPlugin} from '@gravity-ui/markdown-plugin-banner';
-import type {PluginWithParams} from 'markdown-it/lib';
+
+import {lineNumbersPlugin} from '../utils/line-numbers';
 
 export const LATEX_RUNTIME = 'extension:latex';
 export const MERMAID_RUNTIME = 'extension:mermaid';
@@ -35,80 +37,117 @@ export const PAGE_CONSTRUCTOR_RUNTIME = 'extension:page-constructor';
 
 export type GetPluginsOptions = {
     directiveSyntax?: RenderPreviewParams['directiveSyntax'];
+    fuzzyLink?: boolean;
+    urlAuth?: boolean;
 } & Pick<
     YfmTablePluginOptions,
     'table_ignoreSplittersInBlockMath' | 'table_ignoreSplittersInInlineMath'
 >;
 
-export function getPlugins({
-    directiveSyntax,
-    ...options
-}: GetPluginsOptions = {}): markdownit.PluginWithParams[] {
-    const defaultPlugins: PluginWithParams[] = [
-        anchors,
-        code,
-        yfmCut({
-            bundle: false,
-            directiveSyntax: directiveSyntax?.mdPluginValueFor('yfmCut'),
-        }),
-        deflist,
-        yfmFile({
-            bundle: false,
-            directiveSyntax: directiveSyntax?.mdPluginValueFor('yfmFile'),
-        }),
-        (md) => md.use(imsize, {enableInlineStyling: true}),
-        meta,
-        monospace,
-        notes,
-        sup,
-        yfmTabs({
-            bundle: false,
-            features: {
-                enabledVariants: {
-                    regular: true,
-                    radio: true,
-                    dropdown: false,
-                    accordion: false,
-                },
-            },
-        }),
-        video,
-        (md, opts) =>
-            yfmTable(md, {
-                ...opts,
-                table_ignoreSplittersInBlockCode: true,
-                table_ignoreSplittersInInlineCode: true,
-                table_ignoreSplittersInBlockMath: options.table_ignoreSplittersInBlockMath,
-                table_ignoreSplittersInInlineMath: options.table_ignoreSplittersInInlineMath,
+const notes = createNotesPlugin();
+
+export function getPlugins(
+    {directiveSyntax, fuzzyLink = true, urlAuth = true, ...options}: GetPluginsOptions = {},
+    extraPlugins: readonly ConfiguredPlugin[] = [],
+): ConfiguredPlugin[] {
+    return [
+        {
+            id: 'yfm-anchors',
+            plugin: (md, opts) => anchors(md, {...opts, transformLink: (url) => url}),
+        },
+        {id: 'yfm-code', plugin: code},
+        {
+            id: 'yfm-cut',
+            plugin: yfmCut({
+                bundle: false,
+                directiveSyntax: directiveSyntax?.mdPluginValueFor('yfmCut'),
             }),
-    ];
-    const extendedPlugins = defaultPlugins.concat(
-        bannerPlugin,
-        buttonPlugin,
-        (md) => md.use(emoji, {defs: emojiDefs}),
-        checkbox,
-        (md) => md.use(color, {escape: true, defaultClassName: colorClassName}),
-        ins,
-        latex({bundle: false, validate: false, runtime: LATEX_RUNTIME}),
-        mark,
-        mermaid({bundle: false, runtime: MERMAID_RUNTIME}),
-        yfmPageConstructor({bundle: false, runtime: PAGE_CONSTRUCTOR_RUNTIME}),
-        sub,
-        yfmHtmlBlock({
-            bundle: false,
-            runtimeJsPath: YFM_HTML_BLOCK_RUNTIME,
-            head: `
+        },
+        {id: 'yfm-deflist', plugin: deflist},
+        {
+            id: 'yfm-file',
+            plugin: yfmFile({
+                bundle: false,
+                directiveSyntax: directiveSyntax?.mdPluginValueFor('yfmFile'),
+            }),
+        },
+        {id: 'yfm-imsize', plugin: (md) => md.use(imsize, {enableInlineStyling: true})},
+        {id: 'yfm-meta', plugin: meta},
+        {id: 'yfm-monospace', plugin: monospace},
+        {id: 'yfm-notes', plugin: (md, opts) => notes(md, {...opts, notesAutotitle: false})},
+        {id: 'yfm-sup', plugin: sup},
+        {
+            id: 'yfm-tabs',
+            plugin: yfmTabs({
+                bundle: false,
+                features: {
+                    enabledVariants: {
+                        regular: true,
+                        radio: true,
+                        dropdown: false,
+                        accordion: false,
+                    },
+                },
+            }),
+        },
+        {id: 'yfm-video', plugin: video},
+        {
+            id: 'yfm-table',
+            plugin: (md, opts) => yfmTable(md, {...opts, ...options}),
+        },
+        {id: 'banner', plugin: bannerPlugin},
+        {id: 'button', plugin: buttonPlugin},
+        {id: 'emoji', plugin: (md) => md.use(emoji, {defs: emojiDefs})},
+        {id: 'checkbox', plugin: checkbox},
+        {
+            id: 'color',
+            plugin: (md) =>
+                md.use(colorPlugin, {
+                    escape: true,
+                    inline: false,
+                    defaultClassName: colorClassName,
+                }),
+        },
+        {id: 'ins', plugin: ins},
+        {
+            id: 'latex',
+            plugin: (md) =>
+                md.use(latex({bundle: false, validate: false, runtime: LATEX_RUNTIME}), {
+                    output: '',
+                }),
+        },
+        {id: 'mark', plugin: mark},
+        {
+            id: 'mermaid',
+            plugin: (md) =>
+                md.use(mermaid({bundle: false, runtime: MERMAID_RUNTIME}), {output: ''}),
+        },
+        {
+            id: 'page-constructor',
+            plugin: yfmPageConstructor({bundle: false, runtime: PAGE_CONSTRUCTOR_RUNTIME}),
+        },
+        {id: 'sub', plugin: sub},
+        {
+            id: 'html',
+            plugin: yfmHtmlBlock({
+                bundle: false,
+                // The runtime reads the iframe document to resize it and follow anchors.
+                sandbox: 'allow-same-origin',
+                runtimeJsPath: YFM_HTML_BLOCK_RUNTIME,
+                head: `
                         <base target="_blank" />
                         <style>
                             html, body {
                                 margin: 0;
                                 padding: 0;
                             }
-                        </style
+                        </style>
                     `,
-        }),
-        foldingHeadings({bundle: false}),
-    );
-
-    return extendedPlugins;
+            }),
+        },
+        {id: 'folding-headings', plugin: foldingHeadings({bundle: false})},
+        ...extraPlugins,
+        {id: 'line-numbers', plugin: lineNumbersPlugin},
+        {id: 'linkify-options', plugin: (md) => md.linkify.set({fuzzyLink, urlAuth})},
+    ];
 }

@@ -1,8 +1,6 @@
-import {type RefObject, useEffect, useState} from 'react';
+import {type RefObject, useEffect, useRef, useState} from 'react';
 
-import throttle from 'lodash/throttle';
-
-import {useBooleanState} from './hooks';
+import {throttleMouseMove} from 'src/utils/throttle-mouse-move';
 
 export type ResizeDirection = 'left' | 'right';
 
@@ -29,12 +27,14 @@ export const useNodeResizing = ({
     threshold = THRESHOLD,
     minWidth = MIN_WIDTH,
 }: UseNodeResizingArgs) => {
-    const state = useBooleanState(false);
-    const [resizing, , , toggleResizing] = state;
+    const [resizing, setResizing] = useState(false);
+    const cancelResize = useRef<() => void>();
     const [initialWidth, setInitialWidth] = useState(width);
     const [initialHeight, setInitialHeight] = useState(height);
     const [currentWidth, setCurrentWidth] = useState(width);
     const [currentHeight, setCurrentHeight] = useState(height);
+
+    useEffect(() => () => cancelResize.current?.(), []);
 
     // The dimensions specified as arguments take primacy over
     // the dimensions detected during the mouse movement.
@@ -58,59 +58,67 @@ export const useNodeResizing = ({
         if (!element) {
             throw new Error('Reference element not found!');
         }
+        cancelResize.current?.();
         const startX = event.pageX;
-        const startWidth = element.getBoundingClientRect().width || 0;
-        const startHeight = element.getBoundingClientRect().height || 0;
+        const {width: startWidth, height: startHeight} = element.getBoundingClientRect();
 
-        let animationFrameId: number;
-        const handleMouseMove = throttle((event: MouseEvent) => {
-            if (animationFrameId) {
-                cancelAnimationFrame(animationFrameId);
-            }
+        let lastWidth: number | undefined;
+        let animationFrameId: number | undefined;
+        const handleMouseMove = throttleMouseMove(
+            (move) => {
+                if (animationFrameId !== undefined) cancelAnimationFrame(animationFrameId);
+                animationFrameId = requestAnimationFrame(() => resizeAt(move.pageX));
+            },
+            delay,
+            {leading: true},
+        );
 
-            animationFrameId = requestAnimationFrame(() => {
-                const currentX = event.pageX;
-                const diffX = currentX - startX;
-
-                const newWidthByDirection =
-                    direction === 'right' ? startWidth + diffX : startWidth - diffX;
-
-                if (Math.abs(newWidthByDirection - startWidth) >= threshold) {
-                    const newWidth =
-                        newWidthByDirection >= minWidth ? newWidthByDirection : minWidth;
-                    const newHeight = (startHeight / startWidth) * newWidth;
-
-                    setCurrentWidth(newWidth);
-                    setCurrentHeight(newHeight);
-
-                    // If neither width nor height are provided, the width is set automatically.
-                    const shouldSetWidth =
-                        !initialWidth &&
-                        initialWidth !== 0 &&
-                        !(initialWidth === null && initialHeight === null);
-                    const shouldSetHeight = !initialHeight && initialHeight !== 0;
-
-                    onResize?.({
-                        width: shouldSetWidth ? undefined : newWidth,
-                        height: shouldSetHeight ? undefined : newHeight,
-                    });
-                }
-            });
-        }, delay);
-
-        const handleMouseUp = () => {
-            document.removeEventListener('mousemove', handleMouseMove);
-            document.removeEventListener('mouseup', handleMouseUp);
-            toggleResizing();
-
-            if (animationFrameId) {
-                cancelAnimationFrame(animationFrameId);
-            }
-        };
-
+        cancelResize.current = cleanup;
         document.addEventListener('mousemove', handleMouseMove);
         document.addEventListener('mouseup', handleMouseUp);
-        toggleResizing();
+        setResizing(true);
+
+        function handleMouseUp(release: MouseEvent) {
+            cleanup();
+            setResizing(false);
+            resizeAt(release.pageX);
+        }
+
+        function cleanup() {
+            document.removeEventListener('mousemove', handleMouseMove);
+            document.removeEventListener('mouseup', handleMouseUp);
+            handleMouseMove.cancel();
+            if (animationFrameId !== undefined) cancelAnimationFrame(animationFrameId);
+            cancelResize.current = undefined;
+        }
+
+        function resizeAt(pageX: number) {
+            const diffX = pageX - startX;
+            if (Math.abs(diffX) < threshold) return;
+
+            const newWidth = Math.max(
+                minWidth,
+                direction === 'right' ? startWidth + diffX : startWidth - diffX,
+            );
+            if (newWidth === lastWidth) return;
+            lastWidth = newWidth;
+            const newHeight = (startHeight / startWidth) * newWidth;
+
+            setCurrentWidth(newWidth);
+            setCurrentHeight(newHeight);
+
+            // If neither width nor height are provided, the width is set automatically.
+            const shouldSetWidth =
+                !initialWidth &&
+                initialWidth !== 0 &&
+                !(initialWidth === null && initialHeight === null);
+            const shouldSetHeight = !initialHeight && initialHeight !== 0;
+
+            onResize?.({
+                width: shouldSetWidth ? undefined : newWidth,
+                height: shouldSetHeight ? undefined : newHeight,
+            });
+        }
     };
 
     return {

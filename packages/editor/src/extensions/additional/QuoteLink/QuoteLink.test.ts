@@ -1,10 +1,10 @@
 import {builders} from 'prosemirror-test-builder';
 import dd from 'ts-dedent';
-import {describe, it} from 'vitest';
+import {describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
 import {BlockquoteSpecs} from 'src/extensions/markdown/Blockquote/BlockquoteSpecs';
-import {YfmConfigsSpecs} from 'src/extensions/yfm/YfmConfigs/YfmConfigsSpecs';
+import {LinkSpecs} from 'src/extensions/markdown/Link/LinkSpecs';
 
 import {parseDOM} from '../../../../tests/parse-dom';
 import {createMarkupChecker} from '../../../../tests/sameMarkup';
@@ -18,11 +18,7 @@ const {
     serializer,
 } = new ExtensionsManager({
     extensions: (builder) =>
-        builder
-            .use(BaseSchemaSpecs, {})
-            .use(YfmConfigsSpecs, {attrs: {allowedAttributes: ['data-quotelink', 'data-content']}})
-            .use(BlockquoteSpecs)
-            .use(QuoteLinkSpecs),
+        builder.use(BaseSchemaSpecs, {}).use(BlockquoteSpecs).use(LinkSpecs).use(QuoteLinkSpecs),
 }).buildDeps();
 
 const {doc, p, quoteLink} = builders<'doc' | 'p' | 'quoteLink'>(schema, {
@@ -38,6 +34,14 @@ const {doc, p, quoteLink} = builders<'doc' | 'p' | 'quoteLink'>(schema, {
 const {same} = createMarkupChecker({parser, serializer});
 
 describe('QuoteLink extension', () => {
+    it('should preserve literal attributes after a regular link in a blockquote', () => {
+        const parsed = parser.parse('> [Docs](url){#anchor} after', {});
+        const saved = serializer.serialize(parsed);
+
+        expect(parsed.textContent).toBe('Docs{#anchor} after');
+        expect(parser.parse(saved, {})).toMatchNode(parsed);
+    });
+
     it('should parse a quote link', () =>
         same(
             dd`

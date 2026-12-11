@@ -6,8 +6,8 @@ To integrate the HTML extensions in your editor, you will use the specified vers
 
 First to integrate this extension, you need to use the following versions of the packages:
 
-- @gravity-ui/markdown-editor version 15.48.0 or higher
-- @diplodoc/html-extension version 1.2.7 or higher
+- `@gravity-ui/markdown-editor@^16`
+- `@diplodoc/html-extension@^3.0.1`
 
 ## Usage
 
@@ -16,8 +16,8 @@ First to integrate this extension, you need to use the following versions of the
 First, ensure that you have all the necessary packages installed. You can use npm or yarn to add them to your project:
 
 ```bash
-npm install @gravity-ui/markdown-editor@^15.48.0
-npm install @diplodoc/html-extension@^1.2.7
+npm install @gravity-ui/markdown-editor@^16
+npm install @diplodoc/html-extension@^3.0.1
 ```
 
 

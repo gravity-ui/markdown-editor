@@ -12,6 +12,8 @@ export type PlaygroundMiniProps = Pick<
     | 'breaks'
     | 'allowHTML'
     | 'linkify'
+    | 'fuzzyLink'
+    | 'urlAuth'
     | 'linkifyTlds'
     | 'sanitizeHtml'
     | 'prepareRawMarkup'
@@ -29,7 +31,6 @@ export type PlaygroundMiniProps = Pick<
     | 'onChangeSplitModeEnabled'
     | 'directiveSyntax'
     | 'disabledHTMLBlockModes'
-    | 'disableMarkdownItAttrs'
     | 'storyAdditionalControls'
 > & {withDefaultInitialContent?: boolean};
 

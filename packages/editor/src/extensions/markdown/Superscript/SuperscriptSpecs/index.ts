@@ -1,5 +1,4 @@
-import {log} from '@diplodoc/transform/lib/log.js';
-import sup from '@diplodoc/transform/lib/plugins/sup.js';
+import sup from '@diplodoc/transform/plugins/sup';
 
 import type {ExtensionAuto} from '#core';
 import {markTypeFactory} from 'src/utils/schema';
@@ -9,7 +8,7 @@ export const superscriptType = markTypeFactory(superscriptMarkName);
 
 export const SuperscriptSpecs: ExtensionAuto = (builder) => {
     builder
-        .configureMd((md) => md.use(sup, {log}))
+        .configureMd((md) => md.use(sup))
         .addMarkSpec(superscriptMarkName, () => ({
             excludes: '_',
             parseDOM: [{tag: 'sup'}],

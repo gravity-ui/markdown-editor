@@ -22,7 +22,6 @@ import {getCellAttrs, getTableAttrs} from './YfmTableSpecs/dom';
 import {createYfmTableGeometry, hasSupportedYfmTableSize, readYfmSpan} from './geometry';
 import {
     countYfmHeaderRows,
-    mergeCellStyles,
     normalizeYfmCellAttrs,
     serializeYfmCell,
     writeYfmCellAttrs,
@@ -58,7 +57,8 @@ function readSlice(slice: Slice): MatrixSliceResult {
         table?.type.name !== YfmTableNode.Table
     )
         return null;
-    const source = repairTable(table);
+    const repaired = repairTableNode(table);
+    const source = repaired && fitRows(repaired);
     return source && yfmTableMatrix.read(source.table) ? source : 'invalid';
 }
 
@@ -68,15 +68,15 @@ function createCellSpec(schema: Schema, input: TableMatrixCellInput) {
     const native = input.origin.table.type === schema.nodes[YfmTableNode.Table];
     const attrs = native ? normalizeYfmCellAttrs(input.source.node) : getCellAttrs(input.html);
     if (input.target) {
-        const target = document.createElement('td');
-        writeYfmCellAttrs(target, input.target.cell);
-        const source = native ? document.createElement('td') : input.html;
-        if (native) writeYfmCellAttrs(source, input.source.node);
-        const merged = getCellAttrs(mergeCellStyles(target, source));
-        attrs[YfmTableAttr.CellAlign] =
-            merged[YfmTableAttr.CellAlign] ?? attrs[YfmTableAttr.CellAlign];
+        const target = readNativeCellFormatting(input.target.cell);
+        const source = native ? readNativeCellFormatting(input.source.node) : attrs;
+        attrs[YfmTableAttr.CellHAlign] =
+            source[YfmTableAttr.CellHAlign] ?? target[YfmTableAttr.CellHAlign];
+        attrs[YfmTableAttr.CellVAlign] =
+            source[YfmTableAttr.CellVAlign] ?? target[YfmTableAttr.CellVAlign];
         attrs[YfmTableAttr.CellBg] =
-            merged[YfmTableAttr.CellBg] ??
+            source[YfmTableAttr.CellBg] ??
+            target[YfmTableAttr.CellBg] ??
             normalizeYfmCellAttrs(input.target.cell)[YfmTableAttr.CellBg];
     }
     const {rect} = input;
@@ -95,6 +95,12 @@ function createCellSpec(schema: Schema, input: TableMatrixCellInput) {
         },
         marks: native ? input.source.node.marks : undefined,
     };
+}
+
+function readNativeCellFormatting(node: Node) {
+    const cell = document.createElement('td');
+    writeYfmCellAttrs(cell, node);
+    return getCellAttrs(cell);
 }
 
 function buildTable(schema: Schema, {rows, origin}: TableBuildInput): TableMatrixSnapshot | null {
@@ -128,7 +134,7 @@ function spanAttribute(span: number, original: unknown): unknown {
     return span > 1 ? String(span) : null;
 }
 
-function repairTable(node: Node): TableMatrixSource | null {
+function repairTableNode(node: Node): Node | null {
     if (node.childCount !== 1) return null;
     const body = node.child(0);
     if (body.type.name !== YfmTableNode.Body || !body.childCount) return null;
@@ -139,9 +145,9 @@ function repairTable(node: Node): TableMatrixSource | null {
         Math.min(repaired.childCount, Math.floor(Number(node.attrs[YfmTableAttr.HeaderRows])) || 0),
     );
     if (headerRows === node.attrs[YfmTableAttr.HeaderRows])
-        return fitRows(repaired === body ? node : node.copy(Fragment.from(repaired)));
+        return repaired === body ? node : node.copy(Fragment.from(repaired));
     const attrs = {...node.attrs, [YfmTableAttr.HeaderRows]: headerRows};
-    return fitRows(node.type.create(attrs, repaired, node.marks));
+    return node.type.create(attrs, repaired, node.marks);
 }
 
 function fitRows(original: Node): TableMatrixSource | null {
@@ -193,7 +199,19 @@ function fitRows(original: Node): TableMatrixSource | null {
 
 function repairTableContent(original: Node): Node | null {
     let node = original;
-    if (node.type.name === YfmTableNode.Table) return repairTable(node)?.table ?? null;
+    if (node.type.name === YfmTableNode.Table) {
+        const repaired = repairTableNode(node);
+        if (!repaired) return null;
+        const matrix = fitRows(repaired);
+        if (matrix) return matrix.table;
+        try {
+            // The outer grid can keep this table as cell content.
+            repaired.check();
+            return repaired;
+        } catch {
+            return null;
+        }
+    }
     if (node.type.name === YfmTableNode.Cell) {
         const bg = node.attrs[YfmTableAttr.CellBg];
         const attrs =

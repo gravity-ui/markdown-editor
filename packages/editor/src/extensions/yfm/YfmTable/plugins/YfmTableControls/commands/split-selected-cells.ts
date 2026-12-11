@@ -11,7 +11,12 @@ import {YfmTableAttr, YfmTableNode} from '../../../YfmTableSpecs/const';
 import {applyRowChanges, rowOffsetAt} from './table-result';
 
 const MAX_ADDED_CELLS = 10_000;
-const INHERITED_CELL_ATTRS = new Set<string>([YfmTableAttr.CellBg, YfmTableAttr.CellAlign]);
+const INHERITED_CELL_ATTRS = new Set<string>([
+    YfmTableAttr.CellBg,
+    YfmTableAttr.CellAlign,
+    YfmTableAttr.CellHAlign,
+    YfmTableAttr.CellVAlign,
+]);
 
 export const splitSelectedCells: Command = (state, dispatch) => {
     const {selection} = state;

@@ -1,24 +1,25 @@
-import '@diplodoc/transform/dist/js/base.js';
-import '@diplodoc/transform/dist/js/_yfm-only.js'; // eslint-disable-line import/order
+import '@diplodoc/transform/runtime/base';
+import '@diplodoc/transform/runtime/yfm-only';
 import {Plugin} from 'prosemirror-state';
 
 import type {ExtensionAuto} from '#core';
 import {type YfmMods, b} from 'src/view/components/YfmHtml/YfmStaticView';
 
-import {YfmConfigsSpecs, type YfmConfigsSpecsOptions} from './YfmConfigsSpecs';
+import {YfmConfigsSpecs} from './YfmConfigsSpecs';
 
+/* eslint-disable import/order -- Load the Transform base, then YFM styles, then editor overrides. */
 import '@diplodoc/transform/dist/css/base.css';
-import '@diplodoc/transform/dist/css/_yfm-only.css'; // eslint-disable-line import/order
-import './yfm.scss'; // eslint-disable-line import/order
+import '@diplodoc/transform/dist/css/_yfm-only.css';
+import './yfm.scss';
+/* eslint-enable import/order */
 
-export type YfmConfigsOptions = YfmConfigsSpecsOptions & {
+export type YfmConfigsOptions = {
     mods?: YfmMods;
     mix?: string;
 };
 
 export const YfmConfigs: ExtensionAuto<YfmConfigsOptions> = (builder, opts) => {
-    // apply md-it-attrs plugin and ignore yfm lint token
-    builder.use(YfmConfigsSpecs, opts);
+    builder.use(YfmConfigsSpecs, {});
 
     const {mix} = opts;
     const mods = {...opts.mods};

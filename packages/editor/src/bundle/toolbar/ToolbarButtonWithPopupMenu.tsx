@@ -6,16 +6,16 @@ import {
     Button,
     Icon,
     type IconProps,
-    Menu,
     Popup,
     type PopupProps,
 } from '@gravity-ui/uikit';
+// TODO: migrate to Menu from '@gravity-ui/uikit'
+import {Menu} from '@gravity-ui/uikit/legacy';
 
 import {LAYOUT} from 'src/common/layout';
 
 import {cn} from '../../classname';
 import type {Action} from '../../core';
-import {groupBy, isFunction} from '../../lodash';
 import {useTargetZIndex} from '../../react-utils';
 import {useBooleanState, useElementState} from '../../react-utils/hooks';
 import {type ToolbarBaseProps, type ToolbarIconData, ToolbarTooltipDelay} from '../../toolbar';
@@ -67,14 +67,14 @@ export const ToolbarButtonWithPopupMenu: React.FC<ToolbarButtonWithPopupMenuProp
     const [anchorElement, setAnchorElement] = useElementState();
     const [open, , hide, toggleOpen] = useBooleanState(false);
     const zIndex = useTargetZIndex(LAYOUT.STICKY_TOOLBAR);
-    const groups = useMemo(
-        () =>
-            groupBy(
-                menuItems.map((i) => ({...i, group: i.group || ''})),
-                'group',
-            ),
-        [menuItems],
-    );
+    const groups = useMemo(() => {
+        const groupsByLabel: Record<string, MenuItem[]> = Object.create(null);
+        for (const item of menuItems) {
+            const label = item.group || '';
+            (groupsByLabel[label] ??= []).push(item);
+        }
+        return groupsByLabel;
+    }, [menuItems]);
 
     const someActive = menuItems.some(
         (item) => !item.ignoreActive && item.action.isActive() === true,
@@ -97,7 +97,7 @@ export const ToolbarButtonWithPopupMenu: React.FC<ToolbarButtonWithPopupMenuProp
               ] as const)
             : ([someActive || popupOpen ? 'normal' : 'flat', someActive] as const);
 
-    const textTitle = isFunction(title) ? title() : title;
+    const textTitle = typeof title === 'function' ? title() : title;
 
     return (
         <>

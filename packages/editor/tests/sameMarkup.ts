@@ -7,13 +7,16 @@ import type {Parser, Serializer} from '../src/core';
 export function createMarkupChecker({
     parser,
     serializer,
+    markdownEnv,
 }: {
     parser: Parser;
     serializer: Serializer;
+    markdownEnv?: object;
 }) {
     function parse(text: string, doc: Node, {json}: {json?: boolean} = {}) {
-        if (json) expect(parser.parse(text)).toMatchNodeJson(doc);
-        else expect(parser.parse(text)).toMatchNode(doc);
+        const parsed = parser.parse(text, {...markdownEnv});
+        if (json) expect(parsed).toMatchNodeJson(doc);
+        else expect(parsed).toMatchNode(doc);
     }
 
     function serialize(doc: Node, text: string) {

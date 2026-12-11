@@ -1,4 +1,4 @@
-import type {SelectOption, SelectOptionGroup} from '@gravity-ui/uikit';
+import type {SelectOptionGroupProps, SelectOptionProps, SelectProps} from '@gravity-ui/uikit';
 import type {Node} from 'prosemirror-model';
 import type {EditorView} from 'prosemirror-view';
 
@@ -13,7 +13,9 @@ import {TooltipButton} from './TooltipSelect';
 /** @deprecated */
 interface TooltipSelectOptions extends BaseTooltipPluginOptions {
     buttonText?: (node: Node) => string;
-    items?: SelectOption[] | SelectOptionGroup[];
+    items?: SelectOptionProps[] | SelectOptionGroupProps[];
+    /** Search text. Defaults to the first string or number in content or children, then to value. */
+    getOptionText?: SelectProps['getOptionText'];
     buildAttrs: (selectedValue: string) => Record<string, string>;
     withSearch?: boolean;
     disableHideOnBlur?: boolean;
@@ -22,7 +24,8 @@ interface TooltipSelectOptions extends BaseTooltipPluginOptions {
 /** @deprecated */
 export class TooltipSelectPluginView extends BaseTooltipPluginView {
     private buttonText?: (node: Node) => string;
-    private items?: SelectOption[] | SelectOptionGroup[];
+    private items?: SelectOptionProps[] | SelectOptionGroupProps[];
+    private getOptionText?: SelectProps['getOptionText'];
     private buildAttrs: (selectedValue: string) => Record<string, string>;
     private withSearch: boolean;
     private enableHideOnBlur?: boolean;
@@ -32,6 +35,7 @@ export class TooltipSelectPluginView extends BaseTooltipPluginView {
 
         this.buttonText = options.buttonText;
         this.items = options.items;
+        this.getOptionText = options.getOptionText;
         this.buildAttrs = options.buildAttrs;
         this.withSearch = options.withSearch ?? true;
         this.enableHideOnBlur = options.disableHideOnBlur !== true;
@@ -52,6 +56,7 @@ export class TooltipSelectPluginView extends BaseTooltipPluginView {
                 domRef={currentNode.dom}
                 buttonTitle={this.buttonText?.(currentNode.node)}
                 items={this.items}
+                getOptionText={this.getOptionText}
                 onUpdate={(v) => this.changeAttrsCb(this.buildAttrs(v), {setFocus: true})}
                 withSearch={this.withSearch}
                 onOutsideClick={this.onOutsideClick}

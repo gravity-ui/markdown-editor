@@ -1,12 +1,16 @@
 import {builders} from 'prosemirror-test-builder';
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, onTestFinished} from 'vitest';
+
+import {configure, getConfig} from 'src/configure';
+import {ExtensionsManager} from 'src/core';
+import {ReactRenderStorage} from 'src/modules/react-renderer';
 
 import {createMarkupChecker} from '../../../../tests/sameMarkup';
-import {ExtensionsManager} from '../../../core';
 import {BaseNode, BaseSchemaSpecs} from '../../base/specs';
 
 import {MathNode, MathSpecs} from './MathSpecs';
 import {isLatexMode, parseLatexFormulas} from './utils';
+import {MathInlineNodeView} from './view-and-edit';
 
 const {
     schema,
@@ -48,6 +52,42 @@ describe('Math extension', () => {
 `.trim();
         same(`$$${formula}$$\n\n`, doc(mathB(formula)));
     });
+
+    it.each([
+        {lang: 'en', previousLang: 'ru', label: '(error)'},
+        {lang: 'ru', previousLang: 'en', label: '(ошибка)'},
+    ] as const)(
+        'should render a formula error in the current $lang language and preserve its source',
+        async ({lang, previousLang, label}) => {
+            const initialLang = getConfig().lang;
+            const initialCallbacks = window.latexJsonp;
+            onTestFinished(() => {
+                window.latexJsonp = initialCallbacks;
+                configure({lang: initialLang ?? 'en'});
+                configure({lang: initialLang});
+            });
+            configure({lang: previousLang});
+            window.latexJsonp = [];
+
+            const content = String.raw`\unknowncommand{$t{missing-key}} <x>`;
+            const error = new Error('KaTeX parse diagnostic');
+            const node = schema.nodes[MathNode.Inline].create(null, schema.text(content));
+            const view = new MathInlineNodeView(node, {
+                reactRenderer: new ReactRenderStorage(),
+                loadRuntimeScript: () => {},
+            });
+            onTestFinished(() => view.destroy());
+
+            const rendering = window.latexJsonp[0]({run: () => Promise.reject(error)});
+            configure({lang});
+            await rendering;
+
+            const errorElement = view.dom.querySelector<HTMLElement>('.math-error');
+            expect(errorElement?.innerText).toBe(`${label} ${content}`);
+            expect(errorElement?.title).toBe(String(error));
+            expect(errorElement?.children).toHaveLength(0);
+        },
+    );
 });
 
 describe('latex-paste-plugin utilities', () => {

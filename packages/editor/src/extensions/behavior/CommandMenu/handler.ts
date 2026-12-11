@@ -1,8 +1,8 @@
+import isFunction from 'es-toolkit/compat/isFunction';
 import type {EditorState} from 'prosemirror-state';
 import type {EditorView} from 'prosemirror-view';
 
 import type {ActionStorage} from '../../../core';
-import {isFunction} from '../../../lodash';
 import {type Logger2, globalLogger} from '../../../logger';
 import type {RendererItem} from '../../../modules/react-renderer';
 import {AutocompletePopupCloser} from '../../../utils/autocomplete-popup';

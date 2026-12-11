@@ -1,4 +1,4 @@
-import type Token from 'markdown-it/lib/token';
+import type {Token} from 'markdown-it';
 
 import type {ExtensionAuto, ParserToken} from '#core';
 
@@ -34,7 +34,7 @@ function getTableCellAttrs({attrs}: Token) {
     const objAttrs = Object.fromEntries(attrs || []);
     let align: string = CellAlign.Left;
 
-    if (objAttrs.style) {
+    if (typeof objAttrs.style === 'string') {
         const styles = objAttrs.style.split(';');
         const textAlignStyle = styles.find((str) => str.startsWith('text-align:')) || '';
         [, align = CellAlign.Left] = textAlignStyle.split(':');

@@ -1,10 +1,11 @@
-import {log} from '@diplodoc/transform/lib/log.js';
-import yfmTable from '@diplodoc/transform/lib/plugins/table/index.js';
-import type {YfmTablePluginOptions} from '@diplodoc/transform/lib/plugins/table/types.js';
+import {log} from '@diplodoc/transform/log';
+import yfmTable from '@diplodoc/transform/plugins/table';
+import type {TableAttrs, YfmTablePluginOptions} from '@diplodoc/transform/plugins/table/types';
 
 import type {ExtensionAuto, ParserToken} from '#core';
 
 import {YfmTableAttr, YfmTableNode} from './const';
+import {getCellAlignmentAxes, getLegacyCellAlignment} from './utils';
 
 const parserTokens: Record<YfmTableNode, ParserToken> = {
     [YfmTableNode.Table]: {
@@ -26,9 +27,19 @@ const parserTokens: Record<YfmTableNode, ParserToken> = {
         type: 'block',
         getAttrs: (token) => {
             const attrs = Object.fromEntries(token.attrs || []);
-            const align = token.attrGet('class')?.match(/cell-align-[a-z-]*/)?.[0];
-            if (align) attrs[YfmTableAttr.CellAlign] = align;
-            return attrs;
+            const rawAttrs = token.meta?.rawAttrs as TableAttrs | undefined;
+            const legacy =
+                (rawAttrs?.align && getLegacyCellAlignment(`cell-align-${rawAttrs.align}`)) ||
+                String(attrs.class ?? '')
+                    .split(/\s+/)
+                    .map(getLegacyCellAlignment)
+                    .find(Boolean);
+            const {halign, valign} = getCellAlignmentAxes(attrs, legacy);
+            return {
+                ...attrs,
+                [YfmTableAttr.CellHAlign]: halign,
+                [YfmTableAttr.CellVAlign]: valign,
+            };
         },
     },
 };

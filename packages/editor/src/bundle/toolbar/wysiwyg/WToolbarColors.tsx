@@ -1,9 +1,9 @@
 import {useEffect, useState} from 'react';
 
+import isEqual from 'es-toolkit/compat/isEqual';
 import {useLatest} from 'react-use';
 
 import type {ActionStorage} from '#core';
-import {isEqual} from 'src/lodash';
 import {useToolbarContext} from 'src/toolbar/context';
 
 import {ToolbarColors, type ToolbarColorsProps} from '../custom/ToolbarColors';

@@ -1,3 +1,4 @@
+import isEqual from 'es-toolkit/compat/isEqual';
 import type {Node, Schema} from 'prosemirror-model';
 import {type EditorState, Plugin, PluginKey, type Transaction} from 'prosemirror-state';
 // @ts-ignore // TODO: fix cjs build
@@ -6,7 +7,6 @@ import {Decoration, DecorationSet} from 'prosemirror-view';
 
 import {cn} from 'src/classname';
 import type {ExtensionAuto} from 'src/core';
-import {isEqual} from 'src/lodash';
 import {type PlaceholderOptions, getPlaceholderContent} from 'src/utils/placeholder';
 import {isTextSelection} from 'src/utils/selection';
 

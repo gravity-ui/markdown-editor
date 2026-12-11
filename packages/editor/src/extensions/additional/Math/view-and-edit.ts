@@ -3,6 +3,8 @@ import type {Node} from 'prosemirror-model';
 import {Plugin} from 'prosemirror-state';
 import {Decoration, DecorationSet, type NodeView, type ViewMutationRecord} from 'prosemirror-view';
 
+import {i18n} from 'src/i18n/math-hint';
+
 import type {ReactRenderer, RendererItem} from '../../../modules/react-renderer';
 import {isTextSelection} from '../../../utils/selection';
 
@@ -127,7 +129,7 @@ export abstract class MathNodeView implements NodeView {
             } catch (err) {
                 const errorElem = document.createElement('span');
                 errorElem.classList.add('math-error');
-                errorElem.innerText = `(error) ${this.texContent}`;
+                errorElem.innerText = `${i18n('math_error')} ${this.texContent}`;
                 errorElem.title = String(err);
                 this.mathViewDOM.replaceChildren(errorElem);
                 this.toggleErrorView(true);

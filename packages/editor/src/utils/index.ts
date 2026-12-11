@@ -18,7 +18,6 @@ export * from './platform';
 export * from './remove-node';
 export * from './schema';
 export * from './selection';
-export * from './serialize-for-clipboard';
 export * from './sync-scroll';
 export type {TabFocusMode} from './tab-focus-mode';
 export * from './upload';

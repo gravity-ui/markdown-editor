@@ -16,6 +16,11 @@ import {extensionRegex, supportedExtensions, supportedVideoExtensions} from './c
 import {buildLinkObject} from './helpers';
 import type {FilesGalleryItemType, GalleryItemPropsWithUrl, UseFilesGalleryOptions} from './types';
 
+/**
+ * @deprecated Will be removed in the next major version.
+ * Render `FilesGallery` from `@gravity-ui/markdown-viewer/extensions` inside
+ * `MarkdownViewer`.
+ */
 export function useFilesGallery(
     customFiles?: GalleryItemPropsWithUrl[],
     {

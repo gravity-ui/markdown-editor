@@ -80,6 +80,7 @@ export function ToolbarButtonGroup<E>({
                     const Component = item.component;
                     const renderFn = () => (
                         <Component
+                            {...(item.qa === undefined ? {} : {qa: item.qa})}
                             {...item.props}
                             editor={editor}
                             focus={focus}

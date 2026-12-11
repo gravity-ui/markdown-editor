@@ -1,6 +1,6 @@
-import {generateID} from '@diplodoc/transform/lib/plugins/utils.js';
 import type {Command} from 'prosemirror-state';
 
+import {allowsBlockAtCursor} from 'src/utils/schema';
 import {isDefaultOrEmptySelection} from 'src/utils/selection';
 
 import {pType} from '../../base/BaseSchema';
@@ -16,15 +16,17 @@ import {
     tabsListType,
     tabsType,
 } from './const';
+import {generateId} from './generateId';
 
 export const createYfmTabsCommand: Command = (state, dispatch) => {
     if (!isDefaultOrEmptySelection(state.selection)) return false;
+    if (!allowsBlockAtCursor(state.selection, tabsType(state.schema))) return false;
 
     if (dispatch) {
         const {schema} = state;
 
-        const tabId = generateID();
-        const panelId = generateID();
+        const tabId = generateId();
+        const panelId = generateId();
         const yfmTabsList = tabsListType(schema);
         const yfmTabs = tabsType(schema);
 
@@ -46,7 +48,7 @@ export const createYfmTabsCommand: Command = (state, dispatch) => {
         });
 
         const tabs = yfmTabs.create(
-            {[TabsAttrs.dataDiplodocGroup]: generateID('defaultTabsGroup')},
+            {[TabsAttrs.dataDiplodocGroup]: generateId('defaultTabsGroup')},
             [yfmTabsList.create(null, [yfmTab]), yfmTabPanel],
         );
 

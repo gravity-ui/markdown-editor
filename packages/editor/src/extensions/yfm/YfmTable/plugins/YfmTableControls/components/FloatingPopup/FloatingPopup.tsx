@@ -3,7 +3,7 @@
 /// This fork does not use floating focus manager
 ///
 
-import {forwardRef, useEffect, useImperativeHandle, useMemo} from 'react';
+import {type ReactElement, forwardRef, useEffect, useImperativeHandle, useMemo} from 'react';
 
 import {
     FloatingNode,
@@ -90,7 +90,7 @@ export const FloatingPopup = forwardRef<FloatingPopupRef, FloatingPopupProps>(
             }
         }, [anchorElement, refs]);
 
-        function wrapper(node: JSX.Element) {
+        function wrapper(node: ReactElement) {
             if (parentId === null) {
                 return <FloatingTree>{node}</FloatingTree>;
             }

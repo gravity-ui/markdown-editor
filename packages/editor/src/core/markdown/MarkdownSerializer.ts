@@ -1,7 +1,7 @@
 // ::- A specification for serializing a ProseMirror document as
 // Markdown/CommonMark text.
 import {Fragment, type Mark, type Node} from 'prosemirror-model';
-import unicodePunctuation from 'uc.micro/categories/P/regex.js';
+import {P as unicodePunctuation} from 'uc.micro';
 
 import {isEmptyString} from 'src/utils/nodes';
 

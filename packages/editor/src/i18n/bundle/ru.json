@@ -1,5 +1,6 @@
 {
   "error-title": "Ошибка в редакторе YFM",
+  "parse-error-hint": "Не удалось разобрать разметку. Проверьте её на ошибки.",
   "settings_wysiwyg": "Визуальный редактор (wysiwyg)",
   "settings_markup": "Разметка Markdown",
   "settings_menubar": "Панель инструментов",

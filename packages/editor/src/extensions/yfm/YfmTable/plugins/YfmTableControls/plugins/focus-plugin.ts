@@ -1,7 +1,8 @@
+import throttle from 'es-toolkit/compat/throttle';
+
 import {type EditorState, Plugin, type Transaction} from '#pm/state';
 import {findParentNode, findParentNodeClosestToPos, findSelectedNodeOfType} from '#pm/utils';
 import {Decoration, DecorationSet, type EditorView} from '#pm/view';
-import {throttle} from 'src/lodash';
 import {isTableCellNode, isTableNode} from 'src/table-utils';
 import {isTableCellSelectionDragging} from 'src/table-utils/cell-selection/plugin';
 import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
@@ -36,7 +37,6 @@ function shouldUpdateState(prev: HoverState, curr: HoverState): boolean {
 export const yfmTableFocusPlugin = (opts: {
     dndEnabled: boolean;
     headerRowsEnabled: boolean;
-    cellBackgroundEnabled: boolean;
     cellSelectionEnabled: boolean;
 }) => {
     return new Plugin<PluginState>({

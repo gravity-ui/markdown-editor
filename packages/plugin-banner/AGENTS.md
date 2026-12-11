@@ -12,7 +12,7 @@ The banner follows the [Banner Spec](https://htmlpreview.github.io/?https://gist
 
 The block is named banner.
 
-- Syntax: `:::banner`, `::banner-image`, `::banner-title[…]`, `:::banner-content`.
+- Syntax: `:::banner`, `::banner-image`, `::banner-title[…]`, `:::banner-content`, `:::banner-actions`.
 - Packages: `@gravity-ui/markdown-plugin-banner` in `packages/plugin-banner`, `@gravity-ui/markdown-editor-banner-extension` in `packages/editor-banner-extension`.
 - Demo stories: `demo/src/stories/banner/`.
 - The button keeps the name `button`.

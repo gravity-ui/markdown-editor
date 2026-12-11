@@ -29,6 +29,28 @@ afterEach(() => {
 });
 
 describe('table cell controls integration', () => {
+    it.each([true, false])('should render a cell background with controls=%s', (controls) => {
+        const {editor} = createEditor({controls, initialContent: '#|\n||::{bg="red"} A ||\n|#'});
+        expect(editor.dom.querySelector('td.cell-bg-red')?.textContent).toBe('A');
+    });
+
+    it.each([true, false])(
+        'should preserve a multiword background as data with controls=%s',
+        (controls) => {
+            const {editor} = createEditor({
+                controls,
+                initialContent: '#|\n||::{bg="custom blue"} A ||\n|#',
+            });
+            const cell = required(editor.dom.querySelector('td'));
+            expect(cell.getAttribute('data-bg')).toBe('custom blue');
+            expect(Array.from(cell.classList)).not.toContainEqual(
+                expect.stringMatching(/^cell-bg-/),
+            );
+            expect(cell.classList.contains('blue')).toBe(false);
+            expect(editor.getValue()).toContain('::{bg="custom blue"}');
+        },
+    );
+
     it.each(['onMergeCellsClick', 'onSplitCellsClick'] as const)(
         'should apply retained %s to the latest cells and undo it separately from typing',
         (action) => {
@@ -96,14 +118,23 @@ describe('table cell controls integration', () => {
                 '[data-qa="g-md-yfm-table-cell-selection-btn"]',
             ),
         );
-        for (const expanded of ['true', 'false']) {
+        for (const expanded of ['true', 'false', 'true']) {
             await act(async () => button.click());
             expect(button.getAttribute('aria-expanded')).toBe(expanded);
         }
-        required(menu.onCellBgChange)(null);
-        menu.onInsertRow('after');
+        menu.onCellBgChange(null);
+        const insertRow = required(
+            document.querySelector<HTMLElement>('[data-qa="g-md-yfm-table-action-add-row-after"]'),
+        );
+        await act(async () => insertRow.click());
+        expect(button.getAttribute('aria-expanded')).toBe('false');
+        const geometry = tableGeometry(context.editor.doc);
+        expect(geometry.height).toBe(3);
+        expect(geometry.cellAt(1, 0)?.node.textContent).toBe('');
+        expect(geometry.cellAt(2, 0)?.node.textContent).toBe('C');
         menu.onClearCellsClick(); // The insertion moved the cursor out of the cell selection.
         expect(event.mock.calls.map(([data]) => data)).toMatchObject([
+            {node: 'yfm-table', event: 'open-cell-selection-menu'},
             {node: 'yfm-table', event: 'open-cell-selection-menu'},
             {source: 'cell-selection-menu', event: 'selection-set-cell-bg', value: 'no-color'},
             {source: 'cell-selection-menu', event: 'row-insert-after'},
@@ -132,13 +163,13 @@ describe('table cell controls integration', () => {
         const context = createEditor();
         const {editor} = context;
         selectCells(editor, 0, 1);
-        required(control(context).onCellBgChange)('red');
+        control(context).onCellBgChange('red');
         const red = editor.doc;
-        required(control(context).onCellBgChange)('blue');
+        control(context).onCellBgChange('blue');
         expect(undoDepth(editor.view.state)).toBe(2);
         undo(editor.view.state, editor.view.dispatch);
         expect(editor.doc.eq(red)).toBe(true);
-        required(control(context).onCellBgChange)('red');
+        control(context).onCellBgChange('red');
         expect(redo(editor.view.state, editor.view.dispatch)).toBe(true);
         expect(control(context).currentCellBg).toBe('blue');
     });
@@ -151,11 +182,11 @@ describe('table cell controls integration', () => {
         const before = editor.doc;
         selectCells(editor, 0);
         onChange.mockClear();
-        required(control(context).onCellBgChange)('red');
+        control(context).onCellBgChange('red');
         expect(onChange).toHaveBeenCalledTimes(2);
         const colored = editor.doc;
         onChange.mockClear();
-        required(control(context).onCellBgChange)('red');
+        control(context).onCellBgChange('red');
         expect(onChange).not.toHaveBeenCalled();
         const cell = required(tableGeometry(editor.doc).cellAt(0, 0));
         editor.view.dispatch(
@@ -195,7 +226,7 @@ describe('table cell controls integration', () => {
         const {editor} = context;
         selectCells(editor, 0);
         const before = editor.doc;
-        required(control(context).onCellBgChange)('red');
+        control(context).onCellBgChange('red');
         expect(editor.doc.textContent).toBe('A!BCD');
         expect(undoDepth(editor.view.state)).toBe(1);
         undo(editor.view.state, editor.view.dispatch);
@@ -437,7 +468,7 @@ function createEditor({
                 .use(BaseSchemaSpecs, {})
                 .use(ReactRendererExtension, storage)
                 .use(History, {})
-                .use(YfmTable, {controls, cellBackground: true});
+                .use(YfmTable, {controls});
             if (enabled) builder.use(TableCellSelectionExtension);
             extra?.(builder);
         },

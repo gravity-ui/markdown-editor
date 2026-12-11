@@ -10,10 +10,19 @@ import {useYfmHtmlBlockRuntime} from './useYfmHtmlBlockRuntime';
 
 export {DEFAULT_HTML_RUNTIME_CONFIG} from './useYfmHtmlBlockRuntime';
 
+/**
+ * @deprecated Will be removed in the next major version.
+ * Use the `runtime` prop of `YfmHtmlBlock` from
+ * `@gravity-ui/markdown-viewer-yfm-html-extension`.
+ */
 export type WithYfmHtmlBlockOptions = {
     runtime: PluginRuntime;
 };
 
+/**
+ * @deprecated Will be removed in the next major version.
+ * Use `YfmHtmlBlockProps` from `@gravity-ui/markdown-viewer-yfm-html-extension`.
+ */
 export type WithYfmHtmlBlockProps = {
     meta: TransformMeta;
     yfmHtmlBlockConfig?: IHTMLIFrameElementConfig;
@@ -21,6 +30,11 @@ export type WithYfmHtmlBlockProps = {
     htmlRuntimeConfig?: HTMLRuntimeConfig;
 };
 
+/**
+ * @deprecated Will be removed in the next major version.
+ * Render `YfmHtmlBlock` from `@gravity-ui/markdown-viewer-yfm-html-extension` inside
+ * `MarkdownViewer`.
+ */
 export function withYfmHtmlBlock(opts: WithYfmHtmlBlockOptions) {
     return <T extends {html: string}>(
         Component: ComponentType<T & RefAttributes<HTMLDivElement>>,

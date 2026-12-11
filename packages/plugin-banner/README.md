@@ -102,7 +102,7 @@ A second paragraph with ++underlined++ text.
 :::
 ```
 
-The description uses the same Markdown parser as the page. Underlining with `++` requires a plugin such as `markdown-it-ins`. Opening attributes are ignored. Empty descriptions are hidden.
+The description keeps paragraphs and headings; other blocks move after the banner, images and other inline content move to a paragraph after them. Underlining with `++` requires a plugin such as `markdown-it-ins`. Opening attributes are ignored. Empty descriptions are hidden.
 
 ## Banner image
 
@@ -120,26 +120,31 @@ Use an absolute URL in Diplodoc builds. The asset pipeline skips banner images.
 
 ## Button
 
-Register `buttonPlugin` independently or together with `bannerPlugin`:
+Register `buttonPlugin` together with `bannerPlugin`:
 
 ```ts
 import MarkdownIt from 'markdown-it';
-import {buttonPlugin} from '@gravity-ui/markdown-plugin-banner';
+import {bannerPlugin, buttonPlugin} from '@gravity-ui/markdown-plugin-banner';
 import '@gravity-ui/markdown-plugin-banner/styles.css';
 
-const md = new MarkdownIt().use(buttonPlugin);
+const md = new MarkdownIt().use(bannerPlugin).use(buttonPlugin);
 ```
 
 ```markdown
-Read the guide :button[Read more](https://example.com "Example link"){view="action" color="blue" target="_blank"} or ask a question.
+:::banner
+
+:::banner-actions
+:button[Read more](https://example.com "Example link"){view="action" color="blue" target="_blank"} :button[Ask](/ask){view="outline" color="gray"}
+:::
+
+:::
 ```
 
-The button is an inline directive: it stays in the line of text.
-Buttons inside running text keep the spaces of the text.
+A button is an inline directive of the actions, the `:::banner-actions` container. Elsewhere `:button` is text, and Markdown reads the rest of it as usual, such as `[Ask](/ask)` as a link.
+The actions hold up to `bannerButtonLimit` (3) buttons separated by spaces or line breaks and render them in `div.g-md-banner-plugin__actions` (`bannerActionsClassName`), a wrapping row with a 4 px gap. Other content and the buttons after the third are dropped; actions without buttons render nothing.
 The label in square brackets is plain text; Markdown inside it is shown as written, and `\]` writes a closing bracket.
 The address and the title in parentheses are written and read like those of a Markdown link; the title becomes the `title` attribute.
 A button without parentheses has no address. A button without square brackets or with an empty label renders an empty link.
-Buttons work independently and inside Banner.
 
 | Attribute | Values                                                         | Default                                               |
 | --------- | -------------------------------------------------------------- | ----------------------------------------------------- |

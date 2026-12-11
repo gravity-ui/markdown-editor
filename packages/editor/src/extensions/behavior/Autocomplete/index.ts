@@ -1,3 +1,4 @@
+import isFunction from 'es-toolkit/compat/isFunction';
 import {
     autocomplete,
     openAutocomplete as openSuggestion,
@@ -7,7 +8,6 @@ import {Plugin} from 'prosemirror-state';
 import type {EditorView} from 'prosemirror-view';
 
 import type {ExtensionAuto, ExtensionDeps} from '../../../core';
-import {isFunction} from '../../../lodash';
 import {TableCellSelection} from '../TableCellSelection';
 
 import {MainHandler} from './handler';

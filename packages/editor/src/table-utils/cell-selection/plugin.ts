@@ -64,7 +64,7 @@ export function tableCellSelectionPlugin(): Plugin<InputState> {
                     meta?.composition === undefined ? previous.composition : meta.composition;
                 if (tr.docChanged) {
                     if (drag) {
-                        const anchor = tr.mapping.mapResult(drag.anchor);
+                        const anchor = mapCellPosition(tr.mapping, drag.anchor);
                         const table = tr.mapping.mapResult(drag.tablePos);
                         drag =
                             !anchor.deleted &&

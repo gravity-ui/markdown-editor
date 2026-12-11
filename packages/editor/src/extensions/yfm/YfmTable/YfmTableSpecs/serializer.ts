@@ -4,23 +4,9 @@ import type {ExtensionAuto} from '#core';
 import type {Node} from '#pm/model';
 
 import {YfmTableAttr, YfmTableNode} from './const';
+import {getCellAlignmentAxes} from './utils';
 
-export type YfmTableSerializerOptions = {
-    /**
-     * Writes cell alignment as `::{align="..."}` instead of a content class.
-     * Available with @diplodoc/transform v4.75.0 or higher.
-     * @default false
-     */
-    // TODO [MAJOR]: require transform >=4.75.0, enable by default,
-    // and remove newCellAlignSyntax.
-    newCellAlignSyntax?: boolean;
-};
-
-export const YfmTableSerializerSpecs: ExtensionAuto<YfmTableSerializerOptions> = (
-    builder,
-    options,
-) => {
-    const newCellAlignSyntax = options.newCellAlignSyntax === true;
+export const YfmTableSerializerSpecs: ExtensionAuto = (builder) => {
     builder
         .addNodeSerializerSpec(YfmTableNode.Table, () => (state, node) => {
             state.ensureNewLine();
@@ -44,9 +30,7 @@ export const YfmTableSerializerSpecs: ExtensionAuto<YfmTableSerializerOptions> =
 
             tbody.forEach((trow) => {
                 const firstCellAttrs =
-                    newCellAlignSyntax && rowspanStack[0] > 0
-                        ? ''
-                        : serializeCellAttrs(trow.firstChild, newCellAlignSyntax);
+                    rowspanStack[0] > 0 ? '' : serializeCellAttrs(trow.firstChild);
                 state.write(`||${firstCellAttrs}`);
                 state.ensureNewLine();
                 state.write('\n');
@@ -66,16 +50,12 @@ export const YfmTableSerializerSpecs: ExtensionAuto<YfmTableSerializerOptions> =
                     }
 
                     if (colIndex > 0) {
-                        const cellAttrs = serializeCellAttrs(td, newCellAlignSyntax);
+                        const cellAttrs = serializeCellAttrs(td);
                         state.write(cellAttrs ? `|${cellAttrs}` : '|');
                         state.ensureNewLine();
                         state.write('\n');
                     }
                     state.renderContent(td);
-                    if (td.attrs[YfmTableAttr.CellAlign] && !newCellAlignSyntax) {
-                        state.write(`{.${td.attrs[YfmTableAttr.CellAlign]}}`);
-                        state.ensureNewLine();
-                    }
                     colIndex++;
 
                     if (isNumber(td.attrs[YfmTableAttr.Colspan])) {
@@ -126,15 +106,14 @@ export const YfmTableSerializerSpecs: ExtensionAuto<YfmTableSerializerOptions> =
         });
 };
 
-function serializeCellAttrs(node: Node | null, newCellAlignSyntax: boolean): string {
+function serializeCellAttrs(node: Node | null): string {
+    if (!node) return '';
     const attrs: string[] = [];
-    const cellBg = node?.attrs[YfmTableAttr.CellBg];
-    const cellAlign = node?.attrs[YfmTableAttr.CellAlign];
-
+    const cellBg = node.attrs[YfmTableAttr.CellBg];
+    const {halign, valign} = getCellAlignmentAxes(node.attrs);
     if (typeof cellBg === 'string') attrs.push(`bg="${escapeQuotedAttr(cellBg)}"`);
-    if (newCellAlignSyntax && typeof cellAlign === 'string' && cellAlign) {
-        attrs.push(`align="${escapeQuotedAttr(cellAlign.replace(/^cell-align-/, ''))}"`);
-    }
+    if (halign) attrs.push(`halign="${halign}"`);
+    if (valign) attrs.push(`valign="${valign}"`);
 
     return attrs.length ? `::{${attrs.join(' ')}}` : '';
 }

@@ -1,5 +1,6 @@
+import isFunction from 'es-toolkit/compat/isFunction';
+
 import type {Action, ExtensionAuto} from '../../../core';
-import {isFunction} from '../../../lodash';
 
 import {ImageSpecs} from './ImageSpecs';
 import {type AddImageAttrs, addImage} from './actions';

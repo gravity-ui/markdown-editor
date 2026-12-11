@@ -1,7 +1,8 @@
-import type {Action, ExtensionAuto, ExtensionNodeSpec, Keymap} from '#core';
+import isFunction from 'es-toolkit/compat/isFunction';
+
+import type {Action, ExtensionAuto, Keymap, NodeViewFactory} from '#core';
 import type {NodeType} from '#pm/model';
 import {hasParentNodeOfType} from '#pm/utils';
-import {isFunction} from 'src/lodash';
 import {withLogAction} from 'src/utils/keymap';
 import {textblockTypeInputRule} from 'src/utils/rulebuilders';
 
@@ -15,7 +16,7 @@ export {resetCodeblock} from './commands';
 export {codeBlockNodeName, CodeBlockNodeAttr, codeBlockType} from './CodeBlockSpecs';
 
 export type CodeBlockOptions = Omit<CodeBlockSpecsOptions, 'nodeview'> & {
-    nodeview?: ExtensionNodeSpec['view'];
+    nodeview?: NodeViewFactory;
     codeBlockKey?: string | null;
     langs?: HighlightLangMap;
     /** Configure line wrapping toggle in code block */

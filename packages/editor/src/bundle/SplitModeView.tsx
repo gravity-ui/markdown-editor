@@ -2,10 +2,10 @@ import {forwardRef, useEffect, useImperativeHandle, useMemo, useReducer, useRef}
 
 import {Eye} from '@gravity-ui/icons';
 import {Label} from '@gravity-ui/uikit';
+import throttle from 'es-toolkit/compat/throttle';
 
 import {cn} from '../classname';
 import {i18n} from '../i18n/bundle';
-import {throttle} from '../lodash';
 import {
     type CodeLineElement,
     getEditorLineNumberForOffset,

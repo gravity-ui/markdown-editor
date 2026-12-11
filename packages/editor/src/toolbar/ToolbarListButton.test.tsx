@@ -1,4 +1,4 @@
-import {ThemeProvider} from '@gravity-ui/uikit';
+import {Provider} from '@gravity-ui/uikit';
 import {createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, assert, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -28,7 +28,7 @@ describe('ToolbarListButton', () => {
         const exec = vi.fn();
         await act(async () =>
             root.render(
-                <ThemeProvider lang="en">
+                <Provider lang="en">
                     <ToolbarListButton
                         qa="list"
                         editor={{}}
@@ -47,7 +47,7 @@ describe('ToolbarListButton', () => {
                             },
                         ]}
                     />
-                </ThemeProvider>,
+                </Provider>,
             ),
         );
         const button = container.querySelector('[data-qa="list"]');

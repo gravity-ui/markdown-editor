@@ -1,5 +1,4 @@
-import type {PluginSimple} from 'markdown-it';
-import type {RuleCore} from 'markdown-it/lib/parser_core';
+import type {MarkdownIt, StateCore} from 'markdown-it';
 
 const RULE_NAME = 'line_numbers';
 
@@ -16,8 +15,8 @@ const TOKENS: readonly string[] = [
     'yfm_cut_open',
 ];
 
-export const lineNumbersPlugin: PluginSimple = (md) => {
-    const rule: RuleCore = ({tokens}) => {
+export const lineNumbersPlugin = (md: MarkdownIt) => {
+    const rule = ({tokens}: StateCore) => {
         for (let i = 0; i < tokens.length; i++) {
             const token = tokens[i];
 

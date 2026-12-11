@@ -1,6 +1,8 @@
 import {snippet} from '@codemirror/autocomplete';
 import type {StateCommand} from '@codemirror/state';
 
+import {formatImageDimensions} from 'src/utils/format-image-dimensions';
+
 import {DirectiveSyntaxFacet} from '../codemirror/directive-facet';
 
 const defaultLinkSnippet = snippet(`[#{2:link}](#{1:url} "#{3:title}")`);
@@ -30,16 +32,7 @@ export function insertImages(images: ImageItem[]): StateCommand {
                     result += ` "${title}"`;
                 }
 
-                if (
-                    (width !== undefined && width.length > 0) ||
-                    (height !== undefined && height.length > 0)
-                ) {
-                    result += ` =${width ?? ''}x${height ?? ''}`;
-                }
-
-                result += ')';
-
-                return result;
+                return result + ')' + formatImageDimensions({width, height});
             })
             .join(' ');
 
