@@ -1,9 +1,9 @@
-import isFunction from 'es-toolkit/compat/isFunction';
 import type {EditorState} from 'prosemirror-state';
 import type {EditorView} from 'prosemirror-view';
 
 import type {Logger} from 'src/common/logger';
 import type {RendererItem} from 'src/common/react-renderer';
+import {isLocalizedToolbarLabel} from 'src/common/toolbar/labels';
 import {ArrayCarousel} from 'src/common/utils/carousel';
 
 import type {ActionStorage} from '../../../core';
@@ -40,6 +40,9 @@ export class CommandHandler implements AutocompleteHandler {
     readonly #actions: readonly CommandAction[];
     readonly #actionStorage: ActionStorage;
     readonly #nodesIgnoreList: readonly string[];
+    #localizedActions: readonly CommandAction[] = [];
+    #titles = new WeakMap<CommandAction, string>();
+    #titlesRefreshFor?: RendererItem;
     #filteredActionsCarousel?: ArrayCarousel<CommandAction>;
 
     #view?: EditorView;
@@ -207,13 +210,18 @@ export class CommandHandler implements AutocompleteHandler {
         const enabledActions = this.actions.filter((action) =>
             action.isEnable(this.#actionStorage),
         );
+        this.#localizedActions = enabledActions.filter(({title}) => isLocalizedToolbarLabel(title));
 
         let filteredActions = enabledActions;
         let needToClose = false;
 
         if (inputText) {
-            filteredActions = filterActions(enabledActions, inputText);
-            needToClose = !filteredActions.length && needToHide(enabledActions, inputText);
+            const search = (text: string) => filterActions(enabledActions, text, this.getTitle);
+            filteredActions = search(inputText);
+            needToClose =
+                !filteredActions.length &&
+                this.#localizedActions.every((action) => this.#titles.has(action)) &&
+                needToHide(search, inputText);
         }
 
         this.#filteredActionsCarousel = new ArrayCarousel(filteredActions);
@@ -236,13 +244,36 @@ export class CommandHandler implements AutocompleteHandler {
         this.#menuProps = {
             anchorElement: this.#anchor,
             currentIndex: this.#filteredActionsCarousel?.currentIndex,
-            items: viewItems,
+            localizedActions: this.#localizedActions,
+            items: viewItems.map((action) => ({...action, title: this.getTitle(action)})),
+            onTitleChange: this.onTitleChange,
             onItemClick: this.onItemClick,
             onOpenChange: this.#popupCloser?.popupOpenChangeHandler,
         };
         this.#menuRenderItem = this.#menuRenderItem ?? this.createMenuRenderItem();
         this.#menuRenderItem.rerender();
     }
+
+    private getTitle = (action: CommandAction): string =>
+        this.#titles.get(action) ?? getActionTitle(action);
+
+    private onTitleChange = (action: CommandAction, title: string) => {
+        const menu = this.#menuRenderItem;
+        if (!menu || this.#titles.get(action) === title) return;
+
+        this.#titles.set(action, title);
+        if (this.#titlesRefreshFor === menu) return;
+
+        // Refresh once after all changed labels are reported.
+        this.#titlesRefreshFor = menu;
+        queueMicrotask(() => {
+            if (this.#menuRenderItem !== menu) return;
+
+            this.#titlesRefreshFor = undefined;
+            this.filterActions();
+            this.render();
+        });
+    };
 
     private onItemClick = (index: number) => {
         if (this.#filteredActionsCarousel) {
@@ -260,6 +291,9 @@ export class CommandHandler implements AutocompleteHandler {
         this.#view = undefined;
         this.#anchor = null;
         this.#filterText = undefined;
+        this.#localizedActions = [];
+        this.#titles = new WeakMap();
+        this.#titlesRefreshFor = undefined;
         this.#filteredActionsCarousel = undefined;
         this.#popupCloser?.cancelTimer();
         this.#popupCloser = undefined;
@@ -279,13 +313,15 @@ export class CommandHandler implements AutocompleteHandler {
     }
 }
 
-export function filterActions(actions: readonly CommandAction[], text: string): CommandAction[] {
+export function filterActions(
+    actions: readonly CommandAction[],
+    text: string,
+    getTitle = getActionTitle,
+): CommandAction[] {
+    const lowerText = text.toLowerCase();
     return actions.filter((action) => {
-        const lowerText = text.toLowerCase();
         const matchesId = action.id.toLowerCase().includes(lowerText);
-        const matchesTitle = (isFunction(action.title) ? action.title() : action.title)
-            .toLowerCase()
-            .includes(lowerText);
+        const matchesTitle = getTitle(action).toLowerCase().includes(lowerText);
         const matchesAliases =
             action.aliases?.some((alias) => alias.toLowerCase().includes(lowerText)) ?? false;
 
@@ -293,13 +329,16 @@ export function filterActions(actions: readonly CommandAction[], text: string): 
     });
 }
 
+function getActionTitle(action: CommandAction): string {
+    return typeof action.title === 'function' ? action.title() : action.title;
+}
+
 const CHARS_TO_HIDE = 4;
-function needToHide(actions: readonly CommandAction[], text: string): boolean {
+function needToHide(search: (text: string) => CommandAction[], text: string): boolean {
     let iter = 1;
     do {
         const prevInput = text.slice(0, text.length - iter);
-        const prevActions = filterActions(actions, prevInput);
-        if (prevActions.length) break;
+        if (search(prevInput).length) break;
         iter++;
     } while (iter < text.length && iter < CHARS_TO_HIDE);
     return iter >= CHARS_TO_HIDE;

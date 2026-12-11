@@ -1,3 +1,5 @@
+import {Fragment, useLayoutEffect} from 'react';
+
 import {HelpMark, Hotkey, Icon, Popup, type PopupPlacement} from '@gravity-ui/uikit';
 // TODO: migrate to List from '@gravity-ui/uikit'
 import {List} from '@gravity-ui/uikit/legacy';
@@ -5,6 +7,7 @@ import isFunction from 'es-toolkit/compat/isFunction';
 
 import {ErrorLoggerBoundary} from 'src/common/react-utils/ErrorBoundary';
 import {PreviewTooltip} from 'src/common/toolbar/PreviewTooltip';
+import {renderToolbarLabel} from 'src/common/toolbar/labels';
 import {cn} from 'src/common/utils/classname';
 import {i18n} from 'src/i18n/suggest';
 
@@ -33,6 +36,8 @@ export type CommandMenuItem = Pick<
 export type CommandMenuComponentProps = AutocompletePopupProps & {
     currentIndex?: number;
     items: readonly CommandMenuItem[];
+    localizedActions: readonly CommandAction[];
+    onTitleChange(action: CommandAction, title: string): void;
     onItemClick(itemIndex: number): void;
 };
 
@@ -40,9 +45,12 @@ export const CommandMenuComponent: React.FC<CommandMenuComponentProps> = ({
     anchorElement,
     currentIndex,
     items,
+    localizedActions,
+    onTitleChange,
     onItemClick,
     onOpenChange,
 }) => {
+    const {t} = i18n.useTranslation();
     if (!anchorElement) return null;
 
     return (
@@ -53,13 +61,20 @@ export const CommandMenuComponent: React.FC<CommandMenuComponentProps> = ({
             onOpenChange={onOpenChange}
             qa="g-md-toolbar-command-menu"
         >
+            {localizedActions.map((action) => (
+                <Fragment key={action.id}>
+                    {renderToolbarLabel(action.title, (title) => (
+                        <ReportTitle report={() => onTitleChange(action, title)} />
+                    ))}
+                </Fragment>
+            ))}
             <div className={b()}>
                 <List<CommandMenuItem>
                     virtualized
                     items={items as CommandMenuItem[]}
                     sortable={false}
                     filterable={false}
-                    emptyPlaceholder={i18n('empty-msg')}
+                    emptyPlaceholder={t('empty-msg')}
                     itemHeight={ITEM_HEIGHT}
                     itemsHeight={calcListHeight(items.length)}
                     renderItem={renderItem}
@@ -76,7 +91,6 @@ export const CommandMenuComponent: React.FC<CommandMenuComponentProps> = ({
 
 function renderItem({id, title, icon, hotkey, hint, preview}: CommandMenuItem): React.ReactNode {
     const titleText = isFunction(title) ? title() : title;
-    const hintText = isFunction(hint) ? hint() : hint;
 
     return (
         <PreviewTooltip preview={preview}>
@@ -86,7 +100,11 @@ function renderItem({id, title, icon, hotkey, hint, preview}: CommandMenuItem): 
                     <span className={b('item-title')}>{titleText}</span>
                     <div className={b('item-extra')}>
                         {hotkey && <Hotkey value={hotkey} className={b('item-hotkey')} />}
-                        {hintText && <HelpMark className={b('item-hint')}>{hintText}</HelpMark>}
+                        {renderToolbarLabel(
+                            hint,
+                            (text) =>
+                                text && <HelpMark className={b('item-hint')}>{text}</HelpMark>,
+                        )}
                     </div>
                 </div>
             </div>
@@ -100,4 +118,9 @@ export function render(props: CommandMenuComponentProps): React.ReactNode {
             <CommandMenuComponent {...props} />
         </ErrorLoggerBoundary>
     );
+}
+
+function ReportTitle({report}: {report: () => void}) {
+    useLayoutEffect(report, [report]);
+    return null;
 }

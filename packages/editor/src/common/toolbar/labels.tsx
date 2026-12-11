@@ -28,10 +28,18 @@ export function renderToolbarLabel<T extends string | boolean | undefined>(
     children: (value: T | string) => ReactNode,
 ): ReactNode {
     if (typeof label !== 'function') return children(label);
-    if (labelRenderer in label && typeof label[labelRenderer] === 'function') {
-        return label[labelRenderer](children);
-    }
+    if (isLocalizedToolbarLabel(label)) return label[labelRenderer](children);
     return children(label());
+}
+
+export function isLocalizedToolbarLabel(label: unknown): label is (() => string) & {
+    [labelRenderer](children: (text: string) => ReactNode): ReactNode;
+} {
+    return (
+        typeof label === 'function' &&
+        labelRenderer in label &&
+        typeof label[labelRenderer] === 'function'
+    );
 }
 
 type ToolbarText = {title: Label; hint?: Label; hintWhenDisabled?: boolean | Label};
