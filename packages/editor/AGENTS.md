@@ -24,7 +24,6 @@ Use the existing directory that owns the feature. Keep extension-specific code w
 | `/common/react-utils` | `common/react-utils/` | Shared React hooks, error boundaries and renderer helpers. |
 | `/common/toolbar` | `common/toolbar/` | Shared toolbar UI components and their types. |
 | `/common/forms` | `common/forms/` | Shared form components. |
-| `/i18n` | `i18n/` | Language setup and translations. |
 
 Export from the root the types an application needs for options, view props, instance methods and events. Define public paths in [package.json](package.json).
 
@@ -36,6 +35,6 @@ Export from the root the types an application needs for options, view props, ins
 
 ## Runtime isolation and checks
 
-Both engines are installed. A mode entry and its subpaths must load without JavaScript or CSS from the other mode. This includes dependencies loaded by re-exports. Shared entries and `/i18n` must load without either engine. Keep `/wysiwyg/utils`, `/markup/utils` and `/common/utils` free of React, UIKit and CSS at runtime.
+Both engines are installed. A mode entry and its subpaths must load without JavaScript or CSS from the other mode. This includes dependencies loaded by re-exports. Shared entries must load without either engine. Keep `/wysiwyg/utils`, `/markup/utils` and `/common/utils` free of React, UIKit and CSS at runtime.
 
 After changing exports or imports across modes, run `pnpm clean && pnpm build && pnpm test:bundle` from `packages/editor/`. The suite checks public imports in ESM and CommonJS, types with TypeScript NodeNext, and mode isolation with tree shaking disabled.

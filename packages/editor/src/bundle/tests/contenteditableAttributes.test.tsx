@@ -3,13 +3,12 @@ import {StrictMode} from 'react';
 import {autocompletion, startCompletion} from '@codemirror/autocomplete';
 import {EditorState, type Extension, Prec} from '@codemirror/state';
 import {EditorView as CodeMirrorView} from '@codemirror/view';
-import {ThemeProvider, Toaster, ToasterProvider} from '@gravity-ui/uikit';
+import {ThemeProvider, Toaster, ToasterProvider, configure} from '@gravity-ui/uikit';
 import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {Action, formatter} from 'src/common/shortcuts';
-import {configure} from 'src/i18n/configure';
 
 import {EditorImpl} from '../Editor';
 import {MarkdownEditorView, type MarkdownEditorViewProps} from '../MarkdownEditorView';
@@ -46,7 +45,7 @@ describe('contenteditableAttributes', () => {
         vi.useRealTimers();
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
-        configure({lang: undefined});
+        configure({lang: 'en'});
     });
 
     function createEditor(

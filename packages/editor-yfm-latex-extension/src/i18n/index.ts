@@ -1,6 +1,10 @@
-import {registerKeyset} from '@gravity-ui/markdown-editor/i18n';
+import {NAMESPACE} from '@gravity-ui/markdown-editor/common';
+import {addComponentKeysets} from '@gravity-ui/uikit/i18n';
 
 import en from './en';
 import ru from './ru';
 
-export const i18n = registerKeyset('latex-extension', {en, ru});
+const KEYSET = `${NAMESPACE}latex-extension`;
+
+export const i18n: ReturnType<typeof addComponentKeysets<typeof en, typeof KEYSET>> =
+    addComponentKeysets({en, ru}, KEYSET);

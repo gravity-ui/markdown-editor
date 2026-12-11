@@ -1,4 +1,5 @@
 import {LayoutHeaderCursor as PageConstructorIcon} from '@gravity-ui/icons';
+import {toolbarLabel} from '@gravity-ui/markdown-editor/_/common/toolbar/labels.js';
 import {ToolbarDataType} from '@gravity-ui/markdown-editor/common/toolbar';
 import type {ToolbarItemView} from '@gravity-ui/markdown-editor/toolbars';
 import type {
@@ -10,7 +11,7 @@ import {i18n} from '../i18n';
 
 export const pageConstructorItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'page-constructor'),
+    title: toolbarLabel(i18n, 'page-constructor'),
     icon: {data: PageConstructorIcon},
 } satisfies ToolbarItemView;
 

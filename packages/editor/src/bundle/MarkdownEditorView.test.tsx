@@ -2,7 +2,15 @@ import {type DependencyList, createRef, useLayoutEffect} from 'react';
 
 import {searchPanelOpen} from '@codemirror/search';
 import {EditorView} from '@codemirror/view';
-import {Provider, ThemeProvider, Toaster, ToasterProvider} from '@gravity-ui/uikit';
+import {
+    LangProvider,
+    Provider,
+    ThemeProvider,
+    Toaster,
+    ToasterProvider,
+    configure,
+} from '@gravity-ui/uikit';
+import {addLanguageKeysets} from '@gravity-ui/uikit/i18n';
 import {type Root, createRoot} from 'react-dom/client';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
@@ -13,10 +21,10 @@ import {Logger} from 'src/common/logger';
 import {Action, formatter} from 'src/common/shortcuts';
 import {ToolbarDataType} from 'src/common/toolbar';
 import {ToolbarName} from 'src/common/toolbars/constants';
-import {configure} from 'src/i18n/configure';
 
 import {MarkdownEditorView, type MarkdownEditorViewProps} from './MarkdownEditorView';
 import {MarkdownEditorProvider, useMarkdownEditorContext} from './context';
+import {full} from './toolbars/presets';
 import type {MarkdownEditorInstance, MarkdownEditorOptions} from './types';
 import {useMarkdownEditor} from './useMarkdownEditor';
 
@@ -46,7 +54,7 @@ describe('MarkdownEditorView', () => {
         vi.useRealTimers();
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
-        configure({lang: undefined});
+        configure({lang: 'en'});
     });
 
     it('should require an instance from props or context', () => {
@@ -153,6 +161,80 @@ describe('MarkdownEditorView', () => {
         const extensions = vi.fn();
         renderEditor({options: {wysiwygConfig: {extensions}}});
         expect(extensions.mock.lastCall?.[1]).toEqual({mobile: false});
+    });
+
+    it('should use a markup placeholder registered in UIKit', () => {
+        addLanguageKeysets('de', {'g-md-bundle': {markup_placeholder: 'Markdown eingeben'}});
+        configure({lang: 'de'});
+
+        renderEditor({options: {initial: {mode: 'markup', toolbarVisible: false}}});
+
+        expect(container.querySelector('.cm-placeholder')?.textContent).toBe('Markdown eingeben');
+    });
+
+    it('should translate the split preview label using the provider language', () => {
+        configure({lang: 'en'});
+        const options: MarkdownEditorOptions = {
+            initial: {mode: 'markup', splitModeEnabled: true, toolbarVisible: false},
+            markupConfig: {splitMode: 'vertical', renderPreview: () => null},
+        };
+
+        act(() =>
+            root.render(
+                <ToasterProvider toaster={new Toaster()}>
+                    <ThemeProvider>
+                        <LangProvider lang="ru">
+                            <Harness options={options} />
+                        </LangProvider>
+                    </ThemeProvider>
+                </ToasterProvider>,
+            ),
+        );
+
+        expect(container.querySelector('.g-md-markup-preview__preview-sign')?.textContent).toBe(
+            'Предпросмотр',
+        );
+    });
+
+    it('should update toolbar labels when the provider language changes', () => {
+        configure({lang: 'en'});
+        const options: MarkdownEditorOptions = {initial: {mode: 'markup'}};
+        const view = {
+            settingsVisible: true,
+            toolbarsPreset: {
+                items: full.items,
+                orders: {
+                    [ToolbarName.markupMain]: [['bold']],
+                    [ToolbarName.markupHidden]: [['italic']],
+                },
+            },
+        };
+        const toaster = new Toaster();
+        const renderToolbar = (lang: 'en' | 'ru') =>
+            act(() =>
+                root.render(
+                    <ToasterProvider toaster={toaster}>
+                        <Provider lang={lang} mobile>
+                            <Harness options={options} view={view} />
+                        </Provider>
+                    </ToasterProvider>,
+                ),
+            );
+
+        renderToolbar('en');
+        const bold = container.querySelector('[data-toolbar-item="bold"]');
+        const more = container.querySelector('[data-qa="g-md-toolbar-more-action"]');
+        const settings = container.querySelector('[data-qa="g-md-settings-button"]');
+        expect(settings?.getAttribute('aria-label')).toBe('Settings');
+        expect(bold?.getAttribute('aria-label')).toBe('Bold');
+        expect(more?.getAttribute('aria-label')).toBe('More actions');
+
+        renderToolbar('ru');
+        expect(settings?.getAttribute('aria-label')).toBe('Настройки');
+        expect(bold?.getAttribute('aria-label')).toBe('Жирный');
+        expect(more?.getAttribute('aria-label')).toBe('Другие действия');
+        act(() => (more as HTMLButtonElement).click());
+        expect(document.querySelector('[aria-label="Курсив"]')).toBeTruthy();
     });
 
     it.each(['markup', 'wysiwyg'] as const)(

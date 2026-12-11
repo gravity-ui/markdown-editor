@@ -96,6 +96,7 @@
   "peerDependencies": {
     "@diplodoc/folding-headings-extension": "^1.0.0",
     "@gravity-ui/markdown-editor": "workspace:^16.0.0",
+    "@gravity-ui/uikit": "^8.3.0",
     "markdown-it": "^15.0.3"
   },
   "sideEffects": [

@@ -214,16 +214,6 @@
         "default": "./build/cjs/bundle/toolbars/index.js"
       }
     },
-    "./i18n": {
-      "import": {
-        "types": "./build/esm/i18n/i18n.d.ts",
-        "default": "./build/esm/i18n/i18n.js"
-      },
-      "require": {
-        "types": "./build/cjs/i18n/i18n.d.ts",
-        "default": "./build/cjs/i18n/i18n.js"
-      }
-    },
     "./pm/*": {
       "import": {
         "types": "./build/esm/pm/*.d.ts",
@@ -284,7 +274,6 @@
     "@codemirror/state": "^6.5.1",
     "@codemirror/view": "^6.36.2",
     "@floating-ui/react": "^0.27.16",
-    "@gravity-ui/i18n": "^1.7.0",
     "@gravity-ui/icons": "^2.12.0",
     "@lezer/highlight": "^1.2.1",
     "@lezer/markdown": "^1.4.0",

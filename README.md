@@ -70,17 +70,28 @@ Read more:
 
 ### i18n
 
-To set up internationalization, you just need to use the `configure`:
+Editor commands and plugins use the application language configured in UIKit.
 
-```typescript
-import {configure} from '@gravity-ui/markdown-editor/i18n';
+```ts
+import {configure} from '@gravity-ui/uikit';
 
-configure({
-  lang: 'ru',
-});
+configure({lang: 'ru'});
 ```
 
-Don't forget to call `configure()` from [UIKit](https://github.com/gravity-ui/uikit?tab=readme-ov-file#i18n) and other UI libraries.
+Use the editor namespace when registering an extension dictionary.
+
+```ts
+import {NAMESPACE} from '@gravity-ui/markdown-editor/common';
+import {addComponentKeysets} from '@gravity-ui/uikit/i18n';
+
+import en from './en.json';
+import ru from './ru.json';
+
+const KEYSET = `${NAMESPACE}diagram`;
+const t = addComponentKeysets({en, ru}, KEYSET);
+```
+
+In React components, the translator's `useTranslation()` hook uses the nearest provider's language.
 
 ### Contributing
 
@@ -111,7 +122,7 @@ A dual-mode Markdown editor for React that combines a WYSIWYG mode (ProseMirror)
 - **It is a hook plus a view, not one component.** Create the instance with `useMarkdownEditor(...)` and pass it to `<MarkdownEditorView editor={editor} />`; there is no single `<MarkdownEditor>` you render directly.
 - **Read the value via the instance, not a controlled `value` prop.** Call `editor.getValue()` (e.g. on the `submit` event) to serialize to Markdown; the editor manages its own state.
 - **Peer dependencies are required.** Your project must provide `@diplodoc/transform`, `@gravity-ui/uikit`, `@gravity-ui/components`, `react`, and `react-dom` — check the `peerDependencies` in `package.json`.
-- **Styles and i18n come from uikit.** Set up theming/styles per the uikit docs and call `configure({lang})` from both this package and `@gravity-ui/uikit`.
+- **Styles and i18n come from uikit.** Configure styles and the application language in UIKit.
 
 ## Documentation for AI agents
 

@@ -44,6 +44,7 @@ export const Link = memo<LinkProps>(function Link({
     autoFocus,
     onOpenInNewTab,
 }) {
+    const {t} = i18n.useTranslation();
     const [url, setUrl] = useState(href);
 
     const handleUrlUpdate = (v: string) => {
@@ -77,19 +78,19 @@ export const Link = memo<LinkProps>(function Link({
                     value={url}
                     className={b('input', {empty: !url})}
                     onUpdate={handleUrlUpdate}
-                    placeholder={i18n('link-href-placeholder')}
+                    placeholder={t('link-href-placeholder')}
                     autoFocus={autoFocus}
                     onKeyDown={inputEnterKeyHandler}
                 />
                 {url && onRemove && (
-                    <ActionTooltip title={i18n('link_remove_help')}>
+                    <ActionTooltip title={t('link_remove_help')}>
                         <Button className={b('button')} view="flat" size="m" onClick={onRemove}>
                             <Icon data={UnlinkIcon} size={16} />
                         </Button>
                     </ActionTooltip>
                 )}
                 {url && (
-                    <ActionTooltip title={i18n('link_open_help')}>
+                    <ActionTooltip title={t('link_open_help')}>
                         <Button
                             className={b('button')}
                             view="flat"

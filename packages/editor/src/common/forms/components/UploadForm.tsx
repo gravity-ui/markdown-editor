@@ -15,6 +15,7 @@ type UploadFormProps = ClassNameProps & {
 };
 
 export function UploadForm({className, attach, link}: UploadFormProps) {
+    const {t} = i18n.useTranslation();
     const hasAttach = Boolean(attach);
     const [tabId, setTabId] = useState(hasAttach ? 'attach' : 'link');
 
@@ -27,8 +28,8 @@ export function UploadForm({className, attach, link}: UploadFormProps) {
             {hasAttach ? (
                 <TabProvider value={tabId} onUpdate={setTabId}>
                     <TabList>
-                        <Tab value="attach">{i18n('common_tab_attach')}</Tab>
-                        <Tab value="link">{i18n('common_tab_link')}</Tab>
+                        <Tab value="attach">{t('common_tab_attach')}</Tab>
+                        <Tab value="link">{t('common_tab_link')}</Tab>
                     </TabList>
                     <TabPanel value="attach" className={b('tab-panel')}>
                         {tabId === 'attach' && attach}

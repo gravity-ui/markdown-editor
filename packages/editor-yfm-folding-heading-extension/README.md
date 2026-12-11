@@ -8,7 +8,7 @@ A heading with `+` after the `#` signs starts a collapsible section. The section
 The text under the heading
 ```
 
-Requires `@gravity-ui/markdown-editor@^16`, `@diplodoc/folding-headings-extension@^1.0.0` and `markdown-it@^15.0.3`.
+Requires `@gravity-ui/markdown-editor@^16`, `@gravity-ui/uikit@^8.3`, `@diplodoc/folding-headings-extension@^1.0.0` and `markdown-it@^15.0.3`.
 
 ## Installation
 

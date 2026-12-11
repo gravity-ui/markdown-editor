@@ -1,3 +1,4 @@
+import {configure} from '@gravity-ui/uikit';
 import {type EditorState, Plugin} from 'prosemirror-state';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
@@ -7,7 +8,6 @@ import {Action, formatter} from 'src/common/shortcuts';
 import {DirectiveSyntaxContext} from 'src/common/utils/directive';
 import {EventEmitter} from 'src/common/utils/event-emitter';
 import {TabFocusModeState} from 'src/common/utils/tab-focus-mode';
-import {configure} from 'src/i18n/configure';
 import type {Extension} from 'src/wysiwyg/core';
 import {ZeroPreset} from 'src/wysiwyg/presets/zero';
 
@@ -31,7 +31,7 @@ describe('WysiwygCore: Tab focus mode attributes', () => {
         for (const core of cores) core.destroy();
         cores.clear();
         vi.restoreAllMocks();
-        configure({lang: undefined});
+        configure({lang: 'en'});
     });
 
     function createCore({

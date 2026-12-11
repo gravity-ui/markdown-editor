@@ -49,6 +49,9 @@ export const SeachCompactView: React.FC<SearchCompactProps> = function SearchCom
     style,
     className,
 }) {
+    const {t} = i18n.useTranslation();
+    const expandLabel = t('action_expand');
+
     return (
         <Card data-qa={qa} style={style} className={b(null, [className, sp({pr: 1})])}>
             <SearchTextInput
@@ -60,7 +63,7 @@ export const SeachCompactView: React.FC<SearchCompactProps> = function SearchCom
                 view="clear"
                 delay={300}
                 onUpdate={onChange}
-                placeholder={i18n('search_placeholder')}
+                placeholder={t('search_placeholder')}
                 className={sp({pl: 3})}
             />
 
@@ -75,7 +78,7 @@ export const SeachCompactView: React.FC<SearchCompactProps> = function SearchCom
             />
 
             {/* eslint-disable-next-line jsx-a11y/aria-role */}
-            <Tooltip content={i18n('action_expand')} role="label">
+            <Tooltip content={expandLabel} role="label">
                 {(props, ref) => (
                     <Button
                         {...props}
@@ -84,7 +87,7 @@ export const SeachCompactView: React.FC<SearchCompactProps> = function SearchCom
                         onClick={onExpand}
                         qa={SearchQA.ExpandBtn}
                         ref={ref as React.Ref<HTMLButtonElement>}
-                        aria-label={i18n('action_expand')}
+                        aria-label={expandLabel}
                     >
                         <ButtonIcon>
                             <Icon data={ChevronsExpandUpRight} />
@@ -97,7 +100,7 @@ export const SeachCompactView: React.FC<SearchCompactProps> = function SearchCom
                 view="flat-secondary"
                 onClick={onClose}
                 className={sp({ml: 1})}
-                aria-label={i18n('action_close')}
+                aria-label={t('action_close')}
                 qa={SearchQA.CloseBtn}
             >
                 <ButtonIcon>

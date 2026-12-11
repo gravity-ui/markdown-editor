@@ -1,7 +1,6 @@
 import {type ReactNode, forwardRef} from 'react';
 
 import {ActionTooltip, Button, Icon, Popover, setRef} from '@gravity-ui/uikit';
-import isFunction from 'es-toolkit/compat/isFunction';
 
 import {i18n} from 'src/i18n/common';
 
@@ -9,6 +8,7 @@ import {cn} from '../utils/classname';
 
 import {ToolbarTooltipDelay} from './const';
 import {useActionState} from './hooks';
+import {ToolbarLabels} from './labels';
 import type {ToolbarBaseProps, ToolbarItemData} from './types';
 
 import './ToolbarButton.scss';
@@ -31,14 +31,22 @@ export type ToolbarButtonViewProps = Pick<
 
 const DEFAULT_ICON_SIZE = 16;
 
-export const ToolbarButtonView = forwardRef<HTMLButtonElement, ToolbarButtonViewProps>(
-    function ToolbarButtonView(
+type ToolbarButtonContentProps = ToolbarButtonViewProps & {
+    title: string;
+    hint?: string;
+    hintWhenDisabled?: boolean | string;
+    defaultDisabledHint: string;
+};
+
+const ToolbarButtonContent = forwardRef<HTMLButtonElement, ToolbarButtonContentProps>(
+    function ToolbarButtonContent(
         {
             title,
             hint,
             hotkey,
             theme = 'normal',
             hintWhenDisabled,
+            defaultDisabledHint,
             active,
             enabled,
             onClick,
@@ -51,15 +59,9 @@ export const ToolbarButtonView = forwardRef<HTMLButtonElement, ToolbarButtonView
         ref,
     ) {
         const disabled = !active && !enabled;
-        const titleText: string = isFunction(title) ? title() : title;
-        const hintText: string | undefined = isFunction(hint) ? hint() : hint;
         const hideHintWhenDisabled = hintWhenDisabled === false || !disabled;
         const hintWhenDisabledText =
-            typeof hintWhenDisabled === 'string'
-                ? hintWhenDisabled
-                : typeof hintWhenDisabled === 'function'
-                  ? hintWhenDisabled()
-                  : i18n('toolbar_action_disabled');
+            typeof hintWhenDisabled === 'string' ? hintWhenDisabled : defaultDisabledHint;
 
         return (
             <Popover
@@ -71,8 +73,8 @@ export const ToolbarButtonView = forwardRef<HTMLButtonElement, ToolbarButtonView
                     <ActionTooltip
                         openDelay={ToolbarTooltipDelay.Open}
                         closeDelay={ToolbarTooltipDelay.Close}
-                        description={hintText}
-                        title={titleText}
+                        description={hint}
+                        title={title}
                         hotkey={hotkey}
                         disabled={disableTooltip || !hideHintWhenDisabled}
                     >
@@ -92,7 +94,7 @@ export const ToolbarButtonView = forwardRef<HTMLButtonElement, ToolbarButtonView
                                 }
                                 onClick={onClick}
                                 className={b(null, [className])}
-                                aria-label={titleText}
+                                aria-label={title}
                                 data-toolbar-item={id}
                             >
                                 {'icon' in props ? (
@@ -108,6 +110,24 @@ export const ToolbarButtonView = forwardRef<HTMLButtonElement, ToolbarButtonView
                     </ActionTooltip>
                 )}
             </Popover>
+        );
+    },
+);
+
+export const ToolbarButtonView = forwardRef<HTMLButtonElement, ToolbarButtonViewProps>(
+    function ToolbarButtonView(props, ref) {
+        const {t} = i18n.useTranslation();
+        return (
+            <ToolbarLabels item={props}>
+                {(text) => (
+                    <ToolbarButtonContent
+                        {...props}
+                        {...text}
+                        defaultDisabledHint={t('toolbar_action_disabled')}
+                        ref={ref}
+                    />
+                )}
+            </ToolbarLabels>
         );
     },
 );

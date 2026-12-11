@@ -46,6 +46,8 @@ export const SearchCardView: React.FC<SearchCardViewProps> = ({
     onWholeWordChange,
     onCaseSensitiveChange,
 }) => {
+    const {t} = i18n.useTranslation();
+
     return (
         <Card
             size="l"
@@ -59,20 +61,20 @@ export const SearchCardView: React.FC<SearchCardViewProps> = ({
                 className={b('header')}
             >
                 <Text variant="subheader-2" className={b('title')}>
-                    {i18n('title')}
+                    {t('title')}
                 </Text>
                 <Button
                     size="m"
                     view="flat"
                     onClick={onClose}
-                    aria-label={i18n('action_close')}
+                    aria-label={t('action_close')}
                     qa={SearchQA.CloseBtn}
                 >
                     <Icon data={Xmark} />
                 </Button>
             </Flex>
 
-            <FormRow direction="row" label={i18n('title_search')} className={b('row', sp({mb: 4}))}>
+            <FormRow direction="row" label={t('title_search')} className={b('row', sp({mb: 4}))}>
                 <SearchTextInput
                     controlRef={inputRef}
                     counter={counter}
@@ -91,7 +93,7 @@ export const SearchCardView: React.FC<SearchCardViewProps> = ({
                     qa={SearchQA.CaseSensitiveCheck}
                     className={sp({mr: 4})}
                 >
-                    {i18n('label_case-sensitive')}
+                    {t('label_case-sensitive')}
                 </Checkbox>
 
                 <Checkbox
@@ -100,15 +102,11 @@ export const SearchCardView: React.FC<SearchCardViewProps> = ({
                     onUpdate={onWholeWordChange}
                     qa={SearchQA.WholeWordCheck}
                 >
-                    {i18n('label_whole-word')}
+                    {t('label_whole-word')}
                 </Checkbox>
             </FormRow>
 
-            <FormRow
-                direction="row"
-                label={i18n('title_replace')}
-                className={b('row', sp({mb: 5}))}
-            >
+            <FormRow direction="row" label={t('title_replace')} className={b('row', sp({mb: 5}))}>
                 <DelayedTextInput
                     size="l"
                     delay={300}
@@ -126,7 +124,7 @@ export const SearchCardView: React.FC<SearchCardViewProps> = ({
                     disabled={!searchState.search}
                     qa={SearchQA.ReplaceAllBtn}
                 >
-                    {i18n('action_replace_all')}
+                    {t('action_replace_all')}
                 </Button>
                 <Button
                     view="action"
@@ -135,7 +133,7 @@ export const SearchCardView: React.FC<SearchCardViewProps> = ({
                     onClick={onReplace}
                     qa={SearchQA.ReplaceBtn}
                 >
-                    {i18n('action_replace')}
+                    {t('action_replace')}
                 </Button>
             </Flex>
         </Card>

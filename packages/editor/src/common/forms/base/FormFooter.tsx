@@ -20,16 +20,18 @@ export const FormFooter: React.FC<FormFooterProps> = ({
     onSubmit,
     children,
 }) => {
+    const {t} = i18n.useTranslation();
+
     return (
         <div className={b(null, [className])}>
             {onCancel && (
                 <Button size="s" view="flat-secondary" onClick={onCancel}>
-                    {i18n('common_action_cancel')}
+                    {t('common_action_cancel')}
                 </Button>
             )}
             {onSubmit && (
                 <Button size="s" view="action" onClick={onSubmit}>
-                    {i18n('common_action_submit')}
+                    {t('common_action_submit')}
                 </Button>
             )}
             {children}
