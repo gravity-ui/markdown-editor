@@ -21,7 +21,7 @@ on:
           - 'packages/editor-yfm-quote-link-extension'
           - 'packages/editor-yfm-html-block-extension'
           - 'packages/editor-yfm-latex-extension'
-          - 'packages/page-constructor-extension'
+          - 'packages/editor-yfm-page-constructor-extension'
           - 'packages/plugin-banner'
           - 'packages/viewer'
           - 'packages/viewer-yfm-html-extension'

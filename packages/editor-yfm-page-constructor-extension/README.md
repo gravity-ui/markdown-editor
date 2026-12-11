@@ -1,4 +1,4 @@
-# @gravity-ui/markdown-editor-page-constructor-extension
+# @gravity-ui/markdown-editor-yfm-page-constructor-extension
 
 Page Constructor extension for [@gravity-ui/markdown-editor](https://github.com/gravity-ui/markdown-editor).
 
@@ -7,7 +7,7 @@ Provides a WYSIWYG editing experience for [Page Constructor](https://github.com/
 ## Installation
 
 ```bash
-npm install @gravity-ui/markdown-editor-page-constructor-extension
+npm install @gravity-ui/markdown-editor-yfm-page-constructor-extension
 ```
 
 ### Required peer dependencies
@@ -21,7 +21,7 @@ npm install @gravity-ui/markdown-editor@^16 @gravity-ui/uikit@^8.3.0 @gravity-ui
 ### WYSIWYG extension
 
 ```typescript
-import {YfmPageConstructorExtension} from '@gravity-ui/markdown-editor-page-constructor-extension';
+import {YfmPageConstructorExtension} from '@gravity-ui/markdown-editor-yfm-page-constructor-extension';
 
 builder.use(YfmPageConstructorExtension, {
     autoSave: {enabled: true, delay: 1000},
@@ -31,13 +31,13 @@ builder.use(YfmPageConstructorExtension, {
 ### Toolbar button
 
 ```typescript
-import {wYfmPageConstructorItemData} from '@gravity-ui/markdown-editor-page-constructor-extension/configs';
+import {wYfmPageConstructorItemData} from '@gravity-ui/markdown-editor-yfm-page-constructor-extension/configs';
 ```
 
 ### Split-mode preview HOC
 
 ```typescript
-import {withYfmPageConstructor} from '@gravity-ui/markdown-editor-page-constructor-extension/view';
+import {withYfmPageConstructor} from '@gravity-ui/markdown-editor-yfm-page-constructor-extension/view';
 
 const PAGE_CONSTRUCTOR_RUNTIME = 'extension:page-constructor';
 
