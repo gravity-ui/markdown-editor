@@ -1,6 +1,6 @@
 import type {StateCommand} from '@codemirror/state';
 
-import {replaceOrInsertAfter, wrapPerLine} from './helpers';
+import {replaceOrInsertAfter, wrapPerLine} from '../utils/helpers';
 
 export const wrapToBlockquote = wrapPerLine({beforeText: '> ', skipEmptyLine: false});
 

@@ -1,6 +1,6 @@
 import type {ChangeSpec, StateCommand} from '@codemirror/state';
 
-import {iterateOverRangeLines, wrapPerLine} from './helpers';
+import {iterateOverRangeLines, wrapPerLine} from '../utils/helpers';
 
 export const toBulletList = wrapPerLine({beforeText: '- '});
 export const toOrderedList = wrapPerLine({beforeText: '1. '});

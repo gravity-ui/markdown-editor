@@ -4,19 +4,19 @@ import {EditorView} from 'prosemirror-view';
 import {assert, describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
+import {Logger} from 'src/common/logger';
+import {DataTransferType} from 'src/common/utils/clipboard';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
 import {
     readMatrixPayload,
     serializeMatrixSelection,
     tableMatrixSection,
-} from 'src/extensions/behavior/Clipboard/matrix-codec';
-import {Bold} from 'src/extensions/markdown/Bold';
-import {Table, TableNode} from 'src/extensions/markdown/Table';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {Logger} from 'src/logger';
-import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
-import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
-import {DataTransferType} from 'src/utils/clipboard';
+} from 'src/wysiwyg/extensions/behavior/Clipboard/matrix-codec';
+import {Bold} from 'src/wysiwyg/extensions/markdown/Bold';
+import {Table, TableNode} from 'src/wysiwyg/extensions/markdown/Table';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection/geometry';
+import {TableCellSelection} from 'src/wysiwyg/utils/table/cell-selection/selection';
 
 import {readValidMatrixSlice} from '../../../utils';
 

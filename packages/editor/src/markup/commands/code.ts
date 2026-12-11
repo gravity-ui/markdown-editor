@@ -1,6 +1,6 @@
 import {type ChangeSpec, EditorSelection, type StateCommand} from '@codemirror/state';
 
-import {getInlineRanges, mapInlineRange, wrapToBlock} from './helpers';
+import {getInlineRanges, mapInlineRange, wrapToBlock} from '../utils/helpers';
 
 export const wrapToCodeBlock: StateCommand = wrapToBlock(
     ({lineBreak}) => '```' + lineBreak,

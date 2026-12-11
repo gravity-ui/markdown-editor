@@ -1,39 +1,21 @@
-export * from './common';
-export * from './core';
-export * from './toolbar';
-export * from './modules/toolbars/types';
-export * from './react-utils';
-export * from './classname';
-export * from './logger';
-export * from './extensions';
-export * from './plugins';
-export * from './extensions/specs';
-export * from './forms';
-export * from './utils';
 export * from './bundle';
+export * from './common';
+export * from './common/forms';
+export * from './common/react-utils/ErrorBoundary';
+export * from './common/react-utils/hooks';
+export * from './common/react-utils/useSticky';
+export * from './common/react-utils/useTargetZIndex';
+export * from './common/toolbar';
+export * from './common/toolbars/types';
+export * from './common/utils';
+export * from './wysiwyg/core';
+export * from './wysiwyg/extensions';
+export * from './wysiwyg/extensions/specs';
+export * from './wysiwyg/react-utils';
+export * from './wysiwyg/utils';
 
-export {DirectiveSyntaxFacet, ReactRendererFacet, getImageDimensions} from './markup';
+export {DirectiveSyntaxFacet, ReactRendererFacet} from './markup/utils';
 export * as MarkupCommands from './markup/commands';
-export * as MarkupHelpers from './markup/commands/helpers';
+export * as MarkupHelpers from './markup/utils/helpers';
 
-export {Lang, configure} from './configure';
-
-export {isMac} from './utils/platform';
-export {markInputRule, nodeInputRule, inlineNodeInputRule} from './utils/inputrules';
-export {findMark, isMarkActive} from './utils/marks';
-export {findFirstTextblockChild, isNodeEmpty, isCodeBlock, isSelectableNode} from './utils/nodes';
-export {nodeTypeFactory, markTypeFactory, isSameNodeType} from './utils/schema';
-export {getPlaceholderContent} from './utils/placeholder';
-export {
-    isTextSelection,
-    isNodeSelection,
-    isWholeSelection,
-    get$Cursor,
-    findSelectedNodeOfType,
-} from './utils/selection';
-export * from './table-utils';
-
-export type {NodeChild} from './utils/nodes';
-export {getChildrenOfNode, getLastChildOfNode} from './utils/nodes';
-
-export * from './utils/event-emitter';
+export {Lang, configure} from './i18n/configure';

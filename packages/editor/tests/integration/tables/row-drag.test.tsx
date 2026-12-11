@@ -3,8 +3,8 @@ import {flushSync} from 'react-dom';
 import {createRoot} from 'react-dom/client';
 import {assert, expect, it, onTestFinished, vi} from 'vitest';
 
-import {YfmTableDnDHandler} from 'src/extensions/yfm/YfmTable/plugins/YfmTableControls/dnd/dnd';
-import {Logger} from 'src/logger';
+import {Logger} from 'src/common/logger';
+import {YfmTableDnDHandler} from 'src/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/dnd/dnd';
 
 import {createTableState} from '../../yfm-table-controls';
 

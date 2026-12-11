@@ -1,4 +1,4 @@
-import {get$Cursor} from '@gravity-ui/markdown-editor/_/utils/selection.js';
+import {get$Cursor} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/selection.js';
 import type {ResolvedPos} from '@gravity-ui/markdown-editor/pm/model.js';
 import {type Command, type Selection, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
 import {pType} from '@gravity-ui/markdown-editor/specs';

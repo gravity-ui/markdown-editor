@@ -2,15 +2,15 @@
 
 import type {ReactNode} from 'react';
 
+import type {Logger} from 'src/common/logger';
+import type {DirectiveSyntaxContext, DirectiveSyntaxOption} from 'src/common/utils/directive';
+import type {TabFocusMode} from 'src/common/utils/tab-focus-mode';
+import type {FileUploadHandler, ParseInsertedUrlAsImage} from 'src/common/utils/upload';
+import type {CreateCodemirrorParams, YfmLangOptions} from 'src/markup/codemirror';
+import type {EscapeConfig, Extension, WysiwygContenteditableAttributes} from 'src/wysiwyg/core';
+
 import type {MarkupString} from '../common';
-import type {EscapeConfig, Extension, WysiwygContenteditableAttributes} from '../core';
-import type {Logger} from '../logger';
-import type {CreateCodemirrorParams, YfmLangOptions} from '../markup';
 import type {MarkupContenteditableAttributes} from '../markup/codemirror/input-attributes';
-import type {FileUploadHandler} from '../utils';
-import type {DirectiveSyntaxContext, DirectiveSyntaxOption} from '../utils/directive';
-import type {TabFocusMode} from '../utils/tab-focus-mode';
-import type {ParseInsertedUrlAsImage} from '../utils/upload';
 
 import type {ChangeEditorModeOptions} from './editor-public-types';
 import type {

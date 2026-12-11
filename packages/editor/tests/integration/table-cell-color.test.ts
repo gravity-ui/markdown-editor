@@ -2,12 +2,12 @@ import {EditorState} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
 import {assert, describe, expect, it} from 'vitest';
 
-import {ExtensionsManager} from 'src/core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {Table} from 'src/extensions/markdown/Table';
-import {Color, colorType} from 'src/extensions/yfm/Color';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {TableCellSelection, getTableGeometry} from 'src/table-utils/cell-selection';
+import {ExtensionsManager} from 'src/wysiwyg/core';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {Table} from 'src/wysiwyg/extensions/markdown/Table';
+import {Color, colorType} from 'src/wysiwyg/extensions/yfm/Color';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {TableCellSelection, getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection';
 
 const {schema, markupParser, rawActions} = new ExtensionsManager({
     extensions: (builder) =>

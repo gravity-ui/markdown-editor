@@ -1,8 +1,8 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 
 import {ArrowRight, ArrowRotateLeft, ThumbsDown, ThumbsUp} from '@gravity-ui/icons';
-import {cn} from '@gravity-ui/markdown-editor/_/classname.js';
-import gptIcon from '@gravity-ui/markdown-editor/_/icons/GPT.js';
+import gptIcon from '@gravity-ui/markdown-editor/_/common/icons/GPT.js';
+import {cn} from '@gravity-ui/markdown-editor/_/common/utils/classname.js';
 import {ActionTooltip, Alert, Button, Icon, TextInput} from '@gravity-ui/uikit';
 
 import {gptHotKeys} from '../../constants';

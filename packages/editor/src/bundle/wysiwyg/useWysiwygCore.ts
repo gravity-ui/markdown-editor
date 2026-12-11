@@ -1,7 +1,7 @@
 import {useMemo} from 'react';
 
 import type {MarkupString} from 'src/common';
-import type {Extension} from 'src/core';
+import type {Extension} from 'src/wysiwyg/core';
 
 import type {ModeEvents} from '../shared/events';
 import {BundlePreset} from '../wysiwyg-preset';

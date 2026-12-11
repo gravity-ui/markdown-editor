@@ -4,7 +4,7 @@ import {type ReactElement, createElement} from 'react';
 import {
     TableCellSelection,
     getTableGeometry,
-} from '@gravity-ui/markdown-editor/_/table-utils/cell-selection/index.js';
+} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/table/cell-selection/index.js';
 import {ExtensionsManager, WysiwygEditor} from '@gravity-ui/markdown-editor/core';
 import {
     ReactRenderStorage,

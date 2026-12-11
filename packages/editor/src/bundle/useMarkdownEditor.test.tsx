@@ -6,8 +6,8 @@ import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import type {Extension} from 'src/core';
-import {Action, formatter} from 'src/shortcuts';
+import {Action, formatter} from 'src/common/shortcuts';
+import type {Extension} from 'src/wysiwyg/core';
 
 import type {MarkdownEditorInstance, MarkdownEditorOptions} from './types';
 import {useMarkdownEditor} from './useMarkdownEditor';

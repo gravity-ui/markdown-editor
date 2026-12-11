@@ -1,7 +1,7 @@
 import type {Node, Schema} from 'prosemirror-model';
 
 import type * as PublicPackage from '../../src';
-import type * as Core from '../../src/core';
+import type * as Core from '../../src/wysiwyg/core';
 
 interface PreviewEnvironment {
     pageId: string;

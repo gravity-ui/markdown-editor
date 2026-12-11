@@ -17,3 +17,6 @@ export interface ContentHandler {
     moveCursor(position: 'start' | 'end'): void;
     insert(markup: MarkupString): void;
 }
+
+export {Logger} from './logger';
+export type {FileUploadHandler} from './utils/upload';

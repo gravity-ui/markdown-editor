@@ -1,6 +1,6 @@
 import type {EditorView} from 'prosemirror-view';
 
-import type {DataTransferType as DTType} from '../src/extensions/behavior/Clipboard/utils';
+import type {DataTransferType as DTType} from '../src/wysiwyg/extensions/behavior/Clipboard/utils';
 
 import {ClipboardEventMock, DataTransferMock} from './event-mock';
 

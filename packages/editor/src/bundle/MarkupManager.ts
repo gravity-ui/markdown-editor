@@ -1,8 +1,8 @@
 import type {Node} from 'prosemirror-model';
 import {v4} from 'uuid';
 
-import type {Logger} from '../logger';
-import {SafeEventEmitter} from '../utils';
+import type {Logger} from 'src/common/logger';
+import {SafeEventEmitter} from 'src/common/utils/event-emitter';
 
 export interface IMarkupManager {
     setMarkup(id: string, rawMarkup: string): void;

@@ -3,15 +3,15 @@ import {EditorState, TextSelection} from 'prosemirror-state';
 import {assert, describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {Table} from 'src/extensions/markdown/Table';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
-import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
-import {createTableAdapter} from 'src/table-utils/matrix/adapter';
-import {prepareMatrixPaste} from 'src/table-utils/matrix/paste';
-import {extractTableMatrix} from 'src/table-utils/matrix/source';
-import {resolveMatrixTarget} from 'src/table-utils/matrix/target';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {Table} from 'src/wysiwyg/extensions/markdown/Table';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection/geometry';
+import {TableCellSelection} from 'src/wysiwyg/utils/table/cell-selection/selection';
+import {createTableAdapter} from 'src/wysiwyg/utils/table/matrix/adapter';
+import {prepareMatrixPaste} from 'src/wysiwyg/utils/table/matrix/paste';
+import {extractTableMatrix} from 'src/wysiwyg/utils/table/matrix/source';
+import {resolveMatrixTarget} from 'src/wysiwyg/utils/table/matrix/target';
 
 const {schema, markupParser, serializer} = new ExtensionsManager({
     extensions: (builder) =>

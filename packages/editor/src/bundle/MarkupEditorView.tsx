@@ -2,15 +2,16 @@ import {memo} from 'react';
 
 import type {QAProps} from '@gravity-ui/uikit';
 
-import {type ClassNameProps, cn} from '../classname';
-import {ReactRendererComponent} from '../modules/react-renderer';
-import {useRenderTime} from '../react-utils/hooks';
+import {ReactRendererComponent} from 'src/common/react-renderer';
+import {useRenderTime} from 'src/common/react-utils/hooks';
+import type {ToolbarDisplay} from 'src/common/toolbar/types';
+import {type ClassNameProps, cn} from 'src/common/utils/classname';
+import {MarkupToolbarContextProvider} from 'src/markup/toolbars/components/context';
+import type {MToolbarData, MToolbarItemData} from 'src/markup/toolbars/types';
 
 import type {EditorInt} from './Editor';
 import {MarkupEditorComponent} from './MarkupEditorComponent';
 import {ToolbarView} from './ToolbarView';
-import {MarkupToolbarContextProvider} from './toolbar/markup/context';
-import type {MToolbarData, MToolbarItemData, ToolbarDisplay} from './toolbar/types';
 import type {MarkdownEditorSplitMode, MarkupContenteditableAttributes} from './types';
 
 import './MarkupEditorView.scss';

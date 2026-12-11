@@ -2,12 +2,12 @@ import {NodeSelection, TextSelection} from 'prosemirror-state';
 import {describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {HorizontalRuleSpecs} from 'src/extensions/markdown/HorizontalRule/HorizontalRuleSpecs';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
-import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
-import {selectCellContent, selectMatrixResult} from 'src/table-utils/matrix/selection';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {HorizontalRuleSpecs} from 'src/wysiwyg/extensions/markdown/HorizontalRule/HorizontalRuleSpecs';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection/geometry';
+import {TableCellSelection} from 'src/wysiwyg/utils/table/cell-selection/selection';
+import {selectCellContent, selectMatrixResult} from 'src/wysiwyg/utils/table/matrix/selection';
 
 const {schema, markupParser} = new ExtensionsManager({
     extensions: (builder) =>

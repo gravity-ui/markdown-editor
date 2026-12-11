@@ -1,9 +1,9 @@
 import type {EditorView} from '@codemirror/view';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
-import {Logger} from '../../logger';
-import {ReactRenderStorage} from '../../modules/react-renderer';
-import {DirectiveSyntaxContext} from '../../utils/directive';
+import {Logger} from 'src/common/logger';
+import {ReactRenderStorage} from 'src/common/react-renderer';
+import {DirectiveSyntaxContext} from 'src/common/utils/directive';
 
 import {createCodemirror} from './create';
 

@@ -1,4 +1,4 @@
-import {cn} from '@gravity-ui/markdown-editor/_/classname.js';
+import {cn} from '@gravity-ui/markdown-editor/_/common/utils/classname.js';
 import {HelpMark, type HelpMarkProps, Link, Portal} from '@gravity-ui/uikit';
 
 import {i18n} from '../../../../../i18n';

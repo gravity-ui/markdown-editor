@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 
 import ts from 'typescript';
@@ -23,12 +24,17 @@ function readConfig(packages) {
 
 /** Points package names to their sources: package builds are absent before the docs build. */
 function packagePaths(packages) {
-    return Object.fromEntries(
-        packages.flatMap((descriptor) => [
-            [descriptor.name, [join(sourceDir(descriptor), 'index.ts')]],
-            [`${descriptor.name}/*`, [join(sourceDir(descriptor), '*')]],
-        ]),
-    );
+    const paths = {};
+    for (const descriptor of packages) {
+        const manifest = JSON.parse(readFileSync(join(descriptor.dir, 'package.json'), 'utf8'));
+        for (const [subpath, conditions] of Object.entries(manifest.exports)) {
+            const target = conditions.import?.default;
+            if (!target?.startsWith('./build/esm/')) continue;
+            const specifier = descriptor.name + subpath.slice(1);
+            paths[specifier] = [join(sourceDir(descriptor), target.slice('./build/esm/'.length))];
+        }
+    }
+    return paths;
 }
 
 /** Creates one program for the sources of all packages. */

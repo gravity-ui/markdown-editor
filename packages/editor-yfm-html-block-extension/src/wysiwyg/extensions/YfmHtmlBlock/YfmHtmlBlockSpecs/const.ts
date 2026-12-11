@@ -1,5 +1,5 @@
-import {entityIdAttr} from '@gravity-ui/markdown-editor/_/utils/entity-id.js';
-import {nodeTypeFactory} from '@gravity-ui/markdown-editor/_/utils/schema.js';
+import {entityIdAttr} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/entity-id.js';
+import {nodeTypeFactory} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/schema.js';
 import type {NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
 
 export enum YfmHtmlBlockAttrs {

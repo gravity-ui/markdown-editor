@@ -1,4 +1,4 @@
-import {replaceOrInsertAfter} from '@gravity-ui/markdown-editor/_/markup/commands/helpers.js';
+import {replaceOrInsertAfter} from '@gravity-ui/markdown-editor/_/markup/utils/helpers.js';
 import type {StateCommand} from '@gravity-ui/markdown-editor/cm/state';
 
 export const insertMermaidDiagram: StateCommand = ({state, dispatch}) => {

@@ -4,7 +4,7 @@
     "outDir": "build/esm",
     "baseUrl": ".",
     "paths": {
-      "#core": ["./src/core"],
+      "#core": ["./src/wysiwyg/core"],
       "#cm/*": ["./src/cm/*"],
       "#pm/*": ["./src/pm/*"],
       "src/*": ["./src/*"]

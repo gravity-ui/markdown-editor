@@ -1,4 +1,4 @@
-import {get$Cursor} from '@gravity-ui/markdown-editor/_/utils/selection.js';
+import {get$Cursor} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/selection.js';
 import type {ExtensionDeps} from '@gravity-ui/markdown-editor/core';
 import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
 import {findParentNodeOfTypeClosestToPos} from '@gravity-ui/markdown-editor/pm/utils.js';

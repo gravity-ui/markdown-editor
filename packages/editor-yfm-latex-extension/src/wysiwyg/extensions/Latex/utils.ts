@@ -2,7 +2,7 @@ import {
     DataTransferType,
     isVSCode,
     tryParseVSCodeData,
-} from '@gravity-ui/markdown-editor/_/utils/clipboard.js';
+} from '@gravity-ui/markdown-editor/_/common/utils/clipboard.js';
 import dd from 'ts-dedent';
 
 const LATEX_MODES = new Set([

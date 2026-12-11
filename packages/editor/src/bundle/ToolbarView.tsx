@@ -3,12 +3,8 @@ import {type ComponentProps, useCallback, useLayoutEffect, useMemo, useRef} from
 import type {QAProps} from '@gravity-ui/uikit';
 
 import {LAYOUT} from 'src/common/layout';
-import {typedMemo} from 'src/react-utils/memo';
-import {EventEmitter} from 'src/utils';
-
-import type {ClassNameProps} from '../classname';
-import {i18n} from '../i18n/menubar';
-import {useSticky} from '../react-utils/useSticky';
+import {typedMemo} from 'src/common/react-utils/memo';
+import {useSticky} from 'src/common/react-utils/useSticky';
 import {
     FlexToolbar,
     type FlexToolbarProps,
@@ -16,7 +12,11 @@ import {
     type ToolbarDisplay,
     type ToolbarItemData,
     ToolbarProvider,
-} from '../toolbar';
+} from 'src/common/toolbar';
+import type {ClassNameProps} from 'src/common/utils/classname';
+import {EventEmitter} from 'src/common/utils/event-emitter';
+
+import {i18n} from '../i18n/menubar';
 
 import type {EditorInt} from './Editor';
 import {stickyCn} from './sticky';

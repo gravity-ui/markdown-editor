@@ -2,12 +2,12 @@ import {type Extension, Prec} from '@codemirror/state';
 import {type Command, EditorView, type KeyBinding, keymap} from '@codemirror/view';
 
 import type {MarkupString} from 'src/common';
+import {Action, formatter} from 'src/common/shortcuts';
+import type {TabFocusModeState} from 'src/common/utils/tab-focus-mode';
 import {i18n} from 'src/i18n/bundle';
-import {createCodemirror} from 'src/markup';
 import {getAutocompleteConfig} from 'src/markup/codemirror/autocomplete';
+import {createCodemirror} from 'src/markup/codemirror/create';
 import {Editor} from 'src/markup/editor';
-import {Action, formatter} from 'src/shortcuts';
-import type {TabFocusModeState} from 'src/utils/tab-focus-mode';
 
 import {emojiDefs} from '../emoji';
 import type {ModeEvents} from '../shared/events';

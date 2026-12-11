@@ -2,26 +2,26 @@ import {EditorState, type Selection, TextSelection} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
 import {describe, expect, it, vi} from 'vitest';
 
-import {type ActionSpec, ExtensionsManager} from 'src/core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {GapCursorSelection} from 'src/extensions/behavior/Cursor/GapCursorSelection';
-import {ImageSpecs} from 'src/extensions/markdown/Image/ImageSpecs';
-import {addImage} from 'src/extensions/markdown/Image/actions';
-import {LinkSpecs, linkType} from 'src/extensions/markdown/Link/LinkSpecs';
-import {linkCommand} from 'src/extensions/markdown/Link/actions/linkActions';
-import {linkActionSpec2} from 'src/extensions/markdown/Link/actions/linkEnhanceActions';
-import {Table} from 'src/extensions/markdown/Table';
-import {createTableAction} from 'src/extensions/markdown/Table/actions/tableActions';
-import {addImageWidget} from 'src/extensions/yfm/ImgSize/ImageWidget/actions';
-import {addImage as addSizedImage} from 'src/extensions/yfm/ImgSize/actions';
-import {VideoSpecs} from 'src/extensions/yfm/Video/VideoSpecs';
-import {addVideo} from 'src/extensions/yfm/Video/actions';
-import {YfmFileSpecs} from 'src/extensions/yfm/YfmFile/YfmFileSpecs';
-import {addFileWidget} from 'src/extensions/yfm/YfmFile/YfmFileWidget/actions';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {createYfmTable} from 'src/extensions/yfm/YfmTable/actions';
-import {createYfmTabs} from 'src/extensions/yfm/YfmTabs/actions';
-import {TableCellSelection, getTableGeometry} from 'src/table-utils/cell-selection';
+import {type ActionSpec, ExtensionsManager} from 'src/wysiwyg/core';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {GapCursorSelection} from 'src/wysiwyg/extensions/behavior/Cursor/GapCursorSelection';
+import {ImageSpecs} from 'src/wysiwyg/extensions/markdown/Image/ImageSpecs';
+import {addImage} from 'src/wysiwyg/extensions/markdown/Image/actions';
+import {LinkSpecs, linkType} from 'src/wysiwyg/extensions/markdown/Link/LinkSpecs';
+import {linkCommand} from 'src/wysiwyg/extensions/markdown/Link/actions/linkActions';
+import {linkActionSpec2} from 'src/wysiwyg/extensions/markdown/Link/actions/linkEnhanceActions';
+import {Table} from 'src/wysiwyg/extensions/markdown/Table';
+import {createTableAction} from 'src/wysiwyg/extensions/markdown/Table/actions/tableActions';
+import {addImageWidget} from 'src/wysiwyg/extensions/yfm/ImgSize/ImageWidget/actions';
+import {addImage as addSizedImage} from 'src/wysiwyg/extensions/yfm/ImgSize/actions';
+import {VideoSpecs} from 'src/wysiwyg/extensions/yfm/Video/VideoSpecs';
+import {addVideo} from 'src/wysiwyg/extensions/yfm/Video/actions';
+import {YfmFileSpecs} from 'src/wysiwyg/extensions/yfm/YfmFile/YfmFileSpecs';
+import {addFileWidget} from 'src/wysiwyg/extensions/yfm/YfmFile/YfmFileWidget/actions';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {createYfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable/actions';
+import {createYfmTabs} from 'src/wysiwyg/extensions/yfm/YfmTabs/actions';
+import {TableCellSelection, getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection';
 
 const deps = new ExtensionsManager({
     extensions: (builder) =>

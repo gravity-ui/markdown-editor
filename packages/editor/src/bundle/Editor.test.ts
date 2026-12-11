@@ -1,9 +1,9 @@
 import {CompletionContext, type CompletionSource} from '@codemirror/autocomplete';
 import {describe, expect, it, onTestFinished, vi} from 'vitest';
 
-import {BaseSchemaSpecs} from 'src/extensions/base/BaseSchema/BaseSchemaSpecs';
-import {Clipboard} from 'src/extensions/behavior/Clipboard';
-import {LinkSpecs} from 'src/extensions/markdown/Link/LinkSpecs';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/BaseSchema/BaseSchemaSpecs';
+import {Clipboard} from 'src/wysiwyg/extensions/behavior/Clipboard';
+import {LinkSpecs} from 'src/wysiwyg/extensions/markdown/Link/LinkSpecs';
 
 import {dispatchPasteEvent} from '../../tests/dispatch-event';
 

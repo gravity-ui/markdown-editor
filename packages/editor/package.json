@@ -46,12 +46,12 @@
     },
     "./core": {
       "import": {
-        "types": "./build/esm/core/index.d.ts",
-        "default": "./build/esm/core/index.js"
+        "types": "./build/esm/wysiwyg/core/index.d.ts",
+        "default": "./build/esm/wysiwyg/core/index.js"
       },
       "require": {
-        "types": "./build/cjs/core/index.d.ts",
-        "default": "./build/cjs/core/index.js"
+        "types": "./build/cjs/wysiwyg/core/index.d.ts",
+        "default": "./build/cjs/wysiwyg/core/index.js"
       }
     },
     "./i18n": {
@@ -66,42 +66,42 @@
     },
     "./specs": {
       "import": {
-        "types": "./build/esm/extensions/specs.d.ts",
-        "default": "./build/esm/extensions/specs.js"
+        "types": "./build/esm/wysiwyg/extensions/specs.d.ts",
+        "default": "./build/esm/wysiwyg/extensions/specs.js"
       },
       "require": {
-        "types": "./build/cjs/extensions/specs.d.ts",
-        "default": "./build/cjs/extensions/specs.js"
+        "types": "./build/cjs/wysiwyg/extensions/specs.d.ts",
+        "default": "./build/cjs/wysiwyg/extensions/specs.js"
       }
     },
     "./extensions": {
       "import": {
-        "types": "./build/esm/extensions/index.d.ts",
-        "default": "./build/esm/extensions/index.js"
+        "types": "./build/esm/wysiwyg/extensions/index.d.ts",
+        "default": "./build/esm/wysiwyg/extensions/index.js"
       },
       "require": {
-        "types": "./build/cjs/extensions/index.d.ts",
-        "default": "./build/cjs/extensions/index.js"
+        "types": "./build/cjs/wysiwyg/extensions/index.d.ts",
+        "default": "./build/cjs/wysiwyg/extensions/index.js"
       }
     },
     "./extensions/*": {
       "import": {
-        "types": "./build/esm/extensions/*",
-        "default": "./build/esm/extensions/*"
+        "types": "./build/esm/wysiwyg/extensions/*",
+        "default": "./build/esm/wysiwyg/extensions/*"
       },
       "require": {
-        "types": "./build/cjs/extensions/*",
-        "default": "./build/cjs/extensions/*"
+        "types": "./build/cjs/wysiwyg/extensions/*",
+        "default": "./build/cjs/wysiwyg/extensions/*"
       }
     },
     "./toolbars": {
       "import": {
-        "types": "./build/esm/modules/toolbars/index.d.ts",
-        "default": "./build/esm/modules/toolbars/index.js"
+        "types": "./build/esm/bundle/toolbars/index.d.ts",
+        "default": "./build/esm/bundle/toolbars/index.js"
       },
       "require": {
-        "types": "./build/cjs/modules/toolbars/index.d.ts",
-        "default": "./build/cjs/modules/toolbars/index.js"
+        "types": "./build/cjs/bundle/toolbars/index.d.ts",
+        "default": "./build/cjs/bundle/toolbars/index.js"
       }
     },
     "./cm/*": {
@@ -126,12 +126,12 @@
     },
     "./markdown-it/*": {
       "import": {
-        "types": "./build/esm/markdown-it/*.d.ts",
-        "default": "./build/esm/markdown-it/*.js"
+        "types": "./build/esm/md-it/*.d.ts",
+        "default": "./build/esm/md-it/*.js"
       },
       "require": {
-        "types": "./build/cjs/markdown-it/*.d.ts",
-        "default": "./build/cjs/markdown-it/*.js"
+        "types": "./build/cjs/md-it/*.d.ts",
+        "default": "./build/cjs/md-it/*.js"
       }
     },
     "./_/*": {
@@ -268,9 +268,9 @@
   "sideEffects": [
     "*.css",
     "*.scss",
-    "src/shortcuts/index.ts",
-    "src/shortcuts/default.ts",
-    "build/**/shortcuts/index.js",
-    "build/**/shortcuts/default.js"
+    "src/common/shortcuts/index.ts",
+    "src/common/shortcuts/default.ts",
+    "build/**/common/shortcuts/index.js",
+    "build/**/common/shortcuts/default.js"
   ]
 }

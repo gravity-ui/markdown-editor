@@ -8,8 +8,8 @@ import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import {configure} from 'src/configure';
-import {Action, formatter} from 'src/shortcuts';
+import {Action, formatter} from 'src/common/shortcuts';
+import {configure} from 'src/i18n/configure';
 
 import {EditorImpl} from '../Editor';
 import {MarkdownEditorView, type MarkdownEditorViewProps} from '../MarkdownEditorView';

@@ -6,7 +6,9 @@ import {sourceDir} from '../packages.mjs';
 
 /** Builds the module path of a source file in the package build. */
 function buildPath(descriptor, fileName) {
-    return `${descriptor.name}/${relative(sourceDir(descriptor), fileName).replace(/\.tsx?$/, '.js')}`;
+    const {categoriesDir, publicSubpath} = descriptor.discovery;
+    const sourcePath = relative(join(sourceDir(descriptor), categoriesDir), fileName);
+    return `${descriptor.name}/${publicSubpath}/${sourcePath.replace(/\.tsx?$/, '.js')}`;
 }
 
 /** Finds the package module that exports the extension: an entry of the package, the directory index or the file itself. */

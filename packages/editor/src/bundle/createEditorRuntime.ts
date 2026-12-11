@@ -1,8 +1,8 @@
-import {Logger} from 'src/logger';
-import {ReactRenderStorage} from 'src/modules/react-renderer';
-import {DirectiveSyntaxContext} from 'src/utils/directive';
-import {SafeEventEmitter} from 'src/utils/event-emitter';
-import {TabFocusModeState} from 'src/utils/tab-focus-mode';
+import {Logger} from 'src/common/logger';
+import {ReactRenderStorage} from 'src/common/react-renderer';
+import {DirectiveSyntaxContext} from 'src/common/utils/directive';
+import {SafeEventEmitter} from 'src/common/utils/event-emitter';
+import {TabFocusModeState} from 'src/common/utils/tab-focus-mode';
 
 import type {EditorOptions} from './Editor';
 import type {EditorEventMap} from './shared/events';

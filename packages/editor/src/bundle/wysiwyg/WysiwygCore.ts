@@ -1,11 +1,11 @@
 import {TextSelection} from 'prosemirror-state';
 
 import type {MarkupString} from 'src/common';
-import {WysiwygEditor, type WysiwygEditorOptions} from 'src/core';
-import type {TransformFn} from 'src/core/markdown/ProseMirrorTransformer';
-import {getPMTransformers} from 'src/core/markdown/ProseMirrorTransformer/getTransformers';
-import type {DynamicModifiers} from 'src/core/types/dynamicModifiers';
-import {getDescedantByAttribute} from 'src/utils/node-descedants';
+import {WysiwygEditor, type WysiwygEditorOptions} from 'src/wysiwyg/core';
+import type {TransformFn} from 'src/wysiwyg/core/markdown/ProseMirrorTransformer';
+import {getPMTransformers} from 'src/wysiwyg/core/markdown/ProseMirrorTransformer/getTransformers';
+import type {DynamicModifiers} from 'src/wysiwyg/core/types/dynamicModifiers';
+import {getDescedantByAttribute} from 'src/wysiwyg/utils/node-descedants';
 
 import {MarkupManager} from '../MarkupManager';
 import {createDynamicModifiers} from '../config/dynamicModifiers';

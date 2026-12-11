@@ -61,7 +61,7 @@ It covers `*.{js,jsx,mjs,ts,tsx,css,scss}` across the whole repository. Its outp
 
 ## Extensions
 
-Use this block layout under `packages/editor/src/extensions/` or a standalone extension's `src/wysiwyg/extensions/`:
+Use this block layout under `packages/editor/src/wysiwyg/extensions/` or a standalone extension's `src/wysiwyg/extensions/`:
 
 ```
 Block/
@@ -88,7 +88,7 @@ Block/
 - CSS blocks and elements are kebab-case: `.g-md-some-block__some-element`. A NodeView block ends with `-nodeview`.
 - A set of named constants is a plain object with `as const`.
 - Each field of a public options type has a comment with its behavior and default.
-- A markup command lives in its own file in `markup/commands/`. A command that inserts a block calls `replaceOrInsertAfter()` from `packages/editor/src/markup/commands/helpers.ts`. The standalone [markup command](examples/editor-example-extension/src/markup/commands/insertExample.ts) imports the helper directly so its entry can load without WYSIWYG or CSS.
+- A markup command lives in its own file in `markup/commands/`. A command that inserts a block calls `replaceOrInsertAfter()` from `packages/editor/src/markup/utils/helpers.ts`. The standalone [markup command](examples/editor-example-extension/src/markup/commands/insertExample.ts) imports the helper directly so its entry can load without WYSIWYG or CSS.
 - An unused translation key is deleted.
 - A markdown-it plugin emits one token stream; extra data goes to `token.meta`.
 - A markdown-it plugin only parses. The serializer lives in the extension and writes through `state`.

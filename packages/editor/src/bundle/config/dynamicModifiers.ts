@@ -1,7 +1,8 @@
 import dedent from 'ts-dedent';
 import {v5} from 'uuid';
 
-import type {DynamicModifiers} from '../../core/types/dynamicModifiers';
+import type {DynamicModifiers} from 'src/wysiwyg/core/types/dynamicModifiers';
+
 import type {MarkupManager} from '../MarkupManager';
 
 const YFM_TABLE_TOKEN_ATTR = 'data-token-id';

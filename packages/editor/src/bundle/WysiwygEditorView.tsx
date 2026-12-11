@@ -1,13 +1,14 @@
 import type {QAProps} from '@gravity-ui/uikit';
 
-import {type ClassNameProps, cn} from '../classname';
-import {ReactRendererComponent} from '../modules/react-renderer';
-import {useRenderTime} from '../react-utils/hooks';
+import {ReactRendererComponent} from 'src/common/react-renderer';
+import {useRenderTime} from 'src/common/react-utils/hooks';
+import type {ToolbarDisplay} from 'src/common/toolbar/types';
+import {type ClassNameProps, cn} from 'src/common/utils/classname';
+import type {WToolbarData, WToolbarItemData} from 'src/wysiwyg/toolbars/types';
 
 import type {EditorInt} from './Editor';
 import {ToolbarView} from './ToolbarView';
 import {WysiwygEditorComponent} from './WysiwygEditorComponent';
-import type {ToolbarDisplay, WToolbarData, WToolbarItemData} from './toolbar/types';
 import type {WysiwygContenteditableAttributes} from './types';
 
 import './WysiwygEditorView.scss';

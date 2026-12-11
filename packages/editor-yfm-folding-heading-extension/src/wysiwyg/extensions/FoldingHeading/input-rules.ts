@@ -1,5 +1,5 @@
-import type {HeadingLevel} from '@gravity-ui/markdown-editor/_/extensions/markdown/Heading/const.js';
-import {hasCodeMark} from '@gravity-ui/markdown-editor/_/utils/inputrules.js';
+import type {HeadingLevel} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/markdown/Heading/const.js';
+import {hasCodeMark} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/inputrules.js';
 import {InputRule} from '@gravity-ui/markdown-editor/pm/inputrules.js';
 import type {NodeType} from '@gravity-ui/markdown-editor/pm/model.js';
 import {pType} from '@gravity-ui/markdown-editor/specs';

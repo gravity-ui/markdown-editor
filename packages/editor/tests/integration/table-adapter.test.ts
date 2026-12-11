@@ -2,17 +2,17 @@ import {undo} from 'prosemirror-history';
 import {afterEach, assert, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {type ExtensionAuto, WysiwygEditor} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {Clipboard} from 'src/extensions/behavior/Clipboard';
-import {DataTransferType} from 'src/extensions/behavior/Clipboard/utils';
-import {History} from 'src/extensions/behavior/History';
-import {ReactRendererExtension} from 'src/extensions/behavior/ReactRenderer';
-import {TableCellSelectionExtension} from 'src/extensions/behavior/TableCellSelection/TableCellSelectionExtension';
-import {Table} from 'src/extensions/markdown/Table';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {YfmTableAttr} from 'src/extensions/yfm/YfmTable/YfmTableSpecs/const';
-import {ReactRenderStorage} from 'src/modules/react-renderer';
-import {TableCellSelection, createTableAdapter, getTableGeometry} from 'src/table-utils';
+import {ReactRenderStorage} from 'src/common/react-renderer';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {Clipboard} from 'src/wysiwyg/extensions/behavior/Clipboard';
+import {DataTransferType} from 'src/wysiwyg/extensions/behavior/Clipboard/utils';
+import {History} from 'src/wysiwyg/extensions/behavior/History';
+import {ReactRendererExtension} from 'src/wysiwyg/extensions/behavior/ReactRenderer';
+import {TableCellSelectionExtension} from 'src/wysiwyg/extensions/behavior/TableCellSelection/TableCellSelectionExtension';
+import {Table} from 'src/wysiwyg/extensions/markdown/Table';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {YfmTableAttr} from 'src/wysiwyg/extensions/yfm/YfmTable/YfmTableSpecs/const';
+import {TableCellSelection, createTableAdapter, getTableGeometry} from 'src/wysiwyg/utils/table';
 
 import {ClipboardEventMock, DataTransferMock} from '../event-mock';
 

@@ -1,4 +1,4 @@
-import {get$Cursor} from '@gravity-ui/markdown-editor/_/utils/selection.js';
+import {get$Cursor} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/selection.js';
 import {type Command, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
 
 import {LatexNodeType} from '../LatexSpecs/const';

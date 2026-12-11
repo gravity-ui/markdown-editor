@@ -1,15 +1,15 @@
 import {type EditorState, Plugin} from 'prosemirror-state';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import {configure} from 'src/configure';
-import type {Extension} from 'src/core';
-import {Logger} from 'src/logger';
-import {ReactRenderStorage} from 'src/modules/react-renderer';
-import {ZeroPreset} from 'src/presets/zero';
-import {Action, formatter} from 'src/shortcuts';
-import {DirectiveSyntaxContext} from 'src/utils/directive';
-import {EventEmitter} from 'src/utils/event-emitter';
-import {TabFocusModeState} from 'src/utils/tab-focus-mode';
+import {Logger} from 'src/common/logger';
+import {ReactRenderStorage} from 'src/common/react-renderer';
+import {Action, formatter} from 'src/common/shortcuts';
+import {DirectiveSyntaxContext} from 'src/common/utils/directive';
+import {EventEmitter} from 'src/common/utils/event-emitter';
+import {TabFocusModeState} from 'src/common/utils/tab-focus-mode';
+import {configure} from 'src/i18n/configure';
+import type {Extension} from 'src/wysiwyg/core';
+import {ZeroPreset} from 'src/wysiwyg/presets/zero';
 
 import type {EditorEventMap} from '../shared/events';
 import {BundlePreset} from '../wysiwyg-preset';

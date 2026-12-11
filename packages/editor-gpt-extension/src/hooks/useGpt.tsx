@@ -1,6 +1,6 @@
 import {useCallback, useMemo, useState} from 'react';
 
-import {enterKeyHandler} from '@gravity-ui/markdown-editor/_/utils/handlers.js';
+import {enterKeyHandler} from '@gravity-ui/markdown-editor/_/common/utils/handlers.js';
 import type {TextInputProps} from '@gravity-ui/uikit';
 
 import type {CommonAnswer, GptDialogProps, GptRequestData, PresetListProps} from '../types';

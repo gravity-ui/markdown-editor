@@ -1,13 +1,13 @@
 import {EditorView, ViewPlugin} from '@codemirror/view';
 import {afterEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
+import {Logger} from 'src/common/logger';
+import {ReactRenderStorage} from 'src/common/react-renderer';
+import {Action, formatter} from 'src/common/shortcuts';
+import {DirectiveSyntaxContext} from 'src/common/utils/directive';
+import {EventEmitter} from 'src/common/utils/event-emitter';
+import {TabFocusModeState} from 'src/common/utils/tab-focus-mode';
 import {i18n} from 'src/i18n/bundle';
-import {Logger} from 'src/logger';
-import {ReactRenderStorage} from 'src/modules/react-renderer';
-import {Action, formatter} from 'src/shortcuts';
-import {DirectiveSyntaxContext} from 'src/utils/directive';
-import {EventEmitter} from 'src/utils/event-emitter';
-import {TabFocusModeState} from 'src/utils/tab-focus-mode';
 
 import type {EditorEventMap} from '../shared/events';
 
