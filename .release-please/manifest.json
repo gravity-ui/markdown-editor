@@ -3,7 +3,7 @@
   "packages/editor-banner-extension": "0.1.4",
   "packages/editor-yfm-folding-heading-extension": "0.0.0",
   "packages/editor-gpt-extension": "0.0.0",
-  "packages/editor-yfm-mermaid-extension": "0.0.0",
+  "packages/editor-yfm-mermaid-extension": "1.0.0",
   "packages/editor-yfm-quote-link-extension": "0.0.0",
   "packages/editor-yfm-html-block-extension": "0.0.0",
   "packages/editor-yfm-latex-extension": "0.0.0",
