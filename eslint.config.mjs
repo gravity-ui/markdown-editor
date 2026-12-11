@@ -152,6 +152,7 @@ export default defineConfig(
             },
         },
         settings: {
+            'import/internal-regex': '^@gravity-ui/markdown-editor-yfm-mermaid-extension(?:/|$)',
             'import/resolver': {
                 typescript: {
                     alwaysTryTypes: true,
