@@ -2,12 +2,12 @@
 
 ## How to Connect the Folding Heading Extension in the Editor
 
-Starting with editor 16, install `@gravity-ui/markdown-editor-folding-heading-extension` to edit collapsible Markdown sections such as `##+ Section`.
+Starting with editor 16, install `@gravity-ui/markdown-editor-yfm-folding-heading-extension` to edit collapsible Markdown sections such as `##+ Section`.
 
 ## Installation
 
 ```bash
-npm install @gravity-ui/markdown-editor@^16 @gravity-ui/markdown-editor-folding-heading-extension @diplodoc/folding-headings-extension@^1.0.0 markdown-it@^15.0.3
+npm install @gravity-ui/markdown-editor@^16 @gravity-ui/markdown-editor-yfm-folding-heading-extension @diplodoc/folding-headings-extension@^1.0.0 markdown-it@^15.0.3
 ```
 
 ## Editor and toolbar
@@ -17,7 +17,7 @@ Register `FoldingHeading` in the WYSIWYG config. To toggle folding on the curren
 ```tsx
 import {MarkdownEditorView, type ToolbarsPreset, useMarkdownEditor} from '@gravity-ui/markdown-editor';
 import {ToolbarName as Toolbar, full} from '@gravity-ui/markdown-editor/toolbars';
-import {FoldingHeading, toolbarFoldingHeadingItem} from '@gravity-ui/markdown-editor-folding-heading-extension';
+import {FoldingHeading, toolbarFoldingHeadingItem} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg';
 
 const [firstGroup, ...otherGroups] = full.orders[Toolbar.wysiwygSelection];
 const toolbarsPreset: ToolbarsPreset = {
@@ -34,7 +34,7 @@ export function Editor() {
 }
 ```
 
-For parsing and serialization without the editor UI, register `FoldingHeadingSpecs` from `@gravity-ui/markdown-editor-folding-heading-extension/wysiwyg/specs` after the editor's `YfmHeadingSpecs`.
+For parsing and serialization without the editor UI, register `FoldingHeadingSpecs` from `@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg/specs` after the editor's `YfmHeadingSpecs`.
 
 ## Markdown preview
 
@@ -60,7 +60,7 @@ export function renderFoldingHeadingHtml(source: string) {
 
 Register `YfmHeadingSpecs` **before** `FoldingHeadingSpecs` in custom presets. The extension adds `folded` to the existing heading schema. For the editor's `full` toolbar preset, add the button back to the selection toolbar as shown above.
 
-The replacement paths below are relative to `@gravity-ui/markdown-editor-folding-heading-extension`.
+The replacement paths below are relative to `@gravity-ui/markdown-editor-yfm-folding-heading-extension`.
 
 | Previous API | Replacement |
 | --- | --- |

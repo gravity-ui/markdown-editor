@@ -94,8 +94,8 @@ export const QUOTE_LINK_PACKAGE = {
 };
 
 export const FOLDING_HEADING_PACKAGE = {
-    name: '@gravity-ui/markdown-editor-folding-heading-extension',
-    dir: 'packages/editor-folding-heading-extension',
+    name: '@gravity-ui/markdown-editor-yfm-folding-heading-extension',
+    dir: 'packages/editor-yfm-folding-heading-extension',
     title: 'the folding heading extension',
     discovery: {
         extensions: [

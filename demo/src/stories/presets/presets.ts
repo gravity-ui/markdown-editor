@@ -25,7 +25,7 @@ import {
     undoItemView,
     undoItemWysiwyg,
 } from '@gravity-ui/markdown-editor/toolbars';
-import {toolbarFoldingHeadingItem} from '@gravity-ui/markdown-editor-folding-heading-extension';
+import {toolbarFoldingHeadingItem} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg';
 
 const foldingHeading = 'foldingHeading';
 

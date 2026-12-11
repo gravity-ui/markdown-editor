@@ -43,7 +43,7 @@ import {
 import {
     FoldingHeadingAttr,
     FoldingHeadingSpecs,
-} from '@gravity-ui/markdown-editor-folding-heading-extension/wysiwyg/specs';
+} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg/specs';
 import {
     type BannerDimensions,
     bannerActionsTokenName,

@@ -4,7 +4,7 @@ import {test} from 'node:test';
 
 import {build} from 'esbuild';
 
-const packageName = '@gravity-ui/markdown-editor-folding-heading-extension';
+const packageName = '@gravity-ui/markdown-editor-yfm-folding-heading-extension';
 
 for (const entry of [packageName, packageName + '/wysiwyg']) {
     for (const format of ['esm', 'cjs']) {

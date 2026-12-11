@@ -13,14 +13,14 @@ Requires `@gravity-ui/markdown-editor@^16`, `@diplodoc/folding-headings-extensio
 ## Installation
 
 ```bash
-npm install @gravity-ui/markdown-editor-folding-heading-extension @diplodoc/folding-headings-extension@^1.0.0
+npm install @gravity-ui/markdown-editor-yfm-folding-heading-extension @diplodoc/folding-headings-extension@^1.0.0
 ```
 
 ## Usage
 
 ```tsx
 import {MarkdownEditorView, useMarkdownEditor} from '@gravity-ui/markdown-editor';
-import {FoldingHeading} from '@gravity-ui/markdown-editor-folding-heading-extension/wysiwyg';
+import {FoldingHeading} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg';
 
 export function Editor() {
   const editor = useMarkdownEditor({wysiwygConfig: {extensions: FoldingHeading}});

@@ -11,7 +11,7 @@ import {ToolbarName, commonmark} from '@gravity-ui/markdown-editor/toolbars';
 import {
     FoldingHeading,
     toolbarFoldingHeadingItem,
-} from '@gravity-ui/markdown-editor-folding-heading-extension';
+} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg';
 
 import {PlaygroundLayout} from '../../components/PlaygroundLayout';
 import {SplitModePreviewLazy} from '../../components/SplitModePreviewLazy';

@@ -6,7 +6,6 @@ import {
     yfmHtmlBlockItemView,
     yfmHtmlBlockItemWysiwyg,
 } from '@gravity-ui/markdown-editor/toolbars';
-import {toolbarFoldingHeadingItem} from '@gravity-ui/markdown-editor-folding-heading-extension';
 import {
     latexBlockItemView,
     latexBlockItemWysiwyg,
@@ -17,6 +16,7 @@ import {
     pageConstructorItemView,
     pageConstructorItemWysiwyg,
 } from '@gravity-ui/markdown-editor-page-constructor-extension/configs';
+import {toolbarFoldingHeadingItem} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg';
 import {toolbarMermaidItem} from '@gravity-ui/markdown-editor-yfm-mermaid-extension';
 
 const foldingHeading = 'foldingHeading';

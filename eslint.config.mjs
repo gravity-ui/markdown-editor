@@ -183,10 +183,10 @@ export default defineConfig(
         },
     },
     {
-        files: ['./packages/editor-folding-heading-extension/**/*'],
+        files: ['./packages/editor-yfm-folding-heading-extension/**/*'],
         languageOptions: {
             parserOptions: {
-                project: './packages/editor-folding-heading-extension/tsconfig.json',
+                project: true,
                 tsconfigRootDir: import.meta.dirname,
             },
         },
@@ -194,7 +194,7 @@ export default defineConfig(
             'import/resolver': {
                 typescript: {
                     alwaysTryTypes: true,
-                    project: './packages/editor-folding-heading-extension/tsconfig.json',
+                    project: './packages/editor-yfm-folding-heading-extension/tsconfig.json',
                 },
             },
         },

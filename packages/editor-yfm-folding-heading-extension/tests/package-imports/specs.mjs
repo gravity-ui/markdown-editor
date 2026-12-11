@@ -4,7 +4,7 @@ import {test} from 'node:test';
 
 const require = createRequire(import.meta.url);
 
-const specsEntry = '@gravity-ui/markdown-editor-folding-heading-extension/wysiwyg/specs';
+const specsEntry = '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg/specs';
 const markup = '##+ Section {#anchor}';
 
 for (const [format, load] of [
