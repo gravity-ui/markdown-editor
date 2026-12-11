@@ -39,12 +39,15 @@ on:
 
 permissions:
   contents: read
-  id-token: write  # Required for OIDC
 
 jobs:
   publish:
     name: Publish
     runs-on: ubuntu-latest
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -56,21 +59,14 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version-file: '.nvmrc'
+          node-version: 24
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm run ci:deps
 
-      - name: Configure npm authentication
-        shell: bash
-        run: echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" > ~/.npmrc
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GRAVITY_UI_BOT_NPM_TOKEN }}
-
       - name: Publish package
         shell: bash
         run: pnpm publish ${{ github.event.inputs.package }} --tag ${{ github.event.inputs.tag }} --access public --report-summary --no-git-checks --dry-run ${{ github.event.inputs.dry_run }}
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GRAVITY_UI_BOT_NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
