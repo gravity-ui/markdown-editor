@@ -6,15 +6,15 @@ import {
     QuoteLink,
     insertBlockquoteLink,
     type toolbarQuoteLinkItem,
-} from '@gravity-ui/markdown-editor-quote-link-extension';
-import * as markup from '@gravity-ui/markdown-editor-quote-link-extension/markup';
-import * as wysiwyg from '@gravity-ui/markdown-editor-quote-link-extension/wysiwyg';
+} from '@gravity-ui/markdown-editor-yfm-quote-link-extension';
+import * as markup from '@gravity-ui/markdown-editor-yfm-quote-link-extension/markup';
+import * as wysiwyg from '@gravity-ui/markdown-editor-yfm-quote-link-extension/wysiwyg';
 import {
     QuoteLinkAttr,
     QuoteLinkSpecs,
     isQuoteLinkNode,
     quoteLinkType,
-} from '@gravity-ui/markdown-editor-quote-link-extension/wysiwyg/specs';
+} from '@gravity-ui/markdown-editor-yfm-quote-link-extension/wysiwyg/specs';
 
 export function shouldProvideTheEditorExtensions() {
     const root: ExtensionAuto = QuoteLink;

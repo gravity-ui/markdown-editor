@@ -3,6 +3,6 @@
   "compilerOptions": {
     "outDir": "build/esm"
   },
-  "include": ["src/**/*", "tests/types/*.types.ts"],
+  "include": ["src/**/*"],
   "exclude": ["build"]
 }

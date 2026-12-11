@@ -13,14 +13,14 @@ Requires `@gravity-ui/markdown-editor@^16`, `@diplodoc/quote-link-extension@^1.0
 ## Installation
 
 ```bash
-npm install @gravity-ui/markdown-editor-quote-link-extension @diplodoc/quote-link-extension@^1.0.1
+npm install @gravity-ui/markdown-editor-yfm-quote-link-extension @diplodoc/quote-link-extension@^1.0.1
 ```
 
 ## Usage
 
 ```tsx
 import {MarkdownEditorView, useMarkdownEditor} from '@gravity-ui/markdown-editor';
-import {QuoteLink} from '@gravity-ui/markdown-editor-quote-link-extension/wysiwyg';
+import {QuoteLink} from '@gravity-ui/markdown-editor-yfm-quote-link-extension/wysiwyg';
 
 export function Editor() {
   const editor = useMarkdownEditor({wysiwygConfig: {extensions: QuoteLink}});
@@ -28,7 +28,7 @@ export function Editor() {
 }
 ```
 
-Add `toolbarQuoteLinkItem` from the package root to your toolbar preset to insert quote links in both modes. For a CodeMirror command, import `insertBlockquoteLink` from `@gravity-ui/markdown-editor-quote-link-extension/markup`.
+Add `toolbarQuoteLinkItem` from the package root to your toolbar preset to insert quote links in both modes. For a CodeMirror command, import `insertBlockquoteLink` from `@gravity-ui/markdown-editor-yfm-quote-link-extension/markup`.
 
 ## Migration from `@gravity-ui/markdown-editor`
 

@@ -6,7 +6,7 @@ import {test} from 'node:test';
 import {build} from 'esbuild';
 
 const require = createRequire(import.meta.url);
-const packageName = '@gravity-ui/markdown-editor-quote-link-extension';
+const packageName = '@gravity-ui/markdown-editor-yfm-quote-link-extension';
 
 for (const [format, load] of [
     ['ESM', (entry) => import(entry)],

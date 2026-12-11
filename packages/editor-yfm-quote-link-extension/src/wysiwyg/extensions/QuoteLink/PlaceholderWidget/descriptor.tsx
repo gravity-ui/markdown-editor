@@ -1,6 +1,5 @@
 import type React from 'react';
 
-import {pType} from '@gravity-ui/markdown-editor/_/extensions/base/BaseSchema/BaseSchemaSpecs/index.js';
 import {ReactWidgetDescriptor} from '@gravity-ui/markdown-editor/_/extensions/behavior/WidgetDecoration/ReactWidgetDescriptor.js';
 import {removeDecoration} from '@gravity-ui/markdown-editor/_/extensions/behavior/WidgetDecoration/actions.js';
 import {
@@ -14,6 +13,7 @@ import {Fragment} from '@gravity-ui/markdown-editor/pm/model.js';
 import {Selection, type Transaction} from '@gravity-ui/markdown-editor/pm/state.js';
 import {findParentNodeOfTypeClosestToPos} from '@gravity-ui/markdown-editor/pm/utils.js';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
+import {pType} from '@gravity-ui/markdown-editor/specs';
 
 import {QuoteLinkAttr, quoteLinkType} from '../QuoteLinkSpecs/const';
 

@@ -22,7 +22,7 @@
     "packages/editor-yfm-mermaid-extension": {
       "initial-version": "1.0.0"
     },
-    "packages/editor-quote-link-extension": {
+    "packages/editor-yfm-quote-link-extension": {
       "initial-version": "1.0.0"
     },
     "packages/latex-extension": {},

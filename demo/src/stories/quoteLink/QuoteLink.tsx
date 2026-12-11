@@ -12,7 +12,7 @@ import {ToolbarName as Toolbar, commonmark} from '@gravity-ui/markdown-editor/to
 import {
     QuoteLink as QuoteLinkExtension,
     toolbarQuoteLinkItem,
-} from '@gravity-ui/markdown-editor-quote-link-extension';
+} from '@gravity-ui/markdown-editor-yfm-quote-link-extension';
 
 import {PlaygroundLayout} from '../../components/PlaygroundLayout';
 import {SplitModePreviewLazy} from '../../components/SplitModePreviewLazy';

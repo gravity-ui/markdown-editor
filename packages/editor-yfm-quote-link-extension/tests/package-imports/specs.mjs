@@ -11,7 +11,9 @@ for (const [format, load] of [
     ['CJS', async (name) => require(name)],
 ]) {
     test(`should parse and serialize with ${format} specs without a DOM`, async () => {
-        const specs = await load('@gravity-ui/markdown-editor-quote-link-extension/wysiwyg/specs');
+        const specs = await load(
+            '@gravity-ui/markdown-editor-yfm-quote-link-extension/wysiwyg/specs',
+        );
         const {ExtensionsManager} = await load('@gravity-ui/markdown-editor/core');
         const {BaseSchemaSpecs, BlockquoteSpecs} = await load('@gravity-ui/markdown-editor/specs');
 

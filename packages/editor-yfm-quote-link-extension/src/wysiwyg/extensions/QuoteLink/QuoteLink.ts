@@ -1,10 +1,10 @@
 import '@diplodoc/quote-link-extension/runtime';
-import {linkType} from '@gravity-ui/markdown-editor/_/extensions/markdown/Link/LinkSpecs/const.js';
 import {isMarkActive} from '@gravity-ui/markdown-editor/_/utils/marks.js';
 import {wrappingInputRule} from '@gravity-ui/markdown-editor/_/utils/rulebuilders.js';
 import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/core';
 import type {NodeType} from '@gravity-ui/markdown-editor/pm/model.js';
 import {hasParentNodeOfType} from '@gravity-ui/markdown-editor/pm/utils.js';
+import {linkType} from '@gravity-ui/markdown-editor/specs';
 
 import {QuoteLinkSpecs} from './QuoteLinkSpecs/QuoteLinkSpecs';
 import {quoteLinkType} from './QuoteLinkSpecs/const';

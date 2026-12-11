@@ -76,8 +76,8 @@ export const MERMAID_PACKAGE = {
 };
 
 export const QUOTE_LINK_PACKAGE = {
-    name: '@gravity-ui/markdown-editor-quote-link-extension',
-    dir: 'packages/editor-quote-link-extension',
+    name: '@gravity-ui/markdown-editor-yfm-quote-link-extension',
+    dir: 'packages/editor-yfm-quote-link-extension',
     title: 'the quote link extension',
     discovery: {
         extensions: [

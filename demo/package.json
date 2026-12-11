@@ -41,7 +41,7 @@
     "@gravity-ui/markdown-editor-latex-extension": "workspace:*",
     "@gravity-ui/markdown-editor-yfm-mermaid-extension": "workspace:*",
     "@gravity-ui/markdown-editor-page-constructor-extension": "workspace:*",
-    "@gravity-ui/markdown-editor-quote-link-extension": "workspace:*",
+    "@gravity-ui/markdown-editor-yfm-quote-link-extension": "workspace:*",
     "@gravity-ui/markdown-plugin-banner": "workspace:*",
     "@gravity-ui/markdown-viewer": "workspace:*",
     "@gravity-ui/markdown-viewer-yfm-html-extension": "workspace:*",

@@ -162,12 +162,12 @@ export default defineConfig(
         },
     },
     {
-        files: ['./packages/editor-quote-link-extension/**/*'],
+        files: ['./packages/editor-yfm-quote-link-extension/**/*'],
         languageOptions: {
             parserOptions: {
                 project: [
-                    './packages/editor-quote-link-extension/tsconfig.json',
-                    './packages/editor-quote-link-extension/tests/types/tsconfig.package.json',
+                    './packages/editor-yfm-quote-link-extension/tsconfig.json',
+                    './packages/editor-yfm-quote-link-extension/tests/types/tsconfig.package.json',
                 ],
                 tsconfigRootDir: import.meta.dirname,
             },
@@ -176,7 +176,7 @@ export default defineConfig(
             'import/resolver': {
                 typescript: {
                     alwaysTryTypes: true,
-                    project: './packages/editor-quote-link-extension/tsconfig.json',
+                    project: './packages/editor-yfm-quote-link-extension/tsconfig.json',
                 },
             },
         },

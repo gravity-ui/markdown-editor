@@ -1,5 +1,5 @@
 {
-  "name": "@gravity-ui/markdown-editor-quote-link-extension",
+  "name": "@gravity-ui/markdown-editor-yfm-quote-link-extension",
   "version": "0.0.0",
   "description": "Quote link extension for @gravity-ui/markdown-editor",
   "license": "MIT",
@@ -19,7 +19,7 @@
   "scripts": {
     "clean": "gulp clean",
     "build": "gulp build",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && pnpm test:types",
     "lint": "run-p -cs lint:*",
     "lint:js": "eslint './**/*.{js,jsx,mjs,ts,tsx}'",
     "lint:styles": "stylelint './**/*.{css,scss}' --allow-empty-input",
@@ -27,6 +27,7 @@
     "test": "run-s test:unit test:package",
     "test:unit": "vitest run",
     "test:package": "pnpm build && node --test \"tests/package-imports/*.mjs\"",
+    "test:types": "tsc -p tests/types/tsconfig.json",
     "prepublishOnly": "nx lint && nx clean && nx build"
   },
   "exports": {

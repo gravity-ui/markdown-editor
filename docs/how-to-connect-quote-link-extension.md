@@ -2,14 +2,14 @@
 
 ## How to Connect the Quote Link Extension in the Editor
 
-Starting with editor 16, install `@gravity-ui/markdown-editor-quote-link-extension` to edit quotes with a link to their source.
+Starting with editor 16, install `@gravity-ui/markdown-editor-yfm-quote-link-extension` to edit quotes with a link to their source.
 
 ## Installation
 
 The package supports React 18 and 19. In your React application, install the editor and the Markdown packages it uses for quote links.
 
 ```bash
-npm install @gravity-ui/markdown-editor@^16 @gravity-ui/markdown-editor-quote-link-extension @diplodoc/quote-link-extension@^1.0.1 markdown-it@^15.0.3
+npm install @gravity-ui/markdown-editor@^16 @gravity-ui/markdown-editor-yfm-quote-link-extension @diplodoc/quote-link-extension@^1.0.1 markdown-it@^15.0.3
 ```
 
 ## Editor and toolbar
@@ -19,7 +19,7 @@ Register `QuoteLink` in the WYSIWYG config. To insert a quote link from either t
 ```tsx
 import {MarkdownEditorView, type ToolbarsPreset, useMarkdownEditor} from '@gravity-ui/markdown-editor';
 import {ToolbarName as Toolbar, commonmark} from '@gravity-ui/markdown-editor/toolbars';
-import {QuoteLink, toolbarQuoteLinkItem} from '@gravity-ui/markdown-editor-quote-link-extension';
+import {QuoteLink, toolbarQuoteLinkItem} from '@gravity-ui/markdown-editor-yfm-quote-link-extension';
 
 const toolbarsPreset: ToolbarsPreset = {
   items: {...commonmark.items, quoteLink: toolbarQuoteLinkItem},
@@ -59,7 +59,7 @@ export function renderQuoteLinkHtml(source: string) {
 
 ## Migration from editor 15
 
-The replacement paths below are relative to `@gravity-ui/markdown-editor-quote-link-extension`.
+The replacement paths below are relative to `@gravity-ui/markdown-editor-yfm-quote-link-extension`.
 
 | Previous API | Replacement |
 | --- | --- |
