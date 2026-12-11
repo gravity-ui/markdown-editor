@@ -10,7 +10,7 @@ import type {EditorMarkupState} from './shared/types';
 import type {MarkdownEditorOptions} from './types';
 
 /** @internal */
-export function createEditorRuntime(props: MarkdownEditorOptions) {
+export function createEditorRuntime(props: MarkdownEditorOptions, mobile = false) {
     const logger = props.logger ?? new Logger();
     const runtimeEvents = new SafeEventEmitter<EditorEventMap>({
         onError: (error) => logger.error(error),
@@ -24,6 +24,7 @@ export function createEditorRuntime(props: MarkdownEditorOptions) {
             : undefined;
     const options: EditorOptions = {
         ...props,
+        mobile,
         logger,
         preset: props.preset ?? 'full',
         renderStorage: new ReactRenderStorage(),

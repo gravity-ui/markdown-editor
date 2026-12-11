@@ -177,12 +177,11 @@ export const Playground = memo<PlaygroundProps>((props) => {
     const mdEditor = useMarkdownEditor(
         {
             logger,
-            mobile,
             preset: 'full',
             wysiwygConfig: {
                 tableCellSelection: wysiwygConfig?.tableCellSelection ?? tableCellSelection,
                 placeholderOptions,
-                extensions: (builder) => {
+                extensions: (builder, extensionOptions) => {
                     builder
                         .use(LatexExtension, {
                             loadRuntimeScript: () => {
@@ -237,7 +236,9 @@ export const Playground = memo<PlaygroundProps>((props) => {
                         </style
                     `,
                         });
-                    if (wysiwygConfig?.extensions) builder.use(wysiwygConfig.extensions);
+                    if (wysiwygConfig?.extensions) {
+                        builder.use(wysiwygConfig.extensions, extensionOptions);
+                    }
                 },
                 extensionOptions: {
                     yfmConfigs: {

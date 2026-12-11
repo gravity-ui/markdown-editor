@@ -84,7 +84,7 @@ type SetEditorModeOptions = Pick<ChangeEditorModeOptions, 'emit'>;
 
 /** @internal */
 export type EditorOptions = ModeCoreOptions &
-    Pick<MarkdownEditorOptions, 'md' | 'initial' | 'markupConfig' | 'wysiwygConfig' | 'mobile'>;
+    Pick<MarkdownEditorOptions, 'md' | 'initial' | 'markupConfig' | 'wysiwygConfig'>;
 
 interface EditorRuntime {
     markupState: EditorMarkupState;

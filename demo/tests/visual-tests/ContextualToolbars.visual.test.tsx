@@ -1,3 +1,5 @@
+import {MobileProvider} from '@gravity-ui/uikit';
+
 import {expect, test} from 'playwright/core';
 
 import {ContextualToolbars} from './ContextualToolbars.helpers';
@@ -247,11 +249,15 @@ test.describe('Contextual toolbar configuration', () => {
     });
 
     test('should keep contextual toolbars disabled on mobile', async ({mount, editor}) => {
-        await mount(<ContextualToolbars mobile />);
+        await mount(
+            <MobileProvider mobile>
+                <ContextualToolbars />
+            </MobileProvider>,
+        );
         await editor.press('ControlOrMeta+a');
         await expect(editor.locators.toolbars.selection).toBeHidden();
         await editor.fill('');
-        await editor.pressSequentially('/topic');
+        await editor.pressSequentially('/');
         await expect(editor.locators.toolbars.commandMenu).toBeHidden();
     });
 

@@ -7,7 +7,11 @@ import type {DirectiveSyntaxContext, DirectiveSyntaxOption} from 'src/common/uti
 import type {TabFocusMode} from 'src/common/utils/tab-focus-mode';
 import type {FileUploadHandler, ParseInsertedUrlAsImage} from 'src/common/utils/upload';
 import type {CreateCodemirrorParams, YfmLangOptions} from 'src/markup/codemirror';
-import type {EscapeConfig, Extension, WysiwygContenteditableAttributes} from 'src/wysiwyg/core';
+import type {
+    EscapeConfig,
+    ExtensionWithOptions,
+    WysiwygContenteditableAttributes,
+} from 'src/wysiwyg/core';
 
 import type {MarkupString} from '../common';
 import type {MarkupContenteditableAttributes} from '../markup/codemirror/input-attributes';
@@ -19,7 +23,7 @@ import type {
     MarkdownEditorSplitMode,
     WysiwygPlaceholderOptions,
 } from './preset-base-types';
-import type {ExtensionsOptions as WysiwygPresetExtensionsOptions} from './wysiwyg-preset';
+import type {ExtensionsOptions} from './wysiwyg-preset';
 
 export type {
     MarkdownEditorMode,
@@ -197,12 +201,10 @@ export type MarkdownEditorMarkupConfig = {
     searchPanel?: boolean;
 };
 
-// do not export this type
-type ExtensionsOptions<T extends object = {}> = Omit<
-    WysiwygPresetExtensionsOptions,
-    'reactRenderer' | 'tableCellSelection'
-> &
-    T;
+type WysiwygExtensionOptions = Omit<
+    ExtensionsOptions,
+    'mobile' | 'reactRenderer' | 'tableCellSelection'
+>;
 
 export type MarkdownEditorWysiwygConfig = {
     /**
@@ -210,9 +212,10 @@ export type MarkdownEditorWysiwygConfig = {
      * @default false
      */
     tableCellSelection?: boolean;
-    /** Additional extensions */
-    extensions?: Extension;
-    extensionOptions?: ExtensionsOptions;
+    /** Additional extensions. They receive the extension options and the editor's mobile mode. */
+    extensions?: ExtensionWithOptions<WysiwygExtensionOptions & {mobile: boolean}>;
+    /** Options for WYSIWYG extensions. */
+    extensionOptions?: WysiwygExtensionOptions;
     escapeConfig?: EscapeConfig;
     placeholderOptions?: WysiwygPlaceholderOptions;
     /**
@@ -252,6 +255,4 @@ export type MarkdownEditorOptions = {
     /** Options for wysiwyg mode */
     wysiwygConfig?: MarkdownEditorWysiwygConfig;
     logger?: Logger.ILogger;
-    /** Mobile view */
-    mobile?: boolean;
 };

@@ -1,9 +1,9 @@
 import {useMemo} from 'react';
 
 import type {MarkupString} from 'src/common';
-import type {Extension} from 'src/wysiwyg/core';
 
 import type {ModeEvents} from '../shared/events';
+import type {MarkdownEditorWysiwygConfig} from '../types';
 import {BundlePreset} from '../wysiwyg-preset';
 
 import {WysiwygCore} from './WysiwygCore';
@@ -26,15 +26,15 @@ export function useWysiwygCore(
             experimental = {},
             config = {},
             wysiwygConfig = {},
-            mobile,
         } = options;
 
-        const extensions: Extension = (builder) => {
-            const extensionOptions = wysiwygConfig.extensionOptions;
-
+        const extensions: NonNullable<MarkdownEditorWysiwygConfig['extensions']> = (
+            builder,
+            extensionOptions,
+        ) => {
             builder.use(BundlePreset, {
                 ...extensionOptions,
-                emoji: {...config.emoji, ...extensionOptions?.emoji},
+                emoji: {...config.emoji, ...extensionOptions.emoji},
                 directiveSyntax,
                 tabFocusMode,
                 preset,
@@ -54,7 +54,6 @@ export function useWysiwygCore(
                 needToSetDimensionsForUploadedImages:
                     experimental.needToSetDimensionsForUploadedImages,
                 enableNewImageSizeCalculation: experimental.enableNewImageSizeCalculation,
-                mobile,
                 searchPanel: wysiwygConfig.searchPanel ?? true,
                 tableCellSelection: wysiwygConfig.tableCellSelection,
             });

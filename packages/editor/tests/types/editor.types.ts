@@ -12,6 +12,8 @@ export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEdit
     const editor: Public.MarkdownEditorInstance = hook({}, [1, 'dependency']);
     const props: Public.UseMarkdownEditorProps = {};
     hook(props);
+    // @ts-expect-error Mobile mode comes from the UIKit provider.
+    useEditor({mobile: true});
     // @ts-expect-error Options are required.
     useEditor();
     // @ts-expect-error Dependencies must be a list.
@@ -64,10 +66,23 @@ export function shouldKeepNestedOptions(logger: Public.Logger.ILogger) {
         markupConfig,
         wysiwygConfig,
         logger,
-        mobile: false,
         preset: presets[0],
     };
     return options;
+}
+
+export function shouldPassTheEditorMobileModeToExtensions() {
+    const config: Public.MarkdownEditorWysiwygConfig = {
+        extensions: (_builder, options) => {
+            const mobile: boolean = options.mobile;
+            return mobile;
+        },
+        extensionOptions: {
+            // @ts-expect-error Mobile mode comes from the UIKit provider.
+            mobile: true,
+        },
+    };
+    return config;
 }
 
 export function shouldConfigureTableCellSelection() {

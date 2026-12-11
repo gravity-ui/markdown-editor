@@ -47,14 +47,17 @@ export class WysiwygCore implements ModeCore<WysiwygEditor> {
 
     getEditor(): WysiwygEditor {
         if (!this.#editor) {
-            const {preset, logger, md = {}, wysiwygConfig = {}} = this.#options;
+            const {preset, logger, md = {}, wysiwygConfig = {}, mobile = false} = this.#options;
+            const {extensions, extensionOptions} = wysiwygConfig;
             const mdPreset: NonNullable<WysiwygEditorOptions['mdPreset']> =
                 preset === 'zero' || preset === 'commonmark' ? preset : 'default';
             this.#editor = new WysiwygEditor({
                 mdPreset,
                 logger: logger.nested({mode: 'wysiwyg'}),
                 initialContent: this.#getInitialMarkup(),
-                extensions: wysiwygConfig.extensions,
+                extensions: extensions
+                    ? (builder) => builder.use(extensions, {...extensionOptions, mobile})
+                    : undefined,
                 pmTransformers: this.#pmTransformers,
                 modifiers: this.#modifiers,
                 allowHTML: md.html,
