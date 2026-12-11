@@ -1,10 +1,6 @@
-import type {ReactRenderer, RendererItem} from '@gravity-ui/markdown-editor';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
-import type {
-    Decoration,
-    NodeView,
-    ViewMutationRecord,
-} from '@gravity-ui/markdown-editor/pm/view.js';
+import type {ReactRenderer, RendererItem} from '@gravity-ui/markdown-editor/common/react-utils';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import type {Decoration, NodeView, ViewMutationRecord} from '@gravity-ui/markdown-editor/pm/view';
 
 import {i18n} from '../../../../i18n';
 import type {LatexExtensionOptions} from '../Latex';

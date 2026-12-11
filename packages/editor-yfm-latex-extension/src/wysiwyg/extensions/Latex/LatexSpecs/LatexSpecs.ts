@@ -1,5 +1,5 @@
 import {transform} from '@diplodoc/latex-extension';
-import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import type {ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {CLASSNAMES, LatexNodeName, LatexToken} from './const';
 

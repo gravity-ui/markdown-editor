@@ -6,7 +6,17 @@
     "sample-plugin": "*"
   },
   "exports": {
-    "./core": {
+    "./wysiwyg/extensions": {
+      "import": {
+        "default": "./build/esm/wysiwyg/extensions/index.js"
+      }
+    },
+    "./_/*": {
+      "import": {
+        "default": "./build/esm/*"
+      }
+    },
+    "./wysiwyg/core": {
       "import": {
         "default": "./build/esm/wysiwyg/core/index.js"
       }

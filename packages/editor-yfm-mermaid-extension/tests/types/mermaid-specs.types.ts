@@ -1,5 +1,5 @@
-import type {ExtensionBuilder, NodeViewConstructor} from '@gravity-ui/markdown-editor/core';
-import type {NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model';
+import type {ExtensionBuilder, NodeViewConstructor} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {
     MermaidSpecs,

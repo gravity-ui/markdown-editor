@@ -1,6 +1,8 @@
 import type {ComponentProps, DependencyList, Ref} from 'react';
 
 import type * as Public from '../../src';
+import type {ToolbarItemView} from '../../src/bundle/toolbars';
+import type {ToolbarDataType, ToolbarIconData} from '../../src/common/toolbar';
 
 export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEditor) {
     const hook: (
@@ -247,18 +249,18 @@ export function shouldRejectLegacyToolbarConfigs(
 }
 
 export function shouldAcceptUnthemedToolbarViews(
-    types: typeof Public.ToolbarDataType,
-    type: Public.ToolbarDataType,
-    icon: Public.ToolbarIconData,
+    types: typeof ToolbarDataType,
+    type: ToolbarDataType,
+    icon: ToolbarIconData,
 ) {
-    const list: Public.ToolbarItemView = {type: types.ListButton, title: 'List', icon};
-    const dynamic: Public.ToolbarItemView = {type, title: 'Action', icon};
+    const list: ToolbarItemView = {type: types.ListButton, title: 'List', icon};
+    const dynamic: ToolbarItemView = {type, title: 'Action', icon};
     return {list, dynamic};
 }
 
 export function shouldLimitToolbarThemesToSupportedButtons(
-    types: typeof Public.ToolbarDataType,
-    button: Pick<Public.ToolbarItemView, 'title' | 'icon'>,
+    types: typeof ToolbarDataType,
+    button: Pick<ToolbarItemView, 'title' | 'icon'>,
 ) {
     const preset: Public.ToolbarsPreset = {
         items: {

@@ -1,6 +1,6 @@
 import {transform} from '@diplodoc/page-constructor-extension/plugin/csr';
-import type {ExtensionAuto} from '@gravity-ui/markdown-editor';
-import {generateEntityId} from '@gravity-ui/markdown-editor';
+import type {ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {generateEntityId} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 import {
     YfmPageConstructorConsts,

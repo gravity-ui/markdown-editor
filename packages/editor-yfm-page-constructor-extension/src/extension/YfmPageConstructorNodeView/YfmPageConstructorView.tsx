@@ -1,17 +1,17 @@
 import {Suspense, lazy, useCallback, useEffect, useMemo, useState} from 'react';
 
 import {Ellipsis as DotsIcon} from '@gravity-ui/icons';
+import {TextAreaFixed as TextArea} from '@gravity-ui/markdown-editor/_/common/forms/TextInput.js';
 import {
-    SharedStateKey,
-    cn,
     useAutoSave,
     useBooleanState,
     useElementState,
-    useSharedEditingState,
-} from '@gravity-ui/markdown-editor';
-import {TextAreaFixed as TextArea} from '@gravity-ui/markdown-editor/_/common/forms/TextInput.js';
+} from '@gravity-ui/markdown-editor/common/react-utils';
+import {cn} from '@gravity-ui/markdown-editor/common/utils';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {SharedStateKey} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
+import {useSharedEditingState} from '@gravity-ui/markdown-editor/wysiwyg/react-utils';
 import {Button, Flex, Icon, Loader, Popup, type PopupPlacement} from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {Menu} from '@gravity-ui/uikit/legacy';

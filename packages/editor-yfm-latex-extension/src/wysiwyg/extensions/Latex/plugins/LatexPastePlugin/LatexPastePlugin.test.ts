@@ -1,21 +1,18 @@
 // @vitest-environment jsdom
+import {ReactRenderStorage} from '@gravity-ui/markdown-editor/common/react-utils';
+import {DataTransferType} from '@gravity-ui/markdown-editor/common/utils';
+import {AllSelection, Plugin, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {type Extension, WysiwygEditor} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import {
-    BaseSchemaSpecs,
     Clipboard,
-    CodeSpecs,
-    DataTransferType,
-    type Extension,
-    ReactRenderStorage,
     ReactRendererExtension,
     Table,
-    TableCellSelection,
     TableCellSelectionExtension,
-    WysiwygEditor,
     YfmTable,
-    getTableGeometry,
-} from '@gravity-ui/markdown-editor';
-import {AllSelection, Plugin, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
-import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
+import {BaseSchemaSpecs, CodeSpecs} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
+import {TableCellSelection, getTableGeometry} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 import {assert, describe, expect, it, onTestFinished} from 'vitest';
 
 import {LatexExtension} from '../../Latex';

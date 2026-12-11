@@ -1,7 +1,7 @@
-import {isTextSelection} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/selection.js';
-import {keydownHandler} from '@gravity-ui/markdown-editor/pm/keymap.js';
-import {Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
-import {Decoration, DecorationSet} from '@gravity-ui/markdown-editor/pm/view.js';
+import {keydownHandler} from '@gravity-ui/markdown-editor/pm/keymap';
+import {Plugin} from '@gravity-ui/markdown-editor/pm/state';
+import {Decoration, DecorationSet} from '@gravity-ui/markdown-editor/pm/view';
+import {isTextSelection} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 import {latexNodeViewClass} from '../../LatexNodeView/const';
 import {LatexNodeName} from '../../LatexSpecs/const';

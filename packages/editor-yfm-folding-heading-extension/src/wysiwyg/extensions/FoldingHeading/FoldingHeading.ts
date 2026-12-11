@@ -1,5 +1,5 @@
-import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/core';
-import {headingType} from '@gravity-ui/markdown-editor/specs';
+import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {headingType} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 
 import {FoldingHeadingSpecs} from './FoldingHeadingSpecs/FoldingHeadingSpecs';
 import {toggleHeadingFoldingAction} from './actions';

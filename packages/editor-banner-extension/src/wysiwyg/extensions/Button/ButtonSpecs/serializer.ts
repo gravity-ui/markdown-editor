@@ -1,5 +1,5 @@
 import {escapeParenthesesInUrl} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/markdown/Link/LinkSpecs/utils.js';
-import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import type {ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import {buttonDefaults, buttonModel} from '@gravity-ui/markdown-plugin-banner';
 
 import {escapeLabel, escapeQuoted} from '../../../utils/directive';

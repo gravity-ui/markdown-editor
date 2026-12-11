@@ -1,6 +1,8 @@
-import type {ActionSpec} from '@gravity-ui/markdown-editor';
-import {SharedStateKey, generateEntityId, get$Cursor, pType} from '@gravity-ui/markdown-editor';
 import type {Command} from '@gravity-ui/markdown-editor/pm/state';
+import type {ActionSpec} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {SharedStateKey} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
+import {pType} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
+import {generateEntityId, get$Cursor} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 import {YfmPageConstructorConsts} from './YfmPageConstructorSpecs/const';
 import {allowsBlockAtCursor} from './schema';

@@ -1,10 +1,24 @@
 // @vitest-environment jsdom
+import {ReactRenderStorage} from '@gravity-ui/markdown-editor/common/react-utils';
+import type {Node, NodeSpec} from '@gravity-ui/markdown-editor/pm/model';
+import {
+    AllSelection,
+    EditorState,
+    NodeSelection,
+    type Selection,
+    TextSelection,
+} from '@gravity-ui/markdown-editor/pm/state';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {
+    type ExtensionAuto,
+    ExtensionsManager,
+    bindActions,
+} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import {
     BaseSchema,
     CodeBlock,
     HorizontalRule,
     Link,
-    ReactRenderStorage,
     ReactRendererExtension,
     Table,
     WidgetDecoration,
@@ -12,17 +26,7 @@ import {
     YfmNote,
     YfmTabs,
     widgetDecorationPluginKey,
-} from '@gravity-ui/markdown-editor';
-import {type ExtensionAuto, ExtensionsManager, bindActions} from '@gravity-ui/markdown-editor/core';
-import type {Node, NodeSpec} from '@gravity-ui/markdown-editor/pm/model.js';
-import {
-    AllSelection,
-    EditorState,
-    NodeSelection,
-    type Selection,
-    TextSelection,
-} from '@gravity-ui/markdown-editor/pm/state.js';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {assert, describe, expect, it, vi} from 'vitest';
 
 import {QuoteLinkWidgetDescriptor} from './PlaceholderWidget/descriptor';

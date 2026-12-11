@@ -1,4 +1,4 @@
-import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {ExampleNodeView} from './ExampleNodeView/ExampleNodeView';
 import {ExampleSpecs} from './ExampleSpecs/ExampleSpecs';

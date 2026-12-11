@@ -1,4 +1,3 @@
-import {ReactRendererFacet} from '@gravity-ui/markdown-editor/_/markup/codemirror/react-facet.js';
 import {
     Decoration,
     type DecorationSet,
@@ -7,7 +6,8 @@ import {
     ViewPlugin,
     type ViewUpdate,
     WidgetType,
-} from '@gravity-ui/markdown-editor/cm/view.js';
+} from '@gravity-ui/markdown-editor/cm/view';
+import {ReactRendererFacet} from '@gravity-ui/markdown-editor/markup/utils';
 
 import {WIDGET_DECO_CLASS_NAME} from '../constants';
 import type {CommonAnswer, GptWidgetOptions} from '../types';

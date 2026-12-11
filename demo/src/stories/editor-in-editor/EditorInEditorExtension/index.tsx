@@ -1,11 +1,8 @@
-import {
-    type ExtensionAuto,
-    MarkdownEditorView,
-    getReactRendererFromState,
-    useMarkdownEditor,
-} from '@gravity-ui/markdown-editor';
+import {MarkdownEditorView, useMarkdownEditor} from '@gravity-ui/markdown-editor';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import type {EditorView, NodeView} from '@gravity-ui/markdown-editor/pm/view';
+import type {ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {getReactRendererFromState} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {createPortal} from 'react-dom';
 
 import './index.scss';

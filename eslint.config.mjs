@@ -96,7 +96,10 @@ export default defineConfig(
         files: ['./packages/editor/**/*'],
         languageOptions: {
             parserOptions: {
-                project: './packages/editor/tsconfig.json',
+                project: [
+                    './packages/editor/tsconfig.json',
+                    './packages/editor/tests/types/tsconfig.package.json',
+                ],
                 tsconfigRootDir: import.meta.dirname,
             },
         },

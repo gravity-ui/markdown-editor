@@ -1,7 +1,8 @@
-import {BaseSchemaSpecs, ExtensionsManager} from '@gravity-ui/markdown-editor';
 import {Schema} from '@gravity-ui/markdown-editor/pm/model';
 import {EditorState, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {describe, expect, it} from 'vitest';
 
 import {YfmPageConstructorSpecsExtension} from './YfmPageConstructorSpecs';

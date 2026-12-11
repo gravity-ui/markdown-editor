@@ -1,5 +1,5 @@
 import type {StateCommand} from '@gravity-ui/markdown-editor/cm/state';
-import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import type {ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {Mermaid, insertMermaidDiagram} from '@gravity-ui/markdown-editor-yfm-mermaid-extension';
 import {insertMermaidDiagram as markupCommand} from '@gravity-ui/markdown-editor-yfm-mermaid-extension/markup';

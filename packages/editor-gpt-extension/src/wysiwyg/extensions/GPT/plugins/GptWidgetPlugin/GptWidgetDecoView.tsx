@@ -1,11 +1,11 @@
 import {useCallback} from 'react';
 
 import {getReactRendererFromState} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/ReactRenderer/ReactRenderer.js';
-import type {Parser, Serializer} from '@gravity-ui/markdown-editor/core';
-import {Slice} from '@gravity-ui/markdown-editor/pm/model.js';
-import type {EditorState, PluginView} from '@gravity-ui/markdown-editor/pm/state.js';
-import {TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
-import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
+import {Slice} from '@gravity-ui/markdown-editor/pm/model';
+import type {EditorState, PluginView} from '@gravity-ui/markdown-editor/pm/state';
+import {TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import type {Parser, Serializer} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import type {PopupProps} from '@gravity-ui/uikit';
 import {Popup} from '@gravity-ui/uikit';
 import {useMount} from 'react-use';

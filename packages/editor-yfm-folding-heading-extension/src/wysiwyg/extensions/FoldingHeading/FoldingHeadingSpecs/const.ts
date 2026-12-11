@@ -1,6 +1,6 @@
-import {YfmHeadingAttr} from '@gravity-ui/markdown-editor/specs';
+import {YfmHeadingAttr} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 
-export {headingNodeName} from '@gravity-ui/markdown-editor/specs';
+export {headingNodeName} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 
 export const FoldingHeadingAttr = {
     Level: YfmHeadingAttr.Level,

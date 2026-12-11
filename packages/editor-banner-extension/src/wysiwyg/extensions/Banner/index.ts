@@ -1,4 +1,5 @@
-import type {Action, ExtensionBuilder} from '@gravity-ui/markdown-editor/core';
+import type {} from '@gravity-ui/markdown-editor';
+import type {Action, ExtensionBuilder} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import {bannerImageTokenName} from '@gravity-ui/markdown-plugin-banner';
 
 import type {BannerUploadLimits} from '../../components/settings';

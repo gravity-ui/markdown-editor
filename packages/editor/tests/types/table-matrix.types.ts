@@ -1,6 +1,6 @@
 import type {Node, NodeSpec, Schema} from 'prosemirror-model';
 
-import {type TableAdapterOptions, createTableAdapter} from '../../src';
+import {type TableAdapterOptions, createTableAdapter} from '../../src/wysiwyg/utils';
 import type {TableGeometryFactory} from '../../src/wysiwyg/utils/table/cell-selection/geometry';
 import {createMatrixTable} from '../../src/wysiwyg/utils/table/matrix/create';
 import type {

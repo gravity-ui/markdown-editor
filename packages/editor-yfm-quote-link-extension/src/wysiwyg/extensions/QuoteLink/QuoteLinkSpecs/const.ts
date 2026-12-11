@@ -1,5 +1,5 @@
-import {nodeTypeFactory} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/schema.js';
-import type {Node, NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {Node, NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model';
+import {nodeTypeFactory} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 export const quoteLinkNodeName = 'yfm_quote-link';
 export const quoteLinkType: (schema: Schema) => NodeType = nodeTypeFactory(quoteLinkNodeName);

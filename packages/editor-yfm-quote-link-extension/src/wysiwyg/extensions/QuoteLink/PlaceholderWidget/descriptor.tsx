@@ -7,13 +7,13 @@ import {
     type LinkPlaceholderWidgetProps,
 } from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/markdown/Link/PlaceholderWidget/widget.js';
 import {normalizeUrlFactory} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/markdown/Link/utils.js';
-import {get$Cursor} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/selection.js';
-import type {ExtensionDeps} from '@gravity-ui/markdown-editor/core';
-import {Fragment} from '@gravity-ui/markdown-editor/pm/model.js';
-import {Selection, type Transaction} from '@gravity-ui/markdown-editor/pm/state.js';
-import {findParentNodeOfTypeClosestToPos} from '@gravity-ui/markdown-editor/pm/utils.js';
-import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
-import {pType} from '@gravity-ui/markdown-editor/specs';
+import {Fragment} from '@gravity-ui/markdown-editor/pm/model';
+import {Selection, type Transaction} from '@gravity-ui/markdown-editor/pm/state';
+import {findParentNodeOfTypeClosestToPos} from '@gravity-ui/markdown-editor/pm/utils';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import type {ExtensionDeps} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {pType} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
+import {get$Cursor} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 import {QuoteLinkAttr, quoteLinkType} from '../QuoteLinkSpecs/const';
 

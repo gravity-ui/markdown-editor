@@ -1,5 +1,5 @@
-import {get$Cursor} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/selection.js';
-import {type Command, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
+import {type Command, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {get$Cursor} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 import {i18n} from '../../../../i18n/example/i18n';
 import {exampleNodeName} from '../ExampleSpecs/const';

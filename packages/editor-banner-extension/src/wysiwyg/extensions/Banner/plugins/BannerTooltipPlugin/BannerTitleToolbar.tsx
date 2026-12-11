@@ -1,18 +1,17 @@
 import {Heading1, Heading2, Heading3, Heading4, Heading5, Heading6} from '@gravity-ui/icons';
-import {
-    type BaseTooltipPlugin,
-    Toolbar,
-    ToolbarDataType,
-    type WToolbarBaseProps,
-    type WToolbarData,
-    type WToolbarItemData,
-    cn,
-} from '@gravity-ui/markdown-editor';
 import {ToolbarColors} from '@gravity-ui/markdown-editor/_/common/toolbars/components/ToolbarColors.js';
 import {ToolbarSelect} from '@gravity-ui/markdown-editor/_/wysiwyg/toolbars/components/ToolbarSelect.js';
-import type {ActionStorage} from '@gravity-ui/markdown-editor/core';
-import {closeHistory} from '@gravity-ui/markdown-editor/pm/history.js';
-import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
+import {Toolbar, ToolbarDataType} from '@gravity-ui/markdown-editor/common/toolbar';
+import {cn} from '@gravity-ui/markdown-editor/common/utils';
+import {closeHistory} from '@gravity-ui/markdown-editor/pm/history';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import type {ActionStorage} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import type {BaseTooltipPlugin} from '@gravity-ui/markdown-editor/wysiwyg/react-utils';
+import type {
+    WToolbarBaseProps,
+    WToolbarData,
+    WToolbarItemData,
+} from '@gravity-ui/markdown-editor/wysiwyg/toolbars';
 import {
     type BannerTitle,
     bannerTitleDefaults,

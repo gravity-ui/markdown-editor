@@ -1,4 +1,4 @@
-import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import type {MermaidConfig} from 'mermaid' with {'resolution-mode': 'import'};
 
 import {WMermaidNodeView} from './MermaidNodeView/MermaidNodeView';

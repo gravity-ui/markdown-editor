@@ -1,14 +1,15 @@
-import {inlineNodeInputRule} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/inputrules.js';
 import {textblockTypeInputRule} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/rulebuilders.js';
+import {chainCommands} from '@gravity-ui/markdown-editor/pm/commands';
+import {type Command, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {hasParentNodeOfType} from '@gravity-ui/markdown-editor/pm/utils';
+import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import type {} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {
     canReplaceInlineInTextblock,
+    inlineNodeInputRule,
+    isTextSelection,
     setAllowedBlockType,
-} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/schema.js';
-import {isTextSelection} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/selection.js';
-import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/core';
-import {chainCommands} from '@gravity-ui/markdown-editor/pm/commands.js';
-import {type Command, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
-import {hasParentNodeOfType} from '@gravity-ui/markdown-editor/pm/utils.js';
+} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 import {LatexBlockNodeView} from './LatexNodeView/LatexBlockNodeView';
 import {LatexInlineNodeView} from './LatexNodeView/LatexInlineNodeView';

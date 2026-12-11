@@ -1,7 +1,10 @@
 import {transform} from '@diplodoc/folding-headings-extension';
-import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
-import type {DOMOutputSpec, TagParseRule} from '@gravity-ui/markdown-editor/pm/model.js';
-import {headingToMarkdown, renderYfmHeadingAttributes} from '@gravity-ui/markdown-editor/specs';
+import type {DOMOutputSpec, TagParseRule} from '@gravity-ui/markdown-editor/pm/model';
+import type {ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {
+    headingToMarkdown,
+    renderYfmHeadingAttributes,
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 
 import {FoldingHeadingAttr, headingNodeName} from './const';
 import {skipSectionsPlugin} from './md/skip-heading-sections';

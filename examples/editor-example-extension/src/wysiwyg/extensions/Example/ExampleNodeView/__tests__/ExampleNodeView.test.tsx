@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
+import {ReactRendererExtension} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/ReactRenderer/index.js';
 import {
     ReactRenderStorage,
     ReactRendererComponent,
-    ReactRendererExtension,
-} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/ReactRenderer/index.js';
-import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
+} from '@gravity-ui/markdown-editor/common/react-utils';
 import {EditorState, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
 import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
-import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/specs';
+import {ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {createRoot} from 'react-dom/client';
 import {expect, it, vi} from 'vitest';
 

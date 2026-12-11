@@ -1,4 +1,4 @@
-import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 
 import {ButtonNodeAttr, buttonNodeType} from './const';
 

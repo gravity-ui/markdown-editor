@@ -1,13 +1,13 @@
 import {useLayoutEffect} from 'react';
 
+import type {MarkdownEditorInstance} from '@gravity-ui/markdown-editor';
+import type {ClassNameProps} from '@gravity-ui/markdown-editor/common/utils';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {
-    type ClassNameProps,
-    type MarkdownEditorInstance,
     isNodeSelection,
     isTextSelection,
     isWholeSelection,
-} from '@gravity-ui/markdown-editor';
-import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 import {useEffectOnce, useUpdate} from 'react-use';
 
 export type WysiwygSelectionProps = ClassNameProps & {

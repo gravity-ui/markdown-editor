@@ -11,5 +11,5 @@
     }
   },
   "include": ["src/**/*", "tests/**/*"],
-  "exclude": ["build"]
+  "exclude": ["build", "tests/types/package"]
 }

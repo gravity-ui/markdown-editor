@@ -40,7 +40,7 @@ If the source table type is unavailable, the editor tries clipboard HTML. When M
 Register your node specs, parsers and serializers, then attach the helper to the table spec:
 
 ```ts
-import {createTableAdapter} from '@gravity-ui/markdown-editor';
+import {createTableAdapter} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 builder.overrideNodeSpec('customTable', (spec) => ({
     ...spec,

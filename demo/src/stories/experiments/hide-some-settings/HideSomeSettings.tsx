@@ -3,9 +3,9 @@ import {memo, useCallback} from 'react';
 import {
     MarkdownEditorView,
     type RenderPreview,
+    type SettingItems,
     useMarkdownEditor,
 } from '@gravity-ui/markdown-editor';
-import type {SettingItems} from '@gravity-ui/markdown-editor/_/bundle/settings/index.js';
 
 import {PlaygroundLayout} from '../../../components/PlaygroundLayout';
 import {SplitModePreviewLazy} from '../../../components/SplitModePreviewLazy';

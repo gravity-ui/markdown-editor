@@ -1,13 +1,13 @@
-import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
-import {builders} from '@gravity-ui/markdown-editor/pm/test-builder.js';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
+import {ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import {
     BaseNode,
     BaseSchemaSpecs,
     ItalicSpecs,
     YfmHeadingSpecs,
     italicMarkName,
-} from '@gravity-ui/markdown-editor/specs';
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {describe, expect, it} from 'vitest';
 
 import {FoldingHeadingSpecs} from './FoldingHeadingSpecs';

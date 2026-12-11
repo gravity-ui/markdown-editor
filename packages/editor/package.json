@@ -44,7 +44,17 @@
         "default": "./build/cjs/index.js"
       }
     },
-    "./core": {
+    "./wysiwyg": {
+      "import": {
+        "types": "./build/esm/wysiwyg/index.d.ts",
+        "default": "./build/esm/wysiwyg/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/wysiwyg/index.d.ts",
+        "default": "./build/cjs/wysiwyg/index.js"
+      }
+    },
+    "./wysiwyg/core": {
       "import": {
         "types": "./build/esm/wysiwyg/core/index.d.ts",
         "default": "./build/esm/wysiwyg/core/index.js"
@@ -54,27 +64,7 @@
         "default": "./build/cjs/wysiwyg/core/index.js"
       }
     },
-    "./i18n": {
-      "import": {
-        "types": "./build/esm/i18n/i18n.d.ts",
-        "default": "./build/esm/i18n/i18n.js"
-      },
-      "require": {
-        "types": "./build/cjs/i18n/i18n.d.ts",
-        "default": "./build/cjs/i18n/i18n.js"
-      }
-    },
-    "./specs": {
-      "import": {
-        "types": "./build/esm/wysiwyg/extensions/specs.d.ts",
-        "default": "./build/esm/wysiwyg/extensions/specs.js"
-      },
-      "require": {
-        "types": "./build/cjs/wysiwyg/extensions/specs.d.ts",
-        "default": "./build/cjs/wysiwyg/extensions/specs.js"
-      }
-    },
-    "./extensions": {
+    "./wysiwyg/extensions": {
       "import": {
         "types": "./build/esm/wysiwyg/extensions/index.d.ts",
         "default": "./build/esm/wysiwyg/extensions/index.js"
@@ -84,14 +74,134 @@
         "default": "./build/cjs/wysiwyg/extensions/index.js"
       }
     },
-    "./extensions/*": {
+    "./wysiwyg/extensions/specs": {
       "import": {
-        "types": "./build/esm/wysiwyg/extensions/*",
-        "default": "./build/esm/wysiwyg/extensions/*"
+        "types": "./build/esm/wysiwyg/extensions/specs.d.ts",
+        "default": "./build/esm/wysiwyg/extensions/specs.js"
       },
       "require": {
-        "types": "./build/cjs/wysiwyg/extensions/*",
-        "default": "./build/cjs/wysiwyg/extensions/*"
+        "types": "./build/cjs/wysiwyg/extensions/specs.d.ts",
+        "default": "./build/cjs/wysiwyg/extensions/specs.js"
+      }
+    },
+    "./wysiwyg/utils": {
+      "import": {
+        "types": "./build/esm/wysiwyg/utils/index.d.ts",
+        "default": "./build/esm/wysiwyg/utils/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/wysiwyg/utils/index.d.ts",
+        "default": "./build/cjs/wysiwyg/utils/index.js"
+      }
+    },
+    "./wysiwyg/react-utils": {
+      "import": {
+        "types": "./build/esm/wysiwyg/react-utils/index.d.ts",
+        "default": "./build/esm/wysiwyg/react-utils/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/wysiwyg/react-utils/index.d.ts",
+        "default": "./build/cjs/wysiwyg/react-utils/index.js"
+      }
+    },
+    "./wysiwyg/toolbars": {
+      "import": {
+        "types": "./build/esm/wysiwyg/toolbars/index.d.ts",
+        "default": "./build/esm/wysiwyg/toolbars/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/wysiwyg/toolbars/index.d.ts",
+        "default": "./build/cjs/wysiwyg/toolbars/index.js"
+      }
+    },
+    "./markup": {
+      "import": {
+        "types": "./build/esm/markup/index.d.ts",
+        "default": "./build/esm/markup/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/markup/index.d.ts",
+        "default": "./build/cjs/markup/index.js"
+      }
+    },
+    "./markup/commands": {
+      "import": {
+        "types": "./build/esm/markup/commands/index.d.ts",
+        "default": "./build/esm/markup/commands/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/markup/commands/index.d.ts",
+        "default": "./build/cjs/markup/commands/index.js"
+      }
+    },
+    "./markup/utils": {
+      "import": {
+        "types": "./build/esm/markup/utils/index.d.ts",
+        "default": "./build/esm/markup/utils/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/markup/utils/index.d.ts",
+        "default": "./build/cjs/markup/utils/index.js"
+      }
+    },
+    "./markup/toolbars": {
+      "import": {
+        "types": "./build/esm/markup/toolbars/index.d.ts",
+        "default": "./build/esm/markup/toolbars/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/markup/toolbars/index.d.ts",
+        "default": "./build/cjs/markup/toolbars/index.js"
+      }
+    },
+    "./common": {
+      "import": {
+        "types": "./build/esm/common/index.d.ts",
+        "default": "./build/esm/common/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/common/index.d.ts",
+        "default": "./build/cjs/common/index.js"
+      }
+    },
+    "./common/utils": {
+      "import": {
+        "types": "./build/esm/common/utils/index.d.ts",
+        "default": "./build/esm/common/utils/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/common/utils/index.d.ts",
+        "default": "./build/cjs/common/utils/index.js"
+      }
+    },
+    "./common/react-utils": {
+      "import": {
+        "types": "./build/esm/common/react-utils/index.d.ts",
+        "default": "./build/esm/common/react-utils/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/common/react-utils/index.d.ts",
+        "default": "./build/cjs/common/react-utils/index.js"
+      }
+    },
+    "./common/toolbar": {
+      "import": {
+        "types": "./build/esm/common/toolbar/index.d.ts",
+        "default": "./build/esm/common/toolbar/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/common/toolbar/index.d.ts",
+        "default": "./build/cjs/common/toolbar/index.js"
+      }
+    },
+    "./common/forms": {
+      "import": {
+        "types": "./build/esm/common/forms/index.d.ts",
+        "default": "./build/esm/common/forms/index.js"
+      },
+      "require": {
+        "types": "./build/cjs/common/forms/index.d.ts",
+        "default": "./build/cjs/common/forms/index.js"
       }
     },
     "./toolbars": {
@@ -104,27 +214,37 @@
         "default": "./build/cjs/bundle/toolbars/index.js"
       }
     },
-    "./cm/*": {
+    "./i18n": {
       "import": {
-        "types": "./build/esm/cm/*.d.ts",
-        "default": "./build/esm/cm/*"
+        "types": "./build/esm/i18n/i18n.d.ts",
+        "default": "./build/esm/i18n/i18n.js"
       },
       "require": {
-        "types": "./build/cjs/cm/*.d.ts",
-        "default": "./build/cjs/cm/*"
+        "types": "./build/cjs/i18n/i18n.d.ts",
+        "default": "./build/cjs/i18n/i18n.js"
       }
     },
     "./pm/*": {
       "import": {
         "types": "./build/esm/pm/*.d.ts",
-        "default": "./build/esm/pm/*"
+        "default": "./build/esm/pm/*.js"
       },
       "require": {
         "types": "./build/cjs/pm/*.d.ts",
-        "default": "./build/cjs/pm/*"
+        "default": "./build/cjs/pm/*.js"
       }
     },
-    "./markdown-it/*": {
+    "./cm/*": {
+      "import": {
+        "types": "./build/esm/cm/*.d.ts",
+        "default": "./build/esm/cm/*.js"
+      },
+      "require": {
+        "types": "./build/cjs/cm/*.d.ts",
+        "default": "./build/cjs/cm/*.js"
+      }
+    },
+    "./md-it/*": {
       "import": {
         "types": "./build/esm/md-it/*.d.ts",
         "default": "./build/esm/md-it/*.js"

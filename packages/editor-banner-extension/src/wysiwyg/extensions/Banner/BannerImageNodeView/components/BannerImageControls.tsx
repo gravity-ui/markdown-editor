@@ -1,7 +1,7 @@
 import {type KeyboardEvent, useState} from 'react';
 
 import {Picture, TrashBin} from '@gravity-ui/icons';
-import {cn} from '@gravity-ui/markdown-editor';
+import {cn} from '@gravity-ui/markdown-editor/common/utils';
 import type {LinkParser} from '@gravity-ui/markdown-plugin-banner';
 import {Button, Icon, Popup} from '@gravity-ui/uikit';
 

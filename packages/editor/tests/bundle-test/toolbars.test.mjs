@@ -23,7 +23,7 @@ test('should isolate built toolbar presets by mode', async (t) => {
     for (const mode of ['wysiwyg', 'markup']) {
         const filename = `${mode}-toolbars.mjs`;
         const {metafile} = await bundle(
-            `import {${mode}ToolbarsPresets} from '@gravity-ui/markdown-editor/toolbars'; export default ${mode}ToolbarsPresets;`,
+            `import {${mode}ToolbarsPresets} from '@gravity-ui/markdown-editor/${mode}/toolbars'; export default ${mode}ToolbarsPresets;`,
             filename,
             {
                 minify: true,

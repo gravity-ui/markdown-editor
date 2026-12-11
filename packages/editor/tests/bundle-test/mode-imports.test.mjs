@@ -7,24 +7,25 @@ import {build} from 'esbuild';
 const packageDir = path.resolve(import.meta.dirname, '../..');
 const fallback = path.join(packageDir, 'tests/esbuild-test/node-module-alias-fallback.js');
 const entries = [
-    'bundle/wysiwyg/useWysiwygCore',
-    'wysiwyg/core/index',
-    'wysiwyg/extensions/index',
+    '_/bundle/wysiwyg/useWysiwygCore.js',
+    '_/bundle/markup/useMarkupCore.js',
+    'wysiwyg',
+    'wysiwyg/core',
+    'wysiwyg/extensions',
     'wysiwyg/extensions/specs',
-    'wysiwyg/utils/index',
-    'wysiwyg/react-utils/index',
-    'wysiwyg/toolbars/index',
-    'bundle/markup/useMarkupCore',
-    'markup/index',
-    'markup/commands/index',
-    'markup/utils/index',
-    'markup/toolbars/index',
-    'common/index',
-    'common/utils/index',
-    'common/react-utils/index',
-    'common/forms/index',
-    'common/toolbar/index',
-    'i18n/i18n',
+    'wysiwyg/utils',
+    'wysiwyg/react-utils',
+    'wysiwyg/toolbars',
+    'markup',
+    'markup/commands',
+    'markup/utils',
+    'markup/toolbars',
+    'common',
+    'common/utils',
+    'common/react-utils',
+    'common/forms',
+    'common/toolbar',
+    'i18n',
 ];
 const wysiwyg = /(?:^|\/)build\/(?:esm|cjs)\/(?:pm|wysiwyg)\/|\/node_modules\/prosemirror-/;
 const markup =
@@ -42,10 +43,17 @@ const wysiwygControllerFiles = new Set([
 
 for (const format of ['esm', 'cjs']) {
     for (const entry of entries) {
+        const name = '@gravity-ui/markdown-editor/' + entry;
         test(`should isolate the ${format} ${entry} entry without tree shaking`, async () => {
             const {metafile} = await build({
                 absWorkingDir: packageDir,
-                entryPoints: [`build/${format}/${entry}.js`],
+                stdin: {
+                    contents:
+                        format === 'esm'
+                            ? `export * from '${name}';`
+                            : `module.exports = require('${name}');`,
+                    resolveDir: packageDir,
+                },
                 bundle: true,
                 tsconfigRaw: {},
                 treeShaking: false,
@@ -59,18 +67,29 @@ for (const format of ['esm', 'cjs']) {
                 write: false,
             });
 
-            const mode = entry.replace(/^bundle\//, '').split('/')[0];
+            const mode = entry.replace(/^_\/bundle\//, '').split('/')[0];
             const forbidden = [];
             if (mode !== 'wysiwyg') forbidden.push(wysiwyg);
             if (mode !== 'markup') forbidden.push(markup);
-            if (entry.endsWith('/utils/index') || entry === 'wysiwyg/extensions/specs') {
-                forbidden.push(react);
+            if (entry.endsWith('/utils') || entry === 'wysiwyg/extensions/specs') {
+                forbidden.push(react, /\.css$/i);
             }
-            if (entry === 'wysiwyg/extensions/specs') forbidden.push(/nodeview|\.css$/i);
-            const unexpected = Object.keys(metafile.inputs).filter((input) => {
+            if (entry === 'wysiwyg/extensions/specs') forbidden.push(/nodeview/i);
+            const inputs = Object.keys(metafile.inputs);
+            assert.ok(
+                inputs.some((input) => input.startsWith(`build/${format}/`)),
+                name,
+            );
+            assert.ok(
+                !inputs.some((input) =>
+                    input.startsWith(`build/${format === 'esm' ? 'cjs' : 'esm'}/`),
+                ),
+                name,
+            );
+            const unexpected = inputs.filter((input) => {
                 const bundleFile = bundle.exec(input)?.[1];
                 if (bundleFile) {
-                    if (!entry.startsWith('bundle/')) return true;
+                    if (!entry.startsWith('_/bundle/')) return true;
                     return !isControllerFile(mode, bundleFile);
                 }
                 return forbidden.some((pattern) => pattern.test(input));

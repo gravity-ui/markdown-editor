@@ -13,7 +13,7 @@ for (const [format, load] of [
     ['CJS', (entry) => require(entry)],
 ]) {
     test(`should insert a quote link through the ${format} markup entry without a DOM`, async () => {
-        const {EditorState} = await load('@gravity-ui/markdown-editor/cm/state.js');
+        const {EditorState} = await load('@gravity-ui/markdown-editor/cm/state');
         const {insertBlockquoteLink, toolbarQuoteLinkItem} = await load(packageName + '/markup');
         const state = EditorState.create();
         let markup;

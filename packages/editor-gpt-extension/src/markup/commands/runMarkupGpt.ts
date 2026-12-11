@@ -1,4 +1,4 @@
-import type {Command} from '@gravity-ui/markdown-editor/cm/view.js';
+import type {Command} from '@gravity-ui/markdown-editor/cm/view';
 
 import {showMarkupGpt} from './showMarkupGpt';
 

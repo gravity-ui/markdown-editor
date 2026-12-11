@@ -1,4 +1,4 @@
-import type {StateCommand} from '@gravity-ui/markdown-editor/cm/state.js';
+import type {StateCommand} from '@gravity-ui/markdown-editor/cm/state';
 
 import * as root from '@gravity-ui/markdown-editor-yfm-latex-extension';
 import * as markup from '@gravity-ui/markdown-editor-yfm-latex-extension/markup';

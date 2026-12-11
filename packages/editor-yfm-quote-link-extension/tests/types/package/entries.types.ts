@@ -1,6 +1,6 @@
-import type {StateCommand} from '@gravity-ui/markdown-editor/cm/state.js';
-import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
-import type {Node, NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {StateCommand} from '@gravity-ui/markdown-editor/cm/state';
+import type {Node, NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model';
+import type {ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {
     QuoteLink,

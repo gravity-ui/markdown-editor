@@ -1,5 +1,8 @@
-import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
-import {BaseSchemaSpecs, BlockquoteSpecs} from '@gravity-ui/markdown-editor/specs';
+import {ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {
+    BaseSchemaSpecs,
+    BlockquoteSpecs,
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {describe, expect, it} from 'vitest';
 
 import {MermaidSpecs} from './MermaidSpecs/MermaidSpecs';

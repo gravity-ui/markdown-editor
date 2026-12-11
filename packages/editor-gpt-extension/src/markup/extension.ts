@@ -1,5 +1,5 @@
-import type {Extension} from '@gravity-ui/markdown-editor/cm/state.js';
-import {keymap} from '@gravity-ui/markdown-editor/cm/view.js';
+import type {Extension} from '@gravity-ui/markdown-editor/cm/state';
+import {keymap} from '@gravity-ui/markdown-editor/cm/view';
 
 import {gptHotKeys} from '../constants';
 import type {CommonAnswer, GptWidgetOptions} from '../types';

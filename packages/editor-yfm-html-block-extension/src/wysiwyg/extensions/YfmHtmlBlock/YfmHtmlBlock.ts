@@ -1,5 +1,5 @@
 import type {IHTMLIFrameElementConfig} from '@diplodoc/html-extension/runtime';
-import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {WYfmHtmlBlockNodeView} from './YfmHtmlBlockNodeView/YfmHtmlBlockNodeView';
 import {

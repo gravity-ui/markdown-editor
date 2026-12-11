@@ -1,4 +1,5 @@
-import type {ToolbarDataType, ToolbarItem, ToolbarItemWysiwyg} from '@gravity-ui/markdown-editor';
+import type {ToolbarDataType} from '@gravity-ui/markdown-editor/common/toolbar';
+import type {ToolbarItem, ToolbarItemWysiwyg} from '@gravity-ui/markdown-editor/wysiwyg/toolbars';
 
 import {quoteLinkItemView} from '../view/items';
 

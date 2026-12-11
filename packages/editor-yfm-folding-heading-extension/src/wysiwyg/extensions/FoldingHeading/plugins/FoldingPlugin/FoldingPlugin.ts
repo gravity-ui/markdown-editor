@@ -1,12 +1,8 @@
 import {isNonStructuralTr} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/transaction.js';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
-import {Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
-import {findChildren} from '@gravity-ui/markdown-editor/pm/utils.js';
-import {
-    Decoration,
-    type DecorationAttrs,
-    DecorationSet,
-} from '@gravity-ui/markdown-editor/pm/view.js';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import {Plugin} from '@gravity-ui/markdown-editor/pm/state';
+import {findChildren} from '@gravity-ui/markdown-editor/pm/utils';
+import {Decoration, type DecorationAttrs, DecorationSet} from '@gravity-ui/markdown-editor/pm/view';
 
 import {FoldingHeadingAttr} from '../../FoldingHeadingSpecs/const';
 import {

@@ -52,7 +52,7 @@ it('should write Not found under every heading of an extension without data', ()
     }
     expect(page.match(/^### Import$/gm)).toHaveLength(2);
     expect(page).toContain(
-        "import {Sample} from '@gravity-ui/markdown-editor/extensions/markdown/Sample/index.js';",
+        "import {Sample} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/markdown/Sample/index.js';",
     );
     expect(page.split('\n').at(-2)).toBe('Not found');
 });

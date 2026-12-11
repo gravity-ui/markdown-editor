@@ -1,4 +1,4 @@
-import {entityIdAttr, nodeTypeFactory} from '@gravity-ui/markdown-editor';
+import {entityIdAttr, nodeTypeFactory} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 export const YfmPageConstructorAttrs = {
     EntityId: entityIdAttr,

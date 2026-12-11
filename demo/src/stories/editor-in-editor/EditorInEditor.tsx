@@ -1,7 +1,8 @@
 import {useEffect} from 'react';
 
-import {BaseNode, MarkdownEditorView, useMarkdownEditor} from '@gravity-ui/markdown-editor';
+import {MarkdownEditorView, useMarkdownEditor} from '@gravity-ui/markdown-editor';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {BaseNode} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 
 import {PlaygroundLayout} from '../../components/PlaygroundLayout';
 
