@@ -60,6 +60,9 @@ describe('CodeBlock extension', () => {
             doc(p('foo'), cb({[CodeBlockNodeAttr.Lang]: 'javascript'}, '1')),
         ));
 
+    it('should ignore leading whitespace in the info string', () =>
+        parse('``` bash\nnpm i x\n```', doc(cb({[CodeBlockNodeAttr.Lang]: 'bash'}, 'npm i x'))));
+
     it('should parse a fenced code block with multiple new lines at the end', () =>
         same('```\nsome code\n\n\n\n```', doc(cb('some code\n\n\n'))));
 

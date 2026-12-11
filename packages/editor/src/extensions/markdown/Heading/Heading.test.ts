@@ -82,6 +82,18 @@ describe('Heading extension', () => {
     });
 
     it.each([
+        {text: 'not heading #', markup: String.raw`# not heading \#`},
+        {text: 'a\t##', markup: String.raw`# a	\##`},
+        {text: '# #', markup: String.raw`# # \#`},
+    ])('should escape a trailing hash sequence in heading content $text', ({text, markup}) => {
+        same(markup, doc(h1(text)));
+    });
+
+    it('should escape a trailing hash sequence after marks', () => {
+        same(String.raw`# **bold** \#`, doc(h1(b('bold'), ' #')));
+    });
+
+    it.each([
         {text: '1. foo', markup: '# 1. foo'},
         {text: '# literal', markup: '# # literal'},
     ])('should preserve block markers inside heading content $text', ({text, markup}) => {

@@ -303,6 +303,38 @@ describe('MarkdownSerializer inline options', () => {
         expect(serializer.serialize(doc(p('a\nb', sb(), 'c', br(), 'd')))).toBe('a b\nc\\\nd');
     });
 
+    it('should keep escaping raw pipes in nested inline content', () => {
+        const nestedSchema = new Schema({
+            nodes: baseSchema.spec.nodes.addToEnd('wrap', {
+                inline: true,
+                group: 'inline',
+                content: 'text*',
+            }),
+            marks: baseSchema.spec.marks,
+        });
+        const nested = builders(nestedSchema, {
+            doc: {nodeType: 'doc'},
+            p: {nodeType: 'paragraph'},
+            wrap: {nodeType: 'wrap'},
+            code: {markType: 'code'},
+        });
+        const serializer = new MarkdownSerializer(
+            {
+                text: (state, node) => state.text(node.text ?? ''),
+                paragraph: (state, node) => {
+                    state.renderInline(node, {escapeRawPipes: true});
+                    state.closeBlock(node);
+                },
+                wrap: (state, node) => state.renderInline(node),
+            },
+            {code: {open: '`', close: '`', escape: false}},
+        );
+
+        expect(serializer.serialize(nested.doc(nested.p(nested.wrap(nested.code('a|b')))))).toBe(
+            '`a\\|b`',
+        );
+    });
+
     it.each([false, true])(
         'should preserve the boolean block-start argument: %s',
         (atBlockStart) => {
