@@ -4,7 +4,6 @@ export enum ListName {
     code = 'code',
     heading = 'heading',
     lists = 'lists',
-    math = 'math',
 }
 
 export enum ToolbarName {

@@ -202,6 +202,24 @@ export default defineConfig(
         },
     },
     {
+        files: ['./packages/editor-yfm-latex-extension/**/*'],
+        languageOptions: {
+            parserOptions: {
+                project: true,
+                tsconfigRootDir: import.meta.dirname,
+            },
+        },
+        settings: {
+            'import/internal-regex': '^@gravity-ui/markdown-editor-yfm-latex-extension(?:/|$)',
+            'import/resolver': {
+                typescript: {
+                    alwaysTryTypes: true,
+                    project: './packages/editor-yfm-latex-extension/tsconfig.json',
+                },
+            },
+        },
+    },
+    {
         files: ['./packages/plugin-banner/**/*'],
         languageOptions: {
             parserOptions: {

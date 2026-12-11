@@ -4,8 +4,6 @@ import {Plugin, TextSelection} from 'prosemirror-state';
 import {afterEach, assert, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {type Extension, WysiwygEditor, type WysiwygEditorOptions, getLoggerFromState} from '#core';
-import {MathSpecs} from 'src/extensions/additional/Math/MathSpecs';
-import {latexPastePlugin} from 'src/extensions/additional/Math/latex-paste-plugin';
 import {BaseSchemaSpecs} from 'src/extensions/base/specs';
 import {Clipboard} from 'src/extensions/behavior/Clipboard';
 import {DataTransferType} from 'src/extensions/behavior/Clipboard/utils';
@@ -273,13 +271,9 @@ describe('matrix clipboard integration', () => {
 
     it.each([
         '<p>HTML</p><!-- <table> -->',
-        `<div class="math-block">${singleCell}</div>`,
         '<p>before</p><table><tr><td>cell</td></tr></table><p>after</p>',
     ])('should prefer editor markup for a fragment without a standalone table: %s', (html) => {
-        const editor = createEditor({
-            initialContent: '',
-            extra: (builder) => builder.use(MathSpecs),
-        });
+        const editor = createEditor({initialContent: ''});
         dispatchPasteEvent(editor.view, {
             [DataTransferType.Html]: html,
             [DataTransferType.Yfm]: 'from markup',
@@ -1292,29 +1286,6 @@ describe('matrix clipboard integration', () => {
         ]);
     });
 
-    it.each(['| `A` | B |\n| --- | --- |\n| C | `D` |', '#|\n|| `A` | B ||\n|| C | `D` ||\n|#'])(
-        'should handle a matrix before code and LaTeX paste handlers: %s',
-        (initialContent) => {
-            const editor = createEditor({
-                initialContent,
-                extra: (builder) =>
-                    builder
-                        .use(Code, {})
-                        .use(MathSpecs)
-                        .addPlugin(latexPastePlugin, builder.Priority.VeryHigh),
-            });
-            selectCells(editor, 0, 3);
-
-            dispatchPasteEvent(editor.view, {
-                [DataTransferType.Html]: '<table><tr><td>X</td></tr></table>',
-                [DataTransferType.Text]: 'x^2',
-                [DataTransferType.VSCodeData]: JSON.stringify({mode: 'latex'}),
-            });
-
-            expect(cellTexts(editor)).toEqual(['X', 'B', 'C', 'D']);
-        },
-    );
-
     it.each([
         '| `old` | keep |\n| --- | --- |\n| C | D |',
         '#|\n|| `old` | keep ||\n|| C | D ||\n|#',
@@ -1382,27 +1353,6 @@ describe('matrix clipboard integration', () => {
             expect(editor.doc.textContent).toBe('oXld');
         },
     );
-
-    it.each([
-        {text: 'x^2', expected: 'x^2'},
-        {text: '\n  \n', expected: ''},
-    ])('should replace all selected cells with ordinary LaTeX: $text', ({text, expected}) => {
-        const editor = createEditor({
-            extra: (builder) =>
-                builder.use(MathSpecs).addPlugin(latexPastePlugin, builder.Priority.VeryHigh),
-        });
-        selectCells(editor, 0, 3);
-
-        dispatchPasteEvent(editor.view, {
-            [DataTransferType.Text]: text,
-            [DataTransferType.VSCodeData]: JSON.stringify({mode: 'latex'}),
-        });
-
-        expect(cellTexts(editor)).toEqual(['', '', '', expected]);
-        const headCell = tableCells(editor)[3].node;
-        expect(headCell.firstChild!.type.name).toBe(expected ? 'math_display' : 'paragraph');
-        editor.doc.check();
-    });
 
     it.each([false, true])(
         'should upload a clipboard file only when no HTML table is pasted (table: %s)',

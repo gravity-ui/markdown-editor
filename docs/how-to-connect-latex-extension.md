@@ -1,136 +1,111 @@
 ##### Extensions / Latex extension
 
-## How to Connect the Latex Extension in the Editor
+## How to Connect the LaTeX Extension in the Editor
 
-To integrate the LaTeX extension in your editor, you will use the specified versions of the necessary packages. Here’s a detailed guide:
-
-First to integrate this extension, you need to use the following versions of the packages:
-
-- `@gravity-ui/markdown-editor@^16`
-- `@diplodoc/latex-extension@^3.0.0`
-
-## Usage
-
-### 1. Install the Packages
-
-First, ensure that you have all the necessary packages installed. You can use npm or yarn to add them to your project:
+Install the formula extension alongside editor 16. The extension supports inline `$…$` and block `$$…$$` formulas.
 
 ```bash
-npm install @gravity-ui/markdown-editor@^16
-npm install @diplodoc/latex-extension@^3.0.0
+npm install @gravity-ui/markdown-editor@^16 @gravity-ui/markdown-editor-yfm-latex-extension @diplodoc/latex-extension@^3 katex@^0.16.9
 ```
 
+## Editor and toolbar
 
-### 2. Integrate the Plugin in the Transformer
-
-You will need to import and configure the transformers in your editor setup. Below is an example of how to do this:
-
-```typescript
-import { transform as transformLatex } from '@diplodoc/latex-extension';
-
-// Define the runtime marker constant
-const LATEX_RUNTIME = 'latex-runtime';
-
-// Configure the plugins in your transformer setup
-const plugins: PluginWithParams[] = [
-  // Add LaTeX transformer plugin
-  transformLatex({ bundle: false, runtime: LATEX_RUNTIME }),
-
-  // Add other plugins as needed
-];
-```
-
-### 3. Integrate into Editor
-
-Ensure that these plugins are integrated into your editor's initialization or configuration file. Below is a simplified example to illustrate how you might set them up with a markdown editor:
-
-```ts
-const editor = new MarkdownEditor({
-  // Editor configuration
-  plugins,
-  // Other configurations
-});
-```
-
-### 4. Adding a Higher-Order Component (HOC) in Static Render to Load Runtime and Apply Styling Hooks
-
-```ts
-import {useEffect} from 'react';
-
-import {YfmHtml} from '@gravity-ui/markdown-editor/view/components/YfmHtml';
-import {useEffect, useState} from 'react';
-
-import {useThemeValue} from '@gravity-ui/uikit';
-
-// HOC
-export const LATEX_RUNTIME = 'latex';
-
-const YfmStaticView = withLatex({runtime: LATEX_RUNTIME})(YfmHtml);
-
-// render
-const HtmlRenderer = React.forwardRef<HTMLDivElement, HtmlRendererProps>((props, ref) => {
-  // ...
-  const theme = useThemeType(); // your hook for get theme
-
-  // ...
-  return (
-    <div>
-      <YfmStaticView
-        html={html}
-        meta={meta}
-        ref={elementRef}
-      />
-      {props.children}
-    </div>
-  );
-});
-
-```
-
-
-### 5. Integrate the WYSiWYG Extension
-
-```ts
-import {Math} from '@gravity-ui/markdown-editor/extensions/yfm/Math';
-
-// ...
-builder.use(Math, {
-  loadRuntimeScript: () => {
-    import('@diplodoc/latex-extension/runtime');
-    // @ts-expect-error no types for styles
-    import('@diplodoc/latex-extension/runtime/styles');
-  },
-});
-```
-
-### 6. Add Buttons to the Toolbar
-
-Add the buttons to the [toolbars preset](./how-to-customize-toolbars.md) and pass the preset to `MarkdownEditorView` through the `toolbarsPreset` prop. The example puts both formulas into the slash menu and extends the built-in `full` preset; the main toolbars come only from the preset, so extend the one matching your editor preset:
+Register `LatexExtension` in the WYSIWYG config. The standard editor presets provide the React renderer it uses. This example adds both formula buttons to the WYSIWYG slash menu and the markup toolbar. Keep the existing groups of the [toolbar preset](./how-to-customize-toolbars.md) used by your editor.
 
 ```tsx
-import type {ToolbarsPreset} from '@gravity-ui/markdown-editor';
+import {MarkdownEditorView, type ToolbarsPreset, useMarkdownEditor} from '@gravity-ui/markdown-editor';
+import {ToolbarName as Toolbar, full} from '@gravity-ui/markdown-editor/toolbars';
 import {
-  ActionName as Action,
-  ToolbarName as Toolbar,
-  full,
-  mathBlockItemView,
-  mathBlockItemWysiwyg,
-  mathInlineItemView,
-  mathInlineItemWysiwyg,
-} from '@gravity-ui/markdown-editor/toolbars';
+  LatexExtension,
+  latexBlockItemMarkup, latexBlockItemView, latexBlockItemWysiwyg,
+  latexInlineItemMarkup, latexInlineItemView, latexInlineItemWysiwyg,
+} from '@gravity-ui/markdown-editor-yfm-latex-extension';
+import '@diplodoc/latex-extension/runtime/styles';
 
+const formulas = ['latexInline', 'latexBlock'];
 const toolbarsPreset: ToolbarsPreset = {
   items: {
     ...full.items,
-    [Action.mathInline]: {view: mathInlineItemView, wysiwyg: mathInlineItemWysiwyg},
-    [Action.mathBlock]: {view: mathBlockItemView, wysiwyg: mathBlockItemWysiwyg},
+    latexInline: {view: latexInlineItemView, wysiwyg: latexInlineItemWysiwyg, markup: latexInlineItemMarkup},
+    latexBlock: {view: latexBlockItemView, wysiwyg: latexBlockItemWysiwyg, markup: latexBlockItemMarkup},
   },
   orders: {
     ...full.orders,
-    [Toolbar.wysiwygSlash]: [
-      [...full.orders[Toolbar.wysiwygSlash].flat(), Action.mathInline, Action.mathBlock],
-    ],
+    [Toolbar.wysiwygSlash]: [...full.orders[Toolbar.wysiwygSlash], formulas],
+    [Toolbar.markupMain]: [...full.orders[Toolbar.markupMain], formulas],
   },
 };
+
+export function Editor() {
+  const editor = useMarkdownEditor({
+    wysiwygConfig: {
+      extensions: (builder) => builder.use(LatexExtension, {
+        loadRuntimeScript: () => import('@diplodoc/latex-extension/runtime'),
+      }),
+    },
+  });
+  return <MarkdownEditorView editor={editor} toolbarsPreset={toolbarsPreset} stickyToolbar={false} />;
+}
 ```
 
+For a schema and serializer without the UI, register `LatexSpecsExtension` from `@gravity-ui/markdown-editor-yfm-latex-extension/wysiwyg/specs` alongside your base schema.
+
+## Markdown preview
+
+Install the viewer packages if your [markup preview](./how-to-add-preview.md) uses `MarkdownViewer`.
+
+```bash
+npm install @diplodoc/transform@^5 @gravity-ui/markdown-viewer @gravity-ui/markdown-viewer-yfm-latex-extension
+```
+
+Register the LaTeX plugin in the Transform 5 browser configuration. Pass the HTML to `MarkdownViewer` and the metadata to `YfmLatex`.
+
+```tsx
+import {useMemo} from 'react';
+import {transform as latex} from '@diplodoc/latex-extension';
+import transform from '@diplodoc/transform/browser';
+import {MarkdownViewer} from '@gravity-ui/markdown-viewer';
+import {YfmLatex} from '@gravity-ui/markdown-viewer-yfm-latex-extension';
+import '@diplodoc/transform/styles';
+
+export function Preview({source}: {source: string}) {
+  const {result} = useMemo(() => transform(source, {
+    pluginConfiguration: {
+      plugins: [{
+        id: 'latex',
+        plugin: (md) => md.use(latex({bundle: false, validate: false}), {output: ''}),
+      }],
+    },
+  }), [source]);
+
+  return (
+    <MarkdownViewer html={result.html}>
+      <YfmLatex meta={result.meta} />
+    </MarkdownViewer>
+  );
+}
+```
+
+## Migration from editor 15
+
+If you used `@gravity-ui/markdown-editor-latex-extension`, update the dependency and imports to `@gravity-ui/markdown-editor-yfm-latex-extension`.
+
+The replacement paths below are relative to `@gravity-ui/markdown-editor-yfm-latex-extension`.
+
+| Previous API | Replacement |
+| --- | --- |
+| `Math`, `MathOptions` from `/extensions/additional/Math` | `LatexExtension`, `LatexExtensionOptions` from `/wysiwyg`. |
+| `MathSpecs`, `MathNode`, `mathIType`, `mathBType` | `LatexSpecsExtension`, `LatexNodeName`, `LatexNodeType.Inline`, `LatexNodeType.Block` from `/wysiwyg/specs`. For a single enum member in a type annotation, use `typeof LatexNodeName.Inline` or `typeof LatexNodeName.Block`. |
+| `MathInlineNodeView`, `MathBlockNodeView` | `LatexInlineNodeView`, `LatexBlockNodeView` from `/wysiwyg`. |
+| Editor CSS selectors such as `.math-inline`, `.math-block` and `.math-active` | Use `.g-md-latex-inline`, `.g-md-latex-block` and `.g-md-latex-nodeview_active`. The Diplodoc runtime still uses `.yfm-latex`. |
+| WYSIWYG actions `addMathInline`, `toMathBlock` | `addLatexInline`, `toLatexBlock`. |
+| `isLatexMode`, `parseLatexFormulas` | Import the same functions from `/wysiwyg/utils`. |
+| `MarkupCommands.wrapToMathInline`, `MarkupCommands.wrapToMathBlock` | `wrapToLatexInline`, `wrapToLatexBlock` from `/markup`. |
+| `mathInlineItemView`, `mathBlockItemView`, `mathListItemView` from `/toolbars` | `latexInlineItemView`, `latexBlockItemView`, `latexListItemView` from the package root. |
+| `mathInlineItemWysiwyg`, `mathBlockItemWysiwyg`, `mathInlineItemMarkup`, `mathBlockItemMarkup` | Import the corresponding `latex*` items from `/wysiwyg` or `/markup`. |
+| Legacy `wMath*` and `mMath*` configs from the editor, or `wLatex*` and `mLatex*` from the LaTeX package | Add the items to a `ToolbarsPreset` as shown above. |
+| `ActionName.mathInline`, `ActionName.mathBlock`, `ListName.math` | Use the keys assigned to your preset items. |
+| `icons.functionInline`, `icons.functionBlock` | Import `Function`, `CurlyBracketsFunction` from `@gravity-ui/icons`. |
+| `withLatex`, `useLatexRuntime` and their types | Use `YfmLatex` inside `MarkdownViewer` as shown above. |
+
+The LaTeX package keeps `/specs` for its schema exports and `/configs` for its preset toolbar items. In custom translations, use the `latex-extension` keyset and replace the `math` prefix with `latex` (for example, `math_hint` becomes `latex_hint`).

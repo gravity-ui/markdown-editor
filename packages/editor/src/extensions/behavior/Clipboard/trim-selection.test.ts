@@ -2,14 +2,27 @@ import {TextSelection} from 'prosemirror-state';
 import {builders} from 'prosemirror-test-builder';
 import {describe, expect, it} from 'vitest';
 
-import {ExtensionsManager} from '../../../core';
-import {MathNode, MathSpecs} from '../../additional/Math/MathSpecs';
+import {type ExtensionAuto, ExtensionsManager} from '../../../core';
 import {BaseNode, BaseSchemaSpecs} from '../../base/BaseSchema/BaseSchemaSpecs';
 import {BlockquoteSpecs, blockquoteNodeName} from '../../markdown/Blockquote/BlockquoteSpecs';
 import {TableNode, TableSpecs} from '../../markdown/Table/TableSpecs';
 import {YfmTableNode, YfmTableSpecs} from '../../yfm/YfmTable/YfmTableSpecs';
 
 import {trimTextSelection, trimTextSelectionOnEdge} from './trim-selection';
+
+const LatexInlineSpecs: ExtensionAuto = (builder) => {
+    builder
+        .addNodeSpec('math_inline', () => ({
+            group: 'inline',
+            content: 'text*',
+            inline: true,
+            marks: '',
+            code: true,
+            toDOM: () => ['span', 0],
+        }))
+        .addMarkdownTokenParserSpec('math_inline', () => ({name: 'math_inline', type: 'block'}))
+        .addNodeSerializerSpec('math_inline', () => () => {});
+};
 
 // Build schema tables
 function buildDeps() {
@@ -20,7 +33,7 @@ function buildDeps() {
                 .use(BlockquoteSpecs)
                 .use(TableSpecs)
                 .use(YfmTableSpecs, {})
-                .use(MathSpecs);
+                .use(LatexInlineSpecs);
         },
     }).buildDeps();
 }
@@ -41,7 +54,7 @@ const {
     yfmTbody,
     yfmTr,
     yfmTd,
-    mathInline,
+    latexInline,
 } = builders<
     | 'doc'
     | 'p'
@@ -56,7 +69,7 @@ const {
     | 'yfmTbody'
     | 'yfmTr'
     | 'yfmTd'
-    | 'mathInline'
+    | 'latexInline'
 >(schema, {
     doc: {nodeType: BaseNode.Doc},
     p: {nodeType: BaseNode.Paragraph},
@@ -71,7 +84,7 @@ const {
     yfmTbody: {nodeType: YfmTableNode.Body},
     yfmTr: {nodeType: YfmTableNode.Row},
     yfmTd: {nodeType: YfmTableNode.Cell},
-    mathInline: {nodeType: MathNode.Inline},
+    latexInline: {nodeType: 'math_inline'},
 });
 
 describe('trimTextSelectionOnEdge', () => {
@@ -148,8 +161,8 @@ describe('trimTextSelectionOnEdge', () => {
             });
 
             it('should NOT move position when cursor at end of inline formula (last element)', () => {
-                const node = doc(bquote(p('text', mathInline('x^2'))), p('after'));
-                const pos = 10; // End of 'x^2' in mathInline
+                const node = doc(bquote(p('text', latexInline('x^2'))), p('after'));
+                const pos = 10; // End of 'x^2' in latexInline
                 const $pos = node.resolve(pos);
                 const result = trimTextSelectionOnEdge($pos, 'forward');
 
@@ -230,8 +243,8 @@ describe('trimTextSelectionOnEdge', () => {
             });
 
             it('should move position when cursor at start of inline formula (first element)', () => {
-                const node = doc(p('before'), bquote(p(mathInline('x^2'), 'text')));
-                const pos = 11; // Start of 'x^2' in mathInline
+                const node = doc(p('before'), bquote(p(latexInline('x^2'), 'text')));
+                const pos = 11; // Start of 'x^2' in latexInline
                 const $pos = node.resolve(pos);
                 const result = trimTextSelectionOnEdge($pos, 'backward');
 
@@ -355,11 +368,11 @@ describe('trimTextSelectionOnEdge', () => {
                 const node = doc(
                     table(
                         thead(tr(th('head1'), th('head2'))),
-                        tbody(tr(td('text', mathInline('x^2')), td('next'))),
+                        tbody(tr(td('text', latexInline('x^2')), td('next'))),
                     ),
                 );
-                // Position at end of 'x^2' inside mathInline (last char of formula)
-                const pos = 30; // End of 'x^2' in mathInline
+                // Position at end of 'x^2' inside latexInline (last char of formula)
+                const pos = 30; // End of 'x^2' in latexInline
                 const $pos = node.resolve(pos);
                 const result = trimTextSelectionOnEdge($pos, 'forward');
 
@@ -484,11 +497,11 @@ describe('trimTextSelectionOnEdge', () => {
                 const node = doc(
                     table(
                         thead(tr(th('head1'), th('head2'))),
-                        tbody(tr(td('prev'), td(mathInline('x^2'), 'text'))),
+                        tbody(tr(td('prev'), td(latexInline('x^2'), 'text'))),
                     ),
                 );
-                // Position at start of 'x^2' inside mathInline (first char of formula)
-                const pos = 29; // Start of 'x^2' in mathInline
+                // Position at start of 'x^2' inside latexInline (first char of formula)
+                const pos = 29; // Start of 'x^2' in latexInline
                 const $pos = node.resolve(pos);
                 const result = trimTextSelectionOnEdge($pos, 'backward');
 
@@ -608,11 +621,11 @@ describe('trimTextSelectionOnEdge', () => {
             it('should move to next cell when cursor at end of inline formula in paragraph (last element)', () => {
                 const node = doc(
                     yfmTable(
-                        yfmTbody(yfmTr(yfmTd(p('text', mathInline('x^2'))), yfmTd(p('next')))),
+                        yfmTbody(yfmTr(yfmTd(p('text', latexInline('x^2'))), yfmTd(p('next')))),
                     ),
                 );
-                // Position at end of 'x^2' inside mathInline (last char of formula)
-                const pos = 13; // End of 'x^2' in mathInline
+                // Position at end of 'x^2' inside latexInline (last char of formula)
+                const pos = 13; // End of 'x^2' in latexInline
                 const $pos = node.resolve(pos);
                 const result = trimTextSelectionOnEdge($pos, 'forward');
 
@@ -730,11 +743,11 @@ describe('trimTextSelectionOnEdge', () => {
             it('should move to previous cell when cursor at start of inline formula in paragraph (first element)', () => {
                 const node = doc(
                     yfmTable(
-                        yfmTbody(yfmTr(yfmTd(p('prev')), yfmTd(p(mathInline('x^2'), 'text')))),
+                        yfmTbody(yfmTr(yfmTd(p('prev')), yfmTd(p(latexInline('x^2'), 'text')))),
                     ),
                 );
-                // Position at start of 'x^2' inside mathInline (first char of formula)
-                const pos = 14; // Start of 'x^2' in mathInline
+                // Position at start of 'x^2' inside latexInline (first char of formula)
+                const pos = 14; // Start of 'x^2' in latexInline
                 const $pos = node.resolve(pos);
                 const result = trimTextSelectionOnEdge($pos, 'backward');
 

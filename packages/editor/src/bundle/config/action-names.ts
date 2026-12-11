@@ -30,12 +30,6 @@ const names = [
     'liftListItem',
     'link',
     'mark',
-    /** @deprecated use mathBlock */
-    'math_block',
-    'mathBlock',
-    /** @deprecated use mathInline */
-    'math_inline',
-    'mathInline',
     'mono',
     'orderedList',
     'paragraph',

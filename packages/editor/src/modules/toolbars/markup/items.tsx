@@ -32,8 +32,6 @@ import {
     wrapToCheckbox,
     wrapToCodeBlock,
     wrapToInlineCode,
-    wrapToMathBlock,
-    wrapToMathInline,
     wrapToYfmCut,
     wrapToYfmNote,
 } from 'src/markup/commands';
@@ -153,20 +151,6 @@ export const fileItemMarkup: ToolbarItemMarkup<ToolbarDataType.ButtonPopup> = {
 
 export const tabsItemMarkup: ToolbarItemMarkup = {
     exec: (e) => insertYfmTabs(e.cm),
-    isActive: inactive,
-    isEnable: enable,
-};
-
-/** @deprecated Use latexInlineItemMarkup from `@gravity-ui/markdown-editor-latex-extension` */
-export const mathInlineItemMarkup: ToolbarItemMarkup = {
-    exec: (e) => wrapToMathInline(e.cm),
-    isActive: inactive,
-    isEnable: enable,
-};
-
-/** @deprecated Use latexBlockItemMarkup from `@gravity-ui/markdown-editor-latex-extension` */
-export const mathBlockItemMarkup: ToolbarItemMarkup = {
-    exec: (e) => wrapToMathBlock(e.cm),
     isActive: inactive,
     isEnable: enable,
 };

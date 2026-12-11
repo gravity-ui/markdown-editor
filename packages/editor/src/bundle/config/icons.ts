@@ -6,8 +6,6 @@ import {
     CutIcon,
     EmojiIcon,
     FileIcon,
-    FunctionBlockIcon,
-    FunctionInlineIcon,
     HRuleIcon,
     Heading1Icon,
     Heading2Icon,
@@ -73,8 +71,6 @@ type Icon =
     | 'checklist'
     | 'horizontalRule'
     | 'file'
-    | 'functionInline'
-    | 'functionBlock'
     | 'emoji'
     | 'tabs'
     | 'html'
@@ -127,9 +123,6 @@ export const icons: Icons = {
     horizontalRule: {data: HRuleIcon},
 
     file: {data: FileIcon},
-
-    functionInline: {data: FunctionInlineIcon},
-    functionBlock: {data: FunctionBlockIcon},
 
     emoji: {data: EmojiIcon},
 

@@ -19,7 +19,7 @@ on:
           - 'packages/editor-gpt-extension'
           - 'packages/editor-yfm-mermaid-extension'
           - 'packages/editor-yfm-quote-link-extension'
-          - 'packages/latex-extension'
+          - 'packages/editor-yfm-latex-extension'
           - 'packages/page-constructor-extension'
           - 'packages/plugin-banner'
           - 'packages/viewer'
