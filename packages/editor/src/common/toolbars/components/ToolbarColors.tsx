@@ -27,6 +27,7 @@ export type ToolbarColorsProps = Omit<ToolbarBaseProps<never>, 'editor'> &
     };
 
 export const ToolbarColors: React.FC<ToolbarColorsProps> = (props) => {
+    const {t} = i18n.useTranslation();
     const {exec, onClick, enable, currentColor, withDefault} = props;
     const isDefault = currentColor === undefined;
 
@@ -48,7 +49,7 @@ export const ToolbarColors: React.FC<ToolbarColorsProps> = (props) => {
         id: color,
         icon: textColorIcon.data,
         iconSize: textColorIcon.size ?? 16,
-        text: i18n(`colorify__color_${color}`),
+        text: t(`colorify__color_${color}`),
         iconClassname: b('item-icon', {color}),
         action: {
             run: onItemClick(color),
@@ -56,7 +57,7 @@ export const ToolbarColors: React.FC<ToolbarColorsProps> = (props) => {
             isActive: () => color === currentColor,
             meta() {},
         },
-        group: i18n(`colorify__group_text`),
+        group: t(`colorify__group_text`),
     }));
 
     if (withDefault) {
@@ -64,9 +65,9 @@ export const ToolbarColors: React.FC<ToolbarColorsProps> = (props) => {
             id: 'default',
             icon: textColorIcon.data,
             iconSize: textColorIcon.size ?? 16,
-            text: i18n(`colorify__color_default`),
+            text: t(`colorify__color_default`),
             iconClassname: b('item-icon', {color: 'default'}),
-            group: i18n(`colorify__group_text`),
+            group: t(`colorify__group_text`),
             ignoreActive: true,
             action: {
                 run: onItemClick(''),
@@ -84,7 +85,7 @@ export const ToolbarColors: React.FC<ToolbarColorsProps> = (props) => {
             onClick={props.onClick}
             className={props.className}
             qaMenu="g-md-toolbar-menu"
-            title={i18n('colorify')}
+            title={t('colorify')}
             menuItems={items}
             icon={textColorIcon}
             _selectionType="light"

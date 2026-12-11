@@ -4,7 +4,6 @@ import {ChevronDown} from '@gravity-ui/icons';
 import {HelpMark, Hotkey, Icon, Popover, Popup} from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {Menu} from '@gravity-ui/uikit/legacy';
-import isFunction from 'es-toolkit/compat/isFunction';
 
 import {LAYOUT} from 'src/common/layout';
 import {useTargetZIndex} from 'src/common/react-utils/useTargetZIndex';
@@ -16,6 +15,7 @@ import {cn} from '../utils/classname';
 import {PreviewTooltip} from './PreviewTooltip';
 import {ToolbarButtonView} from './ToolbarButton';
 import {useActionsState} from './hooks';
+import {ToolbarLabels, renderToolbarLabel} from './labels';
 import type {
     ToolbarBaseProps,
     ToolbarButtonPopupData,
@@ -53,6 +53,7 @@ export function ToolbarListButton<E>({
     disablePreview,
     disableTooltip,
 }: ToolbarListButtonProps<E>) {
+    const {t} = i18n.useTranslation();
     const [anchorElement, setAnchorElement] = useElementState();
     const [open, , hide, toggleOpen] = useBooleanState(false);
     const [popupItem, setPopupItem] = useState<ToolbarButtonPopupData<E>>();
@@ -86,16 +87,105 @@ export function ToolbarListButton<E>({
         buttonContent.push(<Fragment key={2}>{''}</Fragment>);
         buttonContent.push(<Icon key={3} data={ChevronDown} size={16} />);
     }
-    const titleText: string = isFunction(title) ? title() : title;
 
-    return (
+    function renderMenuItem(item: ToolbarItemData<E>, idx: number) {
+        const {id, icon: itemIcon, hotkey, exec, preview} = item;
+        const actionState = actionsState[idx];
+        const disabled = !actionState.enabled;
+
+        const handleClick = () => {
+            hide();
+
+            if (isPopupItem(item)) {
+                setPopupItem(item);
+            } else {
+                setPopupItem(undefined);
+                focus();
+                exec(editor);
+                onClick?.(id);
+            }
+        };
+
+        return (
+            <ToolbarLabels key={id} item={item}>
+                {({title: titleText, hint: hintText, hintWhenDisabled}) => {
+                    const hideHintWhenDisabled = hintWhenDisabled === false || !disabled;
+                    const hintWhenDisabledText =
+                        typeof hintWhenDisabled === 'string'
+                            ? hintWhenDisabled
+                            : t('toolbar_action_disabled');
+                    return (
+                        <Popover
+                            className={b('action-disabled-popover')}
+                            content={
+                                <div className={b('action-disabled-tooltip')}>
+                                    {hintWhenDisabledText}
+                                </div>
+                            }
+                            placement="left"
+                            modal={false}
+                            disabled={hideHintWhenDisabled}
+                            qa={qaActionDisabledPopover}
+                        >
+                            {(props, ref) => (
+                                <PreviewTooltip preview={preview} disabled={disablePreview}>
+                                    <Menu.Item
+                                        key={id}
+                                        ref={ref}
+                                        active={actionState.active}
+                                        disabled={disabled}
+                                        onClick={handleClick}
+                                        iconStart={
+                                            <Icon data={itemIcon.data} size={itemIcon.size ?? 16} />
+                                        }
+                                        extraProps={{
+                                            ...(hideHintWhenDisabled ? {} : props),
+                                            'aria-label': titleText,
+                                        }}
+                                    >
+                                        <div className={b('item')}>
+                                            {titleText}
+                                            {!disableHotkey && (
+                                                <div className={b('extra')}>
+                                                    {hotkey && (
+                                                        <Hotkey
+                                                            value={hotkey}
+                                                            className={b('hotkey', {
+                                                                disabled,
+                                                            })}
+                                                        />
+                                                    )}
+                                                    {hintText && (
+                                                        <HelpMark
+                                                            className={b('hint')}
+                                                            popoverProps={{
+                                                                modal: false,
+                                                            }}
+                                                        >
+                                                            {hintText}
+                                                        </HelpMark>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </Menu.Item>
+                                </PreviewTooltip>
+                            )}
+                        </Popover>
+                    );
+                }}
+            </ToolbarLabels>
+        );
+    }
+
+    return renderToolbarLabel(title, (titleText) => (
         <>
             <ToolbarButtonView
                 qa={qa}
                 ref={setAnchorElement}
                 active={someActive}
                 enabled={!everyDisabled}
-                title={title}
+                title={titleText}
                 className={b({arrow: withArrow}, [className])}
                 onClick={() => {
                     if (popupItem) setPopupItem(undefined);
@@ -112,98 +202,7 @@ export function ToolbarListButton<E>({
                 zIndex={typeof zIndex === 'number' ? zIndex : undefined}
             >
                 <Menu size="l" className={b('menu')} qa={qaMenu} data-toolbar-menu-for={titleText}>
-                    {data
-                        .map((data, idx) => {
-                            const {id, title, icon, hotkey, exec, hint, hintWhenDisabled, preview} =
-                                data;
-
-                            const titleText = isFunction(title) ? title() : title;
-                            const hintText = isFunction(hint) ? hint() : hint;
-
-                            const actionState = actionsState[idx];
-                            const disabled = !actionState.enabled;
-
-                            const hideHintWhenDisabled = hintWhenDisabled === false || !disabled;
-                            const hintWhenDisabledText =
-                                typeof hintWhenDisabled === 'string'
-                                    ? hintWhenDisabled
-                                    : typeof hintWhenDisabled === 'function'
-                                      ? hintWhenDisabled()
-                                      : i18n('toolbar_action_disabled');
-
-                            const handleClick = () => {
-                                hide();
-
-                                if (isPopupItem(data)) {
-                                    setPopupItem(data);
-                                } else {
-                                    setPopupItem(undefined);
-                                    focus();
-                                    exec(editor);
-                                    onClick?.(id);
-                                }
-                            };
-
-                            return (
-                                <Popover
-                                    className={b('action-disabled-popover')}
-                                    content={
-                                        <div className={b('action-disabled-tooltip')}>
-                                            {hintWhenDisabledText}
-                                        </div>
-                                    }
-                                    placement="left"
-                                    modal={false}
-                                    disabled={hideHintWhenDisabled}
-                                    qa={qaActionDisabledPopover}
-                                    key={id}
-                                >
-                                    {(props, ref) => (
-                                        <PreviewTooltip preview={preview} disabled={disablePreview}>
-                                            <Menu.Item
-                                                key={id}
-                                                ref={ref}
-                                                active={actionState.active}
-                                                disabled={disabled}
-                                                onClick={handleClick}
-                                                iconStart={
-                                                    <Icon data={icon.data} size={icon.size ?? 16} />
-                                                }
-                                                extraProps={{
-                                                    ...(hideHintWhenDisabled ? {} : props),
-                                                    'aria-label': titleText,
-                                                }}
-                                            >
-                                                <div className={b('item')}>
-                                                    {titleText}
-                                                    {!disableHotkey && (
-                                                        <div className={b('extra')}>
-                                                            {hotkey && (
-                                                                <Hotkey
-                                                                    value={hotkey}
-                                                                    className={b('hotkey', {
-                                                                        disabled,
-                                                                    })}
-                                                                />
-                                                            )}
-                                                            {hintText && (
-                                                                <HelpMark
-                                                                    className={b('hint')}
-                                                                    popoverProps={{modal: false}}
-                                                                >
-                                                                    {hintText}
-                                                                </HelpMark>
-                                                            )}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </Menu.Item>
-                                        </PreviewTooltip>
-                                    )}
-                                </Popover>
-                            );
-                        })
-                        .filter(Boolean)}
+                    {data.map(renderMenuItem)}
                 </Menu>
             </Popup>
             {popupItem
@@ -217,7 +216,7 @@ export function ToolbarListButton<E>({
                   })
                 : null}
         </>
-    );
+    ));
 }
 
 function isPopupItem<E>(item: ToolbarItemData<E>): item is ToolbarButtonPopupData<E> {

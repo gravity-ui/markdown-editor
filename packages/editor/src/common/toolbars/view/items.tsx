@@ -1,4 +1,5 @@
 import {Action as A, formatter as f} from 'src/common/shortcuts';
+import {toolbarLabel} from 'src/common/toolbar/labels';
 import {ToolbarDataType} from 'src/common/toolbar/types';
 import {icons} from 'src/common/toolbars/icons';
 import {HeadingPreview} from 'src/common/toolbars/previews/HeadingPreview';
@@ -10,7 +11,7 @@ import type {ToolbarItemView} from '../types';
 // ---- Undo ----
 export const undoItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'undo'),
+    title: toolbarLabel(i18n, 'undo'),
     icon: icons.undo,
     hotkey: f.toView(A.Undo),
 };
@@ -18,7 +19,7 @@ export const undoItemView: ToolbarItemView = {
 // ---- Redo ----
 export const redoItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'redo'),
+    title: toolbarLabel(i18n, 'redo'),
     icon: icons.redo,
     hotkey: f.toView(A.Redo),
 };
@@ -26,7 +27,7 @@ export const redoItemView: ToolbarItemView = {
 // ---- Bold ----
 export const boldItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'bold'),
+    title: toolbarLabel(i18n, 'bold'),
     icon: icons.bold,
     hotkey: f.toView(A.Bold),
 };
@@ -34,7 +35,7 @@ export const boldItemView: ToolbarItemView = {
 // ---- Italic ----
 export const italicItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'italic'),
+    title: toolbarLabel(i18n, 'italic'),
     icon: icons.italic,
     hotkey: f.toView(A.Italic),
 };
@@ -42,7 +43,7 @@ export const italicItemView: ToolbarItemView = {
 // ---- Underline ----
 export const underlineItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'underline'),
+    title: toolbarLabel(i18n, 'underline'),
     icon: icons.underline,
     hotkey: f.toView(A.Underline),
 };
@@ -50,7 +51,7 @@ export const underlineItemView: ToolbarItemView = {
 // ---- Strikethrough ----
 export const strikethroughItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'strike'),
+    title: toolbarLabel(i18n, 'strike'),
     icon: icons.strikethrough,
     hotkey: f.toView(A.Strike),
 };
@@ -58,28 +59,28 @@ export const strikethroughItemView: ToolbarItemView = {
 // ---- Monospace ----
 export const monospaceItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'mono'),
+    title: toolbarLabel(i18n, 'mono'),
     icon: icons.mono,
 };
 
 // ---- Marked ----
 export const markedItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'mark'),
+    title: toolbarLabel(i18n, 'mark'),
     icon: icons.mark,
 };
 
 // ---- Checkbox ----
 export const checkboxItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'checkbox'),
+    title: toolbarLabel(i18n, 'checkbox'),
     icon: icons.checklist,
 };
 
 // ---- Link ----
 export const linkItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'link'),
+    title: toolbarLabel(i18n, 'link'),
     icon: icons.link,
     hotkey: f.toView(A.Link),
 };
@@ -87,7 +88,7 @@ export const linkItemView: ToolbarItemView = {
 // ---- Quote ----
 export const quoteItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'quote'),
+    title: toolbarLabel(i18n, 'quote'),
     icon: icons.quote,
     hotkey: f.toView(A.Quote),
 };
@@ -95,7 +96,7 @@ export const quoteItemView: ToolbarItemView = {
 // ---- Cut ----
 export const cutItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'cut'),
+    title: toolbarLabel(i18n, 'cut'),
     icon: icons.cut,
     hotkey: f.toView(A.Cut),
 };
@@ -103,7 +104,7 @@ export const cutItemView: ToolbarItemView = {
 // ---- Note ----
 export const noteItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'note'),
+    title: toolbarLabel(i18n, 'note'),
     icon: icons.note,
     hotkey: f.toView(A.Note),
 };
@@ -111,14 +112,14 @@ export const noteItemView: ToolbarItemView = {
 // ---- Table ----
 export const tableItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'table'),
+    title: toolbarLabel(i18n, 'table'),
     icon: icons.table,
 };
 
 // ---- Code ----
 export const codeItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'code_inline'),
+    title: toolbarLabel(i18n, 'code_inline'),
     icon: icons.code,
     hotkey: f.toView(A.Code),
 };
@@ -126,40 +127,40 @@ export const codeItemView: ToolbarItemView = {
 // ---- Image ----
 export const imageItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'image'),
+    title: toolbarLabel(i18n, 'image'),
     icon: icons.image,
 };
 
 export const imagePopupItemView: ToolbarItemView = {
     type: ToolbarDataType.ButtonPopup,
-    title: i18n.bind(null, 'image'),
+    title: toolbarLabel(i18n, 'image'),
     icon: icons.image,
 };
 
 // ---- File ----
 export const fileItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'file'),
+    title: toolbarLabel(i18n, 'file'),
     icon: icons.file,
 };
 
 export const filePopupItemView: ToolbarItemView = {
     type: ToolbarDataType.ButtonPopup,
-    title: i18n.bind(null, 'file'),
+    title: toolbarLabel(i18n, 'file'),
     icon: icons.file,
 };
 
 // ---- Tabs ----
 export const tabsItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'tabs'),
+    title: toolbarLabel(i18n, 'tabs'),
     icon: icons.tabs,
 };
 
 // ---- Code Block ----
 export const codeBlockItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'codeblock'),
+    title: toolbarLabel(i18n, 'codeblock'),
     icon: icons.codeBlock,
     hotkey: f.toView(A.CodeBlock),
 };
@@ -167,21 +168,21 @@ export const codeBlockItemView: ToolbarItemView = {
 // ---- Horizontal Rule ----
 export const hruleItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'hrule'),
+    title: toolbarLabel(i18n, 'hrule'),
     icon: icons.horizontalRule,
 };
 
 // ---- Emoji ----
 export const emojiItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'emoji'),
+    title: toolbarLabel(i18n, 'emoji'),
     icon: icons.emoji,
 };
 
 // ---- Heading 1 ----
 export const heading1ItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'heading1'),
+    title: toolbarLabel(i18n, 'heading1'),
     icon: icons.h1,
     hotkey: f.toView(A.Heading1),
     aliases: ['h1'],
@@ -191,7 +192,7 @@ export const heading1ItemView: ToolbarItemView = {
 // ---- Heading 2 ----
 export const heading2ItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'heading2'),
+    title: toolbarLabel(i18n, 'heading2'),
     icon: icons.h2,
     hotkey: f.toView(A.Heading2),
     aliases: ['h2'],
@@ -201,7 +202,7 @@ export const heading2ItemView: ToolbarItemView = {
 // ---- Heading 3 ----
 export const heading3ItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'heading3'),
+    title: toolbarLabel(i18n, 'heading3'),
     icon: icons.h3,
     hotkey: f.toView(A.Heading3),
     aliases: ['h3'],
@@ -211,7 +212,7 @@ export const heading3ItemView: ToolbarItemView = {
 // ---- Heading 4 ----
 export const heading4ItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'heading4'),
+    title: toolbarLabel(i18n, 'heading4'),
     icon: icons.h4,
     hotkey: f.toView(A.Heading4),
     aliases: ['h4'],
@@ -221,7 +222,7 @@ export const heading4ItemView: ToolbarItemView = {
 // ---- Heading 5 ----
 export const heading5ItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'heading5'),
+    title: toolbarLabel(i18n, 'heading5'),
     icon: icons.h5,
     hotkey: f.toView(A.Heading5),
     aliases: ['h5'],
@@ -231,7 +232,7 @@ export const heading5ItemView: ToolbarItemView = {
 // ---- Heading 6 ----
 export const heading6ItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'heading6'),
+    title: toolbarLabel(i18n, 'heading6'),
     icon: icons.h6,
     hotkey: f.toView(A.Heading6),
     aliases: ['h6'],
@@ -241,7 +242,7 @@ export const heading6ItemView: ToolbarItemView = {
 // ---- Bullet List ----
 export const bulletListItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'ulist'),
+    title: toolbarLabel(i18n, 'ulist'),
     icon: icons.bulletList,
     hotkey: f.toView(A.BulletList),
 };
@@ -249,7 +250,7 @@ export const bulletListItemView: ToolbarItemView = {
 // ---- Ordered List ----
 export const orderedListItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'olist'),
+    title: toolbarLabel(i18n, 'olist'),
     icon: icons.orderedList,
     hotkey: f.toView(A.OrderedList),
 };
@@ -257,7 +258,7 @@ export const orderedListItemView: ToolbarItemView = {
 // ---- Sink List ----
 export const sinkListItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'list__action_sink'),
+    title: toolbarLabel(i18n, 'list__action_sink'),
     icon: icons.sink,
     hotkey: f.toView(A.SinkListItem),
 };
@@ -265,7 +266,7 @@ export const sinkListItemView: ToolbarItemView = {
 // ---- Lift List ----
 export const liftListItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'list__action_lift'),
+    title: toolbarLabel(i18n, 'list__action_lift'),
     icon: icons.lift,
     hotkey: f.toView(A.LiftListItem),
 };
@@ -278,7 +279,7 @@ export const textContextItemView: ToolbarItemView<ToolbarDataType.ReactComponent
 // ---- Paragraph ----
 export const paragraphItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
-    title: i18n.bind(null, 'text'),
+    title: toolbarLabel(i18n, 'text'),
     icon: icons.text,
     hotkey: f.toView(A.Text),
     doNotActivateList: true,
@@ -294,7 +295,7 @@ export const colorifyItemView: ToolbarItemView<ToolbarDataType.ReactComponent> =
 export const headingListItemView: ToolbarItemView<ToolbarDataType.ListButton> = {
     type: ToolbarDataType.ListButton,
     icon: icons.headline,
-    title: i18n.bind(null, 'heading'),
+    title: toolbarLabel(i18n, 'heading'),
     withArrow: true,
     replaceActiveIcon: true,
 };
@@ -304,7 +305,7 @@ export const listsListItemView: ToolbarItemView<ToolbarDataType.ListButton> = {
     type: ToolbarDataType.ListButton,
     icon: icons.bulletList,
     withArrow: true,
-    title: i18n.bind(null, 'list'),
+    title: toolbarLabel(i18n, 'list'),
 };
 
 // ---- Move list ----
@@ -312,13 +313,13 @@ export const moveListItemView: ToolbarItemView<ToolbarDataType.ListButton> = {
     type: ToolbarDataType.ListButton,
     icon: icons.lift,
     withArrow: true,
-    title: i18n.bind(null, 'move_list'),
+    title: toolbarLabel(i18n, 'move_list'),
 };
 
 // ---- Code list ----
 export const codeBlocksListItemView: ToolbarItemView<ToolbarDataType.ListButton> = {
     type: ToolbarDataType.ListButton,
     icon: icons.code,
-    title: i18n.bind(null, 'code'),
+    title: toolbarLabel(i18n, 'code'),
     withArrow: true,
 };

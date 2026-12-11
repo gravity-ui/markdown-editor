@@ -24,6 +24,7 @@ import {ToolbarName} from 'src/common/toolbars/constants';
 
 import {MarkdownEditorView, type MarkdownEditorViewProps} from './MarkdownEditorView';
 import {MarkdownEditorProvider, useMarkdownEditorContext} from './context';
+import {full} from './toolbars/presets';
 import type {MarkdownEditorInstance, MarkdownEditorOptions} from './types';
 import {useMarkdownEditor} from './useMarkdownEditor';
 
@@ -193,6 +194,43 @@ describe('MarkdownEditorView', () => {
         expect(container.querySelector('.g-md-markup-preview__preview-sign')?.textContent).toBe(
             'Предпросмотр',
         );
+    });
+
+    it('should update toolbar labels when the provider language changes', () => {
+        configure({lang: 'en'});
+        const options: MarkdownEditorOptions = {initial: {mode: 'markup'}};
+        const view = {
+            toolbarsPreset: {
+                items: full.items,
+                orders: {
+                    [ToolbarName.markupMain]: [['bold']],
+                    [ToolbarName.markupHidden]: [['italic']],
+                },
+            },
+        };
+        const toaster = new Toaster();
+        const renderToolbar = (lang: 'en' | 'ru') =>
+            act(() =>
+                root.render(
+                    <ToasterProvider toaster={toaster}>
+                        <Provider lang={lang} mobile>
+                            <Harness options={options} view={view} />
+                        </Provider>
+                    </ToasterProvider>,
+                ),
+            );
+
+        renderToolbar('en');
+        const bold = container.querySelector('[data-toolbar-item="bold"]');
+        const more = container.querySelector('[data-qa="g-md-toolbar-more-action"]');
+        expect(bold?.getAttribute('aria-label')).toBe('Bold');
+        expect(more?.getAttribute('aria-label')).toBe('More actions');
+
+        renderToolbar('ru');
+        expect(bold?.getAttribute('aria-label')).toBe('Жирный');
+        expect(more?.getAttribute('aria-label')).toBe('Другие действия');
+        act(() => (more as HTMLButtonElement).click());
+        expect(document.querySelector('[aria-label="Курсив"]')).toBeTruthy();
     });
 
     it.each(['markup', 'wysiwyg'] as const)(

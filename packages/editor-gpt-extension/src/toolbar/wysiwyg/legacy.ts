@@ -1,5 +1,6 @@
 import {cn} from '@bem-react/classname';
 import gptIcon from '@gravity-ui/markdown-editor/_/common/icons/GPT.js';
+import {toolbarLabel} from '@gravity-ui/markdown-editor/_/common/toolbar/labels.js';
 import {ToolbarDataType} from '@gravity-ui/markdown-editor/_/common/toolbar/types.js';
 import type {WToolbarSingleItemData} from '@gravity-ui/markdown-editor/wysiwyg/toolbars';
 
@@ -11,7 +12,7 @@ export const cnGptButton = cn('gpt-button');
 export const wGptItemData: WToolbarSingleItemData = {
     type: ToolbarDataType.SingleButton,
     id: 'gpt',
-    title: () => `${i18n('help-with-text')}`,
+    title: toolbarLabel(i18n, 'help-with-text'),
     hotkey: gptHotKeys.openGptKeyTooltip,
     icon: {data: gptIcon},
     hintWhenDisabled: false,

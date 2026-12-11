@@ -1,3 +1,4 @@
+import {toolbarLabel} from 'src/common/toolbar/labels';
 import type {ToolbarDataType} from 'src/common/toolbar/types';
 import type {ToolbarItemWysiwyg} from 'src/common/toolbars/types';
 import {i18n} from 'src/i18n/menubar';
@@ -183,14 +184,14 @@ export const orderedListItemWysiwyg: ToolbarItemWysiwyg = {
 
 export const sinkListItemWysiwyg: ToolbarItemWysiwyg = {
     exec: (e) => e.actions.sinkListItem.run(),
-    hintWhenDisabled: () => i18n('list_action_disabled'),
+    hintWhenDisabled: toolbarLabel(i18n, 'list_action_disabled'),
     isActive: (e) => e.actions.sinkListItem.isActive(),
     isEnable: (e) => e.actions.sinkListItem.isEnable(),
 };
 
 export const liftListItemWysiwyg: ToolbarItemWysiwyg = {
     exec: (e) => e.actions.liftListItem.run(),
-    hintWhenDisabled: () => i18n('list_action_disabled'),
+    hintWhenDisabled: toolbarLabel(i18n, 'list_action_disabled'),
     isActive: (e) => e.actions.liftListItem.isActive(),
     isEnable: (e) => e.actions.liftListItem.isEnable(),
 };
