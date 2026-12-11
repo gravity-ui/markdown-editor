@@ -19,7 +19,7 @@
     "test": "vitest run tests"
   },
   "dependencies": {
-    "@diplodoc/cli": "5.72.0",
+    "@diplodoc/cli": "5.73.3",
     "typescript": "catalog:ts"
   },
   "devDependencies": {
