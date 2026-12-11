@@ -7,7 +7,11 @@ import type {DirectiveSyntaxContext, DirectiveSyntaxOption} from 'src/common/uti
 import type {TabFocusMode} from 'src/common/utils/tab-focus-mode';
 import type {FileUploadHandler, ParseInsertedUrlAsImage} from 'src/common/utils/upload';
 import type {CreateCodemirrorParams, YfmLangOptions} from 'src/markup/codemirror';
-import type {EscapeConfig, Extension, WysiwygContenteditableAttributes} from 'src/wysiwyg/core';
+import type {
+    EscapeConfig,
+    ExtensionWithOptions,
+    WysiwygContenteditableAttributes,
+} from 'src/wysiwyg/core';
 
 import type {MarkupString} from '../common';
 import type {MarkupContenteditableAttributes} from '../markup/codemirror/input-attributes';
@@ -197,15 +201,21 @@ export type MarkdownEditorMarkupConfig = {
     searchPanel?: boolean;
 };
 
+type WysiwygExtensionOptions = Omit<
+    ExtensionsOptions,
+    'mobile' | 'reactRenderer' | 'tableCellSelection'
+>;
+
 export type MarkdownEditorWysiwygConfig = {
     /**
      * Enable cell selection in Markdown and YFM tables.
      * @default false
      */
     tableCellSelection?: boolean;
-    /** Additional extensions */
-    extensions?: Extension;
-    extensionOptions?: Omit<ExtensionsOptions, 'mobile' | 'reactRenderer' | 'tableCellSelection'>;
+    /** Additional extensions. They receive the extension options and the editor's mobile mode. */
+    extensions?: ExtensionWithOptions<WysiwygExtensionOptions & {mobile: boolean}>;
+    /** Options for WYSIWYG extensions. */
+    extensionOptions?: WysiwygExtensionOptions;
     escapeConfig?: EscapeConfig;
     placeholderOptions?: WysiwygPlaceholderOptions;
     /**

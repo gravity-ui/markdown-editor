@@ -257,7 +257,7 @@ test.describe('Contextual toolbar configuration', () => {
         await editor.press('ControlOrMeta+a');
         await expect(editor.locators.toolbars.selection).toBeHidden();
         await editor.fill('');
-        await editor.pressSequentially('/topic');
+        await editor.pressSequentially('/');
         await expect(editor.locators.toolbars.commandMenu).toBeHidden();
     });
 

@@ -71,6 +71,20 @@ export function shouldKeepNestedOptions(logger: Public.Logger.ILogger) {
     return options;
 }
 
+export function shouldPassTheEditorMobileModeToExtensions() {
+    const config: Public.MarkdownEditorWysiwygConfig = {
+        extensions: (_builder, options) => {
+            const mobile: boolean = options.mobile;
+            return mobile;
+        },
+        extensionOptions: {
+            // @ts-expect-error Mobile mode comes from the UIKit provider.
+            mobile: true,
+        },
+    };
+    return config;
+}
+
 export function shouldConfigureTableCellSelection() {
     const config: Public.MarkdownEditorWysiwygConfig = {tableCellSelection: true};
     const invalid: Public.MarkdownEditorWysiwygConfig = {

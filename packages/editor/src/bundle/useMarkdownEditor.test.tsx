@@ -211,7 +211,10 @@ describe('useMarkdownEditor', () => {
             createTabFocusViews();
         expect(markupViews).toHaveLength(1);
         expect(wysiwygExtension).toHaveBeenCalledOnce();
-        expect(wysiwygExtension).toHaveBeenCalledWith(expect.anything(), extensionOptions);
+        expect(wysiwygExtension).toHaveBeenCalledWith(expect.anything(), {
+            ...extensionOptions,
+            mobile: false,
+        });
         expect(wysiwygView.dom.getAttribute('data-consumer')).toBe('true');
         expect(getTabHandling()).toEqual({mode: 'focus', markup: false, wysiwyg: false});
 

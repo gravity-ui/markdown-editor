@@ -121,12 +121,21 @@ describe('MarkdownEditorView', () => {
 
     it('should read mobile mode from the provider when creating an editor', () => {
         configure({lang: 'en'});
-        const options: MarkdownEditorOptions = {initial: {toolbarVisible: false}};
+        const extensions = vi.fn();
+        const extensionOptions = {emoji: {defs: {custom: '⭐'}}};
+        const options: MarkdownEditorOptions = {
+            initial: {toolbarVisible: false},
+            wysiwygConfig: {extensions, extensionOptions},
+        };
         const placeholder = () => container.querySelector('.g-md-placeholder__text')?.textContent;
 
         renderEditor({options, mobile: true, deps: [1]});
         const first = testEditor;
         expect(placeholder()).toBe('Enter your text');
+        expect(extensions.mock.lastCall?.[1]).toEqual({
+            ...extensionOptions,
+            mobile: true,
+        });
 
         renderEditor({options, mobile: false, deps: [1]});
         expect(testEditor).toBe(first);
@@ -134,6 +143,16 @@ describe('MarkdownEditorView', () => {
 
         renderEditor({options, mobile: false, deps: [2]});
         expect(placeholder()).toBe("Enter your text or type '/' to open the list of commands");
+        expect(extensions.mock.lastCall?.[1]).toEqual({
+            ...extensionOptions,
+            mobile: false,
+        });
+    });
+
+    it('should pass desktop mode to extensions without explicit extension options', () => {
+        const extensions = vi.fn();
+        renderEditor({options: {wysiwygConfig: {extensions}}});
+        expect(extensions.mock.lastCall?.[1]).toEqual({mobile: false});
     });
 
     it.each(['markup', 'wysiwyg'] as const)(
