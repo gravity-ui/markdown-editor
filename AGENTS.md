@@ -29,6 +29,7 @@ Keep tests small and focused on observable behavior, with minimal mocks and no d
 Type contract tests follow the same rules in every package:
 
 - Store them in the package's `tests/types/` directory as `*.types.ts`.
+- Discover all `*.types.ts` in that directory. For packages that publish ESM and CommonJS, check built-package contracts with TypeScript `NodeNext` under both `import` and `require` conditions.
 - Check source API contracts with the package's `typecheck` command. Contracts that import the built package may use a separate TypeScript configuration and command, run after a fresh build as part of package tests and CI. This does not require a build in `typecheck`.
 - Use explicit type assignments to check result types, methods, and overloads.
 - Use `@ts-expect-error` for inputs or assignments that must be rejected. The check must fail if the expected error disappears.
@@ -103,6 +104,7 @@ Published `@gravity-ui/*` packages live directly in `packages/`. The npm name st
 | markdown-it plugin | `@gravity-ui/markdown-plugin-<name>` | `packages/plugin-<name>` |
 
 - The directory name is the npm name without the `@gravity-ui/markdown-` prefix.
+- For a new editor or viewer integration with a Diplodoc extension, use `yfm-<name>` in both the npm name and the directory.
 - Examples: `packages/editor-banner-extension` and `packages/plugin-banner`.
 
 ## Package structure
@@ -110,6 +112,8 @@ Published `@gravity-ui/*` packages live directly in `packages/`. The npm name st
 Use the private [editor extension](examples/editor-example-extension) and [markdown-it plugin](examples/plugin-example) as references when adding a block. Copy the parts the block needs. Keep each mode independently importable. Only the combined entry composes both modes.
 
 After building workspace dependencies, run `pnpm --filter @gravity-ui/markdown-editor-example-extension test:package` locally to check the built JavaScript and TypeScript entries.
+
+Run the extracted package's own `test:package` against a fresh build. Check the public entry points in both module formats. Verify that `/markup` and `/wysiwyg` each load without importing code or styles specific to the other mode. Demo code that uses one mode imports that mode's entry.
 
 New editor packages split code by mode:
 
@@ -152,8 +156,8 @@ Exports in `package.json`:
 - Files: `package.json`, `README.md`, `LICENSE`, `tsconfig.json`, `gulpfile.mjs`, `vitest.config.mjs`, `.prettierignore`.
 - `description`: `<Name> extension for @gravity-ui/markdown-editor`.
 - The editor peer starts at the first version that provides all imported APIs and supports the same peer dependencies. Use `workspace:^<min> || ^<major>.0.0` when both the current and upcoming majors work, or `workspace:^<major>.0.0` when the extension requires the upcoming major.
-- README: a requirements line, then `Installation`, `Usage` and, for code moved out of the editor, `Migration from @gravity-ui/markdown-editor`.
-- A new package is registered in `.release-please/config.json` with `initial-version`, in `.release-please/manifest.json` as `0.0.0`, in the `package` input of `.github/workflows/publish.yml` and in `eslint.config.mjs`.
+- README: a requirements line, then `Installation` and `Usage` with the current API. For extracted extensions, add a short migration section linking to the guide in `docs/`. Put old-to-new imports, configuration changes and registration order in the guide.
+- A new package starts at `0.0.0` in both its `package.json` and `.release-please/manifest.json`. Register it in `.release-please/config.json` with `initial-version`, in the `package` input of `.github/workflows/publish.yml` and in `eslint.config.mjs`.
 - `initial-version` is `1.0.0` for a stable API and `0.1.0` while the API is expected to change.
 - An extension moves out of the editor in one `feat!: move <Name> extension to its own package` pull request that also removes it and its toolbar items from the editor.
 
@@ -168,6 +172,9 @@ Exports in `package.json`:
 
 - A file moves to another package with `git mv`. `git diff --staged -M --stat` shows it as renamed, not as deleted and added.
 - A moved file changes only where the move requires it; other edits go into a separate pull request, so git still detects the rename.
+- Compare the extracted API with the base branch's public entry points, including per-mode toolbar items and option types. An export used only between source files stays internal.
+- Preserve ProseMirror node names, groups and attributes, Markdown round trips and CSS classes supplied by Diplodoc. Move the relevant test cases with the code, including cases previously covered by shared editor tests.
+- When extracting a documented extension, update [the docs generator's package list](infra/docs-gen/src/extension-pages/packages.mjs) and verify that the generated page imports it from its new public entry.
 
 ## Imports
 
