@@ -31,7 +31,7 @@ describe('WysiwygCore: Tab focus mode attributes', () => {
         for (const core of cores) core.destroy();
         cores.clear();
         vi.restoreAllMocks();
-        configure({lang: undefined});
+        configure({lang: 'en'});
     });
 
     function createCore({

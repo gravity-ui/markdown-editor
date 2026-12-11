@@ -2,7 +2,7 @@ import {type DependencyList, createRef, useLayoutEffect} from 'react';
 
 import {searchPanelOpen} from '@codemirror/search';
 import {EditorView} from '@codemirror/view';
-import {Provider, ThemeProvider, Toaster, ToasterProvider} from '@gravity-ui/uikit';
+import {Provider, ThemeProvider, Toaster, ToasterProvider, configure} from '@gravity-ui/uikit';
 import {type Root, createRoot} from 'react-dom/client';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
@@ -13,7 +13,6 @@ import {Logger} from 'src/common/logger';
 import {Action, formatter} from 'src/common/shortcuts';
 import {ToolbarDataType} from 'src/common/toolbar';
 import {ToolbarName} from 'src/common/toolbars/constants';
-import {configure} from 'src/i18n/configure';
 
 import {MarkdownEditorView, type MarkdownEditorViewProps} from './MarkdownEditorView';
 import {MarkdownEditorProvider, useMarkdownEditorContext} from './context';
@@ -46,7 +45,7 @@ describe('MarkdownEditorView', () => {
         vi.useRealTimers();
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
-        configure({lang: undefined});
+        configure({lang: 'en'});
     });
 
     it('should require an instance from props or context', () => {

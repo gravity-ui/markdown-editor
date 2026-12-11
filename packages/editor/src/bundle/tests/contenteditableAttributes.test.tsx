@@ -46,7 +46,7 @@ describe('contenteditableAttributes', () => {
         vi.useRealTimers();
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
-        configure({lang: undefined});
+        configure({lang: 'en'});
     });
 
     function createEditor(

@@ -71,18 +71,15 @@ function Editor({onSubmit}) {
 
 ### i18n
 
-Для настройки интернационализации используйте `configure`:
+Задайте язык приложения в UIKit.
 
-```typescript
-import {configure} from '@gravity-ui/markdown-editor/i18n';
+```ts
+import {configure} from '@gravity-ui/uikit';
 
-configure({
-  lang: 'ru',
-});
+configure({lang: 'ru'});
 ```
 
-Обязательно сделайте вызов `configure()` из [UIKit](https://github.com/gravity-ui/uikit?tab=readme-ov-file#i18n) и других UI-библиотек.
-
+Команды и плагины редактора используют язык приложения. Для переводов собственного расширения импортируйте `registerKeyset` из `@gravity-ui/markdown-editor/i18n`. Он регистрирует словарь в UIKit с префиксом `g-md-`. В React-компонентах его хук `useTranslation()` использует язык ближайшего провайдера.
 
 ### Участие в разработке
 
