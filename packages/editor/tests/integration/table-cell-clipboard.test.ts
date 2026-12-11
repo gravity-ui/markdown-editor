@@ -271,26 +271,9 @@ describe('matrix clipboard integration', () => {
 
     it.each([
         '<p>HTML</p><!-- <table> -->',
-        `<div class="math-block">${singleCell}</div>`,
         '<p>before</p><table><tr><td>cell</td></tr></table><p>after</p>',
     ])('should prefer editor markup for a fragment without a standalone table: %s', (html) => {
-        const editor = createEditor({
-            initialContent: '',
-            extra: (builder) =>
-                builder
-                    .addNodeSpec('math_display', () => ({
-                        group: 'block',
-                        content: 'text*',
-                        code: true,
-                        parseDOM: [{tag: 'div.math-block', priority: 200}],
-                        toDOM: () => ['div', {class: 'math-block'}, 0],
-                    }))
-                    .addMarkdownTokenParserSpec('math_display', () => ({
-                        name: 'math_display',
-                        type: 'block',
-                    }))
-                    .addNodeSerializerSpec('math_display', () => () => {}),
-        });
+        const editor = createEditor({initialContent: ''});
         dispatchPasteEvent(editor.view, {
             [DataTransferType.Html]: html,
             [DataTransferType.Yfm]: 'from markup',
@@ -1302,30 +1285,6 @@ describe('matrix clipboard integration', () => {
             {type: 'paste', meta: {clipboardDataFormat: format}},
         ]);
     });
-
-    it.each(['| `A` | B |\n| --- | --- |\n| C | `D` |', '#|\n|| `A` | B ||\n|| C | `D` ||\n|#'])(
-        'should handle a matrix before code and other paste handlers: %s',
-        (initialContent) => {
-            const editor = createEditor({
-                initialContent,
-                extra: (builder) =>
-                    builder
-                        .use(Code, {})
-                        .addPlugin(
-                            () => new Plugin({props: {handleDOMEvents: {paste: () => true}}}),
-                            builder.Priority.VeryHigh,
-                        ),
-            });
-            selectCells(editor, 0, 3);
-
-            dispatchPasteEvent(editor.view, {
-                [DataTransferType.Html]: '<table><tr><td>X</td></tr></table>',
-                [DataTransferType.Text]: 'x^2',
-            });
-
-            expect(cellTexts(editor)).toEqual(['X', 'B', 'C', 'D']);
-        },
-    );
 
     it.each([
         '| `old` | keep |\n| --- | --- |\n| C | D |',

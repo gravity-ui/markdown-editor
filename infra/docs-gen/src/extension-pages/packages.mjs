@@ -115,20 +115,21 @@ export const FOLDING_HEADING_PACKAGE = {
 };
 
 export const LATEX_PACKAGE = {
-    name: '@gravity-ui/markdown-editor-latex-extension',
-    dir: 'packages/latex-extension',
+    name: '@gravity-ui/markdown-editor-yfm-latex-extension',
+    dir: 'packages/editor-yfm-latex-extension',
     title: 'the LaTeX extension',
     discovery: {
         extensions: [
-            {dir: '', name: 'Latex'},
-            {dir: '', name: 'LatexSpecs'},
+            {dir: 'wysiwyg/extensions/Latex', name: 'LatexExtension'},
+            {dir: 'wysiwyg/extensions/Latex/LatexSpecs', name: 'LatexSpecsExtension'},
         ],
     },
     entries: [
         {subpath: '', file: 'index.ts'},
-        {subpath: '/specs', file: 'specs.ts'},
+        {subpath: '/wysiwyg', file: 'wysiwyg/index.ts'},
+        {subpath: '/wysiwyg/specs', file: 'wysiwyg/specs.ts'},
     ],
-    toolbarFiles: ['toolbar/items.ts'],
+    toolbarFiles: ['toolbar/view/items.ts', 'toolbar/wysiwyg/items.ts'],
 };
 
 /** Places package directories under a root directory. */
