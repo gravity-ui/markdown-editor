@@ -2,79 +2,71 @@
 
 ## How to Connect the Quote Link Extension in the Editor
 
-The quote link extension is the `@gravity-ui/markdown-editor-quote-link-extension` package. It contains the WYSIWYG extension, the toolbar button and the markup mode command. Starting with version 16, `@gravity-ui/markdown-editor` does not include the quote link extension.
+Starting with editor 16, install `@gravity-ui/markdown-editor-quote-link-extension` to edit quotes with a link to their source.
 
-The package requires the following versions:
+## Installation
 
-- @gravity-ui/markdown-editor version 15.47.0 or higher
-- @diplodoc/quote-link-extension version 0.1.3 or higher
-
-## Usage
-
-### 1. Install the Packages
+The package supports React 18 and 19. In your React application, install the editor and the Markdown packages it uses for quote links.
 
 ```bash
-npm install @gravity-ui/markdown-editor
-npm install @gravity-ui/markdown-editor-quote-link-extension
-npm install @diplodoc/quote-link-extension@^0.1.3
+npm install @gravity-ui/markdown-editor@^16 @gravity-ui/markdown-editor-quote-link-extension @diplodoc/quote-link-extension@^1.0.1 markdown-it@^15.0.3
 ```
 
-### 2. Integrate the Plugin in the Preview
+## Editor and toolbar
 
-The markup mode preview renders quote links with the Markdown plugin from `@diplodoc/quote-link-extension`:
+Register `QuoteLink` in the WYSIWYG config. To insert a quote link from either toolbar, add `toolbarQuoteLinkItem` to the preset passed to `MarkdownEditorView`. This example places the button at the end of both main toolbars.
+
+```tsx
+import {MarkdownEditorView, type ToolbarsPreset, useMarkdownEditor} from '@gravity-ui/markdown-editor';
+import {ToolbarName as Toolbar, commonmark} from '@gravity-ui/markdown-editor/toolbars';
+import {QuoteLink, toolbarQuoteLinkItem} from '@gravity-ui/markdown-editor-quote-link-extension';
+
+const toolbarsPreset: ToolbarsPreset = {
+  items: {...commonmark.items, quoteLink: toolbarQuoteLinkItem},
+  orders: {
+    ...commonmark.orders,
+    [Toolbar.wysiwygMain]: [...commonmark.orders[Toolbar.wysiwygMain], ['quoteLink']],
+    [Toolbar.markupMain]: [...commonmark.orders[Toolbar.markupMain], ['quoteLink']],
+  },
+};
+
+export function Editor() {
+  const editor = useMarkdownEditor({wysiwygConfig: {extensions: QuoteLink}});
+  return <MarkdownEditorView editor={editor} toolbarsPreset={toolbarsPreset} stickyToolbar={false} />;
+}
+```
+
+For a single-mode toolbar, import `toolbarQuoteLinkItem` from `/wysiwyg` or `/markup`. To insert a quote link directly in CodeMirror, call `insertBlockquoteLink(view)` from `/markup` with the editor view. For parsing and serialization without the editor UI, register `QuoteLinkSpecs` from `/wysiwyg/specs`.
+
+## Markdown preview
+
+If your application renders a preview with Diplodoc Transform 5, add the quote link plugin to its browser transform and load the stylesheet in the preview. Pass the resulting HTML to your [preview component](./how-to-add-preview.md).
 
 ```ts
 import {transform as quoteLink} from '@diplodoc/quote-link-extension';
+import transform from '@diplodoc/transform/browser';
+import '@diplodoc/quote-link-extension/runtime/styles.css';
 
-const plugins: PluginWithParams[] = [quoteLink({bundle: false})];
-```
-
-Pass the plugins to the renderer of the preview, see [How to add preview](./how-to-add-preview.md).
-
-### 3. Integrate the WYSIWYG Extension
-
-The `data-quotelink` attribute marks the link of a quote link, so add it to the allowed attributes:
-
-```ts
-import {useMarkdownEditor} from '@gravity-ui/markdown-editor';
-import {QuoteLink} from '@gravity-ui/markdown-editor-quote-link-extension';
-
-const editor = useMarkdownEditor({
-  wysiwygConfig: {
-    extensions: (builder) => builder.use(QuoteLink),
-    extensionOptions: {
-      yfmConfigs: {attrs: {allowedAttributes: ['data-quotelink']}},
+export function renderQuoteLinkHtml(source: string) {
+  const {result} = transform(source, {
+    pluginConfiguration: {
+      plugins: [{id: 'quote-link', plugin: quoteLink({bundle: false})}],
     },
-  },
-});
+  });
+  return result.html;
+}
 ```
 
-For parsing and serialization without the editor UI, for example in Node.js, use `QuoteLinkSpecs` from `@gravity-ui/markdown-editor-quote-link-extension/wysiwyg/specs`.
+## Migration from editor 15
 
-### 4. Add Buttons to the Toolbar
+The replacement paths below are relative to `@gravity-ui/markdown-editor-quote-link-extension`.
 
-Add the button to the [toolbars preset](./how-to-customize-toolbars.md) and pass the preset to `MarkdownEditorView` through the `toolbarsPreset` prop. `toolbarQuoteLinkItem` works in both modes; `/wysiwyg` and `/markup` entry points export the same item for one mode:
-
-```tsx
-import type {ToolbarsPreset} from '@gravity-ui/markdown-editor';
-import {ToolbarName as Toolbar, defaultPreset} from '@gravity-ui/markdown-editor/toolbars';
-import {toolbarQuoteLinkItem} from '@gravity-ui/markdown-editor-quote-link-extension';
-
-const quoteLink = 'quoteLink';
-
-const toolbarsPreset: ToolbarsPreset = {
-  items: {
-    ...defaultPreset.items,
-    [quoteLink]: toolbarQuoteLinkItem,
-  },
-  orders: {
-    ...defaultPreset.orders,
-    [Toolbar.wysiwygMain]: [...defaultPreset.orders[Toolbar.wysiwygMain], [quoteLink]],
-    [Toolbar.markupMain]: [...defaultPreset.orders[Toolbar.markupMain], [quoteLink]],
-  },
-};
-```
-
-### 5. Migrate from `@gravity-ui/markdown-editor` 15
-
-The entities keep their names, only the import path changes. The full table is in the [package README](https://github.com/gravity-ui/markdown-editor/tree/main/packages/editor-quote-link-extension#migration-from-gravity-uimarkdown-editor).
+| Previous API | Replacement |
+| --- | --- |
+| `QuoteLink` from `/extensions/additional/QuoteLink` | Import `QuoteLink` from the package root or `/wysiwyg`. |
+| `QuoteLinkSpecs`, `QuoteLinkAttr`, `quoteLinkNodeName`, `quoteLinkType`, `isQuoteLinkNode` | Import the same names from `/wysiwyg/specs`. |
+| `MarkupCommands.insertBlockquoteLink` | Import `insertBlockquoteLink` from the package root or `/markup`. |
+| `quoteLinkItemView`, `quoteLinkItemWysiwyg`, `quoteLinkItemMarkup` from `/toolbars` | Use `toolbarQuoteLinkItem` from the package root as the complete preset item. For a custom button, all three parts are available from the package root. |
+| `ActionName.quoteLink` | Use the key assigned to the preset item, e.g. `'quoteLink'`. |
+| `icons.quoteLink`, `QuoteLinkIcon` | Import `CircleLink` from `@gravity-ui/icons`. |
+| `menubar.quotelink` translation | The toolbar title uses `insert` in the `quote-link-extension` keyset. |

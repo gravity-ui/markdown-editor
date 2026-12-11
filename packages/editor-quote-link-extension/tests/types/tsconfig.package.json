@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "../..",
+    "skipLibCheck": false,
+    "verbatimModuleSyntax": false,
+    "types": []
+  },
+  "include": ["package/*.types.ts"]
+}

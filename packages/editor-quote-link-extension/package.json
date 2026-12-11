@@ -90,6 +90,7 @@
     "@markdown-editor/tsconfig": "workspace:*",
     "@markdown-editor/vitest-config": "workspace:*",
     "@types/react": "catalog:react",
+    "esbuild": "catalog:",
     "gulp-cli": "catalog:",
     "jsdom": "catalog:testing",
     "markdown-it": "catalog:peers",

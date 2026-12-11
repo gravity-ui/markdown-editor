@@ -1,16 +1,21 @@
 import '@diplodoc/quote-link-extension/runtime';
-import {isMarkActive, linkType} from '@gravity-ui/markdown-editor';
+import {linkType} from '@gravity-ui/markdown-editor/_/extensions/markdown/Link/LinkSpecs/const.js';
+import {isMarkActive} from '@gravity-ui/markdown-editor/_/utils/marks.js';
 import {wrappingInputRule} from '@gravity-ui/markdown-editor/_/utils/rulebuilders.js';
 import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/core';
-import type {NodeType} from '@gravity-ui/markdown-editor/pm/model';
-import {hasParentNodeOfType} from '@gravity-ui/markdown-editor/pm/utils';
+import type {NodeType} from '@gravity-ui/markdown-editor/pm/model.js';
+import {hasParentNodeOfType} from '@gravity-ui/markdown-editor/pm/utils.js';
 
-import {QuoteLinkSpecs, quoteLinkType} from './QuoteLinkSpecs';
-import {addQuoteLink, toggleQuote} from './commands';
-import {addLinkToQuoteLinkAction, quoteLinkAction} from './const';
+import {QuoteLinkSpecs} from './QuoteLinkSpecs/QuoteLinkSpecs';
+import {quoteLinkType} from './QuoteLinkSpecs/const';
+import {addQuoteLink} from './commands/addQuoteLink';
+import {toggleQuote} from './commands/toggleQuote';
 
 import './QuoteLink.scss';
 import '@diplodoc/quote-link-extension/runtime/styles.css';
+
+const quoteLinkAction = 'quoteLink';
+const addLinkToQuoteLinkAction = 'addLinkToQuoteLink';
 
 export const QuoteLink: ExtensionAuto = (builder) => {
     builder.use(QuoteLinkSpecs);

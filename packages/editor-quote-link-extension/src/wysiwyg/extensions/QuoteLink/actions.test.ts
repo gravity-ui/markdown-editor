@@ -11,36 +11,37 @@ import {
     YfmCut,
     YfmNote,
     YfmTabs,
+    widgetDecorationPluginKey,
 } from '@gravity-ui/markdown-editor';
-import {bindActions} from '@gravity-ui/markdown-editor/_/core/utils/actions.js';
-import {widgetDecorationPluginKey} from '@gravity-ui/markdown-editor/_/extensions/behavior/WidgetDecoration/plugin-key.js';
-import {type ExtensionAuto, ExtensionsManager} from '@gravity-ui/markdown-editor/core';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import {type ExtensionAuto, ExtensionsManager, bindActions} from '@gravity-ui/markdown-editor/core';
+import type {Node, NodeSpec} from '@gravity-ui/markdown-editor/pm/model.js';
 import {
     AllSelection,
     EditorState,
     NodeSelection,
     type Selection,
     TextSelection,
-} from '@gravity-ui/markdown-editor/pm/state';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+} from '@gravity-ui/markdown-editor/pm/state.js';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {assert, describe, expect, it, vi} from 'vitest';
 
 import {QuoteLinkWidgetDescriptor} from './PlaceholderWidget/descriptor';
 import {QuoteLink} from './QuoteLink';
-import {QuoteLinkAttr, quoteLinkType} from './QuoteLinkSpecs';
+import {QuoteLinkAttr, quoteLinkType} from './QuoteLinkSpecs/const';
 
-const Title: ExtensionAuto = (builder) => {
-    builder
-        .addNodeSpec('title', () => ({
-            group: 'block',
-            content: 'text*',
-            isolating: true,
-            marks: '',
-            toDOM: () => ['h2', 0],
-        }))
-        .addMarkdownTokenParserSpec('title', () => ({name: 'title', type: 'block'}))
-        .addNodeSerializerSpec('title', () => () => {});
+const restrictedNodes: Record<string, NodeSpec> = {
+    title: {group: 'block', content: 'text*', isolating: true, marks: '', toDOM: () => ['h2', 0]},
+    box: {group: 'block', content: 'line+', isolating: true, toDOM: () => ['div', 0]},
+    line: {content: 'text*', marks: '', toDOM: () => ['p', 0]},
+};
+
+const Restricted: ExtensionAuto = (builder) => {
+    for (const [name, spec] of Object.entries(restrictedNodes)) {
+        builder
+            .addNodeSpec(name, () => spec)
+            .addMarkdownTokenParserSpec(name, () => ({name, type: 'block'}))
+            .addNodeSerializerSpec(name, () => () => {});
+    }
 };
 
 const {schema, plugins, rawActions, markupParser} = new ExtensionsManager({
@@ -57,7 +58,7 @@ const {schema, plugins, rawActions, markupParser} = new ExtensionsManager({
             .use(YfmNote, {})
             .use(YfmTabs)
             .use(QuoteLink)
-            .use(Title),
+            .use(Restricted),
 }).build();
 const {nodes} = schema;
 const href = 'https://example.com';
@@ -100,6 +101,20 @@ const textblock = (type: string) =>
     nodes.doc.create(null, nodes[type].create(null, schema.text('ab')));
 
 describe('QuoteLink action availability under schema constraints', () => {
+    it.each(['quoteLink', 'addLinkToQuoteLink'] as const)(
+        'should disable %s inside a box that only allows line nodes',
+        (name) => {
+            const line = nodes.line.create(null, schema.text('ab'));
+            const doc = nodes.doc.create(null, nodes.box.create(null, line));
+            const view = createView(doc, cursorIn(doc, 'ab'));
+            try {
+                expect(bindActions(rawActions)(view)[name].isEnable()).toBe(false);
+            } finally {
+                view.destroy();
+            }
+        },
+    );
+
     it('should neither enable nor run quoteLink in a node without children and marks', () => {
         const {enabled, dispatched} = runAction(textblock('title'), 'quoteLink');
         expect({enabled, dispatched}).toEqual({enabled: false, dispatched: 0});

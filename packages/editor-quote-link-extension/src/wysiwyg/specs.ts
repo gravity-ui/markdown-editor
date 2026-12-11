@@ -1,7 +1,7 @@
+export {QuoteLinkSpecs} from './extensions/QuoteLink/QuoteLinkSpecs/QuoteLinkSpecs';
 export {
     QuoteLinkAttr,
-    QuoteLinkSpecs,
     isQuoteLinkNode,
     quoteLinkNodeName,
     quoteLinkType,
-} from './extensions/QuoteLink/QuoteLinkSpecs';
+} from './extensions/QuoteLink/QuoteLinkSpecs/const';

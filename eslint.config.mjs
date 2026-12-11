@@ -165,7 +165,10 @@ export default defineConfig(
         files: ['./packages/editor-quote-link-extension/**/*'],
         languageOptions: {
             parserOptions: {
-                project: './packages/editor-quote-link-extension/tsconfig.json',
+                project: [
+                    './packages/editor-quote-link-extension/tsconfig.json',
+                    './packages/editor-quote-link-extension/tests/types/tsconfig.package.json',
+                ],
                 tsconfigRootDir: import.meta.dirname,
             },
         },

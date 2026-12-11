@@ -75,7 +75,6 @@ export const MERMAID_PACKAGE = {
     toolbarFiles: ['toolbar/view/items.ts', 'toolbar/wysiwyg/items.ts'],
 };
 
-/** Places package directories under a root directory. */
 export const QUOTE_LINK_PACKAGE = {
     name: '@gravity-ui/markdown-editor-quote-link-extension',
     dir: 'packages/editor-quote-link-extension',
@@ -94,6 +93,7 @@ export const QUOTE_LINK_PACKAGE = {
     toolbarFiles: ['toolbar/view/items.ts', 'toolbar/wysiwyg/items.ts'],
 };
 
+/** Places package directories under a root directory. */
 export function packagesAt(root, packages) {
     return packages.map((descriptor) => ({...descriptor, dir: join(root, descriptor.dir)}));
 }

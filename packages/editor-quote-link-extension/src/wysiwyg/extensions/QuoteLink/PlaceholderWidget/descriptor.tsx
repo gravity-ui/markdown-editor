@@ -1,23 +1,21 @@
 import type React from 'react';
 
-import {
-    ReactWidgetDescriptor,
-    get$Cursor,
-    normalizeUrlFactory,
-    pType,
-    removeDecoration,
-} from '@gravity-ui/markdown-editor';
+import {pType} from '@gravity-ui/markdown-editor/_/extensions/base/BaseSchema/BaseSchemaSpecs/index.js';
+import {ReactWidgetDescriptor} from '@gravity-ui/markdown-editor/_/extensions/behavior/WidgetDecoration/ReactWidgetDescriptor.js';
+import {removeDecoration} from '@gravity-ui/markdown-editor/_/extensions/behavior/WidgetDecoration/actions.js';
 import {
     LinkPlaceholderWidget,
     type LinkPlaceholderWidgetProps,
 } from '@gravity-ui/markdown-editor/_/extensions/markdown/Link/PlaceholderWidget/widget.js';
+import {normalizeUrlFactory} from '@gravity-ui/markdown-editor/_/extensions/markdown/Link/utils.js';
+import {get$Cursor} from '@gravity-ui/markdown-editor/_/utils/selection.js';
 import type {ExtensionDeps} from '@gravity-ui/markdown-editor/core';
-import {Fragment} from '@gravity-ui/markdown-editor/pm/model';
-import {Selection, type Transaction} from '@gravity-ui/markdown-editor/pm/state';
-import {findParentNodeOfTypeClosestToPos} from '@gravity-ui/markdown-editor/pm/utils';
-import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {Fragment} from '@gravity-ui/markdown-editor/pm/model.js';
+import {Selection, type Transaction} from '@gravity-ui/markdown-editor/pm/state.js';
+import {findParentNodeOfTypeClosestToPos} from '@gravity-ui/markdown-editor/pm/utils.js';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 
-import {QuoteLinkAttr, quoteLinkType} from '../QuoteLinkSpecs';
+import {QuoteLinkAttr, quoteLinkType} from '../QuoteLinkSpecs/const';
 
 export class QuoteLinkWidgetDescriptor extends ReactWidgetDescriptor {
     #domElem;

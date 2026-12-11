@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
-import {DOMParser, type Node} from '@gravity-ui/markdown-editor/pm/model';
-import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
+import {DOMParser, type Node} from '@gravity-ui/markdown-editor/pm/model.js';
+import {builders} from '@gravity-ui/markdown-editor/pm/test-builder.js';
 import {
     BaseNode,
     BaseSchemaSpecs,
@@ -11,7 +11,8 @@ import {
 import dd from 'ts-dedent';
 import {describe, expect, it} from 'vitest';
 
-import {QuoteLinkAttr, QuoteLinkSpecs, quoteLinkNodeName} from './QuoteLinkSpecs';
+import {QuoteLinkSpecs} from './QuoteLinkSpecs/QuoteLinkSpecs';
+import {QuoteLinkAttr, quoteLinkNodeName} from './QuoteLinkSpecs/const';
 
 const {
     schema,

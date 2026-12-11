@@ -1,0 +1,52 @@
+import type {StateCommand} from '@gravity-ui/markdown-editor/cm/state.js';
+import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import type {Node, NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
+
+import {
+    QuoteLink,
+    insertBlockquoteLink,
+    type toolbarQuoteLinkItem,
+} from '@gravity-ui/markdown-editor-quote-link-extension';
+import * as markup from '@gravity-ui/markdown-editor-quote-link-extension/markup';
+import * as wysiwyg from '@gravity-ui/markdown-editor-quote-link-extension/wysiwyg';
+import {
+    QuoteLinkAttr,
+    QuoteLinkSpecs,
+    isQuoteLinkNode,
+    quoteLinkType,
+} from '@gravity-ui/markdown-editor-quote-link-extension/wysiwyg/specs';
+
+export function shouldProvideTheEditorExtensions() {
+    const root: ExtensionAuto = QuoteLink;
+    const mode: ExtensionAuto = wysiwyg.QuoteLink;
+    const specs: ExtensionAuto = QuoteLinkSpecs;
+    return {root, mode, specs};
+}
+
+export function shouldProvideTheMarkupCommand() {
+    const root: StateCommand = insertBlockquoteLink;
+    const mode: StateCommand = markup.insertBlockquoteLink;
+    return {root, mode};
+}
+
+export function shouldExposeTheToolbarForEachMode() {
+    const rootMarkup: typeof toolbarQuoteLinkItem.markup = markup.toolbarQuoteLinkItem.markup;
+    const rootWysiwyg: typeof toolbarQuoteLinkItem.wysiwyg = wysiwyg.toolbarQuoteLinkItem.wysiwyg;
+    // @ts-expect-error The markup toolbar only provides markup actions.
+    const extraWysiwyg = markup.toolbarQuoteLinkItem.wysiwyg;
+    // @ts-expect-error The WYSIWYG toolbar only provides WYSIWYG actions.
+    const extraMarkup = wysiwyg.toolbarQuoteLinkItem.markup;
+    return {rootMarkup, rootWysiwyg, extraMarkup, extraWysiwyg};
+}
+
+export function shouldAcceptEditorNodesAndSchemas(node: Node, schema: Schema) {
+    const type: NodeType = quoteLinkType(schema);
+    const matches: boolean = isQuoteLinkNode(node);
+    return {type, matches};
+}
+
+export function shouldPreserveTheAttributeEnum() {
+    const cite: QuoteLinkAttr.Cite = QuoteLinkAttr.Cite;
+    const content: QuoteLinkAttr = QuoteLinkAttr.DataContent;
+    return {cite, content};
+}
