@@ -1029,9 +1029,15 @@ importers:
       '@types/react-dom':
         specifier: catalog:react
         version: 18.2.25
+      esbuild:
+        specifier: 'catalog:'
+        version: 0.28.2
       gulp-cli:
         specifier: 'catalog:'
         version: 3.1.0
+      jsdom:
+        specifier: catalog:testing
+        version: 25.0.1
       mermaid:
         specifier: 11.17.2
         version: 11.17.2
@@ -1044,9 +1050,6 @@ importers:
       react-dom:
         specifier: catalog:react
         version: 18.2.0(react@18.2.0)
-      ts-dedent:
-        specifier: 2.3.0
-        version: 2.3.0
       typescript:
         specifier: catalog:ts
         version: 5.9.3

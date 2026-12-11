@@ -1,5 +1,6 @@
-export {insertMermaidDiagram} from './markup';
+export {insertMermaidDiagram} from './markup/commands/insertMermaidDiagram';
 export {toolbarMermaidItem} from './toolbar/items';
 export {mermaidItemView} from './toolbar/view/items';
-export {Mermaid, MermaidAction} from './wysiwyg';
-export type {MermaidEntitySharedState, MermaidOptions} from './wysiwyg';
+export {Mermaid, type MermaidOptions} from './wysiwyg/extensions/Mermaid/Mermaid';
+export {MermaidAction} from './wysiwyg/extensions/Mermaid/const';
+export type {MermaidEntitySharedState} from './wysiwyg/extensions/Mermaid/types';

@@ -14,8 +14,6 @@ export enum MermaidAttrs {
 export const mermaidNodeName = 'mermaid';
 export const mermaidNodeType = nodeTypeFactory(mermaidNodeName);
 
-export const MermaidAction = 'createMermaid';
-
 export const MermaidConsts = {
     NodeName: mermaidNodeName,
     NodeAttrs: MermaidAttrs,

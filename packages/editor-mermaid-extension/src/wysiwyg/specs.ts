@@ -1,5 +1,7 @@
-export {MermaidSpecs} from './extensions/Mermaid/MermaidSpecs';
-export type {MermaidSpecsOptions} from './extensions/Mermaid/MermaidSpecs';
+export {
+    MermaidSpecs,
+    type MermaidSpecsOptions,
+} from './extensions/Mermaid/MermaidSpecs/MermaidSpecs';
 export {
     MermaidAttrs,
     MermaidConsts,

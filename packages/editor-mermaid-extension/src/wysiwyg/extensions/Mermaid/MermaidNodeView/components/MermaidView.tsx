@@ -1,16 +1,16 @@
 import {useEffect, useMemo, useState} from 'react';
 
 import {Ellipsis as DotsIcon} from '@gravity-ui/icons';
+import {cn} from '@gravity-ui/markdown-editor/_/classname.js';
+import {SharedStateKey} from '@gravity-ui/markdown-editor/_/extensions/behavior/SharedState/utils.js';
+import {DelayedTextArea} from '@gravity-ui/markdown-editor/_/react-utils/components/DelayedTextArea.js';
 import {
-    SharedStateKey,
-    cn,
-    removeNode,
     useAutoSave,
     useBooleanState,
     useElementState,
-    useSharedEditingState,
-} from '@gravity-ui/markdown-editor';
-import {DelayedTextArea} from '@gravity-ui/markdown-editor/_/react-utils/components/DelayedTextArea.js';
+} from '@gravity-ui/markdown-editor/_/react-utils/hooks.js';
+import {useSharedEditingState} from '@gravity-ui/markdown-editor/_/react-utils/useSharedEditingState.js';
+import {removeNode} from '@gravity-ui/markdown-editor/_/utils/remove-node.js';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {Button, Icon, Loader, Overlay, Popup, useThemeType} from '@gravity-ui/uikit';
@@ -18,16 +18,14 @@ import {Button, Icon, Loader, Overlay, Popup, useThemeType} from '@gravity-ui/ui
 import {Menu} from '@gravity-ui/uikit/legacy';
 import type {Mermaid} from 'mermaid' with {'resolution-mode': 'import'};
 
-import {i18n} from '../../../../i18n';
-import {MermaidConsts} from '../MermaidSpecs/const';
-import type {MermaidOptions} from '../index';
-import type {MermaidEntitySharedState} from '../types';
+import {i18n} from '../../../../../i18n';
+import type {MermaidOptions} from '../../Mermaid';
+import {MermaidConsts} from '../../MermaidSpecs/const';
+import type {MermaidEntitySharedState} from '../../types';
 
 export const cnMermaid = cn('Mermaid');
 
 export const STOP_EVENT_CLASSNAME = 'prosemirror-stop-event';
-
-import './Mermaid.scss';
 
 const b = cnMermaid;
 

@@ -1,4 +1,4 @@
-import {MarkupHelpers} from '@gravity-ui/markdown-editor';
+import {replaceOrInsertAfter} from '@gravity-ui/markdown-editor/_/markup/commands/helpers.js';
 import type {StateCommand} from '@gravity-ui/markdown-editor/cm/state';
 
 export const insertMermaidDiagram: StateCommand = ({state, dispatch}) => {
@@ -8,7 +8,7 @@ sequenceDiagram
     Bob->>Alice: Hi Alice
 \`\`\``;
 
-    const tr = MarkupHelpers.replaceOrInsertAfter(state, markup);
+    const tr = replaceOrInsertAfter(state, markup);
     dispatch(state.update(tr));
     return true;
 };

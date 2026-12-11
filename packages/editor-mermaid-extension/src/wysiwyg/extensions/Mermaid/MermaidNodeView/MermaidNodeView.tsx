@@ -1,17 +1,19 @@
+import {getReactRendererFromState} from '@gravity-ui/markdown-editor/_/extensions/behavior/ReactRenderer/index.js';
 import {
     generateEntityId,
-    getReactRendererFromState,
     isInvalidEntityId,
-} from '@gravity-ui/markdown-editor';
+} from '@gravity-ui/markdown-editor/_/utils/entity-id.js';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import type {EditorView, NodeView} from '@gravity-ui/markdown-editor/pm/view';
 import {Portal} from '@gravity-ui/uikit';
 import type {Mermaid} from 'mermaid' with {'resolution-mode': 'import'};
 
-import type {MermaidOptions} from '..';
+import type {MermaidOptions} from '../Mermaid';
 import {MermaidConsts, defaultMermaidEntityId} from '../MermaidSpecs/const';
 
-import {MermaidView, STOP_EVENT_CLASSNAME} from './MermaidView';
+import {MermaidView, STOP_EVENT_CLASSNAME} from './components/MermaidView';
+
+import './MermaidNodeView.scss';
 
 let mermaidInstance: Mermaid;
 
