@@ -191,6 +191,8 @@ export default defineConfig(
             },
         },
         settings: {
+            'import/internal-regex':
+                '^@gravity-ui/markdown-editor-yfm-folding-heading-extension(?:/|$)',
             'import/resolver': {
                 typescript: {
                     alwaysTryTypes: true,
