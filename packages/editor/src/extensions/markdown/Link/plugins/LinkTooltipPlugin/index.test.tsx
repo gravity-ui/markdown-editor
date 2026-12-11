@@ -10,6 +10,7 @@ import {ExtensionsManager} from '../../../../../core';
 import {ReactRenderStorage, ReactRendererComponent} from '../../../../../modules/react-renderer';
 import {BaseNode, BaseSchemaSpecs} from '../../../../base/specs';
 import {ReactRendererExtension} from '../../../../behavior/ReactRenderer';
+import {BoldSpecs, boldType} from '../../../Bold/BoldSpecs';
 import {ImageSpecs} from '../../../Image/ImageSpecs';
 import {LinkAttr, LinkSpecs, linkType} from '../../LinkSpecs';
 import {addEmptyLink} from '../../actions/linkEnhanceActions';
@@ -33,6 +34,7 @@ describe('link tooltip URL editing', () => {
                 builder
                     .use(BaseSchemaSpecs, {})
                     .use(LinkSpecs)
+                    .use(BoldSpecs)
                     .use(ImageSpecs)
                     .use(ReactRendererExtension, storage)
                     .addPlugin(linkTooltipPlugin),
@@ -177,6 +179,48 @@ describe('link tooltip URL editing', () => {
         expect(
             document.querySelector<HTMLInputElement>('.g-md-link-tooltip-view input')?.value,
         ).toBe(url);
+    });
+
+    it('should update the URL across formatted parts of a composed character', async () => {
+        const url = 'https://example.com';
+        const updatedUrl = 'https://example.org';
+        const link = linkType(deps.schema).create({[LinkAttr.Href]: url});
+        const bold = boldType(deps.schema).create();
+        const tr = view.state.tr.replaceWith(linkPosition, linkPosition + 1, [
+            deps.schema.text('e', [link]),
+            deps.schema.text('\u0301', [link, bold]),
+        ]);
+        await act(async () => view.dispatch(tr.setSelection(TextSelection.create(tr.doc, 1))));
+
+        await clickLinkAt(linkPosition);
+        const input = document.querySelector<HTMLInputElement>('.g-md-link-tooltip-view input');
+        assert(input);
+        await act(async () => {
+            input.value = updatedUrl;
+            Simulate.change(input);
+        });
+        await act(async () => Simulate.keyDown(input, {key: 'Enter'}));
+
+        const anchors = [...view.dom.querySelectorAll('a')];
+        expect(anchors.map((anchor) => anchor.getAttribute('href'))).toEqual([updatedUrl]);
+        expect(anchors[0]?.textContent).toBe('e\u0301');
+        expect(anchors[0]?.querySelector('strong')?.textContent).toBe('\u0301');
+    });
+
+    it('should close the link tooltip when typing moves the cursor past the link', async () => {
+        const linkEnd = linkPosition + 1;
+        const mark = linkType(deps.schema).create({[LinkAttr.Href]: 'https://example.com'});
+        const tr = view.state.tr.addMark(linkPosition, linkEnd, mark);
+        await act(async () => view.dispatch(tr.setSelection(TextSelection.create(tr.doc, 1))));
+
+        await clickLinkAt(linkEnd);
+        expect(document.querySelector('.g-md-link-tooltip-view input')).not.toBeNull();
+        const input = view.state.tr.insertText('!', linkEnd);
+        expect(input.selectionSet).toBe(false);
+        await act(async () => view.dispatch(input));
+
+        expect(view.state.selection.from).toBe(linkEnd + 1);
+        expect(document.querySelector('.g-md-link-tooltip-view input')).toBeNull();
     });
 
     async function clickLinkAt(pos: number) {
