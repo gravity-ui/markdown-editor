@@ -9,11 +9,11 @@ const packageName = '@gravity-ui/markdown-editor-yfm-html-block-extension';
 for (const mode of ['root', 'wysiwyg']) {
     const entry = mode === 'root' ? packageName : `${packageName}/${mode}`;
 
-    test(`should bundle the ${mode} entry with its node view styles`, async () => {
-        for (const contents of [
-            `export * from '${entry}';`,
-            `module.exports = require('${entry}');`,
-        ]) {
+    for (const [format, contents] of [
+        ['esm', `export * from '${entry}';`],
+        ['cjs', `module.exports = require('${entry}');`],
+    ]) {
+        test(`should bundle the ${format} ${mode} entry with its node view styles`, async () => {
             const {metafile} = await build({
                 stdin: {contents, resolveDir: cwd()},
                 bundle: true,
@@ -30,12 +30,26 @@ for (const mode of ['root', 'wysiwyg']) {
                 },
             });
 
+            const entryFile = mode === 'root' ? 'index.js' : 'wysiwyg/index.js';
+            assert.ok(metafile.inputs[`build/${format}/${entryFile}`]);
             const [, css] =
                 Object.entries(metafile.outputs).find(([path]) => path.endsWith('.css')) ?? [];
             assert.ok(css);
             assert.ok(
                 Object.keys(css.inputs).some((path) => path.endsWith('/YfmHtmlBlockNodeView.css')),
             );
-        }
-    });
+            if (mode === 'wysiwyg') {
+                for (const output of Object.values(metafile.outputs)) {
+                    for (const [path, {bytesInOutput}] of Object.entries(output.inputs)) {
+                        if (bytesInOutput > 0) {
+                            assert.doesNotMatch(
+                                path,
+                                /\/(?:@codemirror|cm|markup)\/|\/bundle\/Markup/,
+                            );
+                        }
+                    }
+                }
+            }
+        });
+    }
 }

@@ -1,4 +1,6 @@
-import {SharedStateKey, allowsBlockAtCursor, generateEntityId} from '@gravity-ui/markdown-editor';
+import {SharedStateKey} from '@gravity-ui/markdown-editor/_/extensions/behavior/SharedState/utils.js';
+import {generateEntityId} from '@gravity-ui/markdown-editor/_/utils/entity-id.js';
+import {allowsBlockAtCursor} from '@gravity-ui/markdown-editor/_/utils/schema.js';
 import type {ActionSpec} from '@gravity-ui/markdown-editor/core';
 import type {EditorState} from '@gravity-ui/markdown-editor/pm/state';
 

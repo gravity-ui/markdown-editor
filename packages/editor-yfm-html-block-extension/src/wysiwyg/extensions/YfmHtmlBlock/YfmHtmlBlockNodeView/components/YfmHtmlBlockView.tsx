@@ -3,16 +3,16 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {getStyles} from '@diplodoc/html-extension';
 import type {IHTMLIFrameElementConfig} from '@diplodoc/html-extension/runtime';
 import {Ellipsis as DotsIcon, Eye} from '@gravity-ui/icons';
+import {cn} from '@gravity-ui/markdown-editor/_/classname.js';
+import {SharedStateKey} from '@gravity-ui/markdown-editor/_/extensions/behavior/SharedState/utils.js';
+import {TextAreaFixed as TextArea} from '@gravity-ui/markdown-editor/_/forms/TextInput.js';
 import {
-    SharedStateKey,
-    cn,
-    removeNode,
     useAutoSave,
     useBooleanState,
     useElementState,
-    useSharedEditingState,
-} from '@gravity-ui/markdown-editor';
-import {TextAreaFixed as TextArea} from '@gravity-ui/markdown-editor/_/forms/TextInput.js';
+} from '@gravity-ui/markdown-editor/_/react-utils/hooks.js';
+import {useSharedEditingState} from '@gravity-ui/markdown-editor/_/react-utils/useSharedEditingState.js';
+import {removeNode} from '@gravity-ui/markdown-editor/_/utils/remove-node.js';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {Button, Icon, Label, Popup} from '@gravity-ui/uikit';

@@ -1,8 +1,8 @@
+import {getReactRendererFromState} from '@gravity-ui/markdown-editor/_/extensions/behavior/ReactRenderer/index.js';
 import {
     generateEntityId,
-    getReactRendererFromState,
     isInvalidEntityId,
-} from '@gravity-ui/markdown-editor';
+} from '@gravity-ui/markdown-editor/_/utils/entity-id.js';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
 import type {EditorView, NodeView} from '@gravity-ui/markdown-editor/pm/view.js';
 import {Portal} from '@gravity-ui/uikit';
