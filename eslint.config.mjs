@@ -173,6 +173,7 @@ export default defineConfig(
             },
         },
         settings: {
+            'import/internal-regex': '^@gravity-ui/markdown-editor-yfm-quote-link-extension(?:/|$)',
             'import/resolver': {
                 typescript: {
                     alwaysTryTypes: true,
