@@ -79,6 +79,7 @@ export function markInputRule(
         }
 
         if (hasCodeMark(state, match, start, end)) return null;
+        if (!state.doc.resolve(start).parent.type.allowsMarkType(markType)) return null;
 
         const attrs = getAttrs instanceof Function ? getAttrs(match) : getAttrs;
         const {tr} = state;
@@ -131,13 +132,14 @@ export function nodeInputRule(
         const {tr} = state;
 
         if (matchStr) {
-            tr.replaceWith(
-                start - 1,
-                end,
-                isFunction(fragment)
-                    ? (fragment(matchStr) ?? Fragment.empty)
-                    : (fragment ?? Fragment.empty),
-            ).setSelection(new TextSelection(tr.doc.resolve(start + selectionOffset)));
+            const content = Fragment.from(isFunction(fragment) ? fragment(matchStr) : fragment);
+            const $start = state.doc.resolve(start);
+            if (!$start.node(-1).canReplace($start.index(-1), $start.indexAfter(-1), content)) {
+                return null;
+            }
+            tr.replaceWith(start - 1, end, content).setSelection(
+                new TextSelection(tr.doc.resolve(start + selectionOffset)),
+            );
         }
 
         return tr;
@@ -155,7 +157,10 @@ export function inlineNodeInputRule(
         const {tr} = state;
 
         if (matchStr) {
-            tr.replaceWith(start, end, fragment(matchStr) ?? Fragment.empty).setSelection(
+            const content = Fragment.from(fragment(matchStr));
+            const $start = state.doc.resolve(start);
+            if (!$start.parent.canReplace($start.index(), $start.index(), content)) return null;
+            tr.replaceWith(start, end, content).setSelection(
                 new TextSelection(tr.doc.resolve(end)),
             );
         }

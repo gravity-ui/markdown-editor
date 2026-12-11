@@ -55,6 +55,7 @@ declare global {
 function linkInputRule(markType: MarkType): InputRule {
     return new InputRule(/\[(.+)]\((\S+)\)\s$/, (state, match, start, end) => {
         if (hasCodeMark(state, match, start, end)) return null;
+        if (!state.doc.resolve(start).parent.type.allowsMarkType(markType)) return null;
 
         // handle the rule only if is start of line or there is a space before "open" symbols
         if ((match as RegExpMatchArray).index! > 0) {
