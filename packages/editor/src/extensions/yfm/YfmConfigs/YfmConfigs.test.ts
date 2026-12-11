@@ -1,13 +1,42 @@
 import MarkdownIt from 'markdown-it';
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, onTestFinished} from 'vitest';
 
-import {ExtensionsManager} from '#core';
+import {ExtensionsManager, WysiwygEditor} from '#core';
 
 import {BaseSchemaSpecs} from '../../base/specs';
 
 import {YfmConfigsSpecs} from './YfmConfigsSpecs';
 
+import {YfmConfigs} from './index';
+
 describe('YfmConfigs extension', () => {
+    it('should apply the default YFM classes to the editor', () => {
+        const editor = new WysiwygEditor({
+            extensions: (builder) => builder.use(BaseSchemaSpecs, {}).use(YfmConfigs, {}),
+        });
+        onTestFinished(() => editor.destroy());
+
+        expect([...editor.dom.classList]).toEqual(
+            expect.arrayContaining(['yfm', 'yfm-editor', 'yfm_no-list-reset']),
+        );
+    });
+
+    it('should apply custom modifiers and mix classes when list reset is enabled', () => {
+        const editor = new WysiwygEditor({
+            extensions: (builder) =>
+                builder.use(BaseSchemaSpecs, {}).use(YfmConfigs, {
+                    mods: {'no-list-reset': false, 'links-visited': true, density: 'compact'},
+                    mix: 'custom',
+                }),
+        });
+        onTestFinished(() => editor.destroy());
+
+        expect([...editor.dom.classList]).toEqual(
+            expect.arrayContaining(['yfm_links-visited', 'yfm_density_compact', 'custom']),
+        );
+        expect(editor.dom.classList.contains('yfm_no-list-reset')).toBe(false);
+    });
+
     it.each(['markupParser', 'textParser'] as const)('should ignore lint tokens in %s', (name) => {
         const deps = createDeps();
         const markup = 'before\n\nafter';

@@ -92,6 +92,6 @@ const toolbarsPreset: ToolbarsPreset = {
 | `mermaidItemView`, `mermaidItemWysiwyg`, `mermaidItemMarkup`, `wMermaidItemData`, `mMermaidButton`, `mMermaidItemData` | Use `toolbarMermaidItem` as the complete preset item. For a custom button, `mermaidItemView` is available from the package root. |
 | `ActionName.mermaid` | Use the key assigned to the preset item, e.g. `'mermaid'`. |
 | `icons.mermaid`, `MermaidIcon` | Import `LogoMermaid` from `@gravity-ui/icons`. |
-| `TransformMeta` from `/view/hocs/withMermaid/types` | Import the type from `@gravity-ui/markdown-editor/view`. |
+| `TransformMeta` from `/view/hocs/withMermaid/types` | Use `YfmMermaidProps['meta']` from `@gravity-ui/markdown-viewer-yfm-mermaid-extension`. |
 | `withMermaid`, `useMermaidRuntime` | Use [the Mermaid viewer extension](#3-render-diagrams-in-a-static-preview). |
 | `menubar.mermaid` translation | The toolbar title uses `insert` in the `mermaid-extension` keyset. |

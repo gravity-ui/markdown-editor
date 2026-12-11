@@ -16,12 +16,12 @@ import {
     type ToolbarsPreset,
     type UseMarkdownEditorProps,
     type WysiwygPlaceholderOptions,
-    type YfmMods,
     useMarkdownEditor,
 } from '@gravity-ui/markdown-editor';
 import type {ToolbarActionData} from '@gravity-ui/markdown-editor/_/bundle/Editor.js';
 import type {SettingItems} from '@gravity-ui/markdown-editor/_/bundle/settings/index.js';
 import type {Extension} from '@gravity-ui/markdown-editor/cm/state';
+import type {YfmConfigsOptions} from '@gravity-ui/markdown-editor/extensions';
 import {Button as ButtonExtension} from '@gravity-ui/markdown-editor-banner-extension';
 import {FoldingHeading} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg';
 import {YfmHtmlBlock} from '@gravity-ui/markdown-editor-yfm-html-block-extension/wysiwyg';
@@ -83,7 +83,7 @@ export type PlaygroundProps = {
     markupParseHtmlOnPaste?: boolean;
     style?: React.CSSProperties;
     storyAdditionalControls?: Record<string, any>;
-    yfmMods?: YfmMods;
+    yfmMods?: YfmConfigsOptions['mods'];
 } & Pick<UseMarkdownEditorProps, 'experimental' | 'wysiwygConfig'> &
     Pick<
         MarkdownEditorViewProps,

@@ -56,16 +56,6 @@
         "types": "./build/cjs/configs.d.ts",
         "default": "./build/cjs/configs.js"
       }
-    },
-    "./view": {
-      "import": {
-        "types": "./build/esm/view.d.ts",
-        "default": "./build/esm/view.js"
-      },
-      "require": {
-        "types": "./build/cjs/view.d.ts",
-        "default": "./build/cjs/view.js"
-      }
     }
   },
   "main": "build/cjs/index.js",

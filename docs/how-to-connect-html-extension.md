@@ -97,4 +97,4 @@ For custom editor styles, replace the outer `.yfm-html-block-container` selector
 
 For static previews, replace `withYfmHtmlBlock` and `useYfmHtmlBlockRuntime` with the viewer component shown above. Pass the former `yfmHtmlBlockConfig` and `htmlRuntimeConfig` props as `config` and `runtimeConfig`. If you set a custom runtime asset name, pass it as `runtime`. Omit `runtimeConfig` to use the default that replaces `DEFAULT_HTML_RUNTIME_CONFIG`.
 
-Import `toIframeCssVariables` in place of `getYfmHtmlBlockCssVariables` from `@gravity-ui/markdown-viewer-yfm-html-extension`. The viewer extension also exports `YfmHtmlBlockProps`, `YfmHtmlBlockRuntime` and `YfmHtmlRuntimeConfig`. Import `TransformMeta` from `@gravity-ui/markdown-editor/view`.
+Import `toIframeCssVariables` in place of `getYfmHtmlBlockCssVariables` from `@gravity-ui/markdown-viewer-yfm-html-extension`. The viewer extension also exports `YfmHtmlBlockProps`, `YfmHtmlBlockRuntime` and `YfmHtmlRuntimeConfig`. Use `YfmHtmlBlockProps['meta']` in place of `TransformMeta`.

@@ -9,7 +9,6 @@ export * from './extensions';
 export * from './plugins';
 export * from './extensions/specs';
 export * from './forms';
-export * from './view';
 export * from './utils';
 export * from './bundle';
 

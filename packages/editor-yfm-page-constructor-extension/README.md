@@ -2,7 +2,7 @@
 
 Page Constructor extension for [@gravity-ui/markdown-editor](https://github.com/gravity-ui/markdown-editor).
 
-Provides a WYSIWYG editing experience for [Page Constructor](https://github.com/gravity-ui/page-constructor) blocks inside the Markdown editor, as well as a preview HOC for split-mode rendering.
+Use this extension to edit [Page Constructor](https://github.com/gravity-ui/page-constructor) blocks in WYSIWYG mode.
 
 ## Installation
 
@@ -34,15 +34,20 @@ builder.use(YfmPageConstructorExtension, {
 import {wYfmPageConstructorItemData} from '@gravity-ui/markdown-editor-yfm-page-constructor-extension/configs';
 ```
 
-### Split-mode preview HOC
+### Split-mode preview
 
-```typescript
-import {withYfmPageConstructor} from '@gravity-ui/markdown-editor-yfm-page-constructor-extension/view';
+Transform Markdown with the Page Constructor CSR plugin. Inside the UIKit `ThemeProvider`, pass the resulting HTML and metadata to the viewer:
 
-const PAGE_CONSTRUCTOR_RUNTIME = 'extension:page-constructor';
+```tsx
+import {MarkdownViewer, cnYFM} from '@gravity-ui/markdown-viewer';
+import {YfmPageConstructor} from '@gravity-ui/markdown-viewer-yfm-page-constructor-extension';
 
-const Preview = withYfmPageConstructor({runtime: PAGE_CONSTRUCTOR_RUNTIME})(YfmStaticView);
+<MarkdownViewer html={result.html} className={cnYFM()}>
+    <YfmPageConstructor meta={result.meta} />
+</MarkdownViewer>;
 ```
+
+See the [viewer extension](../viewer-yfm-page-constructor-extension/README.md) for installation and plugin configuration.
 
 ## License
 
