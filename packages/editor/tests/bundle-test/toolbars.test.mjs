@@ -52,7 +52,7 @@ function bundle(contents, filename, options = {}) {
         bundle: true,
         format: 'esm',
         platform: 'browser',
-        alias: {fs: nodeModuleFallback, path: nodeModuleFallback},
+        alias: {fs: nodeModuleFallback, path: nodeModuleFallback, process: nodeModuleFallback},
         outfile: path.join(localBuild, filename),
         stdin: {
             contents,

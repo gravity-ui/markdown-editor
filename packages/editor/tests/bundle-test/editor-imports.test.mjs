@@ -46,7 +46,12 @@ test('should support ESM and CommonJS editor imports', async (t) => {
                 '.woff2': 'dataurl',
                 '.ttf': 'dataurl',
             },
-            alias: {fs: nodeModuleFallback, path: nodeModuleFallback, stream: nodeModuleFallback},
+            alias: {
+                fs: nodeModuleFallback,
+                path: nodeModuleFallback,
+                process: nodeModuleFallback,
+                stream: nodeModuleFallback,
+            },
         });
 
         const imported = await import(outfile);

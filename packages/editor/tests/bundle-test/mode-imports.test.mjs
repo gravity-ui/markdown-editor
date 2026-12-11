@@ -52,7 +52,7 @@ for (const format of ['esm', 'cjs']) {
                 ignoreAnnotations: true,
                 platform: 'browser',
                 format,
-                alias: {fs: fallback, path: fallback, stream: fallback},
+                alias: {fs: fallback, path: fallback, process: fallback, stream: fallback},
                 external: ['*.woff', '*.woff2', '*.eot', '*.ttf'],
                 outfile: 'consumer.js',
                 metafile: true,
