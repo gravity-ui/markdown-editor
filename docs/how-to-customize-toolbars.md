@@ -59,7 +59,7 @@ See the [combined toolbar presets](../packages/editor/src/bundle/toolbars/preset
 
 The presets, the toolbar items and the `ActionName` and `ToolbarName` constants are exported from `@gravity-ui/markdown-editor/toolbars`, starting with version 15.48.0.
 
-Use `ToolbarItem` for a single button. You can omit `view.type` because it defaults to `ToolbarDataType.SingleButton`. For a list button, use `ToolbarItem<typeof ToolbarDataType.ListButton>` and set `view.type` to `ToolbarDataType.ListButton`.
+Use `ToolbarItem` for a single button. You can omit `view.type` because it defaults to `ToolbarDataType.SingleButton`. For a list button, use `ToolbarItem<'ListButton'>` and set `view.type` to `ToolbarDataType.ListButton`.
 
 Pass a combined preset to `MarkdownEditorView` to configure the toolbars for both modes. Each mode also exports its toolbar items and their order by preset name. Import `wysiwygToolbarsPresets` from `@gravity-ui/markdown-editor/wysiwyg/toolbars` or `markupToolbarsPresets` from `@gravity-ui/markdown-editor/markup/toolbars`.
 
@@ -155,6 +155,23 @@ function MyEditor() {
 ```
 
 > **Key point:** By providing `toolbarsPreset`, you override the default toolbar configuration. Without it, the editor would use the built-in `'default'` toolbar preset (matching the editor preset name).
+
+### Migrating Toolbar Items to v16
+
+Each `ToolbarDataType` value now matches its key. Keep using `ToolbarDataType.ListButton` from `@gravity-ui/markdown-editor/common/toolbar` as a value. In type annotations, replace `ToolbarItem<ToolbarDataType.ListButton>` with `ToolbarItem<'ListButton'>`. Use `ToolbarItem<ToolbarDataType>` for any item.
+
+Update raw strings in custom presets and saved configurations before loading them. The editor no longer recognizes the old values. Rebuild extensions that include these strings in their output.
+
+| Old value | New value | Old CSS element | New CSS element |
+| --- | --- | --- | --- |
+| `s-button` | `SingleButton` | `__s-button` | `__single-button` |
+| `list-b` | `ListButton` | `__list-b` | `__list-button` |
+| `b-popup` | `ButtonPopup` | `__b-popup` | `__button-popup` |
+| `r-component` | `ReactComponent` | `__r-component` | `__react-component` |
+| `r-node` | `ReactNode` (deprecated) | — | — |
+| `r-node-fn` | `ReactNodeFn` (deprecated) | — | — |
+
+Replace the element suffixes in custom styles and test selectors. The `.g-md-toolbar-group` block name stays the same. Keep the `_id_` modifier and the item ID. For example, `.g-md-toolbar-group__s-button_id_bold` becomes `.g-md-toolbar-group__single-button_id_bold`.
 
 ### Migrating Main and Hidden Toolbars
 

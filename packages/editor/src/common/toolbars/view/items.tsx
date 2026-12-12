@@ -272,7 +272,7 @@ export const liftListItemView: ToolbarItemView = {
 };
 
 // ---- Text Context ----
-export const textContextItemView: ToolbarItemView<typeof ToolbarDataType.ReactComponent> = {
+export const textContextItemView: ToolbarItemView<'ReactComponent'> = {
     type: ToolbarDataType.ReactComponent,
 };
 
@@ -287,12 +287,12 @@ export const paragraphItemView: ToolbarItemView = {
 };
 
 // --- Colorify ----
-export const colorifyItemView: ToolbarItemView<typeof ToolbarDataType.ReactComponent> = {
+export const colorifyItemView: ToolbarItemView<'ReactComponent'> = {
     type: ToolbarDataType.ReactComponent,
 };
 
 // ---- Heading list ----
-export const headingListItemView: ToolbarItemView<typeof ToolbarDataType.ListButton> = {
+export const headingListItemView: ToolbarItemView<'ListButton'> = {
     type: ToolbarDataType.ListButton,
     icon: icons.headline,
     title: toolbarLabel(i18n, 'heading'),
@@ -301,7 +301,7 @@ export const headingListItemView: ToolbarItemView<typeof ToolbarDataType.ListBut
 };
 
 // ---- Lists list ----
-export const listsListItemView: ToolbarItemView<typeof ToolbarDataType.ListButton> = {
+export const listsListItemView: ToolbarItemView<'ListButton'> = {
     type: ToolbarDataType.ListButton,
     icon: icons.bulletList,
     withArrow: true,
@@ -309,7 +309,7 @@ export const listsListItemView: ToolbarItemView<typeof ToolbarDataType.ListButto
 };
 
 // ---- Move list ----
-export const moveListItemView: ToolbarItemView<typeof ToolbarDataType.ListButton> = {
+export const moveListItemView: ToolbarItemView<'ListButton'> = {
     type: ToolbarDataType.ListButton,
     icon: icons.lift,
     withArrow: true,
@@ -317,7 +317,7 @@ export const moveListItemView: ToolbarItemView<typeof ToolbarDataType.ListButton
 };
 
 // ---- Code list ----
-export const codeBlocksListItemView: ToolbarItemView<typeof ToolbarDataType.ListButton> = {
+export const codeBlocksListItemView: ToolbarItemView<'ListButton'> = {
     type: ToolbarDataType.ListButton,
     icon: icons.code,
     title: toolbarLabel(i18n, 'code'),
