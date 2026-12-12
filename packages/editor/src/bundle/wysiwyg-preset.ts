@@ -209,7 +209,7 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
         emoji: {defs: emojiDefs, ...opts.emoji},
     };
 
-    const zeroIgnoreActions = [A.Undo, A.Redo];
+    const zeroIgnoreActions: A[] = [A.Undo, A.Redo];
     const commonMarkIgnoreActions = zeroIgnoreActions.concat(
         A.Bold,
         A.Italic,

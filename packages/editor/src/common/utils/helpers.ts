@@ -1,5 +1,7 @@
 import type {Token} from 'markdown-it';
 
+export type ValueOf<T> = T[keyof T];
+
 export const attrsFromEntries = (tok: Token) => {
     if (tok.attrs) return Object.fromEntries(tok.attrs);
     return {};

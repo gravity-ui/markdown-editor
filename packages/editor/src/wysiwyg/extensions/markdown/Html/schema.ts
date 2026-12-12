@@ -5,10 +5,10 @@ import type {ExtensionAuto} from '#core';
 
 import {HtmlAttr, HtmlNode} from './const';
 
-enum DomAttr {
-    Html = 'data-html',
-    HtmlRaw = 'data-html-raw',
-}
+const DomAttr = {
+    Html: 'data-html',
+    HtmlRaw: 'data-html-raw',
+} as const;
 
 const schemaSpecs: Record<HtmlNode, NodeSpec> = {
     [HtmlNode.Block]: {

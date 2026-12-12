@@ -1,6 +1,7 @@
 import type {HotkeyProps, IconProps, QAProps} from '@gravity-ui/uikit';
 
 import type {ClassNameProps} from '../utils/classname';
+import type {ValueOf} from '../utils/helpers';
 
 export type ToolbarBaseProps<E> = ClassNameProps &
     QAProps & {
@@ -46,16 +47,18 @@ export type ToolbarItemData<E> = QAProps & {
     isEnable(editor: E): boolean;
 };
 
-export enum ToolbarDataType {
-    SingleButton = 's-button',
-    ListButton = 'list-b',
-    ButtonPopup = 'b-popup',
+export const ToolbarDataType = {
+    SingleButton: 's-button',
+    ListButton: 'list-b',
+    ButtonPopup: 'b-popup',
     /** @deprecated Use ReactComponent type instead */
-    ReactNode = 'r-node',
+    ReactNode: 'r-node',
     /** @deprecated Use ReactComponent type instead */
-    ReactNodeFn = 'r-node-fn',
-    ReactComponent = 'r-component',
-}
+    ReactNodeFn: 'r-node-fn',
+    ReactComponent: 'r-component',
+} as const;
+
+export type ToolbarDataType = ValueOf<typeof ToolbarDataType>;
 
 export type ToolbarGroupItemData<E> =
     | ToolbarSingleItemData<E>
@@ -67,19 +70,19 @@ export type ToolbarGroupItemData<E> =
 
 export type ToolbarSingleItemData<E> = ToolbarItemData<E> & {
     id: string;
-    type: ToolbarDataType.SingleButton;
+    type: typeof ToolbarDataType.SingleButton;
     className?: string;
 };
 
 export type ToolbarListItemData<E> = ToolbarListButtonData<E> & {
     id: string;
-    type: ToolbarDataType.ListButton;
+    type: typeof ToolbarDataType.ListButton;
     className?: string;
 };
 
 export type ToolbarReactComponentData<E> = QAProps & {
     id: string;
-    type: ToolbarDataType.ReactComponent;
+    type: typeof ToolbarDataType.ReactComponent;
     width: number;
     className?: string;
     component: React.ComponentType<ToolbarBaseProps<E>>;
@@ -90,7 +93,7 @@ export type ToolbarReactComponentData<E> = QAProps & {
 export type ToolbarButtonPopupData<E> = ToolbarItemData<E> & {
     /** not used, may be an empty function */
     exec: ToolbarItemData<E>['exec'];
-    type: ToolbarDataType.ButtonPopup;
+    type: typeof ToolbarDataType.ButtonPopup;
     renderPopup: (
         props: ToolbarBaseProps<E> & {hide: () => void; anchorElement: HTMLElement | null},
     ) => React.ReactNode;
@@ -117,7 +120,7 @@ export type ToolbarListButtonData<E> = {
  */
 export type ToolbarReactNodeData = {
     id: string;
-    type: ToolbarDataType.ReactNode;
+    type: typeof ToolbarDataType.ReactNode;
     width: number;
     content: React.ReactNode;
     noRerenderOnUpdate?: boolean;
@@ -128,7 +131,7 @@ export type ToolbarReactNodeData = {
  */
 export type ToolbarReactNodeFnData<E> = {
     id: string;
-    type: ToolbarDataType.ReactNodeFn;
+    type: typeof ToolbarDataType.ReactNodeFn;
     width: number;
     content: (e: E) => React.ReactNode;
     noRerenderOnUpdate?: boolean;

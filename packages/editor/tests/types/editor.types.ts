@@ -1,7 +1,7 @@
 import type {ComponentProps, DependencyList, Ref} from 'react';
 
 import type * as Public from '../../src';
-import type {ToolbarItemView} from '../../src/bundle/toolbars';
+import type {ToolbarItem, ToolbarItemView} from '../../src/bundle/toolbars';
 import type {ToolbarDataType, ToolbarIconData} from '../../src/common/toolbar';
 
 export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEditor) {
@@ -261,6 +261,12 @@ export function shouldRejectLegacyToolbarConfigs(
     // @ts-expect-error The legacy toolbar configs are not exported.
     const configs = api.wysiwygToolbarConfigs;
     return {props, configs};
+}
+
+export function shouldDefaultToolbarItemsToSingleButtons(icon: ToolbarIconData) {
+    const item: ToolbarItem = {view: {icon, title: 'Save'}};
+    const button: ToolbarItem<typeof ToolbarDataType.SingleButton> = item;
+    return button;
 }
 
 export function shouldAcceptUnthemedToolbarViews(

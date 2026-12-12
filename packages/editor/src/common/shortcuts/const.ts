@@ -1,55 +1,59 @@
-export enum ModKey {
-    Mod = 'mod',
-    Alt = 'alt',
-    Option = 'alt',
-    Cmd = 'cmd',
-    Ctrl = 'ctrl',
-    Control = 'ctrl',
-    Shift = 'shift',
-    Tab = 'tab',
-}
+import type {ValueOf} from '../utils/helpers';
 
-export enum Key {
-    Enter = 'Enter',
-    Esc = 'Escape',
-}
+export const ModKey = {
+    Mod: 'mod',
+    Alt: 'alt',
+    Option: 'alt',
+    Cmd: 'cmd',
+    Ctrl: 'ctrl',
+    Control: 'ctrl',
+    Shift: 'shift',
+    Tab: 'tab',
+} as const;
 
-export enum Action {
-    __debug = '__debug__',
+export const Key = {
+    Enter: 'Enter',
+    Esc: 'Escape',
+} as const;
 
-    Cancel = 'cancel',
-    Submit = 'submit',
-    ToggleTabFocusMode = 'toggle-tab-focus-mode',
+export const Action = {
+    __debug: '__debug__',
 
-    Undo = 'undo',
-    Redo = 'redo',
+    Cancel: 'cancel',
+    Submit: 'submit',
+    ToggleTabFocusMode: 'toggle-tab-focus-mode',
 
-    Bold = 'bold',
-    Italic = 'italic',
-    Underline = 'underline',
-    Strike = 'strike',
-    Code = 'code',
-    Link = 'link',
+    Undo: 'undo',
+    Redo: 'redo',
 
-    Text = 'text',
-    Heading1 = 'h1',
-    Heading2 = 'h2',
-    Heading3 = 'h3',
-    Heading4 = 'h4',
-    Heading5 = 'h5',
-    Heading6 = 'h6',
+    Bold: 'bold',
+    Italic: 'italic',
+    Underline: 'underline',
+    Strike: 'strike',
+    Code: 'code',
+    Link: 'link',
 
-    EmptyRow = 'EmptyRow',
+    Text: 'text',
+    Heading1: 'h1',
+    Heading2: 'h2',
+    Heading3: 'h3',
+    Heading4: 'h4',
+    Heading5: 'h5',
+    Heading6: 'h6',
 
-    BulletList = 'ulist',
-    OrderedList = 'olist',
+    EmptyRow: 'EmptyRow',
 
-    LiftListItem = 'list__action_lift',
-    SinkListItem = 'list__action_sink',
+    BulletList: 'ulist',
+    OrderedList: 'olist',
 
-    Quote = 'quote',
-    CodeBlock = 'codeblock',
+    LiftListItem: 'list__action_lift',
+    SinkListItem: 'list__action_sink',
 
-    Cut = 'cut',
-    Note = 'note',
-}
+    Quote: 'quote',
+    CodeBlock: 'codeblock',
+
+    Cut: 'cut',
+    Note: 'note',
+} as const;
+
+export type Action = ValueOf<typeof Action>;

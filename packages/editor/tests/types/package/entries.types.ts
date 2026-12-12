@@ -17,6 +17,7 @@ import type {
 import type {EditorView} from '@gravity-ui/markdown-editor/cm/view';
 import type {CommonEditor} from '@gravity-ui/markdown-editor/common';
 import type {ToolbarData} from '@gravity-ui/markdown-editor/common/toolbar';
+import type {ValueOf} from '@gravity-ui/markdown-editor/common/utils';
 import {type CodeEditor, MarkupEditor} from '@gravity-ui/markdown-editor/markup';
 import type {MToolbarData} from '@gravity-ui/markdown-editor/markup/toolbars';
 import type {NodeSpec, Schema} from '@gravity-ui/markdown-editor/pm/model';
@@ -98,4 +99,13 @@ export function shouldAcceptModeToolbarItems(markup: MToolbarData, wysiwyg: WToo
     const combined: ToolbarsPreset = full;
     const props: Pick<MarkdownEditorViewProps, 'toolbarsPreset'> = {toolbarsPreset: combined};
     return {markupItems, wysiwygItems, props};
+}
+
+export function shouldInferObjectValues() {
+    const actions = {Save: 'save', Cancel: 'cancel'} as const;
+    type Action = ValueOf<typeof actions>;
+    const save: Action = actions.Save;
+    // @ts-expect-error A key is not an action value.
+    const invalid: Action = 'Save';
+    return {save, invalid};
 }
