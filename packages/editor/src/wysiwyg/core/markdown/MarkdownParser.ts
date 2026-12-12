@@ -12,11 +12,11 @@ export type TokenAttrs = {[name: string]: unknown};
 
 const openSuffix = '_open';
 const closeSuffix = '_close';
-enum TokenType {
-    open = 'open',
-    close = 'close',
-    default = 'default',
-}
+const TokenType = {
+    open: 'open',
+    close: 'close',
+    default: 'default',
+} as const;
 
 type MarkdownParserOptions = {
     logger: Logger.ILogger;

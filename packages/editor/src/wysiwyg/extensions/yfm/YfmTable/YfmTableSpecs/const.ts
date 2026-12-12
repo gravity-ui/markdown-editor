@@ -1,23 +1,27 @@
-export enum YfmTableNode {
-    Table = 'yfm_table',
-    Body = 'yfm_tbody',
-    Row = 'yfm_tr',
-    Cell = 'yfm_td',
-}
+export const YfmTableNode = {
+    Table: 'yfm_table',
+    Body: 'yfm_tbody',
+    Row: 'yfm_tr',
+    Cell: 'yfm_td',
+} as const;
 
-export enum YfmTableAttr {
-    Colspan = 'colspan',
-    Rowspan = 'rowspan',
-    CellBg = 'data-bg',
+export type YfmTableNode = (typeof YfmTableNode)[keyof typeof YfmTableNode];
+
+export const YfmTableAttr = {
+    Colspan: 'colspan',
+    Rowspan: 'rowspan',
+    CellBg: 'data-bg',
     /**
      * Reads alignment from older ProseMirror documents.
      * @deprecated Use CellHAlign and CellVAlign. This attribute will be removed in v17.
      */
-    CellAlign = 'data-cell-align',
-    CellHAlign = 'data-halign',
-    CellVAlign = 'data-valign',
-    HeaderRows = 'data-header-rows',
-}
+    CellAlign: 'data-cell-align',
+    CellHAlign: 'data-halign',
+    CellVAlign: 'data-valign',
+    HeaderRows: 'data-header-rows',
+} as const;
+
+export type YfmTableAttr = (typeof YfmTableAttr)[keyof typeof YfmTableAttr];
 
 export const DEFAULT_CELL_PLACEHOLDER = 'Table cell';
 export const CELL_HORIZONTAL_ALIGNMENTS = ['start', 'center', 'end'] as const;

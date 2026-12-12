@@ -8,9 +8,11 @@ import {createPortal} from 'react-dom';
 import './index.scss';
 
 export const editorInEditorNodeName = '__editor-in-editor';
-export enum EditorInEditorAttr {
-    Markup = '__markup',
-}
+export const EditorInEditorAttr = {
+    Markup: '__markup',
+} as const;
+
+export type EditorInEditorAttr = (typeof EditorInEditorAttr)[keyof typeof EditorInEditorAttr];
 
 const CONTAINER_CLASSNAME = editorInEditorNodeName;
 

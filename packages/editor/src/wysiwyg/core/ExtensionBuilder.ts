@@ -34,17 +34,28 @@ type AddPmKeymapCallback = (deps: ExtensionDeps) => Keymap;
 type AddPmInputRulesCallback = (deps: ExtensionDeps) => InputRulesConfig;
 type AddActionCallback = (deps: ExtensionDeps) => ActionSpec;
 
-enum Priority {
-    Highest = 1_000_000,
-    VeryHigh = 100_000,
-    High = 10_000,
-    Medium = 1_000,
-    Low = 100,
-    VeryLow = 10,
-    Lowest = 0,
-}
+const priorities = {
+    Highest: 1_000_000,
+    VeryHigh: 100_000,
+    High: 10_000,
+    Medium: 1_000,
+    Low: 100,
+    VeryLow: 10,
+    Lowest: 0,
+} as const;
 
-const DEFAULT_PRIORITY = Priority.Medium;
+const Priority = {
+    ...priorities,
+    [priorities.Highest]: 'Highest',
+    [priorities.VeryHigh]: 'VeryHigh',
+    [priorities.High]: 'High',
+    [priorities.Medium]: 'Medium',
+    [priorities.Low]: 'Low',
+    [priorities.VeryLow]: 'VeryLow',
+    [priorities.Lowest]: 'Lowest',
+} as const;
+
+const DEFAULT_PRIORITY: number = Priority.Medium;
 
 type BuilderContext<T extends object> = {
     has(key: keyof T): boolean;

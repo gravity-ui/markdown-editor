@@ -10,7 +10,10 @@ export const quoteLinkItemMarkup: ToolbarItemMarkup = {
     isEnable: () => true,
 };
 
-export const toolbarQuoteLinkItem: Omit<ToolbarItem<ToolbarDataType.SingleButton>, 'wysiwyg'> = {
+export const toolbarQuoteLinkItem: Omit<
+    ToolbarItem<typeof ToolbarDataType.SingleButton>,
+    'wysiwyg'
+> = {
     view: quoteLinkItemView,
     markup: quoteLinkItemMarkup,
 };

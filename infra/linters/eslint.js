@@ -26,6 +26,15 @@ export default defineConfig(
     {
         files: ['**/*.ts', '**/*.tsx'],
         rules: {
+            'no-restricted-syntax': [
+                'error',
+                'WithStatement',
+                {
+                    selector: 'TSEnumDeclaration',
+                    message: 'Use a union type or an object with "as const".',
+                },
+            ],
+            '@typescript-eslint/no-redeclare': 'off',
             '@typescript-eslint/no-import-type-side-effects': 'error',
 
             '@typescript-eslint/array-type': 'error',

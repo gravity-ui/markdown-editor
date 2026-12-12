@@ -4,10 +4,10 @@ import type {Command} from 'prosemirror-state';
 import type {Action, ActionSpec, ExtensionAuto, Keymap} from '../../../core';
 import {withLogAction} from '../../../utils/keymap';
 
-enum HistoryAction {
-    Undo = 'undo',
-    Redo = 'redo',
-}
+const HistoryAction = {
+    Undo: 'undo',
+    Redo: 'redo',
+} as const;
 
 export type HistoryOptions = {
     config?: Parameters<typeof history>[0];

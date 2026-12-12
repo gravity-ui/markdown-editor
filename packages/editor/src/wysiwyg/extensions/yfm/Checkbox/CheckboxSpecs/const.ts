@@ -2,11 +2,13 @@ import {cn} from 'src/common/utils/classname';
 
 import {nodeTypeFactory} from '../../../../utils/schema';
 
-export enum CheckboxNode {
-    Checkbox = 'checkbox',
-    Input = 'checkbox_input',
-    Label = 'checkbox_label',
-}
+export const CheckboxNode = {
+    Checkbox: 'checkbox',
+    Input: 'checkbox_input',
+    Label: 'checkbox_label',
+} as const;
+
+export type CheckboxNode = (typeof CheckboxNode)[keyof typeof CheckboxNode];
 
 export const CheckboxAttr = {
     Class: 'class',

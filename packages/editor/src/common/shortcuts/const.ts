@@ -1,55 +1,61 @@
-export enum ModKey {
-    Mod = 'mod',
-    Alt = 'alt',
-    Option = 'alt',
-    Cmd = 'cmd',
-    Ctrl = 'ctrl',
-    Control = 'ctrl',
-    Shift = 'shift',
-    Tab = 'tab',
-}
+export const ModKey = {
+    Mod: 'mod',
+    Alt: 'alt',
+    Option: 'alt',
+    Cmd: 'cmd',
+    Ctrl: 'ctrl',
+    Control: 'ctrl',
+    Shift: 'shift',
+    Tab: 'tab',
+} as const;
 
-export enum Key {
-    Enter = 'Enter',
-    Esc = 'Escape',
-}
+export type ModKey = (typeof ModKey)[keyof typeof ModKey];
 
-export enum Action {
-    __debug = '__debug__',
+export const Key = {
+    Enter: 'Enter',
+    Esc: 'Escape',
+} as const;
 
-    Cancel = 'cancel',
-    Submit = 'submit',
-    ToggleTabFocusMode = 'toggle-tab-focus-mode',
+export type Key = (typeof Key)[keyof typeof Key];
 
-    Undo = 'undo',
-    Redo = 'redo',
+export const Action = {
+    __debug: '__debug__',
 
-    Bold = 'bold',
-    Italic = 'italic',
-    Underline = 'underline',
-    Strike = 'strike',
-    Code = 'code',
-    Link = 'link',
+    Cancel: 'cancel',
+    Submit: 'submit',
+    ToggleTabFocusMode: 'toggle-tab-focus-mode',
 
-    Text = 'text',
-    Heading1 = 'h1',
-    Heading2 = 'h2',
-    Heading3 = 'h3',
-    Heading4 = 'h4',
-    Heading5 = 'h5',
-    Heading6 = 'h6',
+    Undo: 'undo',
+    Redo: 'redo',
 
-    EmptyRow = 'EmptyRow',
+    Bold: 'bold',
+    Italic: 'italic',
+    Underline: 'underline',
+    Strike: 'strike',
+    Code: 'code',
+    Link: 'link',
 
-    BulletList = 'ulist',
-    OrderedList = 'olist',
+    Text: 'text',
+    Heading1: 'h1',
+    Heading2: 'h2',
+    Heading3: 'h3',
+    Heading4: 'h4',
+    Heading5: 'h5',
+    Heading6: 'h6',
 
-    LiftListItem = 'list__action_lift',
-    SinkListItem = 'list__action_sink',
+    EmptyRow: 'EmptyRow',
 
-    Quote = 'quote',
-    CodeBlock = 'codeblock',
+    BulletList: 'ulist',
+    OrderedList: 'olist',
 
-    Cut = 'cut',
-    Note = 'note',
-}
+    LiftListItem: 'list__action_lift',
+    SinkListItem: 'list__action_sink',
+
+    Quote: 'quote',
+    CodeBlock: 'codeblock',
+
+    Cut: 'cut',
+    Note: 'note',
+} as const;
+
+export type Action = (typeof Action)[keyof typeof Action];

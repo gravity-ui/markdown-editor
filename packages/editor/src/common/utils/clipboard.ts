@@ -1,14 +1,16 @@
 /** Сontains all data formats known to us */
-export enum DataTransferType {
-    Text = 'text/plain',
-    Html = 'text/html',
-    Yfm = 'text/yfm', // self
-    Metadata = 'application/x-markdown-editor-metadata+json', // self
-    Rtf = 'text/rtf', // Safari, WebStorm/Intelij
-    UriList = 'text/uri-list',
-    VSCodeData = 'vscode-editor-data',
-    Files = 'Files',
-}
+export const DataTransferType = {
+    Text: 'text/plain',
+    Html: 'text/html',
+    Yfm: 'text/yfm', // self
+    Metadata: 'application/x-markdown-editor-metadata+json', // self
+    Rtf: 'text/rtf', // Safari, WebStorm/Intelij
+    UriList: 'text/uri-list',
+    VSCodeData: 'vscode-editor-data',
+    Files: 'Files',
+} as const;
+
+export type DataTransferType = (typeof DataTransferType)[keyof typeof DataTransferType];
 
 export function isIosSafariShare({types}: DataTransfer): boolean {
     // if link is copied from ios safari share button,

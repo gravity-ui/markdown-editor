@@ -12,7 +12,10 @@ export const quoteLinkItemWysiwyg: ToolbarItemWysiwyg = {
     isEnable: (e) => e.actions.quoteLink.isEnable(),
 };
 
-export const toolbarQuoteLinkItem: Omit<ToolbarItem<ToolbarDataType.SingleButton>, 'markup'> = {
+export const toolbarQuoteLinkItem: Omit<
+    ToolbarItem<typeof ToolbarDataType.SingleButton>,
+    'markup'
+> = {
     view: quoteLinkItemView,
     wysiwyg: quoteLinkItemWysiwyg,
 };

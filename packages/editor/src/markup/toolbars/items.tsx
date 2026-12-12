@@ -133,14 +133,14 @@ export const codeItemMarkup: ToolbarItemMarkup = {
     isEnable: enable,
 };
 
-export const imageItemMarkup: ToolbarItemMarkup<ToolbarDataType.ButtonPopup> = {
+export const imageItemMarkup: ToolbarItemMarkup<typeof ToolbarDataType.ButtonPopup> = {
     exec: noop,
     isActive: inactive,
     isEnable: enable,
     renderPopup: (props) => <MToolbarImagePopup {...props} />,
 };
 
-export const fileItemMarkup: ToolbarItemMarkup<ToolbarDataType.ButtonPopup> = {
+export const fileItemMarkup: ToolbarItemMarkup<typeof ToolbarDataType.ButtonPopup> = {
     exec: noop,
     isActive: inactive,
     isEnable: enable,
@@ -237,7 +237,7 @@ export const paragraphItemMarkup: ToolbarItemMarkup = {
     isEnable: enable,
 };
 
-export const colorifyItemMarkup: ToolbarItemMarkup<ToolbarDataType.ReactComponent> = {
+export const colorifyItemMarkup: ToolbarItemMarkup<typeof ToolbarDataType.ReactComponent> = {
     component: MToolbarColors,
     noRerenderOnUpdate: true, // static state in markup mode
     width: 42,
