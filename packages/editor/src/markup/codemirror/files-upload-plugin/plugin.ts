@@ -125,7 +125,7 @@ class FileUploadPresenter {
         });
         setTimeout(() => {
             this.result = res;
-            void this.insertIfReady();
+            return this.insertIfReady();
         }, SUCCESS_UPLOAD_REMOVE_TIMEOUT);
     };
 

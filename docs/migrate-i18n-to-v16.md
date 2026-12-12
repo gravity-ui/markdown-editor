@@ -35,7 +35,7 @@ function translateAction(key: string) {
 }
 ```
 
-Use `keyof typeof en` when the caller already knows the dictionary keys. Narrow a string from user input before passing it to the translator. In React components, use `const {t: translate} = t.useTranslation()` and call `translate('insert')` for a translation for the nearest UIKit language provider.
+Use `keyof typeof en` when the caller already knows the dictionary keys. Narrow a string from user input before passing it to the translator. In React components, use `const {t: translate} = t.useTranslation()` and call `translate('insert')` to use the nearest UIKit language provider.
 
 ## Editor integrations
 
