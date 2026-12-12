@@ -1,141 +1,30 @@
 import {closeHistory} from '@gravity-ui/markdown-editor/pm/history';
-import type {Node, NodeType, ResolvedPos, Schema} from '@gravity-ui/markdown-editor/pm/model';
+import type {Node, Schema} from '@gravity-ui/markdown-editor/pm/model';
 import {
     type Command,
-    type EditorState,
     NodeSelection,
-    Selection,
     TextSelection,
     type Transaction,
 } from '@gravity-ui/markdown-editor/pm/state';
-import {
-    type SelectionDirection,
-    createFakeParagraph,
-    findFakeParaPosClosestToPos,
-    findFakeParaPosForTextSelection,
-} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {pType} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {
-    allowsBlockAtCursor,
-    get$Cursor,
-    removeNode,
-} from '@gravity-ui/markdown-editor/wysiwyg/utils';
-import {
-    type BannerBackground,
-    type BannerDimensions,
     type BannerLayout,
     bannerActionsTokenName,
-    bannerBackground,
     bannerContentTokenName,
     bannerImageTokenName,
     bannerTitleTokenName,
 } from '@gravity-ui/markdown-plugin-banner';
 
-import {dropNodeUploads, hasNodeUploads} from '../../plugins/NodeUploadPlugin';
-import {changedAttrs} from '../../utils/attrs';
 import {buttonNodeType} from '../Button/ButtonSpecs';
 
-import {bannerNodeType} from './BannerSpecs';
+import {bannerAt} from './commands/banner';
 import {bannerButtonStyles} from './const';
 import {type BannerPart, type FoundNode, type FoundParts, buttonSwitches, findParts} from './parts';
-import {wasBannerSelected} from './plugins/BannerSelectionPlugin';
 import {type BannerSession, editBannerSession} from './plugins/bannerSessionPlugin';
 
-function bannerAt(state: EditorState, pos: number) {
-    const node = state.doc.nodeAt(pos);
-    return node?.type === bannerNodeType(state.schema) ? node : null;
-}
-
-export const insertBanner: Command = (state, dispatch) => {
-    const $cursor = get$Cursor(state.selection);
-    const type = bannerNodeType(state.schema);
-    if ($cursor?.parent.type !== pType(state.schema) || !allowsBlockAtCursor(state.selection, type))
-        return false;
-    for (let depth = $cursor.depth - 1; depth > 0; depth--) {
-        if ($cursor.node(depth).type === type) return false;
-    }
-    if (dispatch) {
-        const {schema} = state;
-        // The button node exists only with the `Button` extension.
-        const button = buttonNodeType(schema)?.create(bannerButtonStyles[0]);
-        const banner = type.create(null, [
-            schema.nodes[bannerTitleTokenName].create(),
-            schema.nodes[bannerContentTokenName].create(null, pType(schema).create()),
-            ...(button ? [schema.nodes[bannerActionsTokenName].create(null, button)] : []),
-            schema.nodes[bannerImageTokenName].create(),
-        ]);
-        const tr = state.tr.replaceSelectionWith(banner);
-        let start = 0;
-        tr.mapping.maps[tr.mapping.maps.length - 1].forEach((_from, _to, newFrom) => {
-            start = newFrom;
-        });
-        // A split paragraph puts the replaced range inside its first half.
-        const $start = tr.doc.resolve(start);
-        const bannerPos = $start.nodeAfter?.type === type ? start : $start.after();
-        // `+ 2` skips the opening tokens of the banner and of its title.
-        dispatch(tr.setSelection(TextSelection.create(tr.doc, bannerPos + 2)).scrollIntoView());
-    }
-    return true;
-};
-
-export const setBannerDimension =
-    <K extends keyof BannerDimensions>(pos: number, name: K, value: BannerDimensions[K]): Command =>
-    (state, dispatch) => {
-        const node = bannerAt(state, pos);
-        if (!node) return false;
-        if (dispatch && node.attrs[name] !== value) {
-            dispatch(state.tr.setNodeAttribute(pos, name, value));
-        }
-        return true;
-    };
-
-/** Attributes that set the source of the background; a change of either drops a pending upload. */
-export const bannerBackgroundSources = ['bg-image', 'bg-color'] as const;
-
-export const setBannerBackground =
-    (pos: number, background: Partial<BannerBackground>): Command =>
-    (state, dispatch) => {
-        const node = bannerAt(state, pos);
-        if (!node) return false;
-        if (dispatch) {
-            const next = bannerBackground({...bannerBackground(node.attrs), ...background});
-            const tr = state.tr;
-            for (const [name, value] of changedAttrs(node.attrs, next)) {
-                tr.setNodeAttribute(pos, name, value);
-            }
-            const changesSource = bannerBackgroundSources.some((name) => name in background);
-            const cancelsUpload = changesSource && hasNodeUploads(state, pos);
-            if (cancelsUpload) dropNodeUploads(tr, pos);
-            if (tr.docChanged) {
-                dispatch(closeHistory(tr));
-            } else if (cancelsUpload) {
-                dispatch(tr);
-            }
-        }
-        return true;
-    };
-
-export const removeBanner =
-    (pos: number): Command =>
-    (state, dispatch) => {
-        const node = bannerAt(state, pos);
-        if (!node) return false;
-        if (dispatch) removeNode({node, pos, tr: state.tr, dispatch});
-        return true;
-    };
-
-export const bannerImageSources = ['src'] as const;
-
-export const setBannerImage =
-    (pos: number, src: string | null): Command =>
-    (state, dispatch) => {
-        const node = state.doc.nodeAt(pos);
-        if (node?.type.name !== bannerImageTokenName) return false;
-        if (dispatch && node.attrs.src !== src) {
-            dispatch(closeHistory(state.tr.setNodeAttribute(pos, 'src', src)));
-        }
-        return true;
-    };
+export {insertBanner, removeBanner} from './commands/banner';
+export * from './commands/keyboard';
+export * from './commands/settings';
 
 type BannerEdit = (edit: {
     tr: Transaction;
@@ -224,9 +113,6 @@ function partPos(banner: Node, pos: number, parts: FoundParts, part: BannerPart)
     if (part === 'image') return pos + banner.nodeSize - 1;
     return part === 'content' && parts.title[0] ? endOf(parts.title[0]) : pos + 1;
 }
-
-export const isSpace = (node: Node | null | undefined): node is Node =>
-    Boolean(node?.isText && !node.text?.trim());
 
 export const toggleBannerPart = (pos: number, part: BannerPart, enabled: boolean): Command =>
     bannerCommand(pos, ({tr, banner, parts, session: {removed}}) => {
@@ -332,167 +218,3 @@ export const toggleBannerButton = (pos: number, index: number, enabled: boolean)
         kept.buttons.splice(0, kept.buttons.length, ...switches);
         return true;
     });
-
-/**
- * Backspace at the start of the banner removes the banner with all its content and leaves an
- * empty line with the cursor in its place, as a note leaves its title.
- */
-export const removeBannerBackward: Command = (state, dispatch) => {
-    const $cursor = get$Cursor(state.selection);
-    if (!$cursor || $cursor.parentOffset) return false;
-    const {depth} = $cursor;
-    const bannerDepth =
-        $cursor.node(depth - 1).type.name === bannerContentTokenName ? depth - 2 : depth - 1;
-    const banner = $cursor.node(bannerDepth);
-    if (banner.type !== bannerNodeType(state.schema)) return false;
-    for (let level = bannerDepth; level < depth; level++) {
-        if ($cursor.index(level)) return false;
-    }
-    if (dispatch) {
-        const from = $cursor.before(bannerDepth);
-        const tr = state.tr.replaceWith(from, from + banner.nodeSize, pType(state.schema).create());
-        dispatch(tr.setSelection(TextSelection.create(tr.doc, from + 1)).scrollIntoView());
-    }
-    return true;
-};
-
-/** The position between the block of `$pos`, or its ancestor, and the next block in `dir`. */
-function cutAt($pos: ResolvedPos, dir: -1 | 1) {
-    for (let depth = $pos.depth - 1; depth >= 0; depth--) {
-        const index = $pos.index(depth);
-        if (dir < 0 ? index > 0 : index < $pos.node(depth).childCount - 1) {
-            return $pos.doc.resolve(dir < 0 ? $pos.before(depth + 1) : $pos.after(depth + 1));
-        }
-    }
-    return null;
-}
-
-/** The depth of the banner around `$pos`, at `from` or above, or 0. */
-function bannerDepthOf($pos: ResolvedPos, type: NodeType, from = $pos.depth - 1) {
-    let depth = from;
-    while (depth > 0 && $pos.node(depth).type !== type) depth--;
-    return depth;
-}
-
-const atEdge = ($pos: ResolvedPos, start: boolean) =>
-    $pos.parentOffset === (start ? 0 : $pos.parent.content.size);
-
-/**
- * Backspace (`dir` -1) and Delete (`dir` 1) at the edge of a banner part or of the banner move
- * the cursor to the nearest text in their direction and move no content; Delete right before
- * the banner selects it, as a note, and right before its image selects the image, as a button.
- * An empty line next to the banner is removed.
- */
-export const crossBannerEdge =
-    (dir: -1 | 1): Command =>
-    (state, dispatch) => {
-        const $cursor = get$Cursor(state.selection);
-        if (!$cursor || !atEdge($cursor, dir < 0)) return false;
-        const $cut = cutAt($cursor, dir);
-        const type = bannerNodeType(state.schema);
-        const bannerDepth = bannerDepthOf($cursor, type);
-        const inside = bannerDepth > 0;
-        // Within a part the default command joins the blocks.
-        if (inside && $cut && $cut.depth > bannerDepth) return false;
-        // Without a command the browser deletes on its own and joins the parts or the banners.
-        if (!$cut) return inside;
-        if (!inside && (dir < 0 ? $cut.nodeBefore : $cut.nodeAfter)?.type !== type) return false;
-        if (dispatch) {
-            const {tr} = state;
-            const emptyLine =
-                !inside && !$cursor.parent.content.size && $cut.depth === $cursor.depth - 1;
-            if (emptyLine) tr.delete($cursor.before(), $cursor.after());
-            const $pos = tr.doc.resolve(tr.mapping.map($cut.pos));
-            const selection =
-                dir > 0 && (!inside || $cut.nodeAfter?.type.name === bannerImageTokenName)
-                    ? NodeSelection.create(tr.doc, $pos.pos)
-                    : (Selection.findFrom($pos, dir, true) ?? Selection.near($pos, dir));
-            dispatch(tr.setSelection(selection).scrollIntoView());
-        }
-        return true;
-    };
-
-/**
- * Backspace and Delete on a selected banner image remove its picture first, as its delete button;
- * the image stays selected, and the next press removes the empty image.
- */
-export const clearBannerImage: Command = (state, dispatch) => {
-    const {selection} = state;
-    return (
-        selection instanceof NodeSelection &&
-        Boolean(selection.node.attrs.src) &&
-        setBannerImage(selection.from, null)(state, dispatch)
-    );
-};
-
-/**
- * The core tooltip turns a selected banner into a selection of all its text, which the default
- * commands only clear because the parts are isolating; Backspace and Delete remove such a banner,
- * as a note. Within one part a user makes the same selection, which counts only right after a
- * selected banner.
- */
-export const deleteSelectedBanner: Command = (state, dispatch) => {
-    const {selection, doc} = state;
-    if (!(selection instanceof TextSelection) || selection.empty) return false;
-    const {$from, $to} = selection;
-    const shared = $from.sharedDepth($to.pos);
-    const depth = bannerDepthOf($from, bannerNodeType(state.schema), shared);
-    if (!depth || (shared > depth && !wasBannerSelected(state))) return false;
-    const first = Selection.findFrom(doc.resolve($from.start(depth)), 1, true);
-    const last = Selection.findFrom(doc.resolve($from.end(depth)), -1, true);
-    if (first?.from !== $from.pos || last?.to !== $to.pos) return false;
-    if (dispatch) {
-        const tr = state.tr.setSelection(NodeSelection.create(doc, $from.before(depth)));
-        dispatch(tr.deleteSelection().scrollIntoView());
-    }
-    return true;
-};
-
-/**
- * Option or Ctrl with an arrow moves the cursor natively and finds no text before the first banner
- * or after the last one; at the edge of a banner text it leaves the banner as a plain arrow.
- */
-export const leaveBanner =
-    (dir: SelectionDirection): Command =>
-    (state, dispatch) => {
-        const {selection} = state;
-        const $cursor = selection instanceof TextSelection && selection.$cursor;
-        if (!$cursor || !atEdge($cursor, dir === 'before')) return false;
-        if (!bannerDepthOf($cursor, bannerNodeType(state.schema))) return false;
-        const $pos = findFakeParaPosForTextSelection(selection, dir);
-        if (!$pos) return false;
-        dispatch?.(createFakeParagraph(state.tr, $pos, dir).scrollIntoView());
-        return true;
-    };
-
-/**
- * An arrow key on a selected part of the banner moves to the nearest text, or out of the banner from
- * its first or last part; the core arrows stop after the part, inside the banner.
- */
-export const leaveSelectedBannerPart =
-    (dir: SelectionDirection): Command =>
-    (state, dispatch) => {
-        const {selection} = state;
-        const {$from} = selection;
-        if (
-            !(selection instanceof NodeSelection) ||
-            $from.parent.type !== bannerNodeType(state.schema)
-        ) {
-            return false;
-        }
-        const isEdge = $from.index() === (dir === 'before' ? 0 : $from.parent.childCount - 1);
-        const $gap = isEdge && findFakeParaPosClosestToPos($from, $from.depth, dir);
-        const {tr} = state;
-        if ($gap) {
-            createFakeParagraph(tr, $gap, dir);
-        } else {
-            const next = Selection.findFrom(
-                dir === 'before' ? $from : selection.$to,
-                dir === 'before' ? -1 : 1,
-            );
-            if (!next) return false;
-            tr.setSelection(next);
-        }
-        dispatch?.(tr.scrollIntoView());
-        return true;
-    };
