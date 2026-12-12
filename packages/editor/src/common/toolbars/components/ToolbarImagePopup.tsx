@@ -6,30 +6,30 @@ import {i18n} from 'src/i18n/forms';
 
 import {ImageForm, type ImageFormProps} from '../../forms/ImageForm';
 import {useBooleanState} from '../../react-utils/hooks';
-import type {ToolbarBaseProps} from '../../toolbar';
+import {useToolbarContext} from '../../toolbar';
+import type {ClassNameProps} from '../../utils/classname';
 import {type BatchUploadResult, type FileUploadHandler, batchUploadFiles} from '../../utils/upload';
 
 const placement: PopupPlacement = ['bottom-start', 'top-start', 'bottom-end', 'top-end'];
 
-export type ToolbarImagePopuProps = Omit<ToolbarBaseProps<never>, 'editor'> & {
+export type ToolbarImagePopupProps = ClassNameProps & {
     uploadImages?: FileUploadHandler;
     onSuccessUpload?: (res: BatchUploadResult) => void;
     hide: () => void;
     anchorElement: HTMLElement | null;
 } & Pick<ImageFormProps, 'onSubmit' | 'imageTitle' | 'uploadHint'>;
 
-export const ToolbarImagePopup: React.FC<ToolbarImagePopuProps> = ({
+export const ToolbarImagePopup: React.FC<ToolbarImagePopupProps> = ({
     className,
     anchorElement,
     hide,
     onSubmit,
-    focus,
-    onClick,
     uploadImages,
     onSuccessUpload,
     imageTitle,
     uploadHint,
 }) => {
+    const {focus, onAction} = useToolbarContext();
     const toaster = useToaster();
     const [loading, showLoading, hideLoading] = useBooleanState(false);
 
@@ -75,7 +75,7 @@ export const ToolbarImagePopup: React.FC<ToolbarImagePopuProps> = ({
                     hide();
                     focus();
                     onSubmit(data);
-                    onClick?.('addImage');
+                    onAction('addImage');
                 }}
                 loading={loading}
                 imageTitle={imageTitle}

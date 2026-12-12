@@ -1,7 +1,7 @@
 import {Colors} from 'src/common/colors/const';
 import {i18n} from 'src/i18n/menubar';
 
-import type {ToolbarBaseProps} from '../../toolbar';
+import {useToolbarContext} from '../../toolbar';
 import {cn} from '../../utils/classname';
 import {icons} from '../icons';
 
@@ -17,24 +17,27 @@ import '../../colors/colors.scss';
 const b = cn('toolbar-colors');
 const textColorIcon = icons.textColor;
 
-export type ToolbarColorsProps = Omit<ToolbarBaseProps<never>, 'editor'> &
-    Pick<ToolbarButtonWithPopupMenuProps, 'disablePortal'> & {
-        active?: boolean;
-        enable?: boolean;
-        currentColor?: string | null;
-        withDefault?: boolean;
-        exec(color: string): void;
-    };
+export type ToolbarColorsProps = Pick<
+    ToolbarButtonWithPopupMenuProps,
+    'className' | 'disablePortal' | 'qa'
+> & {
+    active?: boolean;
+    enable?: boolean;
+    currentColor?: string | null;
+    withDefault?: boolean;
+    exec(color: string): void;
+};
 
 export const ToolbarColors: React.FC<ToolbarColorsProps> = (props) => {
+    const {onAction} = useToolbarContext();
     const {t} = i18n.useTranslation();
-    const {exec, onClick, enable, currentColor, withDefault} = props;
+    const {exec, enable, currentColor, withDefault} = props;
     const isDefault = currentColor === undefined;
 
     const onItemClick = (color: string) => () => {
         // do not exec when current color is default and clicked to default item
         if (!(isDefault && color === '')) exec(color);
-        onClick?.('colorify', {color: color === '' ? 'default' : color});
+        onAction('colorify', {color: color === '' ? 'default' : color});
     };
 
     const items = [
@@ -78,11 +81,10 @@ export const ToolbarColors: React.FC<ToolbarColorsProps> = (props) => {
         });
     }
 
+    // FIXME: The color menu still opens in a portal when disablePortal is set.
     return (
         <ToolbarButtonWithPopupMenu
             qa={props.qa}
-            focus={props.focus}
-            onClick={props.onClick}
             className={props.className}
             qaMenu="g-md-toolbar-menu"
             title={t('colorify')}

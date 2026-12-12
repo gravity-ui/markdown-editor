@@ -3,6 +3,7 @@ import {memo} from 'react';
 import {Select, type SelectOptionProps} from '@gravity-ui/uikit';
 import {ListVirtualizer} from '@gravity-ui/uikit/virtualizer';
 
+import {useToolbarContext} from 'src/common/toolbar';
 import {cn} from 'src/common/utils/classname';
 import {i18n} from 'src/i18n/codeblock';
 import {i18n as i18nPlaceholder} from 'src/i18n/placeholder';
@@ -15,12 +16,12 @@ export type CodeLangSelectProps = {
     lang: string;
     selectItems: SelectOptionProps[];
     mapping: Record<string, string>;
-    focus: () => void;
     onChange: (value: string) => void;
 };
 
 export const CodeLangSelect: React.FC<CodeLangSelectProps> = memo<CodeLangSelectProps>(
-    function CodeLangSelect({lang, focus, onChange, selectItems, mapping}) {
+    function CodeLangSelect({lang, onChange, selectItems, mapping}) {
+        const {focus} = useToolbarContext();
         const value = mapping[lang] || lang || PlainTextLang;
 
         const handleClick = (type: string) => {

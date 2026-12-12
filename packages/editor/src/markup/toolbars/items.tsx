@@ -239,6 +239,5 @@ export const paragraphItemMarkup: ToolbarItemMarkup = {
 
 export const colorifyItemMarkup: ToolbarItemMarkup<ToolbarDataType.ReactComponent> = {
     component: MToolbarColors,
-    noRerenderOnUpdate: true, // static state in markup mode
     width: 42,
 };

@@ -1,24 +1,17 @@
 import {useEffect, useState} from 'react';
 
 import isEqual from 'es-toolkit/compat/isEqual';
-import {useLatest} from 'react-use';
 
 import type {ActionStorage} from '#core';
-import {useToolbarContext} from 'src/common/toolbar/context';
+import {type ToolbarContextValue, useToolbarContext} from 'src/common/toolbar';
 import {ToolbarColors, type ToolbarColorsProps} from 'src/common/toolbars/components/ToolbarColors';
-import type {WToolbarBaseProps} from 'src/wysiwyg/toolbars/types';
 
-export type WToolbarColorsProps = WToolbarBaseProps & Pick<ToolbarColorsProps, 'disablePortal'>;
+export type WToolbarColorsProps = Pick<ToolbarColorsProps, 'className' | 'disablePortal'>;
 
-export const WToolbarColors: React.FC<WToolbarColorsProps> = ({
-    disablePortal,
-    className,
-    editor,
-    focus,
-    onClick,
-}) => {
-    const {active, enabled, currentColor} = useColorsState(editor);
+export const WToolbarColors: React.FC<WToolbarColorsProps> = ({disablePortal, className}) => {
+    const {editor, events} = useToolbarContext<ActionStorage>();
     const action = editor.actions.colorify;
+    const {active, enabled, currentColor} = useColorsState(action, events);
 
     return (
         <ToolbarColors
@@ -30,8 +23,6 @@ export const WToolbarColors: React.FC<WToolbarColorsProps> = ({
             }}
             disablePortal={disablePortal}
             className={className}
-            focus={focus}
-            onClick={onClick}
             withDefault
         />
     );
@@ -43,21 +34,17 @@ type ColorsState = {
     currentColor: string | null | undefined;
 };
 
-function useColorsState(editor: ActionStorage): ColorsState {
-    const action = editor.actions.colorify;
-
-    const context = useToolbarContext();
-
+function useColorsState(
+    action: ActionStorage['actions']['colorify'],
+    events: ToolbarContextValue<ActionStorage>['events'],
+): ColorsState {
     const [state, setState] = useState<ColorsState>({
         active: false,
         enabled: true,
         currentColor: '',
     });
-    const stateRef = useLatest(state);
 
     useEffect(() => {
-        if (!context) return undefined;
-
         const onUpdate = () => {
             const newState = {
                 active: action.isActive(),
@@ -65,19 +52,17 @@ function useColorsState(editor: ActionStorage): ColorsState {
                 currentColor: action.meta(),
             };
 
-            if (!isEqual(stateRef.current, newState)) {
-                setState(newState);
-            }
+            setState((currentState) => (isEqual(currentState, newState) ? currentState : newState));
         };
 
         onUpdate();
 
-        context.eventBus.on('update', onUpdate);
+        events.on('update', onUpdate);
 
         return () => {
-            context.eventBus.off('update', onUpdate);
+            events.off('update', onUpdate);
         };
-    }, [action, context, stateRef]);
+    }, [action, events]);
 
     return state;
 }

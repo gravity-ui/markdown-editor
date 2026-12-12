@@ -2,15 +2,16 @@ import {useMemo} from 'react';
 
 import isNumber from 'is-number';
 
+import {useToolbarContext} from 'src/common/toolbar';
 import {
-    type ToolbarImagePopuProps,
     ToolbarImagePopup,
+    type ToolbarImagePopupProps,
 } from 'src/common/toolbars/components/ToolbarImagePopup';
 import {getImageDimensions} from 'src/common/utils/get-image-dimensions';
 import type {UploadSuccessItem} from 'src/common/utils/upload';
 import {IMG_MAX_HEIGHT} from 'src/markup/codemirror/files-upload-plugin/const';
 import {type ImageItem, insertImages} from 'src/markup/commands/inline';
-import type {MToolbarBaseProps} from 'src/markup/toolbars/types';
+import type {CodeEditor} from 'src/markup/editor';
 
 import {useMarkupToolbarContext} from './context';
 
@@ -18,19 +19,17 @@ const noop = (err: unknown) => {
     console.error(err);
 };
 
-export type MToolbarImagePopupProps = MToolbarBaseProps &
-    Pick<ToolbarImagePopuProps, 'anchorElement'> & {
-        hide: () => void;
-    };
+export type MToolbarImagePopupProps = Pick<
+    ToolbarImagePopupProps,
+    'anchorElement' | 'className' | 'hide'
+>;
 
 export const MToolbarImagePopup: React.FC<MToolbarImagePopupProps> = ({
-    focus,
-    onClick,
     hide,
     anchorElement,
-    editor,
     className,
 }) => {
+    const {editor} = useToolbarContext<CodeEditor>();
     const {uploadHandler, needToSetDimensionsForUploadedImages} = useMarkupToolbarContext();
 
     const selectedString = useMemo(() => {
@@ -45,8 +44,6 @@ export const MToolbarImagePopup: React.FC<MToolbarImagePopupProps> = ({
             imageTitle={selectedString}
             hide={hide}
             anchorElement={anchorElement}
-            focus={focus}
-            onClick={onClick}
             className={className}
             onSubmit={({url, name, alt, width, height}) => {
                 insertImages([
