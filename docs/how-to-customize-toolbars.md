@@ -156,23 +156,6 @@ function MyEditor() {
 
 > **Key point:** By providing `toolbarsPreset`, you override the default toolbar configuration. Without it, the editor would use the built-in `'default'` toolbar preset (matching the editor preset name).
 
-### Migrating Toolbar Items to v16
-
-Each `ToolbarDataType` value now matches its key. Keep using `ToolbarDataType.ListButton` from `@gravity-ui/markdown-editor/common/toolbar` as a value. In type annotations, replace `ToolbarItem<ToolbarDataType.ListButton>` with `ToolbarItem<'ListButton'>`. Use `ToolbarItem<ToolbarDataType>` for any item.
-
-Update raw strings in custom presets and saved configurations before loading them. The editor no longer recognizes the old values. Rebuild extensions that include these strings in their output.
-
-| Old value | New value | Old CSS element | New CSS element |
-| --- | --- | --- | --- |
-| `s-button` | `SingleButton` | `__s-button` | `__single-button` |
-| `list-b` | `ListButton` | `__list-b` | `__list-button` |
-| `b-popup` | `ButtonPopup` | `__b-popup` | `__button-popup` |
-| `r-component` | `ReactComponent` | `__r-component` | `__react-component` |
-| `r-node` | `ReactNode` (deprecated) | — | — |
-| `r-node-fn` | `ReactNodeFn` (deprecated) | — | — |
-
-Replace the element suffixes in custom styles and test selectors. The `.g-md-toolbar-group` block name stays the same. Keep the `_id_` modifier and the item ID. For example, `.g-md-toolbar-group__s-button_id_bold` becomes `.g-md-toolbar-group__single-button_id_bold`.
-
 ### Migrating Main and Hidden Toolbars
 
 Version 16 removes the `MarkdownEditorView` props for the main and hidden toolbars. Their content moves to the orders of `toolbarsPreset`:
