@@ -3,7 +3,10 @@ import {createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, assert, beforeEach, describe, expect, it, vi} from 'vitest';
 
+import {EventEmitter} from '../utils/event-emitter';
+
 import {ToolbarListButton} from './ToolbarListButton';
+import {type ToolbarEvents, ToolbarProvider} from './context';
 
 describe('ToolbarListButton', () => {
     let container: HTMLDivElement;
@@ -29,24 +32,29 @@ describe('ToolbarListButton', () => {
         await act(async () =>
             root.render(
                 <Provider lang="en">
-                    <ToolbarListButton
-                        qa="list"
-                        editor={{}}
-                        focus={vi.fn()}
-                        icon={{data: () => null}}
-                        title="List"
-                        alwaysActive
-                        data={[
-                            {
-                                id: 'item',
-                                title: 'Item',
-                                icon: {data: () => null},
-                                exec,
-                                isActive: () => false,
-                                isEnable: () => enabled,
-                            },
-                        ]}
-                    />
+                    <ToolbarProvider
+                        editor={null}
+                        events={new EventEmitter<ToolbarEvents>()}
+                        focus={() => {}}
+                    >
+                        <ToolbarListButton
+                            qa="list"
+                            editor={null}
+                            icon={{data: () => null}}
+                            title="List"
+                            alwaysActive
+                            data={[
+                                {
+                                    id: 'item',
+                                    title: 'Item',
+                                    icon: {data: () => null},
+                                    exec,
+                                    isActive: () => false,
+                                    isEnable: () => enabled,
+                                },
+                            ]}
+                        />
+                    </ToolbarProvider>
                 </Provider>,
             ),
         );

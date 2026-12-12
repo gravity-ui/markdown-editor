@@ -14,6 +14,7 @@ import {cn} from '../utils/classname';
 
 import {PreviewTooltip} from './PreviewTooltip';
 import {ToolbarButtonView} from './ToolbarButton';
+import {useToolbarContext} from './context';
 import {useActionsState} from './hooks';
 import {ToolbarLabels, renderToolbarLabel} from './labels';
 import type {
@@ -38,8 +39,6 @@ export type ToolbarListButtonProps<E> = ToolbarBaseProps<E> &
 export function ToolbarListButton<E>({
     className,
     editor,
-    focus,
-    onClick,
     icon,
     title,
     withArrow,
@@ -54,6 +53,7 @@ export function ToolbarListButton<E>({
     disableTooltip,
 }: ToolbarListButtonProps<E>) {
     const {t} = i18n.useTranslation();
+    const {focus, onAction} = useToolbarContext();
     const [anchorElement, setAnchorElement] = useElementState();
     const [open, , hide, toggleOpen] = useBooleanState(false);
     const [popupItem, setPopupItem] = useState<ToolbarButtonPopupData<E>>();
@@ -102,7 +102,7 @@ export function ToolbarListButton<E>({
                 setPopupItem(undefined);
                 focus();
                 exec(editor);
-                onClick?.(id);
+                onAction(id);
             }
         };
 
@@ -209,8 +209,6 @@ export function ToolbarListButton<E>({
                 ? popupItem.renderPopup({
                       ...popupItem,
                       editor,
-                      focus,
-                      onClick,
                       anchorElement,
                       hide: () => setPopupItem(undefined),
                   })

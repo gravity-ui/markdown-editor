@@ -1,4 +1,4 @@
-import {useCallback, useMemo} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 
 import {
     ListOl as LineNumbersIcon,
@@ -6,20 +6,21 @@ import {
     ArrowUturnCwLeft as WrappingIcon,
 } from '@gravity-ui/icons';
 import {ClipboardButton, type SelectOptionProps} from '@gravity-ui/uikit';
-import {useLatest} from 'react-use';
 
 import type {Node} from '#pm/model';
 import type {EditorView} from '#pm/view';
 import {typedMemo} from 'src/common/react-utils/memo';
 import {
     Toolbar,
+    type ToolbarBaseProps,
     type ToolbarData,
     ToolbarDataType,
+    type ToolbarEvents,
     type ToolbarGroupItemData,
 } from 'src/common/toolbar';
-import {ToolbarWrapToContext} from 'src/common/toolbar/ToolbarRerender';
 import {toolbarLabel} from 'src/common/toolbar/labels';
 import {cn} from 'src/common/utils/classname';
+import {EventEmitter} from 'src/common/utils/event-emitter';
 import {isTruthy} from 'src/common/utils/truthy';
 import {i18n} from 'src/i18n/codeblock';
 import {removeNode} from 'src/wysiwyg/utils/remove-node';
@@ -27,11 +28,15 @@ import {removeNode} from 'src/wysiwyg/utils/remove-node';
 import {CodeBlockNodeAttr} from '../../CodeBlockSpecs';
 import {isNodeHasLineWrapping} from '../plugins/codeBlockLineWrappingPlugin';
 
-import {CodeLangSelect} from './CodeLangSelect';
+import {CodeLangSelect, type CodeLangSelectProps} from './CodeLangSelect';
 import {isLineNumbersVisible, toggleLineNumbers, toggleLineWrapping} from './utils';
 
 const bToolbar = cn('code-block-toolbar');
 const ToolbarMemoized = typedMemo(Toolbar);
+
+type CodeToolbarProps = ToolbarBaseProps<EditorView>;
+type LanguageItemProps = {options?: CodeLangSelectProps};
+type CopyItemProps = {copyText?: () => string};
 
 export type CodeBlockToolbarProps = {
     node: Node;
@@ -54,37 +59,51 @@ export function CodeBlockToolbar({
     showLineNumbers,
     rerenderTooltip,
 }: CodeBlockToolbarProps) {
-    const posRef = useLatest(pos);
-    const nodeRef = useLatest(node);
+    const codeBlock = useRef({node, pos});
+    const lang: string = node.attrs[CodeBlockNodeAttr.Lang];
+    const hasLineWrapping = showCodeWrapping && isNodeHasLineWrapping(editorView.state, pos);
+    const [toolbarEvents] = useState(() => new EventEmitter<ToolbarEvents>());
+
+    useLayoutEffect(() => {
+        codeBlock.current = {node, pos};
+    }, [node, pos]);
+
+    useEffect(() => {
+        toolbarEvents.emit('update', null);
+    }, [toolbarEvents, node, pos, hasLineWrapping]);
 
     const onFocus = useCallback(() => {
         editorView.focus();
     }, [editorView]);
+    const onLangChange = useCallback(
+        (value: string) => {
+            editorView.dispatch(
+                editorView.state.tr.setNodeAttribute(
+                    codeBlock.current.pos,
+                    CodeBlockNodeAttr.Lang,
+                    value,
+                ),
+            );
+        },
+        [editorView],
+    );
 
     const toolbarData = useMemo<ToolbarData<EditorView>>(() => {
-        const copyText = () => nodeRef.current.textContent;
-        const focus = () => editorView.focus();
-        const onLangChange = (value: string) => {
-            editorView.dispatch(
-                editorView.state.tr.setNodeAttribute(posRef.current, CodeBlockNodeAttr.Lang, value),
-            );
-        };
-
         return [
             [
                 langItems.length > 0 &&
                     ({
                         id: 'code-block-type',
                         type: ToolbarDataType.ReactComponent,
-                        component: () => (
-                            <CodeLangSelect
-                                focus={focus}
-                                onChange={onLangChange}
-                                lang={nodeRef.current.attrs[CodeBlockNodeAttr.Lang]}
-                                selectItems={langItems}
-                                mapping={mapping}
-                            />
-                        ),
+                        component: LanguageItem,
+                        props: {
+                            options: {
+                                lang,
+                                selectItems: langItems,
+                                mapping,
+                                onChange: onLangChange,
+                            },
+                        } satisfies LanguageItemProps,
                         width: 28,
                     } satisfies ToolbarGroupItemData<EditorView>),
                 showCodeWrapping &&
@@ -93,16 +112,16 @@ export function CodeBlockToolbar({
                         icon: {data: WrappingIcon},
                         title: toolbarLabel(i18n, 'code_wrapping'),
                         type: ToolbarDataType.SingleButton,
-                        isActive: (view) => isNodeHasLineWrapping(view.state, posRef.current),
+                        isActive: (view) =>
+                            isNodeHasLineWrapping(view.state, codeBlock.current.pos),
                         isEnable: () => true,
                         exec: (view) => {
                             toggleLineWrapping({
-                                pos: posRef.current,
-                                node: nodeRef.current,
+                                ...codeBlock.current,
                                 state: view.state,
                                 dispatch: view.dispatch,
                             });
-                            // forcing rerender because editor's toolbar isn't updated when the decorations change
+                            // The tooltip does not rerender when only decorations change.
                             rerenderTooltip?.();
                         },
                     } satisfies ToolbarGroupItemData<EditorView>),
@@ -112,12 +131,11 @@ export function CodeBlockToolbar({
                         icon: {data: LineNumbersIcon},
                         title: toolbarLabel(i18n, 'show_line_numbers'),
                         type: ToolbarDataType.SingleButton,
-                        isActive: () => isLineNumbersVisible(nodeRef.current),
+                        isActive: () => isLineNumbersVisible(codeBlock.current.node),
                         isEnable: () => true,
                         exec: (view) => {
                             toggleLineNumbers({
-                                pos: posRef.current,
-                                node: nodeRef.current,
+                                ...codeBlock.current,
                                 state: view.state,
                                 dispatch: view.dispatch,
                             });
@@ -125,10 +143,12 @@ export function CodeBlockToolbar({
                     } satisfies ToolbarGroupItemData<EditorView>),
                 {
                     id: 'code-block-copy',
-                    type: ToolbarDataType.ReactNodeFn,
+                    type: ToolbarDataType.ReactComponent,
                     width: 28,
-                    content: () => <ClipboardButton text={copyText} />,
-                    noRerenderOnUpdate: true,
+                    component: CopyItem,
+                    props: {
+                        copyText: () => codeBlock.current.node.textContent,
+                    } satisfies CopyItemProps,
                 } satisfies ToolbarGroupItemData<EditorView>,
             ].filter(isTruthy),
             [
@@ -142,8 +162,7 @@ export function CodeBlockToolbar({
                     isEnable: () => true,
                     exec: (view) =>
                         removeNode({
-                            pos: posRef.current,
-                            node: nodeRef.current,
+                            ...codeBlock.current,
                             tr: view.state.tr,
                             dispatch: view.dispatch,
                         }),
@@ -151,24 +170,30 @@ export function CodeBlockToolbar({
             ],
         ];
     }, [
-        editorView,
+        lang,
         langItems,
         mapping,
-        nodeRef,
-        posRef,
+        onLangChange,
         rerenderTooltip,
         showCodeWrapping,
         showLineNumbers,
     ]);
 
     return (
-        <ToolbarWrapToContext editor={editorView}>
-            <ToolbarMemoized
-                editor={editorView}
-                focus={onFocus}
-                className={bToolbar()}
-                data={toolbarData}
-            />
-        </ToolbarWrapToContext>
+        <ToolbarMemoized
+            editor={editorView}
+            events={toolbarEvents}
+            focus={onFocus}
+            className={bToolbar()}
+            data={toolbarData}
+        />
     );
+}
+
+function LanguageItem({options}: CodeToolbarProps & LanguageItemProps) {
+    return options ? <CodeLangSelect {...options} /> : null;
+}
+
+function CopyItem({copyText}: CodeToolbarProps & CopyItemProps) {
+    return <ClipboardButton text={copyText ?? ''} />;
 }

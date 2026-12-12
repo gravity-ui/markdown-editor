@@ -2,7 +2,12 @@ import type {ComponentProps, DependencyList, Ref} from 'react';
 
 import type * as Public from '../../src';
 import type {ToolbarItemView} from '../../src/bundle/toolbars';
-import type {ToolbarDataType, ToolbarIconData} from '../../src/common/toolbar';
+import type {
+    ToolbarBaseProps,
+    ToolbarDataType,
+    ToolbarIconData,
+    ToolbarProps,
+} from '../../src/common/toolbar';
 
 export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEditor) {
     const hook: (
@@ -287,4 +292,21 @@ export function shouldLimitToolbarThemesToSupportedButtons(
         orders: {},
     };
     return preset;
+}
+
+export function shouldConfigureToolbarActionsAtTheRoot<E>(
+    props: ToolbarProps<E>,
+    control: ToolbarBaseProps<E>,
+) {
+    const focus: () => void = props.focus;
+    const editor: E = control.editor;
+    props.onAction?.('colorify', {color: 'red'});
+
+    // @ts-expect-error The toolbar callback is onAction.
+    const onClick = props.onClick;
+    // @ts-expect-error Custom controls read focus from the toolbar hook.
+    const controlFocus = control.focus;
+    // @ts-expect-error Custom controls read onAction from the toolbar hook.
+    const onAction = control.onAction;
+    return {editor, focus, onClick, controlFocus, onAction};
 }

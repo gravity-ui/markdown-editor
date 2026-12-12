@@ -1,4 +1,4 @@
-import {type ComponentProps, useCallback, useLayoutEffect, useMemo, useRef} from 'react';
+import {useCallback, useLayoutEffect, useRef, useState} from 'react';
 
 import type {QAProps} from '@gravity-ui/uikit';
 
@@ -10,8 +10,8 @@ import {
     type FlexToolbarProps,
     type ToolbarData,
     type ToolbarDisplay,
+    type ToolbarEvents,
     type ToolbarItemData,
-    ToolbarProvider,
 } from 'src/common/toolbar';
 import type {ClassNameProps} from 'src/common/utils/classname';
 import {EventEmitter} from 'src/common/utils/event-emitter';
@@ -23,8 +23,6 @@ import {stickyCn} from './sticky';
 import type {MarkdownEditorMode} from './types';
 
 const MemoizedFlexibleToolbar = typedMemo(FlexToolbar);
-
-type ToolbarProviderValue = NonNullable<ComponentProps<typeof ToolbarProvider>['value']>;
 
 export type ToolbarViewProps<T> = ClassNameProps &
     QAProps & {
@@ -58,19 +56,11 @@ export function ToolbarView<T>({
     const mobile = editor.mobile;
     const {t} = i18n.useTranslation();
     const dotsTitle = useCallback(() => t('more_action'), [t]);
+    const [toolbarEvents] = useState(() => new EventEmitter<ToolbarEvents>());
 
-    const clickHandle = useCallback<NonNullable<FlexToolbarProps<T>['onClick']>>(
+    const handleAction = useCallback<NonNullable<FlexToolbarProps<T>['onAction']>>(
         (id, attrs) => editor.emit('toolbar-action', {id, attrs, editorMode}),
         [editor, editorMode],
-    );
-
-    const toolbarProviderValue = useMemo(
-        () =>
-            ({
-                editor: toolbarEditor,
-                eventBus: new EventEmitter<{update: null}>(),
-            }) satisfies ToolbarProviderValue,
-        [toolbarEditor],
     );
 
     const handleFocus = useCallback(() => {
@@ -79,14 +69,14 @@ export function ToolbarView<T>({
 
     useLayoutEffect(() => {
         const onRerender = () => {
-            toolbarProviderValue.eventBus.emit('update', null);
+            toolbarEvents.emit('update', null);
         };
 
         editor.on('rerender-toolbar', onRerender);
         return () => {
             editor.off('rerender-toolbar', onRerender);
         };
-    }, [editor, toolbarProviderValue]);
+    }, [editor, toolbarEvents]);
 
     return (
         <div
@@ -102,20 +92,19 @@ export function ToolbarView<T>({
             )}
             data-layout={LAYOUT.STICKY_TOOLBAR}
         >
-            <ToolbarProvider value={toolbarProviderValue}>
-                <MemoizedFlexibleToolbar
-                    data={toolbarConfig}
-                    hiddenActions={hiddenActionsConfig}
-                    editor={toolbarEditor}
-                    focus={handleFocus}
-                    dotsTitle={dotsTitle}
-                    onClick={clickHandle}
-                    display={toolbarDisplay}
-                    disableTooltip={mobile}
-                    disableHotkey={mobile}
-                    disablePreview={mobile}
-                />
-            </ToolbarProvider>
+            <MemoizedFlexibleToolbar
+                data={toolbarConfig}
+                hiddenActions={hiddenActionsConfig}
+                editor={toolbarEditor}
+                events={toolbarEvents}
+                focus={handleFocus}
+                dotsTitle={dotsTitle}
+                onAction={handleAction}
+                display={toolbarDisplay}
+                disableTooltip={mobile}
+                disableHotkey={mobile}
+                disablePreview={mobile}
+            />
             {children}
         </div>
     );

@@ -5,7 +5,8 @@ import type {EditorView} from 'prosemirror-view';
 import type {Logger} from 'src/common/logger';
 import type {RendererItem} from 'src/common/react-renderer';
 import {ErrorLoggerBoundary} from 'src/common/react-utils/ErrorBoundary';
-import type {ToolbarData} from 'src/common/toolbar';
+import type {ToolbarData, ToolbarEvents} from 'src/common/toolbar';
+import {EventEmitter} from 'src/common/utils/event-emitter';
 
 import type {ActionStorage} from '../../../core';
 import {getReactRendererFromState} from '../ReactRenderer';
@@ -25,8 +26,10 @@ export type TooltipViewParams = {
 export class TooltipView {
     #isTooltipOpen = false;
 
-    private readonly logger: Logger.ILogger;
     private readonly actions: ActionStorage;
+    private readonly logger: Logger.ILogger;
+    private readonly toolbarEvents = new EventEmitter<ToolbarEvents>();
+    private toolbarRevision = 0;
     private toolbarData: ToolbarData<ActionStorage> = [];
     private readonly placement: PopupPlacement;
     private readonly onPopupOpenChange: PopupProps['onOpenChange'];
@@ -37,8 +40,8 @@ export class TooltipView {
     private _tooltipRenderItem: RendererItem | null = null;
 
     constructor(actions: ActionStorage, logger: Logger.ILogger, params: TooltipViewParams) {
-        this.logger = logger;
         this.actions = actions;
+        this.logger = logger;
 
         const {flip, placement = 'bottom', onPopupOpenChange} = params;
         this.placement = flip ? placement : [placement];
@@ -55,6 +58,7 @@ export class TooltipView {
         this.#isTooltipOpen = true;
         this.visible = true;
         this.anchor ??= this.createVirtualElement(view);
+        this.toolbarRevision += 1;
         this.renderPopup();
     }
 
@@ -76,7 +80,7 @@ export class TooltipView {
     }
 
     private readonly handleFocus = () => this.view.focus();
-    private readonly handleClick = (id: string) => {
+    private readonly handleAction = (id: string) => {
         this.logger.action({source: 'context-menu', action: id});
     };
 
@@ -92,10 +96,12 @@ export class TooltipView {
                 return (
                     <ErrorLoggerBoundary>
                         <TextSelectionTooltip
-                            toolbarData={this.toolbarData}
+                            data={this.toolbarData}
                             editor={this.actions}
+                            events={this.toolbarEvents}
+                            toolbarRevision={this.toolbarRevision}
                             focus={this.handleFocus}
-                            onClick={this.handleClick}
+                            onAction={this.handleAction}
                             popupPlacement={this.placement}
                             popupAnchor={this.anchor}
                             popupOnOpenChange={this.onPopupOpenChange}

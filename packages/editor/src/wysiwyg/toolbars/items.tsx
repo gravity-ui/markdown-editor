@@ -214,6 +214,5 @@ export const paragraphItemWisywig: ToolbarItemWysiwyg = {
 
 export const colorifyItemWysiwyg: ToolbarItemWysiwyg<ToolbarDataType.ReactComponent> = {
     component: WToolbarColors,
-    noRerenderOnUpdate: true, // WToolbarColors uses toolbar context to update its own state
     width: 42,
 };
