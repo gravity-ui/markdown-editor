@@ -107,7 +107,8 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
         if (!builder.hasNodeSpec(buttonNodeName)) return {group, toDOM: () => ['div', attrs]};
         return {
             group,
-            content: `${buttonNodeName}{0,${bannerButtonLimit}}`,
+            content: `text* (${buttonNodeName} text*){0,${bannerButtonLimit}}`,
+            commandMenu: false,
             isolating: true,
             marks: '',
             parseDOM: [{tag: `div.${bannerActionsClassName}`}],
