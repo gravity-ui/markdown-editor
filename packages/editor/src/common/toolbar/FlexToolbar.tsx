@@ -91,9 +91,8 @@ export function FlexToolbar<E>({events, focus, onAction, ...props}: FlexToolbarP
                             className={b('dots')}
                             alwaysActive={true}
                             disableTooltip={disableTooltip}
-                            // FIXME: Overflow items swap the hotkey and preview flags.
-                            disableHotkey={disablePreview}
-                            disablePreview={disableHotkey}
+                            disableHotkey={disableHotkey}
+                            disablePreview={disablePreview}
                         />
                     )}
                 </div>
