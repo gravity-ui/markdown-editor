@@ -36,10 +36,10 @@
     "test:e2e:ui": "nx playwright:docker:ui @markdown-editor/demo",
     "test:e2e:report": "nx playwright:docker:report @markdown-editor/demo",
     "lint": "run-p -cs lint:*",
-    "lint:js": "eslint './**/*.{js,jsx,mjs,ts,tsx}'",
+    "lint:js": "eslint './**/*.{js,jsx,mjs,ts,tsx,mts,cts}'",
     "lint:styles": "stylelint './**/*.{css,scss}'",
     "lint:prettier": "prettier --check './**/*.{js,jsx,mjs,ts,tsx,css,scss}'",
-    "lint:js:fix": "eslint --fix './**/*.{js,jsx,mjs,ts,tsx}'",
+    "lint:js:fix": "eslint --fix './**/*.{js,jsx,mjs,ts,tsx,mts,cts}'",
     "lint:styles:fix": "stylelint --fix './**/*.{css,scss}'",
     "lint:prettier:fix": "prettier --write './**/*.{js,jsx,mjs,ts,tsx,css,scss}'",
     "fix:lint": "run-s -c lint:*:fix"
@@ -62,7 +62,7 @@
       "stylelint --fix",
       "prettier --write"
     ],
-    "*.{js,jsx,ts,tsx}": [
+    "*.{js,jsx,ts,tsx,mts,cts}": [
       "eslint --cache --fix --quiet",
       "prettier --write"
     ],

@@ -24,7 +24,7 @@ export default defineConfig(
         },
     },
     {
-        files: ['**/*.ts', '**/*.tsx'],
+        files: ['**/*.{ts,tsx,mts,cts}'],
         rules: {
             'no-restricted-syntax': [
                 'error',
@@ -35,6 +35,11 @@ export default defineConfig(
                 },
             ],
             '@typescript-eslint/no-redeclare': 'off',
+        },
+    },
+    {
+        files: ['**/*.ts', '**/*.tsx'],
+        rules: {
             '@typescript-eslint/no-import-type-side-effects': 'error',
 
             '@typescript-eslint/array-type': 'error',

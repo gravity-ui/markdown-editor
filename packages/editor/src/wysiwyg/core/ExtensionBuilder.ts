@@ -106,7 +106,7 @@ export class ExtensionBuilder {
     }
 
     /* eslint-disable @typescript-eslint/member-ordering */
-    static readonly Priority = Priority;
+    static readonly Priority: typeof Priority & Readonly<Record<number, string>> = Priority;
     readonly Priority = ExtensionBuilder.Priority;
     /* eslint-enable @typescript-eslint/member-ordering */
 
