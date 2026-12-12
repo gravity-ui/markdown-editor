@@ -63,27 +63,31 @@ export const bannerContentPlugin = () =>
                         description ??= pos + offset + child.nodeSize;
                     });
                 }
+                let at = tr.mapping.map(pos);
                 if (parent?.type.name === bannerNodeName && !parts.includes(node.type.name)) {
                     const target = blocks.includes(node.type.name) ? description : after;
                     if (target === undefined) return false;
-                    tr.delete(tr.mapping.map(pos), tr.mapping.map(pos + node.nodeSize));
-                    tr.insert(tr.mapping.map(target), node);
-                    return false;
-                }
-                if (parent?.type.name !== bannerContentTokenName) return true;
+                    tr.delete(at, at + node.nodeSize);
+                    at = tr.mapping.map(target);
+                    tr.insert(at, node);
+                    if (target === after) return false;
+                } else if (parent?.type.name !== bannerContentTokenName || pos >= after)
+                    return true;
                 if (typeof node.attrs[foldedAttr] === 'boolean') {
-                    tr.setNodeAttribute(tr.mapping.map(pos), foldedAttr, null);
+                    tr.setNodeAttribute(at, foldedAttr, null);
                 }
                 const inline: Node[] = [];
-                node.forEach((child, offset) => {
-                    const start = tr.mapping.map(pos + 1 + offset);
+                let start = at + 1;
+                node.forEach((child) => {
                     const end = start + child.nodeSize;
                     child.marks
                         .filter((mark) => !formats.includes(mark.type.name))
                         .forEach((mark) => tr.removeMark(start, end, mark));
-                    if (child.isText || breaks.includes(child.type.name)) return;
-                    tr.delete(start, end);
-                    inline.push(child);
+                    if (child.isText || breaks.includes(child.type.name)) start = end;
+                    else {
+                        tr.delete(start, end);
+                        inline.push(child);
+                    }
                 });
                 if (inline.length) {
                     const paragraph = node.type.schema.nodes[BaseNode.Paragraph];
