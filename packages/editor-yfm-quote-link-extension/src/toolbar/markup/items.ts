@@ -1,4 +1,3 @@
-import type {ToolbarDataType} from '@gravity-ui/markdown-editor/common/toolbar';
 import type {ToolbarItem, ToolbarItemMarkup} from '@gravity-ui/markdown-editor/markup/toolbars';
 
 import {insertBlockquoteLink} from '../../markup/commands/insertBlockquoteLink';
@@ -10,10 +9,7 @@ export const quoteLinkItemMarkup: ToolbarItemMarkup = {
     isEnable: () => true,
 };
 
-export const toolbarQuoteLinkItem: Omit<
-    ToolbarItem<typeof ToolbarDataType.SingleButton>,
-    'wysiwyg'
-> = {
+export const toolbarQuoteLinkItem: Omit<ToolbarItem, 'wysiwyg'> = {
     view: quoteLinkItemView,
     markup: quoteLinkItemMarkup,
 };

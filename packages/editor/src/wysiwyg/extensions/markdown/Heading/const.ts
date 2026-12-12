@@ -1,3 +1,5 @@
+import type {ValueOf} from 'src/common/utils/helpers';
+
 export {headingNodeName, headingLevelAttr} from './HeadingSpecs';
 
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
@@ -11,4 +13,4 @@ export const HeadingAction = {
     ToH6: 'toH6',
 } as const;
 
-export type HeadingAction = (typeof HeadingAction)[keyof typeof HeadingAction];
+export type HeadingAction = ValueOf<typeof HeadingAction>;

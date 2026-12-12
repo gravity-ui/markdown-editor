@@ -1,6 +1,7 @@
 import type {TagParseRule} from 'prosemirror-model';
 
 import type {ExtensionAuto} from '#core';
+import type {ValueOf} from 'src/common/utils/helpers';
 import {nodeTypeFactory} from 'src/wysiwyg/utils/schema';
 
 export const BreakNodeName = {
@@ -8,7 +9,7 @@ export const BreakNodeName = {
     SoftBreak: 'soft_break',
 } as const;
 
-export type BreakNodeName = (typeof BreakNodeName)[keyof typeof BreakNodeName];
+export type BreakNodeName = ValueOf<typeof BreakNodeName>;
 
 export const hbType = nodeTypeFactory(BreakNodeName.HardBreak);
 export const sbType = nodeTypeFactory(BreakNodeName.SoftBreak);

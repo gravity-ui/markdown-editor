@@ -1,5 +1,6 @@
 import type {ExtensionAuto} from '#core';
 import type {NodeSpec} from '#pm/model';
+import type {ValueOf} from 'src/common/utils/helpers';
 import {isEmptyString} from 'src/wysiwyg/utils/nodes';
 import {nodeTypeFactory} from 'src/wysiwyg/utils/schema';
 
@@ -9,7 +10,7 @@ export const BaseNode = {
     Paragraph: 'paragraph',
 } as const;
 
-export type BaseNode = (typeof BaseNode)[keyof typeof BaseNode];
+export type BaseNode = ValueOf<typeof BaseNode>;
 
 const paragraphLineNumberAttr = 'data-line';
 

@@ -1,3 +1,5 @@
+import type {ValueOf} from 'src/common/utils/helpers';
+
 export {ListNode} from './ListsSpecs';
 
 export const ListAction = {
@@ -7,4 +9,4 @@ export const ListAction = {
     LiftListItem: 'liftListItem',
 } as const;
 
-export type ListAction = (typeof ListAction)[keyof typeof ListAction];
+export type ListAction = ValueOf<typeof ListAction>;

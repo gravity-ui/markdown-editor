@@ -1,3 +1,5 @@
+import type {ValueOf} from '../utils/helpers';
+
 export {ActionName} from 'src/common/toolbars/action-names';
 
 export const ListName = {
@@ -6,7 +8,7 @@ export const ListName = {
     lists: 'lists',
 } as const;
 
-export type ListName = (typeof ListName)[keyof typeof ListName];
+export type ListName = ValueOf<typeof ListName>;
 
 export const ToolbarName = {
     markupHidden: 'markupHidden',
@@ -17,4 +19,4 @@ export const ToolbarName = {
     wysiwygSlash: 'wysiwygSlash',
 } as const;
 
-export type ToolbarName = (typeof ToolbarName)[keyof typeof ToolbarName];
+export type ToolbarName = ValueOf<typeof ToolbarName>;

@@ -1,10 +1,12 @@
+import type {ValueOf} from 'src/common/utils/helpers';
+
 export const ListNode = {
     ListItem: 'list_item',
     BulletList: 'bullet_list',
     OrderedList: 'ordered_list',
 } as const;
 
-export type ListNode = (typeof ListNode)[keyof typeof ListNode];
+export type ListNode = ValueOf<typeof ListNode>;
 
 export const ListsAttr = {
     Tight: 'tight',
@@ -14,7 +16,7 @@ export const ListsAttr = {
     Line: 'data-line',
 } as const;
 
-export type ListsAttr = (typeof ListsAttr)[keyof typeof ListsAttr];
+export type ListsAttr = ValueOf<typeof ListsAttr>;
 
 export const Markup = {
     bullet: {

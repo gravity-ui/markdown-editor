@@ -1,3 +1,5 @@
+import type {ValueOf} from 'src/common/utils/helpers';
+
 export const TableNode = {
     Table: 'table',
     Head: 'thead',
@@ -7,14 +9,14 @@ export const TableNode = {
     DataCell: 'td',
 } as const;
 
-export type TableNode = (typeof TableNode)[keyof typeof TableNode];
+export type TableNode = ValueOf<typeof TableNode>;
 
 export const TableAttrs = {
     CellAlign: 'cell-align',
     Line: 'data-line',
 } as const;
 
-export type TableAttrs = (typeof TableAttrs)[keyof typeof TableAttrs];
+export type TableAttrs = ValueOf<typeof TableAttrs>;
 
 export const CellAlign = {
     Left: 'left',
@@ -22,4 +24,4 @@ export const CellAlign = {
     Right: 'right',
 } as const;
 
-export type CellAlign = (typeof CellAlign)[keyof typeof CellAlign];
+export type CellAlign = ValueOf<typeof CellAlign>;

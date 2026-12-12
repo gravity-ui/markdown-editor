@@ -1,3 +1,5 @@
+import type {ValueOf} from 'src/common/utils/helpers';
+
 export const YfmTableDecorationTypeKey = '__yfm-table-deco-type';
 export const YfmTableDecorationUniqKey = '__yfm-table-deco-uniq-key';
 
@@ -18,5 +20,4 @@ export const YfmTableDecorationType = {
     ActivateDangerColumnCells: 'cell--danger-column',
 } as const;
 
-export type YfmTableDecorationType =
-    (typeof YfmTableDecorationType)[keyof typeof YfmTableDecorationType];
+export type YfmTableDecorationType = ValueOf<typeof YfmTableDecorationType>;

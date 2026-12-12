@@ -80,7 +80,7 @@ export type ToolbarItemWysiwyg<T extends ToolbarDataType = typeof ToolbarDataTyp
 export type ToolbarItemMarkup<T extends ToolbarDataType = typeof ToolbarDataType.SingleButton> =
     ToolbarItemEditor<T, CodeEditor>;
 
-export type ToolbarItem<T extends ToolbarDataType> = {
+export type ToolbarItem<T extends ToolbarDataType = typeof ToolbarDataType.SingleButton> = {
     view: ToolbarItemView<T>;
     wysiwyg?: ToolbarItemWysiwyg<T>;
     markup?: ToolbarItemMarkup<T>;

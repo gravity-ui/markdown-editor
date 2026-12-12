@@ -34,7 +34,7 @@ type AddPmKeymapCallback = (deps: ExtensionDeps) => Keymap;
 type AddPmInputRulesCallback = (deps: ExtensionDeps) => InputRulesConfig;
 type AddActionCallback = (deps: ExtensionDeps) => ActionSpec;
 
-const priorities = {
+const Priority = {
     Highest: 1_000_000,
     VeryHigh: 100_000,
     High: 10_000,
@@ -42,17 +42,6 @@ const priorities = {
     Low: 100,
     VeryLow: 10,
     Lowest: 0,
-} as const;
-
-const Priority = {
-    ...priorities,
-    [priorities.Highest]: 'Highest',
-    [priorities.VeryHigh]: 'VeryHigh',
-    [priorities.High]: 'High',
-    [priorities.Medium]: 'Medium',
-    [priorities.Low]: 'Low',
-    [priorities.VeryLow]: 'VeryLow',
-    [priorities.Lowest]: 'Lowest',
 } as const;
 
 const DEFAULT_PRIORITY: number = Priority.Medium;
@@ -106,7 +95,7 @@ export class ExtensionBuilder {
     }
 
     /* eslint-disable @typescript-eslint/member-ordering */
-    static readonly Priority: typeof Priority & Readonly<Record<number, string>> = Priority;
+    static readonly Priority = Priority;
     readonly Priority = ExtensionBuilder.Priority;
     /* eslint-enable @typescript-eslint/member-ordering */
 

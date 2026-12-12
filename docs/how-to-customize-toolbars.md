@@ -59,7 +59,7 @@ See the [combined toolbar presets](../packages/editor/src/bundle/toolbars/preset
 
 The presets, the toolbar items and the `ActionName` and `ToolbarName` constants are exported from `@gravity-ui/markdown-editor/toolbars`, starting with version 15.48.0.
 
-For a toolbar item type, use `ToolbarItem<typeof ToolbarDataType.SingleButton>`. In the item itself, set `type: ToolbarDataType.SingleButton`.
+Use `ToolbarItem` for a single button. You can omit `view.type` because it defaults to `ToolbarDataType.SingleButton`. For a list button, use `ToolbarItem<typeof ToolbarDataType.ListButton>` and set `view.type` to `ToolbarDataType.ListButton`.
 
 Pass a combined preset to `MarkdownEditorView` to configure the toolbars for both modes. Each mode also exports its toolbar items and their order by preset name. Import `wysiwygToolbarsPresets` from `@gravity-ui/markdown-editor/wysiwyg/toolbars` or `markupToolbarsPresets` from `@gravity-ui/markdown-editor/markup/toolbars`.
 

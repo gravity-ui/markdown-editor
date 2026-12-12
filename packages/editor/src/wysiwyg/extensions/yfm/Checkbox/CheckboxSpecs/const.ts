@@ -1,4 +1,5 @@
 import {cn} from 'src/common/utils/classname';
+import type {ValueOf} from 'src/common/utils/helpers';
 
 import {nodeTypeFactory} from '../../../../utils/schema';
 
@@ -8,7 +9,7 @@ export const CheckboxNode = {
     Label: 'checkbox_label',
 } as const;
 
-export type CheckboxNode = (typeof CheckboxNode)[keyof typeof CheckboxNode];
+export type CheckboxNode = ValueOf<typeof CheckboxNode>;
 
 export const CheckboxAttr = {
     Class: 'class',

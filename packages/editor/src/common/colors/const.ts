@@ -1,3 +1,5 @@
+import type {ValueOf} from '../utils/helpers';
+
 export const Colors = {
     Gray: 'gray',
     Yellow: 'yellow',
@@ -8,4 +10,4 @@ export const Colors = {
     Violet: 'violet',
 } as const;
 
-export type Colors = (typeof Colors)[keyof typeof Colors];
+export type Colors = ValueOf<typeof Colors>;

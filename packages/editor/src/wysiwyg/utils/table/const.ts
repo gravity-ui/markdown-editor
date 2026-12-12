@@ -1,3 +1,5 @@
+import type {ValueOf} from 'src/common/utils/helpers';
+
 export const TableRole = {
     Table: 'table',
     Body: 'tableBody',
@@ -5,4 +7,4 @@ export const TableRole = {
     Cell: 'tableCell',
 } as const;
 
-export type TableRole = (typeof TableRole)[keyof typeof TableRole];
+export type TableRole = ValueOf<typeof TableRole>;

@@ -1,4 +1,3 @@
-import type {ToolbarDataType} from '@gravity-ui/markdown-editor/common/toolbar';
 import type {ToolbarItemWysiwyg} from '@gravity-ui/markdown-editor/toolbars';
 import type {ToolbarItem} from '@gravity-ui/markdown-editor/wysiwyg/toolbars';
 
@@ -10,10 +9,7 @@ export const yfmHtmlBlockItemWysiwyg: ToolbarItemWysiwyg = {
     isEnable: (e) => e.actions.createYfmHtmlBlock.isEnable(),
 };
 
-export const toolbarYfmHtmlBlockItem: Omit<
-    ToolbarItem<typeof ToolbarDataType.SingleButton>,
-    'markup'
-> = {
+export const toolbarYfmHtmlBlockItem: Omit<ToolbarItem, 'markup'> = {
     view: yfmHtmlBlockItemView,
     wysiwyg: yfmHtmlBlockItemWysiwyg,
 };

@@ -1,3 +1,5 @@
+import type {ValueOf} from 'src/common/utils/helpers';
+
 export const TabsNode = {
     // tabs panel is common for tabs and radio tabs
     TabPanel: 'yfm_tab_panel',
@@ -12,7 +14,7 @@ export const TabsNode = {
     RadioTabLabel: 'yfm_radio_tab_label',
 } as const;
 
-export type TabsNode = (typeof TabsNode)[keyof typeof TabsNode];
+export type TabsNode = ValueOf<typeof TabsNode>;
 
 export const TabsAttrs = {
     class: 'class',
@@ -20,14 +22,14 @@ export const TabsAttrs = {
     dataDiplodocVariant: 'data-diplodoc-variant',
 } as const;
 
-export type TabsAttrs = (typeof TabsAttrs)[keyof typeof TabsAttrs];
+export type TabsAttrs = ValueOf<typeof TabsAttrs>;
 
 export const TabsListAttrs = {
     class: 'class',
     role: 'role',
 } as const;
 
-export type TabsListAttrs = (typeof TabsListAttrs)[keyof typeof TabsListAttrs];
+export type TabsListAttrs = ValueOf<typeof TabsListAttrs>;
 
 export const TabAttrs = {
     id: 'id',
@@ -42,7 +44,7 @@ export const TabAttrs = {
     dataDiplodocVerticalTab: 'data-diplodoc-vertical-tab',
 } as const;
 
-export type TabAttrs = (typeof TabAttrs)[keyof typeof TabAttrs];
+export type TabAttrs = ValueOf<typeof TabAttrs>;
 
 export const TabPanelAttrs = {
     id: 'id',
@@ -52,4 +54,4 @@ export const TabPanelAttrs = {
     ariaLabelledby: 'aria-labelledby',
 } as const;
 
-export type TabPanelAttrs = (typeof TabPanelAttrs)[keyof typeof TabPanelAttrs];
+export type TabPanelAttrs = ValueOf<typeof TabPanelAttrs>;

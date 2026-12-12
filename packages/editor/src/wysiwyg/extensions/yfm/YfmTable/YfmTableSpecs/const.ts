@@ -1,3 +1,5 @@
+import type {ValueOf} from 'src/common/utils/helpers';
+
 export const YfmTableNode = {
     Table: 'yfm_table',
     Body: 'yfm_tbody',
@@ -5,7 +7,7 @@ export const YfmTableNode = {
     Cell: 'yfm_td',
 } as const;
 
-export type YfmTableNode = (typeof YfmTableNode)[keyof typeof YfmTableNode];
+export type YfmTableNode = ValueOf<typeof YfmTableNode>;
 
 export const YfmTableAttr = {
     Colspan: 'colspan',
@@ -21,7 +23,7 @@ export const YfmTableAttr = {
     HeaderRows: 'data-header-rows',
 } as const;
 
-export type YfmTableAttr = (typeof YfmTableAttr)[keyof typeof YfmTableAttr];
+export type YfmTableAttr = ValueOf<typeof YfmTableAttr>;
 
 export const DEFAULT_CELL_PLACEHOLDER = 'Table cell';
 export const CELL_HORIZONTAL_ALIGNMENTS = ['start', 'center', 'end'] as const;

@@ -1,3 +1,5 @@
+import type {ValueOf} from 'src/common/utils/helpers';
+
 export const videoNodeName = 'video';
 
 export const VideoAttr = {
@@ -5,4 +7,4 @@ export const VideoAttr = {
     VideoID: 'videoid',
 } as const;
 
-export type VideoAttr = (typeof VideoAttr)[keyof typeof VideoAttr];
+export type VideoAttr = ValueOf<typeof VideoAttr>;

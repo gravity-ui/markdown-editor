@@ -1,3 +1,4 @@
+import type {ValueOf} from 'src/common/utils/helpers';
 import {nodeTypeFactory} from 'src/wysiwyg/utils/schema';
 
 export const CutNode = {
@@ -6,7 +7,7 @@ export const CutNode = {
     CutContent: 'yfm_cut_content',
 } as const;
 
-export type CutNode = (typeof CutNode)[keyof typeof CutNode];
+export type CutNode = ValueOf<typeof CutNode>;
 
 export const CutAttr = {
     Class: 'class',
@@ -14,7 +15,7 @@ export const CutAttr = {
     Markup: 'data-markup',
 } as const;
 
-export type CutAttr = (typeof CutAttr)[keyof typeof CutAttr];
+export type CutAttr = ValueOf<typeof CutAttr>;
 
 export const cutType = nodeTypeFactory(CutNode.Cut);
 export const cutTitleType = nodeTypeFactory(CutNode.CutTitle);

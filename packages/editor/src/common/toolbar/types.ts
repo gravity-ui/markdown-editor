@@ -1,6 +1,7 @@
 import type {HotkeyProps, IconProps, QAProps} from '@gravity-ui/uikit';
 
 import type {ClassNameProps} from '../utils/classname';
+import type {ValueOf} from '../utils/helpers';
 
 export type ToolbarBaseProps<E> = ClassNameProps &
     QAProps & {
@@ -57,7 +58,7 @@ export const ToolbarDataType = {
     ReactComponent: 'r-component',
 } as const;
 
-export type ToolbarDataType = (typeof ToolbarDataType)[keyof typeof ToolbarDataType];
+export type ToolbarDataType = ValueOf<typeof ToolbarDataType>;
 
 export type ToolbarGroupItemData<E> =
     | ToolbarSingleItemData<E>

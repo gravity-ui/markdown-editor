@@ -1,3 +1,5 @@
+import type {ValueOf} from '../utils/helpers';
+
 export const ModKey = {
     Mod: 'mod',
     Alt: 'alt',
@@ -9,14 +11,10 @@ export const ModKey = {
     Tab: 'tab',
 } as const;
 
-export type ModKey = (typeof ModKey)[keyof typeof ModKey];
-
 export const Key = {
     Enter: 'Enter',
     Esc: 'Escape',
 } as const;
-
-export type Key = (typeof Key)[keyof typeof Key];
 
 export const Action = {
     __debug: '__debug__',
@@ -58,4 +56,4 @@ export const Action = {
     Note: 'note',
 } as const;
 
-export type Action = (typeof Action)[keyof typeof Action];
+export type Action = ValueOf<typeof Action>;

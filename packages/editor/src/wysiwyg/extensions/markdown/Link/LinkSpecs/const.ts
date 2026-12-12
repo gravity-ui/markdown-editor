@@ -1,3 +1,4 @@
+import type {ValueOf} from 'src/common/utils/helpers';
 import {markTypeFactory} from 'src/wysiwyg/utils/schema';
 
 export const linkMarkName = 'link';
@@ -15,4 +16,4 @@ export const LinkAttr = {
     RawLink: 'raw-link',
 } as const;
 
-export type LinkAttr = (typeof LinkAttr)[keyof typeof LinkAttr];
+export type LinkAttr = ValueOf<typeof LinkAttr>;

@@ -46,7 +46,9 @@ export function shouldAcceptEditorNodesAndSchemas(node: Node, schema: Schema) {
 }
 
 export function shouldExposeTheAttributeNames() {
-    const cite: typeof QuoteLinkAttr.Cite = QuoteLinkAttr.Cite;
+    const cite: 'cite' = QuoteLinkAttr.Cite;
     const content: QuoteLinkAttr = 'data-content';
-    return {cite, content};
+    // @ts-expect-error Only attribute values are valid.
+    const invalid: QuoteLinkAttr = 'Cite';
+    return {cite, content, invalid};
 }

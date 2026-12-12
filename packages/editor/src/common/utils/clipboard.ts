@@ -1,3 +1,5 @@
+import type {ValueOf} from './helpers';
+
 /** Сontains all data formats known to us */
 export const DataTransferType = {
     Text: 'text/plain',
@@ -10,7 +12,7 @@ export const DataTransferType = {
     Files: 'Files',
 } as const;
 
-export type DataTransferType = (typeof DataTransferType)[keyof typeof DataTransferType];
+export type DataTransferType = ValueOf<typeof DataTransferType>;
 
 export function isIosSafariShare({types}: DataTransfer): boolean {
     // if link is copied from ios safari share button,
