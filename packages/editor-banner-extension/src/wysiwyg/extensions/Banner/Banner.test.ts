@@ -330,10 +330,10 @@ describe('Banner extension', () => {
         expect(serializer.serialize(doc)).toBe(markup);
     });
 
-    it('should preserve all banner directives after a visual edit', () => {
+    it.each(['1', 'text'])('should preserve a title of size %s after a visual edit', (size) => {
         const markup = [
             ':::banner{height="s" width="m"}',
-            '::banner-title[Portal]{size="1" color="blue"}',
+            `::banner-title[Portal]{size="${size}" color="blue"}`,
             ':::banner-content\n\nFirst **paragraph**\n\nSecond paragraph\n\n:::',
             '::banner-image[Team](/team.png "Our team")',
             ':::',
@@ -348,7 +348,7 @@ describe('Banner extension', () => {
         container.append(
             DOMSerializer.fromSchema(schema).serializeFragment(editor.state.doc.content),
         );
-        expect(container.querySelector('h1.g-md-banner-title-plugin')?.textContent).toBe(
+        expect(container.querySelector('.g-md-banner-title-plugin')?.textContent).toBe(
             'Portal [A]',
         );
         expect(DOMParser.fromSchema(schema).parse(container).eq(editor.state.doc)).toBe(true);
