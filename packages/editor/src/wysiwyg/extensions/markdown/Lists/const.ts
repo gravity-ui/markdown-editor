@@ -1,8 +1,10 @@
 export {ListNode} from './ListsSpecs';
 
-export enum ListAction {
-    ToBulletList = 'toBulletList',
-    ToOrderedList = 'toOrderedList',
-    SinkListItem = 'sinkListItem',
-    LiftListItem = 'liftListItem',
-}
+export const ListAction = {
+    ToBulletList: 'toBulletList',
+    ToOrderedList: 'toOrderedList',
+    SinkListItem: 'sinkListItem',
+    LiftListItem: 'liftListItem',
+} as const;
+
+export type ListAction = (typeof ListAction)[keyof typeof ListAction];

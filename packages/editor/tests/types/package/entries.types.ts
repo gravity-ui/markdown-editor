@@ -16,7 +16,7 @@ import type {
 } from '@gravity-ui/markdown-editor';
 import type {EditorView} from '@gravity-ui/markdown-editor/cm/view';
 import type {CommonEditor} from '@gravity-ui/markdown-editor/common';
-import type {ToolbarData} from '@gravity-ui/markdown-editor/common/toolbar';
+import {type ToolbarData, ToolbarTooltipDelay} from '@gravity-ui/markdown-editor/common/toolbar';
 import {type CodeEditor, MarkupEditor} from '@gravity-ui/markdown-editor/markup';
 import type {MToolbarData} from '@gravity-ui/markdown-editor/markup/toolbars';
 import type {NodeSpec, Schema} from '@gravity-ui/markdown-editor/pm/model';
@@ -98,4 +98,10 @@ export function shouldAcceptModeToolbarItems(markup: MToolbarData, wysiwyg: WToo
     const combined: ToolbarsPreset = full;
     const props: Pick<MarkdownEditorViewProps, 'toolbarsPreset'> = {toolbarsPreset: combined};
     return {markupItems, wysiwygItems, props};
+}
+
+export function shouldLookUpNumericConstantNames(builder: ExtensionBuilder, value: number) {
+    const delay: string | undefined = ToolbarTooltipDelay[value];
+    const priority: string | undefined = builder.Priority[value];
+    return {delay, priority};
 }

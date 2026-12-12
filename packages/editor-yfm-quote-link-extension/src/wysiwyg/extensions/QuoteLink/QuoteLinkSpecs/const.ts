@@ -5,7 +5,9 @@ export const quoteLinkNodeName = 'yfm_quote-link';
 export const quoteLinkType: (schema: Schema) => NodeType = nodeTypeFactory(quoteLinkNodeName);
 export const isQuoteLinkNode = (node: Node) => node.type.name === quoteLinkNodeName;
 
-export enum QuoteLinkAttr {
-    Cite = 'cite',
-    DataContent = 'data-content',
-}
+export const QuoteLinkAttr = {
+    Cite: 'cite',
+    DataContent: 'data-content',
+} as const;
+
+export type QuoteLinkAttr = (typeof QuoteLinkAttr)[keyof typeof QuoteLinkAttr];

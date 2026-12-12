@@ -196,7 +196,7 @@ export const liftListItemWysiwyg: ToolbarItemWysiwyg = {
     isEnable: (e) => e.actions.liftListItem.isEnable(),
 };
 
-export const textContextItemWisywig: ToolbarItemWysiwyg<ToolbarDataType.ReactComponent> = {
+export const textContextItemWisywig: ToolbarItemWysiwyg<typeof ToolbarDataType.ReactComponent> = {
     component: WToolbarTextSelect,
     width: 0,
     condition: ({selection: {$from, $to}, schema}) => {
@@ -212,7 +212,7 @@ export const paragraphItemWisywig: ToolbarItemWysiwyg = {
     isEnable: (e) => e.actions.toParagraph.isEnable(),
 };
 
-export const colorifyItemWysiwyg: ToolbarItemWysiwyg<ToolbarDataType.ReactComponent> = {
+export const colorifyItemWysiwyg: ToolbarItemWysiwyg<typeof ToolbarDataType.ReactComponent> = {
     component: WToolbarColors,
     noRerenderOnUpdate: true, // WToolbarColors uses toolbar context to update its own state
     width: 42,

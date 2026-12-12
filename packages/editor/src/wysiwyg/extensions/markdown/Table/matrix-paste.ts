@@ -100,7 +100,8 @@ function matrixFromMarkdownRows(rows: Node[], schema: Schema, source: Slice): Ma
             const cell = row.maybeChild(left);
             if (
                 cell &&
-                ![TableNode.HeaderCell, TableNode.DataCell].includes(cell.type.name as TableNode)
+                cell.type.name !== TableNode.HeaderCell &&
+                cell.type.name !== TableNode.DataCell
             )
                 return 'invalid';
             const type =

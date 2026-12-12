@@ -11,7 +11,7 @@ export const toggleHeadingFoldingItemWysiwyg: ToolbarItemWysiwyg = {
 };
 
 export const toolbarFoldingHeadingItem: Omit<
-    ToolbarItem<ToolbarDataType.SingleButton>,
+    ToolbarItem<typeof ToolbarDataType.SingleButton>,
     'markup'
 > = {
     view: toggleHeadingFoldingItemView,

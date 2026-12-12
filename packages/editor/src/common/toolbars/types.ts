@@ -14,7 +14,7 @@ export interface ToolbarList {
     items: ToolbarItemId[];
 }
 
-type ThemedButton = ToolbarDataType.SingleButton | ToolbarDataType.ButtonPopup;
+type ThemedButton = typeof ToolbarDataType.SingleButton | typeof ToolbarDataType.ButtonPopup;
 type ToolbarItemTheme<T extends ToolbarDataType> =
     | {type?: ToolbarDataType; theme?: never}
     | (T extends ThemedButton ? {type?: ThemedButton; theme?: 'normal' | 'danger'} : never);
@@ -22,7 +22,7 @@ type ToolbarItemTheme<T extends ToolbarDataType> =
 /**
  * The default value for the `type` property is `ToolbarDataType.SingleButton`.
  */
-export type ToolbarItemView<T extends ToolbarDataType = ToolbarDataType.SingleButton> = {
+export type ToolbarItemView<T extends ToolbarDataType = typeof ToolbarDataType.SingleButton> = {
     className?: string;
     qa?: string;
     hint?: string | (() => string);
@@ -30,13 +30,13 @@ export type ToolbarItemView<T extends ToolbarDataType = ToolbarDataType.SingleBu
     doNotActivateList?: boolean;
     /** Alternative search terms for the slash toolbar. */
     aliases?: string[];
-} & (T extends ToolbarDataType.SingleButton
+} & (T extends typeof ToolbarDataType.SingleButton
     ? {
           icon: ToolbarIconData;
           title: string | (() => string);
           preview?: React.ReactNode;
       }
-    : T extends ToolbarDataType.ListButton
+    : T extends typeof ToolbarDataType.ListButton
       ? {
             withArrow?: boolean;
             icon: ToolbarIconData;
@@ -57,7 +57,7 @@ export interface EditorActions<E> {
 type ToolbarItemEditor<T, E> = Partial<EditorActions<E>> & {
     hintWhenDisabled?: boolean | string | (() => string);
     condition?: ((state: EditorState) => void) | 'enabled';
-} & (T extends ToolbarDataType.ButtonPopup
+} & (T extends typeof ToolbarDataType.ButtonPopup
         ? {
               renderPopup: (
                   props: ToolbarBaseProps<E> & {
@@ -66,7 +66,7 @@ type ToolbarItemEditor<T, E> = Partial<EditorActions<E>> & {
                   },
               ) => React.ReactNode;
           }
-        : T extends ToolbarDataType.ReactComponent
+        : T extends typeof ToolbarDataType.ReactComponent
           ? {
                 width: number;
                 noRerenderOnUpdate?: boolean;
@@ -75,9 +75,9 @@ type ToolbarItemEditor<T, E> = Partial<EditorActions<E>> & {
             }
           : {});
 
-export type ToolbarItemWysiwyg<T extends ToolbarDataType = ToolbarDataType.SingleButton> =
+export type ToolbarItemWysiwyg<T extends ToolbarDataType = typeof ToolbarDataType.SingleButton> =
     ToolbarItemEditor<T, ActionStorage>;
-export type ToolbarItemMarkup<T extends ToolbarDataType = ToolbarDataType.SingleButton> =
+export type ToolbarItemMarkup<T extends ToolbarDataType = typeof ToolbarDataType.SingleButton> =
     ToolbarItemEditor<T, CodeEditor>;
 
 export type ToolbarItem<T extends ToolbarDataType> = {

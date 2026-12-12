@@ -10,7 +10,10 @@ export const yfmHtmlBlockItemWysiwyg: ToolbarItemWysiwyg = {
     isEnable: (e) => e.actions.createYfmHtmlBlock.isEnable(),
 };
 
-export const toolbarYfmHtmlBlockItem: Omit<ToolbarItem<ToolbarDataType.SingleButton>, 'markup'> = {
+export const toolbarYfmHtmlBlockItem: Omit<
+    ToolbarItem<typeof ToolbarDataType.SingleButton>,
+    'markup'
+> = {
     view: yfmHtmlBlockItemView,
     wysiwyg: yfmHtmlBlockItemWysiwyg,
 };

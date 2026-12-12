@@ -1,17 +1,18 @@
 import type {NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model';
 import {entityIdAttr, nodeTypeFactory} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
-export enum YfmHtmlBlockAttrs {
-    // @ts-expect-error error TS18055
-    EntityId = entityIdAttr,
-    class = 'class',
-    frameborder = 'frameborder',
+export const YfmHtmlBlockAttrs = {
+    EntityId: entityIdAttr,
+    class: 'class',
+    frameborder: 'frameborder',
     // MAJOR: remove before next major
     /** @deprecated This is no longer used. Removed in next major version */
-    newCreated = 'newCreated',
-    srcdoc = 'srcdoc',
-    style = 'style',
-}
+    newCreated: 'newCreated',
+    srcdoc: 'srcdoc',
+    style: 'style',
+} as const;
+
+export type YfmHtmlBlockAttrs = (typeof YfmHtmlBlockAttrs)[keyof typeof YfmHtmlBlockAttrs];
 
 export const yfmHtmlBlockNodeName = 'yfm_html_block';
 export const yfmHtmlBlockNodeType: (schema: Schema) => NodeType =

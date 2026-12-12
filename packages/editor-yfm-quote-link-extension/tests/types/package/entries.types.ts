@@ -45,8 +45,8 @@ export function shouldAcceptEditorNodesAndSchemas(node: Node, schema: Schema) {
     return {type, matches};
 }
 
-export function shouldPreserveTheAttributeEnum() {
-    const cite: QuoteLinkAttr.Cite = QuoteLinkAttr.Cite;
-    const content: QuoteLinkAttr = QuoteLinkAttr.DataContent;
+export function shouldExposeTheAttributeNames() {
+    const cite: typeof QuoteLinkAttr.Cite = QuoteLinkAttr.Cite;
+    const content: QuoteLinkAttr = 'data-content';
     return {cite, content};
 }
