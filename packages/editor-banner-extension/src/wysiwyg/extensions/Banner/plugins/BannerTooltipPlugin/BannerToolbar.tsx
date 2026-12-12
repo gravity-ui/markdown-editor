@@ -36,11 +36,11 @@ import {
 } from '../../commands';
 import type {BannerOptions} from '../../index';
 import {bannerParts} from '../../parts';
+import {bannerSessionOf} from '../bannerSessionPlugin';
 
 import type {BackgroundControls} from './Settings/BackgroundField';
 import {BannerSettings} from './Settings/BannerSettings';
 import type {LayoutControls, PartsControls} from './Settings/SettingsFields';
-import {bannerSessionOf} from './utils';
 
 import './BannerToolbar.scss';
 
@@ -80,17 +80,16 @@ export function BannerToolbar({
 
     const run = (command: Command) => command(view.state, view.dispatch, view);
     const uploadImage = fileUploadHandler && imageUploader(fileUploadHandler, parser);
-    const session = bannerSessionOf(block);
     const parts: PartsControls = {
-        value: bannerParts(node, session.buttons),
-        onPartChange: (part, enabled) => run(toggleBannerPart(pos, part, enabled, session)),
+        value: bannerParts(node, bannerSessionOf(view.state, pos)?.buttons),
+        onPartChange: (part, enabled) => run(toggleBannerPart(pos, part, enabled)),
         onButtonChange: buttonNodeType(view.state.schema)
-            ? (index, enabled) => run(toggleBannerButton(pos, index, enabled, session))
+            ? (index, enabled) => run(toggleBannerButton(pos, index, enabled))
             : undefined,
     };
     const layout: LayoutControls = {
         value: bannerLayout(node.attrs),
-        onChange: (name, value) => run(setBannerLayout(pos, name, value, session)),
+        onChange: (name, value) => run(setBannerLayout(pos, name, value)),
     };
     const background: BackgroundControls = {
         value: bannerBackground(node.attrs),

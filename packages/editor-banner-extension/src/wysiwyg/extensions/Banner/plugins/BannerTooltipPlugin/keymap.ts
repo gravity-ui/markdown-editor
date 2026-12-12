@@ -15,10 +15,10 @@ import {
     leaveSelectedBannerPart,
     removeBannerBackward,
 } from '../../commands';
+import {editBannerSession} from '../bannerSessionPlugin';
 
 import {bannerTitleToolbars} from './BannerTitleToolbar';
 import {bannerToolbars} from './BannerToolbar';
-import {bannerSessionOf} from './utils';
 
 const focusToolbar =
     (last: boolean): Command =>
@@ -33,7 +33,7 @@ const focusToolbar =
     };
 
 /** An image removed with a key is not kept: its switch then adds an empty image. */
-const removeBannerImage: Command = (state, dispatch, view) => {
+const removeBannerImage: Command = (state, dispatch) => {
     const {selection} = state;
     if (
         !(selection instanceof NodeSelection) ||
@@ -43,9 +43,9 @@ const removeBannerImage: Command = (state, dispatch, view) => {
         return false;
     }
     if (dispatch) {
-        const banner = view?.nodeDOM(selection.$from.before());
-        if (banner instanceof HTMLElement) bannerSessionOf(banner).removed.delete('image');
-        dispatch(state.tr.deleteSelection().scrollIntoView());
+        const tr = state.tr;
+        editBannerSession(state, tr, selection.$from.before()).removed.delete('image');
+        dispatch(tr.deleteSelection().scrollIntoView());
     }
     return true;
 };
