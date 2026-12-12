@@ -49,6 +49,7 @@ type BannerTitleColorProps = {
 
 export function BannerTitleToolbar({view, actions, node, pos}: BannerTitleToolbarProps) {
     const [toolbarEvents] = useState(() => new EventEmitter<ToolbarEvents>());
+    const {t} = i18n.useTranslation();
     const {color, size} = node.attrs as BannerTitle;
 
     const setToolbar = (element: HTMLDivElement | null) => {
@@ -69,7 +70,7 @@ export function BannerTitleToolbar({view, actions, node, pos}: BannerTitleToolba
     const sizes = bannerTitleSizes.map<WToolbarItemData>((headingSize) => ({
         id: `banner-title-size-${headingSize}`,
         icon: {data: headingIcons[headingSize - 1]},
-        title: i18n('heading-size', {size: headingSize}),
+        title: t('heading-size', {size: headingSize}),
         isActive: () => headingSize === size,
         isEnable: () => true,
         exec: () => setTitleAttr('size', headingSize),
@@ -102,7 +103,7 @@ export function BannerTitleToolbar({view, actions, node, pos}: BannerTitleToolba
             ref={setToolbar}
             className={b()}
             role="toolbar"
-            aria-label={i18n('heading')}
+            aria-label={t('heading')}
             data-qa="g-md-toolbar-banner-title"
         >
             <Toolbar editor={actions} data={data} events={toolbarEvents} focus={focusEditor} />
