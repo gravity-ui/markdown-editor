@@ -78,6 +78,8 @@ import {configure} from '@gravity-ui/uikit';
 configure({lang: 'ru'});
 ```
 
+The editor and the application must use the same UIKit instance. [Migrating translations to v16](docs/migrate-i18n-to-v16.md).
+
 Use the editor namespace when registering an extension dictionary.
 
 ```ts

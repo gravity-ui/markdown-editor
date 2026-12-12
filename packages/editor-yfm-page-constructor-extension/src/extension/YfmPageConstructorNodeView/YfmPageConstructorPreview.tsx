@@ -10,18 +10,24 @@ import {
 } from '@gravity-ui/page-constructor';
 import type {ContentTransformerProps} from '@gravity-ui/page-constructor/server';
 import {contentTransformer} from '@gravity-ui/page-constructor/server';
-import {Flex, Text, useThemeType} from '@gravity-ui/uikit';
+import {Flex, Text, useLang, useThemeType} from '@gravity-ui/uikit';
 import {ErrorBoundary} from 'react-error-boundary';
 
 const b = cn('yfm-page-constructor');
 
-export type TransformerOptions = false | ContentTransformerProps['options'];
+type Options = ContentTransformerProps['options'];
+export type TransformerOptions = false | (Omit<Options, 'lang'> & {lang?: Options['lang']});
 
 export const YfmPageConstructorPreview: React.FC<{
     text: string;
     transformerOptions: TransformerOptions;
 }> = ({text = '', transformerOptions}) => {
     const theme = useThemeType();
+    const {lang, fallbackLang} = useLang();
+    const locale =
+        [transformerOptions === false ? undefined : transformerOptions.lang, lang, fallbackLang]
+            .map((value) => value?.split('-')[0].toLowerCase())
+            .find((value) => value === 'en' || value === 'ru') ?? 'en';
     const loadResult = useMemo(() => loadPageContent(text), [text]);
 
     const pageContent = useMemo<PageContent | undefined>(() => {
@@ -35,10 +41,10 @@ export const YfmPageConstructorPreview: React.FC<{
             ...loadResult.content,
             ...contentTransformer({
                 content: loadResult.content,
-                options: transformerOptions,
+                options: {...transformerOptions, lang: locale},
             }),
         };
-    }, [loadResult, transformerOptions]);
+    }, [loadResult, transformerOptions, locale]);
 
     if (!loadResult.success) {
         return (
@@ -62,9 +68,7 @@ export const YfmPageConstructorPreview: React.FC<{
                 <PageConstructorProvider
                     ssrConfig={{isServer: false}}
                     projectSettings={{disableCompress: true}}
-                    locale={{
-                        lang: transformerOptions === false ? undefined : transformerOptions?.lang,
-                    }}
+                    locale={{lang: locale}}
                     theme={theme as Theme}
                 >
                     <PageConstructorContent content={pageContent} />

@@ -1,8 +1,8 @@
-import type {ChangeSpec} from '@codemirror/state';
+import {type ChangeSpec, EditorState, StateField} from '@codemirror/state';
 import {
     Decoration,
     type DecorationSet,
-    type EditorView,
+    EditorView,
     type PluginValue,
     ViewPlugin,
     type ViewUpdate,
@@ -25,16 +25,16 @@ import {getTransferFiles, isImageFile, uniqueId} from './utils';
 import {renderWidget} from './widget';
 
 class FileUploadWidget extends WidgetType {
-    readonly selfId: string;
-
-    private presenter?: FileUploadPresenter;
+    readonly selfId = uniqueId('__file_widget_id');
+    readonly file: File;
+    presenter?: FileUploadPresenter;
 
     private renderer: RendererItem | null = null;
     private props: object = {};
 
-    constructor(id: string) {
+    constructor(file: File) {
         super();
-        this.selfId = id;
+        this.file = file;
     }
 
     toDOM(view: EditorView): HTMLElement {
@@ -55,12 +55,7 @@ class FileUploadWidget extends WidgetType {
     destroy(dom: HTMLElement): void {
         super.destroy(dom);
         this.renderer?.remove();
-        this.presenter?.cancel();
-        this.presenter = undefined;
-    }
-
-    setPresenter(presenter: FileUploadPresenter) {
-        this.presenter = presenter;
+        this.renderer = null;
     }
 
     render(props: object) {
@@ -79,12 +74,14 @@ class FileUploadPresenter {
     readonly widget: FileUploadWidget;
 
     private readonly file: File;
-    private readonly view: EditorView;
+    private view: EditorView;
+    private result?: FileUploadResult;
+    private markup?: Promise<string>;
     private readonly uploader: FileUploadHandler;
     private readonly needDimensionsForImages: boolean;
     private readonly enableNewImageSizeCalculation: boolean;
 
-    private state: 'initial' | 'uploading' | 'success' | 'error' | 'canceled' = 'initial';
+    private state: 'initial' | 'uploading' | 'success' | 'error' = 'initial';
 
     constructor(params: {
         file: File;
@@ -100,12 +97,13 @@ class FileUploadPresenter {
         this.uploader = params.uploader;
         this.needDimensionsForImages = params.needDimensionsForImages;
         this.enableNewImageSizeCalculation = params.enableNewImageSizeCalculation;
-        this.widget.setPresenter(this);
         this.run();
     }
 
-    cancel() {
-        this.state = 'canceled';
+    attach(view: EditorView) {
+        if (this.view === view) return;
+        this.view = view;
+        if (this.result) queueMicrotask(() => this.insertIfReady());
     }
 
     private run() {
@@ -119,28 +117,30 @@ class FileUploadPresenter {
     }
 
     private onUploadSuccess = (res: FileUploadResult) => {
-        if (this.state === 'canceled') return;
         this.state = 'success';
         this.widget.render({
             status: 'success',
             fileName: this.file.name,
             fileType: isImageFile(this.file) ? 'image' : 'file',
         });
-        setTimeout(async () => {
-            const markup = await this.formatFileMarkup(res);
-            if (this.state === 'canceled') return;
-
-            this.view.dispatch({
-                effects: RemoveUploadWidgetEffect.of({
-                    id: this.widget.selfId,
-                    markup,
-                }),
-            });
+        setTimeout(() => {
+            this.result = res;
+            return this.insertIfReady();
         }, SUCCESS_UPLOAD_REMOVE_TIMEOUT);
     };
 
+    private async insertIfReady() {
+        if (!this.result || !hasUpload(this.view, this.widget)) return;
+        this.markup ??= this.formatFileMarkup(this.result);
+        const markup = await this.markup;
+        if (hasUpload(this.view, this.widget)) {
+            this.view.dispatch({
+                effects: RemoveUploadWidgetEffect.of({id: this.widget.selfId, markup}),
+            });
+        }
+    }
+
     private onUploadError = (err: unknown) => {
-        if (this.state === 'canceled') return;
         this.state = 'error';
         this.widget.render({
             status: 'error',
@@ -176,69 +176,85 @@ class FileUploadPresenter {
     }
 }
 
-export const FilesUploadPlugin = ViewPlugin.fromClass(
-    class implements PluginValue {
-        decos: DecorationSet = Decoration.none;
-        readonly view: EditorView;
-
-        constructor(view: EditorView) {
-            this.view = view;
-        }
-
-        update(update: ViewUpdate): void {
-            this.decos = this.decos.map(update.changes);
-            const uploadFacet = this.view.state.facet(FileUploadHandlerFacet);
-
-            const changes: ChangeSpec[] = [];
-
-            for (const tr of update.transactions) {
-                for (const eff of tr.effects) {
-                    if (eff.is(AddUploadWidgetEffect)) {
-                        this.decos = this.decos.update({
-                            add: Array.from(eff.value.files).map((file, index) => {
-                                const {widget} = new FileUploadPresenter({
-                                    file,
-                                    view: this.view,
-                                    uploader: uploadFacet.fn,
-                                    needDimensionsForImages: Boolean(
-                                        uploadFacet.imageWithDimensions,
-                                    ),
-                                    enableNewImageSizeCalculation: Boolean(
-                                        uploadFacet.enableNewImageSizeCalculation,
-                                    ),
-                                    widget: new FileUploadWidget(uniqueId('__file_widget_id')),
-                                });
-                                return Decoration.widget({
-                                    widget,
-                                    side: 1,
-                                    __file_widget_id: widget.selfId,
-                                }).range(eff.value.pos + index);
-                            }),
-                        });
-                    }
-                    if (eff.is(RemoveUploadWidgetEffect)) {
-                        this.decos = this.decos.update({
-                            filter: (from, to, deco) => {
-                                if (deco.spec.__file_widget_id !== eff.value.id) return true;
-                                if (eff.value.markup) {
-                                    changes.push({from, to, insert: eff.value.markup});
-                                }
-                                return false;
-                            },
-                        });
-                    }
-                }
-            }
-
-            if (changes.length) {
-                setTimeout(() => {
-                    this.view.dispatch({changes});
+// Keep upload positions and widgets when CodeMirror rebuilds its view for a new language.
+const uploadWidgets = StateField.define<DecorationSet>({
+    create: () => Decoration.none,
+    update(previous, tr) {
+        let widgets = previous.map(tr.changes);
+        for (const effect of tr.effects) {
+            if (effect.is(AddUploadWidgetEffect)) {
+                widgets = widgets.update({
+                    add: Array.from(effect.value.files, (file, index) => {
+                        const widget = new FileUploadWidget(file);
+                        return Decoration.widget({
+                            widget,
+                            side: 1,
+                            __file_widget_id: widget.selfId,
+                        }).range(effect.value.pos + index);
+                    }),
+                });
+            } else if (effect.is(RemoveUploadWidgetEffect)) {
+                widgets = widgets.update({
+                    filter: (_from, _to, deco) => deco.spec.__file_widget_id !== effect.value.id,
                 });
             }
         }
+        return widgets;
+    },
+    provide: (field) => [
+        EditorView.decorations.from(field),
+        EditorState.transactionFilter.of((tr) => {
+            const changes: ChangeSpec[] = [];
+            for (const effect of tr.effects) {
+                if (!effect.is(RemoveUploadWidgetEffect) || !effect.value.markup) continue;
+                const widgets = tr.startState.field(field).map(tr.changes);
+                for (let cursor = widgets.iter(); cursor.value; cursor.next()) {
+                    if (cursor.value.spec.__file_widget_id === effect.value.id) {
+                        changes.push({
+                            from: cursor.from,
+                            to: cursor.to,
+                            insert: effect.value.markup,
+                        });
+                        break;
+                    }
+                }
+            }
+            return changes.length ? [tr, {changes, sequential: true}] : tr;
+        }),
+    ],
+});
+
+export const FilesUploadPlugin = ViewPlugin.fromClass(
+    class implements PluginValue {
+        active = true;
+
+        readonly view: EditorView;
+
+        get decos() {
+            return this.view.state.field(uploadWidgets);
+        }
+
+        constructor(view: EditorView) {
+            this.view = view;
+            startUploads(view);
+        }
+
+        update(update: ViewUpdate) {
+            if (
+                update.transactions.some((tr) =>
+                    tr.effects.some((e) => e.is(AddUploadWidgetEffect)),
+                )
+            ) {
+                startUploads(this.view);
+            }
+        }
+
+        destroy() {
+            this.active = false;
+        }
     },
     {
-        decorations: (v) => v.decos,
+        provide: () => uploadWidgets,
         eventHandlers: {
             paste(event, view) {
                 if (!event.clipboardData) return false;
@@ -288,3 +304,32 @@ export const FilesUploadPlugin = ViewPlugin.fromClass(
         },
     },
 );
+
+function startUploads(view: EditorView) {
+    const widgets = view.state.field(uploadWidgets);
+    const config = view.state.facet(FileUploadHandlerFacet);
+    for (let cursor = widgets.iter(); cursor.value; cursor.next()) {
+        const widget: FileUploadWidget = cursor.value.spec.widget;
+        if (widget.presenter) {
+            widget.presenter.attach(view);
+            continue;
+        }
+        widget.presenter = new FileUploadPresenter({
+            widget,
+            file: widget.file,
+            view,
+            uploader: config.fn,
+            needDimensionsForImages: Boolean(config.imageWithDimensions),
+            enableNewImageSizeCalculation: Boolean(config.enableNewImageSizeCalculation),
+        });
+    }
+}
+
+function hasUpload(view: EditorView, widget: FileUploadWidget) {
+    if (!view.plugin(FilesUploadPlugin)?.active) return false;
+    const widgets = view.state.field(uploadWidgets);
+    for (let cursor = widgets.iter(); cursor.value; cursor.next()) {
+        if (cursor.value.spec.widget === widget) return true;
+    }
+    return false;
+}
