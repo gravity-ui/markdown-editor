@@ -88,10 +88,11 @@ it('should finish a pending upload at its current position after a language chan
     }
 });
 
-it('should skip image processing when an upload finishes after the editor closes', async () => {
+it.each(['close', 'delete'])('should skip image processing after %s', async (action) => {
     vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
     const dimensions = vi.spyOn(imageDimensions, 'getImageDimensions');
     const view = new EditorView({
+        doc: ' AB',
         extensions: [
             FilesUploadPlugin,
             ReactRendererFacet.of(new ReactRenderStorage()),
@@ -102,9 +103,36 @@ it('should skip image processing when an upload finishes after the editor closes
         ],
     });
     const file = new File([], 'photo.png', {type: 'image/png'});
-    view.dispatch({effects: AddUploadWidgetEffect.of({files: [file], pos: 0})});
-    view.destroy();
+    view.dispatch({effects: AddUploadWidgetEffect.of({files: [file], pos: 1})});
+    if (action === 'close') view.destroy();
+    else view.dispatch({changes: {from: 0, to: 3}});
     await vi.advanceTimersByTimeAsync(SUCCESS_UPLOAD_REMOVE_TIMEOUT + 1);
     expect(dimensions).not.toHaveBeenCalled();
-    expect(view.state.doc.toString()).toBe('');
+    expect(view.state.doc.toString()).toBe(action === 'close' ? ' AB' : '');
+    if (action !== 'close') view.destroy();
+});
+
+it('should finish an upload in a view restored from saved state', async () => {
+    vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
+    const upload = vi.fn(async () => ({url: 'img.png'}));
+    const view = new EditorView({
+        extensions: [
+            FilesUploadPlugin,
+            ReactRendererFacet.of(new ReactRenderStorage()),
+            FileUploadHandlerFacet.of({fn: upload}),
+        ],
+    });
+    const file = new File([], 'photo.png', {type: 'image/png'});
+    view.dispatch({effects: AddUploadWidgetEffect.of({files: [file], pos: 0})});
+    const saved = view.state;
+    view.destroy();
+    await vi.advanceTimersByTimeAsync(SUCCESS_UPLOAD_REMOVE_TIMEOUT + 1);
+    const restored = new EditorView({state: saved});
+    try {
+        await vi.advanceTimersByTimeAsync(0);
+        expect(restored.state.doc.toString()).toBe('![photo.png](img.png)');
+        expect(upload).toHaveBeenCalledTimes(1);
+    } finally {
+        restored.destroy();
+    }
 });

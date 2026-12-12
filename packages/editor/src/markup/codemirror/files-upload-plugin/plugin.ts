@@ -74,7 +74,9 @@ class FileUploadPresenter {
     readonly widget: FileUploadWidget;
 
     private readonly file: File;
-    private readonly view: EditorView;
+    private view: EditorView;
+    private result?: FileUploadResult;
+    private markup?: Promise<string>;
     private readonly uploader: FileUploadHandler;
     private readonly needDimensionsForImages: boolean;
     private readonly enableNewImageSizeCalculation: boolean;
@@ -98,6 +100,12 @@ class FileUploadPresenter {
         this.run();
     }
 
+    attach(view: EditorView) {
+        if (this.view === view) return;
+        this.view = view;
+        if (this.result) queueMicrotask(() => this.insertIfReady());
+    }
+
     private run() {
         this.state = 'uploading';
         this.widget.render({
@@ -115,15 +123,22 @@ class FileUploadPresenter {
             fileName: this.file.name,
             fileType: isImageFile(this.file) ? 'image' : 'file',
         });
-        setTimeout(async () => {
-            if (!isUploadViewActive(this.view)) return;
-            const markup = await this.formatFileMarkup(res);
-            if (!isUploadViewActive(this.view)) return;
+        setTimeout(() => {
+            this.result = res;
+            void this.insertIfReady();
+        }, SUCCESS_UPLOAD_REMOVE_TIMEOUT);
+    };
+
+    private async insertIfReady() {
+        if (!this.result || !hasUpload(this.view, this.widget)) return;
+        this.markup ??= this.formatFileMarkup(this.result);
+        const markup = await this.markup;
+        if (hasUpload(this.view, this.widget)) {
             this.view.dispatch({
                 effects: RemoveUploadWidgetEffect.of({id: this.widget.selfId, markup}),
             });
-        }, SUCCESS_UPLOAD_REMOVE_TIMEOUT);
-    };
+        }
+    }
 
     private onUploadError = (err: unknown) => {
         this.state = 'error';
@@ -295,7 +310,11 @@ function startUploads(view: EditorView) {
     const config = view.state.facet(FileUploadHandlerFacet);
     for (let cursor = widgets.iter(); cursor.value; cursor.next()) {
         const widget: FileUploadWidget = cursor.value.spec.widget;
-        widget.presenter ??= new FileUploadPresenter({
+        if (widget.presenter) {
+            widget.presenter.attach(view);
+            continue;
+        }
+        widget.presenter = new FileUploadPresenter({
             widget,
             file: widget.file,
             view,
@@ -306,6 +325,11 @@ function startUploads(view: EditorView) {
     }
 }
 
-function isUploadViewActive(view: EditorView) {
-    return view.plugin(FilesUploadPlugin)?.active;
+function hasUpload(view: EditorView, widget: FileUploadWidget) {
+    if (!view.plugin(FilesUploadPlugin)?.active) return false;
+    const widgets = view.state.field(uploadWidgets);
+    for (let cursor = widgets.iter(); cursor.value; cursor.next()) {
+        if (cursor.value.spec.widget === widget) return true;
+    }
+    return false;
 }
