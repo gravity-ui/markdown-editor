@@ -135,21 +135,52 @@ test.describe('Editor tooltips', () => {
         await expect(code).toHaveText('Select this text inside the code block');
     });
 
-    test('returns focus after Escape in the language selector', async ({page}) => {
-        await page.locator('.ProseMirror pre').click();
-        const select = page.getByRole('combobox');
-        await select.click();
+    test('should keep focus on the outside button when it closes the language selector @wysiwyg', async ({
+        editor,
+        page,
+    }) => {
+        await editor.getBySelectorInContenteditable('pre').click();
+        await editor.codeBlock.languageSelector.click();
         await expect(page.getByRole('listbox')).toBeVisible();
-        await page.keyboard.press('Escape');
+
+        const outside = page.getByRole('button', {name: 'After editor'});
+        await outside.click();
+
         await expect(page.getByRole('listbox')).toBeHidden();
-        await expect(select).toBeFocused();
+        await expect(outside).toBeFocused();
+    });
+
+    test('should resume editing code on Escape in the language selector @wysiwyg', async ({
+        editor,
+        page,
+    }) => {
+        const code = editor.getBySelectorInContenteditable('pre');
+        await code.click();
+        await editor.codeBlock.languageSelector.click();
+        await expect(page.getByRole('listbox')).toBeVisible();
+
+        await page.keyboard.press('Escape');
+
+        await expect(page.getByRole('listbox')).toBeHidden();
+        await expect(editor.locators.contenteditable).toBeFocused();
+        await page.keyboard.type('Continue editing');
+        await expect(code).toContainText('Continue editing');
+    });
+
+    test('should navigate the code toolbar with Tab and close it with Escape @wysiwyg', async ({
+        editor,
+        page,
+    }) => {
+        await editor.getBySelectorInContenteditable('pre').click();
+        const select = editor.codeBlock.languageSelector;
+        await select.focus();
         await page.keyboard.press('Tab');
         await expect(page.getByRole('button', {name: 'Text wrapping'})).toBeFocused();
         await page.keyboard.press('Shift+Tab');
         await expect(select).toBeFocused();
         await page.keyboard.press('Escape');
-        await expect(page.locator('.g-md-code-block-toolbar')).toBeHidden();
-        await expect(page.locator('.ProseMirror')).toBeFocused();
+        await editor.codeBlock.waitForToolbarHidden();
+        await expect(editor.locators.contenteditable).toBeFocused();
     });
 
     for (const block of [

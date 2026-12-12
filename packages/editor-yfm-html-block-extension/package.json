@@ -106,7 +106,7 @@
   "peerDependencies": {
     "@diplodoc/html-extension": "^3.0.1",
     "@gravity-ui/markdown-editor": "workspace:^16.0.0",
-    "@gravity-ui/uikit": "^8.3.0",
+    "@gravity-ui/uikit": "^8.4.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
   },
