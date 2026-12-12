@@ -2,7 +2,7 @@ import {type ReactNode, StrictMode} from 'react';
 
 import {MarkdownViewer, ViewerTargets} from '@gravity-ui/markdown-viewer';
 import {Theme} from '@gravity-ui/page-constructor';
-import {ThemeProvider} from '@gravity-ui/uikit';
+import {LangProvider, ThemeProvider, configure, getConfig} from '@gravity-ui/uikit';
 import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -12,8 +12,18 @@ import {YfmPageConstructor, type YfmPageConstructorProps} from '../index';
 // Loading the real renderer can time out in CI. The browser tests cover it in both themes.
 vi.mock('@gravity-ui/page-constructor', () => ({
     Theme: {Light: 'light', Dark: 'dark'},
-    PageConstructorProvider: ({children, theme}: {children: ReactNode; theme: Theme}) => (
-        <div data-theme={theme}>{children}</div>
+    PageConstructorProvider: ({
+        children,
+        theme,
+        locale,
+    }: {
+        children: ReactNode;
+        theme: Theme;
+        locale: {lang: string};
+    }) => (
+        <div data-theme={theme} lang={locale.lang}>
+            {children}
+        </div>
     ),
     PageConstructor: ({content}: {content: {blocks: {title: string}[]}}) => (
         <h1>{content.blocks[0].title}</h1>
@@ -57,6 +67,36 @@ describe('YfmPageConstructor', () => {
         await render(view(meta));
         expect(container.querySelector('[data-qa="active"] h1')?.textContent).toBe('Title');
         expect(container.querySelector('[data-qa="other"] h1')).toBeNull();
+    });
+
+    it('should update the Page Constructor language in an existing viewer', async () => {
+        const view = (lang: string) => (
+            <LangProvider lang={lang} fallbackLang="ru">
+                <MarkdownViewer html={html}>
+                    <YfmPageConstructor meta={meta} />
+                </MarkdownViewer>
+            </LangProvider>
+        );
+        await render(view('en'));
+        const provider = container.querySelector('[data-theme]');
+        expect(provider?.getAttribute('lang')).toBe('en');
+        await render(view('de'));
+        expect(provider?.getAttribute('lang')).toBe('ru');
+    });
+
+    it('should render with no fallback language', async () => {
+        const {lang, fallbackLang} = getConfig();
+        try {
+            configure({lang: 'en', fallbackLang: undefined});
+            await render(
+                <MarkdownViewer html={html}>
+                    <YfmPageConstructor meta={meta} />
+                </MarkdownViewer>,
+            );
+            expect(container.querySelector('[data-theme]')?.getAttribute('lang')).toBe('en');
+        } finally {
+            act(() => configure({lang, fallbackLang}));
+        }
     });
 
     it('should render updated HTML and unmount blocks from the old host', async () => {

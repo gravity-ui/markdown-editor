@@ -1,7 +1,9 @@
 import {type DependencyList, createRef, useLayoutEffect} from 'react';
 
+import {startCompletion} from '@codemirror/autocomplete';
 import {searchPanelOpen} from '@codemirror/search';
-import {EditorView} from '@codemirror/view';
+import {EditorState} from '@codemirror/state';
+import {EditorView, ViewPlugin} from '@codemirror/view';
 import {
     LangProvider,
     Provider,
@@ -14,7 +16,7 @@ import {addLanguageKeysets} from '@gravity-ui/uikit/i18n';
 import {type Root, createRoot} from 'react-dom/client';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
-import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
+import {afterEach, assert, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {MarkdownEditorError} from 'src/common';
 import {Logger} from 'src/common/logger';
@@ -125,6 +127,56 @@ describe('MarkdownEditorView', () => {
         renderEditor({options});
 
         expect(container.querySelector('.cm-placeholder')?.textContent).toBe(expected);
+    });
+
+    it('should update CodeMirror phrases and keep application phrase overrides', async () => {
+        const createPlugin = vi.fn(() => ({}));
+        const options: MarkdownEditorOptions = {
+            initial: {mode: 'markup', toolbarVisible: false, markup: 'Draft'},
+            markupConfig: {
+                extensions: [
+                    ViewPlugin.define(createPlugin),
+                    EditorState.phrases.of({Find: 'Custom search'}),
+                ],
+                autocompletion: {override: [() => ({from: 0, options: [{label: 'Draft'}]})]},
+            },
+        };
+        const toaster = new Toaster();
+        const renderLanguage = (lang: 'ru' | 'en') =>
+            act(() =>
+                root.render(
+                    <ToasterProvider toaster={toaster}>
+                        <ThemeProvider>
+                            <LangProvider lang={lang}>
+                                <Harness options={options} />
+                            </LangProvider>
+                        </ThemeProvider>
+                    </ToasterProvider>,
+                ),
+            );
+
+        renderLanguage('en');
+        expect(createPlugin).toHaveBeenCalledTimes(1);
+        renderLanguage('ru');
+        const cm = EditorView.findFromDOM(getContent());
+        assert(cm);
+        act(() => {
+            startCompletion(cm);
+        });
+        await vi.waitFor(() => {
+            expect(cm.dom.querySelector('[role="listbox"]')?.getAttribute('aria-label')).toBe(
+                'Варианты автодополнения',
+            );
+        });
+        expect(cm.state.phrase('replaced match on line $', 7)).toBe(
+            'Заменено совпадение в строке 7',
+        );
+        expect(cm.state.phrase('Find')).toBe('Custom search');
+
+        renderLanguage('en');
+        expect(EditorView.findFromDOM(getContent())).toBe(cm);
+        expect(cm.state.phrase('Completions')).toBe('Completions');
+        expect(cm.state.doc.toString()).toBe('Draft');
     });
 
     it('should read mobile mode from the provider when creating an editor', () => {

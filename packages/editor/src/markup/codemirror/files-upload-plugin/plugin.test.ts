@@ -5,6 +5,7 @@ import {ReactRenderStorage} from 'src/common/react-renderer';
 import * as imageDimensions from 'src/common/utils/get-image-dimensions';
 
 import {FileUploadHandlerFacet} from '../files-upload-facet';
+import {codeMirrorPhrases, setCodeMirrorPhrases} from '../phrases';
 import {ReactRendererFacet} from '../react-facet';
 
 import {SUCCESS_UPLOAD_REMOVE_TIMEOUT} from './const';
@@ -53,3 +54,57 @@ it.each([
         }
     },
 );
+
+it('should finish a pending upload at its current position after a language change', async () => {
+    vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
+    let finish!: (value: {url: string}) => void;
+    const upload = vi.fn(
+        () =>
+            new Promise<{url: string}>((resolve) => {
+                finish = resolve;
+            }),
+    );
+    const view = new EditorView({
+        doc: 'A B',
+        extensions: [
+            FilesUploadPlugin,
+            ReactRendererFacet.of(new ReactRenderStorage()),
+            FileUploadHandlerFacet.of({fn: upload}),
+            codeMirrorPhrases(),
+        ],
+    });
+    try {
+        const file = new File([], 'photo.png', {type: 'image/png'});
+        view.dispatch({effects: AddUploadWidgetEffect.of({files: [file], pos: 1})});
+        setCodeMirrorPhrases(view, {Completions: 'Варианты автодополнения'});
+        expect(view.dom.querySelector('.cm-file-upload-widget')).not.toBeNull();
+        view.dispatch({changes: {from: 0, insert: 'New '}});
+        finish({url: 'img.png'});
+        await vi.advanceTimersByTimeAsync(SUCCESS_UPLOAD_REMOVE_TIMEOUT + 1);
+        expect(view.state.doc.toString()).toBe('New A![photo.png](img.png) B');
+        expect(upload).toHaveBeenCalledTimes(1);
+    } finally {
+        view.destroy();
+    }
+});
+
+it('should skip image processing when an upload finishes after the editor closes', async () => {
+    vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
+    const dimensions = vi.spyOn(imageDimensions, 'getImageDimensions');
+    const view = new EditorView({
+        extensions: [
+            FilesUploadPlugin,
+            ReactRendererFacet.of(new ReactRenderStorage()),
+            FileUploadHandlerFacet.of({
+                fn: async () => ({url: 'img.png'}),
+                imageWithDimensions: true,
+            }),
+        ],
+    });
+    const file = new File([], 'photo.png', {type: 'image/png'});
+    view.dispatch({effects: AddUploadWidgetEffect.of({files: [file], pos: 0})});
+    view.destroy();
+    await vi.advanceTimersByTimeAsync(SUCCESS_UPLOAD_REMOVE_TIMEOUT + 1);
+    expect(dimensions).not.toHaveBeenCalled();
+    expect(view.state.doc.toString()).toBe('');
+});
