@@ -4,11 +4,6 @@ import type {Command} from 'prosemirror-state';
 import type {Action, ActionSpec, ExtensionAuto, Keymap} from '../../../core';
 import {withLogAction} from '../../../utils/keymap';
 
-const HistoryAction = {
-    Undo: 'undo',
-    Redo: 'redo',
-} as const;
-
 export type HistoryOptions = {
     config?: Parameters<typeof history>[0];
     undoKey?: string | null;
@@ -25,15 +20,15 @@ export const History: ExtensionAuto<HistoryOptions> = (builder, opts) => {
         return bindings;
     });
     builder
-        .addAction(HistoryAction.Undo, createHistoryAction(undo))
-        .addAction(HistoryAction.Redo, createHistoryAction(redo));
+        .addAction('undo', createHistoryAction(undo))
+        .addAction('redo', createHistoryAction(redo));
 };
 
 declare global {
     namespace WysiwygEditor {
         interface Actions {
-            [HistoryAction.Undo]: Action;
-            [HistoryAction.Redo]: Action;
+            undo: Action;
+            redo: Action;
         }
     }
 }
