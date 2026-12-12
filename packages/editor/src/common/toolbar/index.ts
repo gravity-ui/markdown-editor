@@ -1,9 +1,7 @@
 export * from './const';
 export * from './types';
-export * from './Toolbar';
-export * from './ToolbarButton';
-export * from './ToolbarGroup';
-export * from './ToolbarListButton';
-export * from './FlexToolbar';
+export {Toolbar, type ToolbarProps} from './Toolbar';
+export {ToolbarButtonView, type ToolbarButtonViewProps} from './ToolbarButton';
+export {FlexToolbar, type FlexToolbarProps} from './FlexToolbar';
 
-export {ToolbarProvider, useToolbarContext, type ToolbarContextValue} from './context';
+export {useToolbarContext, type ToolbarContextValue, type ToolbarEvents} from './context';

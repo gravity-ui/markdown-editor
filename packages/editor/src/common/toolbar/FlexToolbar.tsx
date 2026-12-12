@@ -9,8 +9,9 @@ import {useLogger} from 'src/common/react-utils/logger-context';
 import {useRenderTime} from '../react-utils/hooks';
 import {cn} from '../utils/classname';
 
-import {Toolbar, type ToolbarProps} from './Toolbar';
+import {ToolbarContent, type ToolbarProps} from './Toolbar';
 import {ToolbarListButton} from './ToolbarListButton';
+import {ToolbarProvider} from './context';
 import {shrinkToolbarData} from './flexible';
 import {ToolbarDataType, type ToolbarItemData} from './types';
 
@@ -25,7 +26,7 @@ export type FlexToolbarProps<E> = ToolbarProps<E> & {
     logger?: Logger.ILogger;
 };
 
-export function FlexToolbar<E>(props: FlexToolbarProps<E>) {
+export function FlexToolbar<E>({events, focus, onAction, ...props}: FlexToolbarProps<E>) {
     const logger = useLogger(props.logger);
     useRenderTime((time) => {
         logger?.metrics({
@@ -46,60 +47,57 @@ export function FlexToolbar<E>(props: FlexToolbarProps<E>) {
     } = props;
 
     const [ref, {width}] = useMeasure<HTMLDivElement>();
+    const filteredHiddenActions = useMemo(() => {
+        if (!hiddenActions?.length) return undefined;
+
+        const toolbarActionIds = new Set(
+            data.flatMap((group) =>
+                group.flatMap((item) =>
+                    item.type === ToolbarDataType.ListButton
+                        ? item.data.map(({id}) => id)
+                        : item.id,
+                ),
+            ),
+        );
+        const actions = hiddenActions.filter(({id}) => !toolbarActionIds.has(id));
+        return actions.length ? actions : undefined;
+    }, [data, hiddenActions]);
+
     const {data: items, dots} = useMemo(() => {
-        const toolbarButtonIds = data.reduce((a: string[], toolbarGroup) => {
-            return [
-                ...a,
-                ...toolbarGroup
-                    .map((toolbarButton) => {
-                        if (toolbarButton.type === ToolbarDataType.ListButton) {
-                            return toolbarButton.data.map((v) => v.id);
-                        }
-                        return toolbarButton.id;
-                    })
-                    .flat(),
-            ];
-        }, []);
-
-        // Finding only actions tha are not present in the main toolbar config
-        const filteredHiddenAction = hiddenActions?.filter((a) => !toolbarButtonIds.includes(a.id));
-
         if (display === 'scroll') {
-            return {
-                data,
-                dots: filteredHiddenAction?.length ? filteredHiddenAction : undefined,
-            };
+            return {data, dots: filteredHiddenActions};
         }
 
         return shrinkToolbarData({
             data,
             availableWidth: width,
-            hiddenActions: filteredHiddenAction,
+            hiddenActions: filteredHiddenActions,
         });
-    }, [data, display, hiddenActions, width]);
+    }, [data, display, filteredHiddenActions, width]);
 
     return (
-        <div ref={ref} className={b(null, [className])}>
-            <div className={b('container')}>
-                <Toolbar {...props} data={items} className={b('bar')} />
-                {dots?.length && (
-                    <ToolbarListButton
-                        qa="g-md-toolbar-more-action"
-                        qaMenu="g-md-toolbar-additional"
-                        data={dots}
-                        icon={{data: Ellipsis}}
-                        title={props.dotsTitle}
-                        editor={props.editor}
-                        focus={props.focus}
-                        onClick={props.onClick}
-                        className={b('dots')}
-                        alwaysActive={true}
-                        disableTooltip={disableTooltip}
-                        disableHotkey={disablePreview}
-                        disablePreview={disableHotkey}
-                    />
-                )}
+        <ToolbarProvider editor={props.editor} events={events} focus={focus} onAction={onAction}>
+            <div ref={ref} className={b(null, [className])}>
+                <div className={b('container')}>
+                    <ToolbarContent {...props} data={items} className={b('bar')} />
+                    {dots?.length && (
+                        <ToolbarListButton
+                            qa="g-md-toolbar-more-action"
+                            qaMenu="g-md-toolbar-additional"
+                            data={dots}
+                            icon={{data: Ellipsis}}
+                            title={props.dotsTitle}
+                            editor={props.editor}
+                            className={b('dots')}
+                            alwaysActive={true}
+                            disableTooltip={disableTooltip}
+                            // FIXME: Overflow items swap the hotkey and preview flags.
+                            disableHotkey={disablePreview}
+                            disablePreview={disableHotkey}
+                        />
+                    )}
+                </div>
             </div>
-        </div>
+        </ToolbarProvider>
     );
 }

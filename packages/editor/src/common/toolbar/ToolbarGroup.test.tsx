@@ -2,7 +2,10 @@ import {Provider} from '@gravity-ui/uikit';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {expect, it} from 'vitest';
 
-import {ToolbarButtonGroup} from './ToolbarGroup';
+import {EventEmitter} from '../utils/event-emitter';
+
+import {Toolbar} from './Toolbar';
+import type {ToolbarEvents} from './context';
 import {ToolbarDataType, type ToolbarGroupData} from './types';
 
 it('should use the toolbar item names as their values', () => {
@@ -33,7 +36,12 @@ it('should render kebab-case toolbar classes with item IDs', () => {
     const group = document.createElement('div');
     group.innerHTML = renderToStaticMarkup(
         <Provider>
-            <ToolbarButtonGroup data={data} editor={{}} focus={() => {}} />
+            <Toolbar
+                events={new EventEmitter<ToolbarEvents>()}
+                data={[data]}
+                editor={{}}
+                focus={() => {}}
+            />
         </Provider>,
     );
 

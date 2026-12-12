@@ -2,21 +2,25 @@ import {
     HelpMark,
     Hotkey,
     Icon,
+    type QAProps,
     Select,
     type SelectOptionProps,
     type SelectProps,
 } from '@gravity-ui/uikit';
 import isFunction from 'es-toolkit/compat/isFunction';
 
+import {useToolbarContext} from 'src/common/toolbar';
 import {PreviewTooltip} from 'src/common/toolbar/PreviewTooltip';
-import {cn} from 'src/common/utils/classname';
-import type {WToolbarBaseProps, WToolbarItemData} from 'src/wysiwyg/toolbars/types';
+import {type ClassNameProps, cn} from 'src/common/utils/classname';
+import type {ActionStorage} from 'src/wysiwyg/core';
+import type {WToolbarItemData} from 'src/wysiwyg/toolbars/types';
 
 import './ToolbarSelect.scss';
 
 const b = cn('toolbar-select');
 
-export type ToolbarSelectProps = WToolbarBaseProps &
+export type ToolbarSelectProps = ClassNameProps &
+    QAProps &
     Pick<SelectProps, 'disablePortal'> & {
         items: WToolbarItemData[];
     };
@@ -24,12 +28,10 @@ export type ToolbarSelectProps = WToolbarBaseProps &
 export const ToolbarSelect: React.FC<ToolbarSelectProps> = ({
     disablePortal,
     className,
-    editor,
-    focus,
-    onClick,
     items,
     qa,
 }) => {
+    const {editor, focus, onAction} = useToolbarContext<ActionStorage>();
     const activeItem = items.find((item) => item.isActive(editor));
 
     return (
@@ -79,7 +81,7 @@ export const ToolbarSelect: React.FC<ToolbarSelectProps> = ({
                 }}
                 onUpdate={([id]) => {
                     items.find((item) => item.id === id)?.exec(editor);
-                    onClick?.(id);
+                    onAction(id);
                     focus();
                 }}
             />

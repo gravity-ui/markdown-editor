@@ -11,6 +11,7 @@ import {
     configure,
 } from '@gravity-ui/uikit';
 import {addLanguageKeysets} from '@gravity-ui/uikit/i18n';
+import {TextSelection} from 'prosemirror-state';
 import {type Root, createRoot} from 'react-dom/client';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
@@ -548,6 +549,53 @@ describe('MarkdownEditorView', () => {
         expect(
             document.querySelector('[role="menuitem"][aria-label="Test action"]'),
         ).not.toBeNull();
+    });
+
+    it('should update the open text selector when the selection moves between formats', async () => {
+        document.body.appendChild(container);
+        renderEditor({
+            options: {preset: 'full', initial: {mode: 'wysiwyg', markup: 'Body\n\n# Heading'}},
+        });
+        const view = testEditor._wysiwygView;
+        if (!view) throw new Error('WYSIWYG view is missing');
+
+        const paragraphStart = 1;
+        const headingStart = view.state.doc.child(0).nodeSize + 1;
+        const select = (from: number) => {
+            const {doc, tr} = view.state;
+            view.dispatch(tr.setSelection(TextSelection.create(doc, from, from + 2)));
+        };
+        await act(async () => {
+            view.focus();
+            select(paragraphStart);
+        });
+        const selector = document.querySelector(
+            '[data-qa="g-md-toolbar-selection"] [data-qa="g-md-toolbar-text-select"]',
+        );
+        expect(selector?.textContent).toBe('Text');
+
+        await act(async () => select(headingStart));
+        expect(selector?.textContent).toBe('Heading 1');
+    });
+
+    it('should show the final text color after two cursor moves in one render', () => {
+        renderEditor({
+            mobile: true,
+            options: {
+                preset: 'full',
+                initial: {mode: 'wysiwyg', markup: '{red}(Red)\n\n{blue}(Blue)'},
+            },
+        });
+        const button = container.querySelector('[data-selected-color]');
+        expect(button?.getAttribute('data-selected-color')).toBe('red');
+        act(() => testEditor.moveCursor('end'));
+        expect(button?.getAttribute('data-selected-color')).toBe('blue');
+
+        act(() => {
+            testEditor.moveCursor('start');
+            testEditor.moveCursor('end');
+        });
+        expect(button?.getAttribute('data-selected-color')).toBe('blue');
     });
 
     describe.each([

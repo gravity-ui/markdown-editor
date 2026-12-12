@@ -6,8 +6,6 @@ import type {ValueOf} from '../utils/helpers';
 export type ToolbarBaseProps<E> = ClassNameProps &
     QAProps & {
         editor: E;
-        focus(): void;
-        onClick?(id: string, attrs?: {[key: string]: any}): void;
         display?: ToolbarDisplay;
         disableTooltip?: boolean;
         disablePreview?: boolean;
@@ -51,10 +49,6 @@ export const ToolbarDataType = {
     SingleButton: 'SingleButton',
     ListButton: 'ListButton',
     ButtonPopup: 'ButtonPopup',
-    /** @deprecated Use ReactComponent type instead */
-    ReactNode: 'ReactNode',
-    /** @deprecated Use ReactComponent type instead */
-    ReactNodeFn: 'ReactNodeFn',
     ReactComponent: 'ReactComponent',
 } as const;
 
@@ -64,8 +58,6 @@ export type ToolbarGroupItemData<E> =
     | ToolbarSingleItemData<E>
     | ToolbarButtonPopupData<E>
     | ToolbarListItemData<E>
-    | ToolbarReactNodeData
-    | ToolbarReactNodeFnData<E>
     | ToolbarReactComponentData<E>;
 
 export type ToolbarSingleItemData<E> = ToolbarItemData<E> & {
@@ -86,7 +78,6 @@ export type ToolbarReactComponentData<E> = QAProps & {
     width: number;
     className?: string;
     component: React.ComponentType<ToolbarBaseProps<E>>;
-    noRerenderOnUpdate?: boolean;
     props?: object;
 };
 
@@ -113,26 +104,4 @@ export type ToolbarListButtonData<E> = {
     hideDisabled?: boolean;
     /** When state changes to active, replace default icon with icon of first active item */
     replaceActiveIcon?: boolean;
-};
-
-/**
- * @deprecated Use ReactComponent type instead
- */
-export type ToolbarReactNodeData = {
-    id: string;
-    type: 'ReactNode';
-    width: number;
-    content: React.ReactNode;
-    noRerenderOnUpdate?: boolean;
-};
-
-/**
- * @deprecated Use ReactComponent type instead
- */
-export type ToolbarReactNodeFnData<E> = {
-    id: string;
-    type: 'ReactNodeFn';
-    width: number;
-    content: (e: E) => React.ReactNode;
-    noRerenderOnUpdate?: boolean;
 };

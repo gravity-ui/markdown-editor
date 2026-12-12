@@ -6,12 +6,13 @@ import {i18n} from 'src/i18n/forms';
 
 import {FileForm, type FileFormProps} from '../../forms/FileForm';
 import {useBooleanState} from '../../react-utils/hooks';
-import type {ToolbarBaseProps} from '../../toolbar';
+import {useToolbarContext} from '../../toolbar';
+import type {ClassNameProps} from '../../utils/classname';
 import {type BatchUploadResult, type FileUploadHandler, batchUploadFiles} from '../../utils/upload';
 
 const placement: PopupPlacement = ['bottom-start', 'top-start', 'bottom-end', 'top-end'];
 
-export type ToolbarFilePopupProps = Omit<ToolbarBaseProps<never>, 'editor'> & {
+export type ToolbarFilePopupProps = ClassNameProps & {
     hide: () => void;
     anchorElement: HTMLElement | null;
 
@@ -25,12 +26,11 @@ export const ToolbarFilePopup: React.FC<ToolbarFilePopupProps> = ({
     anchorElement,
 
     onSubmit,
-    focus,
-    onClick,
     uploadHandler,
     onSuccessUpload,
     uploadHint,
 }) => {
+    const {focus, onAction} = useToolbarContext();
     const toaster = useToaster();
     const [loading, showLoading, hideLoading] = useBooleanState(false);
 
@@ -77,7 +77,7 @@ export const ToolbarFilePopup: React.FC<ToolbarFilePopupProps> = ({
                     hide();
                     focus();
                     onSubmit(data);
-                    onClick?.('addFile');
+                    onAction('addFile');
                 }}
                 loading={loading}
                 uploadHint={uploadHint}

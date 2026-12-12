@@ -1,4 +1,6 @@
-import {createContext, useContext} from 'react';
+import {type PropsWithChildren, createContext, createElement, useContext, useMemo} from 'react';
+
+import noop from 'es-toolkit/compat/noop';
 
 import type {Receiver} from 'src/common/utils/event-emitter';
 
@@ -6,17 +8,36 @@ export type ToolbarEvents = {
     update: null;
 };
 
-// TODO: [major] pass to context all other methods (focus, onClick, etc.)
-export type ToolbarContextValue<E> = {
+export type ToolbarProviderProps<E> = {
     editor: E;
-    eventBus: Receiver<ToolbarEvents>;
+    events: Receiver<ToolbarEvents>;
+    focus(): void;
+    onAction?(id: string, attrs?: Record<string, unknown>): void;
 };
 
-// TODO: specify generic editor type
+export type ToolbarContextValue<E> = Required<ToolbarProviderProps<E>>;
+
 const ToolbarContext = createContext<ToolbarContextValue<unknown> | undefined>(undefined);
 
-export const ToolbarProvider = ToolbarContext.Provider;
+export function ToolbarProvider({
+    editor,
+    events,
+    focus,
+    onAction = noop,
+    children,
+}: PropsWithChildren<ToolbarProviderProps<unknown>>) {
+    const value = useMemo(
+        () => ({editor, events, focus, onAction}),
+        [editor, events, focus, onAction],
+    );
+    return createElement(ToolbarContext.Provider, {value}, children);
+}
 
-export function useToolbarContext<E>(): ToolbarContextValue<E> {
-    return useContext(ToolbarContext) as ToolbarContextValue<E>;
+/** Returns the context of the nearest Toolbar or FlexToolbar. */
+export function useToolbarContext<E = unknown>(): ToolbarContextValue<E> {
+    const value = useContext(ToolbarContext);
+    if (!value) {
+        throw new Error('useToolbarContext must be used within Toolbar or FlexToolbar');
+    }
+    return value as ToolbarContextValue<E>;
 }

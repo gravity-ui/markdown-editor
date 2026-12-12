@@ -1,33 +1,30 @@
+import {useToolbarContext} from 'src/common/toolbar';
 import {
     ToolbarFilePopup,
     type ToolbarFilePopupProps,
 } from 'src/common/toolbars/components/ToolbarFilePopup';
-import type {MToolbarBaseProps} from 'src/markup/toolbars/types';
+import type {CodeEditor} from 'src/markup/editor';
 
 import {type FileItem, insertFiles} from '../../commands';
 
 import {useMarkupToolbarContext} from './context';
 
-export type MToolbarFilePopupProps = MToolbarBaseProps &
-    Pick<ToolbarFilePopupProps, 'anchorElement'> & {
-        hide: () => void;
-    };
+export type MToolbarFilePopupProps = Pick<
+    ToolbarFilePopupProps,
+    'anchorElement' | 'className' | 'hide'
+>;
 
 export const MToolbarFilePopup: React.FC<MToolbarFilePopupProps> = ({
-    focus,
-    onClick,
     hide,
     anchorElement,
-    editor,
     className,
 }) => {
+    const {editor} = useToolbarContext<CodeEditor>();
     const {uploadHandler} = useMarkupToolbarContext();
 
     return (
         <ToolbarFilePopup
             hide={hide}
-            focus={focus}
-            onClick={onClick}
             anchorElement={anchorElement}
             className={className}
             onSubmit={(fileParams) => insertFiles([fileParams])(editor.cm)}
