@@ -3,7 +3,7 @@ import {useEffect, useState} from 'react';
 import isEqual from 'es-toolkit/compat/isEqual';
 
 import type {ActionStorage} from '#core';
-import {type ToolbarContextValue, useToolbarContext} from 'src/common/toolbar';
+import {useToolbarSubscribe} from 'src/common/toolbar/hooks';
 import {ToolbarColors, type ToolbarColorsProps} from 'src/common/toolbars/components/ToolbarColors';
 import type {WToolbarBaseProps} from 'src/wysiwyg/toolbars/types';
 
@@ -14,9 +14,8 @@ export const WToolbarColors: React.FC<WToolbarColorsProps> = ({
     className,
     editor,
 }) => {
-    const {events} = useToolbarContext();
     const action = editor.actions.colorify;
-    const {active, enabled, currentColor} = useColorsState(action, events);
+    const {active, enabled, currentColor} = useColorsState(action);
 
     return (
         <ToolbarColors
@@ -39,10 +38,8 @@ type ColorsState = {
     currentColor: string | null | undefined;
 };
 
-function useColorsState(
-    action: ActionStorage['actions']['colorify'],
-    events: ToolbarContextValue<ActionStorage>['events'],
-): ColorsState {
+function useColorsState(action: ActionStorage['actions']['colorify']): ColorsState {
+    const subscribe = useToolbarSubscribe();
     const [state, setState] = useState<ColorsState>({
         active: false,
         enabled: true,
@@ -61,13 +58,8 @@ function useColorsState(
         };
 
         onUpdate();
-
-        events.on('update', onUpdate);
-
-        return () => {
-            events.off('update', onUpdate);
-        };
-    }, [action, events]);
+        return subscribe(onUpdate);
+    }, [action, subscribe]);
 
     return state;
 }

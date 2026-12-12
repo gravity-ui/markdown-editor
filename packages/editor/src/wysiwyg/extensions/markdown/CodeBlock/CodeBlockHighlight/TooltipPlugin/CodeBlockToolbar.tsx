@@ -18,7 +18,6 @@ import {
     type ToolbarEvents,
     type ToolbarGroupItemData,
 } from 'src/common/toolbar';
-import {toolbarLabel} from 'src/common/toolbar/labels';
 import {cn} from 'src/common/utils/classname';
 import {EventEmitter} from 'src/common/utils/event-emitter';
 import {isTruthy} from 'src/common/utils/truthy';
@@ -105,7 +104,7 @@ export function CodeBlockToolbar({
                 {
                     id: 'code-block-wrapping',
                     icon: {data: WrappingIcon},
-                    title: toolbarLabel(i18n, 'code_wrapping'),
+                    title: () => i18n('code_wrapping'),
                     type: ToolbarDataType.SingleButton,
                     isActive: (view) => isNodeHasLineWrapping(view.state, codeBlock.current.pos),
                     isEnable: () => true,
@@ -122,7 +121,7 @@ export function CodeBlockToolbar({
                 {
                     id: 'code-block-linenumbers',
                     icon: {data: LineNumbersIcon},
-                    title: toolbarLabel(i18n, 'show_line_numbers'),
+                    title: () => i18n('show_line_numbers'),
                     type: ToolbarDataType.SingleButton,
                     isActive: () => isLineNumbersVisible(codeBlock.current.node),
                     isEnable: () => true,
@@ -148,7 +147,7 @@ export function CodeBlockToolbar({
                 {
                     id: 'code-block-remove',
                     icon: {data: RemoveIcon},
-                    title: toolbarLabel(i18n, 'remove'),
+                    title: () => i18n('remove'),
                     theme: 'danger',
                     type: ToolbarDataType.SingleButton,
                     isActive: () => false,

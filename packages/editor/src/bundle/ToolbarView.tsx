@@ -55,7 +55,6 @@ export function ToolbarView<T>({
 
     const mobile = editor.mobile;
     const {t} = i18n.useTranslation();
-    const dotsTitle = useCallback(() => t('more_action'), [t]);
     const [toolbarEvents] = useState(() => new EventEmitter<ToolbarEvents>());
 
     const handleAction = useCallback<NonNullable<FlexToolbarProps<T>['onAction']>>(
@@ -98,7 +97,7 @@ export function ToolbarView<T>({
                 editor={toolbarEditor}
                 events={toolbarEvents}
                 focus={handleFocus}
-                dotsTitle={dotsTitle}
+                dotsTitle={t('more_action')}
                 onAction={handleAction}
                 display={toolbarDisplay}
                 disableTooltip={mobile}

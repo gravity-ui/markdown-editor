@@ -1,15 +1,10 @@
-import {
-    HelpMark,
-    Hotkey,
-    Icon,
-    Select,
-    type SelectOptionProps,
-    type SelectProps,
-} from '@gravity-ui/uikit';
-import isFunction from 'es-toolkit/compat/isFunction';
+import {useCallback, useSyncExternalStore} from 'react';
+
+import {HelpMark, Hotkey, Icon, Select, type SelectProps, useLang} from '@gravity-ui/uikit';
 
 import {useToolbarContext} from 'src/common/toolbar';
 import {PreviewTooltip} from 'src/common/toolbar/PreviewTooltip';
+import {useToolbarSubscribe} from 'src/common/toolbar/hooks';
 import {cn} from 'src/common/utils/classname';
 import type {WToolbarBaseProps, WToolbarItemData} from 'src/wysiwyg/toolbars/types';
 
@@ -29,8 +24,14 @@ export const ToolbarSelect: React.FC<ToolbarSelectProps> = ({
     items,
     qa,
 }) => {
+    useLang();
     const {focus, onAction} = useToolbarContext();
-    const activeItem = items.find((item) => item.isActive(editor));
+    const subscribe = useToolbarSubscribe();
+    const getActiveItemId = useCallback(
+        () => items.find((item) => item.isActive(editor))?.id,
+        [editor, items],
+    );
+    const activeItemId = useSyncExternalStore(subscribe, getActiveItemId, getActiveItemId);
 
     return (
         <>
@@ -43,24 +44,23 @@ export const ToolbarSelect: React.FC<ToolbarSelectProps> = ({
                 onOpenChange={(open) => {
                     if (!open) focus();
                 }}
-                value={activeItem ? [activeItem.id] : undefined}
-                options={items.map<SelectOptionProps>((item) => ({
+                value={activeItemId === undefined ? undefined : [activeItemId]}
+                options={items.map((item) => ({
                     data: item,
                     value: item.id,
-                    content: isFunction(item.title) ? item.title() : item.title,
+                    content: typeof item.title === 'function' ? item.title() : item.title,
                 }))}
-                renderOption={({data}) => {
-                    const {icon, hotkey, hint, preview, title} = data as WToolbarItemData;
-                    const text = isFunction(title) ? title() : title;
-                    const hintText = isFunction(hint) ? hint() : hint;
+                renderOption={({data, content}) => {
+                    const {icon, hotkey, hint, preview} = data as WToolbarItemData;
+                    const hintText = typeof hint === 'function' ? hint() : hint;
                     return (
                         <PreviewTooltip preview={preview}>
-                            <div aria-label={text} className={b('item')}>
+                            <div aria-label={String(content)} className={b('item')}>
                                 <div className={b('item-icon')}>
                                     <Icon data={icon.data} size={Number(icon.size ?? 16) + 2} />
                                 </div>
                                 <div className={b('item-content')}>
-                                    {text}
+                                    {content}
                                     <div className={b('item-extra')}>
                                         {hotkey && <Hotkey value={hotkey} />}
                                         {hintText && (

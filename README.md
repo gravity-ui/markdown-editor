@@ -70,12 +70,12 @@ Read more:
 
 ### i18n
 
-Editor commands and plugins use the application language configured in UIKit.
+Editor commands and plugins use the application language configured in UIKit. Toolbar labels and slash menu search share this language. Let the UIKit provider inherit `lang` and `fallbackLang`, or pass the same values to the provider and to `configure`.
 
 ```ts
 import {configure} from '@gravity-ui/uikit';
 
-configure({lang: 'ru'});
+configure({lang: 'ru', fallbackLang: 'en'});
 ```
 
 Use the editor namespace when registering an extension dictionary.

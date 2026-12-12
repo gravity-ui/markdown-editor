@@ -1,5 +1,4 @@
 import {Action as A, formatter as f} from 'src/common/shortcuts';
-import {toolbarLabel} from 'src/common/toolbar/labels';
 import {ActionName} from 'src/common/toolbars/action-names';
 import {icons} from 'src/common/toolbars/icons';
 import {HeadingPreview} from 'src/common/toolbars/previews/HeadingPreview';
@@ -9,7 +8,7 @@ import type {WToolbarListButtonData, WToolbarListButtonItemData} from 'src/wysiw
 
 export const wTextItemData = {
     id: ActionName.paragraph,
-    title: toolbarLabel(i18n, 'text'),
+    title: () => i18n('text'),
     icon: icons.text,
     hotkey: f.toView(A.Text),
     exec: (e) => e.actions.toParagraph.run(),
@@ -20,7 +19,7 @@ export const wTextItemData = {
 } satisfies WToolbarListButtonItemData;
 export const wHeading1ItemData = {
     id: ActionName.heading1,
-    title: toolbarLabel(i18n, 'heading1'),
+    title: () => i18n('heading1'),
     icon: icons.h1,
     hotkey: f.toView(A.Heading1),
     exec: (e) => e.actions.toH1.run(),
@@ -31,7 +30,7 @@ export const wHeading1ItemData = {
 } satisfies WToolbarListButtonItemData;
 export const wHeading2ItemData = {
     id: ActionName.heading2,
-    title: toolbarLabel(i18n, 'heading2'),
+    title: () => i18n('heading2'),
     icon: icons.h2,
     hotkey: f.toView(A.Heading2),
     exec: (e) => e.actions.toH2.run(),
@@ -42,7 +41,7 @@ export const wHeading2ItemData = {
 } satisfies WToolbarListButtonItemData;
 export const wHeading3ItemData = {
     id: ActionName.heading3,
-    title: toolbarLabel(i18n, 'heading3'),
+    title: () => i18n('heading3'),
     icon: icons.h3,
     hotkey: f.toView(A.Heading3),
     exec: (e) => e.actions.toH3.run(),
@@ -53,7 +52,7 @@ export const wHeading3ItemData = {
 } satisfies WToolbarListButtonItemData;
 export const wHeading4ItemData = {
     id: ActionName.heading4,
-    title: toolbarLabel(i18n, 'heading4'),
+    title: () => i18n('heading4'),
     icon: icons.h4, // Предполагается, что icon исправлен для h4
     hotkey: f.toView(A.Heading4),
     exec: (e) => e.actions.toH4.run(),
@@ -64,7 +63,7 @@ export const wHeading4ItemData = {
 } satisfies WToolbarListButtonItemData;
 export const wHeading5ItemData = {
     id: ActionName.heading5,
-    title: toolbarLabel(i18n, 'heading5'),
+    title: () => i18n('heading5'),
     icon: icons.h5, // Предполагается, что icon исправлен для h5
     hotkey: f.toView(A.Heading5),
     exec: (e) => e.actions.toH5.run(),
@@ -75,7 +74,7 @@ export const wHeading5ItemData = {
 } satisfies WToolbarListButtonItemData;
 export const wHeading6ItemData = {
     id: ActionName.heading6,
-    title: toolbarLabel(i18n, 'heading6'),
+    title: () => i18n('heading6'),
     icon: icons.h6, // Предполагается, что icon исправлен для h6
     hotkey: f.toView(A.Heading6),
     exec: (e) => e.actions.toH6.run(),
@@ -89,7 +88,7 @@ export const wHeadingListConfig = {
     icon: icons.headline,
     withArrow: true,
     replaceActiveIcon: true,
-    title: toolbarLabel(i18n, 'heading'),
+    title: () => i18n('heading'),
     data: [
         wTextItemData,
         wHeading1ItemData,
