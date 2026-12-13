@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import {type ReactElement, createElement} from 'react';
 
+import {ReactRenderStorage} from '@gravity-ui/markdown-editor/common/react-utils';
 import {EditorState} from '@gravity-ui/markdown-editor/pm/state';
 import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {ExtensionsManager, WysiwygEditor} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import {
-    ReactRenderStorage,
     ReactRendererExtension,
     Table,
     YfmTable,
