@@ -39,7 +39,7 @@ export function ToolbarButtonGroup<E>({
                             editor={editor}
                             focus={focus}
                             onClick={onClick}
-                            className={b(item.type, {id: item.id}, [item.className])}
+                            className={b('single-button', {id: item.id}, [item.className])}
                             disableTooltip={disableTooltip}
                         />
                     );
@@ -53,7 +53,7 @@ export function ToolbarButtonGroup<E>({
                             editor={editor}
                             focus={focus}
                             onClick={onClick}
-                            className={b(item.type, {id: item.id}, item.className)}
+                            className={b('button-popup', {id: item.id}, item.className)}
                             disableTooltip={disableTooltip}
                         />
                     );
@@ -68,7 +68,7 @@ export function ToolbarButtonGroup<E>({
                             editor={editor}
                             focus={focus}
                             onClick={onClick}
-                            className={b(item.type, {id: item.id}, [item.className])}
+                            className={b('list-button', {id: item.id}, [item.className])}
                             disablePreview={disablePreview}
                             disableHotkey={disableHotkey}
                             disableTooltip={disableTooltip}
@@ -85,7 +85,7 @@ export function ToolbarButtonGroup<E>({
                             editor={editor}
                             focus={focus}
                             onClick={onClick}
-                            className={b(item.type, {id: item.id}, [item.className])}
+                            className={b('react-component', {id: item.id}, [item.className])}
                         />
                     );
                     return item.noRerenderOnUpdate ? (

@@ -48,14 +48,14 @@ export type ToolbarItemData<E> = QAProps & {
 };
 
 export const ToolbarDataType = {
-    SingleButton: 's-button',
-    ListButton: 'list-b',
-    ButtonPopup: 'b-popup',
+    SingleButton: 'SingleButton',
+    ListButton: 'ListButton',
+    ButtonPopup: 'ButtonPopup',
     /** @deprecated Use ReactComponent type instead */
-    ReactNode: 'r-node',
+    ReactNode: 'ReactNode',
     /** @deprecated Use ReactComponent type instead */
-    ReactNodeFn: 'r-node-fn',
-    ReactComponent: 'r-component',
+    ReactNodeFn: 'ReactNodeFn',
+    ReactComponent: 'ReactComponent',
 } as const;
 
 export type ToolbarDataType = ValueOf<typeof ToolbarDataType>;
@@ -70,19 +70,19 @@ export type ToolbarGroupItemData<E> =
 
 export type ToolbarSingleItemData<E> = ToolbarItemData<E> & {
     id: string;
-    type: typeof ToolbarDataType.SingleButton;
+    type: 'SingleButton';
     className?: string;
 };
 
 export type ToolbarListItemData<E> = ToolbarListButtonData<E> & {
     id: string;
-    type: typeof ToolbarDataType.ListButton;
+    type: 'ListButton';
     className?: string;
 };
 
 export type ToolbarReactComponentData<E> = QAProps & {
     id: string;
-    type: typeof ToolbarDataType.ReactComponent;
+    type: 'ReactComponent';
     width: number;
     className?: string;
     component: React.ComponentType<ToolbarBaseProps<E>>;
@@ -93,7 +93,7 @@ export type ToolbarReactComponentData<E> = QAProps & {
 export type ToolbarButtonPopupData<E> = ToolbarItemData<E> & {
     /** not used, may be an empty function */
     exec: ToolbarItemData<E>['exec'];
-    type: typeof ToolbarDataType.ButtonPopup;
+    type: 'ButtonPopup';
     renderPopup: (
         props: ToolbarBaseProps<E> & {hide: () => void; anchorElement: HTMLElement | null},
     ) => React.ReactNode;
@@ -120,7 +120,7 @@ export type ToolbarListButtonData<E> = {
  */
 export type ToolbarReactNodeData = {
     id: string;
-    type: typeof ToolbarDataType.ReactNode;
+    type: 'ReactNode';
     width: number;
     content: React.ReactNode;
     noRerenderOnUpdate?: boolean;
@@ -131,7 +131,7 @@ export type ToolbarReactNodeData = {
  */
 export type ToolbarReactNodeFnData<E> = {
     id: string;
-    type: typeof ToolbarDataType.ReactNodeFn;
+    type: 'ReactNodeFn';
     width: number;
     content: (e: E) => React.ReactNode;
     noRerenderOnUpdate?: boolean;

@@ -26,12 +26,16 @@ import {
     type RenderStorage,
     type RendererItem,
 } from '@gravity-ui/markdown-editor/common/react-utils';
-import type {ToolbarData} from '@gravity-ui/markdown-editor/common/toolbar';
+import {
+    type ToolbarData,
+    ToolbarDataType,
+    type ToolbarIconData,
+} from '@gravity-ui/markdown-editor/common/toolbar';
 import type {ValueOf} from '@gravity-ui/markdown-editor/common/utils';
 import {type CodeEditor, MarkupEditor} from '@gravity-ui/markdown-editor/markup';
 import type {MToolbarData} from '@gravity-ui/markdown-editor/markup/toolbars';
 import type {NodeSpec, Schema} from '@gravity-ui/markdown-editor/pm/model';
-import {full} from '@gravity-ui/markdown-editor/toolbars';
+import {type ToolbarItem, full} from '@gravity-ui/markdown-editor/toolbars';
 import {WysiwygEditor, type WysiwygEditorOptions} from '@gravity-ui/markdown-editor/wysiwyg';
 import type {
     ActionStorage,
@@ -118,6 +122,16 @@ export function shouldAcceptModeToolbarItems(markup: MToolbarData, wysiwyg: WToo
     const combined: ToolbarsPreset = full;
     const props: Pick<MarkdownEditorViewProps, 'toolbarsPreset'> = {toolbarsPreset: combined};
     return {markupItems, wysiwygItems, props};
+}
+
+export function shouldAcceptToolbarItemNames(icon: ToolbarIconData) {
+    const list: ToolbarItem<'ListButton'> = {
+        view: {type: ToolbarDataType.ListButton, title: 'List', icon, withArrow: true},
+    };
+    const item: ToolbarItem<ToolbarDataType> = list;
+    // @ts-expect-error The old list button name is no longer valid.
+    const legacy: ToolbarDataType = 'list-b';
+    return {item, legacy};
 }
 
 export function shouldInferObjectValues() {

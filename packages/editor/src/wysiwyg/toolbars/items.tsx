@@ -1,5 +1,4 @@
 import {toolbarLabel} from 'src/common/toolbar/labels';
-import type {ToolbarDataType} from 'src/common/toolbar/types';
 import type {ToolbarItemWysiwyg} from 'src/common/toolbars/types';
 import {i18n} from 'src/i18n/menubar';
 import {headingType, pType} from 'src/wysiwyg/extensions/specs';
@@ -196,7 +195,7 @@ export const liftListItemWysiwyg: ToolbarItemWysiwyg = {
     isEnable: (e) => e.actions.liftListItem.isEnable(),
 };
 
-export const textContextItemWisywig: ToolbarItemWysiwyg<typeof ToolbarDataType.ReactComponent> = {
+export const textContextItemWisywig: ToolbarItemWysiwyg<'ReactComponent'> = {
     component: WToolbarTextSelect,
     width: 0,
     condition: ({selection: {$from, $to}, schema}) => {
@@ -212,7 +211,7 @@ export const paragraphItemWisywig: ToolbarItemWysiwyg = {
     isEnable: (e) => e.actions.toParagraph.isEnable(),
 };
 
-export const colorifyItemWysiwyg: ToolbarItemWysiwyg<typeof ToolbarDataType.ReactComponent> = {
+export const colorifyItemWysiwyg: ToolbarItemWysiwyg<'ReactComponent'> = {
     component: WToolbarColors,
     noRerenderOnUpdate: true, // WToolbarColors uses toolbar context to update its own state
     width: 42,

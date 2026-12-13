@@ -267,7 +267,7 @@ export function shouldRejectLegacyToolbarConfigs(
 
 export function shouldDefaultToolbarItemsToSingleButtons(icon: ToolbarIconData) {
     const item: ToolbarItem = {view: {icon, title: 'Save'}};
-    const button: ToolbarItem<typeof ToolbarDataType.SingleButton> = item;
+    const button: ToolbarItem<'SingleButton'> = item;
     return button;
 }
 
