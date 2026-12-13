@@ -9,9 +9,9 @@ The specification is the source of truth. Its rules and examples define the beha
 
 ## Draft and revise
 
-**First draft.** Infer candidate rules from the code, tests and documentation at the requested revision or pull request head. Check the parser, renderer and, when relevant, the editor's serializer. Distinguish intended behavior from bugs and accidental limits.
+**First draft.** Infer candidate rules from the code, tests and documentation at the requested revision or pull request head. Check the parser, renderer and, when relevant, the editor's serializer. For each rule, ask whether every implementation must follow it. Omit bugs, accidental limits and extra spellings a parser happens to accept.
 
-**Revisions.** Start from the existing specification and the author's requested changes. Update affected rules and examples together. Preserve other edits. Never regenerate expected output from the implementation. If the text and an example disagree and the intended rule is unclear, flag the conflict for the author.
+**Revisions.** Start from the existing specification and the author's requested changes. Update rules, examples and tables together. Remove any example or table row that would settle a question the author deliberately leaves open. Preserve unrelated edits. Flag unresolved contradictions for the author. Never regenerate expected output from the implementation.
 
 Write for someone implementing the language from the specification alone. Describe observable syntax, meaning and output. Keep source references, library and plugin names, versions, configuration, internal processing steps and bug reports out of the page.
 
@@ -28,13 +28,14 @@ Write `docs/spec-<name>.md` in plain English and the present tense. Start with `
 
 Start with a simple base case. State what each variant tests and change only that part of the input. Keep names, values, spacing and surrounding text fixed unless the rule concerns them.
 
-For the reference link in [CommonMark example 527](https://spec.commonmark.org/0.31.2/#example-527), [example 539](https://spec.commonmark.org/0.31.2/#example-539) changes only the case of the reference name and [example 542](https://spec.commonmark.org/0.31.2/#example-542) adds only a space.
+[CommonMark example 527](https://spec.commonmark.org/0.31.2/#example-527) shows a reference link. [Example 542](https://spec.commonmark.org/0.31.2/#example-542) adds just one space between the two pairs of brackets.
 
 Group parallel cases that illustrate one rule. Combine rules only to show how they interact. Apply the same principle to table rows.
 
 ## State the rules
 
-- **Recognition.** Give delimiters, order, spacing and case rules. Use “immediately followed by” for adjacency. Define optional parts even when they produce no output. Say what can occur inside, what separates items and where the construct ends. [CommonMark §6.3](https://spec.commonmark.org/0.31.2/#links)
+- **Spelling.** Use lowercase for keywords, directive names, attribute names and predefined values unless the language specifies another spelling. Preserve user text. Discuss or vary case only when the author explicitly makes it part of the rule.
+- **Recognition.** Give delimiters, order and spacing. Use “immediately followed by” for adjacency. Define optional parts even when they produce no output. Say what can occur inside, what separates items and where the construct ends. [CommonMark §6.3](https://spec.commonmark.org/0.31.2/#links)
 - **Precedence.** When rules overlap, say which wins. Show how the remaining text is parsed when a match fails. Compare inputs with and without the competing delimiter or definition.
 - **Contents.** Describe what is preserved, decoded, escaped or replaced. Distinguish literal text from its spelling in HTML. [CommonMark §6.1](https://spec.commonmark.org/0.31.2/#code-spans)
 - **Reference HTML.** Use the simplest HTML that preserves the distinctions made by the rules. Prefer standard elements and attributes. Where these do not suffice, define a short class name or a `data-*` attribute. Express each property once. Omit defaults when absence has the same meaning. Leave out project-specific names and wrappers used only for styling.
