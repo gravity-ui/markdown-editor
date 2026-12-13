@@ -1,13 +1,8 @@
 const names = [
-    'anchor',
     'bold',
     'bulletList',
     'checkbox',
-    /** @deprecated use codeBlock */
-    'code_block',
     'codeBlock',
-    /** @deprecated use codeInline */
-    'code_inline',
     'codeInline',
     'colorify',
     'emoji',
@@ -21,8 +16,6 @@ const names = [
     'heading5',
     'heading6',
     'emptyRow',
-    /** @deprecated use horizontalRule */
-    'horizontalrule',
     'horizontalRule',
     'image',
     'imagePopup',
@@ -42,18 +35,8 @@ const names = [
     'text',
     'underline',
     'undo',
-    /** @deprecated use block */
-    'yfm_block',
-    'block',
-    /** @deprecated use cut */
-    'yfm_cut',
-    'cut',
-    /** @deprecated use layout */
-    'yfm_layout',
-    'layout',
-    /** @deprecated use note */
-    'yfm_note',
-    'note',
+    'yfmCut',
+    'yfmNote',
 ] as const;
 
 type ItemsType<L extends readonly string[]> = L extends readonly (infer T)[] ? T : never;

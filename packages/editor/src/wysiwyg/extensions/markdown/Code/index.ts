@@ -2,6 +2,7 @@ import codemark from 'prosemirror-codemark';
 import {toggleMark} from 'prosemirror-commands';
 import {Plugin} from 'prosemirror-state';
 
+import {ActionName} from 'src/common/toolbars/action-names';
 import type {Action, ExtensionAuto} from 'src/wysiwyg/core';
 import {createMarkdownInlineMarkAction} from 'src/wysiwyg/utils/actions';
 import {withLogAction} from 'src/wysiwyg/utils/keymap';
@@ -25,7 +26,7 @@ export const Code: ExtensionAuto<CodeOptions> = (builder, opts) => {
     if (opts?.codeKey) {
         const {codeKey} = opts;
         builder.addKeymap(({schema}) => ({
-            [codeKey]: withLogAction('code_inline', toggleMark(codeType(schema))),
+            [codeKey]: withLogAction(ActionName.codeInline, toggleMark(codeType(schema))),
         }));
     }
 

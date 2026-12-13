@@ -281,11 +281,11 @@ const yfm: ToolbarsPreset = {
             view: monospaceItemView,
             markup: monospaceItemMarkup,
         },
-        [Action.note]: {
+        [Action.yfmNote]: {
             view: noteItemView,
             markup: noteItemMarkup,
         },
-        [Action.cut]: {
+        [Action.yfmCut]: {
             view: cutItemView,
             markup: cutItemMarkup,
         },
@@ -344,8 +344,8 @@ const yfm: ToolbarsPreset = {
                     ],
                 },
                 Action.link,
-                Action.note,
-                Action.cut,
+                Action.yfmNote,
+                Action.yfmCut,
                 Action.quote,
                 {
                     id: List.code,
@@ -403,8 +403,8 @@ const full: ToolbarsPreset = {
                 },
                 Action.colorify,
                 Action.link,
-                Action.note,
-                Action.cut,
+                Action.yfmNote,
+                Action.yfmCut,
                 Action.quote,
                 {
                     id: List.code,

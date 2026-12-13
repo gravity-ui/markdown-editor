@@ -1,5 +1,7 @@
 import {chainCommands} from 'prosemirror-commands';
 
+import {ActionName} from 'src/common/toolbars/action-names';
+
 import type {Action, ExtensionAuto} from '../../../core';
 import {nodeInputRule} from '../../../utils/inputrules';
 import {withLogAction} from '../../../utils/keymap';
@@ -36,7 +38,7 @@ export const YfmNote: ExtensionAuto<YfmNoteOptions> = (builder, opts) => {
 
     if (opts?.yfmNoteKey) {
         const {yfmNoteKey} = opts;
-        builder.addKeymap(() => ({[yfmNoteKey]: withLogAction('yfm_note', createYfmNote)}));
+        builder.addKeymap(() => ({[yfmNoteKey]: withLogAction(ActionName.yfmNote, createYfmNote)}));
     }
     builder.addPlugin(yfmNoteTooltipPlugin);
 };

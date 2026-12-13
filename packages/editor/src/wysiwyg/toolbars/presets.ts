@@ -314,11 +314,11 @@ const yfm: ToolbarsPreset = {
             view: monospaceItemView,
             wysiwyg: monospaceItemWysiwyg,
         },
-        [Action.note]: {
+        [Action.yfmNote]: {
             view: noteItemView,
             wysiwyg: noteItemWysiwyg,
         },
-        [Action.cut]: {
+        [Action.yfmCut]: {
             view: cutItemView,
             wysiwyg: cutItemWysiwyg,
         },
@@ -371,8 +371,8 @@ const yfm: ToolbarsPreset = {
                 Action.liftListItem,
                 Action.link,
                 Action.quote,
-                Action.note,
-                Action.cut,
+                Action.yfmNote,
+                Action.yfmCut,
                 Action.codeBlock,
                 Action.checkbox,
                 Action.table,
@@ -408,8 +408,8 @@ const yfm: ToolbarsPreset = {
                     ],
                 },
                 Action.link,
-                Action.note,
-                Action.cut,
+                Action.yfmNote,
+                Action.yfmCut,
                 Action.quote,
                 {
                     id: List.code,
@@ -468,8 +468,8 @@ const full: ToolbarsPreset = {
                 Action.liftListItem,
                 Action.link,
                 Action.quote,
-                Action.note,
-                Action.cut,
+                Action.yfmNote,
+                Action.yfmCut,
                 Action.codeBlock,
                 Action.checkbox,
                 Action.table,
@@ -507,8 +507,8 @@ const full: ToolbarsPreset = {
                 },
                 Action.colorify,
                 Action.link,
-                Action.note,
-                Action.cut,
+                Action.yfmNote,
+                Action.yfmCut,
                 Action.quote,
                 {
                     id: List.code,

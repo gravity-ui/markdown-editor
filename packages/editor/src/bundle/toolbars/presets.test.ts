@@ -53,8 +53,8 @@ describe('Mode toolbar presets', () => {
         expect(Object.keys(yfm.items).slice(-11)).toEqual([
             'underline',
             'mono',
-            'note',
-            'cut',
+            'yfmNote',
+            'yfmCut',
             'image',
             'imagePopup',
             'file',
