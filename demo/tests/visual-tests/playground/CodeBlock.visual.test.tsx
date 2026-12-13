@@ -18,8 +18,7 @@ test.describe('CodeBlock', () => {
                 wysiwygConfig={{
                     extensionOptions: {
                         codeBlock: {
-                            lineNumbers: {enabled: false},
-                            lineWrapping: {enabled: false},
+                            lineWrappingToggle: false,
                         },
                     },
                 }}
@@ -57,8 +56,7 @@ test.describe('CodeBlock', () => {
                     wysiwygConfig={{
                         extensionOptions: {
                             codeBlock: {
-                                lineNumbers: {enabled: true},
-                                lineWrapping: {enabled: true},
+                                lineWrappingToggle: true,
                             },
                         },
                     }}

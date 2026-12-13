@@ -249,7 +249,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
                         parseInsertedUrlAsImage,
                     },
                     codeBlock: {
-                        lineWrapping: {enabled: true},
+                        lineWrappingToggle: true,
                     },
                     yfmTable: {
                         headerRows: true,

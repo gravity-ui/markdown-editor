@@ -7,13 +7,13 @@ import {PlaygroundLayout} from '../../../components/PlaygroundLayout';
 import {markup} from './markup';
 
 export type YfmTableDnDDemoProps = {
-    lineWrapping: 'disabled' | 'enabled';
-    lineNumbers: 'disabled' | 'enabled' | 'default';
+    lineWrappingToggle: boolean;
+    lineNumbersByDefault: boolean;
 };
 
 export const CodeBlockDemo = memo<YfmTableDnDDemoProps>(function YfmTableDnDDemo({
-    lineWrapping,
-    lineNumbers,
+    lineWrappingToggle,
+    lineNumbersByDefault,
 }) {
     const editor = useMarkdownEditor(
         {
@@ -24,18 +24,13 @@ export const CodeBlockDemo = memo<YfmTableDnDDemoProps>(function YfmTableDnDDemo
             wysiwygConfig: {
                 extensionOptions: {
                     codeBlock: {
-                        lineWrapping: {
-                            enabled: lineWrapping === 'enabled',
-                        },
-                        lineNumbers: {
-                            enabled: lineNumbers !== 'disabled',
-                            showByDefault: lineNumbers === 'default',
-                        },
+                        lineWrappingToggle,
+                        lineNumbersByDefault,
                     },
                 },
             },
         },
-        [lineWrapping, lineNumbers],
+        [lineWrappingToggle, lineNumbersByDefault],
     );
 
     return (
