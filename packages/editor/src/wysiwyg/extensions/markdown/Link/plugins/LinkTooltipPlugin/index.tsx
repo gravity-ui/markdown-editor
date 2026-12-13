@@ -40,7 +40,8 @@ function getTextNode(state: EditorState) {
     // A one-character placeholder leaves the cursor at the start of a non-inclusive mark.
     const nextNode = state.selection.$from.nodeAfter;
     const nextLink = nextNode && findMark(nextNode, markType);
-    // TODO: Let keyboard users reopen saved single-character links.
+    // Adjacent links share a caret position at their boundary. A click identifies the
+    // intended one-character link. Keyboard editing needs an explicit command.
     const clickedLink = clickedLinkKey.getState(state);
     if (
         !clickedLink &&
