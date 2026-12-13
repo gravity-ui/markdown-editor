@@ -23,12 +23,6 @@ export const CodeLangSelect: React.FC<CodeLangSelectProps> = memo<CodeLangSelect
     function CodeLangSelect({lang, focus, onChange, selectItems, mapping}) {
         const value = mapping[lang] || lang || PlainTextLang;
 
-        const handleClick = (type: string) => {
-            focus();
-            if (type === value) return;
-            onChange(type);
-        };
-
         return (
             <ListVirtualizer>
                 <Select
@@ -36,7 +30,12 @@ export const CodeLangSelect: React.FC<CodeLangSelectProps> = memo<CodeLangSelect
                     width="max"
                     disablePortal
                     value={[value]}
-                    onUpdate={(v) => handleClick(v[0])}
+                    onUpdate={([language]) => onChange(language)}
+                    onOpenChange={(open, _event, reason) => {
+                        if (!open && (reason === 'escape-key' || reason === 'option-action')) {
+                            focus();
+                        }
+                    }}
                     options={selectItems}
                     filterable
                     filterPlaceholder={i18nPlaceholder('select_filter')}
@@ -45,8 +44,6 @@ export const CodeLangSelect: React.FC<CodeLangSelectProps> = memo<CodeLangSelect
                     renderEmptyOptions={() => (
                         <div className={bCodeBlock('select-empty')}>{i18n('empty_option')}</div>
                     )}
-                    // TODO: in onOpenChange return focus to view.dom after press Esc in Select
-                    // after https://github.com/gravity-ui/uikit/issues/2075
                 />
             </ListVirtualizer>
         );

@@ -142,12 +142,33 @@ class Link {
 }
 
 class CodeBlock {
+    readonly content: Locator;
     readonly languageSelector: Locator;
+    readonly languageList: Locator;
+    readonly selectedLanguage: Locator;
     protected readonly codeBlockToolbar: Locator;
 
-    constructor(page: Page) {
+    constructor(page: Page, contenteditable: Locator) {
+        this.content = contenteditable.locator('pre');
         this.codeBlockToolbar = page.locator('.g-md-code-block-toolbar');
         this.languageSelector = this.codeBlockToolbar.getByRole('combobox');
+        this.languageList = this.codeBlockToolbar.getByRole('listbox');
+        this.selectedLanguage = this.languageList.getByRole('option', {selected: true});
+    }
+
+    async openLanguageSelector() {
+        await this.content.click();
+        await this.languageSelector.click();
+        await this.languageList.waitFor();
+    }
+
+    async focusLanguageSelector() {
+        await this.content.click();
+        await this.languageSelector.focus();
+    }
+
+    getToolbarButton(label: string) {
+        return this.codeBlockToolbar.getByLabel(label);
     }
 
     async waitForToolbarVisible() {
@@ -159,8 +180,7 @@ class CodeBlock {
     }
 
     async clickCodeBlockToolbarButton(label: string) {
-        const button = this.codeBlockToolbar.getByLabel(label);
-        await button.click();
+        await this.getToolbarButton(label).click();
     }
 }
 
@@ -470,7 +490,7 @@ export class MarkdownEditorPage {
         this.image = new Image(page);
         this.link = new Link(page, expect);
         this.searchPanel = new SearchPanel(page);
-        this.codeBlock = new CodeBlock(page);
+        this.codeBlock = new CodeBlock(page, this.locators.contenteditable);
     }
 
     /**
