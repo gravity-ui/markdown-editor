@@ -31,7 +31,6 @@ const MermaidSpecsExtension: ExtensionAuto = (builder) => {
       attrs: {
         [MermaidConsts.NodeAttrs.content]: {default: ''},
         [MermaidConsts.NodeAttrs.class]: {default: 'mermaid'},
-        [MermaidConsts.NodeAttrs.newCreated]: {default: null},
       },
       parseDOM: [],
       toDOM(node) {

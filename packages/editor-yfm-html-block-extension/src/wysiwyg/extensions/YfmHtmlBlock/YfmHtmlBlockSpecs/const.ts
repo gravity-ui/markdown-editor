@@ -6,9 +6,6 @@ export const YfmHtmlBlockAttrs = {
     EntityId: entityIdAttr,
     class: 'class',
     frameborder: 'frameborder',
-    // MAJOR: remove before next major
-    /** @deprecated This is no longer used. Removed in next major version */
-    newCreated: 'newCreated',
     srcdoc: 'srcdoc',
     style: 'style',
 } as const;

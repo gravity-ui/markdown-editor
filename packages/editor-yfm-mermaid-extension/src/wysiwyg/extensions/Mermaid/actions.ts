@@ -26,7 +26,6 @@ export const addMermaid: ActionSpec = {
                     '\tAlice->>Bob: Hi Bob',
                     '\tBob->>Alice: Hi Alice',
                 ].join('\n'),
-                [MermaidConsts.NodeAttrs.newCreated]: true,
                 [MermaidConsts.NodeAttrs.EntityId]: newEntityId,
             }),
         );

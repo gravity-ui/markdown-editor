@@ -48,7 +48,6 @@ function mermaidNode(content: string) {
             content,
             class: 'mermaid',
             'data-entity-id': expect.stringMatching(/^mermaid-.+/),
-            newCreated: null,
         },
     };
 }

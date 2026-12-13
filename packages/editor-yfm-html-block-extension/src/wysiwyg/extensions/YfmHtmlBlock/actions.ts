@@ -22,7 +22,6 @@ export const addYfmHtmlBlock: ActionSpec = {
             state.selection.from,
             yfmHtmlBlockNodeType(state.schema).create({
                 [YfmHtmlBlockConsts.NodeAttrs.srcdoc]: '\n',
-                [YfmHtmlBlockConsts.NodeAttrs.newCreated]: true,
                 [YfmHtmlBlockConsts.NodeAttrs.EntityId]: entityId,
             }),
         );
