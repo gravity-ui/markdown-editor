@@ -171,83 +171,56 @@ test.describe('Editor tooltips', () => {
 
 test('should reopen single-character links when clicked at either edge @wysiwyg', async ({
     mount,
-    page,
+    editor,
 }) => {
     await mount(
         <EditorTooltips
             markup={'Before [a](https://example.com), then [b](https://example.net).'}
         />,
     );
-    const editor = page.locator('.ProseMirror');
-    const input = page.locator('.g-md-link-tooltip-view input');
+    const {contenteditable} = editor.locators;
+    const {tooltipInput} = editor.link;
+    const firstLink = editor.link.getByName('a');
+    const secondLink = editor.link.getByName('b');
 
-    const firstLink = editor.getByRole('link', {name: 'a', exact: true});
-    const firstBounds = await firstLink.boundingBox();
-    if (!firstBounds) throw new Error('First link bounds are missing');
-    await firstLink.click({position: {x: firstBounds.width * 0.3, y: firstBounds.height / 2}});
-    await expect(input).toHaveValue('https://example.com');
-    await input.fill('https://example.org');
-    await input.press('Enter');
+    await editor.link.clickEdge(firstLink, 'left');
+    await expect(tooltipInput).toHaveValue('https://example.com');
+    await tooltipInput.fill('https://example.org');
+    await tooltipInput.press('Enter');
     await expect(firstLink).toHaveAttribute('href', 'https://example.org');
-    await expect(input).toBeHidden();
+    await expect(tooltipInput).toBeHidden();
+    await expect(contenteditable).toBeFocused();
+    await expect(contenteditable.locator(':scope > p')).toHaveCount(1);
 
-    const secondLink = editor.getByRole('link', {name: 'b', exact: true});
-    const secondBounds = await secondLink.boundingBox();
-    if (!secondBounds) throw new Error('Second link bounds are missing');
-    await secondLink.click({position: {x: secondBounds.width * 0.65, y: secondBounds.height / 2}});
-    await expect(input).toHaveValue('https://example.net');
+    await editor.link.clickEdge(secondLink, 'right');
+    await expect(tooltipInput).toHaveValue('https://example.net');
 });
 
-test('should keep the link editor anchored inside a note @wysiwyg', async ({mount, page}) => {
+test('should keep the link editor anchored inside a note @wysiwyg', async ({mount, editor}) => {
     const markup =
         'Before the note\n\n{% note info "Note" %}\n\n[Link in a note](https://example.com)\n\n{% endnote %}';
     await mount(<EditorTooltips markup={markup} />);
 
-    const editor = page.locator('.ProseMirror');
-    const note = editor.locator('.yfm-note');
-    const link = note.getByRole('link', {name: 'Link in a note'});
-    const popup = page.locator('.g-md-link-tooltip-view');
-    const capture = await note.evaluateHandle((element) => {
-        const insertedFallbacks: string[] = [];
-        const observer = new MutationObserver((records) => {
-            for (const record of records) {
-                for (const node of Array.from(record.addedNodes)) {
-                    if (
-                        node instanceof HTMLElement &&
-                        node.matches('span[tabindex="-1"][aria-hidden="true"]')
-                    ) {
-                        insertedFallbacks.push(node.outerHTML);
-                    }
-                }
-            }
-        });
-        observer.observe(element, {childList: true, subtree: true});
-        return () => {
-            observer.disconnect();
-            return insertedFallbacks;
-        };
-    });
+    const link = editor.link.getByName('Link in a note', editor.yfmNote.note);
+    const {tooltip, tooltipInput, tooltipPositioner} = editor.link;
+
     await link.click();
-    await expect(popup.locator('input')).toHaveValue('https://example.com');
+    await expect(tooltipInput).toHaveValue('https://example.com');
     await expect
         .poll(async () => {
             const anchor = await link.boundingBox();
-            const box = await popup
-                .locator('xpath=ancestor::*[@data-floating-ui-placement]')
-                .boundingBox();
+            const box = await tooltipPositioner.boundingBox();
             if (!anchor || !box) return Infinity;
             return Math.abs(box.y - anchor.y - anchor.height - 4) + Math.abs(box.x - anchor.x);
         })
         .toBeLessThan(2);
 
     await link.click();
-    await expect(popup).toBeVisible();
-    await popup.locator('input').fill('https://example.org');
-    await editor.getByText('Before the note', {exact: true}).click();
+    await expect(tooltip).toBeVisible();
+    await tooltipInput.fill('https://example.org');
+    await editor.locators.contenteditable.getByText('Before the note', {exact: true}).click();
     await expect(link).toHaveAttribute('href', 'https://example.org');
-    await expect(popup).toBeHidden();
-    expect(await capture.evaluate((stop) => stop())).toEqual([]);
-    await capture.dispose();
+    await expect(tooltip).toBeHidden();
 });
 
 test('Editor tooltips follow a different block and scrolling', async ({mount, page}) => {

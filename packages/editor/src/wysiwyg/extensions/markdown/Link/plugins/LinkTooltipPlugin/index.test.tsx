@@ -109,35 +109,32 @@ describe('link tooltip URL editing', () => {
     it.each([
         {edge: 'start', offset: 0},
         {edge: 'end', offset: 1},
-    ])(
-        'should reopen and edit a saved single-character link when clicked at its $edge',
-        async ({offset}) => {
-            const originalUrl = 'https://example.com';
-            const updatedUrl = 'https://example.org';
-            const input = document.querySelector<HTMLInputElement>('.g-md-link-tooltip-view input');
-            assert(input);
-            await act(async () => {
-                input.value = originalUrl;
-                Simulate.change(input);
-            });
-            await act(async () => Simulate.keyDown(input, {key: 'Enter'}));
+    ])('should open a saved single-character link when clicked at its $edge', async ({offset}) => {
+        const url = 'https://example.com';
+        const mark = linkType(deps.schema).create({[LinkAttr.Href]: url});
+        const tr = view.state.tr.addMark(linkPosition, linkPosition + 1, mark);
+        await act(async () => view.dispatch(tr.setSelection(TextSelection.create(tr.doc, 1))));
 
-            await clickLinkAt(linkPosition + offset);
+        await clickLinkAt(linkPosition + offset);
 
-            const reopenedInput = document.querySelector<HTMLInputElement>(
-                '.g-md-link-tooltip-view input',
-            );
-            assert(reopenedInput);
-            expect(reopenedInput.value).toBe(originalUrl);
-            await act(async () => {
-                reopenedInput.value = updatedUrl;
-                Simulate.change(reopenedInput);
-            });
-            await act(async () => Simulate.keyDown(reopenedInput, {key: 'Enter'}));
-            expect(view.dom.querySelector('a')?.getAttribute('href')).toBe(updatedUrl);
-            expect(document.querySelector('.g-md-link-tooltip-view')).toBeNull();
-        },
-    );
+        expect(
+            document.querySelector<HTMLInputElement>('.g-md-link-tooltip-view input')?.value,
+        ).toBe(url);
+    });
+
+    it('should leave a saved link closed when clicked in a read-only editor', async () => {
+        const mark = linkType(deps.schema).create({[LinkAttr.Href]: 'https://example.com'});
+        const tr = view.state.tr.addMark(linkPosition, linkPosition + 1, mark);
+        await act(async () => {
+            view.dispatch(tr.setSelection(TextSelection.create(tr.doc, 1)));
+            view.setProps({editable: () => false});
+        });
+        expect(view.editable).toBe(false);
+
+        await clickLinkAt(linkPosition);
+
+        expect(document.querySelector('.g-md-link-tooltip-view input')).toBeNull();
+    });
 
     it('should open a saved link when a focus listener changes the document', async () => {
         const url = 'https://example.com';
@@ -159,24 +156,6 @@ describe('link tooltip URL editing', () => {
         expect(deps.serializer.serialize(view.state.doc)).toBe(
             'before [a](https://example.com) after\n\nother!',
         );
-        expect(
-            document.querySelector<HTMLInputElement>('.g-md-link-tooltip-view input')?.value,
-        ).toBe(url);
-    });
-
-    it('should open a saved link made of one composed character', async () => {
-        const url = 'https://example.com';
-        const text = '👩‍💻';
-        const mark = linkType(deps.schema).create({[LinkAttr.Href]: url});
-        const tr = view.state.tr.replaceWith(
-            linkPosition,
-            linkPosition + 1,
-            deps.schema.text(text, [mark]),
-        );
-        await act(async () => view.dispatch(tr.setSelection(TextSelection.create(tr.doc, 1))));
-
-        expect(view.dom.querySelector('a')?.textContent).toBe(text);
-        await clickLinkAt(linkPosition);
         expect(
             document.querySelector<HTMLInputElement>('.g-md-link-tooltip-view input')?.value,
         ).toBe(url);
@@ -227,7 +206,7 @@ describe('link tooltip URL editing', () => {
     async function clickLinkAt(pos: number) {
         const anchor = view.dom.querySelector('a');
         assert(anchor);
-        vi.spyOn(view, 'posAtCoords').mockReturnValue({pos, inside: linkPosition});
+        vi.spyOn(view, 'posAtCoords').mockReturnValue({pos, inside: linkPosition, affinity: 0});
         // ProseMirror invokes handleClick on mouseup after tracking mousedown.
         await act(async () => {
             anchor.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));

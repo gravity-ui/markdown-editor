@@ -128,12 +128,35 @@ class Image {
 }
 
 class Link {
+    readonly tooltip;
+    readonly tooltipInput;
+    readonly tooltipPositioner;
     protected readonly expect: Expect;
     protected readonly form: Locator;
+    private readonly editor: Locator;
 
-    constructor(page: Page, expect: Expect) {
+    constructor(page: Page, expect: Expect, editor: Locator) {
         this.expect = expect;
+        this.editor = editor;
         this.form = page.getByTestId('g-md-link-form');
+        this.tooltip = page.locator('.g-md-link-tooltip-view');
+        this.tooltipInput = this.tooltip.getByRole('textbox');
+        this.tooltipPositioner = this.tooltip.locator(
+            'xpath=ancestor::*[@data-floating-ui-placement]',
+        );
+    }
+
+    getByName(name: string, container = this.editor) {
+        return container.getByRole('link', {name, exact: true});
+    }
+
+    async clickEdge(link: Locator, edge: 'left' | 'right') {
+        const bounds = await link.boundingBox();
+        if (!bounds) throw new Error('Link must be visible');
+
+        await link.click({
+            position: {x: bounds.width * (edge === 'left' ? 0.3 : 0.65), y: bounds.height / 2},
+        });
     }
 
     async assertFormToBeVisible() {
@@ -165,9 +188,11 @@ class CodeBlock {
 }
 
 class YfmNote {
+    readonly note;
     protected readonly yfmNoteToolbar: Locator;
 
     constructor(page: Page) {
+        this.note = page.locator('.ProseMirror .yfm-note');
         this.yfmNoteToolbar = page.getByTestId('g-md-toolbar-yfm-note');
     }
 
@@ -468,7 +493,7 @@ export class MarkdownEditorPage {
         this.colorify = new Colorify(page, expect, this.locators);
         this.yfmNote = new YfmNote(page);
         this.image = new Image(page);
-        this.link = new Link(page, expect);
+        this.link = new Link(page, expect, this.locators.contenteditable);
         this.searchPanel = new SearchPanel(page);
         this.codeBlock = new CodeBlock(page);
     }

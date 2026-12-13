@@ -40,6 +40,7 @@ function getTextNode(state: EditorState) {
     // A one-character placeholder leaves the cursor at the start of a non-inclusive mark.
     const nextNode = state.selection.$from.nodeAfter;
     const nextLink = nextNode && findMark(nextNode, markType);
+    // TODO: Let keyboard users reopen saved single-character links.
     const clickedLink = clickedLinkKey.getState(state);
     if (
         !clickedLink &&
@@ -156,7 +157,8 @@ class SelectionTooltip implements PluginView {
     }
 
     update(view: EditorView) {
-        if (!view.dom.parentNode) {
+        if (!view.editable || !view.dom.parentNode) {
+            this.textNode = undefined;
             this.hideTooltip();
             return;
         }
@@ -189,7 +191,9 @@ class SelectionTooltip implements PluginView {
     }
 
     onLinkClick(pos: number, event: MouseEvent): boolean {
+        const {view} = this;
         if (
+            !view.editable ||
             event.button !== 0 ||
             event.altKey ||
             event.ctrlKey ||
@@ -200,11 +204,10 @@ class SelectionTooltip implements PluginView {
         }
 
         const anchor = event.target instanceof Element && event.target.closest('a[href]');
-        if (!anchor || !this.view.dom.contains(anchor)) return false;
+        if (!anchor || !view.dom.contains(anchor)) return false;
         const text = anchor.textContent ?? '';
         if (!isSingleCharacter(text)) return false;
 
-        const {view} = this;
         const {state} = view;
         const from = view.posAtDOM(anchor, 0);
         const to = view.posAtDOM(anchor, anchor.childNodes.length);
@@ -318,7 +321,7 @@ class SelectionTooltip implements PluginView {
     }
 
     private onSubmit = ({href}: {href: string}) => {
-        if (this.changeAttrs({href})) {
+        if (this.changeAttrs({href}) && !this.view.isDestroyed && this.view.editable) {
             this.view.focus();
         }
     };
