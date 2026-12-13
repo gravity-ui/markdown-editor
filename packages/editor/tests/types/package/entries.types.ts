@@ -1,3 +1,5 @@
+import {type ReactNode, createElement} from 'react';
+
 import type {
     DirectiveSyntaxOption,
     DirectiveSyntaxValue,
@@ -16,6 +18,14 @@ import type {
 } from '@gravity-ui/markdown-editor';
 import type {EditorView} from '@gravity-ui/markdown-editor/cm/view';
 import type {CommonEditor} from '@gravity-ui/markdown-editor/common';
+import {
+    ReactRenderStorage,
+    type ReactRenderer,
+    ReactRendererComponent,
+    type ReactRendererComponentProps,
+    type RenderStorage,
+    type RendererItem,
+} from '@gravity-ui/markdown-editor/common/react-utils';
 import type {ToolbarData} from '@gravity-ui/markdown-editor/common/toolbar';
 import type {ValueOf} from '@gravity-ui/markdown-editor/common/utils';
 import {type CodeEditor, MarkupEditor} from '@gravity-ui/markdown-editor/markup';
@@ -79,6 +89,15 @@ export function shouldBuildAModeEditor(options: WysiwygEditorOptions, cm: Editor
     const schema: Schema = wysiwyg.schema;
     const markup: CommonEditor & CodeEditor = new MarkupEditor(cm);
     return {schema, markup};
+}
+
+export function shouldUseTheSharedReactRenderer() {
+    const renderStorage = new ReactRenderStorage();
+    const renderer: ReactRenderer = renderStorage;
+    const item: RendererItem = renderer.createItem('test', () => null);
+    const storage: RenderStorage<ReactNode> = renderStorage;
+    const props: ReactRendererComponentProps = {storage};
+    return {item, element: createElement(ReactRendererComponent, props)};
 }
 
 export function shouldRegisterSpecsAndTableCapabilities(builder: ExtensionBuilder) {

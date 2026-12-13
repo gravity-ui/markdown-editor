@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import {duplicateRange} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/duplicate-range.js';
+import {ReactRenderStorage} from '@gravity-ui/markdown-editor/common/react-utils';
 import {type Node, Schema} from '@gravity-ui/markdown-editor/pm/model';
 import {EditorState, type Selection, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
 import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import {
-    ReactRenderStorage,
     ReactRendererExtension,
     Table,
     YfmTable,

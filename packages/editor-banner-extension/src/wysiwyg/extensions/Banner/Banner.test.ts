@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {EditorState as MarkupEditorState} from '@gravity-ui/markdown-editor/cm/state';
+import {ReactRenderStorage} from '@gravity-ui/markdown-editor/common/react-utils';
 import {history, redo, undo, undoDepth} from '@gravity-ui/markdown-editor/pm/history';
 import {DOMParser, DOMSerializer, Schema} from '@gravity-ui/markdown-editor/pm/model';
 import {
@@ -19,7 +20,6 @@ import {
     CommandMenu,
     History,
     HorizontalRule,
-    ReactRenderStorage,
     ReactRendererExtension,
     findFakeParaPosForTextSelection,
     isGapCursorSelection,
