@@ -9,7 +9,7 @@ The specification is the source of truth. Its rules and examples define the beha
 
 ## Draft and revise
 
-**First draft.** Infer candidate rules from the code, tests and documentation at the requested revision or pull request head. Check the parser, renderer and, when relevant, the editor's serializer. Use minimal pairs that differ by one delimiter, space or value. Distinguish intended behavior from bugs and accidental limits.
+**First draft.** Infer candidate rules from the code, tests and documentation at the requested revision or pull request head. Check the parser, renderer and, when relevant, the editor's serializer. Distinguish intended behavior from bugs and accidental limits.
 
 **Revisions.** Start from the existing specification and the author's requested changes. Update affected rules and examples together. Preserve other edits. Never regenerate expected output from the implementation. If the text and an example disagree and the intended rule is unclear, flag the conflict for the author.
 
@@ -21,8 +21,16 @@ Write `docs/spec-<name>.md` in plain English and the present tense. Start with `
 
 - **Introduction.** In *What is …?*, define the construct and show a complete use in a Markdown code block. In *About this document*, explain that numbered examples pair Markdown with reference HTML and serve as conformance tests. State which details must match and which may vary. Explain any special notation without referring to column positions. [CommonMark §1.3](https://spec.commonmark.org/0.31.2/#about-this-document)
 - **Preliminaries.** Define shared terms here and local terms at first use. Bold each term where defined. Link to its section when a later rule depends on it.
-- **Constructs.** Describe the whole before its parts. State each rule beside the examples that explain it. Introduce a related example with just the condition that changed. Explain the reason when the result is surprising.
+- **Constructs.** Describe the whole before its parts. State each rule beside the examples that illustrate it. Explain surprising results.
 - **Writing Markdown.** When saving is in scope, define the written form. Pair values or original Markdown with the required Markdown in a table. In *About this document*, link to these tables and say what they specify.
+
+## Choose examples
+
+Start with a simple base case. State what each variant tests and change only that part of the input. Keep names, values, spacing and surrounding text fixed unless the rule concerns them.
+
+For the reference link in [CommonMark example 527](https://spec.commonmark.org/0.31.2/#example-527), [example 539](https://spec.commonmark.org/0.31.2/#example-539) changes only the case of the reference name and [example 542](https://spec.commonmark.org/0.31.2/#example-542) adds only a space.
+
+Group parallel cases that illustrate one rule. Combine rules only to show how they interact. Apply the same principle to table rows.
 
 ## State the rules
 
@@ -45,7 +53,7 @@ Use a fence of 32 backticks with the info string `example`. The first line conta
 
 Here the first tab indents the code block and the second remains in its contents. In examples, reserve `→` for tabs. [CommonMark §2.2](https://spec.commonmark.org/0.31.2/#tabs)
 
-1. Check that every expected result follows from the written rules alone. Include the fallback when a construct fails to match.
+1. Compare each variant with its base case. Undo unrelated changes and split independent tests. Check that each result, including any fallback, follows from the written rules alone.
 2. Restore `→` to U+0009 and parse each example as a complete document. Render the result as reference HTML, using a test renderer if the display markup differs. Preserve all distinctions required by the rules. Replace tabs with `→` and compare the reference HTML exactly, including whitespace and escapes.
 3. For saving, open the complete input, save it, compare the exact Markdown with the expected text and reopen it. Check structure, text and attributes, allowing only the specified normalization. Include neighboring constructs where boundaries matter.
 4. Report discrepancies separately with the input, expected result and actual result. Keep reproduction details such as versions, options and plugin order in that report.

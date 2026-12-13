@@ -8,7 +8,7 @@ A specification defines the syntax and meaning of a Markdown extension. Its rule
 
 ### Sections
 
-The sections are numbered. Examples appear with the rules they illustrate. _Preliminaries_ defines terms used throughout the specification. Other terms are defined where they first occur.
+The sections are numbered. Examples appear with the rules they illustrate. Related examples vary one condition at a time. _Preliminaries_ defines terms used throughout the specification. Other terms are defined where they first occur.
 
 ### Examples
 
