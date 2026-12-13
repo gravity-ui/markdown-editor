@@ -1,6 +1,6 @@
 ---
 name: markup-spec
-description: Write or revise an implementation-independent Spec page for a Markdown extension, with CommonMark-style rules, Markdown-to-HTML examples and optional rules for saving Markdown.
+description: Write or revise implementation-independent specifications for shared Markdown syntax and individual extensions, with CommonMark-style examples and optional rules for saving Markdown.
 ---
 
 # Markup specification
@@ -14,6 +14,12 @@ The specification is the source of truth. Its rules and examples define the beha
 **Revisions.** Start from the existing specification and the author's requested changes. Update rules, examples and tables together. Remove any example or table row that would settle a question the author deliberately leaves open. Preserve unrelated edits. Flag unresolved contradictions for the author. Never regenerate expected output from the implementation.
 
 Write for someone implementing the language from the specification alone. Describe observable syntax, meaning and output. Keep source references, library and plugin names, versions, configuration, internal processing steps and bug reports out of the page.
+
+## Separate shared syntax from meaning
+
+Check the existing specifications for shared rules. Define common syntax once, including where a construct ends and what happens when a delimiter is missing. Use real constructs in the examples. State which behavior belongs to the example alone.
+
+Link to the shared rule with `[term](./spec-name.md#section)`. On the extension page, define required parts, meanings, defaults and exceptions. When splitting a page, move examples with their rules and check links in both directions.
 
 ## Write the page
 
@@ -36,10 +42,10 @@ Group parallel cases that illustrate one rule. Combine rules only to show how th
 
 - **Spelling.** Use lowercase for keywords, directive names, attribute names and predefined values unless the language specifies another spelling. Preserve user text. Discuss or vary case only when the author explicitly makes it part of the rule.
 - **Recognition.** Give delimiters, order and spacing. Use “immediately followed by” for adjacency. Define optional parts even when they produce no output. Say what can occur inside, what separates items and where the construct ends. [CommonMark §6.3](https://spec.commonmark.org/0.31.2/#links)
-- **Precedence.** When rules overlap, say which wins. Show how the remaining text is parsed when a match fails. Compare inputs with and without the competing delimiter or definition.
+- **Precedence.** When rules overlap, say which wins. Distinguish finding the end of a construct from interpreting its contents. Specify which escapes and character references apply inside it. Show what remains ordinary Markdown when a match fails.
 - **Contents.** Describe what is preserved, decoded, escaped or replaced. Distinguish literal text from its spelling in HTML. [CommonMark §6.1](https://spec.commonmark.org/0.31.2/#code-spans)
 - **Reference HTML.** Use the simplest HTML that preserves the distinctions made by the rules. Prefer standard elements and attributes. Where these do not suffice, define a short class name or a `data-*` attribute. Express each property once. Omit defaults when absence has the same meaning. Leave out project-specific names and wrappers used only for styling.
-- **Limits and defaults.** Check missing, repeated and invalid parts where relevant. Give the expected result for each distinct outcome. Group values that follow the same rule. [CommonMark §4.2](https://spec.commonmark.org/0.31.2/#atx-headings)
+- **Limits and defaults.** Distinguish missing, empty, malformed, unknown and repeated values when their effects differ. For quoted values, cover delimiters and escapes. Include a numeric limit only when the language requires it. [CommonMark §4.2](https://spec.commonmark.org/0.31.2/#atx-headings)
 
 ## Verify the result
 
@@ -56,6 +62,6 @@ Here the first tab indents the code block and the second remains in its contents
 
 1. Compare each variant with its base case. Undo unrelated changes and split independent tests. Check that each result, including any fallback, follows from the written rules alone.
 2. Restore `→` to U+0009 and parse each example as a complete document. Render the result as reference HTML, using a test renderer if the display markup differs. Preserve all distinctions required by the rules. Replace tabs with `→` and compare the reference HTML exactly, including whitespace and escapes.
-3. For saving, open the complete input, save it, compare the exact Markdown with the expected text and reopen it. Check structure, text and attributes, allowing only the specified normalization. Include neighboring constructs where boundaries matter.
+3. Save and reopen the complete document. Compare the required Markdown exactly. Check structure, text and attributes, allowing only the specified normalization. Test adjacent constructs with and without any definition that could change where one ends and the next begins.
 4. Report discrepancies separately with the input, expected result and actual result. Keep reproduction details such as versions, options and plugin order in that report.
 5. Run `pnpm run ci:docs:build`. Check the Markdown and HTML in each example, the tables and the internal links in `dist/docs/spec/<title-slug>.html`. The title `Spec / Page Constructor` gives `spec/page-constructor.html`.
