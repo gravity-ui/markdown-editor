@@ -17,9 +17,11 @@ Write for someone implementing the language from the specification alone. Descri
 
 ## Separate shared syntax from meaning
 
-Check the existing specifications for shared rules. Define common syntax once, including where a construct ends and what happens when a delimiter is missing. Use real constructs in the examples. State which behavior belongs to the example alone.
+Check the existing specifications for shared rules. Define common syntax once, including where a construct ends and what happens when a delimiter is missing. Illustrate each optional part with a real construct where its effect is visible.
 
 Link to the shared rule with `[term](./spec-name.md#section)`. On the extension page, define required parts, meanings, defaults and exceptions. When splitting a page, move examples with their rules and check links in both directions.
+
+If a shared parser accepts a part that the extension ignores, omit it from the extension’s rules, examples and saving tables unless the language explicitly requires that behavior. Keep rules that protect adjacent text or links when saving.
 
 ## Write the page
 
@@ -41,7 +43,7 @@ Group parallel cases that illustrate one rule. Combine rules only to show how th
 ## State the rules
 
 - **Spelling.** Use lowercase for keywords, directive names, attribute names and predefined values unless the language specifies another spelling. Preserve user text. Discuss or vary case only when the author explicitly makes it part of the rule.
-- **Recognition.** Give delimiters, order and spacing. Use “immediately followed by” for adjacency. Define optional parts even when they produce no output. Say what can occur inside, what separates items and where the construct ends. [CommonMark §6.3](https://spec.commonmark.org/0.31.2/#links)
+- **Recognition.** Give delimiters, order and spacing. Use “immediately followed by” for adjacency. Say what can occur inside, what separates items and where the construct ends. [CommonMark §6.3](https://spec.commonmark.org/0.31.2/#links)
 - **Precedence.** When rules overlap, say which wins. Distinguish finding the end of a construct from interpreting its contents. Specify which escapes and character references apply inside it. Show what remains ordinary Markdown when a match fails.
 - **Contents.** Describe what is preserved, decoded, escaped or replaced. Distinguish literal text from its spelling in HTML. [CommonMark §6.1](https://spec.commonmark.org/0.31.2/#code-spans)
 - **Reference HTML.** Use the simplest HTML that preserves the distinctions made by the rules. Prefer standard elements and attributes. Where these do not suffice, define a short class name or a `data-*` attribute. Express each property once. Omit defaults when absence has the same meaning. Leave out project-specific names and wrappers used only for styling.
