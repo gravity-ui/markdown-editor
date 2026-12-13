@@ -17,6 +17,7 @@ import {LAYOUT} from 'src/common/layout';
 import {useTargetZIndex} from 'src/common/react-utils/useTargetZIndex';
 import {useToolbarContext} from 'src/common/toolbar';
 import {ToolbarTooltipDelay} from 'src/common/toolbar/const';
+import type {ToolbarActionAttrs} from 'src/common/toolbar/context';
 import type {ToolbarIconData} from 'src/common/toolbar/types';
 import type {Action} from 'src/wysiwyg/core';
 
@@ -29,6 +30,8 @@ const b = cn('toolbar-button-with-popup-menu');
 export type MenuItem = {
     id: string;
     action: Action;
+    actionId?: string;
+    actionAttrs?: ToolbarActionAttrs;
     icon: IconProps['data'];
     text: string;
     iconSize?: IconProps['size'];
@@ -138,12 +141,21 @@ export const ToolbarButtonWithPopupMenu: React.FC<ToolbarButtonWithPopupMenuProp
                         return (
                             <Menu.Group label={label} key={key} className={b('menu-group')}>
                                 {items.map(
-                                    ({id, icon, iconSize = 16, action, text, iconClassname}) => (
+                                    ({
+                                        id,
+                                        icon: itemIcon,
+                                        iconSize = 16,
+                                        action,
+                                        text,
+                                        iconClassname,
+                                        actionId,
+                                        actionAttrs,
+                                    }) => (
                                         <Menu.Item
                                             key={id}
                                             iconStart={
                                                 <Icon
-                                                    data={icon}
+                                                    data={itemIcon}
                                                     size={iconSize}
                                                     className={iconClassname}
                                                 />
@@ -154,7 +166,7 @@ export const ToolbarButtonWithPopupMenu: React.FC<ToolbarButtonWithPopupMenuProp
                                                 hide();
                                                 focus();
                                                 action.run();
-                                                onAction(id);
+                                                onAction(actionId ?? id, actionAttrs);
                                             }}
                                             extraProps={{'aria-label': text}}
                                         >

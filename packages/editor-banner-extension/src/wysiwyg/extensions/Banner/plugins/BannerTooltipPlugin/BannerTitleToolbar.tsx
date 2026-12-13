@@ -112,7 +112,14 @@ export function BannerTitleToolbar({view, actions, node, pos}: BannerTitleToolba
 
 function BannerTitleSize(props: WToolbarBaseProps) {
     const {sizes} = props as WToolbarBaseProps & BannerTitleSizeProps;
-    return <ToolbarSelect qa="g-md-banner-title-size" items={sizes} disablePortal />;
+    return (
+        <ToolbarSelect
+            qa="g-md-banner-title-size"
+            items={sizes}
+            editor={props.editor}
+            disablePortal
+        />
+    );
 }
 
 function BannerTitleColor(props: WToolbarBaseProps) {

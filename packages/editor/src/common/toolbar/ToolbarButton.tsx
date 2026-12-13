@@ -6,6 +6,7 @@ import {i18n} from 'src/i18n/common';
 
 import {cn} from '../utils/classname';
 
+import type {ToolbarOptions} from './Toolbar';
 import {ToolbarTooltipDelay} from './const';
 import {useToolbarContext} from './context';
 import {useActionState} from './hooks';
@@ -16,7 +17,9 @@ import './ToolbarButton.scss';
 
 const b = cn('toolbar-button');
 
-export type ToolbarButtonProps<E> = ToolbarBaseProps<E> & ToolbarItemData<E>;
+export type ToolbarButtonOptions = Pick<ToolbarOptions, 'disableTooltip'>;
+
+export type ToolbarButtonProps<E> = ToolbarBaseProps<E> & ToolbarItemData<E> & ToolbarButtonOptions;
 
 export type ToolbarButtonViewProps = Pick<
     ToolbarItemData<unknown>,
@@ -28,7 +31,7 @@ export type ToolbarButtonViewProps = Pick<
     id?: string;
     className?: string;
 } & (Pick<ToolbarItemData<unknown>, 'icon'> | {children: ReactNode}) &
-    Pick<ToolbarBaseProps<unknown>, 'disableTooltip'>;
+    ToolbarButtonOptions;
 
 const DEFAULT_ICON_SIZE = 16;
 

@@ -13,9 +13,15 @@ import {EventEmitter} from 'src/common/utils/event-emitter';
 import {ToolbarButtonWithPopupMenu} from './ToolbarButtonWithPopupMenu';
 import {ToolbarColors} from './ToolbarColors';
 
-it('should show commands from a group named __proto__ alongside regular groups', async () => {
+it('should show and run commands from a group named __proto__ alongside regular groups', async () => {
     const icon = () => null;
-    const action = {isActive: () => false, isEnable: () => true, run: vi.fn(), meta: vi.fn()};
+    const calls: string[] = [];
+    const action = {
+        isActive: () => false,
+        isEnable: () => true,
+        run: () => calls.push('run'),
+        meta() {},
+    };
     const container = await openMenu(
         <ToolbarButtonWithPopupMenu
             disablePortal
@@ -27,34 +33,42 @@ it('should show commands from a group named __proto__ alongside regular groups',
                 {id: 'italic', text: 'Italic', group: 'Format', icon, action},
             ]}
         />,
+        {focus: () => {}, onAction: (id) => calls.push(id)},
     );
 
-    const items = container.querySelectorAll('[role="menuitem"]');
+    const items = container.querySelectorAll<HTMLElement>('[role="menuitem"]');
     expect(Array.from(items, (item) => item.textContent)).toEqual(['Bold', 'Italic', 'Custom']);
+    await act(async () => items[2].click());
+    expect(calls).toEqual(['run', 'custom']);
 });
 
 it.each([
     {label: 'Red', color: 'red', exec: ['exec:red']},
     {label: 'Default', color: 'default', exec: []},
 ])(
-    'should report both actions in order when Enter selects $label',
+    'should report a single colorify action when Enter selects $label',
     async ({label, color, exec}) => {
         const calls: string[] = [];
-        await openMenu(
-            <ToolbarColors enable withDefault exec={(value) => calls.push(`exec:${value}`)} />,
+        const container = await openMenu(
+            <ToolbarColors
+                disablePortal
+                enable
+                withDefault
+                exec={(value) => calls.push(`exec:${value}`)}
+            />,
             {
                 focus: () => calls.push('focus'),
                 onAction: (id, attrs) => calls.push(attrs ? `${id}:${attrs.color}` : id),
             },
         );
-        const item = document.body.querySelector(`[role="menuitem"][aria-label="${label}"]`);
+        const item = container.querySelector(`[role="menuitem"][aria-label="${label}"]`);
         assert(item);
 
         await act(async () =>
             item.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true})),
         );
 
-        expect(calls).toEqual(['focus', ...exec, `colorify:${color}`, color]);
+        expect(calls).toEqual(['focus', ...exec, `colorify:${color}`]);
     },
 );
 

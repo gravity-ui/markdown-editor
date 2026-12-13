@@ -1,14 +1,11 @@
-import {useToolbarContext} from 'src/common/toolbar';
 import {ToolbarColors} from 'src/common/toolbars/components/ToolbarColors';
-import type {ClassNameProps} from 'src/common/utils/classname';
-import type {CodeEditor} from 'src/markup/editor';
+import type {MToolbarBaseProps} from 'src/markup/toolbars/types';
 
 import {colorify} from '../../commands';
 
-export type MToolbarColorsProps = ClassNameProps;
+export type MToolbarColorsProps = MToolbarBaseProps;
 
-export const MToolbarColors: React.FC<MToolbarColorsProps> = ({className}) => {
-    const {editor} = useToolbarContext<CodeEditor>();
+export const MToolbarColors: React.FC<MToolbarColorsProps> = ({className, editor}) => {
     return (
         <ToolbarColors
             enable

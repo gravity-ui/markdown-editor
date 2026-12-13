@@ -5,11 +5,16 @@ import isEqual from 'es-toolkit/compat/isEqual';
 import type {ActionStorage} from '#core';
 import {type ToolbarContextValue, useToolbarContext} from 'src/common/toolbar';
 import {ToolbarColors, type ToolbarColorsProps} from 'src/common/toolbars/components/ToolbarColors';
+import type {WToolbarBaseProps} from 'src/wysiwyg/toolbars/types';
 
-export type WToolbarColorsProps = Pick<ToolbarColorsProps, 'className' | 'disablePortal'>;
+export type WToolbarColorsProps = WToolbarBaseProps & Pick<ToolbarColorsProps, 'disablePortal'>;
 
-export const WToolbarColors: React.FC<WToolbarColorsProps> = ({disablePortal, className}) => {
-    const {editor, events} = useToolbarContext<ActionStorage>();
+export const WToolbarColors: React.FC<WToolbarColorsProps> = ({
+    disablePortal,
+    className,
+    editor,
+}) => {
+    const {events} = useToolbarContext();
     const action = editor.actions.colorify;
     const {active, enabled, currentColor} = useColorsState(action, events);
 

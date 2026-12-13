@@ -4,7 +4,7 @@ import {cn} from '../utils/classname';
 
 import {ToolbarButtonGroup} from './ToolbarGroup';
 import {ToolbarProvider, type ToolbarProviderProps} from './context';
-import type {ToolbarBaseProps, ToolbarData} from './types';
+import type {ToolbarBaseProps, ToolbarData, ToolbarDisplay} from './types';
 
 import './Toolbar.scss';
 
@@ -12,9 +12,17 @@ const b = cn('toolbar');
 
 export type {ToolbarData};
 
-type ToolbarContentProps<E> = ToolbarBaseProps<E> & {
-    data: ToolbarData<E>;
+export type ToolbarOptions = {
+    disableTooltip?: boolean;
+    disablePreview?: boolean;
+    disableHotkey?: boolean;
 };
+
+type ToolbarContentProps<E> = ToolbarBaseProps<E> &
+    ToolbarOptions & {
+        data: ToolbarData<E>;
+        display?: ToolbarDisplay;
+    };
 
 export type ToolbarProps<E> = ToolbarContentProps<E> & ToolbarProviderProps<E>;
 

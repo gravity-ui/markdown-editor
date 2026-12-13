@@ -8,11 +8,13 @@ export type ToolbarEvents = {
     update: null;
 };
 
+export type ToolbarActionAttrs = Record<string, unknown>;
+
 export type ToolbarProviderProps<E> = {
     editor: E;
     events: Receiver<ToolbarEvents>;
     focus(): void;
-    onAction?(id: string, attrs?: Record<string, unknown>): void;
+    onAction?(id: string, attrs?: ToolbarActionAttrs): void;
 };
 
 export type ToolbarContextValue<E> = Required<ToolbarProviderProps<E>>;

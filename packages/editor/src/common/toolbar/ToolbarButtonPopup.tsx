@@ -1,10 +1,12 @@
 import {useBooleanState, useElementState} from '../react-utils/hooks';
 
-import {ToolbarButtonView} from './ToolbarButton';
+import {type ToolbarButtonOptions, ToolbarButtonView} from './ToolbarButton';
 import {useActionState} from './hooks';
 import type {ToolbarBaseProps, ToolbarButtonPopupData} from './types';
 
-export type ToolbarButtonPopupProps<E> = ToolbarBaseProps<E> & ToolbarButtonPopupData<E>;
+export type ToolbarButtonPopupProps<E> = ToolbarBaseProps<E> &
+    ToolbarButtonPopupData<E> &
+    ToolbarButtonOptions;
 
 export function ToolbarButtonPopup<E>(props: ToolbarButtonPopupProps<E>) {
     const {className, editor, renderPopup, disableTooltip, ...buttonProps} = props;

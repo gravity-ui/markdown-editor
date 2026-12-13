@@ -13,6 +13,7 @@ import {useBooleanState, useElementState} from '../react-utils/hooks';
 import {cn} from '../utils/classname';
 
 import {PreviewTooltip} from './PreviewTooltip';
+import type {ToolbarOptions} from './Toolbar';
 import {ToolbarButtonView} from './ToolbarButton';
 import {useToolbarContext} from './context';
 import {useActionsState} from './hooks';
@@ -31,6 +32,7 @@ const b = cn('toolbar-list-button');
 export type {ToolbarListButtonData};
 
 export type ToolbarListButtonProps<E> = ToolbarBaseProps<E> &
+    ToolbarOptions &
     ToolbarListButtonData<E> & {
         qaMenu?: string;
         qaActionDisabledPopover?: string;

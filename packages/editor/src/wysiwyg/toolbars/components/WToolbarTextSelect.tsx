@@ -1,21 +1,22 @@
 import {useCallback, useSyncExternalStore} from 'react';
 
-import type {ActionStorage} from '#core';
 import {useToolbarContext} from 'src/common/toolbar';
 import {i18n} from 'src/i18n/menubar';
+import type {WToolbarBaseProps} from 'src/wysiwyg/toolbars/types';
 
 import {wHeadingListConfig} from '../w-heading-config';
 
 import {ToolbarSelect, type ToolbarSelectProps} from './ToolbarSelect';
 
-export type WToolbarTextSelectProps = Pick<ToolbarSelectProps, 'className' | 'disablePortal'>;
+export type WToolbarTextSelectProps = WToolbarBaseProps & Pick<ToolbarSelectProps, 'disablePortal'>;
 
 export const WToolbarTextSelect: React.FC<WToolbarTextSelectProps> = ({
+    editor,
     className,
     disablePortal,
 }) => {
     const {t} = i18n.useTranslation();
-    const {editor, events} = useToolbarContext<ActionStorage>();
+    const {events} = useToolbarContext();
     const subscribe = useCallback(
         (update: () => void) => {
             events.on('update', update);
@@ -38,6 +39,7 @@ export const WToolbarTextSelect: React.FC<WToolbarTextSelectProps> = ({
         <ToolbarSelect
             qa="g-md-toolbar-text-select"
             items={items}
+            editor={editor}
             className={className}
             disablePortal={disablePortal}
         />

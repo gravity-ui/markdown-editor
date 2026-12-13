@@ -1,13 +1,21 @@
 import type {ComponentProps, DependencyList, Ref} from 'react';
 
 import type * as Public from '../../src';
-import type {ToolbarItem, ToolbarItemView} from '../../src/bundle/toolbars';
+import type {
+    ToolbarItem,
+    ToolbarItemMarkup,
+    ToolbarItemView,
+    ToolbarItemWysiwyg,
+} from '../../src/bundle/toolbars';
 import type {
     ToolbarBaseProps,
     ToolbarDataType,
     ToolbarIconData,
     ToolbarProps,
 } from '../../src/common/toolbar';
+import type {MToolbarColors} from '../../src/markup/toolbars/components/MToolbarColors';
+import type {MToolbarFilePopup} from '../../src/markup/toolbars/components/MToolbarFilePopup';
+import type {WToolbarTextSelect} from '../../src/wysiwyg/toolbars/components/WToolbarTextSelect';
 
 export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEditor) {
     const hook: (
@@ -150,11 +158,13 @@ export function shouldKeepEventPayloads(editor: Public.MarkdownEditorInstance) {
     editor.on('change-toolbar-visibility', ({visible}): boolean => visible);
     editor.on('change-split-mode-enabled', ({splitModeEnabled}): boolean => splitModeEnabled);
     editor.on('change-preview-visible', ({visible}): boolean => visible);
-    editor.on('toolbar-action', ({editorMode, id, attrs: _attrs}) => {
+    editor.on('toolbar-action', ({editorMode, id, attrs}) => {
         const mode: 'markup' | 'wysiwyg' = editorMode;
         const action: string = id;
-        const custom: typeof _attrs = {custom: {value: 1}};
-        return {mode, action, custom};
+        const custom: typeof attrs = {custom: {value: 1}};
+        // @ts-expect-error Check the attribute type before using it as a string.
+        const color: string | undefined = attrs?.color;
+        return {mode, action, custom, color};
     });
     // @ts-expect-error Change events carry null.
     editor.on('change', (_value: string) => {});
@@ -302,19 +312,38 @@ export function shouldLimitToolbarThemesToSupportedButtons(
     return preset;
 }
 
+export function shouldRejectToolbarControlsFromAnotherMode(
+    colors: typeof MToolbarColors,
+    file: typeof MToolbarFilePopup,
+    text: typeof WToolbarTextSelect,
+) {
+    // @ts-expect-error Markup controls need a CodeEditor.
+    const wysiwyg: ToolbarItemWysiwyg<'ReactComponent'>['component'] = colors;
+    // @ts-expect-error Markup popups need a CodeEditor.
+    const popup: ToolbarItemWysiwyg<'ButtonPopup'>['renderPopup'] = file;
+    // @ts-expect-error WYSIWYG controls need an ActionStorage.
+    const markup: ToolbarItemMarkup<'ReactComponent'>['component'] = text;
+    return {wysiwyg, popup, markup};
+}
+
 export function shouldConfigureToolbarActionsAtTheRoot<E>(
     props: ToolbarProps<E>,
     control: ToolbarBaseProps<E>,
+    key: keyof ToolbarBaseProps<E>,
 ) {
     const focus: () => void = props.focus;
     const editor: E = control.editor;
+    const controlKey: 'editor' | 'className' | 'qa' = key;
+    const toolbar: ToolbarProps<E> = {
+        ...props,
+        display: 'scroll',
+        disableTooltip: true,
+        disablePreview: false,
+        disableHotkey: true,
+    };
     props.onAction?.('colorify', {color: 'red'});
 
     // @ts-expect-error The toolbar callback is onAction.
     const onClick = props.onClick;
-    // @ts-expect-error Custom controls read focus from the toolbar hook.
-    const controlFocus = control.focus;
-    // @ts-expect-error Custom controls read onAction from the toolbar hook.
-    const onAction = control.onAction;
-    return {editor, focus, onClick, controlFocus, onAction};
+    return {editor, focus, onClick, controlKey, toolbar};
 }

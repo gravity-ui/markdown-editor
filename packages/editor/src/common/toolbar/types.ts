@@ -6,10 +6,6 @@ import type {ValueOf} from '../utils/helpers';
 export type ToolbarBaseProps<E> = ClassNameProps &
     QAProps & {
         editor: E;
-        display?: ToolbarDisplay;
-        disableTooltip?: boolean;
-        disablePreview?: boolean;
-        disableHotkey?: boolean;
     };
 
 export type ToolbarIconData = Pick<IconProps, 'data' | 'size'>;

@@ -1,5 +1,6 @@
 import {cn} from '../utils/classname';
 
+import type {ToolbarOptions} from './Toolbar';
 import {ToolbarButton} from './ToolbarButton';
 import {ToolbarButtonPopup} from './ToolbarButtonPopup';
 import {ToolbarListButton} from './ToolbarListButton';
@@ -17,9 +18,10 @@ const itemClasses: Record<ToolbarDataType, string> = {
 
 export type {ToolbarGroupData};
 
-export type ToolbarGroupProps<E> = ToolbarBaseProps<E> & {
-    data: ToolbarGroupData<E>;
-};
+export type ToolbarGroupProps<E> = ToolbarBaseProps<E> &
+    ToolbarOptions & {
+        data: ToolbarGroupData<E>;
+    };
 
 export function ToolbarButtonGroup<E>({
     className,

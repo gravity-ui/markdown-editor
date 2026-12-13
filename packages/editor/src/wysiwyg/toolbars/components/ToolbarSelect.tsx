@@ -2,7 +2,6 @@ import {
     HelpMark,
     Hotkey,
     Icon,
-    type QAProps,
     Select,
     type SelectOptionProps,
     type SelectProps,
@@ -11,16 +10,14 @@ import isFunction from 'es-toolkit/compat/isFunction';
 
 import {useToolbarContext} from 'src/common/toolbar';
 import {PreviewTooltip} from 'src/common/toolbar/PreviewTooltip';
-import {type ClassNameProps, cn} from 'src/common/utils/classname';
-import type {ActionStorage} from 'src/wysiwyg/core';
-import type {WToolbarItemData} from 'src/wysiwyg/toolbars/types';
+import {cn} from 'src/common/utils/classname';
+import type {WToolbarBaseProps, WToolbarItemData} from 'src/wysiwyg/toolbars/types';
 
 import './ToolbarSelect.scss';
 
 const b = cn('toolbar-select');
 
-export type ToolbarSelectProps = ClassNameProps &
-    QAProps &
+export type ToolbarSelectProps = WToolbarBaseProps &
     Pick<SelectProps, 'disablePortal'> & {
         items: WToolbarItemData[];
     };
@@ -28,10 +25,11 @@ export type ToolbarSelectProps = ClassNameProps &
 export const ToolbarSelect: React.FC<ToolbarSelectProps> = ({
     disablePortal,
     className,
+    editor,
     items,
     qa,
 }) => {
-    const {editor, focus, onAction} = useToolbarContext<ActionStorage>();
+    const {focus, onAction} = useToolbarContext();
     const activeItem = items.find((item) => item.isActive(editor));
 
     return (
