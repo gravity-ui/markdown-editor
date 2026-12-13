@@ -1,6 +1,6 @@
 import type {Node} from 'prosemirror-model';
 
-import type {RenderInlineOptions, SerializerState} from '../../src/core';
+import type {RenderInlineOptions, SerializerState} from '../../src/wysiwyg/core';
 
 export function shouldAcceptInlineRenderingOptions(state: SerializerState, node: Node) {
     const options: RenderInlineOptions = {atBlockStart: false, textLineBreaks: 'space'};

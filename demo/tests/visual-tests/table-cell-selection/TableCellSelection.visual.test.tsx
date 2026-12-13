@@ -85,7 +85,7 @@ test.describe('Table cell selection @wysiwyg', () => {
             await page.keyboard.press('ControlOrMeta+z');
             await expect(cells).toHaveText(contents);
             await expect(editor.tableCellSelection.getSelectedCells(table)).toHaveCount(4);
-            await editor.tableCellSelection.clickCell(cells.first());
+            await editor.tableCellSelection.clickCell(cells.nth(1));
             await expect(editor.tableCellSelection.getSelectedCells(table)).toHaveCount(0);
             await expect
                 .poll(() => page.evaluate(() => window.getSelection()?.isCollapsed))

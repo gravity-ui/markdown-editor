@@ -5,17 +5,17 @@ import {EditorView} from 'prosemirror-view';
 import {afterEach, assert, describe, expect, it} from 'vitest';
 
 import {type Extension, ExtensionsManager} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {ReactRendererExtension} from 'src/extensions/behavior/ReactRenderer';
-import {TableCellSelectionExtension} from 'src/extensions/behavior/TableCellSelection';
-import {ImageSpecs} from 'src/extensions/markdown/Image/ImageSpecs';
-import {Lists} from 'src/extensions/markdown/Lists';
-import {Table} from 'src/extensions/markdown/Table';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {YfmTableAttr, YfmTableNode} from 'src/extensions/yfm/YfmTable/YfmTableSpecs/const';
-import {ReactRenderStorage} from 'src/modules/react-renderer';
-import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
-import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
+import {ReactRenderStorage} from 'src/common/react-renderer';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {ReactRendererExtension} from 'src/wysiwyg/extensions/behavior/ReactRenderer';
+import {TableCellSelectionExtension} from 'src/wysiwyg/extensions/behavior/TableCellSelection';
+import {ImageSpecs} from 'src/wysiwyg/extensions/markdown/Image/ImageSpecs';
+import {Lists} from 'src/wysiwyg/extensions/markdown/Lists';
+import {Table} from 'src/wysiwyg/extensions/markdown/Table';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {YfmTableAttr, YfmTableNode} from 'src/wysiwyg/extensions/yfm/YfmTable/YfmTableSpecs/const';
+import {getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection/geometry';
+import {TableCellSelection} from 'src/wysiwyg/utils/table/cell-selection/selection';
 
 const markdown = '| H | X |\n| --- | --- |\n| A | B |\n| C | D |';
 const yfm = '#|\n|| H | X ||\n|| A | B ||\n|| C | D ||\n|#';

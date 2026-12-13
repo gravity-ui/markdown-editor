@@ -2,13 +2,13 @@
 
 ## How to Add Preview for Markup Mode
 
-Use the browser entry point of Transform 5 to render the editor's current Markdown. It sanitizes the HTML before the preview displays it. The example waits 200 ms after the last edit before rendering the document.
+Install `@gravity-ui/markdown-viewer` for the preview. The example waits 200 ms after the last edit, then uses the browser entry point of Transform 5 to convert Markdown to sanitized HTML. `MarkdownViewer` displays the result.
 
 ```tsx
 import {useEffect, useState} from 'react';
 import transform from '@diplodoc/transform/browser';
 import {MarkdownEditorView, type RenderPreview, type RenderPreviewParams, useMarkdownEditor} from '@gravity-ui/markdown-editor';
-import {YfmStaticView} from '@gravity-ui/markdown-editor/view';
+import {MarkdownViewer, cnYFM} from '@gravity-ui/markdown-viewer';
 
 import '@diplodoc/transform/styles';
 
@@ -37,7 +37,7 @@ function Preview({source, md}: {source: string; md: RenderPreviewParams['md']}) 
         return () => clearTimeout(timer);
     }, [source, md]);
 
-    return <YfmStaticView html={html} mods={{'no-list-reset': true}} />;
+    return <MarkdownViewer html={html} className={cnYFM({'no-list-reset': true})} />;
 }
 
 const renderPreview: RenderPreview = ({getValue, md}) => <Preview source={getValue()} md={md} />;

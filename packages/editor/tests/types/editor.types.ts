@@ -1,6 +1,8 @@
 import type {ComponentProps, DependencyList, Ref} from 'react';
 
 import type * as Public from '../../src';
+import type {ToolbarItem, ToolbarItemView} from '../../src/bundle/toolbars';
+import type {ToolbarDataType, ToolbarIconData} from '../../src/common/toolbar';
 
 export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEditor) {
     const hook: (
@@ -10,6 +12,8 @@ export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEdit
     const editor: Public.MarkdownEditorInstance = hook({}, [1, 'dependency']);
     const props: Public.UseMarkdownEditorProps = {};
     hook(props);
+    // @ts-expect-error Mobile mode comes from the UIKit provider.
+    useEditor({mobile: true});
     // @ts-expect-error Options are required.
     useEditor();
     // @ts-expect-error Dependencies must be a list.
@@ -17,7 +21,7 @@ export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEdit
     return editor;
 }
 
-export function shouldKeepNestedOptions(logger: Public.Logger2.ILogger) {
+export function shouldKeepNestedOptions(logger: Public.Logger.ILogger) {
     const md: Public.MarkdownEditorMdOptions = {
         html: true,
         breaks: false,
@@ -62,10 +66,23 @@ export function shouldKeepNestedOptions(logger: Public.Logger2.ILogger) {
         markupConfig,
         wysiwygConfig,
         logger,
-        mobile: false,
         preset: presets[0],
     };
     return options;
+}
+
+export function shouldPassTheEditorMobileModeToExtensions() {
+    const config: Public.MarkdownEditorWysiwygConfig = {
+        extensions: (_builder, options) => {
+            const mobile: boolean = options.mobile;
+            return mobile;
+        },
+        extensionOptions: {
+            // @ts-expect-error Mobile mode comes from the UIKit provider.
+            mobile: true,
+        },
+    };
+    return config;
 }
 
 export function shouldConfigureTableCellSelection() {
@@ -79,7 +96,7 @@ export function shouldConfigureTableCellSelection() {
 
 export function shouldKeepInstanceMethods(editor: Public.MarkdownEditorInstance) {
     const mode: 'markup' | 'wysiwyg' = editor.currentMode;
-    const logger: Public.Logger2.LogReceiver = editor.logger;
+    const logger: Public.Logger.LogReceiver = editor.logger;
     const getValue: () => string = editor.getValue;
     const focused: boolean = editor.hasFocus();
     const empty: boolean = editor.isEmpty();
@@ -212,7 +229,7 @@ export function shouldKeepViewAndContextTypes(
         ref,
         qa: 'editor',
         className: 'custom-editor',
-        settingsVisible: ['mode', 'toolbar', 'split'],
+        settings: ['mode', 'toolbar', 'split'],
         autofocus: false,
         enableSubmitInPreview: true,
         hidePreviewAfterSubmit: false,
@@ -223,6 +240,8 @@ export function shouldKeepViewAndContextTypes(
     const hook: () => Public.MarkdownEditorInstance | null = api.useMarkdownEditorContext;
     // @ts-expect-error stickyToolbar is required.
     const missingSticky: Public.MarkdownEditorViewProps = {editor};
+    // @ts-expect-error Use settings instead of settingsVisible.
+    props.settingsVisible = false;
     const invalidRef: ComponentProps<typeof Public.MarkdownEditorView> = {
         stickyToolbar: false,
         // @ts-expect-error The forwarded ref refers to a div.
@@ -246,19 +265,25 @@ export function shouldRejectLegacyToolbarConfigs(
     return {props, configs};
 }
 
+export function shouldDefaultToolbarItemsToSingleButtons(icon: ToolbarIconData) {
+    const item: ToolbarItem = {view: {icon, title: 'Save'}};
+    const button: ToolbarItem<typeof ToolbarDataType.SingleButton> = item;
+    return button;
+}
+
 export function shouldAcceptUnthemedToolbarViews(
-    types: typeof Public.ToolbarDataType,
-    type: Public.ToolbarDataType,
-    icon: Public.ToolbarIconData,
+    types: typeof ToolbarDataType,
+    type: ToolbarDataType,
+    icon: ToolbarIconData,
 ) {
-    const list: Public.ToolbarItemView = {type: types.ListButton, title: 'List', icon};
-    const dynamic: Public.ToolbarItemView = {type, title: 'Action', icon};
+    const list: ToolbarItemView = {type: types.ListButton, title: 'List', icon};
+    const dynamic: ToolbarItemView = {type, title: 'Action', icon};
     return {list, dynamic};
 }
 
 export function shouldLimitToolbarThemesToSupportedButtons(
-    types: typeof Public.ToolbarDataType,
-    button: Pick<Public.ToolbarItemView, 'title' | 'icon'>,
+    types: typeof ToolbarDataType,
+    button: Pick<ToolbarItemView, 'title' | 'icon'>,
 ) {
     const preset: Public.ToolbarsPreset = {
         items: {

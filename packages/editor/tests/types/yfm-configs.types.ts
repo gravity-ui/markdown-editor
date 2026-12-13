@@ -1,7 +1,7 @@
-import type {ExtensionBuilder} from '../../src/core';
-import {YfmConfigsSpecs, type YfmConfigsSpecsOptions} from '../../src/extensions/specs';
-import type {YfmPresetOptions} from '../../src/presets/yfm';
-import {YfmSpecsPreset} from '../../src/presets/yfm-specs';
+import type {ExtensionBuilder} from '../../src/wysiwyg/core';
+import {YfmConfigsSpecs, type YfmConfigsSpecsOptions} from '../../src/wysiwyg/extensions/specs';
+import type {YfmPresetOptions} from '../../src/wysiwyg/presets/yfm';
+import {YfmSpecsPreset} from '../../src/wysiwyg/presets/yfm-specs';
 
 export function shouldAcceptEmptyYfmConfigOptions(builder: ExtensionBuilder) {
     const options: YfmConfigsSpecsOptions = {};

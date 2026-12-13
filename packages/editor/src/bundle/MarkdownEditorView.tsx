@@ -13,15 +13,15 @@ import {ErrorBoundary} from 'react-error-boundary';
 import {useEnsuredForwardedRef, useKey, useUpdate} from 'react-use';
 
 import {MarkdownEditorError} from 'src/common/MarkdownEditorError';
+import {LoggerProvider} from 'src/common/react-utils/logger-context';
+import {useSticky} from 'src/common/react-utils/useSticky';
+import type {ToolbarsPreset} from 'src/common/toolbars/types';
+import {type ClassNameProps, cn} from 'src/common/utils/classname';
+import {isMac} from 'src/common/utils/platform';
+import type {TabFocusMode} from 'src/common/utils/tab-focus-mode';
+import {contextualToolbarsKey} from 'src/wysiwyg/extensions/behavior/ContextualToolbars';
 
-import {type ClassNameProps, cn} from '../classname';
-import {contextualToolbarsKey} from '../extensions/behavior/ContextualToolbars';
 import {i18n} from '../i18n/bundle';
-import {globalLogger} from '../logger';
-import type {ToolbarsPreset} from '../modules/toolbars/types';
-import {useSticky} from '../react-utils';
-import {isMac} from '../utils';
-import type {TabFocusMode} from '../utils/tab-focus-mode';
 
 import type {EditorInt} from './Editor';
 import {HorizontalDrag} from './HorizontalDrag';
@@ -34,7 +34,8 @@ import type {MarkdownEditorInstance} from './editor-public-types';
 import {EditorSettings, type EditorSettingsProps, type SettingItems} from './settings';
 import {resolveContenteditableAttributes} from './shared/contenteditable-attributes';
 import {stickyCn} from './sticky';
-import {getContextualToolbarsConfig, getToolbarsConfigs} from './toolbar/utils/toolbarsConfigs';
+import {getContextualToolbarsConfig} from './toolbars/contextual';
+import {getToolbarsConfigs} from './toolbars/toolbarsConfigs';
 import type {ContenteditableAttributes, MarkdownEditorMode} from './types';
 
 import '../styles/styles.scss';
@@ -55,7 +56,7 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
             editorMode,
             contenteditableAttributes,
             qa,
-            settingsVisible: settingsVisibleProp,
+            settings,
             stickyToolbar,
             toolbarsPreset,
         },
@@ -160,8 +161,7 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
         };
 
         const areSettingsVisible =
-            settingsVisibleProp === true ||
-            (Array.isArray(settingsVisibleProp) && settingsVisibleProp.length > 0);
+            settings === true || (Array.isArray(settings) && settings.length > 0);
 
         const toolbarDisplay = editor.mobile ? 'scroll' : 'shrink';
 
@@ -182,7 +182,7 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
                                 directiveSyntax: editor.directiveSyntax,
                             })}
                         </div>
-                        <Settings {...settingsProps} settingsVisible={settingsVisibleProp} />
+                        <Settings {...settingsProps} settings={settings} />
                     </>
                 ) : (
                     <>
@@ -205,7 +205,7 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
                             >
                                 <Settings
                                     {...settingsProps}
-                                    settingsVisible={editor.toolbarVisible && settingsVisibleProp}
+                                    settings={editor.toolbarVisible && settings}
                                 />
                             </WysiwygEditorView>
                         )}
@@ -230,13 +230,13 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
                             >
                                 <Settings
                                     {...settingsProps}
-                                    settingsVisible={editor.toolbarVisible && settingsVisibleProp}
+                                    settings={editor.toolbarVisible && settings}
                                 />
                             </MarkupEditorView>
                         )}
                         <Settings
                             {...settingsProps}
-                            settingsVisible={!editor.toolbarVisible && settingsVisibleProp}
+                            settings={!editor.toolbarVisible && settings}
                             renderPreviewButton={!editor.toolbarVisible && canRenderPreview}
                         />
                     </>
@@ -252,9 +252,11 @@ type ViewProps = {
     editor?: MarkdownEditorInstance;
     autofocus?: boolean;
     contenteditableAttributes?: ContenteditableAttributes;
-    // MAJOR: rename to settings
-    /** @default true */
-    settingsVisible?: boolean | SettingItems[];
+    /**
+     * Show all available settings, hide the menu, or list the items to show.
+     * @default true
+     */
+    settings?: boolean | SettingItems[];
     toolbarsPreset?: ToolbarsPreset;
     stickyToolbar: boolean;
     enableSubmitInPreview?: boolean;
@@ -287,7 +289,7 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
             hidePreviewAfterSubmit = false,
             contenteditableAttributes,
             qa,
-            settingsVisible = true,
+            settings = true,
             stickyToolbar,
             toolbarsPreset,
         } = props;
@@ -336,15 +338,11 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
         );
 
         const areSettingsVisible =
-            settingsVisible === true ||
-            (Array.isArray(settingsVisible) && settingsVisible.length > 0);
+            settings === true || (Array.isArray(settings) && settings.length > 0);
 
-        return (
+        const view = (
             <ErrorBoundary
-                onError={(e) => {
-                    globalLogger.error(e);
-                    editor.logger.error(e);
-                }}
+                onError={(error) => editor.logger.error(error)}
                 fallbackRender={({error, resetErrorBoundary}) => {
                     const {code, details} = error as Partial<MarkdownEditorError>;
                     toaster.add({
@@ -387,7 +385,7 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
                         contenteditableAttributes={contenteditableAttributes}
                         qa="g-md-editor-mode"
                         ref={editorWrapperRef}
-                        settingsVisible={settingsVisible}
+                        settings={settings}
                         stickyToolbar={stickyToolbar}
                         toolbarsPreset={toolbarsPreset}
                     />
@@ -412,6 +410,7 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
                 {editor.tabFocusModeEnabled && <TabFocusModeAnnouncer editor={editor} />}
             </ErrorBoundary>
         );
+        return <LoggerProvider value={editor.logger}>{view}</LoggerProvider>;
     },
 );
 MarkdownEditorView.displayName = 'MarkdownEditorView';
@@ -459,7 +458,7 @@ function Settings(props: EditorSettingsProps & {stickyToolbar: boolean}) {
 
     return (
         <>
-            {(props.renderPreviewButton || props.settingsVisible) && (
+            {(props.renderPreviewButton || props.settings) && (
                 <div className={b('settings-wrapper')}>
                     <div
                         ref={wrapperRef}

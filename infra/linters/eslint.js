@@ -24,6 +24,20 @@ export default defineConfig(
         },
     },
     {
+        files: ['**/*.{ts,tsx,mts,cts}'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                'WithStatement',
+                {
+                    selector: 'TSEnumDeclaration',
+                    message: 'Use a union type or an object with "as const".',
+                },
+            ],
+            '@typescript-eslint/no-redeclare': 'off',
+        },
+    },
+    {
         files: ['**/*.ts', '**/*.tsx'],
         rules: {
             '@typescript-eslint/no-import-type-side-effects': 'error',

@@ -3,19 +3,19 @@ import {AllSelection, NodeSelection, TextSelection} from 'prosemirror-state';
 import {describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
-import {BaseNode, BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {BlockquoteSpecs} from 'src/extensions/markdown/Blockquote/BlockquoteSpecs';
-import {CodeBlockSpecs} from 'src/extensions/markdown/CodeBlock/CodeBlockSpecs';
-import {HeadingSpecs} from 'src/extensions/markdown/Heading/HeadingSpecs';
-import {HorizontalRuleSpecs} from 'src/extensions/markdown/HorizontalRule/HorizontalRuleSpecs';
-import {ListsSpecs} from 'src/extensions/markdown/Lists/ListsSpecs';
-import {Table} from 'src/extensions/markdown/Table';
-import {TableNode} from 'src/extensions/markdown/Table/const';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {YfmTableNode} from 'src/extensions/yfm/YfmTable/YfmTableSpecs/const';
-import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
-import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
-import {resolveMatrixTarget} from 'src/table-utils/matrix/target';
+import {BaseNode, BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {BlockquoteSpecs} from 'src/wysiwyg/extensions/markdown/Blockquote/BlockquoteSpecs';
+import {CodeBlockSpecs} from 'src/wysiwyg/extensions/markdown/CodeBlock/CodeBlockSpecs';
+import {HeadingSpecs} from 'src/wysiwyg/extensions/markdown/Heading/HeadingSpecs';
+import {HorizontalRuleSpecs} from 'src/wysiwyg/extensions/markdown/HorizontalRule/HorizontalRuleSpecs';
+import {ListsSpecs} from 'src/wysiwyg/extensions/markdown/Lists/ListsSpecs';
+import {Table} from 'src/wysiwyg/extensions/markdown/Table';
+import {TableNode} from 'src/wysiwyg/extensions/markdown/Table/const';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {YfmTableNode} from 'src/wysiwyg/extensions/yfm/YfmTable/YfmTableSpecs/const';
+import {getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection/geometry';
+import {TableCellSelection} from 'src/wysiwyg/utils/table/cell-selection/selection';
+import {resolveMatrixTarget} from 'src/wysiwyg/utils/table/matrix/target';
 
 const {markupParser, schema} = new ExtensionsManager({
     extensions: (builder) =>

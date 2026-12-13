@@ -1,8 +1,8 @@
 import type {Node} from 'prosemirror-model';
 import {v4} from 'uuid';
 
-import type {Logger2} from '../logger';
-import {SafeEventEmitter} from '../utils';
+import type {Logger} from 'src/common/logger';
+import {SafeEventEmitter} from 'src/common/utils/event-emitter';
 
 export interface IMarkupManager {
     setMarkup(id: string, rawMarkup: string): void;
@@ -24,9 +24,9 @@ export class MarkupManager extends SafeEventEmitter<Events> implements IMarkupMa
     private _nodes: Map<string, Node> = new Map();
     private _namespace: string;
 
-    private readonly logger: Logger2.ILogger;
+    private readonly logger: Logger.ILogger;
 
-    constructor(logger: Logger2.ILogger) {
+    constructor(logger: Logger.ILogger) {
         super();
         this.logger = logger;
         this._namespace = v4();

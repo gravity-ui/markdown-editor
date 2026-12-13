@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 
-import {mergeSelectedCells} from 'src/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/merge-selected-cells';
-import {splitSelectedCells} from 'src/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/split-selected-cells';
+import {mergeSelectedCells} from 'src/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/merge-selected-cells';
+import {splitSelectedCells} from 'src/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/split-selected-cells';
 
 import {applyCommand} from '../utils';
 import {

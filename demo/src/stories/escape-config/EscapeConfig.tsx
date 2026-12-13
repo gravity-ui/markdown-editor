@@ -32,7 +32,7 @@ export const EscapeConfig: React.FC<EscapeConfigProps> = ({
                 <MarkdownEditorView
                     autofocus
                     stickyToolbar
-                    settingsVisible
+                    settings
                     editor={editor}
                     className={className}
                 />

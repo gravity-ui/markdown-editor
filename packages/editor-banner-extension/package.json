@@ -82,6 +82,7 @@
   },
   "devDependencies": {
     "@gravity-ui/markdown-editor": "workspace:*",
+    "@gravity-ui/markdown-editor-yfm-folding-heading-extension": "workspace:*",
     "@gravity-ui/uikit": "catalog:peer-gravity",
     "@markdown-editor/gulp-tasks": "workspace:*",
     "@markdown-editor/linters": "workspace:*",

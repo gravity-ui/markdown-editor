@@ -1,5 +1,5 @@
-import type {WToolbarSingleItemData} from '@gravity-ui/markdown-editor';
 import {ActionName as Action, full} from '@gravity-ui/markdown-editor/toolbars';
+import type {WToolbarSingleItemData} from '@gravity-ui/markdown-editor/wysiwyg/toolbars';
 
 /** Items in the format of the `selectionContext.config` and `commandMenu.actions` options. */
 const legacyItem = (id: string) =>

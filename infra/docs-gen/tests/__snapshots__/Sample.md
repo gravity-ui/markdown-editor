@@ -12,7 +12,7 @@ Inserts a sample block.
 ### Import
 
 ```ts
-import {Sample} from '@gravity-ui/markdown-editor/extensions/markdown/Sample/index.js';
+import {Sample} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 ```
 
 ### Options

@@ -1,4 +1,4 @@
-import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import type {ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {BannerParserSpecs} from './parser';
 import {BannerSchemaSpecs} from './schema';

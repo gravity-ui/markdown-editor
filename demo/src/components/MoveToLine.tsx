@@ -1,6 +1,6 @@
 import {useState} from 'react';
 
-import {NumberInput} from '@gravity-ui/markdown-editor';
+import {NumberInput} from '@gravity-ui/markdown-editor/common/forms';
 import {Button, type DOMProps, Flex} from '@gravity-ui/uikit';
 
 export type MoveToLineProps = DOMProps & {

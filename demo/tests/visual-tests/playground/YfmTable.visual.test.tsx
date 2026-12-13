@@ -1,4 +1,4 @@
-import type {YfmMods} from '@gravity-ui/markdown-editor';
+import type {YFMMods} from '@gravity-ui/markdown-viewer';
 import dd from 'ts-dedent';
 
 import {expect, test} from 'playwright/core';
@@ -626,7 +626,7 @@ test.describe('YfmTable', () => {
     });
 
     test.describe('header rows @wysiwyg', () => {
-        const yfmMods: YfmMods = {'no-stripe-table': true};
+        const yfmMods: YFMMods = {'no-stripe-table': true};
 
         test('should set header on the first row', async ({
             page,
@@ -937,7 +937,7 @@ test.describe('YfmTable', () => {
     });
 
     test.describe('cell background @wysiwyg', () => {
-        const yfmMods: YfmMods = {'no-stripe-table': true};
+        const yfmMods: YFMMods = {'no-stripe-table': true};
 
         test('should set background color on a row', async ({
             page,

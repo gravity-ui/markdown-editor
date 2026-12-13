@@ -3,23 +3,17 @@ import {StrictMode} from 'react';
 import {autocompletion, startCompletion} from '@codemirror/autocomplete';
 import {EditorState, type Extension, Prec} from '@codemirror/state';
 import {EditorView as CodeMirrorView} from '@codemirror/view';
-import {ThemeProvider, Toaster, ToasterProvider} from '@gravity-ui/uikit';
+import {ThemeProvider, Toaster, ToasterProvider, configure} from '@gravity-ui/uikit';
 import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import {configure} from 'src/configure';
-import {Action, formatter} from 'src/shortcuts';
+import {Action, formatter} from 'src/common/shortcuts';
 
-import {ReactRenderStorage} from '../../extensions';
-import {Logger2, globalLogger} from '../../logger';
-import {DirectiveSyntaxContext} from '../../utils/directive';
-import {SafeEventEmitter} from '../../utils/event-emitter';
-import {TabFocusModeState} from '../../utils/tab-focus-mode';
-import {EditorImpl, type EditorOptions} from '../Editor';
+import {EditorImpl} from '../Editor';
 import {MarkdownEditorView, type MarkdownEditorViewProps} from '../MarkdownEditorView';
+import {createEditorRuntime} from '../createEditorRuntime';
 import {MarkupCore} from '../markup/MarkupCore';
-import type {EditorEventMap} from '../shared/events';
 import type {MarkdownEditorMode} from '../types';
 import {WysiwygCore} from '../wysiwyg/WysiwygCore';
 import {BundlePreset} from '../wysiwyg-preset';
@@ -51,7 +45,7 @@ describe('contenteditableAttributes', () => {
         vi.useRealTimers();
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
-        configure({lang: undefined});
+        configure({lang: 'en'});
     });
 
     function createEditor(
@@ -59,12 +53,9 @@ describe('contenteditableAttributes', () => {
         attributes: Record<string, string> = {},
         markupExtensions: Extension[] = [],
     ) {
-        const options: EditorOptions = {
-            logger: new Logger2(),
-            renderStorage: new ReactRenderStorage(),
+        const {options, events, markupState, getInitialMarkup} = createEditorRuntime({
             preset: 'zero',
-            directiveSyntax: new DirectiveSyntaxContext(undefined),
-            tabFocusMode: new TabFocusModeState(),
+            experimental: {tabFocusMode: true},
             initial: {mode, markup: 'Initial content', toolbarVisible: false},
             wysiwygConfig: {
                 extensions: (builder) =>
@@ -84,15 +75,7 @@ describe('contenteditableAttributes', () => {
                 ],
                 renderPreview: () => <div>Preview content</div>,
             },
-        };
-        const events = new SafeEventEmitter<EditorEventMap>({
-            onError: (error) => {
-                options.logger.error(error);
-                globalLogger.error(error);
-            },
         });
-        const markupState = {markup: options.initial?.markup ?? ''};
-        const getInitialMarkup = () => markupState.markup;
         const editor = new EditorImpl(options, {
             events,
             markupState,
@@ -114,7 +97,7 @@ describe('contenteditableAttributes', () => {
                             <MarkdownEditorView
                                 editor={editor}
                                 stickyToolbar={false}
-                                settingsVisible={false}
+                                settings={false}
                                 contenteditableAttributes={attributes}
                             />
                         </StrictMode>

@@ -40,7 +40,7 @@ If the source table type is unavailable, the editor tries clipboard HTML. When M
 Register your node specs, parsers and serializers, then attach the helper to the table spec:
 
 ```ts
-import {createTableAdapter} from '@gravity-ui/markdown-editor';
+import {createTableAdapter} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 builder.overrideNodeSpec('customTable', (spec) => ({
     ...spec,
@@ -58,7 +58,7 @@ The helper keeps source cell attributes for the same cell type and uses schema d
 
 Multiple sections, different header cell types and cell wrappers need a separate implementation. The underlying `tableMatrix` contract is internal, not a supported public API.
 
-For consumers upgrading to v16, the deep import `@gravity-ui/markdown-editor/_/extensions/yfm/YfmTable/matrix-html.js` no longer exports `mergeCellStyles`.
+For consumers upgrading to v16, the deep import `@gravity-ui/markdown-editor/_/wysiwyg/extensions/yfm/YfmTable/matrix-html.js` no longer exports `mergeCellStyles`.
 
 ### Limits
 

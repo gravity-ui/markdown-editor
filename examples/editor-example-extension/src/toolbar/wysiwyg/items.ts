@@ -1,8 +1,8 @@
-import type {ToolbarDataType, ToolbarItem} from '@gravity-ui/markdown-editor';
+import type {ToolbarItem} from '@gravity-ui/markdown-editor/wysiwyg/toolbars';
 
 import {exampleItemView} from '../view/items';
 
-export const toolbarExampleItem: Omit<ToolbarItem<ToolbarDataType.SingleButton>, 'markup'> = {
+export const toolbarExampleItem: Omit<ToolbarItem, 'markup'> = {
     view: exampleItemView,
     wysiwyg: {
         exec: (e) => e.actions.insertExample.run(),

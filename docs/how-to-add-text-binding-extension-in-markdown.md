@@ -9,7 +9,7 @@ To begin with, we need the plugin itself, which we can implement as follows:
 ```ts
 // plugin.ts
 
-import {ReactRendererFacet} from '@gravity-ui/markdown-editor';
+import {ReactRendererFacet} from '@gravity-ui/markdown-editor/markup/utils';
 import {
     Decoration,
     type DecorationSet,
@@ -175,11 +175,8 @@ Let's create a button for the markup toolbar.
 
 import {Ghost} from '@gravity-ui/icons';
 
-import {
-    ToolbarDataType,
-    type ToolbarItemMarkup,
-    type ToolbarItemView,
-} from '@gravity-ui/markdown-editor';
+import {ToolbarDataType} from '@gravity-ui/markdown-editor/common/toolbar';
+import type {ToolbarItemMarkup, ToolbarItemView} from '@gravity-ui/markdown-editor/markup/toolbars';
 
 import {showGhostPopup} from './commands';
 
@@ -222,7 +219,7 @@ export const hideGhostPopup = (view: EditorView) => {
 
 ```
 
-Everything is ready, all that remains is to connect the extension to the editor. The `@gravity-ui/markdown-editor/toolbars` entry point is available starting with version 15.48.0.
+Pass the extension to `useMarkdownEditor` and its toolbar preset to `MarkdownEditorView`.
 
 ```tsx
 

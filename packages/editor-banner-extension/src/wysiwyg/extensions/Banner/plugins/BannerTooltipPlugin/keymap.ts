@@ -1,7 +1,8 @@
-import {type SelectionDirection, isMac} from '@gravity-ui/markdown-editor';
-import type {Keymap} from '@gravity-ui/markdown-editor/core';
-import {chainCommands, deleteSelection} from '@gravity-ui/markdown-editor/pm/commands.js';
-import {type Command, NodeSelection} from '@gravity-ui/markdown-editor/pm/state.js';
+import {isMac} from '@gravity-ui/markdown-editor/common/utils';
+import {chainCommands, deleteSelection} from '@gravity-ui/markdown-editor/pm/commands';
+import {type Command, NodeSelection} from '@gravity-ui/markdown-editor/pm/state';
+import type {Keymap} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import type {SelectionDirection} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {bannerImageTokenName} from '@gravity-ui/markdown-plugin-banner';
 
 import {selectButtonAfter, selectButtonBefore} from '../../../Button/commands';

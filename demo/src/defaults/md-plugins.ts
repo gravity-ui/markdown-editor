@@ -20,12 +20,13 @@ import sup from '@diplodoc/transform/plugins/sup';
 import yfmTable from '@diplodoc/transform/plugins/table';
 import type {YfmTablePluginOptions} from '@diplodoc/transform/plugins/table/types';
 import video from '@diplodoc/transform/plugins/video';
-import {type RenderPreviewParams, colorClassName} from '@gravity-ui/markdown-editor';
+import type {RenderPreviewParams} from '@gravity-ui/markdown-editor';
 import {emojiDefs} from '@gravity-ui/markdown-editor/_/bundle/emoji.js';
-import {bare as emoji} from '@gravity-ui/markdown-editor/markdown-it/emoji';
-import ins from '@gravity-ui/markdown-editor/markdown-it/ins';
-import mark from '@gravity-ui/markdown-editor/markdown-it/mark';
-import sub from '@gravity-ui/markdown-editor/markdown-it/sub';
+import {bare as emoji} from '@gravity-ui/markdown-editor/md-it/emoji';
+import ins from '@gravity-ui/markdown-editor/md-it/ins';
+import mark from '@gravity-ui/markdown-editor/md-it/mark';
+import sub from '@gravity-ui/markdown-editor/md-it/sub';
+import {colorClassName} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {bannerPlugin, buttonPlugin} from '@gravity-ui/markdown-plugin-banner';
 
 import {lineNumbersPlugin} from '../utils/line-numbers';

@@ -1,0 +1,93 @@
+.g-md-latex-block {
+    font-family: var(--g-font-family-monospace);
+
+    color: var(--g-color-text-complementary);
+}
+
+.g-md-latex-nodeview_type_block {
+    margin-bottom: 15px;
+}
+
+.g-md-latex-nodeview__error {
+    color: var(--g-color-text-danger);
+}
+
+.g-md-latex-nodeview_type_block.g-md-latex-nodeview_error .g-md-latex-nodeview__preview {
+    display: flex;
+    justify-content: center;
+}
+
+.g-md-latex-nodeview.g-md-latex-nodeview_active .g-md-latex-nodeview__preview {
+    display: none;
+}
+
+.g-md-latex-nodeview_type_block.g-md-latex-nodeview_active .g-md-latex-block {
+    background-color: var(--g-color-base-misc-light);
+    &::before,
+    &::after {
+        display: block;
+
+        content: '$$';
+
+        color: var(--g-color-text-hint);
+    }
+}
+
+.g-md-latex-nodeview:not(.g-md-latex-nodeview_active) {
+    --g-md-latex-back-color: transparent;
+    --g-md-latex-hover-color: var(--g-color-base-simple-hover);
+
+    position: relative;
+
+    &.g-md-latex-nodeview_error {
+        --g-md-latex-back-color: var(--g-color-base-danger-light);
+        --g-md-latex-hover-color: var(--g-color-base-danger-light-hover);
+    }
+
+    &::before {
+        position: absolute;
+        z-index: -1;
+        inset: -2px;
+
+        content: '';
+
+        border-radius: var(--g-border-radius-s);
+        background-color: var(--g-md-latex-back-color);
+
+        transition: background-color 0.15s linear;
+    }
+
+    &:hover {
+        cursor: pointer;
+
+        &::before {
+            background-color: var(--g-md-latex-hover-color);
+        }
+    }
+
+    .g-md-latex-inline,
+    .g-md-latex-block {
+        position: absolute;
+        inset: 0;
+
+        overflow: hidden;
+
+        opacity: 0;
+    }
+
+    .g-md-latex-hint {
+        display: none;
+    }
+}
+
+.g-md-latex-hint_view {
+    &_block {
+        float: right;
+    }
+
+    &_inline {
+        display: inline-block;
+
+        margin-right: 6px;
+    }
+}

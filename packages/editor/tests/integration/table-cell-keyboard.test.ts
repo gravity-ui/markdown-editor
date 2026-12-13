@@ -3,14 +3,14 @@ import {EditorView} from 'prosemirror-view';
 import {afterEach, describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
 import {
     TableCellSelection,
     TableCellSelectionExtension,
-} from 'src/extensions/behavior/TableCellSelection';
-import {CodeBlockSpecs} from 'src/extensions/markdown/CodeBlock/CodeBlockSpecs';
-import {Lists} from 'src/extensions/markdown/Lists';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
+} from 'src/wysiwyg/extensions/behavior/TableCellSelection';
+import {CodeBlockSpecs} from 'src/wysiwyg/extensions/markdown/CodeBlock/CodeBlockSpecs';
+import {Lists} from 'src/wysiwyg/extensions/markdown/Lists';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
 
 const views: EditorView[] = [];
 afterEach(() => views.splice(0).forEach((view) => view.destroy()));

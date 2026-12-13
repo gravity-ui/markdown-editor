@@ -6,7 +6,11 @@ import '@gravity-ui/markdown-editor/styles/markdown.css'; // eslint-disable-line
 
 export const withThemeProvider: Decorator = (StoryItem, context) => {
     return (
-        <Provider theme={context.globals.theme} direction={context.globals.direction}>
+        <Provider
+            theme={context.globals.theme}
+            direction={context.globals.direction}
+            mobile={context.args.mobile ?? context.parameters.mobile}
+        >
             <StoryItem {...context} />
         </Provider>
     );

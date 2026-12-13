@@ -4,4 +4,5 @@ export {useMarkdownEditor} from './useMarkdownEditor';
 export type {UseMarkdownEditorProps} from './useMarkdownEditor';
 export {MarkdownEditorView} from './MarkdownEditorView';
 export type {MarkdownEditorViewProps} from './MarkdownEditorView';
-export type * from './toolbar/types';
+export type {SettingItems} from './settings';
+export type {ToolbarActionData} from './events';

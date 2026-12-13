@@ -31,7 +31,6 @@ const MermaidSpecsExtension: ExtensionAuto = (builder) => {
       attrs: {
         [MermaidConsts.NodeAttrs.content]: {default: ''},
         [MermaidConsts.NodeAttrs.class]: {default: 'mermaid'},
-        [MermaidConsts.NodeAttrs.newCreated]: {default: null},
       },
       parseDOM: [],
       toDOM(node) {
@@ -60,7 +59,7 @@ const MermaidSpecsExtension: ExtensionAuto = (builder) => {
 To implement a custom NodeView, you need to implement the [prosemirror NodeView](https://prosemirror.net/docs/guide/#view.node_views) interface.
 
 ```ts
-import {EditorView, NodeView} from 'prosemirror-view';
+import type {EditorView, NodeView} from '@gravity-ui/markdown-editor/pm/view';
 // ...
 
 export class WMermaidNodeView implements NodeView {
@@ -87,11 +86,11 @@ See [Exporters](./core-exporters.md) for `getExporter`.
 
 Register the node or mark spec before its view. `addNodeView` and `addMarkView` throw immediately if the matching spec is missing or already has a view.
 
-See the [full example of the extension](https://github.com/gravity-ui/markdown-editor/tree/main/src/extensions/yfm/Mermaid/MermaidNodeView) for more details.
+See the [full example of the extension](https://github.com/gravity-ui/markdown-editor/tree/main/packages/editor-yfm-mermaid-extension/src/wysiwyg/extensions/Mermaid/MermaidNodeView) for more details.
 
 #### 3. Add Plugins
 
-The extension can be enhanced with [plugins](https://prosemirror.net/docs/guide/#state.plugins) as needed. Check out the [YfmTable extension](https://github.com/gravity-ui/markdown-editor/tree/main/src/extensions/yfm/YfmTable/plugins/YfmTableControls) example, where plugins add a panel (a pop-up window) for working with columns and rows.
+The extension can be enhanced with [plugins](https://prosemirror.net/docs/guide/#state.plugins) as needed. Check out the [YfmTable extension](https://github.com/gravity-ui/markdown-editor/tree/main/packages/editor/src/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls) example, where plugins add a panel (a pop-up window) for working with columns and rows.
 
 ### Registration and Validation
 

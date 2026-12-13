@@ -1,14 +1,14 @@
 import {Gear, TrashBin} from '@gravity-ui/icons';
+import type {FileUploadHandler} from '@gravity-ui/markdown-editor';
 import {
-    type FileUploadHandler,
     Toolbar,
     type ToolbarData,
     ToolbarDataType,
-    cn,
-} from '@gravity-ui/markdown-editor';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
-import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
-import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
+} from '@gravity-ui/markdown-editor/common/toolbar';
+import {cn} from '@gravity-ui/markdown-editor/common/utils';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import type {Command} from '@gravity-ui/markdown-editor/pm/state';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {
     type LinkParser,
     bannerBackground,

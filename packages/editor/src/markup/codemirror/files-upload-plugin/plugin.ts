@@ -9,17 +9,19 @@ import {
     WidgetType,
 } from '@codemirror/view';
 
-import {formatImageDimensions} from 'src/utils/format-image-dimensions';
+import type {RendererItem} from 'src/common/react-renderer';
+import {formatImageDimensions} from 'src/common/utils/format-image-dimensions';
+import {getImageDimensions} from 'src/common/utils/get-image-dimensions';
+import {getProportionalSize} from 'src/common/utils/get-proportional-size';
+import type {FileUploadHandler, FileUploadResult} from 'src/common/utils/upload';
 
-import type {RendererItem} from '../../../modules/react-renderer';
-import {type FileUploadHandler, type FileUploadResult, getProportionalSize} from '../../../utils';
 import {FileUploadHandlerFacet} from '../files-upload-facet';
 import {LoggerFacet} from '../logger-facet';
 import {ReactRendererFacet} from '../react-facet';
 
 import {IMG_MAX_HEIGHT, SUCCESS_UPLOAD_REMOVE_TIMEOUT} from './const';
 import {AddUploadWidgetEffect, RemoveUploadWidgetEffect} from './effects';
-import {getImageDimensions, getTransferFiles, isImageFile, uniqueId} from './utils';
+import {getTransferFiles, isImageFile, uniqueId} from './utils';
 import {renderWidget} from './widget';
 
 class FileUploadWidget extends WidgetType {

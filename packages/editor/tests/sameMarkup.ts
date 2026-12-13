@@ -2,7 +2,7 @@
 import type {Node} from 'prosemirror-model';
 import {expect} from 'vitest';
 
-import type {Parser, Serializer} from '../src/core';
+import type {Parser, Serializer} from '../src/wysiwyg/core';
 
 export function createMarkupChecker({
     parser,

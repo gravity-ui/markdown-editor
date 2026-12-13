@@ -1,5 +1,6 @@
-import type {DataTransferType, MarkdownEditorMode, TabFocusMode} from '@gravity-ui/markdown-editor';
-import {SearchQA} from '@gravity-ui/markdown-editor/_/modules/search/qa.js';
+import type {MarkdownEditorMode, TabFocusMode} from '@gravity-ui/markdown-editor';
+import {SearchQA} from '@gravity-ui/markdown-editor/_/common/search/qa.js';
+import type {DataTransferType} from '@gravity-ui/markdown-editor/common/utils';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import type {Expect, Locator, Page} from '@playwright/test';
 
@@ -93,7 +94,7 @@ class Image {
     }
 
     getElement(container?: Locator) {
-        return (container ?? this.image).locator('img');
+        return (container ? container.locator(this.image) : this.image).locator('img');
     }
 
     async startDrag() {

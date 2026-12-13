@@ -170,6 +170,7 @@ test.describe('Images', () => {
         }) => {
             test.skip(browserName === 'webkit', 'fillFocused does not work correctly in webkit');
 
+            await page.setViewportSize({width: 1280, height: 900});
             const expectedImageMarkup =
                 '![Markdown Editor](/assets/test-image.jpg "Title"){width="400"}';
             const markup = dd`

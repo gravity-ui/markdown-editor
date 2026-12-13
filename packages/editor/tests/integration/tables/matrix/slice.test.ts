@@ -2,10 +2,10 @@ import {Fragment, Slice} from 'prosemirror-model';
 import {describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {Table} from 'src/extensions/markdown/Table';
-import {markdownTableMatrix} from 'src/extensions/markdown/Table/matrix';
-import {readMatrixSlice} from 'src/table-utils/matrix/slice';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {Table} from 'src/wysiwyg/extensions/markdown/Table';
+import {markdownTableMatrix} from 'src/wysiwyg/extensions/markdown/Table/matrix';
+import {readMatrixSlice} from 'src/wysiwyg/utils/table/matrix/slice';
 
 describe('Matrix slice readers', () => {
     it.each([null, 'invalid'] as const)(

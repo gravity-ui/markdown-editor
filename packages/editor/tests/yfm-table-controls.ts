@@ -1,10 +1,10 @@
 import type {Node} from 'prosemirror-model';
 import {EditorState} from 'prosemirror-state';
 
-import {ExtensionsManager} from '../src/core';
-import {BaseSchemaSpecs} from '../src/extensions/base/specs';
-import {YfmTableSpecs} from '../src/extensions/yfm/YfmTable/YfmTableSpecs';
-import {TableDesc} from '../src/table-utils/table-desc';
+import {ExtensionsManager} from '../src/wysiwyg/core';
+import {BaseSchemaSpecs} from '../src/wysiwyg/extensions/base/specs';
+import {YfmTableSpecs} from '../src/wysiwyg/extensions/yfm/YfmTable/YfmTableSpecs';
+import {TableDesc} from '../src/wysiwyg/utils/table/table-desc';
 
 const {markupParser} = new ExtensionsManager({
     extensions: (builder) => builder.use(BaseSchemaSpecs, {}).use(YfmTableSpecs, {}),

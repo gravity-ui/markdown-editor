@@ -1,15 +1,5 @@
-import {
-    type SelectionDirection,
-    allowsBlockAtCursor,
-    createFakeParagraph,
-    findFakeParaPosClosestToPos,
-    findFakeParaPosForTextSelection,
-    get$Cursor,
-    pType,
-    removeNode,
-} from '@gravity-ui/markdown-editor';
-import {closeHistory} from '@gravity-ui/markdown-editor/pm/history.js';
-import type {Node, NodeType, ResolvedPos, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
+import {closeHistory} from '@gravity-ui/markdown-editor/pm/history';
+import type {Node, NodeType, ResolvedPos, Schema} from '@gravity-ui/markdown-editor/pm/model';
 import {
     type Command,
     type EditorState,
@@ -17,7 +7,19 @@ import {
     Selection,
     TextSelection,
     type Transaction,
-} from '@gravity-ui/markdown-editor/pm/state.js';
+} from '@gravity-ui/markdown-editor/pm/state';
+import {
+    type SelectionDirection,
+    createFakeParagraph,
+    findFakeParaPosClosestToPos,
+    findFakeParaPosForTextSelection,
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
+import {pType} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
+import {
+    allowsBlockAtCursor,
+    get$Cursor,
+    removeNode,
+} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 import {
     type BannerBackground,
     type BannerDimensions,

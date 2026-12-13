@@ -2,15 +2,15 @@ import {EditorState, TextSelection} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
 import {describe, expect, it} from 'vitest';
 
-import {ExtensionsManager} from 'src/core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
+import {ExtensionsManager} from 'src/wysiwyg/core';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
 import {
     Autocomplete,
     getAutocompleteState,
     openAutocomplete,
-} from 'src/extensions/behavior/Autocomplete';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {TableCellSelection, getTableGeometry} from 'src/table-utils/cell-selection';
+} from 'src/wysiwyg/extensions/behavior/Autocomplete';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {TableCellSelection, getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection';
 
 const {markupParser, plugins} = new ExtensionsManager({
     extensions: (builder) =>

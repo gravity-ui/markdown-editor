@@ -1,6 +1,6 @@
 import type {ClassNameList} from '@bem-react/classname';
 
-import {cn} from '../../classname';
+import {cn} from 'src/common/utils/classname';
 
 import './sticky.scss';
 

@@ -21,16 +21,16 @@ import {
 import {Menu} from '@gravity-ui/uikit/legacy';
 import noop from 'es-toolkit/compat/noop';
 
+import WysiwygModeIcon from 'src/common/icons/WysiwygMode';
 import {LAYOUT} from 'src/common/layout';
-import {Action, formatter} from 'src/shortcuts';
+import {useBooleanState} from 'src/common/react-utils/hooks';
+import {useTargetZIndex} from 'src/common/react-utils/useTargetZIndex';
+import {Action, formatter} from 'src/common/shortcuts';
+import {ToolbarTooltipDelay} from 'src/common/toolbar';
+import {type ClassNameProps, cn} from 'src/common/utils/classname';
+import type {TabFocusMode} from 'src/common/utils/tab-focus-mode';
 
-import {type ClassNameProps, cn} from '../../classname';
 import {i18n} from '../../i18n/bundle';
-import WysiwygModeIcon from '../../icons/WysiwygMode';
-import {useTargetZIndex} from '../../react-utils';
-import {useBooleanState} from '../../react-utils/hooks';
-import {ToolbarTooltipDelay} from '../../toolbar';
-import type {TabFocusMode} from '../../utils/tab-focus-mode';
 import {VERSION} from '../../version';
 import type {MarkdownEditorMode, MarkdownEditorSplitMode} from '../types';
 
@@ -45,18 +45,17 @@ const bContent = cn('settings-content');
 
 export type EditorSettingsProps = Omit<SettingsContentProps, 'onClose' | 'zIndex'> & {
     renderPreviewButton?: boolean;
-    settingsVisible?: boolean | SettingItems[];
 };
 
 export const EditorSettings = memo<EditorSettingsProps>(function EditorSettings(props) {
-    const {className, onShowPreviewChange, showPreview, renderPreviewButton, settingsVisible} =
-        props;
+    const {t} = i18n.useTranslation();
+    const {className, onShowPreviewChange, showPreview, renderPreviewButton, settings} = props;
     const [chevronElement, setChevronElement] = useState<HTMLButtonElement | null>(null);
     const [popupShown, , hidePopup, togglePopup] = useBooleanState(false);
     const zIndex = useTargetZIndex(LAYOUT.STICKY_TOOLBAR);
 
     const areSettingsVisible =
-        settingsVisible === true || (Array.isArray(settingsVisible) && settingsVisible.length > 0);
+        settings === true || (Array.isArray(settings) && settings.length > 0);
 
     return (
         <div className={bSettings(null, className)}>
@@ -65,7 +64,7 @@ export const EditorSettings = memo<EditorSettingsProps>(function EditorSettings(
                     <ActionTooltip
                         openDelay={ToolbarTooltipDelay.Open}
                         closeDelay={ToolbarTooltipDelay.Close}
-                        title={i18n('preview_label')}
+                        title={t('preview_label')}
                         hotkey="mod+shift+p"
                     >
                         <Button
@@ -76,7 +75,7 @@ export const EditorSettings = memo<EditorSettingsProps>(function EditorSettings(
                             className={bSettings('preview-button')}
                             onClick={() => onShowPreviewChange?.(!showPreview)}
                             selected={showPreview}
-                            aria-label={i18n('preview_label')}
+                            aria-label={t('preview_label')}
                         >
                             <Icon data={Eye} />
                         </Button>
@@ -94,7 +93,7 @@ export const EditorSettings = memo<EditorSettingsProps>(function EditorSettings(
                         ref={setChevronElement}
                         qa="g-md-settings-button"
                         className={bSettings('dropdown-button')}
-                        aria-label={i18n('settings_label')}
+                        aria-label={t('settings_label')}
                     >
                         <Icon data={Gear} />
                     </Button>
@@ -129,7 +128,7 @@ type SettingsContentProps = ClassNameProps &
         onShowPreviewChange: (showPreview: boolean) => void;
         showPreview: boolean;
         toolbarVisibility: boolean;
-        settingsVisible?: SettingItems[] | boolean;
+        settings?: SettingItems[] | boolean;
         onToolbarVisibilityChange: (val: boolean) => void;
         tabFocusMode?: TabFocusMode;
         onTabFocusModeChange: (mode: TabFocusMode) => void;
@@ -155,18 +154,18 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
     splitModeEnabled,
     className,
     showPreview,
-    settingsVisible,
+    settings,
     qa,
     disableMark,
     zIndex,
 }) {
-    const isSettingsArray = Array.isArray(settingsVisible);
-    const showModeSetting = isSettingsArray ? settingsVisible?.includes('mode') : true;
-    const showToolbarSetting = isSettingsArray ? settingsVisible?.includes('toolbar') : true;
-    const showSplitModeSetting = isSettingsArray ? settingsVisible?.includes('split') : true;
+    const {t} = i18n.useTranslation();
+    const isSettingsArray = Array.isArray(settings);
+    const showModeSetting = isSettingsArray ? settings?.includes('mode') : true;
+    const showToolbarSetting = isSettingsArray ? settings?.includes('toolbar') : true;
+    const showSplitModeSetting = isSettingsArray ? settings?.includes('split') : true;
     const showTabFocusSetting =
-        tabFocusMode !== undefined &&
-        (isSettingsArray ? settingsVisible?.includes('tab-focus') : true);
+        tabFocusMode !== undefined && (isSettingsArray ? settings?.includes('tab-focus') : true);
     const tabFocusShortcut = formatter.toAriaKey(Action.ToggleTabFocusMode) ?? '';
 
     return (
@@ -182,7 +181,7 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
                         }}
                         iconStart={<Icon data={WysiwygModeIcon} />}
                     >
-                        {i18n('settings_wysiwyg')}
+                        {t('settings_wysiwyg')}
                     </Menu.Item>
                     <Menu.Item
                         qa="g-md-settings-mode-markup"
@@ -193,7 +192,7 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
                         }}
                         iconStart={<Icon data={LogoMarkdown} />}
                     >
-                        {i18n('settings_markup')}
+                        {t('settings_markup')}
                         {!disableMark && (
                             <HelpMark
                                 popoverProps={{
@@ -226,8 +225,8 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
                     checked={toolbarVisibility}
                     className={bContent('toolbar')}
                     onUpdate={onToolbarVisibilityChange}
-                    title={i18n('settings_menubar')}
-                    hint={i18n('settings_hint')}
+                    title={t('settings_menubar')}
+                    hint={t('settings_hint')}
                 />
             )}
             {showSplitModeSetting && splitMode && (
@@ -236,8 +235,8 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
                     disabled={mode !== 'markup'}
                     className={bContent('split-mode')}
                     onUpdate={onSplitModeChange ?? noop}
-                    title={i18n('settings_split-mode')}
-                    hint={i18n('settings_split-mode-hint')}
+                    title={t('settings_split-mode')}
+                    hint={t('settings_split-mode-hint')}
                 />
             )}
             {showTabFocusSetting && (
@@ -245,8 +244,8 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
                     checked={tabFocusMode === 'focus'}
                     className={bContent('tab-focus')}
                     onUpdate={(checked) => onTabFocusModeChange(checked ? 'focus' : 'indent')}
-                    title={i18n('settings_tab-focus')}
-                    hint={i18n('settings_tab-focus-hint', {shortcut: tabFocusShortcut})}
+                    title={t('settings_tab-focus')}
+                    hint={t('settings_tab-focus-hint', {shortcut: tabFocusShortcut})}
                 />
             )}
             <Text variant="code-inline-1" className={bContent('version')}>

@@ -1,4 +1,3 @@
-import {ReactRendererFacet} from '@gravity-ui/markdown-editor';
 import {
     Decoration,
     type DecorationSet,
@@ -8,6 +7,7 @@ import {
     type ViewUpdate,
     WidgetType,
 } from '@gravity-ui/markdown-editor/cm/view';
+import {ReactRendererFacet} from '@gravity-ui/markdown-editor/markup/utils';
 
 import {hideGhostPopup} from './commands';
 import {HideGhostPopupEffect, ShowGhostPopupEffect} from './effects';

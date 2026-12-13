@@ -35,7 +35,7 @@ export default {
     component,
     title: 'Extensions / Presets',
     args: {
-        settingsVisible: true,
+        settings: true,
         allowHTML: true,
         breaks: true,
         linkify: true,

@@ -1,7 +1,8 @@
 import {EditorView} from '@codemirror/view';
 import {afterEach, expect, it, vi} from 'vitest';
 
-import {ReactRenderStorage} from 'src/modules/react-renderer';
+import {ReactRenderStorage} from 'src/common/react-renderer';
+import * as imageDimensions from 'src/common/utils/get-image-dimensions';
 
 import {FileUploadHandlerFacet} from '../files-upload-facet';
 import {ReactRendererFacet} from '../react-facet';
@@ -9,7 +10,6 @@ import {ReactRendererFacet} from '../react-facet';
 import {SUCCESS_UPLOAD_REMOVE_TIMEOUT} from './const';
 import {AddUploadWidgetEffect} from './effects';
 import {FilesUploadPlugin} from './plugin';
-import * as utils from './utils';
 
 afterEach(() => {
     vi.restoreAllMocks();
@@ -28,7 +28,10 @@ it.each([
     'should insert an uploaded image with size suffix "$suffix"',
     async ({imageWithDimensions, enableNewImageSizeCalculation, suffix}) => {
         vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
-        vi.spyOn(utils, 'getImageDimensions').mockResolvedValue({width: 600, height: 1200});
+        vi.spyOn(imageDimensions, 'getImageDimensions').mockResolvedValue({
+            width: 600,
+            height: 1200,
+        });
         const view = new EditorView({
             extensions: [
                 FilesUploadPlugin,

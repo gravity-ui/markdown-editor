@@ -1,7 +1,7 @@
 import {type MouseEvent, type Ref, useEffect, useRef, useState} from 'react';
 
 import {ChevronDown, Text as TextIcon} from '@gravity-ui/icons';
-import {cn} from '@gravity-ui/markdown-editor';
+import {cn} from '@gravity-ui/markdown-editor/common/utils';
 import {
     type ButtonColor,
     type ButtonView,
