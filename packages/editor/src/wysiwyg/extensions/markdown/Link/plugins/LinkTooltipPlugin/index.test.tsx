@@ -161,14 +161,16 @@ describe('link tooltip URL editing', () => {
         ).toBe(url);
     });
 
-    it('should update the URL across formatted parts of a composed character', async () => {
+    it('should update the URL across formatted parts of a composed emoji', async () => {
         const url = 'https://example.com';
         const updatedUrl = 'https://example.org';
+        const emojiStart = '👩';
+        const emojiEnd = '\u200d💻';
         const link = linkType(deps.schema).create({[LinkAttr.Href]: url});
         const bold = boldType(deps.schema).create();
         const tr = view.state.tr.replaceWith(linkPosition, linkPosition + 1, [
-            deps.schema.text('e', [link]),
-            deps.schema.text('\u0301', [link, bold]),
+            deps.schema.text(emojiStart, [link]),
+            deps.schema.text(emojiEnd, [link, bold]),
         ]);
         await act(async () => view.dispatch(tr.setSelection(TextSelection.create(tr.doc, 1))));
 
@@ -183,8 +185,8 @@ describe('link tooltip URL editing', () => {
 
         const anchors = [...view.dom.querySelectorAll('a')];
         expect(anchors.map((anchor) => anchor.getAttribute('href'))).toEqual([updatedUrl]);
-        expect(anchors[0]?.textContent).toBe('e\u0301');
-        expect(anchors[0]?.querySelector('strong')?.textContent).toBe('\u0301');
+        expect(anchors[0]?.textContent).toBe(emojiStart + emojiEnd);
+        expect(anchors[0]?.querySelector('strong')?.textContent).toBe(emojiEnd);
     });
 
     it('should close the link tooltip when typing moves the cursor past the link', async () => {
