@@ -248,9 +248,6 @@ export const Playground = memo<PlaygroundProps>((props) => {
                     imgSize: {
                         parseInsertedUrlAsImage,
                     },
-                    codeBlock: {
-                        lineWrappingToggle: true,
-                    },
                     yfmTable: {
                         headerRows: true,
                         table_ignoreSplittersInBlockMath: true,

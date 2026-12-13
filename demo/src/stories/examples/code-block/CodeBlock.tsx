@@ -7,12 +7,10 @@ import {PlaygroundLayout} from '../../../components/PlaygroundLayout';
 import {markup} from './markup';
 
 export type YfmTableDnDDemoProps = {
-    lineWrappingToggle: boolean;
     lineNumbersByDefault: boolean;
 };
 
 export const CodeBlockDemo = memo<YfmTableDnDDemoProps>(function YfmTableDnDDemo({
-    lineWrappingToggle,
     lineNumbersByDefault,
 }) {
     const editor = useMarkdownEditor(
@@ -24,13 +22,12 @@ export const CodeBlockDemo = memo<YfmTableDnDDemoProps>(function YfmTableDnDDemo
             wysiwygConfig: {
                 extensionOptions: {
                     codeBlock: {
-                        lineWrappingToggle,
                         lineNumbersByDefault,
                     },
                 },
             },
         },
-        [lineWrappingToggle, lineNumbersByDefault],
+        [lineNumbersByDefault],
     );
 
     return (

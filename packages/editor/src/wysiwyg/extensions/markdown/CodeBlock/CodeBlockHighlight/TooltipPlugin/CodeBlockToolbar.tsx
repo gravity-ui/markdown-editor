@@ -39,7 +39,6 @@ export type CodeBlockToolbarProps = {
     editorView: EditorView;
     langItems: SelectOptionProps[];
     mapping: Record<string, string>;
-    showCodeWrapping: boolean;
     rerenderTooltip?: () => void;
 };
 
@@ -49,7 +48,6 @@ export function CodeBlockToolbar({
     editorView,
     langItems,
     mapping,
-    showCodeWrapping,
     rerenderTooltip,
 }: CodeBlockToolbarProps) {
     const posRef = useLatest(pos);
@@ -85,25 +83,24 @@ export function CodeBlockToolbar({
                         ),
                         width: 28,
                     } satisfies ToolbarGroupItemData<EditorView>),
-                showCodeWrapping &&
-                    ({
-                        id: 'code-block-wrapping',
-                        icon: {data: WrappingIcon},
-                        title: toolbarLabel(i18n, 'code_wrapping'),
-                        type: ToolbarDataType.SingleButton,
-                        isActive: (view) => isNodeHasLineWrapping(view.state, posRef.current),
-                        isEnable: () => true,
-                        exec: (view) => {
-                            toggleLineWrapping({
-                                pos: posRef.current,
-                                node: nodeRef.current,
-                                state: view.state,
-                                dispatch: view.dispatch,
-                            });
-                            // forcing rerender because editor's toolbar isn't updated when the decorations change
-                            rerenderTooltip?.();
-                        },
-                    } satisfies ToolbarGroupItemData<EditorView>),
+                {
+                    id: 'code-block-wrapping',
+                    icon: {data: WrappingIcon},
+                    title: toolbarLabel(i18n, 'code_wrapping'),
+                    type: ToolbarDataType.SingleButton,
+                    isActive: (view) => isNodeHasLineWrapping(view.state, posRef.current),
+                    isEnable: () => true,
+                    exec: (view) => {
+                        toggleLineWrapping({
+                            pos: posRef.current,
+                            node: nodeRef.current,
+                            state: view.state,
+                            dispatch: view.dispatch,
+                        });
+                        // forcing rerender because editor's toolbar isn't updated when the decorations change
+                        rerenderTooltip?.();
+                    },
+                } satisfies ToolbarGroupItemData<EditorView>,
                 {
                     id: 'code-block-linenumbers',
                     icon: {data: LineNumbersIcon},
@@ -147,7 +144,7 @@ export function CodeBlockToolbar({
                 },
             ],
         ];
-    }, [editorView, langItems, mapping, nodeRef, posRef, rerenderTooltip, showCodeWrapping]);
+    }, [editorView, langItems, mapping, nodeRef, posRef, rerenderTooltip]);
 
     return (
         <ToolbarWrapToContext editor={editorView}>

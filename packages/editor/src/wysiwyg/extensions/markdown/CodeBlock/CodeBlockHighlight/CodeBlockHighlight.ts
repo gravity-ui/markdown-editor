@@ -39,13 +39,11 @@ type PluginState = {
 };
 
 export type CodeBlockHighlightOptions = {
-    lineWrappingToggle?: boolean;
     langs?: HighlightLangMap;
 };
 
 export const CodeBlockHighlight: ExtensionAuto<CodeBlockHighlightOptions> = (builder, opts) => {
-    const {lineWrappingToggle = false} = opts;
-    if (lineWrappingToggle) builder.addPlugin(codeBlockLineWrappingPlugin);
+    builder.addPlugin(codeBlockLineWrappingPlugin);
     builder.addPlugin(codeBlockLineNumbersPlugin);
 
     builder.addPlugin(() => codeBlockLangsPlugin(opts.langs, builder.logger));
@@ -103,11 +101,7 @@ export const CodeBlockHighlight: ExtensionAuto<CodeBlockHighlightOptions> = (bui
                     return {cache, decoSet};
                 },
             },
-            view: (view) => {
-                return codeLangSelectTooltipViewCreator(view, {
-                    showCodeWrapping: lineWrappingToggle,
-                });
-            },
+            view: codeLangSelectTooltipViewCreator,
             props: {
                 decorations(state) {
                     return pluginKey.getState(state)?.decoSet;

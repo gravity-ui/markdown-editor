@@ -12,18 +12,7 @@ test.describe('CodeBlock', () => {
         wait,
         expectScreenshot,
     }) => {
-        await mount(
-            <Playground
-                initial=""
-                wysiwygConfig={{
-                    extensionOptions: {
-                        codeBlock: {
-                            lineWrappingToggle: false,
-                        },
-                    },
-                }}
-            />,
-        );
+        await mount(<Playground initial="" />);
         await editor.switchMode('wysiwyg');
 
         await editor.focus();
@@ -49,19 +38,7 @@ test.describe('CodeBlock', () => {
                 ~~~
                 `;
 
-            await mount(
-                <Playground
-                    width={500}
-                    initial={markup}
-                    wysiwygConfig={{
-                        extensionOptions: {
-                            codeBlock: {
-                                lineWrappingToggle: true,
-                            },
-                        },
-                    }}
-                />,
-            );
+            await mount(<Playground width={500} initial={markup} />);
             await editor.switchMode('wysiwyg');
             await wait.timeout(200); // waiting for highlightjs to load asynchronously
             await editor.focus();
@@ -77,6 +54,7 @@ test.describe('CodeBlock', () => {
             await editor.codeBlock.clickCodeBlockToolbarButton('Text wrapping');
             await page.mouse.move(-1, -1);
             await wait.timeout(100);
+            await wait.markupPreview(/~~~js\n/);
             await expectScreenshot();
         });
 

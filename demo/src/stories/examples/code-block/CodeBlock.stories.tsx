@@ -4,7 +4,6 @@ import {CodeBlockDemo as component} from './CodeBlock';
 
 export const Story: StoryObj<typeof component> = {
     args: {
-        lineWrappingToggle: false,
         lineNumbersByDefault: false,
     },
 };

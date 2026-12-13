@@ -20,15 +20,10 @@ export type CodeBlockOptions = Omit<CodeBlockSpecsOptions, 'nodeview'> & {
     nodeview?: NodeViewFactory;
     codeBlockKey?: string | null;
     langs?: HighlightLangMap;
-    /**
-     * Show the line wrapping toggle in the code block toolbar.
-     * @default false
-     */
-    lineWrappingToggle?: boolean;
 };
 
 export const CodeBlock: ExtensionAuto<CodeBlockOptions> = (builder, opts) => {
-    const {nodeview, codeBlockKey, langs, lineWrappingToggle, lineNumbersByDefault} = opts;
+    const {nodeview, codeBlockKey, langs, lineNumbersByDefault} = opts;
 
     builder.use(CodeBlockSpecs, {lineNumbersByDefault});
     if (nodeview) {
@@ -58,7 +53,7 @@ export const CodeBlock: ExtensionAuto<CodeBlockOptions> = (builder, opts) => {
     if (isFunction(langs)) {
         builder.use(langs);
     } else {
-        builder.use(CodeBlockHighlight, {langs, lineWrappingToggle});
+        builder.use(CodeBlockHighlight, {langs});
     }
 };
 
