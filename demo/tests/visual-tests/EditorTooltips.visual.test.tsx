@@ -215,7 +215,7 @@ test('should keep the link editor anchored inside a note @wysiwyg', async ({moun
         })
         .toBeLessThan(2);
 
-    await link.click();
+    await editor.link.clickEdge(link, 'left');
     await expect(tooltip).toBeVisible();
     await tooltipInput.fill('https://example.org');
     await editor.locators.contenteditable.getByText('Before the note', {exact: true}).click();
