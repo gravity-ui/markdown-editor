@@ -23,12 +23,6 @@ export const CodeLangSelect: React.FC<CodeLangSelectProps> = memo<CodeLangSelect
     function CodeLangSelect({lang, focus, onChange, selectItems, mapping}) {
         const value = mapping[lang] || lang || PlainTextLang;
 
-        const handleClick = (type: string) => {
-            focus();
-            if (type === value) return;
-            onChange(type);
-        };
-
         return (
             <ListVirtualizer>
                 <Select
@@ -36,9 +30,11 @@ export const CodeLangSelect: React.FC<CodeLangSelectProps> = memo<CodeLangSelect
                     width="max"
                     disablePortal
                     value={[value]}
-                    onUpdate={(v) => handleClick(v[0])}
+                    onUpdate={([language]) => onChange(language)}
                     onOpenChange={(open, _event, reason) => {
-                        if (!open && reason === 'escape-key') focus();
+                        if (!open && (reason === 'escape-key' || reason === 'option-action')) {
+                            focus();
+                        }
                     }}
                     options={selectItems}
                     filterable

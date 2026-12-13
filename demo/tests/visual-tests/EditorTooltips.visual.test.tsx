@@ -139,14 +139,12 @@ test.describe('Editor tooltips', () => {
         editor,
         page,
     }) => {
-        await editor.getBySelectorInContenteditable('pre').click();
-        await editor.codeBlock.languageSelector.click();
-        await expect(page.getByRole('listbox')).toBeVisible();
+        await editor.codeBlock.openLanguageSelector();
 
         const outside = page.getByRole('button', {name: 'After editor'});
         await outside.click();
 
-        await expect(page.getByRole('listbox')).toBeHidden();
+        await expect(editor.codeBlock.languageList).toBeHidden();
         await expect(outside).toBeFocused();
     });
 
@@ -154,30 +152,39 @@ test.describe('Editor tooltips', () => {
         editor,
         page,
     }) => {
-        const code = editor.getBySelectorInContenteditable('pre');
-        await code.click();
-        await editor.codeBlock.languageSelector.click();
-        await expect(page.getByRole('listbox')).toBeVisible();
+        await editor.codeBlock.openLanguageSelector();
 
         await page.keyboard.press('Escape');
 
-        await expect(page.getByRole('listbox')).toBeHidden();
+        await expect(editor.codeBlock.languageList).toBeHidden();
         await expect(editor.locators.contenteditable).toBeFocused();
         await page.keyboard.type('Continue editing');
-        await expect(code).toContainText('Continue editing');
+        await expect(editor.codeBlock.content).toContainText('Continue editing');
+    });
+
+    test('should return focus to the editor when confirming the current language @wysiwyg', async ({
+        editor,
+        page,
+    }) => {
+        await editor.codeBlock.openLanguageSelector();
+        await expect(editor.codeBlock.selectedLanguage).toHaveText('JavaScript');
+
+        await page.keyboard.press('Enter');
+
+        await expect(editor.codeBlock.languageList).toBeHidden();
+        await expect(editor.codeBlock.languageSelector).toHaveText('JavaScript');
+        await expect(editor.locators.contenteditable).toBeFocused();
     });
 
     test('should navigate the code toolbar with Tab and close it with Escape @wysiwyg', async ({
         editor,
         page,
     }) => {
-        await editor.getBySelectorInContenteditable('pre').click();
-        const select = editor.codeBlock.languageSelector;
-        await select.focus();
+        await editor.codeBlock.focusLanguageSelector();
         await page.keyboard.press('Tab');
-        await expect(page.getByRole('button', {name: 'Text wrapping'})).toBeFocused();
+        await expect(editor.codeBlock.getToolbarButton('Text wrapping')).toBeFocused();
         await page.keyboard.press('Shift+Tab');
-        await expect(select).toBeFocused();
+        await expect(editor.codeBlock.languageSelector).toBeFocused();
         await page.keyboard.press('Escape');
         await editor.codeBlock.waitForToolbarHidden();
         await expect(editor.locators.contenteditable).toBeFocused();
