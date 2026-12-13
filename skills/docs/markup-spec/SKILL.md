@@ -19,10 +19,10 @@ Write for someone implementing the language from the specification alone. Descri
 
 Write `docs/spec-<name>.md` in plain English and the present tense. Start with `##### Spec / <Name>` on the first line and `# <Name> Spec` on the second. Use `##` for chapters and `###` for sections. The site adds numbering, anchors and styles. Give duplicate headings distinct IDs such as `### Width {#image-width}`.
 
-- **Introduction.** In *What is …?*, define the construct and show a complete use in a Markdown code block. In *About this document*, explain how to read the examples, including the input and expected output columns and any special notation. [CommonMark §1.3](https://spec.commonmark.org/0.31.2/#about-this-document)
+- **Introduction.** In *What is …?*, define the construct and show a complete use in a Markdown code block. In *About this document*, state that each numbered example pairs Markdown with the expected HTML and serves as a conformance test. Explain any special notation in use. Avoid references to column positions. [CommonMark §1.3](https://spec.commonmark.org/0.31.2/#about-this-document)
 - **Preliminaries.** Define shared terms here and local terms at first use. Bold each term where defined. Link to its section when a later rule depends on it.
 - **Constructs.** Describe the whole before its parts. State each rule beside the examples that explain it. Introduce a related example with just the condition that changed. Explain the reason when the result is surprising.
-- **Writing Markdown.** When saving is in scope, define the written form. Pair values or original Markdown with the required Markdown in a table. Reserve numbered examples for Markdown and HTML.
+- **Writing Markdown.** When saving is in scope, define the written form. Pair values or original Markdown with the required Markdown in a table. In *About this document*, link to these tables and say what they specify.
 
 ## State the rules
 
@@ -42,10 +42,10 @@ Use a fence of 32 backticks with the info string `example`. The first line conta
 </code></pre>
 ````````````````````````````````
 
-Here the first tab indents the code block and the second remains in its contents. Explain `→` on pages that use it. Reserve it for tabs in examples. [CommonMark §2.2](https://spec.commonmark.org/0.31.2/#tabs)
+Here the first tab indents the code block and the second remains in its contents. In examples, reserve `→` for tabs. [CommonMark §2.2](https://spec.commonmark.org/0.31.2/#tabs)
 
 1. Check that every expected result follows from the written rules alone. Include the fallback when a construct fails to match.
 2. Test conformance by rendering each example as a complete document. Restore `→` to U+0009 before rendering. Replace tabs in the output with `→` and compare the HTML exactly, including whitespace and escapes.
 3. For saving, open the complete input, save it, compare the exact Markdown with the expected text and reopen it. Check structure, text and attributes, allowing only the specified normalization. Include neighboring constructs where boundaries matter.
 4. Report discrepancies separately with the input, expected result and actual result. Keep reproduction details such as versions, options and plugin order in that report.
-5. Run `pnpm run ci:docs:build`. Check both columns, saved Markdown tables and internal links in `dist/docs/spec/<title-slug>.html`. The title `Spec / Page Constructor` gives `spec/page-constructor.html`.
+5. Run `pnpm run ci:docs:build`. Check the Markdown and HTML in each example, the tables and the internal links in `dist/docs/spec/<title-slug>.html`. The title `Spec / Page Constructor` gives `spec/page-constructor.html`.

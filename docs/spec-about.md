@@ -8,11 +8,11 @@ A specification defines the syntax and meaning of a Markdown extension. Its rule
 
 ### Sections
 
-The sections are numbered. A section states a rule and then shows it in examples: the main case first, then the variants, then the limits of the rule. Terms are defined once, in the chapter _Preliminaries_, and the text links to them.
+The sections are numbered. Examples appear with the rules they illustrate. _Preliminaries_ defines terms used throughout the specification. Other terms are defined where they first occur.
 
 ### Examples
 
-An example has a number and an anchor, such as `#example-1`. The left column shows the Markdown input and the right column shows the expected HTML. The `→` character stands for a tab.
+Each numbered example pairs Markdown with the expected HTML. The examples serve as conformance tests.
 
 ```````````````````````````````` example
 Plain text
@@ -20,7 +20,9 @@ Plain text
 <p>Plain text</p>
 ````````````````````````````````
 
-The section _About this document_ explains any special notation used in the examples.
+Each example has an anchor, such as `#example-1`. In examples, `→` denotes a tab. The section _About this document_ explains any special notation.
+
+When a specification covers saving, the tables in _Writing Markdown_ give the expected Markdown.
 
 ## Writing a specification
 
