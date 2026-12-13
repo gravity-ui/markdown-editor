@@ -8,7 +8,7 @@ export type PlaygroundMiniProps = Pick<
     PlaygroundProps,
     | 'mobile'
     | 'initialEditor'
-    | 'settingsVisible'
+    | 'settings'
     | 'breaks'
     | 'allowHTML'
     | 'linkify'

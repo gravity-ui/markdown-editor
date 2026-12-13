@@ -35,7 +35,7 @@ const fileUploadHandler: FileUploadHandler = async (file) => {
 export type PresetDemoProps = {
     preset: MarkdownEditorPreset;
     allowHTML?: boolean;
-    settingsVisible?: boolean;
+    settings?: boolean;
     breaks?: boolean;
     linkify?: boolean;
     linkifyTlds?: string | string[];
@@ -51,7 +51,7 @@ export type PresetDemoProps = {
 export const Preset = memo<PresetDemoProps>((props) => {
     const {
         preset,
-        settingsVisible,
+        settings,
         allowHTML,
         breaks,
         linkify,
@@ -149,7 +149,7 @@ export const Preset = memo<PresetDemoProps>((props) => {
                             toolbarsPreset={toolbarsPreset}
                             className={b('editor-view')}
                             stickyToolbar={Boolean(stickyToolbar)}
-                            settingsVisible={settingsVisible}
+                            settings={settings}
                             editor={mdEditor}
                         />
                         {devTools && <WysiwygDevTools editor={mdEditor} />}

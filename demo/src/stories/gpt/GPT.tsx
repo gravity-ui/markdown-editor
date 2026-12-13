@@ -65,7 +65,7 @@ export const GPT = memo(() => {
                 <MarkdownEditorView
                     autofocus
                     stickyToolbar
-                    settingsVisible
+                    settings
                     editor={editor}
                     className={className}
                     toolbarsPreset={toolbarsPreset}

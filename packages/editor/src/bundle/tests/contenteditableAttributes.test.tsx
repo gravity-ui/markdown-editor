@@ -97,7 +97,7 @@ describe('contenteditableAttributes', () => {
                             <MarkdownEditorView
                                 editor={editor}
                                 stickyToolbar={false}
-                                settingsVisible={false}
+                                settings={false}
                                 contenteditableAttributes={attributes}
                             />
                         </StrictMode>

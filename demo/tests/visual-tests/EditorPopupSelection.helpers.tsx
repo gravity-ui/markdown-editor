@@ -72,7 +72,7 @@ function SelectionEditor(props: {probe: Probe; startsWithNote: boolean}) {
         },
     });
 
-    return <MarkdownEditorView editor={editor} settingsVisible={false} stickyToolbar={false} />;
+    return <MarkdownEditorView editor={editor} settings={false} stickyToolbar={false} />;
 }
 
 function SelectionApp({startsWithNote}: {startsWithNote: boolean}) {

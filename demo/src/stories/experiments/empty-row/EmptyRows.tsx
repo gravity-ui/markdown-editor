@@ -73,7 +73,7 @@ export const PreserveEmptyRowsDemo = memo<PreserveEmptyRowsDemoProps>((props) =>
                 <MarkdownEditorView
                     autofocus
                     stickyToolbar
-                    settingsVisible
+                    settings
                     editor={editor}
                     className={className}
                 />

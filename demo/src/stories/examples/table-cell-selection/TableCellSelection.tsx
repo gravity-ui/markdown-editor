@@ -46,7 +46,7 @@ export function TableCellSelectionDemo({
                         autofocus
                         stickyToolbar={false}
                         toolbarsPreset={full}
-                        settingsVisible
+                        settings
                     />
                 );
                 return scrollHeight === undefined ? (

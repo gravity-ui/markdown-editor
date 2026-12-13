@@ -76,11 +76,11 @@ export function shouldConfigureDirectiveSyntax({directiveSyntax}: RenderPreviewP
 
 export function shouldUseEditorSettingsAndActions(
     editor: MarkdownEditorInstance,
-    settingsVisible: SettingItems[],
+    settings: SettingItems[],
     onAction: (action: ToolbarActionData) => void,
 ) {
     editor.on('toolbar-action', onAction);
-    const props: MarkdownEditorViewProps = {editor, settingsVisible, stickyToolbar: true};
+    const props: MarkdownEditorViewProps = {editor, settings, stickyToolbar: true};
     return props;
 }
 

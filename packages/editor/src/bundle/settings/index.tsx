@@ -45,19 +45,17 @@ const bContent = cn('settings-content');
 
 export type EditorSettingsProps = Omit<SettingsContentProps, 'onClose' | 'zIndex'> & {
     renderPreviewButton?: boolean;
-    settingsVisible?: boolean | SettingItems[];
 };
 
 export const EditorSettings = memo<EditorSettingsProps>(function EditorSettings(props) {
     const {t} = i18n.useTranslation();
-    const {className, onShowPreviewChange, showPreview, renderPreviewButton, settingsVisible} =
-        props;
+    const {className, onShowPreviewChange, showPreview, renderPreviewButton, settings} = props;
     const [chevronElement, setChevronElement] = useState<HTMLButtonElement | null>(null);
     const [popupShown, , hidePopup, togglePopup] = useBooleanState(false);
     const zIndex = useTargetZIndex(LAYOUT.STICKY_TOOLBAR);
 
     const areSettingsVisible =
-        settingsVisible === true || (Array.isArray(settingsVisible) && settingsVisible.length > 0);
+        settings === true || (Array.isArray(settings) && settings.length > 0);
 
     return (
         <div className={bSettings(null, className)}>
@@ -130,7 +128,7 @@ type SettingsContentProps = ClassNameProps &
         onShowPreviewChange: (showPreview: boolean) => void;
         showPreview: boolean;
         toolbarVisibility: boolean;
-        settingsVisible?: SettingItems[] | boolean;
+        settings?: SettingItems[] | boolean;
         onToolbarVisibilityChange: (val: boolean) => void;
         tabFocusMode?: TabFocusMode;
         onTabFocusModeChange: (mode: TabFocusMode) => void;
@@ -156,19 +154,18 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
     splitModeEnabled,
     className,
     showPreview,
-    settingsVisible,
+    settings,
     qa,
     disableMark,
     zIndex,
 }) {
     const {t} = i18n.useTranslation();
-    const isSettingsArray = Array.isArray(settingsVisible);
-    const showModeSetting = isSettingsArray ? settingsVisible?.includes('mode') : true;
-    const showToolbarSetting = isSettingsArray ? settingsVisible?.includes('toolbar') : true;
-    const showSplitModeSetting = isSettingsArray ? settingsVisible?.includes('split') : true;
+    const isSettingsArray = Array.isArray(settings);
+    const showModeSetting = isSettingsArray ? settings?.includes('mode') : true;
+    const showToolbarSetting = isSettingsArray ? settings?.includes('toolbar') : true;
+    const showSplitModeSetting = isSettingsArray ? settings?.includes('split') : true;
     const showTabFocusSetting =
-        tabFocusMode !== undefined &&
-        (isSettingsArray ? settingsVisible?.includes('tab-focus') : true);
+        tabFocusMode !== undefined && (isSettingsArray ? settings?.includes('tab-focus') : true);
     const tabFocusShortcut = formatter.toAriaKey(Action.ToggleTabFocusMode) ?? '';
 
     return (

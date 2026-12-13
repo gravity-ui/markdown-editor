@@ -84,7 +84,7 @@ export const QuoteLink = memo(function QuoteLink({
                     qa="demo-md-editor"
                     autofocus
                     stickyToolbar
-                    settingsVisible
+                    settings
                     editor={editor}
                     className={className}
                     toolbarsPreset={toolbarsPreset}

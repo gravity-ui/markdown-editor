@@ -229,7 +229,7 @@ export function shouldKeepViewAndContextTypes(
         ref,
         qa: 'editor',
         className: 'custom-editor',
-        settingsVisible: ['mode', 'toolbar', 'split'],
+        settings: ['mode', 'toolbar', 'split'],
         autofocus: false,
         enableSubmitInPreview: true,
         hidePreviewAfterSubmit: false,
@@ -240,6 +240,8 @@ export function shouldKeepViewAndContextTypes(
     const hook: () => Public.MarkdownEditorInstance | null = api.useMarkdownEditorContext;
     // @ts-expect-error stickyToolbar is required.
     const missingSticky: Public.MarkdownEditorViewProps = {editor};
+    // @ts-expect-error Use settings instead of settingsVisible.
+    props.settingsVisible = false;
     const invalidRef: ComponentProps<typeof Public.MarkdownEditorView> = {
         stickyToolbar: false,
         // @ts-expect-error The forwarded ref refers to a div.

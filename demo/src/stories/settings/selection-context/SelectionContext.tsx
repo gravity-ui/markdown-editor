@@ -29,7 +29,7 @@ export const SelectionContext: React.FC<SelectionContextProps> = ({flip, placeme
                 <MarkdownEditorView
                     autofocus
                     stickyToolbar
-                    settingsVisible
+                    settings
                     editor={editor}
                     className={className}
                 />

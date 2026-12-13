@@ -54,7 +54,7 @@ export type PlaygroundProps = {
     initial?: MarkupString;
     syncMarkupToUrl?: boolean;
     allowHTML?: boolean;
-    settingsVisible?: boolean | SettingItems[];
+    settings?: boolean | SettingItems[];
     initialEditor?: MarkdownEditorMode;
     initialTabFocusMode?: TabFocusMode;
     preserveEmptyRows?: boolean;
@@ -99,7 +99,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
         initialEditor,
         initialTabFocusMode,
         initialSplitModeEnabled,
-        settingsVisible,
+        settings,
         allowHTML,
         breaks,
         linkify,
@@ -407,7 +407,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
                     qa="demo-md-editor"
                     stickyToolbar={Boolean(stickyToolbar)}
                     toolbarsPreset={toolbarsPreset ?? playgroundToolbarsPreset}
-                    settingsVisible={settingsVisible}
+                    settings={settings}
                     editor={mdEditor}
                     enableSubmitInPreview={enableSubmitInPreview}
                     hidePreviewAfterSubmit={hidePreviewAfterSubmit}

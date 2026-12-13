@@ -15,7 +15,7 @@ export const MobileEditor = memo(() => {
             view={({className}) => (
                 <MarkdownEditorView
                     stickyToolbar
-                    settingsVisible={false}
+                    settings={false}
                     editor={editor}
                     className={className}
                     toolbarsPreset={toolbarPreset}

@@ -36,7 +36,7 @@ export const ImgResolveSrcDemo = memo(() => {
                 <MarkdownEditorView
                     autofocus
                     stickyToolbar
-                    settingsVisible
+                    settings
                     editor={editor}
                     className={className}
                 />

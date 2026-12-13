@@ -45,7 +45,7 @@ export const CodeBlockDemo = memo<YfmTableDnDDemoProps>(function YfmTableDnDDemo
                 <MarkdownEditorView
                     autofocus
                     stickyToolbar
-                    settingsVisible
+                    settings
                     editor={editor}
                     className={className}
                 />
