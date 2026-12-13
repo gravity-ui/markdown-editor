@@ -1,4 +1,4 @@
-import {type ChangeSpec, EditorState, StateField} from '@codemirror/state';
+import {StateField} from '@codemirror/state';
 import {
     Decoration,
     type DecorationSet,
@@ -21,11 +21,10 @@ import {ReactRendererFacet} from '../react-facet';
 
 import {IMG_MAX_HEIGHT, SUCCESS_UPLOAD_REMOVE_TIMEOUT} from './const';
 import {AddUploadWidgetEffect, RemoveUploadWidgetEffect} from './effects';
-import {getTransferFiles, isImageFile, uniqueId} from './utils';
+import {getTransferFiles, isImageFile} from './utils';
 import {renderWidget} from './widget';
 
 class FileUploadWidget extends WidgetType {
-    readonly selfId = uniqueId('__file_widget_id');
     readonly file: File;
     presenter?: FileUploadPresenter;
 
@@ -101,7 +100,6 @@ class FileUploadPresenter {
     }
 
     attach(view: EditorView) {
-        if (this.view === view) return;
         this.view = view;
         if (this.result) queueMicrotask(() => this.insertIfReady());
     }
@@ -130,14 +128,16 @@ class FileUploadPresenter {
     };
 
     private async insertIfReady() {
-        if (!this.result || !hasUpload(this.view, this.widget)) return;
+        if (!this.result) return;
+        if (this.needDimensionsForImages && !findUploadPosition(this.view, this.widget)) return;
         this.markup ??= this.formatFileMarkup(this.result);
-        const markup = await this.markup;
-        if (hasUpload(this.view, this.widget)) {
-            this.view.dispatch({
-                effects: RemoveUploadWidgetEffect.of({id: this.widget.selfId, markup}),
-            });
-        }
+        const insert = await this.markup;
+        const position = findUploadPosition(this.view, this.widget);
+        if (!position) return;
+        this.view.dispatch({
+            changes: {...position, insert},
+            effects: RemoveUploadWidgetEffect.of(this.widget),
+        });
     }
 
     private onUploadError = (err: unknown) => {
@@ -176,7 +176,7 @@ class FileUploadPresenter {
     }
 }
 
-// Keep upload positions and widgets when CodeMirror rebuilds its view for a new language.
+// Saved editor states retain pending uploads and their positions.
 const uploadWidgets = StateField.define<DecorationSet>({
     create: () => Decoration.none,
     update(previous, tr) {
@@ -185,43 +185,21 @@ const uploadWidgets = StateField.define<DecorationSet>({
             if (effect.is(AddUploadWidgetEffect)) {
                 widgets = widgets.update({
                     add: Array.from(effect.value.files, (file, index) => {
-                        const widget = new FileUploadWidget(file);
                         return Decoration.widget({
-                            widget,
+                            widget: new FileUploadWidget(file),
                             side: 1,
-                            __file_widget_id: widget.selfId,
                         }).range(effect.value.pos + index);
                     }),
                 });
             } else if (effect.is(RemoveUploadWidgetEffect)) {
                 widgets = widgets.update({
-                    filter: (_from, _to, deco) => deco.spec.__file_widget_id !== effect.value.id,
+                    filter: (_from, _to, deco) => deco.spec.widget !== effect.value,
                 });
             }
         }
         return widgets;
     },
-    provide: (field) => [
-        EditorView.decorations.from(field),
-        EditorState.transactionFilter.of((tr) => {
-            const changes: ChangeSpec[] = [];
-            for (const effect of tr.effects) {
-                if (!effect.is(RemoveUploadWidgetEffect) || !effect.value.markup) continue;
-                const widgets = tr.startState.field(field).map(tr.changes);
-                for (let cursor = widgets.iter(); cursor.value; cursor.next()) {
-                    if (cursor.value.spec.__file_widget_id === effect.value.id) {
-                        changes.push({
-                            from: cursor.from,
-                            to: cursor.to,
-                            insert: effect.value.markup,
-                        });
-                        break;
-                    }
-                }
-            }
-            return changes.length ? [tr, {changes, sequential: true}] : tr;
-        }),
-    ],
+    provide: (field) => EditorView.decorations.from(field),
 });
 
 export const FilesUploadPlugin = ViewPlugin.fromClass(
@@ -325,11 +303,11 @@ function startUploads(view: EditorView) {
     }
 }
 
-function hasUpload(view: EditorView, widget: FileUploadWidget) {
-    if (!view.plugin(FilesUploadPlugin)?.active) return false;
-    const widgets = view.state.field(uploadWidgets);
-    for (let cursor = widgets.iter(); cursor.value; cursor.next()) {
-        if (cursor.value.spec.widget === widget) return true;
+function findUploadPosition(view: EditorView, widget: FileUploadWidget) {
+    const plugin = view.plugin(FilesUploadPlugin);
+    if (!plugin?.active) return undefined;
+    for (let cursor = plugin.decos.iter(); cursor.value; cursor.next()) {
+        if (cursor.value.spec.widget === widget) return {from: cursor.from, to: cursor.to};
     }
-    return false;
+    return undefined;
 }

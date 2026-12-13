@@ -37,8 +37,6 @@ function translateAction(key: string) {
 
 Use `keyof typeof en` when the caller already knows the dictionary keys. Narrow a string from user input before passing it to the translator. In React components, use `const {t: translate} = t.useTranslation()` and call `translate('insert')` to use the nearest UIKit language provider.
 
-## Editor integrations
+## CodeMirror
 
 The markup editor uses the `g-md-codemirror` UIKit dictionary for CodeMirror labels such as `Completions`. Register translations for another language with `addLanguageKeysets` from `@gravity-ui/uikit/i18n`. Phrases supplied through `markupConfig.extensions` with `EditorState.phrases.of(...)` take precedence.
-
-The editor preview and viewer pass the UIKit language to the Page Constructor provider. The editor also passes it to the content transformer when enabled. Both integrations support English and Russian. For other languages they use UIKit's fallback language if supported, then English. Set `transformerOptions.lang` to override the provider and transformer language in the editor preview. Some Page Constructor labels, such as the DataLens frame title, use the application language even when a local provider or transformer uses another language.

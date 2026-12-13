@@ -1,6 +1,6 @@
 import {type DependencyList, createRef, useLayoutEffect} from 'react';
 
-import {startCompletion} from '@codemirror/autocomplete';
+import {type CompletionResult, completionStatus, startCompletion} from '@codemirror/autocomplete';
 import {searchPanelOpen} from '@codemirror/search';
 import {EditorState} from '@codemirror/state';
 import {EditorView, ViewPlugin} from '@codemirror/view';
@@ -158,6 +158,7 @@ describe('MarkdownEditorView', () => {
         renderLanguage('en');
         expect(createPlugin).toHaveBeenCalledTimes(1);
         renderLanguage('ru');
+        expect(createPlugin).toHaveBeenCalledTimes(1);
         const cm = EditorView.findFromDOM(getContent());
         assert(cm);
         act(() => {
@@ -177,6 +178,50 @@ describe('MarkdownEditorView', () => {
         expect(EditorView.findFromDOM(getContent())).toBe(cm);
         expect(cm.state.phrase('Completions')).toBe('Completions');
         expect(cm.state.doc.toString()).toBe('Draft');
+    });
+
+    it('should cancel a pending completion without restarting it on language change', async () => {
+        vi.useFakeTimers();
+        const {promise, resolve} = Promise.withResolvers<CompletionResult>();
+        const source = vi.fn(() => promise);
+        renderEditor({
+            options: {
+                initial: {mode: 'markup', toolbarVisible: false},
+                markupConfig: {autocompletion: {override: [source]}},
+            },
+        });
+        const cm = EditorView.findFromDOM(getContent());
+        assert(cm);
+        act(() => {
+            startCompletion(cm);
+        });
+        await vi.advanceTimersByTimeAsync(100);
+        expect(source).toHaveBeenCalledTimes(1);
+        act(() => configure({lang: 'ru'}));
+        expect(cm.state.phrase('Find')).toBe('Найти');
+        expect(completionStatus(cm.state)).toBeNull();
+        resolve({from: 0, options: [{label: 'stale'}]});
+        await vi.advanceTimersByTimeAsync(200);
+        expect(source).toHaveBeenCalledTimes(1);
+        expect(completionStatus(cm.state)).toBeNull();
+    });
+
+    it('should keep search and replace expanded on language change', async () => {
+        vi.useFakeTimers();
+        document.body.appendChild(container);
+        renderEditor({
+            options: {initial: {mode: 'markup', toolbarVisible: false}},
+            view: {settingsVisible: true},
+        });
+        await act(async () => pressShortcut('f', 'KeyF'));
+        const expand = document.querySelector<HTMLElement>('[data-qa="g-md-search-expand-btn"]');
+        assert(expand);
+        await act(async () => expand.click());
+        const replacement = document.querySelector('[data-qa="g-md-search-replace-input"]');
+        assert(replacement);
+        act(() => configure({lang: 'ru'}));
+        expect(EditorView.findFromDOM(getContent())?.state.phrase('Find')).toBe('Найти');
+        expect(document.querySelector('[data-qa="g-md-search-replace-input"]')).toBe(replacement);
     });
 
     it('should read mobile mode from the provider when creating an editor', () => {
