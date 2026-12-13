@@ -57,7 +57,7 @@ Built-in **toolbar presets** are available in the `gravity-ui/markdown-editor` r
 
 See the [combined toolbar presets](../packages/editor/src/bundle/toolbars/presets.ts) and the presets for [WYSIWYG](../packages/editor/src/wysiwyg/toolbars/presets.ts) and [Markdown](../packages/editor/src/markup/toolbars/presets.ts).
 
-The presets, the toolbar items and the `ActionName` and `ToolbarName` constants are exported from `@gravity-ui/markdown-editor/toolbars`, starting with version 15.48.0.
+The presets, the toolbar items and the `ActionName` and `ToolbarName` constants are exported from `@gravity-ui/markdown-editor/toolbars`.
 
 Use `ToolbarItem` for a single button. You can omit `view.type` because it defaults to `ToolbarDataType.SingleButton`. For a list button, use `ToolbarItem<'ListButton'>` and set `view.type` to `ToolbarDataType.ListButton`.
 
