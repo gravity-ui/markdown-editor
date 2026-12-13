@@ -8,6 +8,7 @@ import type {
     ToolbarItemWysiwyg,
 } from '../../src/bundle/toolbars';
 import type {
+    FlexToolbarProps,
     ToolbarBaseProps,
     ToolbarDataType,
     ToolbarIconData,
@@ -334,16 +335,17 @@ export function shouldConfigureToolbarActionsAtTheRoot<E>(
     const focus: () => void = props.focus;
     const editor: E = control.editor;
     const controlKey: 'editor' | 'className' | 'qa' = key;
-    const toolbar: ToolbarProps<E> = {
-        ...props,
-        display: 'scroll',
-        disableTooltip: true,
-        disablePreview: false,
-        disableHotkey: true,
-    };
     props.onAction?.('colorify', {color: 'red'});
 
     // @ts-expect-error The toolbar callback is onAction.
     const onClick = props.onClick;
-    return {editor, focus, onClick, controlKey, toolbar};
+    return {editor, focus, onClick, controlKey};
+}
+
+type ModeProp = 'mobile' | 'display' | 'disableTooltip' | 'disablePreview' | 'disableHotkey';
+
+export function shouldRejectToolbarModeProps(
+    key: Extract<keyof ToolbarProps<unknown> | keyof FlexToolbarProps<unknown>, ModeProp>,
+): never {
+    return key;
 }

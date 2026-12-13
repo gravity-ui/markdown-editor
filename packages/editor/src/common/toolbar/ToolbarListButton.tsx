@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 
 import {ChevronDown} from '@gravity-ui/icons';
-import {HelpMark, Hotkey, Icon, Popover, Popup} from '@gravity-ui/uikit';
+import {HelpMark, Hotkey, Icon, Popover, Popup, useMobile} from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {Menu} from '@gravity-ui/uikit/legacy';
 
@@ -16,7 +16,6 @@ import {PreviewTooltip} from './PreviewTooltip';
 import {ToolbarButtonView} from './ToolbarButton';
 import {useToolbarContext} from './context';
 import {useActionsState} from './hooks';
-import type {ToolbarOptions} from './options';
 import type {
     ToolbarBaseProps,
     ToolbarButtonPopupData,
@@ -32,7 +31,6 @@ const b = cn('toolbar-list-button');
 export type {ToolbarListButtonData};
 
 export type ToolbarListButtonProps<E> = ToolbarBaseProps<E> &
-    ToolbarOptions &
     ToolbarListButtonData<E> & {
         qaMenu?: string;
         qaActionDisabledPopover?: string;
@@ -50,10 +48,8 @@ export function ToolbarListButton<E>({
     qa,
     qaMenu,
     qaActionDisabledPopover = 'g-md-toolbar-action-disabled-hint',
-    disableHotkey,
-    disablePreview,
-    disableTooltip,
 }: ToolbarListButtonProps<E>) {
+    const mobile = useMobile();
     const {focus, onAction} = useToolbarContext();
     const [anchorElement, setAnchorElement] = useElementState();
     const [open, , hide, toggleOpen] = useBooleanState(false);
@@ -113,7 +109,7 @@ export function ToolbarListButton<E>({
                 qa={qaActionDisabledPopover}
             >
                 {(props, ref) => (
-                    <PreviewTooltip preview={preview} disabled={disablePreview}>
+                    <PreviewTooltip preview={preview} disabled={mobile}>
                         <Menu.Item
                             ref={ref}
                             active={actionState.active}
@@ -127,7 +123,7 @@ export function ToolbarListButton<E>({
                         >
                             <div className={b('item')}>
                                 {titleText}
-                                {!disableHotkey && (
+                                {!mobile && (
                                     <div className={b('extra')}>
                                         {hotkey && (
                                             <Hotkey
@@ -170,7 +166,7 @@ export function ToolbarListButton<E>({
                     if (popupItem) setPopupItem(undefined);
                     else toggleOpen();
                 }}
-                disableTooltip={disableTooltip || popupOpen}
+                disableTooltip={popupOpen}
             >
                 <Icon data={buttonIcon.data} size={buttonIcon.size ?? 16} />
                 {/* UIKit needs content between the two icons. */}

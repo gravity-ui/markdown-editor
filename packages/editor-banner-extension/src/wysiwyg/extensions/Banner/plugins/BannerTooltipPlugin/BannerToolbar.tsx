@@ -4,6 +4,7 @@ import {Gear, TrashBin} from '@gravity-ui/icons';
 import type {FileUploadHandler} from '@gravity-ui/markdown-editor';
 import {
     Toolbar,
+    type ToolbarBaseProps,
     type ToolbarData,
     ToolbarDataType,
     type ToolbarEvents,
@@ -18,7 +19,7 @@ import {
     bannerDimensions,
     bannerLayout,
 } from '@gravity-ui/markdown-plugin-banner';
-import {ClipboardButton} from '@gravity-ui/uikit';
+import {ClipboardButton, useMobile} from '@gravity-ui/uikit';
 
 import {i18n} from '../../../../../i18n';
 import {imageUploader} from '../../../../components/settings';
@@ -61,6 +62,8 @@ type BannerToolbarProps = BannerToolbarOptions & {
     markup: () => string;
     parser: LinkParser;
 };
+
+type BannerCopyProps = {markup?: () => string};
 
 export function BannerToolbar({
     view,
@@ -136,7 +139,8 @@ export function BannerToolbar({
                 id: 'banner-copy',
                 type: ToolbarDataType.ReactComponent,
                 width: 28,
-                component: () => <ClipboardButton text={markup} />,
+                component: BannerCopy,
+                props: {markup} satisfies BannerCopyProps,
             },
         ],
         [
@@ -170,4 +174,9 @@ export function BannerToolbar({
             />
         </div>
     );
+}
+
+function BannerCopy({markup}: ToolbarBaseProps<EditorView> & BannerCopyProps) {
+    const mobile = useMobile();
+    return <ClipboardButton text={markup ?? ''} hasTooltip={!mobile} />;
 }

@@ -1,6 +1,14 @@
 import {useCallback, useSyncExternalStore} from 'react';
 
-import {HelpMark, Hotkey, Icon, Select, type SelectProps, useLang} from '@gravity-ui/uikit';
+import {
+    HelpMark,
+    Hotkey,
+    Icon,
+    Select,
+    type SelectProps,
+    useLang,
+    useMobile,
+} from '@gravity-ui/uikit';
 
 import {useToolbarContext} from 'src/common/toolbar';
 import {PreviewTooltip} from 'src/common/toolbar/PreviewTooltip';
@@ -25,6 +33,7 @@ export const ToolbarSelect: React.FC<ToolbarSelectProps> = ({
     qa,
 }) => {
     useLang();
+    const mobile = useMobile();
     const {focus, onAction} = useToolbarContext();
     const subscribe = useToolbarSubscribe();
     const getActiveItemId = useCallback(
@@ -54,24 +63,26 @@ export const ToolbarSelect: React.FC<ToolbarSelectProps> = ({
                     const {icon, hotkey, hint, preview} = data as WToolbarItemData;
                     const hintText = typeof hint === 'function' ? hint() : hint;
                     return (
-                        <PreviewTooltip preview={preview}>
+                        <PreviewTooltip preview={preview} disabled={mobile}>
                             <div aria-label={String(content)} className={b('item')}>
                                 <div className={b('item-icon')}>
                                     <Icon data={icon.data} size={Number(icon.size ?? 16) + 2} />
                                 </div>
                                 <div className={b('item-content')}>
                                     {content}
-                                    <div className={b('item-extra')}>
-                                        {hotkey && <Hotkey value={hotkey} />}
-                                        {hintText && (
-                                            <HelpMark
-                                                popoverProps={{modal: false}}
-                                                className={b('item-hint')}
-                                            >
-                                                {hintText}
-                                            </HelpMark>
-                                        )}
-                                    </div>
+                                    {!mobile && (
+                                        <div className={b('item-extra')}>
+                                            {hotkey && <Hotkey value={hotkey} />}
+                                            {hintText && (
+                                                <HelpMark
+                                                    popoverProps={{modal: false}}
+                                                    className={b('item-hint')}
+                                                >
+                                                    {hintText}
+                                                </HelpMark>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </PreviewTooltip>

@@ -9,7 +9,6 @@ import {
     FlexToolbar,
     type FlexToolbarProps,
     type ToolbarData,
-    type ToolbarDisplay,
     type ToolbarEvents,
     type ToolbarItemData,
 } from 'src/common/toolbar';
@@ -34,7 +33,6 @@ export type ToolbarViewProps<T> = ClassNameProps &
         hiddenActionsConfig?: ToolbarItemData<T>[];
         children?: React.ReactNode;
         stickyToolbar: boolean;
-        toolbarDisplay?: ToolbarDisplay;
     };
 
 export function ToolbarView<T>({
@@ -42,7 +40,6 @@ export function ToolbarView<T>({
     editorMode,
     toolbarEditor,
     toolbarConfig,
-    toolbarDisplay,
     hiddenActionsConfig,
     settingsVisible,
     className,
@@ -53,7 +50,6 @@ export function ToolbarView<T>({
     const wrapperRef = useRef<HTMLDivElement>(null);
     const isStickyActive = useSticky(wrapperRef) && stickyToolbar;
 
-    const mobile = editor.mobile;
     const {t} = i18n.useTranslation();
     const [toolbarEvents] = useState(() => new EventEmitter<ToolbarEvents>());
 
@@ -99,10 +95,6 @@ export function ToolbarView<T>({
                 focus={handleFocus}
                 dotsTitle={t('more_action')}
                 onAction={handleAction}
-                display={toolbarDisplay}
-                disableTooltip={mobile}
-                disableHotkey={mobile}
-                disablePreview={mobile}
             />
             {children}
         </div>

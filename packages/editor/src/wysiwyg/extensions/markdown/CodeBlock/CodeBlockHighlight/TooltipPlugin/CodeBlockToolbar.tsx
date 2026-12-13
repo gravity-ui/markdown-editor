@@ -5,7 +5,7 @@ import {
     TrashBin as RemoveIcon,
     ArrowUturnCwLeft as WrappingIcon,
 } from '@gravity-ui/icons';
-import {ClipboardButton, type SelectOptionProps} from '@gravity-ui/uikit';
+import {ClipboardButton, type SelectOptionProps, useMobile} from '@gravity-ui/uikit';
 
 import type {Node} from '#pm/model';
 import type {EditorView} from '#pm/view';
@@ -86,6 +86,7 @@ export function CodeBlockToolbar({
     const toolbarData = useMemo<ToolbarData<EditorView>>(() => {
         return [
             [
+                // FIXME: The selector stays hidden if languages load after the toolbar opens.
                 langItems.length > 0 &&
                     ({
                         id: 'code-block-type',
@@ -179,5 +180,6 @@ function LanguageItem({options}: CodeToolbarProps & LanguageItemProps) {
 }
 
 function CopyItem({copyText}: CodeToolbarProps & CopyItemProps) {
-    return <ClipboardButton text={copyText ?? ''} />;
+    const mobile = useMobile();
+    return <ClipboardButton text={copyText ?? ''} hasTooltip={!mobile} />;
 }

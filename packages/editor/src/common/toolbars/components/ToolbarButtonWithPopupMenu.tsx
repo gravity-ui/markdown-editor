@@ -9,6 +9,7 @@ import {
     Popup,
     type PopupProps,
     type QAProps,
+    useMobile,
 } from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {Menu} from '@gravity-ui/uikit/legacy';
@@ -66,6 +67,7 @@ export const ToolbarButtonWithPopupMenu: React.FC<ToolbarButtonWithPopupMenuProp
     qaMenu,
     ...props
 }) => {
+    const mobile = useMobile();
     const {focus, onAction} = useToolbarContext();
     const [anchorElement, setAnchorElement] = useElementState();
     const [open, , hide, toggleOpen] = useBooleanState(false);
@@ -105,7 +107,7 @@ export const ToolbarButtonWithPopupMenu: React.FC<ToolbarButtonWithPopupMenuProp
     return (
         <>
             <ActionTooltip
-                disabled={popupOpen}
+                disabled={mobile || popupOpen}
                 openDelay={ToolbarTooltipDelay.Open}
                 closeDelay={ToolbarTooltipDelay.Close}
                 title={textTitle}
