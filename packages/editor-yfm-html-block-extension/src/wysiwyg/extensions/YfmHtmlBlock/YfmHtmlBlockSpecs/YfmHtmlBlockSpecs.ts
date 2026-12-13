@@ -28,7 +28,6 @@ const YfmHtmlBlockSpecsExtension: ExtensionAuto<YfmHtmlBlockSpecsOptions> = (bui
                 [YfmHtmlBlockConsts.NodeAttrs.frameborder]: {default: ''},
                 [YfmHtmlBlockConsts.NodeAttrs.srcdoc]: {default: ''},
                 [YfmHtmlBlockConsts.NodeAttrs.style]: {default: null},
-                [YfmHtmlBlockConsts.NodeAttrs.newCreated]: {default: null},
                 [YfmHtmlBlockConsts.NodeAttrs.EntityId]: {default: defaultYfmHtmlBlockEntityId},
             },
             toDOM: (node) => ['iframe', node.attrs],

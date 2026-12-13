@@ -6,9 +6,6 @@ export const MermaidAttrs = {
     EntityId: entityIdAttr,
     content: 'content',
     class: 'class',
-    // MAJOR: remove before next major
-    /** @deprecated This is no longer used. Removed in next major version */
-    newCreated: 'newCreated',
 } as const;
 
 export type MermaidAttrs = ValueOf<typeof MermaidAttrs>;
