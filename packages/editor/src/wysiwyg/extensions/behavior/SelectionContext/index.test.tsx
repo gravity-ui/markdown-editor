@@ -1,3 +1,5 @@
+import {useEffect} from 'react';
+
 import {ThemeProvider} from '@gravity-ui/uikit';
 import {EditorState, TextSelection} from 'prosemirror-state';
 import {builders} from 'prosemirror-test-builder';
@@ -7,7 +9,7 @@ import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {ReactRenderStorage, ReactRendererComponent} from 'src/common/react-renderer';
-import {ToolbarDataType} from 'src/common/toolbar';
+import {ToolbarDataType, useToolbarContext} from 'src/common/toolbar';
 
 import {ExtensionsManager} from '../../../core';
 import {BaseNode, BaseSchemaSpecs} from '../../base/specs';
@@ -158,5 +160,36 @@ describe('selection toolbar visibility', () => {
         expect(await handleEscape()).toBe(true);
         expect(getToolbar()).toBeNull();
         expect(await handleEscape()).toBe(false);
+    });
+
+    it('should notify a custom control without forcing a render when the selection changes', async () => {
+        const onSelection = vi.fn();
+
+        function CustomControl() {
+            const {events} = useToolbarContext();
+            useEffect(() => {
+                const update = () => onSelection(view.state.selection.to);
+                events.on('update', update);
+                return () => events.off('update', update);
+            }, [events]);
+            return <span>{view.state.selection.to}</span>;
+        }
+
+        await mountEditor([
+            [
+                {
+                    id: 'custom',
+                    type: ToolbarDataType.ReactComponent,
+                    width: 80,
+                    component: CustomControl,
+                },
+            ],
+        ]);
+        await selectText(visibleTo);
+        expect(onSelection).toHaveBeenLastCalledWith(visibleTo);
+
+        await selectText(hiddenTo);
+        expect(onSelection).toHaveBeenLastCalledWith(hiddenTo);
+        expect(getToolbar()?.textContent).toBe(String(visibleTo));
     });
 });

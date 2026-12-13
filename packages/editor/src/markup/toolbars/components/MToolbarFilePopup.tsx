@@ -9,13 +9,9 @@ import {type FileItem, insertFiles} from '../../commands';
 import {useMarkupToolbarContext} from './context';
 
 export type MToolbarFilePopupProps = MToolbarBaseProps &
-    Pick<ToolbarFilePopupProps, 'anchorElement'> & {
-        hide: () => void;
-    };
+    Pick<ToolbarFilePopupProps, 'anchorElement' | 'hide'>;
 
 export const MToolbarFilePopup: React.FC<MToolbarFilePopupProps> = ({
-    focus,
-    onClick,
     hide,
     anchorElement,
     editor,
@@ -26,8 +22,6 @@ export const MToolbarFilePopup: React.FC<MToolbarFilePopupProps> = ({
     return (
         <ToolbarFilePopup
             hide={hide}
-            focus={focus}
-            onClick={onClick}
             anchorElement={anchorElement}
             className={className}
             onSubmit={(fileParams) => insertFiles([fileParams])(editor.cm)}

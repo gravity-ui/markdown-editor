@@ -7,15 +7,19 @@ import {i18n} from 'src/i18n/common';
 import {cn} from '../utils/classname';
 
 import {ToolbarTooltipDelay} from './const';
+import {useToolbarContext} from './context';
 import {useActionState} from './hooks';
 import {ToolbarLabels} from './labels';
+import type {ToolbarOptions} from './options';
 import type {ToolbarBaseProps, ToolbarItemData} from './types';
 
 import './ToolbarButton.scss';
 
 const b = cn('toolbar-button');
 
-export type ToolbarButtonProps<E> = ToolbarBaseProps<E> & ToolbarItemData<E>;
+export type ToolbarButtonOptions = Pick<ToolbarOptions, 'disableTooltip'>;
+
+export type ToolbarButtonProps<E> = ToolbarBaseProps<E> & ToolbarItemData<E> & ToolbarButtonOptions;
 
 export type ToolbarButtonViewProps = Pick<
     ToolbarItemData<unknown>,
@@ -27,7 +31,7 @@ export type ToolbarButtonViewProps = Pick<
     id?: string;
     className?: string;
 } & (Pick<ToolbarItemData<unknown>, 'icon'> | {children: ReactNode}) &
-    Pick<ToolbarBaseProps<unknown>, 'disableTooltip'>;
+    ToolbarButtonOptions;
 
 const DEFAULT_ICON_SIZE = 16;
 
@@ -133,13 +137,14 @@ export const ToolbarButtonView = forwardRef<HTMLButtonElement, ToolbarButtonView
 );
 
 export function ToolbarButton<E>(props: ToolbarButtonProps<E>) {
-    const {id, editor, focus, exec, onClick} = props;
+    const {id, editor, exec} = props;
+    const {focus, onAction} = useToolbarContext();
     const {active, enabled} = useActionState(editor, props);
 
     const handleClick = () => {
         focus();
         exec(editor);
-        onClick?.(id);
+        onAction(id);
     };
 
     return <ToolbarButtonView {...props} active={active} enabled={enabled} onClick={handleClick} />;

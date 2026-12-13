@@ -1,7 +1,6 @@
 import {useEffect, useState} from 'react';
 
 import isEqual from 'es-toolkit/compat/isEqual';
-import {useLatest} from 'react-use';
 
 import {useToolbarContext} from './context';
 import type {ToolbarItemData} from './types';
@@ -17,45 +16,33 @@ export function useActionState<E>(
     editor: E,
     {isActive, isEnable}: ToolbarAction<E>,
 ): UseActionStateReturn {
-    const context = useToolbarContext();
-    const eventBus = context?.eventBus;
+    const {events} = useToolbarContext();
 
     const [state, setState] = useState<UseActionStateReturn>({
         active: false,
         enabled: true,
     });
-    const stateRef = useLatest(state);
-
     useEffect(() => {
         const onUpdate = () => {
-            const newActive = isActive(editor);
-            const newEnabled = isEnable(editor);
-
-            const {active, enabled} = stateRef.current;
-            if (active !== newActive || enabled !== newEnabled) {
-                setState({
-                    active: newActive,
-                    enabled: newEnabled,
-                });
-            }
+            const active = isActive(editor);
+            const enabled = isEnable(editor);
+            setState((previous) =>
+                previous.active === active && previous.enabled === enabled
+                    ? previous
+                    : {active, enabled},
+            );
         };
 
+        events.on('update', onUpdate);
         onUpdate();
-
-        if (eventBus) {
-            eventBus.on('update', onUpdate);
-            return () => eventBus.off('update', onUpdate);
-        }
-
-        return undefined;
-    }, [editor, isActive, isEnable, eventBus, stateRef]);
+        return () => events.off('update', onUpdate);
+    }, [editor, isActive, isEnable, events]);
 
     return state;
 }
 
 export function useActionsState<E>(editor: E, actions: ToolbarAction<E>[]): UseActionStateReturn[] {
-    const context = useToolbarContext();
-    const eventBus = context?.eventBus;
+    const {events} = useToolbarContext();
 
     const [state, setState] = useState<UseActionStateReturn[]>(() =>
         actions.map(() => ({
@@ -63,29 +50,19 @@ export function useActionsState<E>(editor: E, actions: ToolbarAction<E>[]): UseA
             enabled: true,
         })),
     );
-    const stateRef = useLatest(state);
-
     useEffect(() => {
         const onUpdate = () => {
-            const currentState = stateRef.current;
             const newState = actions.map(({isActive, isEnable}) => ({
                 active: isActive(editor),
                 enabled: isEnable(editor),
             }));
-            if (!isEqual(currentState, newState)) {
-                setState(newState);
-            }
+            setState((previous) => (isEqual(previous, newState) ? previous : newState));
         };
 
+        events.on('update', onUpdate);
         onUpdate();
-
-        if (eventBus) {
-            eventBus.on('update', onUpdate);
-            return () => eventBus.off('update', onUpdate);
-        }
-
-        return undefined;
-    }, [actions, editor, eventBus, stateRef]);
+        return () => events.off('update', onUpdate);
+    }, [actions, editor, events]);
 
     return state.length === actions.length
         ? state

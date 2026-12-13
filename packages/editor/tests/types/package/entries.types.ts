@@ -1,4 +1,4 @@
-import {type ReactNode, createElement} from 'react';
+import {type ComponentProps, type ReactNode, createElement} from 'react';
 
 import type {
     DirectiveSyntaxOption,
@@ -26,16 +26,17 @@ import {
     type RenderStorage,
     type RendererItem,
 } from '@gravity-ui/markdown-editor/common/react-utils';
-import {
-    type ToolbarData,
-    ToolbarDataType,
-    type ToolbarIconData,
-} from '@gravity-ui/markdown-editor/common/toolbar';
-import type {ValueOf} from '@gravity-ui/markdown-editor/common/utils';
+import * as ToolbarApi from '@gravity-ui/markdown-editor/common/toolbar';
+import {EventEmitter, type ValueOf} from '@gravity-ui/markdown-editor/common/utils';
 import {type CodeEditor, MarkupEditor} from '@gravity-ui/markdown-editor/markup';
 import type {MToolbarData} from '@gravity-ui/markdown-editor/markup/toolbars';
 import type {NodeSpec, Schema} from '@gravity-ui/markdown-editor/pm/model';
-import {type ToolbarItem, full} from '@gravity-ui/markdown-editor/toolbars';
+import {
+    type ToolbarItem,
+    type ToolbarItemMarkup,
+    type ToolbarItemWysiwyg,
+    full,
+} from '@gravity-ui/markdown-editor/toolbars';
 import {WysiwygEditor, type WysiwygEditorOptions} from '@gravity-ui/markdown-editor/wysiwyg';
 import type {
     ActionStorage,
@@ -117,20 +118,20 @@ export function shouldRegisterSpecsAndTableCapabilities(builder: ExtensionBuilde
 }
 
 export function shouldAcceptModeToolbarItems(markup: MToolbarData, wysiwyg: WToolbarData) {
-    const markupItems: ToolbarData<CodeEditor> = markup;
-    const wysiwygItems: ToolbarData<ActionStorage> = wysiwyg;
+    const markupItems: ToolbarApi.ToolbarData<CodeEditor> = markup;
+    const wysiwygItems: ToolbarApi.ToolbarData<ActionStorage> = wysiwyg;
     const combined: ToolbarsPreset = full;
     const props: Pick<MarkdownEditorViewProps, 'toolbarsPreset'> = {toolbarsPreset: combined};
     return {markupItems, wysiwygItems, props};
 }
 
-export function shouldAcceptToolbarItemNames(icon: ToolbarIconData) {
+export function shouldAcceptToolbarItemNames(icon: ToolbarApi.ToolbarIconData) {
     const list: ToolbarItem<'ListButton'> = {
-        view: {type: ToolbarDataType.ListButton, title: 'List', icon, withArrow: true},
+        view: {type: ToolbarApi.ToolbarDataType.ListButton, title: 'List', icon, withArrow: true},
     };
-    const item: ToolbarItem<ToolbarDataType> = list;
+    const item: ToolbarItem<ToolbarApi.ToolbarDataType> = list;
     // @ts-expect-error The old list button name is no longer valid.
-    const legacy: ToolbarDataType = 'list-b';
+    const legacy: ToolbarApi.ToolbarDataType = 'list-b';
     return {item, legacy};
 }
 
@@ -141,4 +142,73 @@ export function shouldInferObjectValues() {
     // @ts-expect-error A key is not an action value.
     const invalid: Action = 'Save';
     return {save, invalid};
+}
+
+export function shouldRenderStandaloneToolbars(
+    editor: ActionStorage,
+    data: WToolbarData,
+    markup: MToolbarData,
+    focus: () => void,
+) {
+    const events = new EventEmitter<ToolbarApi.ToolbarEvents>();
+    const props = {editor, data, focus, events};
+    const propsForToolbar: ComponentProps<typeof ToolbarApi.Toolbar<ActionStorage>> = props;
+    const propsForFlex: ComponentProps<typeof ToolbarApi.FlexToolbar<ActionStorage>> = {
+        ...props,
+        dotsTitle: 'More',
+        onAction: focus,
+    };
+    // @ts-expect-error A toolbar requires an explicit update source.
+    const missingEvents: typeof propsForToolbar = {editor, data, focus};
+    const renderToolbar = ToolbarApi.Toolbar;
+    // @ts-expect-error Markup actions require a markup editor.
+    renderToolbar({...props, data: markup});
+    return {propsForToolbar, propsForFlex, missingEvents};
+}
+
+export function shouldExposeToolbarControls(
+    context: ReturnType<typeof ToolbarApi.useToolbarContext<ActionStorage>>,
+) {
+    const editor: ActionStorage = context.editor;
+    context.onAction('test', {source: 'toolbar'});
+    const events: ToolbarApi.ToolbarProps<ActionStorage>['events'] = context.events;
+    const button: ComponentProps<typeof ToolbarApi.ToolbarButtonView> = {
+        title: 'Focus',
+        children: 'Focus',
+        enabled: true,
+        active: false,
+        onClick: context.focus,
+    };
+    return {button, editor, events};
+}
+
+export function shouldHideToolbarInternals(api: typeof ToolbarApi) {
+    // @ts-expect-error The toolbar owns its provider.
+    const toolbarProvider = api.ToolbarProvider;
+    // @ts-expect-error Configure single buttons through toolbar data.
+    const toolbarButton = api.ToolbarButton;
+    // @ts-expect-error Configure groups through toolbar data.
+    const toolbarButtonGroup = api.ToolbarButtonGroup;
+    // @ts-expect-error Configure list buttons through toolbar data.
+    const toolbarListButton = api.ToolbarListButton;
+    return {toolbarProvider, toolbarButton, toolbarButtonGroup, toolbarListButton};
+}
+
+export function shouldRejectRemovedCustomToolbarOptions(
+    raw: ToolbarApi.ToolbarReactComponentData<unknown>,
+    markup: ToolbarItemMarkup<'ReactComponent'>,
+    wysiwyg: ToolbarItemWysiwyg<'ReactComponent'>,
+) {
+    return {
+        // @ts-expect-error Custom controls subscribe to updates when needed.
+        raw: raw.noRerenderOnUpdate,
+        // @ts-expect-error Markup controls use the same contract.
+        markup: markup.noRerenderOnUpdate,
+        // @ts-expect-error WYSIWYG controls use the same contract.
+        wysiwyg: wysiwyg.noRerenderOnUpdate,
+        // @ts-expect-error Use ReactComponent for custom controls.
+        node: ToolbarApi.ToolbarDataType.ReactNode,
+        // @ts-expect-error Use ReactComponent for custom controls.
+        nodeFn: ToolbarApi.ToolbarDataType.ReactNodeFn,
+    };
 }
