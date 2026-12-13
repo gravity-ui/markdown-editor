@@ -102,5 +102,5 @@ function InnerEditor({initialContent}: YfmEditorProps) {
             toolbarVisible: true,
         },
     });
-    return <MarkdownEditorView editor={mdEditor} settingsVisible={false} stickyToolbar={false} />;
+    return <MarkdownEditorView editor={mdEditor} settings={false} stickyToolbar={false} />;
 }

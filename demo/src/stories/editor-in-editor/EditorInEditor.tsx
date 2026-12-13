@@ -51,12 +51,7 @@ export const EditorInEditor: React.FC = () => {
             editor={editor}
             title="Editor In Editor Playground"
             view={({className}) => (
-                <MarkdownEditorView
-                    stickyToolbar
-                    settingsVisible
-                    editor={editor}
-                    className={className}
-                />
+                <MarkdownEditorView stickyToolbar settings editor={editor} className={className} />
             )}
         />
     );

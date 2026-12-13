@@ -86,7 +86,7 @@ describe('MarkdownEditorView', () => {
                         editor={editor}
                         ref={ref}
                         stickyToolbar={false}
-                        settingsVisible={false}
+                        settings={false}
                         qa="editor"
                         className="custom-editor"
                     />
@@ -200,7 +200,7 @@ describe('MarkdownEditorView', () => {
         configure({lang: 'en'});
         const options: MarkdownEditorOptions = {initial: {mode: 'markup'}};
         const view = {
-            settingsVisible: true,
+            settings: true,
             toolbarsPreset: {
                 items: full.items,
                 orders: {
@@ -371,7 +371,7 @@ describe('MarkdownEditorView', () => {
                         ],
                     },
                 },
-                view: {settingsVisible: true},
+                view: {settings: true},
             });
             await act(async () => pressShortcut('f', 'KeyF'));
             expect(document.querySelector('[data-qa="g-md-search-panel"]')).not.toBeNull();
@@ -569,7 +569,7 @@ describe('MarkdownEditorView', () => {
                 };
                 renderEditor({options, mobile, visible: false});
                 const on = vi.spyOn(testEditor, 'on');
-                renderEditor({options, mobile, view: {settingsVisible: ['tab-focus']}});
+                renderEditor({options, mobile, view: {settings: ['tab-focus']}});
 
                 expect(testEditor.tabFocusMode).toBe('indent');
                 expect(getContent().hasAttribute('aria-description')).toBe(false);
@@ -603,7 +603,7 @@ describe('MarkdownEditorView', () => {
                 renderEditor({
                     options,
                     mobile,
-                    view: {settingsVisible: ['tab-focus'], contenteditableAttributes: attributes},
+                    view: {settings: ['tab-focus'], contenteditableAttributes: attributes},
                 });
 
                 for (const [name, value] of Object.entries(attributes)) {
@@ -696,7 +696,7 @@ describe('MarkdownEditorView', () => {
                         <MarkdownEditorView
                             editor={editor}
                             stickyToolbar={false}
-                            settingsVisible={false}
+                            settings={false}
                         />
                     );
                 }
@@ -743,7 +743,7 @@ describe('MarkdownEditorView', () => {
                 document.body.appendChild(container);
                 renderTabFocusEditor({
                     options: {initial: {mode, toolbarVisible: false}},
-                    view: {settingsVisible: ['tab-focus']},
+                    view: {settings: ['tab-focus']},
                 });
                 const button = container.querySelector<HTMLButtonElement>(
                     '[data-qa="g-md-settings-button"]',
@@ -1012,7 +1012,7 @@ describe('MarkdownEditorView', () => {
             <MarkdownEditorView
                 editor={testEditor}
                 stickyToolbar={false}
-                settingsVisible={false}
+                settings={false}
                 {...view}
             />
         ) : null;

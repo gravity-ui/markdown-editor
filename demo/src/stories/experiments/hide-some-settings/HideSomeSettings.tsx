@@ -11,11 +11,11 @@ import {PlaygroundLayout} from '../../../components/PlaygroundLayout';
 import {SplitModePreviewLazy} from '../../../components/SplitModePreviewLazy';
 
 type HideSomeSettingsDemoProps = {
-    settingsVisilbe: SettingItems[];
+    settings: SettingItems[];
 };
 
 export const HideSomeSettingsDemo = memo<HideSomeSettingsDemoProps>((props) => {
-    const {settingsVisilbe} = props;
+    const {settings} = props;
 
     const renderPreview = useCallback<RenderPreview>(
         ({getValue, md}) => (
@@ -48,7 +48,7 @@ export const HideSomeSettingsDemo = memo<HideSomeSettingsDemoProps>((props) => {
                 <MarkdownEditorView
                     autofocus
                     stickyToolbar
-                    settingsVisible={settingsVisilbe}
+                    settings={settings}
                     editor={editor}
                     className={className}
                 />

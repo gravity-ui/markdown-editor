@@ -87,7 +87,7 @@ export const ImageCustomFormDemo = memo(() => {
                 <MarkdownEditorView
                     autofocus
                     stickyToolbar
-                    settingsVisible
+                    settings
                     editor={editor}
                     className={className}
                 />

@@ -56,7 +56,7 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
             editorMode,
             contenteditableAttributes,
             qa,
-            settingsVisible: settingsVisibleProp,
+            settings,
             stickyToolbar,
             toolbarsPreset,
         },
@@ -161,8 +161,7 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
         };
 
         const areSettingsVisible =
-            settingsVisibleProp === true ||
-            (Array.isArray(settingsVisibleProp) && settingsVisibleProp.length > 0);
+            settings === true || (Array.isArray(settings) && settings.length > 0);
 
         const toolbarDisplay = editor.mobile ? 'scroll' : 'shrink';
 
@@ -183,7 +182,7 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
                                 directiveSyntax: editor.directiveSyntax,
                             })}
                         </div>
-                        <Settings {...settingsProps} settingsVisible={settingsVisibleProp} />
+                        <Settings {...settingsProps} settings={settings} />
                     </>
                 ) : (
                     <>
@@ -206,7 +205,7 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
                             >
                                 <Settings
                                     {...settingsProps}
-                                    settingsVisible={editor.toolbarVisible && settingsVisibleProp}
+                                    settings={editor.toolbarVisible && settings}
                                 />
                             </WysiwygEditorView>
                         )}
@@ -231,13 +230,13 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
                             >
                                 <Settings
                                     {...settingsProps}
-                                    settingsVisible={editor.toolbarVisible && settingsVisibleProp}
+                                    settings={editor.toolbarVisible && settings}
                                 />
                             </MarkupEditorView>
                         )}
                         <Settings
                             {...settingsProps}
-                            settingsVisible={!editor.toolbarVisible && settingsVisibleProp}
+                            settings={!editor.toolbarVisible && settings}
                             renderPreviewButton={!editor.toolbarVisible && canRenderPreview}
                         />
                     </>
@@ -253,9 +252,11 @@ type ViewProps = {
     editor?: MarkdownEditorInstance;
     autofocus?: boolean;
     contenteditableAttributes?: ContenteditableAttributes;
-    // MAJOR: rename to settings
-    /** @default true */
-    settingsVisible?: boolean | SettingItems[];
+    /**
+     * Show all available settings, hide the menu, or list the items to show.
+     * @default true
+     */
+    settings?: boolean | SettingItems[];
     toolbarsPreset?: ToolbarsPreset;
     stickyToolbar: boolean;
     enableSubmitInPreview?: boolean;
@@ -288,7 +289,7 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
             hidePreviewAfterSubmit = false,
             contenteditableAttributes,
             qa,
-            settingsVisible = true,
+            settings = true,
             stickyToolbar,
             toolbarsPreset,
         } = props;
@@ -337,8 +338,7 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
         );
 
         const areSettingsVisible =
-            settingsVisible === true ||
-            (Array.isArray(settingsVisible) && settingsVisible.length > 0);
+            settings === true || (Array.isArray(settings) && settings.length > 0);
 
         const view = (
             <ErrorBoundary
@@ -385,7 +385,7 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
                         contenteditableAttributes={contenteditableAttributes}
                         qa="g-md-editor-mode"
                         ref={editorWrapperRef}
-                        settingsVisible={settingsVisible}
+                        settings={settings}
                         stickyToolbar={stickyToolbar}
                         toolbarsPreset={toolbarsPreset}
                     />
@@ -458,7 +458,7 @@ function Settings(props: EditorSettingsProps & {stickyToolbar: boolean}) {
 
     return (
         <>
-            {(props.renderPreviewButton || props.settingsVisible) && (
+            {(props.renderPreviewButton || props.settings) && (
                 <div className={b('settings-wrapper')}>
                     <div
                         ref={wrapperRef}

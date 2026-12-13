@@ -122,7 +122,7 @@ export const StoreRawMarkupDemo = memo<StoreRawMarkupDemoProps>((props) => {
                 <MarkdownEditorView
                     autofocus
                     stickyToolbar
-                    settingsVisible
+                    settings
                     editor={editor}
                     className={className}
                 />
