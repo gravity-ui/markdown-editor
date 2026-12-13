@@ -19,7 +19,7 @@ Write for someone implementing the language from the specification alone. Descri
 
 Write `docs/spec-<name>.md` in plain English and the present tense. Start with `##### Spec / <Name>` on the first line and `# <Name> Spec` on the second. Use `##` for chapters and `###` for sections. The site adds numbering, anchors and styles. Give duplicate headings distinct IDs such as `### Width {#image-width}`.
 
-- **Introduction.** In *What is …?*, define the construct and show a complete use in a Markdown code block. In *About this document*, state that each numbered example pairs Markdown with the expected HTML and serves as a conformance test. Explain any special notation in use. Avoid references to column positions. [CommonMark §1.3](https://spec.commonmark.org/0.31.2/#about-this-document)
+- **Introduction.** In *What is …?*, define the construct and show a complete use in a Markdown code block. In *About this document*, explain that numbered examples pair Markdown with reference HTML and serve as conformance tests. State which details must match and which may vary. Explain any special notation without referring to column positions. [CommonMark §1.3](https://spec.commonmark.org/0.31.2/#about-this-document)
 - **Preliminaries.** Define shared terms here and local terms at first use. Bold each term where defined. Link to its section when a later rule depends on it.
 - **Constructs.** Describe the whole before its parts. State each rule beside the examples that explain it. Introduce a related example with just the condition that changed. Explain the reason when the result is surprising.
 - **Writing Markdown.** When saving is in scope, define the written form. Pair values or original Markdown with the required Markdown in a table. In *About this document*, link to these tables and say what they specify.
@@ -28,7 +28,8 @@ Write `docs/spec-<name>.md` in plain English and the present tense. Start with `
 
 - **Recognition.** Give delimiters, order, spacing and case rules. Use “immediately followed by” for adjacency. Define optional parts even when they produce no output. Say what can occur inside, what separates items and where the construct ends. [CommonMark §6.3](https://spec.commonmark.org/0.31.2/#links)
 - **Precedence.** When rules overlap, say which wins. Show how the remaining text is parsed when a match fails. Compare inputs with and without the competing delimiter or definition.
-- **Contents.** Describe what is preserved, decoded, escaped or replaced. Distinguish literal text from its spelling in HTML. Explain meaningful classes and data attributes. [CommonMark §6.1](https://spec.commonmark.org/0.31.2/#code-spans)
+- **Contents.** Describe what is preserved, decoded, escaped or replaced. Distinguish literal text from its spelling in HTML. [CommonMark §6.1](https://spec.commonmark.org/0.31.2/#code-spans)
+- **Reference HTML.** Use the simplest HTML that preserves the distinctions made by the rules. Prefer standard elements and attributes. Where these do not suffice, define a short class name or a `data-*` attribute. Express each property once. Omit defaults when absence has the same meaning. Leave out project-specific names and wrappers used only for styling.
 - **Limits and defaults.** Check missing, repeated and invalid parts where relevant. Give the expected result for each distinct outcome. Group values that follow the same rule. [CommonMark §4.2](https://spec.commonmark.org/0.31.2/#atx-headings)
 
 ## Verify the result
@@ -45,7 +46,7 @@ Use a fence of 32 backticks with the info string `example`. The first line conta
 Here the first tab indents the code block and the second remains in its contents. In examples, reserve `→` for tabs. [CommonMark §2.2](https://spec.commonmark.org/0.31.2/#tabs)
 
 1. Check that every expected result follows from the written rules alone. Include the fallback when a construct fails to match.
-2. Test conformance by rendering each example as a complete document. Restore `→` to U+0009 before rendering. Replace tabs in the output with `→` and compare the HTML exactly, including whitespace and escapes.
+2. Restore `→` to U+0009 and parse each example as a complete document. Render the result as reference HTML, using a test renderer if the display markup differs. Preserve all distinctions required by the rules. Replace tabs with `→` and compare the reference HTML exactly, including whitespace and escapes.
 3. For saving, open the complete input, save it, compare the exact Markdown with the expected text and reopen it. Check structure, text and attributes, allowing only the specified normalization. Include neighboring constructs where boundaries matter.
 4. Report discrepancies separately with the input, expected result and actual result. Keep reproduction details such as versions, options and plugin order in that report.
 5. Run `pnpm run ci:docs:build`. Check the Markdown and HTML in each example, the tables and the internal links in `dist/docs/spec/<title-slug>.html`. The title `Spec / Page Constructor` gives `spec/page-constructor.html`.

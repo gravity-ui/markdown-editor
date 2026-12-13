@@ -12,7 +12,7 @@ The sections are numbered. Examples appear with the rules they illustrate. _Prel
 
 ### Examples
 
-Each numbered example pairs Markdown with the expected HTML. The examples serve as conformance tests.
+Each numbered example pairs Markdown with **reference HTML**. The examples serve as conformance tests.
 
 ```````````````````````````````` example
 Plain text
@@ -20,7 +20,9 @@ Plain text
 <p>Plain text</p>
 ````````````````````````````````
 
-Each example has an anchor, such as `#example-1`. In examples, `→` denotes a tab. The section _About this document_ explains any special notation.
+Reference HTML shows the structure and meaning of the Markdown. The section _About this document_ explains which details must match and which may vary. For instance, the examples omit wrappers used only for styling.
+
+Each example has an anchor, such as `#example-1`. In examples, `→` denotes a tab.
 
 When a specification covers saving, the tables in _Writing Markdown_ give the expected Markdown.
 
