@@ -21,6 +21,7 @@ export type CodeLangSelectProps = {
 
 export const CodeLangSelect: React.FC<CodeLangSelectProps> = memo<CodeLangSelectProps>(
     function CodeLangSelect({lang, onChange, selectItems, mapping}) {
+        const {t} = i18nPlaceholder.useTranslation();
         const {focus} = useToolbarContext();
         const value = mapping[lang] || lang || PlainTextLang;
 
@@ -39,7 +40,7 @@ export const CodeLangSelect: React.FC<CodeLangSelectProps> = memo<CodeLangSelect
                     }}
                     options={selectItems}
                     filterable
-                    filterPlaceholder={i18nPlaceholder('select_filter')}
+                    filterPlaceholder={t('select_filter')}
                     popupClassName={bCodeBlock('select-popup')}
                     className={bCodeBlock('select-button')}
                     renderEmptyOptions={() => (

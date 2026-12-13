@@ -9,9 +9,9 @@ import {cn} from '../utils/classname';
 import {ToolbarTooltipDelay} from './const';
 import {useToolbarContext} from './context';
 import {useActionState} from './hooks';
-import {ToolbarLabels} from './labels';
 import type {ToolbarOptions} from './options';
 import type {ToolbarBaseProps, ToolbarItemData} from './types';
+import {getDisabledHint} from './utils';
 
 import './ToolbarButton.scss';
 
@@ -35,22 +35,14 @@ export type ToolbarButtonViewProps = Pick<
 
 const DEFAULT_ICON_SIZE = 16;
 
-type ToolbarButtonContentProps = ToolbarButtonViewProps & {
-    title: string;
-    hint?: string;
-    hintWhenDisabled?: boolean | string;
-    defaultDisabledHint: string;
-};
-
-const ToolbarButtonContent = forwardRef<HTMLButtonElement, ToolbarButtonContentProps>(
-    function ToolbarButtonContent(
+export const ToolbarButtonView = forwardRef<HTMLButtonElement, ToolbarButtonViewProps>(
+    function ToolbarButtonView(
         {
             title,
             hint,
             hotkey,
             theme = 'normal',
             hintWhenDisabled,
-            defaultDisabledHint,
             active,
             enabled,
             onClick,
@@ -62,25 +54,29 @@ const ToolbarButtonContent = forwardRef<HTMLButtonElement, ToolbarButtonContentP
         },
         ref,
     ) {
+        const {t} = i18n.useTranslation();
+        const titleText = typeof title === 'function' ? title() : title;
         const disabled = !active && !enabled;
-        const hideHintWhenDisabled = hintWhenDisabled === false || !disabled;
-        const hintWhenDisabledText =
-            typeof hintWhenDisabled === 'string' ? hintWhenDisabled : defaultDisabledHint;
+        const disabledHint = getDisabledHint(
+            disabled,
+            hintWhenDisabled,
+            t('toolbar_action_disabled'),
+        );
 
         return (
             <Popover
-                content={<div className={b('action-disabled-tooltip')}>{hintWhenDisabledText}</div>}
-                disabled={hideHintWhenDisabled}
+                content={<div className={b('action-disabled-tooltip')}>{disabledHint}</div>}
+                disabled={disabledHint === undefined}
                 placement={['bottom']}
             >
                 {(_, refForPopover) => (
                     <ActionTooltip
                         openDelay={ToolbarTooltipDelay.Open}
                         closeDelay={ToolbarTooltipDelay.Close}
-                        description={hint}
-                        title={title}
+                        description={typeof hint === 'function' ? hint() : hint}
+                        title={titleText}
                         hotkey={hotkey}
-                        disabled={disableTooltip || !hideHintWhenDisabled}
+                        disabled={disableTooltip || disabledHint !== undefined}
                     >
                         {(__, refForTooltip) => (
                             <Button
@@ -98,7 +94,7 @@ const ToolbarButtonContent = forwardRef<HTMLButtonElement, ToolbarButtonContentP
                                 }
                                 onClick={onClick}
                                 className={b(null, [className])}
-                                aria-label={title}
+                                aria-label={titleText}
                                 data-toolbar-item={id}
                             >
                                 {'icon' in props ? (
@@ -114,24 +110,6 @@ const ToolbarButtonContent = forwardRef<HTMLButtonElement, ToolbarButtonContentP
                     </ActionTooltip>
                 )}
             </Popover>
-        );
-    },
-);
-
-export const ToolbarButtonView = forwardRef<HTMLButtonElement, ToolbarButtonViewProps>(
-    function ToolbarButtonView(props, ref) {
-        const {t} = i18n.useTranslation();
-        return (
-            <ToolbarLabels item={props}>
-                {(text) => (
-                    <ToolbarButtonContent
-                        {...props}
-                        {...text}
-                        defaultDisabledHint={t('toolbar_action_disabled')}
-                        ref={ref}
-                    />
-                )}
-            </ToolbarLabels>
         );
     },
 );

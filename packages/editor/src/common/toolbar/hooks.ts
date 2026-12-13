@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 
 import isEqual from 'es-toolkit/compat/isEqual';
 
@@ -16,7 +16,7 @@ export function useActionState<E>(
     editor: E,
     {isActive, isEnable}: ToolbarAction<E>,
 ): UseActionStateReturn {
-    const {events} = useToolbarContext();
+    const subscribe = useToolbarSubscribe();
 
     const [state, setState] = useState<UseActionStateReturn>({
         active: false,
@@ -33,16 +33,15 @@ export function useActionState<E>(
             );
         };
 
-        events.on('update', onUpdate);
         onUpdate();
-        return () => events.off('update', onUpdate);
-    }, [editor, isActive, isEnable, events]);
+        return subscribe(onUpdate);
+    }, [editor, isActive, isEnable, subscribe]);
 
     return state;
 }
 
 export function useActionsState<E>(editor: E, actions: ToolbarAction<E>[]): UseActionStateReturn[] {
-    const {events} = useToolbarContext();
+    const subscribe = useToolbarSubscribe();
 
     const [state, setState] = useState<UseActionStateReturn[]>(() =>
         actions.map(() => ({
@@ -59,12 +58,22 @@ export function useActionsState<E>(editor: E, actions: ToolbarAction<E>[]): UseA
             setState((previous) => (isEqual(previous, newState) ? previous : newState));
         };
 
-        events.on('update', onUpdate);
         onUpdate();
-        return () => events.off('update', onUpdate);
-    }, [actions, editor, events]);
+        return subscribe(onUpdate);
+    }, [actions, editor, subscribe]);
 
     return state.length === actions.length
         ? state
         : actions.map(() => ({active: false, enabled: true}));
+}
+
+export function useToolbarSubscribe() {
+    const {events} = useToolbarContext();
+    return useCallback(
+        (update: () => void) => {
+            events.on('update', update);
+            return () => events.off('update', update);
+        },
+        [events],
+    );
 }

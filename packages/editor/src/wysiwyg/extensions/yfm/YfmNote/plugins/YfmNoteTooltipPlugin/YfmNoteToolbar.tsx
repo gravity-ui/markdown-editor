@@ -7,7 +7,6 @@ import type {Transaction} from '#pm/state';
 import type {EditorView} from '#pm/view';
 import {typedMemo} from 'src/common/react-utils/memo';
 import {Toolbar, type ToolbarData, ToolbarDataType, type ToolbarEvents} from 'src/common/toolbar';
-import {toolbarLabel} from 'src/common/toolbar/labels';
 import {EventEmitter} from 'src/common/utils/event-emitter';
 import {i18n} from 'src/i18n/yfm-note';
 import {removeNode} from 'src/wysiwyg/utils/remove-node';
@@ -68,7 +67,7 @@ export function YfmNoteToolbar({pos, node, editorView}: YfmNoteToolbarProps) {
             noteTypes.map((type) => ({
                 id: `note-type-${type}`,
                 icon: {data: CircleInfo},
-                title: toolbarLabel(i18n, type),
+                title: () => i18n(type),
                 type: ToolbarDataType.SingleButton,
                 isActive: () => note.current.node.attrs[NoteAttrs.Type] === type,
                 isEnable,
@@ -83,7 +82,7 @@ export function YfmNoteToolbar({pos, node, editorView}: YfmNoteToolbarProps) {
                 {
                     id: 'note-remove',
                     icon: {data: TrashBin},
-                    title: toolbarLabel(i18n, 'remove'),
+                    title: () => i18n('remove'),
                     type: ToolbarDataType.SingleButton,
                     theme: 'danger',
                     isActive: () => false,

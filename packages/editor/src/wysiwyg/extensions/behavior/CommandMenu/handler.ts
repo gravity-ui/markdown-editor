@@ -3,7 +3,6 @@ import type {EditorView} from 'prosemirror-view';
 
 import type {Logger} from 'src/common/logger';
 import type {RendererItem} from 'src/common/react-renderer';
-import {isLocalizedToolbarLabel} from 'src/common/toolbar/labels';
 import {ArrayCarousel} from 'src/common/utils/carousel';
 
 import type {ActionStorage} from '../../../core';
@@ -18,7 +17,7 @@ import {
 import {contextualToolbarsKey} from '../ContextualToolbars';
 import {getReactRendererFromState} from '../ReactRenderer';
 
-import {type CommandMenuComponentProps, render} from './component';
+import {render} from './component';
 import type {CommandAction, Config} from './types';
 import {findDecoElem} from './utils';
 
@@ -40,18 +39,14 @@ export class CommandHandler implements AutocompleteHandler {
     readonly #actions: readonly CommandAction[];
     readonly #actionStorage: ActionStorage;
     readonly #nodesIgnoreList: readonly string[];
-    #localizedActions: readonly CommandAction[] = [];
-    #titles = new WeakMap<CommandAction, string>();
-    #titlesRefreshFor?: RendererItem;
-    #waitingForPresetTitles = false;
-    #filteredActionsCarousel?: ArrayCarousel<CommandAction>;
+    #enabledActions: CommandAction[] = [];
+    #selection?: {id: string; index: number};
 
     #view?: EditorView;
     #anchor: Element | null = null;
-    #filterText?: string;
+    #filterText = '';
     #popupCloser?: AutocompletePopupCloser;
 
-    #menuProps?: CommandMenuComponentProps;
     #menuRenderItem?: RendererItem;
 
     constructor({logger, actions, storage, nodesIgnoreList = []}: CommandHandlerParams) {
@@ -62,16 +57,16 @@ export class CommandHandler implements AutocompleteHandler {
     }
 
     onOpen(action: AutocompleteAction): boolean {
-        this.updateState(action);
-        this.findAnchor();
-        if (!this.#anchor || this.shouldIgnore(action) || !this.actions.length) {
+        this.#view = action.view;
+        const anchor = findDecoElem(action.view.dom);
+        if (!anchor || this.shouldIgnore(action) || !this.actions.length) {
             this.closeAutocomplete(action.view);
             return true;
         }
 
         this.#popupCloser = new AutocompletePopupCloser(action.view);
-        this.filterActions();
-        this.render();
+        this.updateActions();
+        this.render(action.view, anchor);
 
         return true;
     }
@@ -82,11 +77,11 @@ export class CommandHandler implements AutocompleteHandler {
             return true;
         }
 
-        this.updateState(action);
+        this.#view = action.view;
 
-        this.#filterText = action.filter?.trim().toLowerCase();
-        const needToClose = this.filterActions();
-        this.render();
+        this.#filterText = action.filter?.trim().toLowerCase() ?? '';
+        const needToClose = this.updateActions();
+        this.render(action.view);
 
         if (needToClose) {
             this.closeAutocomplete(action.view);
@@ -101,24 +96,26 @@ export class CommandHandler implements AutocompleteHandler {
             return true;
         }
 
-        this.updateState(action);
+        this.#view = action.view;
 
-        if (!this.#filteredActionsCarousel) return false;
+        if (!this.#menuRenderItem) return false;
+        const actions = this.getMenuActions();
 
         switch (action.kind) {
             case AutocompleteActionKind.up: {
-                this.#filteredActionsCarousel.prev();
+                actions.prev();
                 break;
             }
             case AutocompleteActionKind.down: {
-                this.#filteredActionsCarousel.next();
+                actions.next();
                 break;
             }
             default:
                 return false;
         }
 
-        this.render();
+        this.setSelection(actions.currentItem?.id, actions.currentIndex);
+        this.render(action.view);
 
         return true;
     }
@@ -129,16 +126,14 @@ export class CommandHandler implements AutocompleteHandler {
             return true;
         }
 
-        this.updateState(action);
+        this.#view = action.view;
 
-        this.select();
+        this.select(this.getMenuActions().currentItem);
 
         return true;
     }
 
-    onClose(action: AutocompleteAction): boolean {
-        this.updateState(action);
-
+    onClose(): boolean {
         this.clear();
 
         return true;
@@ -178,16 +173,16 @@ export class CommandHandler implements AutocompleteHandler {
         );
     }
 
-    private select() {
-        if (!this.#view) return;
+    private onItemClick = ({id}: CommandAction) => {
+        this.select(this.getMenuActions().array.find((action) => action.id === id));
+    };
 
-        const action = this.#filteredActionsCarousel?.currentItem;
-        if (!action) return;
-
-        const autocompleteState = getAutocompleteState(this.#view.state);
-        if (!autocompleteState || !autocompleteState.active) return;
+    private select(action: CommandAction | undefined) {
+        if (!this.#view || !action) return;
 
         const view = this.#view;
+        const autocompleteState = getAutocompleteState(view.state);
+        if (!autocompleteState?.active) return;
         const {range} = autocompleteState;
 
         view.dispatch(view.state.tr.deleteRange(range.from, range.to).scrollIntoView());
@@ -197,163 +192,92 @@ export class CommandHandler implements AutocompleteHandler {
         this.#logger.action({source: 'command-menu', action: action.id});
     }
 
-    private filterActions(): boolean {
-        const currentItem = this.#filteredActionsCarousel?.currentItem;
-        const inputText = this.#filterText;
-
-        const enabledActions = this.actions.filter((action) =>
+    private updateActions(): boolean {
+        this.#enabledActions = this.actions.filter((action) =>
             action.isEnable(this.#actionStorage),
         );
-        this.#localizedActions = enabledActions.filter(({title}) => isLocalizedToolbarLabel(title));
-
-        let filteredActions = enabledActions;
-        let needToClose = false;
-
-        if (inputText) {
-            const search = (text: string) => filterActions(enabledActions, text, this.getTitle);
-            filteredActions = search(inputText);
-            needToClose =
-                !filteredActions.length && this.titlesReady && needToHide(search, inputText);
-        }
-
-        this.#filteredActionsCarousel = new ArrayCarousel(filteredActions);
-
-        if (currentItem) {
-            const newIndex = this.#filteredActionsCarousel.array.findIndex(
-                (item) => item.id === currentItem.id,
-            );
-            if (newIndex !== -1) {
-                this.#filteredActionsCarousel.currentIndex = newIndex;
-            }
-        }
-
-        return needToClose;
+        const actions = this.getMenuActions();
+        this.setSelection(actions.currentItem?.id, actions.currentIndex);
+        return !actions.array.length && needToHide(this.#enabledActions, this.#filterText);
     }
 
-    private get titlesReady(): boolean {
-        return this.#localizedActions.every((action) => this.#titles.has(action));
-    }
+    private getMenuActions = () => {
+        const items = this.#filterText
+            ? filterActions(this.#enabledActions, this.#filterText)
+            : this.#enabledActions;
+        const actions = new ArrayCarousel(items);
+        if (this.#selection) {
+            const {id, index} = this.#selection;
+            const selectedIndex =
+                items[index]?.id === id ? index : items.findIndex((item) => item.id === id);
+            if (selectedIndex >= 0) actions.currentIndex = selectedIndex;
+        }
+        return actions;
+    };
 
     private refreshAfterPresetChange(view: EditorView) {
-        const needToClose = this.filterActions();
-        this.#waitingForPresetTitles = !this.titlesReady;
+        const needToClose = this.updateActions();
         if (!this.actions.length || needToClose) {
             this.#menuRenderItem?.remove();
             this.#menuRenderItem = undefined;
             this.closeAutocomplete(view);
         } else {
-            this.render();
+            this.render(view);
         }
     }
 
-    private render() {
-        this.findAnchor();
-        const viewItems = this.#filteredActionsCarousel?.array ?? [];
-        this.#menuProps = {
-            anchorElement: this.#anchor,
-            currentIndex: this.#filteredActionsCarousel?.currentIndex,
-            localizedActions: this.#localizedActions,
-            items: viewItems.map((action) => ({...action, title: this.getTitle(action)})),
-            onTitleChange: this.onTitleChange,
-            onItemClick: this.onItemClick,
-            onOpenChange: this.#popupCloser?.popupOpenChangeHandler,
-        };
-        this.#menuRenderItem = this.#menuRenderItem ?? this.createMenuRenderItem();
+    private render(view: EditorView, anchor = findDecoElem(view.dom)) {
+        this.#anchor = anchor;
+        this.#menuRenderItem ??= this.createMenuRenderItem(view);
         this.#menuRenderItem.rerender();
     }
 
-    private getTitle = (action: CommandAction): string =>
-        this.#titles.get(action) ?? getActionTitle(action);
-
-    private onTitleChange = (action: CommandAction, title: string) => {
-        const menu = this.#menuRenderItem;
-        if (!menu || this.#titles.get(action) === title) return;
-
-        this.#titles.set(action, title);
-        if (this.#titlesRefreshFor === menu) return;
-
-        // Refresh once after all changed labels are reported.
-        this.#titlesRefreshFor = menu;
-        queueMicrotask(() => {
-            const view = this.#view;
-            if (this.#menuRenderItem !== menu || !view) return;
-
-            this.#titlesRefreshFor = undefined;
-            if (this.#waitingForPresetTitles) {
-                this.refreshAfterPresetChange(view);
-            } else {
-                this.filterActions();
-                this.render();
-            }
-        });
+    private setSelection = (id: string | undefined, index: number) => {
+        this.#selection = id === undefined ? undefined : {id, index};
     };
-
-    private onItemClick = (index: number) => {
-        if (this.#filteredActionsCarousel) {
-            this.#filteredActionsCarousel.currentIndex = index;
-            this.select();
-        }
-        this.#view?.focus();
-    };
-
-    private updateState({view}: AutocompleteAction) {
-        this.#view = view;
-    }
 
     private clear() {
         this.#view = undefined;
         this.#anchor = null;
-        this.#filterText = undefined;
-        this.#localizedActions = [];
-        this.#titles = new WeakMap();
-        this.#titlesRefreshFor = undefined;
-        this.#waitingForPresetTitles = false;
-        this.#filteredActionsCarousel = undefined;
+        this.#filterText = '';
+        this.#enabledActions = [];
+        this.#selection = undefined;
         this.#popupCloser?.cancelTimer();
         this.#popupCloser = undefined;
-        this.#menuProps = undefined;
         this.#menuRenderItem?.remove();
         this.#menuRenderItem = undefined;
     }
 
-    private createMenuRenderItem(): RendererItem {
-        return getReactRendererFromState(this.#view!.state).createItem('command_menu', () =>
-            this.#menuProps ? render(this.#menuProps) : null,
+    private createMenuRenderItem(view: EditorView): RendererItem {
+        return getReactRendererFromState(view.state).createItem('command_menu', () =>
+            render({
+                anchorElement: this.#anchor,
+                getActions: this.getMenuActions,
+                onSelectionChange: this.setSelection,
+                onItemClick: this.onItemClick,
+                onOpenChange: this.#popupCloser?.popupOpenChangeHandler,
+            }),
         );
     }
-
-    private findAnchor() {
-        this.#anchor = findDecoElem(this.#view?.dom);
-    }
 }
 
-export function filterActions(
-    actions: readonly CommandAction[],
-    text: string,
-    getTitle = getActionTitle,
-): CommandAction[] {
+export function filterActions(actions: readonly CommandAction[], text: string): CommandAction[] {
     const lowerText = text.toLowerCase();
-    return actions.filter((action) => {
-        const matchesId = action.id.toLowerCase().includes(lowerText);
-        const matchesTitle = getTitle(action).toLowerCase().includes(lowerText);
-        const matchesAliases =
-            action.aliases?.some((alias) => alias.toLowerCase().includes(lowerText)) ?? false;
-
-        return matchesId || matchesTitle || matchesAliases;
-    });
+    return actions.filter((action) => matches(action, lowerText));
 }
 
-function getActionTitle(action: CommandAction): string {
-    return typeof action.title === 'function' ? action.title() : action.title;
+function matches(action: CommandAction, text: string): boolean {
+    if (action.id.toLowerCase().includes(text)) return true;
+    if (action.aliases?.some((alias) => alias.toLowerCase().includes(text))) return true;
+    const title = typeof action.title === 'function' ? action.title() : action.title;
+    return title.toLowerCase().includes(text);
 }
 
 const CHARS_TO_HIDE = 4;
-function needToHide(search: (text: string) => CommandAction[], text: string): boolean {
-    let iter = 1;
-    do {
-        const prevInput = text.slice(0, text.length - iter);
-        if (search(prevInput).length) break;
-        iter++;
-    } while (iter < text.length && iter < CHARS_TO_HIDE);
-    return iter >= CHARS_TO_HIDE;
+function needToHide(actions: readonly CommandAction[], text: string): boolean {
+    if (text.length < CHARS_TO_HIDE) return false;
+
+    // If the shortest prefix has no matches, longer ones have none either.
+    const prefix = text.slice(0, text.length - CHARS_TO_HIDE + 1);
+    return !actions.some((action) => matches(action, prefix));
 }
