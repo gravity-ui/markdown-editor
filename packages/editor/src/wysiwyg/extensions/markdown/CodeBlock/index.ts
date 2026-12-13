@@ -10,7 +10,7 @@ import {textblockTypeInputRule} from 'src/wysiwyg/utils/rulebuilders';
 import {CodeBlockHighlight, type HighlightLangMap} from './CodeBlockHighlight/CodeBlockHighlight';
 import {CodeBlockSpecs, type CodeBlockSpecsOptions, codeBlockNodeName} from './CodeBlockSpecs';
 import {newlineInCode, resetCodeblock, setCodeBlockType} from './commands';
-import {cbAction, codeBlockType, lineNumbersOptionsDefault} from './const';
+import {cbAction, codeBlockType} from './const';
 import {codeBlockPastePlugin} from './plugins/codeBlockPastePlugin';
 
 export {resetCodeblock} from './commands';
@@ -20,42 +20,17 @@ export type CodeBlockOptions = Omit<CodeBlockSpecsOptions, 'nodeview'> & {
     nodeview?: NodeViewFactory;
     codeBlockKey?: string | null;
     langs?: HighlightLangMap;
-    /** Configure line wrapping toggle in code block */
-    lineWrapping?: {
-        /**
-         * Enable line wrapping toggling in code block
-         * @default false
-         */
-        enabled?: boolean;
-    };
 };
 
 export const CodeBlock: ExtensionAuto<CodeBlockOptions> = (builder, opts) => {
-    const optsNormalized: CodeBlockOptions = {
-        ...opts,
-        lineWrapping: {
-            enabled: opts.lineWrapping?.enabled || false,
-        },
-        lineNumbers: {
-            enabled:
-                typeof opts.lineNumbers?.enabled === 'boolean'
-                    ? opts.lineNumbers.enabled
-                    : lineNumbersOptionsDefault.enabled,
-            showByDefault:
-                typeof opts.lineNumbers?.showByDefault === 'boolean'
-                    ? opts.lineNumbers.showByDefault
-                    : lineNumbersOptionsDefault.showByDefault,
-        },
-    };
+    const {nodeview, codeBlockKey, langs, lineNumbersByDefault} = opts;
 
-    const {nodeview, ...specsOptions} = optsNormalized;
-    builder.use(CodeBlockSpecs, specsOptions);
+    builder.use(CodeBlockSpecs, {lineNumbersByDefault});
     if (nodeview) {
         builder.addNodeView(codeBlockNodeName, nodeview);
     }
 
     builder.addKeymap((deps) => {
-        const {codeBlockKey} = optsNormalized;
         const bindings: Keymap = {Enter: newlineInCode, Backspace: resetCodeblock};
         if (codeBlockKey) {
             bindings[codeBlockKey] = withLogAction(ActionName.codeBlock, setCodeBlockType(deps));
@@ -75,14 +50,10 @@ export const CodeBlock: ExtensionAuto<CodeBlockOptions> = (builder, opts) => {
 
     builder.addPlugin(codeBlockPastePlugin, builder.Priority.High);
 
-    if (isFunction(optsNormalized.langs)) {
-        builder.use(optsNormalized.langs);
+    if (isFunction(langs)) {
+        builder.use(langs);
     } else {
-        builder.use(CodeBlockHighlight, {
-            langs: optsNormalized.langs,
-            lineNumbers: optsNormalized.lineNumbers,
-            lineWrapping: optsNormalized.lineWrapping,
-        });
+        builder.use(CodeBlockHighlight, {langs});
     }
 };
 

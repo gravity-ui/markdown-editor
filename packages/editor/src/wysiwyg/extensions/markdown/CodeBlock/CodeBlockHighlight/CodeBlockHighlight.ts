@@ -6,12 +6,7 @@ import {Decoration, DecorationSet} from 'prosemirror-view';
 
 import type {ExtensionAuto} from '#core';
 
-import {
-    CodeBlockNodeAttr,
-    type LineNumbersOptions,
-    codeBlockNodeName,
-    codeBlockType,
-} from '../CodeBlockSpecs';
+import {CodeBlockNodeAttr, codeBlockNodeName, codeBlockType} from '../CodeBlockSpecs';
 
 import {CodeBlockNodeView} from './CodeBlockNodeView';
 import {codeLangSelectTooltipViewCreator} from './TooltipPlugin';
@@ -44,16 +39,12 @@ type PluginState = {
 };
 
 export type CodeBlockHighlightOptions = {
-    lineWrapping?: {
-        enabled?: boolean;
-    };
-    lineNumbers?: LineNumbersOptions;
     langs?: HighlightLangMap;
 };
 
 export const CodeBlockHighlight: ExtensionAuto<CodeBlockHighlightOptions> = (builder, opts) => {
-    if (opts.lineWrapping?.enabled) builder.addPlugin(codeBlockLineWrappingPlugin);
-    if (opts.lineNumbers?.enabled) builder.addPlugin(codeBlockLineNumbersPlugin);
+    builder.addPlugin(codeBlockLineWrappingPlugin);
+    builder.addPlugin(codeBlockLineNumbersPlugin);
 
     builder.addPlugin(() => codeBlockLangsPlugin(opts.langs, builder.logger));
 
@@ -110,18 +101,13 @@ export const CodeBlockHighlight: ExtensionAuto<CodeBlockHighlightOptions> = (bui
                     return {cache, decoSet};
                 },
             },
-            view: (view) => {
-                return codeLangSelectTooltipViewCreator(view, {
-                    showCodeWrapping: Boolean(opts.lineWrapping?.enabled),
-                    showLineNumbers: Boolean(opts.lineNumbers?.enabled),
-                });
-            },
+            view: codeLangSelectTooltipViewCreator,
             props: {
                 decorations(state) {
                     return pluginKey.getState(state)?.decoSet;
                 },
                 nodeViews: {
-                    [codeBlockNodeName]: CodeBlockNodeView.withOpts(opts),
+                    [codeBlockNodeName]: CodeBlockNodeView.create,
                 },
             },
         });

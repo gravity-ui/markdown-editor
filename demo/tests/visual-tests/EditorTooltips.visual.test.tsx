@@ -144,7 +144,7 @@ test.describe('Editor tooltips', () => {
         await expect(page.getByRole('listbox')).toBeHidden();
         await expect(select).toBeFocused();
         await page.keyboard.press('Tab');
-        await expect(page.getByRole('button', {name: 'Line numbers'})).toBeFocused();
+        await expect(page.getByRole('button', {name: 'Text wrapping'})).toBeFocused();
         await page.keyboard.press('Shift+Tab');
         await expect(select).toBeFocused();
         await page.keyboard.press('Escape');

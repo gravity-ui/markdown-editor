@@ -61,6 +61,30 @@ describe('CodeBlock extension', () => {
             doc(p('foo'), cb({[CodeBlockNodeAttr.Lang]: 'javascript'}, '1')),
         ));
 
+    it('should apply lineNumbersByDefault only to new code blocks', () => {
+        const {schema: numberedSchema, markupParser} = new ExtensionsManager({
+            extensions: (builder) =>
+                builder.use(BaseSchemaSpecs, {}).use(CodeBlockSpecs, {lineNumbersByDefault: true}),
+        }).buildDeps();
+
+        const created = numberedSchema.node(codeBlockNodeName);
+        const parsed = markupParser.parse('```js\n1\n```').firstChild;
+
+        expect(created.attrs[CodeBlockNodeAttr.ShowLineNumbers]).toBe('true');
+        expect(parsed?.attrs[CodeBlockNodeAttr.ShowLineNumbers]).toBe('');
+    });
+
+    it('should preserve line numbers in a fenced code block', () =>
+        same(
+            '```js showLineNumbers\n1\n```',
+            doc(
+                cb(
+                    {[CodeBlockNodeAttr.Lang]: 'js', [CodeBlockNodeAttr.ShowLineNumbers]: 'true'},
+                    '1',
+                ),
+            ),
+        ));
+
     it('should parse a fenced code block with multiple new lines at the end', () =>
         same('```\nsome code\n\n\n\n```', doc(cb('some code\n\n\n'))));
 
