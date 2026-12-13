@@ -30,13 +30,13 @@ A cursor in the block opens a toolbar with settings, copy, and delete.
 The title toolbar offers plain text, headings 1 to 6 and text color.
 The description has no toolbar of its own: a text selection in it opens the selection menu of the editor, with the text color.
 An empty title or description shows a placeholder, which is written into the Markdown markup.
-Backspace at the start of the block removes the block with all its content and leaves an empty line with the cursor in its place.
+Backspace at the start of the title or description removes the block if that part comes first. Backspace before the first button keeps the buttons.
 Delete right before the block selects it, as a note; Backspace or Delete then removes the block, and the cursor goes to the next block.
 Delete right before an image of the block selects it, as a button; Backspace or Delete on a selected image removes the picture, and the next press removes the empty image; the image switch then adds an empty image. The delete button of the image removes only the picture.
 Otherwise, at the edge of a part or of the block, Backspace and Delete with any modifier move the cursor to the nearest text, for example from the start of the description to the end of the title, and move no content; an empty line next to the block is removed.
 In the actions of the block, Backspace and Delete with a modifier act as without it: they select the next button or remove the selected one.
 A line of the block left without text and buttons, such as actions after the removal of their last button, is removed, and the cursor moves to the end of the part before it.
-An arrow key at the edge of the block text or of a selected image leaves the block and never stops between its parts; with Option, or with Ctrl outside macOS, it leaves the first or the last block of the document too.
+Left and Right move between the parts of the block. At a button, one press selects it and the next moves past it. Ctrl, Command and Option also work at these boundaries.
 The toolbars of the block have the height of the selection menu of the editor.
 With the block selected or the cursor inside or next to it, Tab and Shift+Tab focus its controls; lists, tables, and code blocks inside the block handle these keys first.
 The settings panel opens inside the block, 16 px from its top and right edges, and stays within the viewport.
