@@ -1,35 +1,35 @@
 ---
 name: markup-spec
-description: Write or revise a Spec page for a Markdown extension, with CommonMark-style rules, verified Markdown-to-HTML examples, and editor serialization when requested.
+description: Write or revise an implementation-independent Spec page for a Markdown extension, with CommonMark-style rules, Markdown-to-HTML examples and optional rules for saving Markdown.
 ---
 
 # Markup specification
 
-Use the [CommonMark Spec 0.31.2](https://spec.commonmark.org/0.31.2/) as a model for explaining rules. Derive the rules from the extension. See `docs/spec-about.md` for the site's conventions.
+The specification is the source of truth. Its rules and examples define the behavior expected of any implementation. Use the [CommonMark Spec 0.31.2](https://spec.commonmark.org/0.31.2/) as a model for explaining rules and `docs/spec-about.md` for the site's conventions.
 
-## Establish the behavior
+## Draft and revise
 
-Use the requested revision, or the current head of the pull request. Check the parser, renderer, tests and documentation together. Verify plugin order, options and resolved dependency versions. The *Markdown plugin* section of an Extension API page can help locate registrations. For saving, include the editor's parser and serializer.
+**First draft.** Infer candidate rules from the code, tests and documentation at the requested revision or pull request head. Check the parser, renderer and, when relevant, the editor's serializer. Use minimal pairs that differ by one delimiter, space or value. Distinguish intended behavior from bugs and accidental limits.
 
-For each observable difference, find the smallest inputs that produce it. Try changing one delimiter, space or value. Check shared rules wherever they apply. Use these cases to check coverage, including behavior the tests miss.
+**Revisions.** Start from the existing specification and the author's requested changes. Update affected rules and examples together. Preserve other edits. Never regenerate expected output from the implementation. If the text and an example disagree and the intended rule is unclear, flag the conflict for the author.
 
-Describe supported syntax in the grammar. If the implementation accepts malformed input or loses information, verify it on the target version. Put significant exceptions in a versioned implementation note with a reproducing example. When updating a page, retest old exceptions and remove obsolete claims.
+Write for someone implementing the language from the specification alone. Describe observable syntax, meaning and output. Keep source references, library and plugin names, versions, configuration, internal processing steps and bug reports out of the page.
 
 ## Write the page
 
 Write `docs/spec-<name>.md` in plain English and the present tense. Start with `##### Spec / <Name>` on the first line and `# <Name> Spec` on the second. Use `##` for chapters and `###` for sections. The site adds numbering, anchors and styles. Give duplicate headings distinct IDs such as `### Width {#image-width}`.
 
-- **Introduction.** In *What is …?*, define the construct and show a complete use in a Markdown code block. In *About this document*, explain the columns and give the renderer, versions, plugin order and options needed to reproduce the output. [CommonMark §1.3](https://spec.commonmark.org/0.31.2/#about-this-document)
+- **Introduction.** In *What is …?*, define the construct and show a complete use in a Markdown code block. In *About this document*, explain how to read the examples, including the input and expected output columns and any special notation. [CommonMark §1.3](https://spec.commonmark.org/0.31.2/#about-this-document)
 - **Preliminaries.** Define shared terms here and local terms at first use. Bold each term where defined. Link to its section when a later rule depends on it.
 - **Constructs.** Describe the whole before its parts. State each rule beside the examples that explain it. Introduce a related example with just the condition that changed. Explain the reason when the result is surprising.
-- **Writing Markdown.** When saving is in scope, show what the editor writes. Pair editor values or original Markdown with saved Markdown in a table. Reserve numbered examples for Markdown and HTML.
+- **Writing Markdown.** When saving is in scope, define the written form. Pair values or original Markdown with the required Markdown in a table. Reserve numbered examples for Markdown and HTML.
 
 ## State the rules
 
 - **Recognition.** Give delimiters, order, spacing and case rules. Use “immediately followed by” for adjacency. Define optional parts even when they produce no output. Say what can occur inside, what separates items and where the construct ends. [CommonMark §6.3](https://spec.commonmark.org/0.31.2/#links)
 - **Precedence.** When rules overlap, say which wins. Show how the remaining text is parsed when a match fails. Compare inputs with and without the competing delimiter or definition.
-- **Contents.** Describe what is preserved, decoded, escaped or replaced and at which step. Distinguish parsed text from its spelling in HTML. Explain meaningful classes and data attributes. [CommonMark §6.1](https://spec.commonmark.org/0.31.2/#code-spans)
-- **Limits and defaults.** Check missing, repeated and invalid parts where relevant. Give the actual result for each distinct outcome. Group values that follow the same rule. [CommonMark §4.2](https://spec.commonmark.org/0.31.2/#atx-headings)
+- **Contents.** Describe what is preserved, decoded, escaped or replaced. Distinguish literal text from its spelling in HTML. Explain meaningful classes and data attributes. [CommonMark §6.1](https://spec.commonmark.org/0.31.2/#code-spans)
+- **Limits and defaults.** Check missing, repeated and invalid parts where relevant. Give the expected result for each distinct outcome. Group values that follow the same rule. [CommonMark §4.2](https://spec.commonmark.org/0.31.2/#atx-headings)
 
 ## Verify the result
 
@@ -44,6 +44,8 @@ Use a fence of 32 backticks with the info string `example`. The first line conta
 
 Here the first tab indents the code block and the second remains in its contents. Explain `→` on pages that use it. Reserve it for tabs in examples. [CommonMark §2.2](https://spec.commonmark.org/0.31.2/#tabs)
 
-1. Render each example as a complete document with the stated plugins. Restore `→` to U+0009 before rendering. Replace tabs in the output with `→` and compare the HTML exactly, including whitespace and escapes. Check each explanation against the result.
-2. For saving, parse the complete input with the editor, serialize it, compare the exact Markdown and reopen it. Include surrounding text and neighboring constructs where boundaries matter. Compare document structure, text and attributes. Explain normalization and show the input, saved form and reopened result for any loss.
-3. Run `pnpm run ci:docs:build`. Check both columns, saved Markdown tables and internal links in `dist/docs/spec/<title-slug>.html`. The title `Spec / Page Constructor` gives `spec/page-constructor.html`.
+1. Check that every expected result follows from the written rules alone. Include the fallback when a construct fails to match.
+2. Test conformance by rendering each example as a complete document. Restore `→` to U+0009 before rendering. Replace tabs in the output with `→` and compare the HTML exactly, including whitespace and escapes.
+3. For saving, open the complete input, save it, compare the exact Markdown with the expected text and reopen it. Check structure, text and attributes, allowing only the specified normalization. Include neighboring constructs where boundaries matter.
+4. Report discrepancies separately with the input, expected result and actual result. Keep reproduction details such as versions, options and plugin order in that report.
+5. Run `pnpm run ci:docs:build`. Check both columns, saved Markdown tables and internal links in `dist/docs/spec/<title-slug>.html`. The title `Spec / Page Constructor` gives `spec/page-constructor.html`.
