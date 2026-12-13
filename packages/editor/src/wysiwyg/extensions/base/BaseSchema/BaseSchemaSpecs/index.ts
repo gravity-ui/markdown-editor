@@ -1,13 +1,16 @@
 import type {ExtensionAuto} from '#core';
 import type {NodeSpec} from '#pm/model';
+import type {ValueOf} from 'src/common/utils/helpers';
 import {isEmptyString} from 'src/wysiwyg/utils/nodes';
 import {nodeTypeFactory} from 'src/wysiwyg/utils/schema';
 
-export enum BaseNode {
-    Doc = 'doc',
-    Text = 'text',
-    Paragraph = 'paragraph',
-}
+export const BaseNode = {
+    Doc: 'doc',
+    Text: 'text',
+    Paragraph: 'paragraph',
+} as const;
+
+export type BaseNode = ValueOf<typeof BaseNode>;
 
 const paragraphLineNumberAttr = 'data-line';
 

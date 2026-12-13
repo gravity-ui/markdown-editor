@@ -12,11 +12,6 @@ export type TokenAttrs = {[name: string]: unknown};
 
 const openSuffix = '_open';
 const closeSuffix = '_close';
-enum TokenType {
-    open = 'open',
-    close = 'close',
-    default = 'default',
-}
 
 type MarkdownParserOptions = {
     logger: Logger.ILogger;
@@ -152,7 +147,7 @@ class MarkdownParseState {
             const attrs =
                 tokenSpec.type === 'node' ||
                 tokenSpec.noCloseToken ||
-                this.getTokenType(token) === TokenType.open
+                this.getTokenType(token) === 'open'
                     ? this.getTokenAttrs(token, tokenSpec, tokens, i)
                     : undefined;
 
@@ -225,11 +220,11 @@ class MarkdownParseState {
 
     // Getting token type from its name
     // e.g. "paragraph_open" - is opening token for paragraph
-    private getTokenType({type}: Token): keyof typeof TokenType {
-        if (type.endsWith(openSuffix)) return TokenType.open;
-        if (type.endsWith(closeSuffix)) return TokenType.close;
+    private getTokenType({type}: Token) {
+        if (type.endsWith(openSuffix)) return 'open';
+        if (type.endsWith(closeSuffix)) return 'close';
 
-        return TokenType.default;
+        return 'default';
     }
 
     //#endregion

@@ -19,17 +19,12 @@ import './YfmNoteToolbar.scss';
 
 const ToolbarMemoized = typedMemo(Toolbar);
 
-enum YfmNoteType {
-    tip = 'tip',
-    info = 'info',
-    warning = 'warning',
-    alert = 'alert',
-}
+const noteTypes = ['info', 'tip', 'warning', 'alert'] as const;
 
 const isEnable = () => true;
 
 const changeType: (
-    type: YfmNoteType,
+    type: (typeof noteTypes)[number],
 ) => (params: {
     node: Node;
     pos: number;
@@ -63,23 +58,21 @@ export function YfmNoteToolbar({pos, node, editorView}: YfmNoteToolbarProps) {
 
     const toolbarData = useMemo<ToolbarData<EditorView>>(() => {
         return [
-            [YfmNoteType.info, YfmNoteType.tip, YfmNoteType.warning, YfmNoteType.alert].map(
-                (type) => ({
-                    id: `note-type-${type}`,
-                    icon: {data: CircleInfo},
-                    title: toolbarLabel(i18n, type),
-                    type: ToolbarDataType.SingleButton,
-                    isActive: () => nodeRef.current.attrs[NoteAttrs.Type] === type,
-                    isEnable,
-                    exec: (view) =>
-                        changeType(type)({
-                            pos: posRef.current,
-                            node: nodeRef.current,
-                            tr: view.state.tr,
-                            dispatch: view.dispatch,
-                        }),
-                }),
-            ),
+            noteTypes.map((type) => ({
+                id: `note-type-${type}`,
+                icon: {data: CircleInfo},
+                title: toolbarLabel(i18n, type),
+                type: ToolbarDataType.SingleButton,
+                isActive: () => nodeRef.current.attrs[NoteAttrs.Type] === type,
+                isEnable,
+                exec: (view) =>
+                    changeType(type)({
+                        pos: posRef.current,
+                        node: nodeRef.current,
+                        tr: view.state.tr,
+                        dispatch: view.dispatch,
+                    }),
+            })),
             [
                 {
                     id: 'note-remove',

@@ -21,7 +21,7 @@ export const latexBlockItemView: ToolbarItemView = {
     hint: latexHint,
 };
 
-export const latexListItemView: ToolbarItemView<ToolbarDataType.ListButton> = {
+export const latexListItemView: ToolbarItemView<typeof ToolbarDataType.ListButton> = {
     type: ToolbarDataType.ListButton,
     icon: {data: FunctionIcon},
     withArrow: true,
