@@ -737,6 +737,28 @@ describe('MarkdownEditorView', () => {
             },
         );
 
+        it('should show only Tab navigation when settings contains only tab-focus', async () => {
+            document.body.appendChild(container);
+            renderTabFocusEditor({
+                options: {
+                    initial: {mode: 'markup', toolbarVisible: false},
+                    markupConfig: {splitMode: 'vertical', renderPreview: () => null},
+                },
+                view: {settings: ['tab-focus']},
+            });
+
+            const button = container.querySelector<HTMLButtonElement>(
+                '[data-qa="g-md-settings-button"]',
+            );
+            if (!button) throw new Error('Settings button is missing');
+            await act(async () => button.click());
+
+            const settings = document.querySelector('[data-qa="g-md-settings-content"]');
+            expect(settings?.textContent).toContain('Tab navigation');
+            expect(settings?.querySelectorAll('input[type="checkbox"]')).toHaveLength(1);
+            expect(settings?.querySelector('[data-qa^="g-md-settings-mode-"]')).toBeNull();
+        });
+
         it.each(['wysiwyg', 'markup'] as const)(
             'should ignore the Tab mode shortcut in the settings popup for %s mode',
             async (mode) => {
