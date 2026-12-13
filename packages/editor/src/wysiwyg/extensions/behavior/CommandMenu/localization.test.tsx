@@ -6,7 +6,7 @@ import {EditorState} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
 import {createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
-import {expect, it, onTestFinished, vi} from 'vitest';
+import {assert, expect, it, onTestFinished, vi} from 'vitest';
 
 import {ReactRenderStorage, ReactRendererComponent} from 'src/common/react-renderer';
 
@@ -118,11 +118,42 @@ it('should keep the selected command when a new preset reorders translated match
     await open();
     await typeQuery('Заголовок');
 
-    await setPreset([wHeading2ItemData, {...wHeading1ItemData, exec: run}]);
+    await act(async () => setPreset([wHeading2ItemData, {...wHeading1ItemData, exec: run}]));
     expect(titles()).toEqual(['Заголовок 2', 'Заголовок 1']);
     await act(async () => pressKey(view, 'Enter'));
     expect(run).toHaveBeenCalledOnce();
 });
+
+it.each([
+    {change: 'replaces', expected: ['new'], text: ''},
+    {change: 'removes', expected: [], text: '/h1'},
+])(
+    'should use the current preset when it $change the clicked command',
+    async ({change, expected, text}) => {
+        const calls: string[] = [];
+        const {open, mount, typeQuery, setPreset, view} = makeEditor([
+            {...wHeading1ItemData, exec: () => calls.push('old')},
+        ]);
+        await mount();
+        await open();
+        await typeQuery('h1');
+
+        const item = document.querySelector<HTMLElement>('.g-md-command-menu__item-title');
+        assert(item);
+        const preset =
+            change === 'removes'
+                ? []
+                : [
+                      {...wHeading2ItemData, aliases: ['h1'], exec: () => calls.push('other')},
+                      {...wHeading1ItemData, exec: () => calls.push('new')},
+                  ];
+        item.addEventListener('click', () => setPreset(preset), {capture: true, once: true});
+        await act(async () => item.click());
+
+        expect(calls).toEqual(expected);
+        expect(view.state.doc.textContent).toBe(text);
+    },
+);
 
 it('should close the filtered slash menu when translated commands in the new preset do not match', async () => {
     const {open, mount, typeQuery, setPreset, view} = makeEditor([
@@ -133,7 +164,7 @@ it('should close the filtered slash menu when translated commands in the new pre
     await typeQuery('topic');
     expect(titles()).toEqual(['Custom heading']);
 
-    await setPreset([wHeading1ItemData]);
+    await act(async () => setPreset([wHeading1ItemData]));
 
     await act(async () => {
         await vi.waitFor(() => expect(getAutocompleteState(view.state)?.active).toBe(false));
@@ -191,11 +222,9 @@ function makeEditor(actions: CommandAction[] = [wHeading1ItemData, wHeading2Item
         );
     }
 
-    async function setPreset(preset: CommandAction[]) {
-        await act(async () =>
-            view.dispatch(
-                view.state.tr.setMeta(contextualToolbarsKey, {slash: preset.map(alwaysEnabled)}),
-            ),
+    function setPreset(preset: CommandAction[]) {
+        view.dispatch(
+            view.state.tr.setMeta(contextualToolbarsKey, {slash: preset.map(alwaysEnabled)}),
         );
     }
 

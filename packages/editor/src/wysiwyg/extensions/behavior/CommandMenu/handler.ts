@@ -173,7 +173,11 @@ export class CommandHandler implements AutocompleteHandler {
         );
     }
 
-    private select = (action: CommandAction | undefined) => {
+    private onItemClick = ({id}: CommandAction) => {
+        this.select(this.getMenuActions().array.find((action) => action.id === id));
+    };
+
+    private select(action: CommandAction | undefined) {
         if (!this.#view || !action) return;
 
         const view = this.#view;
@@ -186,7 +190,7 @@ export class CommandHandler implements AutocompleteHandler {
         view.focus();
 
         this.#logger.action({source: 'command-menu', action: action.id});
-    };
+    }
 
     private updateActions(): boolean {
         this.#enabledActions = this.actions.filter((action) =>
@@ -250,7 +254,7 @@ export class CommandHandler implements AutocompleteHandler {
                 anchorElement: this.#anchor,
                 getActions: this.getMenuActions,
                 onSelectionChange: this.setSelection,
-                onItemClick: this.select,
+                onItemClick: this.onItemClick,
                 onOpenChange: this.#popupCloser?.popupOpenChangeHandler,
             }),
         );
