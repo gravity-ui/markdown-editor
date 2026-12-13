@@ -13,11 +13,11 @@ import {useBooleanState, useElementState} from '../react-utils/hooks';
 import {cn} from '../utils/classname';
 
 import {PreviewTooltip} from './PreviewTooltip';
-import type {ToolbarOptions} from './Toolbar';
 import {ToolbarButtonView} from './ToolbarButton';
 import {useToolbarContext} from './context';
 import {useActionsState} from './hooks';
 import {ToolbarLabels, renderToolbarLabel} from './labels';
+import type {ToolbarOptions} from './options';
 import type {
     ToolbarBaseProps,
     ToolbarButtonPopupData,

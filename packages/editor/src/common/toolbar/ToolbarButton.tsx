@@ -6,11 +6,11 @@ import {i18n} from 'src/i18n/common';
 
 import {cn} from '../utils/classname';
 
-import type {ToolbarOptions} from './Toolbar';
 import {ToolbarTooltipDelay} from './const';
 import {useToolbarContext} from './context';
 import {useActionState} from './hooks';
 import {ToolbarLabels} from './labels';
+import type {ToolbarOptions} from './options';
 import type {ToolbarBaseProps, ToolbarItemData} from './types';
 
 import './ToolbarButton.scss';

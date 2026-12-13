@@ -1,9 +1,9 @@
 import {cn} from '../utils/classname';
 
-import type {ToolbarOptions} from './Toolbar';
 import {ToolbarButton} from './ToolbarButton';
 import {ToolbarButtonPopup} from './ToolbarButtonPopup';
 import {ToolbarListButton} from './ToolbarListButton';
+import type {ToolbarOptions} from './options';
 import {type ToolbarBaseProps, ToolbarDataType, type ToolbarGroupData} from './types';
 
 import './ToolbarGroup.scss';
