@@ -19,7 +19,10 @@ export type YfmPageConstructorExtensionOptions = {
         /** Delay in milliseconds before auto-saving after the last edit. */
         delay?: number;
     };
-    /** Options for server-side content transformation, or `false` to disable it. */
+    /**
+     * Transformation is disabled by default. An explicit `lang` takes priority in the preview.
+     * Otherwise use the UIKit language, its fallback, then English (supported: en and ru).
+     */
     transformerOptions?: TransformerOptions;
 };
 

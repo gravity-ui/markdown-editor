@@ -34,6 +34,10 @@ import {YfmPageConstructor} from '@gravity-ui/markdown-viewer-yfm-page-construct
 </MarkdownViewer>;
 ```
 
+## Language
+
+The viewer uses the UIKit language, then its fallback, then English. It supports English and Russian. Some labels, such as the DataLens frame title, still use the application language.
+
 ## Options
 
 | Prop       | Description                                                                                                             |

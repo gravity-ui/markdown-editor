@@ -1361,6 +1361,9 @@ importers:
       gulp-cli:
         specifier: 'catalog:'
         version: 3.1.0
+      jsdom:
+        specifier: catalog:testing
+        version: 25.0.1
       npm-run-all:
         specifier: ^4.1.5
         version: 4.1.5

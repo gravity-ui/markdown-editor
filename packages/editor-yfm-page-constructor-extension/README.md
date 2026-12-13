@@ -28,6 +28,10 @@ builder.use(YfmPageConstructorExtension, {
 });
 ```
 
+### Language in v16
+
+The preview uses the UIKit language, then its fallback, then English. It supports English and Russian. Transformation is off by default. To enable it, set `transformerOptions` with a required `lang` such as `{lang: 'ru'}`. This language overrides UIKit for the preview and transformer. Some labels, such as the DataLens frame title, still use the application language.
+
 ### Toolbar button
 
 ```typescript
