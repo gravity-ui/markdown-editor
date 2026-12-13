@@ -2,6 +2,7 @@ import '@diplodoc/cut-extension/runtime';
 import {chainCommands} from 'prosemirror-commands';
 
 import type {Action, ExtensionAuto} from '#core';
+import {ActionName} from 'src/common/toolbars/action-names';
 import {nodeInputRule} from 'src/wysiwyg/utils/inputrules';
 import {withLogAction} from 'src/wysiwyg/utils/keymap';
 
@@ -56,7 +57,7 @@ export const YfmCut: ExtensionAuto<YfmCutOptions> = (builder, opts) => {
 
     if (opts?.yfmCutKey) {
         const {yfmCutKey} = opts;
-        builder.addKeymap(() => ({[yfmCutKey]: withLogAction('yfm_cut', createYfmCut)}));
+        builder.addKeymap(() => ({[yfmCutKey]: withLogAction(ActionName.yfmCut, createYfmCut)}));
     }
 };
 

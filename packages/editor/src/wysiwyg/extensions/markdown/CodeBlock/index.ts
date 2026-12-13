@@ -3,6 +3,7 @@ import isFunction from 'es-toolkit/compat/isFunction';
 import type {Action, ExtensionAuto, Keymap, NodeViewFactory} from '#core';
 import type {NodeType} from '#pm/model';
 import {hasParentNodeOfType} from '#pm/utils';
+import {ActionName} from 'src/common/toolbars/action-names';
 import {withLogAction} from 'src/wysiwyg/utils/keymap';
 import {textblockTypeInputRule} from 'src/wysiwyg/utils/rulebuilders';
 
@@ -57,7 +58,7 @@ export const CodeBlock: ExtensionAuto<CodeBlockOptions> = (builder, opts) => {
         const {codeBlockKey} = optsNormalized;
         const bindings: Keymap = {Enter: newlineInCode, Backspace: resetCodeblock};
         if (codeBlockKey) {
-            bindings[codeBlockKey] = withLogAction('code_block', setCodeBlockType(deps));
+            bindings[codeBlockKey] = withLogAction(ActionName.codeBlock, setCodeBlockType(deps));
         }
         return bindings;
     });

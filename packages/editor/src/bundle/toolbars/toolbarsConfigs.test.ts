@@ -44,7 +44,7 @@ const legacySlashBlocks = [
     A.link,
     A.quote,
 ];
-const legacyYfmSlashIds = [...legacySlashBlocks, A.note, A.cut, A.codeBlock, A.checkbox];
+const legacyYfmSlashIds = [...legacySlashBlocks, A.yfmNote, A.yfmCut, A.codeBlock, A.checkbox];
 const legacySlashIds: Record<MarkdownEditorPreset, string[]> = {
     zero: [],
     commonmark: [...legacySlashBlocks, A.codeBlock, A.horizontalRule],
