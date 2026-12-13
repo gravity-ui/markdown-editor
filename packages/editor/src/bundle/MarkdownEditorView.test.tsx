@@ -219,7 +219,10 @@ describe('MarkdownEditorView', () => {
         await act(async () => expand.click());
         const replacement = document.querySelector('[data-qa="g-md-search-replace-input"]');
         assert(replacement);
+        const replaceButton = document.querySelector('[data-qa="g-md-search-replace-btn"]');
+        expect(replaceButton?.textContent).toBe('Replace');
         act(() => configure({lang: 'ru'}));
+        expect(replaceButton?.textContent).toBe('Заменить');
         expect(EditorView.findFromDOM(getContent())?.state.phrase('Find')).toBe('Найти');
         expect(document.querySelector('[data-qa="g-md-search-replace-input"]')).toBe(replacement);
     });
