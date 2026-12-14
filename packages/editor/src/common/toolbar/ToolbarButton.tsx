@@ -1,6 +1,6 @@
 import {type ReactNode, forwardRef} from 'react';
 
-import {ActionTooltip, Button, Icon, Popover, setRef} from '@gravity-ui/uikit';
+import {ActionTooltip, Button, Icon, Popover, setRef, useMobile} from '@gravity-ui/uikit';
 
 import {i18n} from 'src/i18n/common';
 
@@ -9,7 +9,6 @@ import {cn} from '../utils/classname';
 import {ToolbarTooltipDelay} from './const';
 import {useToolbarContext} from './context';
 import {useActionState} from './hooks';
-import type {ToolbarOptions} from './options';
 import type {ToolbarBaseProps, ToolbarItemData} from './types';
 import {getDisabledHint} from './utils';
 
@@ -17,9 +16,7 @@ import './ToolbarButton.scss';
 
 const b = cn('toolbar-button');
 
-export type ToolbarButtonOptions = Pick<ToolbarOptions, 'disableTooltip'>;
-
-export type ToolbarButtonProps<E> = ToolbarBaseProps<E> & ToolbarItemData<E> & ToolbarButtonOptions;
+export type ToolbarButtonProps<E> = ToolbarBaseProps<E> & ToolbarItemData<E>;
 
 export type ToolbarButtonViewProps = Pick<
     ToolbarItemData<unknown>,
@@ -28,10 +25,10 @@ export type ToolbarButtonViewProps = Pick<
     active: boolean;
     enabled: boolean;
     onClick: () => void;
+    disableTooltip?: boolean;
     id?: string;
     className?: string;
-} & (Pick<ToolbarItemData<unknown>, 'icon'> | {children: ReactNode}) &
-    ToolbarButtonOptions;
+} & (Pick<ToolbarItemData<unknown>, 'icon'> | {children: ReactNode});
 
 const DEFAULT_ICON_SIZE = 16;
 
@@ -54,6 +51,7 @@ export const ToolbarButtonView = forwardRef<HTMLButtonElement, ToolbarButtonView
         },
         ref,
     ) {
+        const mobile = useMobile();
         const {t} = i18n.useTranslation();
         const titleText = typeof title === 'function' ? title() : title;
         const disabled = !active && !enabled;
@@ -76,7 +74,7 @@ export const ToolbarButtonView = forwardRef<HTMLButtonElement, ToolbarButtonView
                         description={typeof hint === 'function' ? hint() : hint}
                         title={titleText}
                         hotkey={hotkey}
-                        disabled={disableTooltip || disabledHint !== undefined}
+                        disabled={mobile || disableTooltip || disabledHint !== undefined}
                     >
                         {(__, refForTooltip) => (
                             <Button

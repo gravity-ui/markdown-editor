@@ -15,10 +15,11 @@ type PreviewTooltipProps = {
 };
 
 export const PreviewTooltip: React.FC<PreviewTooltipProps> = ({preview, children, disabled}) => {
-    if (!preview || disabled) return children;
+    if (!preview) return children;
 
     return (
         <Tooltip
+            disabled={disabled}
             placement={['right', 'left']}
             className={b()}
             openDelay={ToolbarTooltipDelay.Open}

@@ -43,6 +43,8 @@ The editor currently provides six types of toolbars:
 
 More details can be found in [issue #508](https://github.com/gravity-ui/markdown-editor/issues/508).
 
+`Toolbar` and `FlexToolbar` follow the nearest UIKit provider's `mobile` setting. Both scroll horizontally on mobile and hide tooltips, shortcuts, item hints and previews. Hints for disabled commands stay available. On desktop, `FlexToolbar` moves commands that do not fit into the **More actions** menu.
+
 ### Toolbar Configuration
 
 All six toolbars are configured using a shared dictionary of items and arrays defining the order of those items.
@@ -237,7 +239,7 @@ Selection orders preserve button groups and support the same buttons, lists, and
 
 Slash orders are flattened into a command list, including the entries of list buttons. Only executable buttons with WYSIWYG actions are included; React components and popup buttons are skipped. Search matches each command's ID, title, and optional `view.aliases`. Built-in headings support aliases from `h1` to `h6`.
 
-Set a contextual order to `[]` to disable that toolbar. The `zero` toolbar preset disables both contextual toolbars by default. Contextual toolbars remain disabled on mobile.
+Set a contextual order to `[]` to disable that toolbar. The `zero` toolbar preset disables both contextual toolbars by default. The editor disables the selection toolbar and slash menu when it starts in mobile mode. Changing `mobile` later updates toolbar layout and hints, but the set of editor extensions stays the same.
 
 #### Migrating existing configurations
 

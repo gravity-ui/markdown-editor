@@ -1,4 +1,4 @@
-import {ThemeProvider} from '@gravity-ui/uikit';
+import {Provider} from '@gravity-ui/uikit';
 import {EditorState} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
 import {createRoot} from 'react-dom/client';
@@ -58,6 +58,20 @@ it('should copy the latest code text after an edit', async () => {
     expect(writeText).toHaveBeenCalledWith('12');
 });
 
+it('should hide the copy tooltip on mobile without losing focus', async () => {
+    const {container, renderToolbar} = mountToolbar();
+    const button = container.querySelector('button[aria-label="Copy"]');
+    assert(button instanceof HTMLButtonElement);
+    await act(async () => button.focus());
+    expect(document.querySelector('.g-action-tooltip')?.textContent).toBe('Copy');
+
+    await act(async () => renderToolbar(true));
+    expect(document.activeElement).toBe(button);
+    expect(document.querySelector('.g-action-tooltip')).toBeNull();
+    await act(async () => renderToolbar());
+    expect(document.querySelector('.g-action-tooltip')?.textContent).toBe('Copy');
+});
+
 function mountToolbar() {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     const container = document.body.appendChild(document.createElement('div'));
@@ -83,11 +97,11 @@ function mountToolbar() {
         {value: 'ts', content: 'TypeScript'},
     ];
     const mapping = {};
-    function renderToolbar() {
+    function renderToolbar(mobile = false) {
         const node = view.state.doc.nodeAt(0);
         assert(node);
         root.render(
-            <ThemeProvider>
+            <Provider mobile={mobile}>
                 <CodeBlockToolbar
                     node={node}
                     pos={0}
@@ -96,7 +110,7 @@ function mountToolbar() {
                     langItems={langItems}
                     rerenderTooltip={renderToolbar}
                 />
-            </ThemeProvider>,
+            </Provider>,
         );
     }
 

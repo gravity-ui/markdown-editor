@@ -2,7 +2,6 @@ import type {QAProps} from '@gravity-ui/uikit';
 
 import {ReactRendererComponent} from 'src/common/react-renderer';
 import {useRenderTime} from 'src/common/react-utils/hooks';
-import type {ToolbarDisplay} from 'src/common/toolbar/types';
 import {type ClassNameProps, cn} from 'src/common/utils/classname';
 import type {WToolbarData, WToolbarItemData} from 'src/wysiwyg/toolbars/types';
 
@@ -27,7 +26,6 @@ export type WysiwygEditorViewProps = ClassNameProps &
         toolbarClassName?: string;
         hiddenActionsConfig?: WToolbarItemData[];
         children?: React.ReactNode;
-        toolbarDisplay?: ToolbarDisplay;
     };
 
 export const WysiwygEditorView: React.FC<WysiwygEditorViewProps> = (props) => {
@@ -44,7 +42,6 @@ export const WysiwygEditorView: React.FC<WysiwygEditorViewProps> = (props) => {
         toolbarClassName,
         children,
         stickyToolbar = true,
-        toolbarDisplay,
     } = props;
 
     useRenderTime((time) => {
@@ -68,7 +65,6 @@ export const WysiwygEditorView: React.FC<WysiwygEditorViewProps> = (props) => {
                     hiddenActionsConfig={hiddenActionsConfig}
                     settingsVisible={settingsVisible}
                     className={b('toolbar', [toolbarClassName])}
-                    toolbarDisplay={toolbarDisplay}
                 >
                     {children}
                 </ToolbarView>
