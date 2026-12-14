@@ -24,8 +24,6 @@ Reference HTML shows the structure and meaning of the Markdown. The section _Abo
 
 Each example has an anchor, such as `#example-1`. In examples, `→` denotes a tab.
 
-When a specification covers saving, the tables in _Writing Markdown_ give the expected Markdown.
-
 ## Writing a specification
 
 Write each rule so that a reader can determine the result from the specification alone. If an implementation disagrees with a rule, report the difference separately.
