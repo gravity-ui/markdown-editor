@@ -1,4 +1,4 @@
-import {Heading1, Heading2, Heading3, Heading4, Heading5, Heading6} from '@gravity-ui/icons';
+import {Heading1, Heading2, Heading3, Heading4, Heading5, Heading6, Text} from '@gravity-ui/icons';
 import {
     type BaseTooltipPlugin,
     Toolbar,
@@ -62,8 +62,8 @@ export function BannerTitleToolbar({view, actions, node, pos}: BannerTitleToolba
     };
     const sizes = bannerTitleSizes.map<WToolbarItemData>((headingSize) => ({
         id: `banner-title-size-${headingSize}`,
-        icon: {data: headingIcons[headingSize - 1]},
-        title: i18n('heading-size', {size: headingSize}),
+        icon: {data: headingSize === 'text' ? Text : headingIcons[headingSize - 1]},
+        title: headingSize === 'text' ? i18n('text') : i18n('heading-size', {size: headingSize}),
         isActive: () => headingSize === size,
         isEnable: () => true,
         exec: () => setTitleAttr('size', headingSize),
