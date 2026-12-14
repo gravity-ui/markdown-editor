@@ -37,6 +37,7 @@ import {bannerNodeType} from './BannerSpecs';
 import {bannerButtonStyles} from './const';
 import {type BannerPart, type FoundNode, type FoundParts, buttonSwitches, findParts} from './parts';
 import {wasBannerSelected} from './plugins/BannerSelectionPlugin';
+import {type BannerSession, editBannerSession} from './plugins/bannerSessionPlugin';
 
 function bannerAt(state: EditorState, pos: number) {
     const node = state.doc.nodeAt(pos);
@@ -153,18 +154,15 @@ function keepBannerSelected(tr: Transaction, banner: Node, pos: number) {
 
 /**
  * Edits the children of the banner at `pos` as one undo step; the banner stays selected.
- * Without `dispatch` the edit gets a copy of the session.
  */
 const bannerCommand =
-    (pos: number, session: BannerSession, edit: BannerEdit): Command =>
+    (pos: number, edit: BannerEdit): Command =>
     (state, dispatch) => {
         const banner = bannerAt(state, pos);
         if (!banner) return false;
         const tr = state.tr;
-        const kept = dispatch
-            ? session
-            : {removed: new Map(session.removed), buttons: [...session.buttons]};
-        if (!edit({tr, banner, parts: findParts(banner, pos), session: kept})) return false;
+        const session = editBannerSession(state, tr, pos);
+        if (!edit({tr, banner, parts: findParts(banner, pos), session})) return false;
         keepBannerSelected(tr, banner, pos);
         dispatch?.(closeHistory(tr));
         return true;
@@ -228,26 +226,8 @@ function partPos(banner: Node, pos: number, parts: FoundParts, part: BannerPart)
 export const isSpace = (node: Node | null | undefined): node is Node =>
     Boolean(node?.isText && !node.text?.trim());
 
-/**
- * What the settings keep for one banner during the session. `removed` holds the parts and the
- * buttons turned off, a button under the index of its switch and the image that center alignment
- * turned off under `centered`; an entry stays after a restore, so the part also comes back after
- * an undo of the restore. `buttons` holds the switch of each button in the banner.
- */
-export type BannerSession = {
-    removed: Map<BannerPart | 'centered' | number, readonly Node[]>;
-    buttons: number[];
-};
-
-export const createBannerSession = (): BannerSession => ({removed: new Map(), buttons: []});
-
-export const toggleBannerPart = (
-    pos: number,
-    part: BannerPart,
-    enabled: boolean,
-    session: BannerSession,
-): Command =>
-    bannerCommand(pos, session, ({tr, banner, parts, session: {removed}}) => {
+export const toggleBannerPart = (pos: number, part: BannerPart, enabled: boolean): Command =>
+    bannerCommand(pos, ({tr, banner, parts, session: {removed}}) => {
         const found = parts[part];
         if (found.length > 0 === enabled) return false;
         if (!enabled) {
@@ -299,18 +279,16 @@ function alignBannerImage(
 }
 
 export const setBannerLayout =
-    <K extends keyof BannerLayout>(
-        pos: number,
-        name: K,
-        value: BannerLayout[K],
-        session: BannerSession,
-    ): Command =>
+    <K extends keyof BannerLayout>(pos: number, name: K, value: BannerLayout[K]): Command =>
     (state, dispatch) => {
         const node = bannerAt(state, pos);
         if (!node) return false;
         if (dispatch && node.attrs[name] !== value) {
             const tr = state.tr.setNodeAttribute(pos, name, value);
-            if (name === 'halign') alignBannerImage(tr, node, pos, value === 'center', session);
+            if (name === 'halign') {
+                const session = editBannerSession(state, tr, pos);
+                alignBannerImage(tr, node, pos, value === 'center', session);
+            }
             dispatch(closeHistory(tr));
         }
         return true;
@@ -321,13 +299,8 @@ export const setBannerLayout =
  * goes between the buttons of the switches around it, or to new actions after the text;
  * actions left without buttons are removed.
  */
-export const toggleBannerButton = (
-    pos: number,
-    index: number,
-    enabled: boolean,
-    session: BannerSession,
-): Command =>
-    bannerCommand(pos, session, ({tr, banner, parts: {actions, buttons, image}, session: kept}) => {
+export const toggleBannerButton = (pos: number, index: number, enabled: boolean): Command =>
+    bannerCommand(pos, ({tr, banner, parts: {actions, buttons, image}, session: kept}) => {
         const {schema} = tr.doc.type;
         const switches = buttonSwitches(buttons.length, kept.buttons);
         const at = switches.indexOf(index);
