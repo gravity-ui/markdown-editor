@@ -14,6 +14,24 @@ Where this file says nothing, copy the closest existing example in the repositor
 - Keep subscription setup and cleanup in the same lifecycle owner. Update state before emitting events that report its change; account for listeners that change it again.
 - Implement library features, including accessibility support, in the library. Demo code configures and demonstrates them.
 
+## Layers
+
+The editor code has layers, from the bottom up:
+
+1. ProseMirror and its re-exports in `pm/`.
+2. Core in `core/`: the extension builder, the action registry, Markdown parsing and serialization.
+3. Schema in `<Block>Specs/`: the `content` and `marks` of each node, the parser and the serializer.
+4. Editing: commands, input rules, keymaps and plugins.
+5. Actions added with `addAction()`: `isEnable`, `isActive` and `run`.
+6. Interface: `toolbar/`, the command menu, selection tooltips, the extension sets in `presets/` and the editor in `bundle/`.
+
+`utils/` serves every layer and imports none of them.
+
+- A layer knows only the layers below it. A schema spec has no fields for actions, toolbars or menus. An action that is disabled where its node or mark does not fit reads the schema in its `isEnable`; the schema stays unchanged.
+- What a block accepts is the `content` and `marks` of its spec.
+- An input rule applies only where the schema allows its resulting node or mark at the cursor.
+- Add a ProseMirror plugin only when the schema, a command, an action or an input rule cannot do the job. A reviewer asks the pull request author which of these levels was tried.
+
 ## Testing
 
 **Always run visual (Playwright) tests in Docker. Never run them locally.** Their setup, commands and screenshot rules are in [`demo/AGENTS.md`](demo/AGENTS.md); read it before writing or running a visual test.
