@@ -4,10 +4,10 @@ import {pType} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {bannerActionsTokenName, bannerImageTokenName} from '@gravity-ui/markdown-plugin-banner';
 
 import {bannerNodeType} from '../../BannerSpecs';
-import {isSpace} from '../../commands';
 
 const isBlankLine = (node: Node) =>
-    node.type === pType(node.type.schema) && node.children.every(isSpace);
+    node.type === pType(node.type.schema) &&
+    node.children.every((child) => child.isText && !child.text?.trim());
 
 /**
  * A line of the banner without text and actions without buttons, such as after
