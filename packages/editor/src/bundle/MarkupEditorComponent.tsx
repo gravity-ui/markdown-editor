@@ -2,7 +2,10 @@ import {useEffect, useLayoutEffect, useRef} from 'react';
 
 import type {QAProps} from '@gravity-ui/uikit';
 
+import {getPhrases, i18n} from 'src/i18n/codemirror';
+
 import {setContenteditableAttributes} from '../markup/codemirror/input-attributes';
+import {setCodeMirrorPhrases} from '../markup/codemirror/phrases';
 
 import type {EditorInt} from './Editor';
 import type {MarkupContenteditableAttributes} from './types';
@@ -26,6 +29,11 @@ export const MarkupEditorComponent: React.FC<MarkupEditorComponentProps> =
     }) {
         const ref = useRef<HTMLDivElement>(null);
         const view = editor.markupEditor.cm;
+        const {t} = i18n.useTranslation();
+
+        useLayoutEffect(() => {
+            setCodeMirrorPhrases(view, getPhrases(t));
+        }, [view, t]);
 
         useLayoutEffect(() => {
             setContenteditableAttributes(view, contenteditableAttributes);

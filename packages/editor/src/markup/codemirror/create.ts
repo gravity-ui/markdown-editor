@@ -60,6 +60,7 @@ import {MarkdownConverter} from './html-to-markdown/converters';
 import {inputAttributesCompartment} from './input-attributes';
 import {LoggerFacet} from './logger-facet';
 import {PairingCharactersExtension} from './pairing-chars';
+import {codeMirrorPhrases} from './phrases';
 import {ReactRendererFacet} from './react-facet';
 import {SearchPanelPlugin} from './search-plugin/plugin';
 import {smartReindent} from './smart-reindent';
@@ -366,6 +367,8 @@ export function createCodemirror(params: CreateCodemirrorParams) {
     if (extraExtensions) {
         extensions.push(...extraExtensions);
     }
+
+    extensions.push(codeMirrorPhrases());
 
     return new EditorView({
         doc,
