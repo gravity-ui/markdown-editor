@@ -21,7 +21,7 @@ Check the existing specifications for shared rules. Define common syntax once, i
 
 Link to the shared rule with `[term](./spec-name.md#section)`. On the extension page, define required parts, meanings, defaults and exceptions. When splitting a page, move examples with their rules and check links in both directions.
 
-If a shared parser accepts a part that the extension ignores, omit it from the extension’s rules, examples and saving tables unless the language explicitly requires that behavior. Keep rules that protect adjacent text or links when saving.
+Omit parts of the shared syntax that the extension ignores unless the language explicitly requires them. If a delimiter changes where the construct ends, show the effect on adjacent text or links in the reference HTML. Cover any escaping needed on saving in *Writing Markdown*.
 
 ## Write the page
 
@@ -30,13 +30,15 @@ Write `docs/spec-<name>.md` in plain English and the present tense. Start with `
 - **Introduction.** In *What is …?*, define the construct and show a complete use in a Markdown code block. In *About this document*, explain that numbered examples pair Markdown with reference HTML and serve as conformance tests. State which details must match and which may vary. Explain any special notation without referring to column positions. [CommonMark §1.3](https://spec.commonmark.org/0.31.2/#about-this-document)
 - **Preliminaries.** Define shared terms here and local terms at first use. Bold each term where defined. Link to its section when a later rule depends on it.
 - **Constructs.** Describe the whole before its parts. State each rule beside the examples that illustrate it. Explain surprising results.
-- **Writing Markdown.** When saving is in scope, define the written form. Pair values or original Markdown with the required Markdown in a table. In *About this document*, link to these tables and say what they specify.
+- **Writing Markdown.** If saving is in scope, give it a separate final chapter and link to it from *About this document*. Use a two-column table. Pair the complete source (*Markdown read*) with the exact result of saving it (*Markdown written*). If Markdown cannot express the starting state, describe the rule in prose.
 
 ## Choose examples
 
-Start with a simple base case. State what each variant tests and change only that part of the input. Keep names, values, spacing and surrounding text fixed unless the rule concerns them.
+Illustrate each parsing rule with numbered examples. Show the complete Markdown input and the expected HTML as literal code. Include any surrounding text and definitions needed to reproduce the result. Use literal code in saving tables too. Omit visual previews, color swatches and descriptions of editor state from examples and tables.
 
-[CommonMark example 527](https://spec.commonmark.org/0.31.2/#example-527) shows a reference link. [Example 542](https://spec.commonmark.org/0.31.2/#example-542) adds just one space between the two pairs of brackets.
+Start with a simple case. Change one condition at a time and explain the effect. Keep unrelated names, values, spacing and surrounding text fixed.
+
+In [CommonMark example 483](https://spec.commonmark.org/0.31.2/#example-483), `[link](/uri)` forms a link. In [example 511](https://spec.commonmark.org/0.31.2/#example-511), one space makes `[link] (/uri)` literal text.
 
 Group parallel cases that illustrate one rule. Combine rules only to show how they interact. Apply the same principle to table rows.
 
@@ -64,6 +66,6 @@ Here the first tab indents the code block and the second remains in its contents
 
 1. Compare each variant with its base case. Undo unrelated changes and split independent tests. Check that each result, including any fallback, follows from the written rules alone.
 2. Restore `→` to U+0009 and parse each example as a complete document. Render the result as reference HTML, using a test renderer if the display markup differs. Preserve all distinctions required by the rules. Replace tabs with `→` and compare the reference HTML exactly, including whitespace and escapes.
-3. Save and reopen the complete document. Compare the required Markdown exactly. Check structure, text and attributes, allowing only the specified normalization. Test adjacent constructs with and without any definition that could change where one ends and the next begins.
+3. When saving is in scope, parse the source in each row, save the document and compare the Markdown exactly. Reopen it and check structure, text and attributes, allowing only the specified normalization. Test adjacent constructs with and without definitions that affect their boundaries.
 4. Report discrepancies separately with the input, expected result and actual result. Keep reproduction details such as versions, options and plugin order in that report.
 5. Run `pnpm run ci:docs:build`. Check the Markdown and HTML in each example, the tables and the internal links in `dist/docs/spec/<title-slug>.html`. The title `Spec / Page Constructor` gives `spec/page-constructor.html`.
