@@ -50,8 +50,14 @@ const waitForCursorAt = (page: Page, edge: 'start' | 'end') =>
         )
         .toBe(true);
 
-const ONE_PIXEL_PNG =
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
+const onePixelPng = {
+    name: 'team.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
+        'base64',
+    ),
+};
 
 const panelOffsets = `:root {
     --g-md-banner-settings-top-offset: 52px;
@@ -256,11 +262,7 @@ Read the **guide** and open the [portal](/portal).
         await page.mouse.move(0, 0);
         await expectScreenshot({nameSuffix: 'upload'});
 
-        await banner.imagePopup.locator('input[type="file"]').setInputFiles({
-            name: 'team.png',
-            mimeType: 'image/png',
-            buffer: Buffer.from(ONE_PIXEL_PNG, 'base64'),
-        });
+        await banner.imagePopup.locator('input[type="file"]').setInputFiles(onePixelPng);
         await expect(banner.images).toHaveAttribute('src', /^blob:/, {timeout: 10_000});
         await expect(banner.imagePopup).toBeHidden();
         await expect(page.getByText('::banner-image[Abstract illustration](blob:')).toBeVisible();
@@ -702,6 +704,29 @@ Read the **guide** and open the [portal](/portal).
             await expect(page.locator('.ProseMirror > .g-md-gapcursor')).toBeVisible();
         });
     }
+
+    test('should upload and replace a background image without nested tabs @wysiwyg', async ({
+        mount,
+        editor,
+        banner,
+    }) => {
+        await mount(<BannerStories.Banner width={660} initial={emptyBanner} />);
+        await editor.focus();
+        await editor.press('ControlOrMeta+Home');
+        await banner.openSettings();
+        await banner.background.click();
+        await banner.backgroundTab('Image').click();
+
+        const popup = banner.backgroundPopup;
+        const upload = popup.getByRole('button', {name: 'Upload', exact: true});
+        await expect(popup.getByRole('tablist')).toHaveCount(1);
+        await expect(popup.getByRole('button', {name: 'Cancel'})).toBeHidden();
+        await expect(popup.getByText('JPEG, GIF or PNG, up to 2 MB')).toBeVisible();
+        await expect(upload).toBeVisible();
+        await popup.locator('input[type="file"]').setInputFiles(onePixelPng);
+        await popup.getByRole('button', {name: 'Replace file'}).click();
+        await expect(upload).toBeFocused();
+    });
 
     test('should select a background fill with arrow keys @wysiwyg', async ({
         mount,

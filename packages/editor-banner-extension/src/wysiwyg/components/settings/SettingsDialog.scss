@@ -89,6 +89,13 @@ $preview-size: 16px;
         grid-template-columns: minmax(0, 1fr) minmax(0, $popup-field-width);
     }
 
+    &__popup &__image-form {
+        > [role='tablist'],
+        .g-md-form-footer > .g-button_view_flat-secondary {
+            display: none;
+        }
+    }
+
     &__image-form {
         padding: 0;
 
