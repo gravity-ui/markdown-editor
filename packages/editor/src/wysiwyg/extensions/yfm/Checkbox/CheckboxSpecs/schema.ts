@@ -9,7 +9,6 @@ import {getCheckboxContent} from './dom';
 const DEFAULT_LABEL_PLACEHOLDER = 'Checkbox';
 
 export type GetSchemaSpecsOptions = {
-    multiline?: boolean;
     /**
      * @deprecated use placeholder option in BehaviorPreset instead.
      */
@@ -28,7 +27,7 @@ export const getSchemaSpecs = (
         attrs: {
             [CheckboxAttr.Class]: {default: 'checkbox'},
             [CheckboxAttr.Line]: {default: null},
-            ...(opts?.multiline ? {[CheckboxAttr.Tight]: {default: null}} : undefined),
+            [CheckboxAttr.Tight]: {default: null},
         },
         parseDOM: [
             {tag: 'div.checkbox', priority: 100, getContent: getCheckboxContent},
@@ -91,7 +90,7 @@ export const getSchemaSpecs = (
         selectable: false,
         allowSelection: false,
         disableGapCursor: true,
-        canContainBreaks: Boolean(opts?.multiline),
+        canContainBreaks: true,
         complex: 'leaf',
     },
 });
