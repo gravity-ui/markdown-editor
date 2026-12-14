@@ -8,8 +8,6 @@ import {keymapPlugin} from './plugin';
 import {fixPastePlugin} from './plugins/fix-paste';
 import {checkboxInputType, checkboxType} from './utils';
 
-import './index.scss';
-
 const checkboxAction = 'addCheckbox';
 
 export {

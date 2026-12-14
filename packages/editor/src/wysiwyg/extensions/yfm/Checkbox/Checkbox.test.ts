@@ -1,8 +1,9 @@
 import {DOMParser, DOMSerializer} from 'prosemirror-model';
-import {TextSelection} from 'prosemirror-state';
+import {EditorState, TextSelection} from 'prosemirror-state';
 import {builders} from 'prosemirror-test-builder';
+import {EditorView} from 'prosemirror-view';
 import dd from 'ts-dedent';
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, onTestFinished} from 'vitest';
 
 import {ExtensionsManager} from '#core';
 import {BaseNode, BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
@@ -13,6 +14,7 @@ import {
     boldMarkName,
 } from 'src/wysiwyg/extensions/markdown/specs';
 
+import {dispatchPasteEvent} from '../../../../../tests/dispatch-event';
 import {parseDOM} from '../../../../../tests/parse-dom';
 import {createMarkupChecker} from '../../../../../tests/sameMarkup';
 
@@ -28,6 +30,7 @@ const {
         builder
             .use(BaseSchemaSpecs, {})
             .use(BoldSpecs)
+            .use(BreaksSpecs, {})
             .use(CheckboxSpecs, {checkboxLabelPlaceholder: 'checkbox-placeholder'}),
 }).buildDeps();
 
@@ -130,17 +133,61 @@ describe('Checkbox extension', () => {
         );
     });
 
-    it('should parse dom with checkbox', () => {
+    it('should preserve formatting and line breaks when pasting a checkbox from Transform', () => {
         parseDOM(
             schema,
             `
 <meta charset='utf-8'>
 <div class="checkbox">
 <input type="checkbox" id="checkbox1" disabled="" checked="true">
-<label for="checkbox1">два</label>
+<label for="checkbox1"><strong>one</strong><br />
+two</label>
 </div>`,
-            doc(checkbox(cbInput({[CheckboxAttr.Checked]: 'true'}), cbLabel('два'))),
+            doc(
+                checkbox(
+                    cbInput({checked: 'true'}),
+                    cbLabel(
+                        b({'data-markup': null}, 'one'),
+                        schema.nodes[BreakNodeName.HardBreak].create(),
+                        'two',
+                    ),
+                ),
+            ),
             [fixPastePlugin()],
+        );
+    });
+
+    it.each([
+        ['a wrapping label', '<label><input type="checkbox" checked><b>done</b></label>'],
+        ['the editor DOM', '<input type="checkbox" checked><span><b>done</b></span>'],
+    ])('should paste a formatted checkbox from %s', (_, html) => {
+        parseDOM(
+            schema,
+            `<div class="checkbox">${html}</div>`,
+            doc(checkbox(cbInput({checked: 'true'}), cbLabel(b('done')))),
+            [fixPastePlugin()],
+        );
+    });
+
+    it('should paste a checkbox without a wrapper inside another checkbox label', () => {
+        const source = doc(checkbox(cbInput(), cbLabel('a<cursor>b')));
+        const selection = TextSelection.create(source, source.tag.cursor);
+        const view = new EditorView(null, {
+            state: EditorState.create({doc: source, selection}),
+            plugins: [fixPastePlugin()],
+        });
+        onTestFinished(() => view.destroy());
+
+        dispatchPasteEvent(view, {
+            'text/html': '<input type="checkbox" checked><label><b>done</b></label>',
+        });
+
+        expect(view.state.doc).toMatchNode(
+            doc(
+                checkbox(cbInput(), cbLabel('a')),
+                checkbox(cbInput({checked: 'true'}), cbLabel(b('done'))),
+                checkbox(cbInput(), cbLabel('b')),
+            ),
         );
     });
 
