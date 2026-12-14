@@ -79,10 +79,10 @@ Inline titles and destinations in the opening directive are not supported and re
 
 | Attribute | Values                                                               | Default |
 | --------- | -------------------------------------------------------------------- | ------- |
-| `size`    | `1`–`6`: the typography of the headings `h1`–`h6`                    | `2`     |
+| `size`    | `text` for a paragraph or `1`–`6` for a heading                        | `2`     |
 | `color`   | `auto`, `gray`, `yellow`, `orange`, `red`, `green`, `blue`, `violet` | `auto`  |
 
-The title renders as `h1`–`h6` according to `size`. It stays out of the Diplodoc table of contents.
+The title stays out of the Diplodoc table of contents.
 
 The title contains plain text. Use `\[` and `\]` for literal brackets. Empty titles are hidden. Unsupported values use the defaults.
 
@@ -113,6 +113,8 @@ The description keeps paragraphs and headings; other blocks move after the banne
 
 :::
 ```
+
+The first image stays in the banner. Extra images follow it.
 
 A missing or rejected `src` leaves an empty image frame. Provide `alt` text for an informative image. Leave it empty for a decorative image. The quoted tooltip is optional. Existing `::banner-image{src="…" alt="…" title="…"}` directives are also supported.
 

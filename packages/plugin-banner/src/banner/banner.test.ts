@@ -60,9 +60,10 @@ describe('Banner title Markdown', () => {
 
     it.each([
         ['', 'h2'],
+        ['{size="text"}', 'p'],
         ['{size="3"}', 'h3'],
         ['{size="7"}', 'h2'],
-    ])('should pick the heading tag for the attributes %s', (attrs, tag) => {
+    ])('should pick the title tag for the attributes %s', (attrs, tag) => {
         expect(md.parse(`::banner-title[Title]${attrs}`, {})[0].tag).toBe(tag);
     });
 
@@ -163,6 +164,12 @@ describe('Banner content Markdown', () => {
 });
 
 describe('Banner image Markdown', () => {
+    it('should keep one image per banner and preserve extra images after it', () => {
+        const source = ':::banner\n::banner-image[](/a)\n::banner-image[](/b)\n:::';
+        const tokens = md.parse(source, {}).map((token) => token.attrGet('src') ?? token.type);
+        expect(tokens).toEqual([bannerOpen, '/a', bannerClose, '/b']);
+    });
+
     it.each([
         [scriptUrl, null],
         ['data:text/html;base64,PHNjcmlwdD4=', null],
