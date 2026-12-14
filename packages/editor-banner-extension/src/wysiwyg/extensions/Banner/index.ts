@@ -20,6 +20,7 @@ import {
 } from './plugins/BannerTooltipPlugin';
 import {bannerContentPlugin} from './plugins/bannerContentPlugin';
 import {bannerInputPlugin} from './plugins/bannerInputPlugin';
+import {bannerSessionPlugin} from './plugins/bannerSessionPlugin';
 
 import '@gravity-ui/markdown-plugin-banner/styles.css';
 
@@ -49,6 +50,7 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
         .addPlugin(nodeUploadPlugin)
         .addPlugin(bannerLinePlugin)
         .addPlugin(bannerSelectionPlugin)
+        .addPlugin(bannerSessionPlugin)
         .addPlugin(bannerImageWindow.plugin)
         .addPlugin(bannerContentPlugin)
         .addPlugin(bannerInputPlugin, builder.Priority.Highest)

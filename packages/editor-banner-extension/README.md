@@ -46,7 +46,7 @@ Opening the panel focuses the height select; Escape or the close button closes i
 Each height or width change is a separate undo step.
 The switches of the panel turn the title, the description, the buttons, and the image on and off; each switch is one undo step.
 Each button switch turns its own button on and off, and the other buttons stay in place; without the `Button` extension the button switches are disabled.
-A part or a button turned off and on again comes back unchanged until the block is rendered again; after an undo or another change of the number of buttons, the switches match the buttons in order.
+The editor remembers hidden parts and buttons until the banner is removed or the document is reloaded. When undo or a manual edit changes the button count, the switches follow the new order.
 The Background field of the panel opens the Background popup with the Fill and Image tabs and the Reset button.
 When an image is set, the Blur background checkbox appears below the Background field in the settings panel.
 Choosing a color removes `bg-image`, `bg-theme`, and `bg-image-blur`; setting an image keeps the color; Reset and the clear button of the field remove all `bg-*` attributes.
