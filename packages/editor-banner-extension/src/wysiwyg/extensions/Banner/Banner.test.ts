@@ -215,18 +215,25 @@ describe('Banner extension', () => {
         },
     );
 
-    it('should move a pasted paragraph into the description', () => {
+    it('should keep only toolbar formats in a paragraph moved into the description', () => {
         const editor = createNodeView(':::banner\n:::banner-content\nText\n:::\n:::', (builder) =>
-            builder.use(ListsSpecs),
+            builder.use(ListsSpecs).use(ImageSpecs).use(BoldSpecs).use(SuperscriptSpecs),
         );
         editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 5)));
         editor.pasteHTML(
-            '<p>x</p><ul><li>b</li></ul><p>y</p>',
+            '<p>x</p><ul><li>b</li></ul><p><strong>y</strong><img src="/x"><sup>z</sup></p>',
             new Event('paste') as ClipboardEvent,
         );
         expect(editor.state.doc.toString()).toBe(
-            'doc(banner(g_md_banner_content(paragraph("Tex"), paragraph("yxt"))), bullet_list(list_item(paragraph("b"))))',
+            'doc(banner(g_md_banner_content(paragraph("Tex"), paragraph(strong("y"), "zxt"))), bullet_list(list_item(paragraph("b"))), paragraph(image))',
         );
+    });
+
+    it('should leave an image outside a banner in place', () => {
+        const editor = createNodeView('Intro\n\n:::banner-content\nHello\n:::', ImageSpecs);
+        const image = editor.state.schema.nodes.image.create({src: '/x'});
+        editor.dispatch(editor.state.tr.insert(10, image));
+        expect(editor.state.doc.firstChild?.textContent).toBe('Intro');
     });
 
     it('should leave unchanged blocks of the banner', () => {
