@@ -19,6 +19,7 @@ export function FilesGallery({
     getDownloadUrl,
     getCopyUrl,
     onLinkCopied,
+    onOpenChange,
     transformItem,
     resolveCustomItem,
 }: FilesGalleryProps) {
@@ -68,7 +69,7 @@ export function FilesGallery({
                 if (!gallery) return;
 
                 event.preventDefault();
-                openGallery(gallery.items, gallery.initialIndex);
+                openGallery(gallery.items, gallery.initialIndex, {onOpenChange});
             }
 
             root.addEventListener('click', handleClick, {signal});
@@ -89,6 +90,7 @@ export function FilesGallery({
             resolveCustomItem,
             openGallery,
             onLinkCopied,
+            onOpenChange,
             t,
         ],
     );

@@ -12,7 +12,7 @@ Inserts a sample block.
 ### Import
 
 ```ts
-import {Sample} from '@gravity-ui/markdown-editor/extensions/markdown/Sample/index.js';
+import {Sample} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 ```
 
 ### Options
@@ -77,7 +77,7 @@ Defined in the editor: `sampleLocalPlugin`
 
 - `defaults?: object`
 - `marker?: string` — Text that opens a sample block.
-- Shared transform options: `MarkdownItPluginOpts` from `@diplodoc/transform/lib/typings`
+- Shared transform options: `MarkdownItPluginOpts` from `@diplodoc/transform/types`
 
 #### `alphaPlugin`
 

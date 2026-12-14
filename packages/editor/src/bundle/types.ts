@@ -2,15 +2,19 @@
 
 import type {ReactNode} from 'react';
 
+import type {Logger} from 'src/common/logger';
+import type {DirectiveSyntaxContext, DirectiveSyntaxOption} from 'src/common/utils/directive';
+import type {TabFocusMode} from 'src/common/utils/tab-focus-mode';
+import type {FileUploadHandler, ParseInsertedUrlAsImage} from 'src/common/utils/upload';
+import type {CreateCodemirrorParams, YfmLangOptions} from 'src/markup/codemirror';
+import type {
+    EscapeConfig,
+    ExtensionWithOptions,
+    WysiwygContenteditableAttributes,
+} from 'src/wysiwyg/core';
+
 import type {MarkupString} from '../common';
-import type {EscapeConfig, Extension, WysiwygContenteditableAttributes} from '../core';
-import type {Logger2} from '../logger';
-import type {CreateCodemirrorParams, YfmLangOptions} from '../markup';
 import type {MarkupContenteditableAttributes} from '../markup/codemirror/input-attributes';
-import type {FileUploadHandler} from '../utils';
-import type {DirectiveSyntaxContext, DirectiveSyntaxOption} from '../utils/directive';
-import type {TabFocusMode} from '../utils/tab-focus-mode';
-import type {ParseInsertedUrlAsImage} from '../utils/upload';
 
 import type {ChangeEditorModeOptions} from './editor-public-types';
 import type {
@@ -19,7 +23,7 @@ import type {
     MarkdownEditorSplitMode,
     WysiwygPlaceholderOptions,
 } from './preset-base-types';
-import type {ExtensionsOptions as WysiwygPresetExtensionsOptions} from './wysiwyg-preset';
+import type {ExtensionsOptions} from './wysiwyg-preset';
 
 export type {
     MarkdownEditorMode,
@@ -50,9 +54,17 @@ export type RenderPreviewParams = {
 export type RenderPreview = (params: RenderPreviewParams) => ReactNode;
 
 export type MarkdownEditorMdOptions = {
+    /** Parse raw HTML in Markdown. Defaults to false. */
     html?: boolean;
+    /** Prefer soft line breaks in WYSIWYG. Defaults to false (hard breaks). */
     breaks?: boolean;
+    /** Turn URLs in plain text into links. Defaults to false. */
     linkify?: boolean;
+    /** Recognize domains without a protocol, such as example.com, as links. Defaults to true. */
+    fuzzyLink?: boolean;
+    /** Include user information in automatic URLs, such as https://user@example.org. Defaults to true. */
+    urlAuth?: boolean;
+    /** Add top-level domains for automatic links. Defaults to the built-in list. */
     linkifyTlds?: string | string[];
 };
 
@@ -189,12 +201,10 @@ export type MarkdownEditorMarkupConfig = {
     searchPanel?: boolean;
 };
 
-// do not export this type
-type ExtensionsOptions<T extends object = {}> = Omit<
-    WysiwygPresetExtensionsOptions,
-    'reactRenderer' | 'tableCellSelection'
-> &
-    T;
+type WysiwygExtensionOptions = Omit<
+    ExtensionsOptions,
+    'mobile' | 'reactRenderer' | 'tableCellSelection'
+>;
 
 export type MarkdownEditorWysiwygConfig = {
     /**
@@ -202,18 +212,12 @@ export type MarkdownEditorWysiwygConfig = {
      * @default false
      */
     tableCellSelection?: boolean;
-    /** Additional extensions */
-    extensions?: Extension;
-    extensionOptions?: ExtensionsOptions;
+    /** Additional extensions. They receive the extension options and the editor's mobile mode. */
+    extensions?: ExtensionWithOptions<WysiwygExtensionOptions & {mobile: boolean}>;
+    /** Options for WYSIWYG extensions. */
+    extensionOptions?: WysiwygExtensionOptions;
     escapeConfig?: EscapeConfig;
     placeholderOptions?: WysiwygPlaceholderOptions;
-    // MAJOR: remove markdown-it-attrs
-    /**
-     * Disable the markdown-it-attrs plugin in the markup parser.
-     *
-     * Note: The use of the markdown-it-attrs plugin will be removed in the next major version.
-     */
-    disableMarkdownAttrs?: boolean;
     /**
      * Show search panel in the editor.
      * @default true
@@ -250,7 +254,5 @@ export type MarkdownEditorOptions = {
     markupConfig?: MarkdownEditorMarkupConfig;
     /** Options for wysiwyg mode */
     wysiwygConfig?: MarkdownEditorWysiwygConfig;
-    logger?: Logger2.ILogger;
-    /** Mobile view */
-    mobile?: boolean;
+    logger?: Logger.ILogger;
 };

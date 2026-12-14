@@ -1,15 +1,15 @@
+import {configure} from '@gravity-ui/uikit';
 import {type EditorState, Plugin} from 'prosemirror-state';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import {configure} from 'src/configure';
-import type {Extension} from 'src/core';
-import {Logger2} from 'src/logger';
-import {ReactRenderStorage} from 'src/modules/react-renderer';
-import {ZeroPreset} from 'src/presets/zero';
-import {Action, formatter} from 'src/shortcuts';
-import {DirectiveSyntaxContext} from 'src/utils/directive';
-import {EventEmitter} from 'src/utils/event-emitter';
-import {TabFocusModeState} from 'src/utils/tab-focus-mode';
+import {Logger} from 'src/common/logger';
+import {ReactRenderStorage} from 'src/common/react-renderer';
+import {Action, formatter} from 'src/common/shortcuts';
+import {DirectiveSyntaxContext} from 'src/common/utils/directive';
+import {EventEmitter} from 'src/common/utils/event-emitter';
+import {TabFocusModeState} from 'src/common/utils/tab-focus-mode';
+import type {Extension} from 'src/wysiwyg/core';
+import {ZeroPreset} from 'src/wysiwyg/presets/zero';
 
 import type {EditorEventMap} from '../shared/events';
 import {BundlePreset} from '../wysiwyg-preset';
@@ -31,7 +31,7 @@ describe('WysiwygCore: Tab focus mode attributes', () => {
         for (const core of cores) core.destroy();
         cores.clear();
         vi.restoreAllMocks();
-        configure({lang: undefined});
+        configure({lang: 'en'});
     });
 
     function createCore({
@@ -44,7 +44,7 @@ describe('WysiwygCore: Tab focus mode attributes', () => {
         const core = new WysiwygCore(
             {
                 preset: 'zero',
-                logger: new Logger2(),
+                logger: new Logger(),
                 renderStorage,
                 directiveSyntax,
                 tabFocusMode,

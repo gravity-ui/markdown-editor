@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
-import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
-import {deleteSelection} from '@gravity-ui/markdown-editor/pm/commands.js';
-import {history, undo} from '@gravity-ui/markdown-editor/pm/history.js';
-import {DOMParser, DOMSerializer, type Node} from '@gravity-ui/markdown-editor/pm/model.js';
-import {EditorState, NodeSelection, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
-import {type Decoration, DecorationSet, EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
+import {deleteSelection} from '@gravity-ui/markdown-editor/pm/commands';
+import {history, undo} from '@gravity-ui/markdown-editor/pm/history';
+import {DOMParser, DOMSerializer, type Node} from '@gravity-ui/markdown-editor/pm/model';
+import {EditorState, NodeSelection, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {type Decoration, DecorationSet, EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import {
     BaseSchemaSpecs,
     BlockquoteSpecs,
     LinkSpecs,
     ListsSpecs,
-} from '@gravity-ui/markdown-editor/specs';
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {bannerActionsTokenName} from '@gravity-ui/markdown-plugin-banner';
 import {describe, expect, it} from 'vitest';
 

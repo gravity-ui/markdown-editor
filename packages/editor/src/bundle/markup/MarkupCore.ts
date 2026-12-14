@@ -2,12 +2,12 @@ import {type Extension, Prec} from '@codemirror/state';
 import {type Command, EditorView, type KeyBinding, keymap} from '@codemirror/view';
 
 import type {MarkupString} from 'src/common';
+import {Action, formatter} from 'src/common/shortcuts';
+import type {TabFocusModeState} from 'src/common/utils/tab-focus-mode';
 import {i18n} from 'src/i18n/bundle';
-import {createCodemirror} from 'src/markup';
 import {getAutocompleteConfig} from 'src/markup/codemirror/autocomplete';
-import {Editor} from 'src/markup/editor';
-import {Action, formatter} from 'src/shortcuts';
-import type {TabFocusModeState} from 'src/utils/tab-focus-mode';
+import {createCodemirror} from 'src/markup/codemirror/create';
+import {MarkupEditor} from 'src/markup/editor';
 
 import {emojiDefs} from '../emoji';
 import type {ModeEvents} from '../shared/events';
@@ -18,8 +18,8 @@ import type {ModeCore} from '../shared/types';
 import type {MarkupCoreOptions} from './types';
 
 /** @internal */
-export class MarkupCore implements ModeCore<Editor> {
-    #editor?: Editor;
+export class MarkupCore implements ModeCore<MarkupEditor> {
+    #editor?: MarkupEditor;
     readonly #options: MarkupCoreOptions;
     readonly #events: ModeEvents;
     readonly #getInitialMarkup: () => MarkupString;
@@ -47,11 +47,11 @@ export class MarkupCore implements ModeCore<Editor> {
             options.preset === 'full' ? (options.config?.emoji?.defs ?? emojiDefs) : undefined;
     }
 
-    get editor(): Editor | undefined {
+    get editor(): MarkupEditor | undefined {
         return this.#editor;
     }
 
-    getEditor(): Editor {
+    getEditor(): MarkupEditor {
         if (!this.#editor) {
             const {
                 experimental = {},
@@ -70,7 +70,7 @@ export class MarkupCore implements ModeCore<Editor> {
             const enableNewImageSizeCalculation = Boolean(
                 experimental.enableNewImageSizeCalculation,
             );
-            this.#editor = new Editor(
+            this.#editor = new MarkupEditor(
                 createCodemirror({
                     doc: this.#getInitialMarkup(),
                     logger: logger.nested({mode: 'markup'}),

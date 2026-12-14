@@ -4,12 +4,7 @@ import {
     registerContainerDirective,
     registerLeafBlockDirective,
 } from '@diplodoc/directive';
-import type {PluginSimple} from 'markdown-it';
-import type Core from 'markdown-it/lib/parser_core';
-import type Renderer from 'markdown-it/lib/renderer';
-import type StateBlock from 'markdown-it/lib/rules_block/state_block';
-import type StateCore from 'markdown-it/lib/rules_core/state_core';
-import type Token from 'markdown-it/lib/token';
+import type {MarkdownIt, RendererRule, StateBlock, StateCore, Token} from 'markdown-it';
 
 import {parseButtons} from '../button/plugin';
 import {normalizeLinkUrl} from '../url';
@@ -64,12 +59,12 @@ const bannerImageHandler: LeafBlockDirectiveHandler = (state, params) => {
 };
 
 // A part without an image keeps its empty frame, as in the editor.
-const renderBannerImage: Renderer.RenderRule = (tokens, idx, options, _env, self) =>
+const renderBannerImage: RendererRule = (tokens, idx, options, _env, self) =>
     `<div class="${bannerImageFrameClassName}">${self.renderToken(tokens, idx, options)}</div>\n`;
 
 const hideEmpty =
-    (name: string): Core.RuleCore =>
-    ({tokens}) => {
+    (name: string) =>
+    ({tokens}: StateCore) => {
         tokens.forEach((token, idx) => {
             const close = tokens[idx + 1];
             if (token.type === `${name}_open` && close?.type === `${name}_close`) {
@@ -123,7 +118,7 @@ const paragraph = ({Token}: StateCore, children: Token[]) => {
 
 // The description keeps paragraphs and headings. Other blocks move after the banner, other inline
 // content moves to a paragraph after them, other formats leave their text.
-const keepContentText: Core.RuleCore = (state) => {
+const keepContentText = (state: StateCore) => {
     const tokens: Token[] = [];
     const blocks: Token[] = [];
     const inline: Token[] = [];
@@ -159,7 +154,7 @@ const keepContentText: Core.RuleCore = (state) => {
 
 // The horizontal alignment puts the text and the image side by side; a centered text leaves
 // no side for the image.
-const dropCenteredImage: Core.RuleCore = (state) => {
+const dropCenteredImage = (state: StateCore) => {
     const centered: boolean[] = [];
     state.tokens = state.tokens.filter((token) => {
         if (token.type === bannerOpenTokenName) {
@@ -171,7 +166,7 @@ const dropCenteredImage: Core.RuleCore = (state) => {
     });
 };
 
-export const bannerPlugin: PluginSimple = (md) => {
+export const bannerPlugin = (md: MarkdownIt) => {
     md.use(directiveParser());
     registerContainerDirective(md, {
         name: 'banner',

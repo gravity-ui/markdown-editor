@@ -3,19 +3,19 @@ import {memo, useCallback} from 'react';
 import {
     MarkdownEditorView,
     type RenderPreview,
+    type SettingItems,
     useMarkdownEditor,
 } from '@gravity-ui/markdown-editor';
-import type {SettingItems} from '@gravity-ui/markdown-editor/_/bundle/settings/index.js';
 
 import {PlaygroundLayout} from '../../../components/PlaygroundLayout';
 import {SplitModePreviewLazy} from '../../../components/SplitModePreviewLazy';
 
 type HideSomeSettingsDemoProps = {
-    settingsVisilbe: SettingItems[];
+    settings: SettingItems[];
 };
 
 export const HideSomeSettingsDemo = memo<HideSomeSettingsDemoProps>((props) => {
-    const {settingsVisilbe} = props;
+    const {settings} = props;
 
     const renderPreview = useCallback<RenderPreview>(
         ({getValue, md}) => (
@@ -23,6 +23,8 @@ export const HideSomeSettingsDemo = memo<HideSomeSettingsDemoProps>((props) => {
                 getValue={getValue}
                 allowHTML={md.html}
                 linkify={md.linkify}
+                fuzzyLink={md.fuzzyLink}
+                urlAuth={md.urlAuth}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
                 needToSanitizeHtml
@@ -46,7 +48,7 @@ export const HideSomeSettingsDemo = memo<HideSomeSettingsDemoProps>((props) => {
                 <MarkdownEditorView
                     autofocus
                     stickyToolbar
-                    settingsVisible={settingsVisilbe}
+                    settings={settings}
                     editor={editor}
                     className={className}
                 />

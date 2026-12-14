@@ -1,14 +1,17 @@
+import {useState} from 'react';
+
 import {Gear, TrashBin} from '@gravity-ui/icons';
+import type {FileUploadHandler} from '@gravity-ui/markdown-editor';
 import {
-    type FileUploadHandler,
     Toolbar,
     type ToolbarData,
     ToolbarDataType,
-    cn,
-} from '@gravity-ui/markdown-editor';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
-import type {Command} from '@gravity-ui/markdown-editor/pm/state.js';
-import type {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
+    type ToolbarEvents,
+} from '@gravity-ui/markdown-editor/common/toolbar';
+import {EventEmitter, cn} from '@gravity-ui/markdown-editor/common/utils';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import type {Command} from '@gravity-ui/markdown-editor/pm/state';
+import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {
     type LinkParser,
     bannerBackground,
@@ -70,6 +73,8 @@ export function BannerToolbar({
     imageTypes,
     maxImageSize,
 }: BannerToolbarProps) {
+    const [toolbarEvents] = useState(() => new EventEmitter<ToolbarEvents>());
+
     const run = (command: Command) => command(view.state, view.dispatch, view);
     const uploadImage = fileUploadHandler && imageUploader(fileUploadHandler, parser);
     const session = bannerSessionOf(block);
@@ -108,7 +113,7 @@ export function BannerToolbar({
                 id: 'banner-settings',
                 type: ToolbarDataType.ButtonPopup,
                 icon: {data: Gear},
-                title: i18n('settings'),
+                title: () => i18n('settings'),
                 isActive,
                 isEnable,
                 exec: () => {},
@@ -132,7 +137,6 @@ export function BannerToolbar({
                 type: ToolbarDataType.ReactComponent,
                 width: 28,
                 component: () => <ClipboardButton text={markup} />,
-                noRerenderOnUpdate: true,
             },
         ],
         [
@@ -141,7 +145,7 @@ export function BannerToolbar({
                 type: ToolbarDataType.SingleButton,
                 theme: 'danger',
                 icon: {data: TrashBin},
-                title: i18n('remove'),
+                title: () => i18n('remove'),
                 isActive,
                 isEnable,
                 exec: (editor) => removeBanner(pos)(editor.state, editor.dispatch),
@@ -149,17 +153,18 @@ export function BannerToolbar({
         ],
     ];
 
+    const setToolbar = (element: HTMLDivElement | null) => {
+        if (element) bannerToolbars.set(view, element);
+        else bannerToolbars.delete(view);
+    };
+    const focusEditor = () => view.focus();
+
     return (
-        <div
-            className={b()}
-            ref={(element) => {
-                if (element) bannerToolbars.set(view, element);
-                else bannerToolbars.delete(view);
-            }}
-        >
+        <div className={b()} ref={setToolbar}>
             <Toolbar
                 editor={view}
-                focus={() => view.focus()}
+                events={toolbarEvents}
+                focus={focusEditor}
                 qa="g-md-toolbar-banner"
                 data={data}
             />

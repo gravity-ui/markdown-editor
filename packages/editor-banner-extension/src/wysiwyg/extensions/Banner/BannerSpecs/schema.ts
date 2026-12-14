@@ -1,5 +1,5 @@
-import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
-import {BaseNode, headingNodeName} from '@gravity-ui/markdown-editor/specs';
+import type {ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {BaseNode, headingNodeName} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {
     bannerActionsClassName,
     bannerActionsTokenName,

@@ -5,18 +5,18 @@ import {EditorView} from 'prosemirror-view';
 import {describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
-import {BaseNode, BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {Table} from 'src/extensions/markdown/Table';
-import {setCellRightAlign} from 'src/extensions/markdown/Table/actions/cellAlign';
-import {TableAttrs, TableNode} from 'src/extensions/markdown/Table/const';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {YfmTableNode} from 'src/extensions/yfm/YfmTable/YfmTableSpecs/const';
-import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
+import {BaseNode, BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {Table} from 'src/wysiwyg/extensions/markdown/Table';
+import {setCellRightAlign} from 'src/wysiwyg/extensions/markdown/Table/actions/cellAlign';
+import {TableAttrs, TableNode} from 'src/wysiwyg/extensions/markdown/Table/const';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {YfmTableNode} from 'src/wysiwyg/extensions/yfm/YfmTable/YfmTableSpecs/const';
+import {getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection/geometry';
 import {
     TableCellSelection,
     clearSelectedCells,
     findTableCell,
-} from 'src/table-utils/cell-selection/selection';
+} from 'src/wysiwyg/utils/table/cell-selection/selection';
 
 const {schema, markupParser} = new ExtensionsManager({
     extensions: (builder) =>
@@ -87,7 +87,13 @@ describe('TableCellSelection with table extensions', () => {
     });
 
     it('should expand reverse selections to merged owners and preserve all cell attributes on clear', () => {
-        const attrs = {rowspan: '2', colspan: '2', 'data-bg': 'red', 'data-cell-align': 'center'};
+        const attrs = {
+            rowspan: '2',
+            colspan: '2',
+            'data-bg': 'red',
+            'data-halign': 'end',
+            'data-valign': 'bottom',
+        };
         const table = yfmTable(yfmRow(yfmCell('a', attrs), yfmCell('b')), yfmRow(yfmCell('c')));
         const doc = schema.node(BaseNode.Doc, null, table);
         const geometry = getTableGeometry(table)!;
@@ -105,7 +111,9 @@ describe('TableCellSelection with table extensions', () => {
         });
         expect(state.doc.textContent).toBe('');
         const selected = state.selection as TableCellSelection;
-        expect(selected.geometry.cellAt(0, 0)!.node.attrs).toEqual(attrs);
+        expect(selected.geometry.cellAt(0, 0)!.node.attrs).toEqual(
+            geometry.cellAt(0, 0)?.node.attrs,
+        );
         expect(selected.ranges).toHaveLength(3);
         expect(selected.$anchorCell.pos).toBeGreaterThan(selected.$headCell.pos);
         state.doc.check();

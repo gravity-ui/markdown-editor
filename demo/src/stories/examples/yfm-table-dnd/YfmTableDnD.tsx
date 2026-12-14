@@ -10,18 +10,15 @@ export type YfmTableDnDDemoProps = {
     mobile: boolean;
     dnd: boolean;
     headerRows: boolean;
-    cellBackground: boolean;
 };
 
 export const YfmTableDnDDemo = memo<YfmTableDnDDemoProps>(function YfmTableDnDDemo({
     mobile,
     dnd,
     headerRows,
-    cellBackground,
 }) {
     const editor = useMarkdownEditor(
         {
-            mobile,
             initial: {
                 mode: 'wysiwyg',
                 markup,
@@ -34,12 +31,11 @@ export const YfmTableDnDDemo = memo<YfmTableDnDDemoProps>(function YfmTableDnDDe
                     yfmTable: {
                         dnd,
                         headerRows,
-                        cellBackground,
                     },
                 },
             },
         },
-        [mobile, dnd, headerRows, cellBackground],
+        [mobile, dnd, headerRows],
     );
 
     return (
@@ -49,7 +45,7 @@ export const YfmTableDnDDemo = memo<YfmTableDnDDemoProps>(function YfmTableDnDDe
                 <MarkdownEditorView
                     autofocus
                     stickyToolbar
-                    settingsVisible
+                    settings
                     editor={editor}
                     className={className}
                 />

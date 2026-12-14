@@ -1,6 +1,6 @@
-import {pType} from '@gravity-ui/markdown-editor';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
-import {Plugin, Selection} from '@gravity-ui/markdown-editor/pm/state.js';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import {Plugin, Selection} from '@gravity-ui/markdown-editor/pm/state';
+import {pType} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {bannerActionsTokenName, bannerImageTokenName} from '@gravity-ui/markdown-plugin-banner';
 
 import {bannerNodeType} from '../../BannerSpecs';

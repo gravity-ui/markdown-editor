@@ -1,7 +1,9 @@
-import {ErrorLoggerBoundary, cn, getReactRendererFromState} from '@gravity-ui/markdown-editor';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
-import {NodeSelection} from '@gravity-ui/markdown-editor/pm/state.js';
-import type {Decoration, EditorView, NodeView} from '@gravity-ui/markdown-editor/pm/view.js';
+import {ErrorLoggerBoundary} from '@gravity-ui/markdown-editor/common/react-utils';
+import {cn} from '@gravity-ui/markdown-editor/common/utils';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import {NodeSelection} from '@gravity-ui/markdown-editor/pm/state';
+import type {Decoration, EditorView, NodeView} from '@gravity-ui/markdown-editor/pm/view';
+import {getReactRendererFromState} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {type LinkParser, buttonAttrs} from '@gravity-ui/markdown-plugin-banner';
 
 import type {NodeWindow} from '../../../plugins/NodeWindowPlugin';

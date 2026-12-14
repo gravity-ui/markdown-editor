@@ -1,6 +1,21 @@
 import type {ComponentProps, DependencyList, Ref} from 'react';
 
 import type * as Public from '../../src';
+import type {
+    ToolbarItem,
+    ToolbarItemMarkup,
+    ToolbarItemView,
+    ToolbarItemWysiwyg,
+} from '../../src/bundle/toolbars';
+import type {
+    ToolbarBaseProps,
+    ToolbarDataType,
+    ToolbarIconData,
+    ToolbarProps,
+} from '../../src/common/toolbar';
+import type {MToolbarColors} from '../../src/markup/toolbars/components/MToolbarColors';
+import type {MToolbarFilePopup} from '../../src/markup/toolbars/components/MToolbarFilePopup';
+import type {WToolbarTextSelect} from '../../src/wysiwyg/toolbars/components/WToolbarTextSelect';
 
 export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEditor) {
     const hook: (
@@ -10,6 +25,8 @@ export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEdit
     const editor: Public.MarkdownEditorInstance = hook({}, [1, 'dependency']);
     const props: Public.UseMarkdownEditorProps = {};
     hook(props);
+    // @ts-expect-error Mobile mode comes from the UIKit provider.
+    useEditor({mobile: true});
     // @ts-expect-error Options are required.
     useEditor();
     // @ts-expect-error Dependencies must be a list.
@@ -17,8 +34,13 @@ export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEdit
     return editor;
 }
 
-export function shouldKeepNestedOptions(logger: Public.Logger2.ILogger) {
-    const md: Public.MarkdownEditorMdOptions = {html: true, breaks: false, linkifyTlds: ['com']};
+export function shouldKeepNestedOptions(logger: Public.Logger.ILogger) {
+    const md: Public.MarkdownEditorMdOptions = {
+        html: true,
+        breaks: false,
+        fuzzyLink: false,
+        linkifyTlds: ['com'],
+    };
     const initial: Public.MarkdownEditorInitialOptions = {
         mode: 'markup',
         markup: '',
@@ -57,10 +79,23 @@ export function shouldKeepNestedOptions(logger: Public.Logger2.ILogger) {
         markupConfig,
         wysiwygConfig,
         logger,
-        mobile: false,
         preset: presets[0],
     };
     return options;
+}
+
+export function shouldPassTheEditorMobileModeToExtensions() {
+    const config: Public.MarkdownEditorWysiwygConfig = {
+        extensions: (_builder, options) => {
+            const mobile: boolean = options.mobile;
+            return mobile;
+        },
+        extensionOptions: {
+            // @ts-expect-error Mobile mode comes from the UIKit provider.
+            mobile: true,
+        },
+    };
+    return config;
 }
 
 export function shouldConfigureTableCellSelection() {
@@ -74,7 +109,7 @@ export function shouldConfigureTableCellSelection() {
 
 export function shouldKeepInstanceMethods(editor: Public.MarkdownEditorInstance) {
     const mode: 'markup' | 'wysiwyg' = editor.currentMode;
-    const logger: Public.Logger2.LogReceiver = editor.logger;
+    const logger: Public.Logger.LogReceiver = editor.logger;
     const getValue: () => string = editor.getValue;
     const focused: boolean = editor.hasFocus();
     const empty: boolean = editor.isEmpty();
@@ -123,11 +158,13 @@ export function shouldKeepEventPayloads(editor: Public.MarkdownEditorInstance) {
     editor.on('change-toolbar-visibility', ({visible}): boolean => visible);
     editor.on('change-split-mode-enabled', ({splitModeEnabled}): boolean => splitModeEnabled);
     editor.on('change-preview-visible', ({visible}): boolean => visible);
-    editor.on('toolbar-action', ({editorMode, id, attrs: _attrs}) => {
+    editor.on('toolbar-action', ({editorMode, id, attrs}) => {
         const mode: 'markup' | 'wysiwyg' = editorMode;
         const action: string = id;
-        const custom: typeof _attrs = {custom: {value: 1}};
-        return {mode, action, custom};
+        const custom: typeof attrs = {custom: {value: 1}};
+        // @ts-expect-error Check the attribute type before using it as a string.
+        const color: string | undefined = attrs?.color;
+        return {mode, action, custom, color};
     });
     // @ts-expect-error Change events carry null.
     editor.on('change', (_value: string) => {});
@@ -207,20 +244,19 @@ export function shouldKeepViewAndContextTypes(
         ref,
         qa: 'editor',
         className: 'custom-editor',
-        settingsVisible: ['mode', 'toolbar', 'split'],
+        settings: ['mode', 'toolbar', 'split'],
         autofocus: false,
         enableSubmitInPreview: true,
         hidePreviewAfterSubmit: false,
-        markupToolbarConfig: [],
-        wysiwygToolbarConfig: [],
-        markupHiddenActionsConfig: [],
-        wysiwygHiddenActionsConfig: [],
+        toolbarsPreset: {items: {}, orders: {}},
     };
     const provider: ComponentProps<typeof Public.MarkdownEditorProvider> = {value: editor};
     provider.value = null;
     const hook: () => Public.MarkdownEditorInstance | null = api.useMarkdownEditorContext;
     // @ts-expect-error stickyToolbar is required.
     const missingSticky: Public.MarkdownEditorViewProps = {editor};
+    // @ts-expect-error Use settings instead of settingsVisible.
+    props.settingsVisible = false;
     const invalidRef: ComponentProps<typeof Public.MarkdownEditorView> = {
         stickyToolbar: false,
         // @ts-expect-error The forwarded ref refers to a div.
@@ -229,8 +265,85 @@ export function shouldKeepViewAndContextTypes(
     return {props, provider, hook, missingSticky, invalidRef};
 }
 
-export function shouldKeepToolbarExportTypes(api: typeof Public) {
-    const markup: typeof Public.mBoldItemData = api.markupToolbarConfigs.mBoldItemData;
-    const wysiwyg: typeof Public.wBoldItemData = api.wysiwygToolbarConfigs.wBoldItemData;
-    return {markup, wysiwyg};
+export function shouldRejectLegacyToolbarConfigs(
+    editor: Public.MarkdownEditorInstance,
+    api: typeof Public,
+) {
+    const props: ComponentProps<typeof Public.MarkdownEditorView> = {
+        editor,
+        stickyToolbar: false,
+        // @ts-expect-error Toolbars are configured only through toolbarsPreset.
+        wysiwygToolbarConfig: [],
+    };
+    // @ts-expect-error The legacy toolbar configs are not exported.
+    const configs = api.wysiwygToolbarConfigs;
+    return {props, configs};
+}
+
+export function shouldDefaultToolbarItemsToSingleButtons(icon: ToolbarIconData) {
+    const item: ToolbarItem = {view: {icon, title: 'Save'}};
+    const button: ToolbarItem<'SingleButton'> = item;
+    return button;
+}
+
+export function shouldAcceptUnthemedToolbarViews(
+    types: typeof ToolbarDataType,
+    type: ToolbarDataType,
+    icon: ToolbarIconData,
+) {
+    const list: ToolbarItemView = {type: types.ListButton, title: 'List', icon};
+    const dynamic: ToolbarItemView = {type, title: 'Action', icon};
+    return {list, dynamic};
+}
+
+export function shouldLimitToolbarThemesToSupportedButtons(
+    types: typeof ToolbarDataType,
+    button: Pick<ToolbarItemView, 'title' | 'icon'>,
+) {
+    const preset: Public.ToolbarsPreset = {
+        items: {
+            single: {view: {...button, theme: 'danger'}},
+            popup: {view: {...button, type: types.ButtonPopup, theme: 'danger'}},
+            // @ts-expect-error List buttons do not render a theme.
+            list: {view: {...button, type: types.ListButton, theme: 'danger'}},
+        },
+        orders: {},
+    };
+    return preset;
+}
+
+export function shouldRejectToolbarControlsFromAnotherMode(
+    colors: typeof MToolbarColors,
+    file: typeof MToolbarFilePopup,
+    text: typeof WToolbarTextSelect,
+) {
+    // @ts-expect-error Markup controls need a CodeEditor.
+    const wysiwyg: ToolbarItemWysiwyg<'ReactComponent'>['component'] = colors;
+    // @ts-expect-error Markup popups need a CodeEditor.
+    const popup: ToolbarItemWysiwyg<'ButtonPopup'>['renderPopup'] = file;
+    // @ts-expect-error WYSIWYG controls need an ActionStorage.
+    const markup: ToolbarItemMarkup<'ReactComponent'>['component'] = text;
+    return {wysiwyg, popup, markup};
+}
+
+export function shouldConfigureToolbarActionsAtTheRoot<E>(
+    props: ToolbarProps<E>,
+    control: ToolbarBaseProps<E>,
+    key: keyof ToolbarBaseProps<E>,
+) {
+    const focus: () => void = props.focus;
+    const editor: E = control.editor;
+    const controlKey: 'editor' | 'className' | 'qa' = key;
+    const toolbar: ToolbarProps<E> = {
+        ...props,
+        display: 'scroll',
+        disableTooltip: true,
+        disablePreview: false,
+        disableHotkey: true,
+    };
+    props.onAction?.('colorify', {color: 'red'});
+
+    // @ts-expect-error The toolbar callback is onAction.
+    const onClick = props.onClick;
+    return {editor, focus, onClick, controlKey, toolbar};
 }

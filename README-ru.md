@@ -20,7 +20,7 @@ npm install @gravity-ui/markdown-editor
 
 ### Необходимые зависимости
 
-Для начала работы с пакетом в проекте необходимо предварительно установить следующие зависимости: `@diplodoc/transform`, `react`, `react-dom` и др. Подробную информацию можно найти в разделе `peerDependencies` файла `package.json`.
+Для начала работы с пакетом в проекте необходимо предварительно установить следующие зависимости: `@diplodoc/transform`, `@diplodoc/color-extension@^2.0.0`, `@diplodoc/notes-extension@^1.0.0`, `react`, `react-dom`, `@hello-pangea/dnd`, `@tanstack/react-virtual`, `react-virtualized-auto-sizer`, `react-window` и др. Подробную информацию можно найти в разделе `peerDependencies` файла `package.json`.
 
 ## Начало работы
 
@@ -71,18 +71,28 @@ function Editor({onSubmit}) {
 
 ### i18n
 
-Для настройки интернационализации используйте `configure`:
+Команды и плагины редактора используют язык приложения, заданный в UIKit. Этот же язык используется для подписей тулбара и поиска в slash-меню. Провайдер UIKit должен наследовать `lang` и `fallbackLang` или получать те же значения, что и `configure`.
 
-```typescript
-import {configure} from '@gravity-ui/markdown-editor';
+```ts
+import {configure} from '@gravity-ui/uikit';
 
-configure({
-  lang: 'ru',
-});
+configure({lang: 'ru', fallbackLang: 'en'});
 ```
 
-Обязательно сделайте вызов `configure()` из [UIKit](https://github.com/gravity-ui/uikit?tab=readme-ov-file#i18n) и других UI-библиотек.
+При регистрации словаря расширения используйте префикс редактора.
 
+```ts
+import {NAMESPACE} from '@gravity-ui/markdown-editor/common';
+import {addComponentKeysets} from '@gravity-ui/uikit/i18n';
+
+import en from './en.json';
+import ru from './ru.json';
+
+const KEYSET = `${NAMESPACE}diagram`;
+const t = addComponentKeysets({en, ru}, KEYSET);
+```
+
+В React-компонентах хук `useTranslation()` использует язык ближайшего провайдера.
 
 ### Участие в разработке
 

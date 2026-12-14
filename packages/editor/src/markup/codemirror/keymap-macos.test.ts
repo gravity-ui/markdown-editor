@@ -3,12 +3,11 @@ import {describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {MarkupCore} from 'src/bundle/markup/MarkupCore';
 import type {EditorEventMap} from 'src/bundle/shared/events';
-import {EventEmitter} from 'src/utils/event-emitter';
-
-import {Logger2} from '../../logger';
-import {ReactRenderStorage} from '../../modules/react-renderer';
-import {DirectiveSyntaxContext} from '../../utils/directive';
-import {TabFocusModeState} from '../../utils/tab-focus-mode';
+import {Logger} from 'src/common/logger';
+import {ReactRenderStorage} from 'src/common/react-renderer';
+import {DirectiveSyntaxContext} from 'src/common/utils/directive';
+import {EventEmitter} from 'src/common/utils/event-emitter';
+import {TabFocusModeState} from 'src/common/utils/tab-focus-mode';
 
 vi.hoisted(() => {
     // Set the platform before CodeMirror reads it.
@@ -19,7 +18,7 @@ function createView(doc: string, tabFocusState?: TabFocusModeState): EditorView 
     const core = new MarkupCore(
         {
             preset: 'zero',
-            logger: new Logger2(),
+            logger: new Logger(),
             renderStorage: new ReactRenderStorage(),
             directiveSyntax: new DirectiveSyntaxContext(undefined),
             tabFocusMode: tabFocusState,
@@ -77,15 +76,20 @@ describe('markup editor keymap on macOS', () => {
         expect(event.defaultPrevented).toBe(false);
     });
 
-    it.each(['Â', 'M'])(
-        'should preserve native Opt+Shift+M with key %s when Tab focus mode is not connected',
-        (key) => {
+    it.each([
+        {key: 'Â', code: 'KeyM', keyCode: 77, togglesTabFocus: true},
+        {key: 'Â', code: 'Semicolon', keyCode: 77, togglesTabFocus: true},
+        {key: 'M', code: 'KeyM', keyCode: 77, togglesTabFocus: true},
+        {key: '…', code: 'KeyM', keyCode: 188, togglesTabFocus: false},
+    ])(
+        'should only intercept a logical M with Opt+Shift ($key at $code)',
+        ({key, code, keyCode, togglesTabFocus}) => {
             const view = createView('text');
             view.focus();
             const event = new KeyboardEvent('keydown', {
                 key,
-                code: 'KeyM',
-                keyCode: 77,
+                code,
+                keyCode,
                 altKey: true,
                 shiftKey: true,
                 bubbles: true,
@@ -94,7 +98,7 @@ describe('markup editor keymap on macOS', () => {
 
             view.contentDOM.dispatchEvent(event);
 
-            expect(event.defaultPrevented).toBe(true);
+            expect(event.defaultPrevented).toBe(togglesTabFocus);
             const tab = new KeyboardEvent('keydown', {
                 key: 'Tab',
                 code: 'Tab',
@@ -104,8 +108,8 @@ describe('markup editor keymap on macOS', () => {
             });
             view.contentDOM.dispatchEvent(tab);
 
-            expect(tab.defaultPrevented).toBe(false);
-            expect(view.state.sliceDoc()).toBe('text');
+            expect(tab.defaultPrevented).toBe(!togglesTabFocus);
+            expect(view.state.sliceDoc()).toBe(togglesTabFocus ? 'text' : '\ttext');
         },
     );
 

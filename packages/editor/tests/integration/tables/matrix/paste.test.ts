@@ -3,15 +3,15 @@ import {EditorState, TextSelection} from 'prosemirror-state';
 import {assert, describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {Table} from 'src/extensions/markdown/Table';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
-import {TableCellSelection} from 'src/table-utils/cell-selection/selection';
-import {createTableAdapter} from 'src/table-utils/matrix/adapter';
-import {prepareMatrixPaste} from 'src/table-utils/matrix/paste';
-import {extractTableMatrix} from 'src/table-utils/matrix/source';
-import {resolveMatrixTarget} from 'src/table-utils/matrix/target';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {Table} from 'src/wysiwyg/extensions/markdown/Table';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection/geometry';
+import {TableCellSelection} from 'src/wysiwyg/utils/table/cell-selection/selection';
+import {createTableAdapter} from 'src/wysiwyg/utils/table/matrix/adapter';
+import {prepareMatrixPaste} from 'src/wysiwyg/utils/table/matrix/paste';
+import {extractTableMatrix} from 'src/wysiwyg/utils/table/matrix/source';
+import {resolveMatrixTarget} from 'src/wysiwyg/utils/table/matrix/target';
 
 const {schema, markupParser, serializer} = new ExtensionsManager({
     extensions: (builder) =>
@@ -197,7 +197,8 @@ describe('matrix paste', () => {
             setup.setNodeMarkup(cell.offset, undefined, {
                 ...cell.node.attrs,
                 'data-bg': ['green', 'yellow', 'blue', 'red'][index],
-                'data-cell-align': 'cell-align-bottom-left',
+                'data-halign': 'start',
+                'data-valign': 'bottom',
             });
         }
         const state = matrixState(setup.doc, [1, 1]);
@@ -210,7 +211,8 @@ describe('matrix paste', () => {
                     {
                         ...cell.node.attrs,
                         'data-bg': ['yellow', null, 'blue', null][index],
-                        'data-cell-align': index === 0 ? 'cell-align-top-right' : null,
+                        'data-halign': index === 0 ? 'end' : null,
+                        'data-valign': index === 0 ? 'top' : null,
                     },
                     cell.node.content,
                 ),
@@ -234,8 +236,14 @@ describe('matrix paste', () => {
             'blue',
             'red',
         ]);
-        expect(result.cellAt(1, 1)?.node.attrs['data-cell-align']).toBe('cell-align-top-right');
-        expect(result.cellAt(2, 2)?.node.attrs['data-cell-align']).toBe('cell-align-bottom-left');
+        expect(result.cellAt(1, 1)?.node.attrs).toMatchObject({
+            'data-halign': 'end',
+            'data-valign': 'top',
+        });
+        expect(result.cellAt(2, 2)?.node.attrs).toMatchObject({
+            'data-halign': 'start',
+            'data-valign': 'bottom',
+        });
         expect(tr.selection.ranges).toHaveLength(4);
         tr.doc.check();
         const restored = getTableGeometry(

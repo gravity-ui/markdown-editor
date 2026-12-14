@@ -1,4 +1,4 @@
-import type {YfmMods} from '@gravity-ui/markdown-editor';
+import type {YFMMods} from '@gravity-ui/markdown-viewer';
 import dd from 'ts-dedent';
 
 import {expect, test} from 'playwright/core';
@@ -626,7 +626,7 @@ test.describe('YfmTable', () => {
     });
 
     test.describe('header rows @wysiwyg', () => {
-        const yfmMods: YfmMods = {'no-stripe-table': true};
+        const yfmMods: YFMMods = {'no-stripe-table': true};
 
         test('should set header on the first row', async ({
             page,
@@ -722,7 +722,7 @@ test.describe('YfmTable', () => {
             #|
             |:{header-rows="1"}
             || one   | two ||
-            || three | ^   ||
+            ||::{valign="bottom"} three | ^ ||
             || five  | six ||
             |#
             `;
@@ -750,6 +750,7 @@ test.describe('YfmTable', () => {
             await expect(rowsLocator.nth(0)).toHaveAttribute('data-header', 'true');
             await expect(rowsLocator.nth(1)).toHaveAttribute('data-header', 'true');
             await expect(rowsLocator.nth(2)).not.toHaveAttribute('data-header', 'true');
+            await expect(cellsLocator.nth(2)).toHaveCSS('vertical-align', 'bottom');
         });
 
         test('should make all rows header when first cell rowspan covers entire table', async ({
@@ -936,7 +937,7 @@ test.describe('YfmTable', () => {
     });
 
     test.describe('cell background @wysiwyg', () => {
-        const yfmMods: YfmMods = {'no-stripe-table': true};
+        const yfmMods: YFMMods = {'no-stripe-table': true};
 
         test('should set background color on a row', async ({
             page,

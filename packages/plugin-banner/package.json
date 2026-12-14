@@ -47,8 +47,7 @@
   ],
   "dependencies": {
     "@bem-react/classname": "^1.6.0",
-    "@diplodoc/directive": "^0.4.0",
-    "@types/markdown-it": "catalog:",
+    "@diplodoc/directive": "^1.0.0",
     "tslib": "catalog:ts"
   },
   "devDependencies": {
@@ -63,7 +62,7 @@
     "vitest": "catalog:testing"
   },
   "peerDependencies": {
-    "markdown-it": "^13.0.0"
+    "markdown-it": "^15.0.3"
   },
   "sideEffects": [
     "*.css",

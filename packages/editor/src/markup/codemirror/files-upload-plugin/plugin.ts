@@ -9,15 +9,19 @@ import {
     WidgetType,
 } from '@codemirror/view';
 
-import type {RendererItem} from '../../../modules/react-renderer';
-import {type FileUploadHandler, type FileUploadResult, getProportionalSize} from '../../../utils';
+import type {RendererItem} from 'src/common/react-renderer';
+import {formatImageDimensions} from 'src/common/utils/format-image-dimensions';
+import {getImageDimensions} from 'src/common/utils/get-image-dimensions';
+import {getProportionalSize} from 'src/common/utils/get-proportional-size';
+import type {FileUploadHandler, FileUploadResult} from 'src/common/utils/upload';
+
 import {FileUploadHandlerFacet} from '../files-upload-facet';
 import {LoggerFacet} from '../logger-facet';
 import {ReactRendererFacet} from '../react-facet';
 
 import {IMG_MAX_HEIGHT, SUCCESS_UPLOAD_REMOVE_TIMEOUT} from './const';
 import {AddUploadWidgetEffect, RemoveUploadWidgetEffect} from './effects';
-import {getImageDimensions, getTransferFiles, isImageFile, uniqueId} from './utils';
+import {getTransferFiles, isImageFile, uniqueId} from './utils';
 import {renderWidget} from './widget';
 
 class FileUploadWidget extends WidgetType {
@@ -152,36 +156,23 @@ class FileUploadPresenter {
     private async formatFileMarkup(res: FileUploadResult) {
         const fileName = res.name ?? this.file.name ?? '';
 
-        let markup = `![${fileName}](${res.url}`;
-
-        if (isImageFile(this.file)) {
-            if (this.needDimensionsForImages) {
-                try {
-                    const fileSize = await getImageDimensions(this.file);
-
-                    if (this.enableNewImageSizeCalculation) {
-                        const {width, height} = getProportionalSize({
-                            width: fileSize.width,
-                            height: fileSize.height,
-                            imgMaxHeight: IMG_MAX_HEIGHT,
-                        });
-
-                        markup += ` =${width}x${height}`;
-                    } else {
-                        const height = Math.min(fileSize.height, IMG_MAX_HEIGHT);
-                        markup += ` =x${height}`;
-                    }
-                } catch (err) {
-                    console.error(err);
-                }
-            }
-
-            markup += `)`;
-        } else {
-            markup = `{% file src="${res.url}" name="${fileName.replace('"', '')}" %}`;
+        if (!isImageFile(this.file)) {
+            return `{% file src="${res.url}" name="${fileName.replace('"', '')}" %}`;
         }
 
-        return markup;
+        const markup = `![${fileName}](${res.url})`;
+        if (!this.needDimensionsForImages) return markup;
+
+        try {
+            const size = await getImageDimensions(this.file);
+            const dimensions = this.enableNewImageSizeCalculation
+                ? getProportionalSize({...size, imgMaxHeight: IMG_MAX_HEIGHT})
+                : {height: Math.min(size.height, IMG_MAX_HEIGHT)};
+            return markup + formatImageDimensions(dimensions);
+        } catch (err) {
+            console.error(err);
+            return markup;
+        }
     }
 }
 

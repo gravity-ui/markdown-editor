@@ -2,14 +2,14 @@ import type {Node} from 'prosemirror-model';
 import {EditorState} from 'prosemirror-state';
 import {builders} from 'prosemirror-test-builder';
 
-import {ExtensionsManager} from '../src/core';
-import {BaseSchemaSpecs} from '../src/extensions/base/specs';
-import {BoldSpecs} from '../src/extensions/markdown/Bold/BoldSpecs';
-import {ListsSpecs} from '../src/extensions/markdown/Lists/ListsSpecs';
-import {ListNode} from '../src/extensions/markdown/Lists/ListsSpecs/const';
-import {YfmTable, YfmTableNode} from '../src/extensions/yfm/YfmTable';
-import {getTableGeometry} from '../src/table-utils/cell-selection/geometry';
-import {TableCellSelection} from '../src/table-utils/cell-selection/selection';
+import {ExtensionsManager} from '../src/wysiwyg/core';
+import {BaseSchemaSpecs} from '../src/wysiwyg/extensions/base/specs';
+import {BoldSpecs} from '../src/wysiwyg/extensions/markdown/Bold/BoldSpecs';
+import {ListsSpecs} from '../src/wysiwyg/extensions/markdown/Lists/ListsSpecs';
+import {ListNode} from '../src/wysiwyg/extensions/markdown/Lists/ListsSpecs/const';
+import {YfmTable, YfmTableNode} from '../src/wysiwyg/extensions/yfm/YfmTable';
+import {getTableGeometry} from '../src/wysiwyg/utils/table/cell-selection/geometry';
+import {TableCellSelection} from '../src/wysiwyg/utils/table/cell-selection/selection';
 
 export const tableSelectionBuilders = createTableSelectionFixture();
 

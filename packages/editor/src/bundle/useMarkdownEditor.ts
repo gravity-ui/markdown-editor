@@ -1,6 +1,6 @@
 import {useLayoutEffect, useMemo} from 'react';
 
-import {globalLogger} from 'src/logger';
+import {useMobile} from '@gravity-ui/uikit';
 
 import {EditorImpl} from './Editor';
 import {createEditorRuntime} from './createEditorRuntime';
@@ -15,12 +15,13 @@ export function useMarkdownEditor(
     props: UseMarkdownEditorProps,
     deps: React.DependencyList = [],
 ): MarkdownEditorInstance {
+    const mobile = useMobile();
     const {
         options: editorOptions,
         events,
         markupState: editorMarkupState,
         getInitialMarkup,
-    } = useMemo(() => createEditorRuntime(props), deps);
+    } = useMemo(() => createEditorRuntime(props, mobile), deps);
     const wysiwyg = useWysiwygCore(editorOptions, events, getInitialMarkup);
     const markup = useMarkupCore(editorOptions, events, getInitialMarkup);
     const editor = useMemo(
@@ -36,7 +37,6 @@ export function useMarkdownEditor(
 
     useLayoutEffect(() => {
         function onToolbarAction({editorMode, id}: {editorMode: MarkdownEditorMode; id: string}) {
-            globalLogger.action({mode: editorMode, source: 'toolbar', action: id});
             editor.logger.action({mode: editorMode, source: 'toolbar', action: id});
         }
 

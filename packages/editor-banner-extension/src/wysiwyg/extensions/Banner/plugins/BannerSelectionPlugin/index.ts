@@ -3,7 +3,7 @@ import {
     NodeSelection,
     Plugin,
     PluginKey,
-} from '@gravity-ui/markdown-editor/pm/state.js';
+} from '@gravity-ui/markdown-editor/pm/state';
 
 import {bannerNodeType} from '../../BannerSpecs';
 

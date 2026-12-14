@@ -12,11 +12,7 @@ const nodeModuleFallback = path.join(
 );
 const consumers = {
     esm: `
-        export {
-            MarkdownEditorProvider, MarkdownEditorView, MarkupCommands, MarkupHelpers,
-            mBoldItemData, markupToolbarConfigs, useMarkdownEditor, useMarkdownEditorContext,
-            wBoldItemData, wysiwygToolbarConfigs,
-        } from '@gravity-ui/markdown-editor';
+        export * from '@gravity-ui/markdown-editor';
         export {MarkdownEditorProvider as directProvider} from '@gravity-ui/markdown-editor/_/bundle/context.js';
         export {useMarkdownEditor as directHook} from '@gravity-ui/markdown-editor/_/bundle/useMarkdownEditor.js';
     `,
@@ -47,22 +43,32 @@ test('should support ESM and CommonJS editor imports', async (t) => {
                 '.woff2': 'dataurl',
                 '.ttf': 'dataurl',
             },
-            alias: {fs: nodeModuleFallback, path: nodeModuleFallback, stream: nodeModuleFallback},
+            alias: {
+                fs: nodeModuleFallback,
+                path: nodeModuleFallback,
+                process: nodeModuleFallback,
+                stream: nodeModuleFallback,
+            },
         });
 
         const imported = await import(outfile);
         const api = format === 'esm' ? imported : imported.default;
         assert.equal(typeof api.useMarkdownEditor, 'function');
         assert.equal(typeof api.useMarkdownEditorContext, 'function');
+        assert.equal(typeof api.Logger, 'function');
         assert.ok(api.MarkdownEditorView);
         assert.ok(api.MarkdownEditorProvider);
-        assert.ok(api.MarkupCommands);
-        assert.ok(api.MarkupHelpers);
-        assert.ok(api.mBoldItemData);
-        assert.ok(api.wBoldItemData);
+        for (const name of [
+            'MarkupCommands',
+            'MarkupHelpers',
+            'configure',
+            'Lang',
+            'WysiwygEditor',
+            'full',
+        ]) {
+            assert.equal(name in api, false, name);
+        }
         assert.equal(api.useMarkdownEditor, api.directHook);
         assert.equal(api.MarkdownEditorProvider, api.directProvider);
-        assert.equal(api.markupToolbarConfigs.mBoldItemData, api.mBoldItemData);
-        assert.equal(api.wysiwygToolbarConfigs.wBoldItemData, api.wBoldItemData);
     }
 });

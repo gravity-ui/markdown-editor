@@ -4,7 +4,7 @@ import {EditorView} from '@codemirror/view';
 import {
     type FilteredContenteditableAttributes,
     filterContenteditableAttributes,
-} from '../../utils/contenteditable-attributes';
+} from 'src/common/utils/contenteditable-attributes';
 
 const forbiddenAttributes = [
     'contenteditable',

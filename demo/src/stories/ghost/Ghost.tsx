@@ -38,7 +38,7 @@ export const Ghost = () => {
             view={() => (
                 <MarkdownEditorView
                     stickyToolbar
-                    settingsVisible
+                    settings
                     editor={editor}
                     toolbarsPreset={toolbarsPreset}
                 />

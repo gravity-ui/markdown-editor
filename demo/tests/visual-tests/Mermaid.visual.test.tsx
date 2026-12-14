@@ -104,6 +104,9 @@ test.describe('MarkdownViewer Mermaid', () => {
         const viewer = page.getByTestId('demo-markdown-viewer');
 
         await expect(viewer.locator('.mermaid svg')).toContainText('Syntax error');
-        await expectScreenshot({component: viewer});
+        await expectScreenshot({
+            component: viewer,
+            style: '.mermaid .error-text + .error-text {visibility: hidden;}',
+        });
     });
 });

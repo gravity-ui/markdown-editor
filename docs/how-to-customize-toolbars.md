@@ -55,11 +55,13 @@ Built-in **toolbar presets** are available in the `gravity-ui/markdown-editor` r
 - `yfm`
 - `full`
 
-See the [combined toolbar presets](../packages/editor/src/modules/toolbars/presets.ts) and the presets for [WYSIWYG](../packages/editor/src/modules/toolbars/wysiwyg/presets.ts) and [Markdown](../packages/editor/src/modules/toolbars/markup/presets.ts).
+See the [combined toolbar presets](../packages/editor/src/bundle/toolbars/presets.ts) and the presets for [WYSIWYG](../packages/editor/src/wysiwyg/toolbars/presets.ts) and [Markdown](../packages/editor/src/markup/toolbars/presets.ts).
 
-The presets, the toolbar items and the `ActionName` and `ToolbarName` constants are exported from `@gravity-ui/markdown-editor/toolbars`, starting with version 15.48.0.
+The presets, the toolbar items and the `ActionName` and `ToolbarName` constants are exported from `@gravity-ui/markdown-editor/toolbars`.
 
-The same entry point exports `wysiwygToolbarsPresets` and `markupToolbarsPresets`, keyed by the preset names above. Each contains only its mode's behavior and toolbar orders. Use the combined presets when the editor can switch between modes.
+Use `ToolbarItem` for a single button. You can omit `view.type` because it defaults to `ToolbarDataType.SingleButton`. For a list button, use `ToolbarItem<'ListButton'>` and set `view.type` to `ToolbarDataType.ListButton`.
+
+Pass a combined preset to `MarkdownEditorView` to configure the toolbars for both modes. Each mode also exports its toolbar items and their order by preset name. Import `wysiwygToolbarsPresets` from `@gravity-ui/markdown-editor/wysiwyg/toolbars` or `markupToolbarsPresets` from `@gravity-ui/markdown-editor/markup/toolbars`.
 
 > **Note:** These toolbar presets have the same names as editor presets for convenience. When you don't specify `toolbarsPreset`, the editor automatically selects the toolbar preset matching your editor preset name.
 
@@ -153,6 +155,52 @@ function MyEditor() {
 ```
 
 > **Key point:** By providing `toolbarsPreset`, you override the default toolbar configuration. Without it, the editor would use the built-in `'default'` toolbar preset (matching the editor preset name).
+
+### Migrating Main and Hidden Toolbars
+
+Version 16 removes the `MarkdownEditorView` props for the main and hidden toolbars. Their content moves to the orders of `toolbarsPreset`:
+
+| Removed prop | Order |
+| --- | --- |
+| `wysiwygToolbarConfig` | `ToolbarName.wysiwygMain` |
+| `wysiwygHiddenActionsConfig` | `ToolbarName.wysiwygHidden` |
+| `markupToolbarConfig` | `ToolbarName.markupMain` |
+| `markupHiddenActionsConfig` | `ToolbarName.markupHidden` |
+
+Start from the toolbar preset that matches the editor configuration and change only the orders you need. Move a custom button to `items`. Put its presentation in `view` and its actions in `wysiwyg` and `markup`. Single buttons and popup buttons support `view.theme`. A list button uses `view.alwaysActive` and appears as `{id, items}` in the order. A custom React component receives `view.qa` unless its mode-specific `props.qa` overrides it.
+
+```ts
+import {PaperPlane} from '@gravity-ui/icons';
+import type {ToolbarsPreset} from '@gravity-ui/markdown-editor';
+import {ToolbarName as Toolbar, yfm} from '@gravity-ui/markdown-editor/toolbars';
+
+const publishActions = {exec: publish, isActive: () => false, isEnable: () => true};
+
+const toolbarsPreset: ToolbarsPreset = {
+    items: {
+        ...yfm.items,
+        publish: {
+            view: {title: 'Publish', icon: {data: PaperPlane}, qa: 'publish'},
+            wysiwyg: publishActions,
+            markup: publishActions,
+        },
+    },
+    orders: {
+        ...yfm.orders,
+        [Toolbar.wysiwygMain]: [...yfm.orders[Toolbar.wysiwygMain], ['publish']],
+        [Toolbar.markupMain]: [...yfm.orders[Toolbar.markupMain], ['publish']],
+    },
+};
+```
+
+If the editor still uses the `selectionContext.config` or `commandMenu.actions` extension option, omit the matching order so the option keeps working:
+
+```ts
+const {[Toolbar.wysiwygSelection]: _selection, [Toolbar.wysiwygSlash]: _slash, ...orders} =
+    yfm.orders;
+
+const toolbarsPreset: ToolbarsPreset = {items: yfm.items, orders};
+```
 
 ### Selection and Slash Toolbars
 

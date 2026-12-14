@@ -8,6 +8,8 @@ Render prepared HTML with React 18 or 19. Supports server rendering and hydratio
 npm install @gravity-ui/markdown-viewer @gravity-ui/components @gravity-ui/uikit react react-dom
 ```
 
+Importing `@gravity-ui/markdown-viewer/extensions` requires the UIKit peer dependencies `@hello-pangea/dnd` and `@tanstack/react-virtual`. Install both in the same workspace as `@gravity-ui/uikit`.
+
 ## Usage
 
 ```tsx
@@ -28,7 +30,7 @@ For YFM content, install `@diplodoc/transform` and import its CSS. `cnYFM()` add
 ```tsx
 import {MarkdownViewer, cnYFM} from '@gravity-ui/markdown-viewer';
 
-import '@diplodoc/transform/dist/css/yfm.css';
+import '@diplodoc/transform/styles';
 
 export function Document({html}: {html: string}) {
   return <MarkdownViewer html={html} className={cnYFM()} />;
@@ -79,7 +81,7 @@ The package exports the `MarkdownViewerProps` type.
 
 Add `YfmCodeBlockActions` to show UIKit copy and text wrapping buttons in Diplodoc code blocks. Copy keeps code whitespace and skips line numbers. The extension replaces the built-in YFM controls and does not load a Diplodoc runtime.
 
-The extension imports its styles. Import your content styles and use the application's UIKit `ThemeProvider` to set the language (`en` or `ru`).
+The extension imports its styles. Import your content styles and use the application's UIKit `Provider` to set the language (`en` or `ru`).
 
 For server rendering with this extension, configure your bundler to handle CSS imports.
 
@@ -88,7 +90,7 @@ import {MarkdownViewer, cnYFM} from '@gravity-ui/markdown-viewer';
 import {YfmCodeBlockActions} from '@gravity-ui/markdown-viewer/extensions';
 
 import '@gravity-ui/uikit/styles/styles.css';
-import '@diplodoc/transform/dist/css/yfm.css';
+import '@diplodoc/transform/styles';
 
 export function Document({html}: {html: string}) {
   return (
@@ -179,6 +181,7 @@ Image URLs use `currentSrc` (absolute), then the HTML `src` value. Links use the
 | `resolveCustomItem(source)` | Create an item for a source with type `file`, or return `undefined` to skip it. |
 | `transformItem(item, source)` | Replace the final item, or return `null` to exclude it. |
 | `onLinkCopied(url)` | Called only after a successful copy, with the copied URL. |
+| `onOpenChange(open)` | Called with `true` when this gallery opens and `false` when it closes or is replaced. |
 
 For each HTML item, a standard item or `resolveCustomItem` result gets copy/download actions, then passes through `transformItem`. Resolver actions are kept. The transform result replaces the whole item.
 

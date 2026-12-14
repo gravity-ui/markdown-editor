@@ -1,6 +1,18 @@
 // @vitest-environment jsdom
-import {EditorState as MarkupEditorState} from '@gravity-ui/markdown-editor/cm/state.js';
-import {type ExtensionAuto, ExtensionsManager} from '@gravity-ui/markdown-editor/core';
+import {EditorState as MarkupEditorState} from '@gravity-ui/markdown-editor/cm/state';
+import {ReactRenderStorage} from '@gravity-ui/markdown-editor/common/react-utils';
+import {history, redo, undo, undoDepth} from '@gravity-ui/markdown-editor/pm/history';
+import {DOMParser, DOMSerializer, Schema} from '@gravity-ui/markdown-editor/pm/model';
+import {
+    AllSelection,
+    type Command,
+    EditorState,
+    NodeSelection,
+    TextSelection,
+} from '@gravity-ui/markdown-editor/pm/state';
+import {builders} from '@gravity-ui/markdown-editor/pm/test-builder';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {type ExtensionAuto, ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import {
     Autocomplete,
     BaseKeymap,
@@ -8,22 +20,10 @@ import {
     CommandMenu,
     History,
     HorizontalRule,
-    ReactRenderStorage,
     ReactRendererExtension,
     findFakeParaPosForTextSelection,
     isGapCursorSelection,
-} from '@gravity-ui/markdown-editor/extensions';
-import {history, redo, undo, undoDepth} from '@gravity-ui/markdown-editor/pm/history.js';
-import {DOMParser, DOMSerializer, Schema} from '@gravity-ui/markdown-editor/pm/model.js';
-import {
-    AllSelection,
-    type Command,
-    EditorState,
-    NodeSelection,
-    TextSelection,
-} from '@gravity-ui/markdown-editor/pm/state.js';
-import {builders} from '@gravity-ui/markdown-editor/pm/test-builder.js';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {
     BaseNode,
     BaseSchemaSpecs,
@@ -37,10 +37,13 @@ import {
     LinkSpecs,
     ListsSpecs,
     SuperscriptSpecs,
-    YfmHeadingAttr,
     YfmHeadingSpecs,
     boldMarkName,
-} from '@gravity-ui/markdown-editor/specs';
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
+import {
+    FoldingHeadingAttr,
+    FoldingHeadingSpecs,
+} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg/specs';
 import {
     type BannerDimensions,
     bannerActionsTokenName,
@@ -111,8 +114,13 @@ const inActions = (buttons: string) => `:::banner-actions\n${buttons}\n:::`;
 function typeText(editor: EditorView, typed: string) {
     for (const text of typed) {
         const {from, to} = editor.state.selection;
-        if (!editor.someProp('handleTextInput', (handle) => handle(editor, from, to, text))) {
-            editor.dispatch(editor.state.tr.insertText(text, from, to));
+        const defaultInput = () => editor.state.tr.insertText(text, from, to);
+        if (
+            !editor.someProp('handleTextInput', (handle) =>
+                handle(editor, from, to, text, defaultInput),
+            )
+        ) {
+            editor.dispatch(defaultInput());
         }
     }
 }
@@ -179,7 +187,6 @@ describe('Banner extension', () => {
         // Heading at 2, description text at 10–14, text after the banner at 18–23.
         editor.dispatch(
             editor.state.tr
-                .setNodeAttribute(2, YfmHeadingAttr.Folding, true)
                 .addMark(10, 12, marks.sup.create())
                 .addMark(12, 14, marks.strong.create())
                 .addMark(18, 23, marks.sup.create())
@@ -189,7 +196,16 @@ describe('Banner extension', () => {
         expect(editor.state.doc.toString()).toBe(
             'doc(banner(g_md_banner_content(heading("Title"), paragraph("Te", hard_break, strong("xt")))), paragraph(image), paragraph(sup("After")))',
         );
-        expect(editor.state.doc.nodeAt(2)?.attrs[YfmHeadingAttr.Folding]).toBeNull();
+        expect(editor.state.doc.nodeAt(2)?.attrs).not.toHaveProperty(FoldingHeadingAttr.Folding);
+    });
+
+    it.each([true, false])('should clear folded=%s from a heading in the description', (folded) => {
+        const editor = createNodeView(
+            ':::banner\n:::banner-content\n## Title\n:::\n:::',
+            (builder) => builder.use(YfmHeadingSpecs, {}).use(FoldingHeadingSpecs),
+        );
+        editor.dispatch(editor.state.tr.setNodeAttribute(2, FoldingHeadingAttr.Folding, folded));
+        expect(editor.state.doc.nodeAt(2)?.attrs[FoldingHeadingAttr.Folding]).toBeNull();
     });
 
     it.each([

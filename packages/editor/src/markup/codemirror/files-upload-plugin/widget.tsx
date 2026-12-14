@@ -1,8 +1,8 @@
 import {ArrowsRotateRight} from '@gravity-ui/icons';
 import {Icon, Label, Portal, Spin, Tooltip} from '@gravity-ui/uikit';
 
-import {icons} from '../../../bundle/config/icons';
-import {cn} from '../../../classname';
+import {icons} from 'src/common/toolbars/icons';
+import {cn} from 'src/common/utils/classname';
 
 import './widget.scss';
 

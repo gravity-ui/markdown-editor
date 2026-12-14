@@ -4,11 +4,11 @@ import {EditorView} from 'prosemirror-view';
 import {describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {ReactRendererExtension} from 'src/extensions/behavior/ReactRenderer';
-import {Table} from 'src/extensions/markdown/Table';
-import {YfmTable, YfmTableNode} from 'src/extensions/yfm/YfmTable';
-import {ReactRenderStorage} from 'src/modules/react-renderer';
+import {ReactRenderStorage} from 'src/common/react-renderer';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {ReactRendererExtension} from 'src/wysiwyg/extensions/behavior/ReactRenderer';
+import {Table} from 'src/wysiwyg/extensions/markdown/Table';
+import {YfmTable, YfmTableNode} from 'src/wysiwyg/extensions/yfm/YfmTable';
 
 import {ClipboardEventMock} from '../../event-mock';
 

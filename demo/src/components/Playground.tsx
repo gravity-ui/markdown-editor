@@ -5,31 +5,32 @@ import {htmlBlockDefaultSanitizer} from '@diplodoc/html-extension';
 import {
     type DirectiveSyntaxValue,
     type FileUploadHandler,
-    Logger2,
+    Logger,
     type MarkdownEditorMode,
     MarkdownEditorView,
     type MarkdownEditorViewProps,
     type MarkupString,
-    NumberInput,
     type RenderPreview,
+    type SettingItems,
     type TabFocusMode,
+    type ToolbarActionData,
     type ToolbarsPreset,
     type UseMarkdownEditorProps,
     type WysiwygPlaceholderOptions,
-    type YfmMods,
-    logger,
     useMarkdownEditor,
 } from '@gravity-ui/markdown-editor';
-import type {ToolbarActionData} from '@gravity-ui/markdown-editor/_/bundle/Editor.js';
-import type {SettingItems} from '@gravity-ui/markdown-editor/_/bundle/settings/index.js';
 import type {Extension} from '@gravity-ui/markdown-editor/cm/state';
-import {FoldingHeading} from '@gravity-ui/markdown-editor/extensions/additional/FoldingHeading/index.js';
-import {Mermaid} from '@gravity-ui/markdown-editor/extensions/additional/Mermaid/index.js';
-import {YfmHtmlBlock} from '@gravity-ui/markdown-editor/extensions/additional/YfmHtmlBlock/index.js';
+import {NumberInput} from '@gravity-ui/markdown-editor/common/forms';
+import type {YfmConfigsOptions} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {Button as ButtonExtension} from '@gravity-ui/markdown-editor-banner-extension';
-import {LatexExtension} from '@gravity-ui/markdown-editor-latex-extension';
-import {YfmPageConstructorExtension} from '@gravity-ui/markdown-editor-page-constructor-extension';
-import {Button, DropdownMenu} from '@gravity-ui/uikit';
+import {FoldingHeading} from '@gravity-ui/markdown-editor-yfm-folding-heading-extension/wysiwyg';
+import {YfmHtmlBlock} from '@gravity-ui/markdown-editor-yfm-html-block-extension/wysiwyg';
+import {LatexExtension} from '@gravity-ui/markdown-editor-yfm-latex-extension/wysiwyg';
+import {Mermaid} from '@gravity-ui/markdown-editor-yfm-mermaid-extension/wysiwyg';
+import {YfmPageConstructorExtension} from '@gravity-ui/markdown-editor-yfm-page-constructor-extension';
+import {Button} from '@gravity-ui/uikit';
+// TODO: migrate to Menu from '@gravity-ui/uikit'
+import {DropdownMenu} from '@gravity-ui/uikit/legacy';
 
 import {playgroundToolbarsPreset} from '../defaults/toolbars';
 import {useLogs} from '../hooks/useLogs';
@@ -53,12 +54,14 @@ export type PlaygroundProps = {
     initial?: MarkupString;
     syncMarkupToUrl?: boolean;
     allowHTML?: boolean;
-    settingsVisible?: boolean | SettingItems[];
+    settings?: boolean | SettingItems[];
     initialEditor?: MarkdownEditorMode;
     initialTabFocusMode?: TabFocusMode;
     preserveEmptyRows?: boolean;
     breaks?: boolean;
     linkify?: boolean;
+    fuzzyLink?: boolean;
+    urlAuth?: boolean;
     linkifyTlds?: string | string[];
     placeholderOptions?: WysiwygPlaceholderOptions;
     sanitizeHtml?: boolean;
@@ -77,26 +80,15 @@ export type PlaygroundProps = {
     onChangeSplitModeEnabled?: (splitModeEnabled: boolean) => void;
     directiveSyntax?: DirectiveSyntaxValue;
     disabledHTMLBlockModes?: EmbeddingMode[];
-    disableMarkdownItAttrs?: boolean;
     markupParseHtmlOnPaste?: boolean;
     style?: React.CSSProperties;
     storyAdditionalControls?: Record<string, any>;
-    yfmMods?: YfmMods;
+    yfmMods?: YfmConfigsOptions['mods'];
 } & Pick<UseMarkdownEditorProps, 'experimental' | 'wysiwygConfig'> &
     Pick<
         MarkdownEditorViewProps,
         'enableSubmitInPreview' | 'hidePreviewAfterSubmit' | 'contenteditableAttributes'
     >;
-
-logger.setLogger({
-    // eslint-disable-next-line no-console
-    log: (...data) => console.log('[Deprecated logger]', ...data),
-    info: (...data) => console.info('[Deprecated logger]', ...data),
-    warn: (...data) => console.warn('[Deprecated logger]', ...data),
-    error: (...data) => console.error('[Deprecated logger]', ...data),
-    metrics: (...data) => console.info('[Deprecated logger]', ...data),
-    action: (data) => console.info(`[Deprecated logger] Action: ${data.action}`, data),
-});
 
 export const Playground = memo<PlaygroundProps>((props) => {
     const {
@@ -107,11 +99,13 @@ export const Playground = memo<PlaygroundProps>((props) => {
         initialEditor,
         initialTabFocusMode,
         initialSplitModeEnabled,
-        settingsVisible,
+        settings,
         allowHTML,
         breaks,
         linkify,
         preserveEmptyRows,
+        fuzzyLink,
+        urlAuth,
         linkifyTlds,
         sanitizeHtml,
         prepareRawMarkup,
@@ -132,7 +126,6 @@ export const Playground = memo<PlaygroundProps>((props) => {
         experimental,
         directiveSyntax,
         disabledHTMLBlockModes,
-        disableMarkdownItAttrs,
         markupParseHtmlOnPaste,
         style,
         storyAdditionalControls,
@@ -161,6 +154,8 @@ export const Playground = memo<PlaygroundProps>((props) => {
                 getValue={getValue}
                 allowHTML={md.html}
                 linkify={md.linkify}
+                fuzzyLink={md.fuzzyLink}
+                urlAuth={md.urlAuth}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
                 needToSanitizeHtml={sanitizeHtml}
@@ -169,27 +164,24 @@ export const Playground = memo<PlaygroundProps>((props) => {
                     table_ignoreSplittersInBlockMath: true,
                     table_ignoreSplittersInInlineMath: true,
                 }}
-                disableMarkdownItAttrs={disableMarkdownItAttrs}
                 htmlRuntimeConfig={htmlRuntimeConfig}
                 onHeadingEdit={(line, source) => setHeadingEdit({line, source})}
             />
         ),
-        [sanitizeHtml, htmlRuntimeConfig, disableMarkdownItAttrs],
+        [sanitizeHtml, htmlRuntimeConfig],
     );
 
-    const logger = useMemo(() => new Logger2().nested({env: 'playground'}), []);
+    const logger = useMemo(() => new Logger().nested({env: 'playground'}), []);
     useLogs(logger);
 
     const mdEditor = useMarkdownEditor(
         {
             logger,
-            mobile,
             preset: 'full',
             wysiwygConfig: {
                 tableCellSelection: wysiwygConfig?.tableCellSelection ?? tableCellSelection,
                 placeholderOptions,
-                disableMarkdownAttrs: disableMarkdownItAttrs,
-                extensions: (builder) => {
+                extensions: (builder, extensionOptions) => {
                     builder
                         .use(LatexExtension, {
                             loadRuntimeScript: () => {
@@ -244,7 +236,9 @@ export const Playground = memo<PlaygroundProps>((props) => {
                         </style
                     `,
                         });
-                    if (wysiwygConfig?.extensions) builder.use(wysiwygConfig.extensions);
+                    if (wysiwygConfig?.extensions) {
+                        builder.use(wysiwygConfig.extensions, extensionOptions);
+                    }
                 },
                 extensionOptions: {
                     yfmConfigs: {
@@ -254,15 +248,9 @@ export const Playground = memo<PlaygroundProps>((props) => {
                     imgSize: {
                         parseInsertedUrlAsImage,
                     },
-                    codeBlock: {
-                        lineWrapping: {enabled: true},
-                    },
                     yfmTable: {
                         headerRows: true,
-                        cellBackground: true,
-                        table_ignoreSplittersInBlockCode: true,
                         table_ignoreSplittersInBlockMath: true,
-                        table_ignoreSplittersInInlineCode: true,
                         table_ignoreSplittersInInlineMath: true,
                     },
                     ...wysiwygConfig?.extensionOptions,
@@ -271,6 +259,8 @@ export const Playground = memo<PlaygroundProps>((props) => {
             md: {
                 html: allowHTML,
                 linkify,
+                fuzzyLink,
+                urlAuth,
                 linkifyTlds,
                 breaks: breaks ?? true,
             },
@@ -308,6 +298,8 @@ export const Playground = memo<PlaygroundProps>((props) => {
             wysiwygConfig?.tableCellSelection,
             allowHTML,
             linkify,
+            fuzzyLink,
+            urlAuth,
             linkifyTlds,
             breaks,
             splitModeOrientation,
@@ -324,7 +316,6 @@ export const Playground = memo<PlaygroundProps>((props) => {
             experimental?.preserveEmptyRows,
             experimental?.tabFocusMode,
             directiveSyntax,
-            disableMarkdownItAttrs,
             markupParseHtmlOnPaste,
         ],
     );
@@ -413,7 +404,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
                     qa="demo-md-editor"
                     stickyToolbar={Boolean(stickyToolbar)}
                     toolbarsPreset={toolbarsPreset ?? playgroundToolbarsPreset}
-                    settingsVisible={settingsVisible}
+                    settings={settings}
                     editor={mdEditor}
                     enableSubmitInPreview={enableSubmitInPreview}
                     hidePreviewAfterSubmit={hidePreviewAfterSubmit}

@@ -2,18 +2,18 @@ import {type Attrs, Fragment, Schema, Slice} from 'prosemirror-model';
 import {assert, describe, expect, it} from 'vitest';
 
 import {ExtensionsManager} from '#core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {Bold, boldMarkName} from 'src/extensions/markdown/Bold';
-import {BreaksSpecs} from 'src/extensions/markdown/Breaks';
-import {Table} from 'src/extensions/markdown/Table';
-import {markdownTableMatrix} from 'src/extensions/markdown/Table/matrix';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {yfmTableMatrix} from 'src/extensions/yfm/YfmTable/matrix';
-import {getTableGeometry} from 'src/table-utils/cell-selection/geometry';
-import {createTableAdapter} from 'src/table-utils/matrix/adapter';
-import {createMatrixCell, createMatrixTable} from 'src/table-utils/matrix/create';
-import {extractTableMatrix} from 'src/table-utils/matrix/source';
-import type {TableMatrixCell, TableMatrixSource} from 'src/table-utils/matrix/types';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {Bold, boldMarkName} from 'src/wysiwyg/extensions/markdown/Bold';
+import {BreaksSpecs} from 'src/wysiwyg/extensions/markdown/Breaks';
+import {Table} from 'src/wysiwyg/extensions/markdown/Table';
+import {markdownTableMatrix} from 'src/wysiwyg/extensions/markdown/Table/matrix';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {yfmTableMatrix} from 'src/wysiwyg/extensions/yfm/YfmTable/matrix';
+import {getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection/geometry';
+import {createTableAdapter} from 'src/wysiwyg/utils/table/matrix/adapter';
+import {createMatrixCell, createMatrixTable} from 'src/wysiwyg/utils/table/matrix/create';
+import {extractTableMatrix} from 'src/wysiwyg/utils/table/matrix/source';
+import type {TableMatrixCell, TableMatrixSource} from 'src/wysiwyg/utils/table/matrix/types';
 
 import {readValidMatrixSlice} from '../../../utils';
 
@@ -45,7 +45,9 @@ describe('table matrix format conversion', () => {
                     attrs: {alignment: {default: 'center'}, shade: {default: 'red'}},
                     toDOM: ({attrs}) => [
                         'th',
-                        {style: `text-align:${attrs.alignment};background-color:${attrs.shade}`},
+                        {
+                            style: `text-align:${attrs.alignment};vertical-align:baseline;background-color:${attrs.shade}`,
+                        },
                         0,
                     ],
                 },
@@ -76,9 +78,20 @@ describe('table matrix format conversion', () => {
         );
         expect(yfm?.table.attrs['data-header-rows']).toBe(1);
         expect(yfm?.table.firstChild?.firstChild?.firstChild?.attrs).toMatchObject({
-            'data-cell-align': 'cell-align-top-center',
+            'data-halign': 'center',
+            'data-valign': null,
             'data-bg': 'red',
         });
+
+        const target = markupParser.parse('#|\n||::{valign="bottom"} Target ||\n|#').child(0);
+        const pasted = createMatrixCell(foreign, yfmTableMatrix, {
+            source: source.cells[0],
+            contributions: source.cells,
+            origin: source,
+            rect: source.cells[0].rect,
+            target: {table: target, cell: target.child(0).child(0).child(0)},
+        });
+        expect(pasted?.attrs).toMatchObject({'data-halign': 'center', 'data-valign': 'bottom'});
     });
 
     it('should refuse a table when the schema has no table cell type', () => {
@@ -273,9 +286,10 @@ describe('table matrix format conversion', () => {
 
             const result = createMatrixTable(schema, yfmTableMatrix, source);
 
-            expect(result?.table.firstChild?.firstChild?.firstChild?.attrs['data-cell-align']).toBe(
-                'cell-align-top-left',
-            );
+            expect(result?.table.firstChild?.firstChild?.firstChild?.attrs).toMatchObject({
+                'data-halign': 'start',
+                'data-valign': null,
+            });
         },
     );
 });

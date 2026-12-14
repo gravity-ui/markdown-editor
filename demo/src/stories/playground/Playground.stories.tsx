@@ -8,7 +8,6 @@ export const Story: StoryObj<typeof component> = {
     args: {
         mobile: false,
         tableCellSelection: true,
-        disableMarkdownItAttrs: true,
         initialTabFocusMode: 'indent',
     },
 };

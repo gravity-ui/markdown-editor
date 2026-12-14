@@ -31,7 +31,13 @@ test.describe('Clipboard', () => {
 
         await editor.switchMode('wysiwyg');
         await editor.paste(emphasisMarkup);
-        await editor.press(keys.selectAll);
+        // Playwright sends a different key for an uppercase A.
+        const selectAll = 'ControlOrMeta+a';
+        await editor.press(selectAll);
+        await expect
+            .poll(() => page.evaluate(() => document.getSelection()?.toString()))
+            .toBe('Strikethrough');
+        await editor.press(selectAll);
         await editor.press(keys.copy);
 
         await editor.switchMode('markup');
@@ -39,7 +45,7 @@ test.describe('Clipboard', () => {
 
         await editor.press(keys.paste);
 
-        await page.waitForTimeout(500);
+        await expect.poll(() => editor.getValue()).toBe(emphasisMarkup);
         await expectScreenshot();
     });
 

@@ -3,15 +3,15 @@ import {EditorState, TextSelection} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
 import {describe, expect, it, vi} from 'vitest';
 
-import {ExtensionsManager} from 'src/core';
-import {BaseSchemaSpecs} from 'src/extensions/base/specs';
-import {Code, codeType} from 'src/extensions/markdown/Code';
-import {CodeBlockSpecs} from 'src/extensions/markdown/CodeBlock/CodeBlockSpecs';
-import {setCodeBlockType} from 'src/extensions/markdown/CodeBlock/commands';
-import {TableNode, TableSpecs} from 'src/extensions/markdown/Table/TableSpecs';
-import {createMarkdownTableGeometry} from 'src/extensions/markdown/Table/geometry';
-import {YfmTable} from 'src/extensions/yfm/YfmTable';
-import {TableCellSelection, getTableGeometry} from 'src/table-utils/cell-selection';
+import {ExtensionsManager} from 'src/wysiwyg/core';
+import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
+import {Code, codeType} from 'src/wysiwyg/extensions/markdown/Code';
+import {CodeBlockSpecs} from 'src/wysiwyg/extensions/markdown/CodeBlock/CodeBlockSpecs';
+import {setCodeBlockType} from 'src/wysiwyg/extensions/markdown/CodeBlock/commands';
+import {TableNode, TableSpecs} from 'src/wysiwyg/extensions/markdown/Table/TableSpecs';
+import {createMarkdownTableGeometry} from 'src/wysiwyg/extensions/markdown/Table/geometry';
+import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {TableCellSelection, getTableGeometry} from 'src/wysiwyg/utils/table/cell-selection';
 
 describe('Code with table cell selection', () => {
     const {schema, markupParser, plugins} = new ExtensionsManager({

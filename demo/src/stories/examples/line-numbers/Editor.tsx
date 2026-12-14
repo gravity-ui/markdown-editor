@@ -43,7 +43,7 @@ export const EditorWithLineNumbers = memo<EditorWithLineNumbersProps>(
                     <MarkdownEditorView
                         autofocus
                         stickyToolbar
-                        settingsVisible
+                        settings
                         editor={editor}
                         className={className}
                     />

@@ -1,4 +1,4 @@
-import type {ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import type {ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {WButtonNodeView} from './ButtonNodeView';
 import {ButtonSpecs, buttonNodeName} from './ButtonSpecs';
