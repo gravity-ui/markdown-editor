@@ -130,6 +130,20 @@ export default defineConfig(
         },
     },
     {
+        files: ['./packages/editor-yfm-page-constructor-extension/tests/types/**/*.ts'],
+        languageOptions: {
+            parserOptions: {project: true},
+        },
+        settings: {
+            'import/resolver': {
+                typescript: {
+                    project:
+                        './packages/editor-yfm-page-constructor-extension/tests/types/tsconfig.json',
+                },
+            },
+        },
+    },
+    {
         files: ['./packages/editor-banner-extension/**/*'],
         languageOptions: {
             parserOptions: {

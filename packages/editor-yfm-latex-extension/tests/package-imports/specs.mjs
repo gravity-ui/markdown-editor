@@ -13,10 +13,6 @@ for (const [format, load] of [
 ]) {
     test(`should parse and serialize with ${format} specs without a DOM`, async () => {
         const specs = await load(packageName + '/wysiwyg/specs');
-        const legacy = await load(packageName + '/specs');
-        assert.equal(legacy.LatexSpecsExtension, specs.LatexSpecsExtension);
-        assert.equal(legacy.LatexNodeName, specs.LatexNodeName);
-        assert.equal(legacy.LatexNodeType, specs.LatexNodeType);
         const {ExtensionsManager} = await load('@gravity-ui/markdown-editor/wysiwyg/core');
         const {BaseSchemaSpecs} = await load(
             '@gravity-ui/markdown-editor/wysiwyg/extensions/specs',
@@ -37,5 +33,13 @@ for (const [format, load] of [
         assert.ok(inline.isInGroup('math'));
         assert.ok(block.isInGroup('math'));
         assert.equal(serializer.serialize(doc), markup);
+    });
+}
+
+for (const path of ['/configs', '/specs']) {
+    test(`should reject the legacy ${path} entry`, () => {
+        const error = {code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'};
+        assert.throws(() => import.meta.resolve(packageName + path), error);
+        assert.throws(() => require.resolve(packageName + path), error);
     });
 }

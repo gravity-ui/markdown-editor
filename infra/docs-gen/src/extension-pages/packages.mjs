@@ -58,7 +58,8 @@ export const PAGE_CONSTRUCTOR_PACKAGE = {
     },
     entries: [
         {subpath: '', file: 'index.ts'},
-        {subpath: '/specs', file: 'specs.ts'},
+        {subpath: '/wysiwyg', file: 'wysiwyg/index.ts'},
+        {subpath: '/wysiwyg/specs', file: 'wysiwyg/specs.ts'},
     ],
     toolbarFiles: ['extension/toolbar.ts'],
 };

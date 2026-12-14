@@ -1,11 +1,12 @@
-import type {ToolbarItemMarkup, ToolbarItemWysiwyg} from '@gravity-ui/markdown-editor/toolbars';
+import type {
+    ToolbarItemMarkup,
+    ToolbarItemView,
+    ToolbarItemWysiwyg,
+} from '@gravity-ui/markdown-editor/toolbars';
 import type {ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
-import {
-    latexInlineItemMarkup,
-    latexInlineItemWysiwyg,
-} from '@gravity-ui/markdown-editor-yfm-latex-extension/configs';
-import {LatexSpecsExtension} from '@gravity-ui/markdown-editor-yfm-latex-extension/specs';
+import * as root from '@gravity-ui/markdown-editor-yfm-latex-extension';
+import {LatexSpecsExtension} from '@gravity-ui/markdown-editor-yfm-latex-extension/wysiwyg/specs';
 import {
     isLatexMode,
     parseLatexFormulas,
@@ -17,9 +18,11 @@ export function shouldProvideTheSpecsExtension() {
 }
 
 export function shouldProvideToolbarItemsForBothModes() {
-    const markup: ToolbarItemMarkup = latexInlineItemMarkup;
-    const wysiwyg: ToolbarItemWysiwyg = latexInlineItemWysiwyg;
-    return {markup, wysiwyg};
+    const markup: ToolbarItemMarkup[] = [root.latexInlineItemMarkup, root.latexBlockItemMarkup];
+    const wysiwyg: ToolbarItemWysiwyg[] = [root.latexInlineItemWysiwyg, root.latexBlockItemWysiwyg];
+    const views: ToolbarItemView[] = [root.latexInlineItemView, root.latexBlockItemView];
+    const list: ToolbarItemView<'ListButton'> = root.latexListItemView;
+    return {markup, wysiwyg, views, list};
 }
 
 export function shouldExposeLatexPasteUtilities(content: string) {

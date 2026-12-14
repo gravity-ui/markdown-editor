@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": [],
+    "paths": {
+      "@gravity-ui/markdown-editor-yfm-page-constructor-extension": ["src/index.ts"],
+      "@gravity-ui/markdown-editor-yfm-page-constructor-extension/*": ["src/*"]
+    }
+  },
+  "include": ["**/*.types.ts"]
+}
