@@ -1,5 +1,6 @@
 import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
-import {Plugin} from '@gravity-ui/markdown-editor/pm/state.js';
+import {Plugin, type Transaction} from '@gravity-ui/markdown-editor/pm/state.js';
+import {ReplaceStep} from '@gravity-ui/markdown-editor/pm/transform.js';
 import {
     BaseNode,
     BreakNodeName,
@@ -25,6 +26,13 @@ const blocks: string[] = [BaseNode.Paragraph, headingNodeName];
 const breaks: string[] = [BreakNodeName.HardBreak, BreakNodeName.SoftBreak];
 const formats = ['strong', 'em', 'ins', 'strike', 'monospace', 'code', 'mark', 'color', 'link'];
 
+export function mayChangeBanner({steps, doc}: Transaction) {
+    const [step] = steps;
+    if (steps.length !== 1 || !(step instanceof ReplaceStep)) return steps.length > 0;
+    const $end = doc.resolve(step.from + step.slice.size);
+    return $end.depth !== 1 || !$end.parent.isTextblock || step.from < $end.start();
+}
+
 /**
  * An edit in the banner description removes other formats and heading folding and moves other
  * inline content to a paragraph after the banner. A paste puts blocks into the banner: paragraphs
@@ -33,7 +41,7 @@ const formats = ['strong', 'em', 'ins', 'strike', 'monospace', 'code', 'mark', '
 export const bannerContentPlugin = () =>
     new Plugin({
         appendTransaction(transactions, {doc: oldDoc}, {doc, tr}) {
-            if (!transactions.some(({docChanged}) => docChanged)) return null;
+            if (!transactions.some(mayChangeBanner)) return null;
             const from = oldDoc.content.findDiffStart(doc.content);
             const diffEnd = oldDoc.content.findDiffEnd(doc.content);
             if (from === null || !diffEnd) return null;

@@ -4,6 +4,7 @@ import {Plugin, Selection} from '@gravity-ui/markdown-editor/pm/state.js';
 import {bannerActionsTokenName, bannerImageTokenName} from '@gravity-ui/markdown-plugin-banner';
 
 import {bannerNodeType} from '../../BannerSpecs';
+import {mayChangeBanner} from '../bannerContentPlugin';
 
 const isBlankLine = (node: Node) =>
     node.type === pType(node.type.schema) &&
@@ -18,7 +19,7 @@ const isBlankLine = (node: Node) =>
 export const bannerLinePlugin = () =>
     new Plugin({
         appendTransaction(transactions, _oldState, state) {
-            if (!transactions.some((tr) => tr.docChanged)) return null;
+            if (!transactions.some(mayChangeBanner)) return null;
             const banner = bannerNodeType(state.schema);
             const lines: {from: number; to: number}[] = [];
             state.doc.descendants((node, pos) => {
