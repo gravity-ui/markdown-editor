@@ -16,7 +16,13 @@ const FLOATING_STYLES: CSSProperties = {width: 'fit-content', right: 'var(--g-sp
 
 type SettingsDialogProps = Pick<
     PopupProps,
-    'anchorElement' | 'placement' | 'floatingMiddlewares' | 'initialFocus' | 'returnFocus'
+    | 'anchorElement'
+    | 'placement'
+    | 'strategy'
+    | 'floatingMiddlewares'
+    | 'floatingStyles'
+    | 'initialFocus'
+    | 'returnFocus'
 > & {
     title: string;
     className: string;
@@ -34,6 +40,7 @@ export function SettingsDialog({
     closeSize,
     closeAnchor,
     onClose,
+    floatingStyles = FLOATING_STYLES,
     children,
     ...popupProps
 }: SettingsDialogProps) {
@@ -46,7 +53,7 @@ export function SettingsDialog({
             open
             {...popupProps}
             className={cnBannerSettings('surface')}
-            floatingStyles={FLOATING_STYLES}
+            floatingStyles={floatingStyles}
             onOpenChange={handleOpenChange}
         >
             <dialog

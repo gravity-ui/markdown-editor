@@ -39,7 +39,8 @@ A line of the block left without text and buttons, such as actions after the rem
 Left and Right move between the parts of the block. At a button, one press selects it and the next moves past it. Ctrl, Command and Option also work at these boundaries.
 The toolbars of the block have the height of the selection menu of the editor.
 With the block selected or the cursor inside or next to it, Tab and Shift+Tab focus its controls; lists, tables, and code blocks inside the block handle these keys first.
-The settings panel opens inside the block, 16 px from its top and right edges, and stays within the viewport.
+The settings panel stays 8 px from the top and right edges of the viewport. It scrolls internally if it reaches 720 px in height or comes within 8 px of the bottom edge.
+To allow for a fixed toolbar, set `--g-md-banner-settings-top-offset` on `:root` or the popup portal container. The default is `0px`. For a toolbar ending 52 px from the top of the viewport, set the offset to `52px` to place the panel at 60 px.
 The alignment controls set `valign` and `halign`. Each change is a separate undo step. Markdown omits the default values.
 Center alignment turns the image off and disables its switch; another horizontal alignment turns that image back on. An image pasted into a centered block is removed.
 Opening the panel focuses the height select; Escape or the close button closes it and returns focus to the settings button.

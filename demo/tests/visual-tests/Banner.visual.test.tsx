@@ -53,8 +53,10 @@ const waitForCursorAt = (page: Page, edge: 'start' | 'end') =>
 const ONE_PIXEL_PNG =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
 
-const SETTINGS_INSET = 16;
-const SETTINGS_MIN_HEIGHT = 160;
+const panelScreenshotOptions = {
+    rootStyle: {padding: 0},
+    hidePlaygroundBlocks: true,
+};
 
 const dimensions = [
     ['s', 'm'],
@@ -362,15 +364,15 @@ Read the **guide** and open the [portal](/portal).
         wait,
         expectScreenshot,
     }) => {
+        await page.setViewportSize({width: 660, height: 660});
         await mount(
             <BannerStories.Banner width={660} initial={`${bannerMarkup('s', 's')}\n\nAfter`} />,
+            panelScreenshotOptions,
         );
         await editor.focus();
         await editor.press('ControlOrMeta+Home');
-        await banner.openSettings();
+        await banner.openSettingsBelow(editor.locators.toolbars.main);
         await expect(banner.height).toBeFocused();
-        await expect.poll(() => banner.settingsInsets()).toEqual([SETTINGS_INSET, SETTINGS_INSET]);
-        // The collapsed panel fits the editor frame.
         await banner.setExpandedSections();
         await expectScreenshot();
 
@@ -409,7 +411,7 @@ Read the **guide** and open the [portal](/portal).
         await expect(banner.settings).toBeHidden();
     });
 
-    test('should keep the settings usable near the bottom edge of the viewport @wysiwyg', async ({
+    test('should scroll the settings below the host toolbar in a short viewport @wysiwyg', async ({
         mount,
         page,
         editor,
@@ -422,37 +424,38 @@ Read the **guide** and open the [portal](/portal).
         await editor.focus();
         await editor.press('ControlOrMeta+Home');
         await banner.openSettings();
-        const block = await banner.blocks.boundingBox();
-        if (!block) throw new Error('The banner must have bounds');
-        // Less than the minimum height remains between the panel corner and the viewport bottom.
-        const height = Math.round(block.y) + 2 * SETTINGS_INSET + SETTINGS_MIN_HEIGHT - 20;
-        await page.setViewportSize({width: 700, height});
-        await expect.poll(() => banner.settingsBottom()).toBe(height - SETTINGS_INSET);
-        expect((await banner.settings.boundingBox())?.height).toBe(SETTINGS_MIN_HEIGHT);
+        await expect.poll(() => banner.settingsInsets()).toEqual({top: 8, right: 8, bottom: 8});
+        await page.addStyleTag({content: ':root { --g-md-banner-settings-top-offset: 52px; }'});
+        await expect.poll(() => banner.settingsInsets()).toEqual({top: 60, right: 8, bottom: 8});
+        await page.setViewportSize({width: 700, height: 200});
+        await expect.poll(() => banner.settingsInsets()).toEqual({top: 60, right: 8, bottom: 8});
         await expect(banner.closeButton).toBeInViewport({ratio: 1});
-        await expect(banner.width).toBeInViewport({ratio: 1});
+        await banner.background.scrollIntoViewIfNeeded();
+        await expect(banner.background).toBeInViewport({ratio: 1});
     });
 
-    test('should fit the settings to the viewport after the banner moves @wysiwyg', async ({
+    test('should keep the settings at the viewport edge when the banner moves @wysiwyg', async ({
         mount,
         page,
         editor,
         banner,
     }) => {
-        await page.setViewportSize({width: 700, height: 600});
+        await page.setViewportSize({width: 1280, height: 600});
         await mount(
             <BannerStories.Banner width={660} initial={`${bannerMarkup('s', 's')}\n\nAfter`} />,
+            {rootStyle: {minHeight: 1400}},
         );
         await editor.focus();
         await editor.press('ControlOrMeta+Home');
         await banner.openSettings();
-        await expect.poll(() => banner.settingsBottom()).toBe(600 - SETTINGS_INSET);
-        // Content above the banner grows without resize or scroll events.
-        await page.locator('.playwright-wrapper-test').evaluate((element) => {
-            element.style.paddingTop = '120px';
-        });
-        await expect.poll(() => banner.settingsInsets()).toEqual([SETTINGS_INSET, SETTINGS_INSET]);
-        await expect.poll(() => banner.settingsBottom()).toBe(600 - SETTINGS_INSET);
+        const insets = {top: 8, right: 8, bottom: 8};
+        await expect.poll(() => banner.settingsInsets()).toEqual(insets);
+        await banner.select(banner.width, 'Full width');
+        await page.evaluate(() => window.scrollTo(0, 160));
+        await expect.poll(() => banner.settingsInsets()).toEqual(insets);
+        await page.setViewportSize({width: 1024, height: 1000});
+        await expect.poll(() => banner.settingsInsets()).toMatchObject({top: 8, right: 8});
+        await expect(banner.settings).toHaveCSS('max-height', '720px');
     });
 
     test('should show all settings sections @wysiwyg', async ({
@@ -983,37 +986,30 @@ test.describe('Banner on mobile', () => {
         page,
         editor,
         banner,
+        wait,
         expectScreenshot,
     }) => {
-        await mount(<BannerStories.Banner width={375} initial={emptyBanner} />, {
-            rootStyle: {padding: 0},
-        });
+        await mount(
+            <BannerStories.Banner width={375} initial={emptyBanner} />,
+            panelScreenshotOptions,
+        );
         await editor.focus();
         await editor.press('ControlOrMeta+Home');
-        await banner.openSettings();
-        const bounds = await banner.settings.boundingBox();
-        if (!bounds) throw new Error('Settings must have bounds');
-        expect(bounds.x).toBeGreaterThanOrEqual(0);
-        expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
-        expect(bounds.y).toBeGreaterThanOrEqual(0);
-        expect(bounds.y + bounds.height).toBeLessThanOrEqual(page.viewportSize()?.height ?? 0);
+        await banner.openSettingsBelow(editor.locators.toolbars.main);
         expect(
             await banner.settings.evaluate((element) => element.scrollWidth <= element.clientWidth),
         ).toBe(true);
         await banner.select(banner.width, 'Full width');
         await expect(banner.blocks).toHaveClass(/g-md-banner-plugin_width_full/);
+        await wait.markupPreview('width="full"');
         await banner.setExpandedSections();
         await expectScreenshot();
         await banner.setExpandedSections('Text', 'Buttons', 'Image and background');
         await banner.background.scrollIntoViewIfNeeded();
         await expect(banner.background).toBeInViewport();
-        await page.setViewportSize({width: 375, height: 480});
-        await expect
-            .poll(async () => {
-                const settings = await banner.settings.boundingBox();
-                return settings ? settings.y + settings.height : Infinity;
-            })
-            .toBeLessThanOrEqual(480);
+        await page.setViewportSize({width: 320, height: 480});
+        await expect.poll(() => banner.settingsInsets()).toMatchObject({right: 8, bottom: 8});
+        expect((await banner.settings.boundingBox())?.width).toBe(304);
         await banner.background.scrollIntoViewIfNeeded();
         await expect(banner.background).toBeInViewport();
     });
