@@ -54,7 +54,6 @@
   },
   "devDependencies": {
     "@diplodoc/page-constructor-extension": "catalog:peer-diplodoc",
-    "@gravity-ui/markdown-viewer": "workspace:*",
     "@gravity-ui/page-constructor": "catalog:peer-gravity",
     "@gravity-ui/uikit": "catalog:peer-gravity",
     "@markdown-editor/gulp-tasks": "workspace:*",
@@ -73,7 +72,7 @@
   },
   "peerDependencies": {
     "@diplodoc/page-constructor-extension": "^1.1.0",
-    "@gravity-ui/markdown-viewer": "^0.1.0",
+    "@gravity-ui/markdown-viewer": "workspace:^1.0.0",
     "@gravity-ui/page-constructor": "^9.0.0",
     "@gravity-ui/uikit": "^8.4.0",
     "react": "^18.0.0 || ^19.0.0"

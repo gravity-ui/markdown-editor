@@ -1486,6 +1486,9 @@ importers:
 
   packages/viewer-yfm-html-extension:
     dependencies:
+      '@gravity-ui/markdown-viewer':
+        specifier: workspace:^1.0.0
+        version: link:../viewer
       tslib:
         specifier: catalog:ts
         version: 2.8.1
@@ -1493,9 +1496,6 @@ importers:
       '@diplodoc/html-extension':
         specifier: catalog:peer-diplodoc
         version: 3.0.1(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(markdown-it@15.0.3)(react@18.2.0)
-      '@gravity-ui/markdown-viewer':
-        specifier: workspace:*
-        version: link:../viewer
       '@markdown-editor/gulp-tasks':
         specifier: workspace:*
         version: link:../../infra/gulp-tasks
@@ -1538,6 +1538,9 @@ importers:
 
   packages/viewer-yfm-latex-extension:
     dependencies:
+      '@gravity-ui/markdown-viewer':
+        specifier: workspace:^1.0.0
+        version: link:../viewer
       '@types/katex':
         specifier: ^0.16.7
         version: 0.16.7
@@ -1548,9 +1551,6 @@ importers:
       '@diplodoc/latex-extension':
         specifier: catalog:peer-diplodoc
         version: 3.0.0(katex@0.16.47)(markdown-it@15.0.3)(react@18.2.0)
-      '@gravity-ui/markdown-viewer':
-        specifier: workspace:*
-        version: link:../viewer
       '@markdown-editor/gulp-tasks':
         specifier: workspace:*
         version: link:../../infra/gulp-tasks
@@ -1596,6 +1596,9 @@ importers:
 
   packages/viewer-yfm-mermaid-extension:
     dependencies:
+      '@gravity-ui/markdown-viewer':
+        specifier: workspace:^1.0.0
+        version: link:../viewer
       tslib:
         specifier: catalog:ts
         version: 2.8.1
@@ -1603,9 +1606,6 @@ importers:
       '@diplodoc/mermaid-extension':
         specifier: catalog:peer-diplodoc
         version: 3.0.0(markdown-it@15.0.3)(react@18.2.0)
-      '@gravity-ui/markdown-viewer':
-        specifier: workspace:*
-        version: link:../viewer
       '@gravity-ui/uikit':
         specifier: catalog:peer-gravity
         version: 8.4.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
@@ -1654,6 +1654,9 @@ importers:
 
   packages/viewer-yfm-page-constructor-extension:
     dependencies:
+      '@gravity-ui/markdown-viewer':
+        specifier: workspace:^1.0.0
+        version: link:../viewer
       react-error-boundary:
         specifier: 'catalog:'
         version: 3.1.4(react@18.2.0)
@@ -1664,9 +1667,6 @@ importers:
       '@diplodoc/page-constructor-extension':
         specifier: catalog:peer-diplodoc
         version: 1.1.0(@babel/runtime@7.29.2)(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(markdown-it@15.0.3)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0)
-      '@gravity-ui/markdown-viewer':
-        specifier: workspace:*
-        version: link:../viewer
       '@gravity-ui/page-constructor':
         specifier: catalog:peer-gravity
         version: 9.0.0(@diplodoc/transform@5.0.1(highlight.js@11.11.1)(react@18.2.0))(@gravity-ui/uikit@8.4.0(@babel/runtime@7.29.2)(@hello-pangea/dnd@18.0.1(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@tanstack/react-virtual@3.14.21(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(react-dom@18.2.0(react@18.2.0))(react-virtualized-auto-sizer@1.0.26(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0))(react@18.2.0))(@types/react@18.2.79)(js-yaml@4.3.2)(react-dom@18.2.0(react@18.2.0))(react-is@18.3.1)(react@18.2.0)
