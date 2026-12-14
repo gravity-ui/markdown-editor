@@ -140,6 +140,12 @@
         height: $swatch-size-l;
     }
 
+    &__preview-popup {
+        --g-popup-background-color: var(--g-color-base-float-heavy);
+
+        box-shadow: var(--g-tooltip-box-shadow, 0 1px 5px var(--g-color-sfx-shadow));
+    }
+
     // The uikit popup gives its radius to its direct child, so the preview is nested.
     &__preview-frame {
         padding: var(--g-spacing-3);
@@ -154,6 +160,6 @@
         height: $preview-height;
 
         border-radius: variables.$preview-radius;
-        background-color: var(--g-color-base-background);
+        background-color: var(--g-color-base-float);
     }
 }

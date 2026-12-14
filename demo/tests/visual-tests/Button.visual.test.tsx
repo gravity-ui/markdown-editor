@@ -150,13 +150,18 @@ test.describe('Button', () => {
         button,
     }) => {
         await mount(<ButtonStories.Button initial={withSpace} />, {
-            styles: 'body.g-root { --g-border-radius-xs: 6px; --g-color-base-background: rgb(100, 110, 120); }',
+            styles: `body.g-root {
+                --g-border-radius-xs: 6px;
+                --g-color-base-float-heavy: rgb(40, 50, 60);
+                --g-color-base-float: rgb(100, 110, 120);
+            }`,
         });
         await button.openSettings();
         await button.styleSelect.click();
         await button.option('Accent, Green').hover();
         await expect(button.styleSwatch).toHaveCSS('border-radius', '6px');
         await expect(button.preview).toHaveCSS('border-radius', '6px');
+        await expect(button.previewPopup).toHaveCSS('background-color', 'rgb(40, 50, 60)');
         await expect(button.preview).toHaveCSS('background-color', 'rgb(100, 110, 120)');
 
         await page.addStyleTag({

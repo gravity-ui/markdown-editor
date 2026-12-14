@@ -16,6 +16,7 @@ export class ButtonBlock {
     readonly styleSwatch: Locator;
     readonly styleListPopup: Locator;
     readonly newTab: Locator;
+    readonly previewPopup: Locator;
     readonly preview: Locator;
     readonly previewButton: Locator;
     protected readonly page: Page;
@@ -35,6 +36,7 @@ export class ButtonBlock {
         this.styleSwatch = this.styleSelect.locator('.g-md-button-style__swatch');
         this.styleListPopup = page.locator('.g-md-button-style__list');
         this.newTab = this.settings.getByText('Open in a new tab', {exact: true});
+        this.previewPopup = page.locator('.g-md-button-style__preview-popup');
         this.preview = page.getByTestId('button-style-preview');
         this.previewButton = this.preview.locator('.g-md-button-plugin');
     }
