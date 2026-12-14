@@ -1020,13 +1020,10 @@ test.describe('Banner on mobile', () => {
         await banner.setExpandedSections('Text', 'Buttons', 'Image and background');
         await banner.background.scrollIntoViewIfNeeded();
         await expect(banner.background).toBeInViewport();
-        await page.addStyleTag({
-            content:
-                ':root { --g-md-banner-settings-gap: 4px; --g-md-banner-settings-left-offset: 10px; }',
-        });
+        await page.addStyleTag({content: ':root { --g-md-banner-settings-gap: 4px; }'});
         await page.setViewportSize({width: 320, height: 480});
         await expect.poll(() => banner.settingsInsets()).toEqual({top: 56, right: 16, bottom: 16});
-        expect((await banner.settings.boundingBox())?.x).toBe(14);
+        expect((await banner.settings.boundingBox())?.x).toBe(0);
         await banner.background.scrollIntoViewIfNeeded();
         await expect(banner.background).toBeInViewport();
     });

@@ -5,7 +5,6 @@ $panel-gap: var(--g-md-banner-settings-gap, 8px);
 $panel-top: calc(var(--g-md-banner-settings-top-offset, 0px) + $panel-gap);
 $panel-right: calc(var(--g-md-banner-settings-right-offset, 0px) + $panel-gap);
 $panel-bottom: calc(var(--g-md-banner-settings-bottom-offset, 0px) + $panel-gap);
-$panel-left: calc(var(--g-md-banner-settings-left-offset, 0px) + $panel-gap);
 $swatch-size: var(--g-spacing-7);
 $thumbnail-scale: 3;
 
@@ -30,7 +29,7 @@ $thumbnail-scale: 3;
         top: $panel-top;
         right: $panel-right;
 
-        max-width: calc(100% - $panel-left - $panel-right);
+        max-width: calc(100% - $panel-right);
     }
 
     &__section,
