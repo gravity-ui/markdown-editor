@@ -295,6 +295,7 @@ describe('Banner extension', () => {
     });
 
     it.each<BannerDimensions>([
+        {height: 'auto', width: 'm'},
         {height: 's', width: 'm'},
         {height: 'm', width: 's'},
         {height: 'l', width: 'full'},
@@ -795,7 +796,7 @@ describe('Banner extension', () => {
     it('should skip an unsupported attribute and use the default for an unsupported value', () => {
         expect(
             serializer.serialize(markupParser.parse(':::banner{height="xl" color="red"}\n:::')),
-        ).toBe(':::banner{height="s" width="m"}\n\n:::');
+        ).toBe(':::banner{height="auto" width="m"}\n\n:::');
     });
 
     it.each([
@@ -863,7 +864,7 @@ describe('Banner extension', () => {
         expect(undo(editor.state, editor.dispatch)).toBe(true);
         expect(dimensions(editor)).toEqual({height: 'l', width: 'm'});
         expect(undo(editor.state, editor.dispatch)).toBe(true);
-        expect(dimensions(editor)).toEqual({height: 's', width: 'm'});
+        expect(dimensions(editor)).toEqual({height: 'auto', width: 'm'});
         expect(redo(editor.state, editor.dispatch)).toBe(true);
         expect(dimensions(editor)).toEqual({height: 'l', width: 'm'});
     });

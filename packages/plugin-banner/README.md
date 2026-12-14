@@ -20,7 +20,7 @@ const md = new MarkdownIt().use(bannerPlugin);
 
 | Attribute       | Values                                                                                                     | Default  |
 | --------------- | ---------------------------------------------------------------------------------------------------------- | -------- |
-| `height`        | `s` 236 px, `m` 300 px, `l` 420 px (minimum height)                                                        | `s`      |
+| `height`        | `auto` (at least S), `s` 236 px, `m` 300 px, `l` 420 px                                                       | `auto`   |
 | `width`         | `s` 740 px, `m` 900 px, `l` 1200 px, `full` (container width)                                              | `m`      |
 | `halign`        | `start`, `center`, `end`                                                                                   | `start`  |
 | `valign`        | `top`, `center`, `bottom`                                                                                  | `top`    |
@@ -29,7 +29,7 @@ const md = new MarkdownIt().use(bannerPlugin);
 | `bg-theme`      | the theme of the content over the image: `system` as the page, `dark` light text, `light` dark text        | `system` |
 | `bg-image-blur` | `true`                                                                                                     | none     |
 
-The block is rendered as `div.g-md-banner-plugin` with the modifiers `_height_{s,m,l}` and `_width_{s,m,l,full}`.
+The block is rendered as `div.g-md-banner-plugin` with the modifiers `_height_{auto,s,m,l}` and `_width_{s,m,l,full}`.
 The `data-height` and `data-width` attributes of the element and of the opening token hold the same dimensions.
 A `halign` or `valign` value other than the default adds the `_halign_<value>` or `_valign_<value>` modifier and the `data-halign` or `data-valign` attribute of the element and of the opening token.
 The block is left-aligned; the width is a `max-width`, so the block never exceeds its container.
@@ -40,7 +40,9 @@ The corner radius uses `--g-border-radius-2xl` (16 px by default).
 
 ### Layout
 
-The block has an inner padding of `--g-md-banner-plugin-padding` (`var(--g-spacing-8)`, 32 px by default); the minimum height includes it.
+The height includes the inner padding of `--g-md-banner-plugin-padding` (`var(--g-spacing-8)`, 32 px by default).
+With `auto`, the banner starts at the S height and grows to fit its content.
+The S, M and L heights are fixed. With a description, the title fits on one line. Without one, the title can wrap. Text that does not fit is clipped. Multiline ellipses require CSS scroll-state queries.
 By default the title and description sit at the top of the block and are aligned to the start.
 An image is rendered in the `g-md-banner-plugin__image` frame. The frame takes the right half of the block with an inset of `--g-md-banner-plugin-image-padding` (`var(--g-spacing-2)`, 8 px by default), the image covers the frame (the frame has no padding and the same rounded corners as the image), and the text keeps to the other half with the inner padding on both sides. Center alignment centers each line of the text; a centered text leaves no side for the image, so `banner-image` in such a banner is ignored. With end alignment the lines keep the start alignment: the image moves to the start column, and without an image the text block moves to the end.
 On a screen narrower than 600 px the block takes the mobile layout: the image stands above the text and keeps the proportion of its frame in the wide layout, and the text has an inset of `var(--g-spacing-4)` regardless of `--g-md-banner-plugin-padding`. Buttons take the XL size and fill the row: two share a row while their labels fit, three and more stack.
@@ -63,7 +65,7 @@ Background attributes with default values are not rendered; the others are copie
 ### Parsing
 
 The block is a container directive of [`@diplodoc/directive`](https://github.com/diplodoc-platform/directive).
-An unknown attribute is skipped, and an unsupported value is replaced with the default: `:::banner{height="xl" color="red"}` is an `s` × `m` block.
+Unknown attributes are skipped. Unsupported values use the default, so `:::banner{height="xl" color="red"}` has automatic height and M width.
 The image address goes through `md.normalizeLink` and `md.validateLink`, as the address of a Markdown image; an address they reject, such as `javascript:`, is skipped.
 The container parses its child blocks in the same Markdown token stream.
 Inline titles and destinations in the opening directive are not supported and remain ordinary Markdown.

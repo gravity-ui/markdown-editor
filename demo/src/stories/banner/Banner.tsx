@@ -52,7 +52,7 @@ export const toolbars = {
 };
 
 export function BannerExample({
-    initial = ':::banner{height="s" width="m"}\n\n:::\n\nAfter',
+    initial = ':::banner\n\n:::\n\nAfter',
     mode = 'wysiwyg',
     width,
 }: {

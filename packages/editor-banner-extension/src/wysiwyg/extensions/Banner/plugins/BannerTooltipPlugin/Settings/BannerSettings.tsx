@@ -60,7 +60,7 @@ export function BannerSettings({
                 label={i18n('height')}
                 value={dimensions.height}
                 values={bannerHeights}
-                format={(value) => value.toUpperCase()}
+                format={(value) => (value === 'auto' ? i18n('auto') : value.toUpperCase())}
                 onUpdate={(value) => onChange('height', value)}
             />
             <DimensionSelect
