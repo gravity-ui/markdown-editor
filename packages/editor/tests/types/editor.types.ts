@@ -16,6 +16,7 @@ import type {
 } from '../../src/common/toolbar';
 import type {MToolbarColors} from '../../src/markup/toolbars/components/MToolbarColors';
 import type {MToolbarFilePopup} from '../../src/markup/toolbars/components/MToolbarFilePopup';
+import type {CommandMenuOptions, SelectionContextOptions} from '../../src/wysiwyg/extensions';
 import type {WToolbarTextSelect} from '../../src/wysiwyg/toolbars/components/WToolbarTextSelect';
 
 export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEditor) {
@@ -97,6 +98,39 @@ export function shouldPassTheEditorMobileModeToExtensions() {
         },
     };
     return config;
+}
+
+export function shouldKeepOnlyContextualToolbarBehaviorOptions() {
+    const config: Public.MarkdownEditorWysiwygConfig = {
+        extensionOptions: {
+            commandMenu: {nodesIgnoreList: ['paragraph']},
+            selectionContext: {placement: 'top', flip: true},
+        },
+        extensions: (_builder, options) => {
+            // @ts-expect-error The view configures slash commands.
+            const actions = options.commandMenu?.actions;
+            // @ts-expect-error The view configures the selection toolbar.
+            const selection = options.selectionContext?.config;
+            return {actions, selection};
+        },
+    };
+    const invalid: Public.MarkdownEditorWysiwygConfig = {
+        extensionOptions: {
+            // @ts-expect-error Use wysiwygSlash on the view.
+            commandMenu: {actions: []},
+            // @ts-expect-error Use wysiwygSelection on the view.
+            selectionContext: {config: []},
+        },
+    };
+    return {config, invalid};
+}
+
+export function shouldKeepStandaloneContextualToolbarOptions() {
+    const commandMenu: CommandMenuOptions = {actions: []};
+    const selectionContext: SelectionContextOptions = {config: []};
+    // @ts-expect-error Standalone command menus still require actions.
+    const invalid: CommandMenuOptions = {};
+    return {commandMenu, selectionContext, invalid};
 }
 
 export function shouldConfigureTableCellSelection() {

@@ -4,8 +4,6 @@ import type {CaptureScreenshotParams} from 'playwright/core/types';
 import {
     CommandMenuPlayground,
     PresetCommandMenuPlayground,
-    PresetOverOptionsCommandMenuPlayground,
-    PresetOverOptionsSelectionToolbarPlayground,
     PresetSelectionToolbarPlayground,
     SelectionToolbarPlayground,
 } from './ContextToolbars.helpers';
@@ -126,32 +124,27 @@ test.describe('ContextToolbars', () => {
         await expectScreenshot(screenshotParams);
     });
 
-    test('should prefer toolbars preset over the selection context option @wysiwyg', async ({
+    test('should keep the default selection toolbar with a custom slash order @wysiwyg', async ({
         mount,
         editor,
     }) => {
-        await mount(<PresetOverOptionsSelectionToolbarPlayground />, mountOptions);
+        await mount(<CommandMenuPlayground />, mountOptions);
         await editor.switchMode('wysiwyg');
-
+        await editor.fill('Select this text');
         await editor.selectTextIn('p');
 
-        const toolbar = editor.locators.toolbars.selection;
-        await expect(toolbar.getByRole('button', {name: 'Bold', exact: true})).toBeVisible();
-        await expect(
-            toolbar.getByRole('button', {name: 'Strikethrough', exact: true}),
-        ).toBeHidden();
+        await expect(editor.locators.toolbars.selection.getByLabel('Text color')).toBeVisible();
     });
 
-    test('should prefer toolbars preset over the command menu option @wysiwyg', async ({
+    test('should keep the default slash menu with a custom selection order @wysiwyg', async ({
         mount,
         editor,
     }) => {
-        await mount(<PresetOverOptionsCommandMenuPlayground />, mountOptions);
+        await mount(<SelectionToolbarPlayground />, mountOptions);
         await editor.switchMode('wysiwyg');
-
+        await editor.fill('');
         await editor.openCommandMenuToolbar();
 
-        const menu = editor.locators.toolbars.commandMenu;
-        await expect(menu.locator('.g-md-command-menu__item-title')).toHaveText(presetCommands);
+        await expect(editor.locators.toolbars.commandMenu).toContainText('Heading 2');
     });
 });

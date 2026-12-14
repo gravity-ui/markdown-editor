@@ -36,7 +36,7 @@ test.describe('Contextual toolbar configuration', () => {
         await expect(editor.locators.contenteditable).not.toContainText('/topic');
     });
 
-    test('should update an open selection toolbar and restore the legacy fallback', async ({
+    test('should update an open selection toolbar and restore the built-in toolbar', async ({
         mount,
         editor,
         page,
@@ -49,7 +49,7 @@ test.describe('Contextual toolbar configuration', () => {
         await expect(toolbar.getByRole('button')).toHaveCount(1);
         await expect(toolbar.getByRole('button')).toHaveAttribute('aria-label', 'Strikethrough');
         await page.getByRole('button', {name: 'Use default toolbar'}).click();
-        await expect(toolbar.getByRole('button')).toHaveAttribute('aria-label', 'Italic');
+        await expect(toolbar.getByLabel('Text color')).toBeVisible();
     });
 
     test('should update an open slash menu without executing the previous configuration', async ({
@@ -97,23 +97,22 @@ test.describe('Contextual toolbar configuration', () => {
         await expect(editor.locators.contenteditable.locator('h2')).toHaveCount(0);
     });
 
-    test('should enable initially empty legacy menus and restore their disabled state', async ({
+    test('should ignore empty legacy options when restoring both menus', async ({
         mount,
         editor,
         page,
     }) => {
         await mount(<ContextualToolbars initialConfig="default" legacy="empty" />);
         await editor.press('ControlOrMeta+a');
-        await expect(editor.locators.toolbars.selection).toBeHidden();
+        await expect(editor.locators.toolbars.selection.getByLabel('Text color')).toBeVisible();
         await page.getByRole('button', {name: 'Use custom toolbar'}).click();
         await expect(editor.locators.toolbars.selection.getByRole('button')).toHaveCount(2);
         await editor.fill('');
         await editor.pressSequentially('/');
         await expect(editor.locators.toolbars.commandMenu).toContainText('Custom heading');
         await page.getByRole('button', {name: 'Use default toolbar'}).click();
-        await expect(editor.locators.toolbars.commandMenu).toBeHidden();
-        await editor.pressSequentially('topic');
-        await expect(editor.locators.contenteditable).toHaveText('/topic');
+        await expect(editor.locators.toolbars.commandMenu).toContainText('Heading 2');
+        await expect(editor.locators.toolbars.commandMenu).not.toContainText('Custom heading');
     });
 
     test('should close a filtered slash menu when the replacement preset no longer matches', async ({
@@ -219,20 +218,18 @@ test.describe('Contextual toolbar configuration', () => {
         await expect(editor.locators.toolbars.commandMenu).toBeHidden();
     });
 
-    test('should keep legacy extension options when contextual orders are omitted', async ({
+    test('should ignore legacy extension options when contextual orders are omitted', async ({
         mount,
         editor,
     }) => {
         await mount(<ContextualToolbars initialConfig="mainOnly" legacy />);
         await editor.press('ControlOrMeta+a');
-        await expect(editor.locators.toolbars.selection.getByRole('button')).toHaveCount(1);
-        await expect(editor.locators.toolbars.selection.getByRole('button')).toHaveAttribute(
-            'aria-label',
-            'Italic',
-        );
+        await expect(
+            editor.locators.toolbars.selection.getByRole('button', {name: 'Bold', exact: true}),
+        ).toBeVisible();
         await editor.fill('');
         await editor.pressSequentially('/');
-        await expect(editor.locators.toolbars.commandMenu).toContainText('Heading 1');
+        await expect(editor.locators.toolbars.commandMenu).toContainText('Heading 2');
         await expect(editor.locators.toolbars.commandMenu).not.toContainText('Custom heading');
     });
 
