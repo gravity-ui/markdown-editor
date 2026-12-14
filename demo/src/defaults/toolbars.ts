@@ -12,7 +12,7 @@ import {toolbarMermaidItem} from '@gravity-ui/markdown-editor-yfm-mermaid-extens
 import {
     pageConstructorItemView,
     pageConstructorItemWysiwyg,
-} from '@gravity-ui/markdown-editor-yfm-page-constructor-extension/configs';
+} from '@gravity-ui/markdown-editor-yfm-page-constructor-extension/wysiwyg';
 
 const foldingHeading = 'foldingHeading';
 const latexBlock = 'latexBlock';

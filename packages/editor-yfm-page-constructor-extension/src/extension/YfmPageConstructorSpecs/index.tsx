@@ -57,7 +57,5 @@ const YfmPageConstructorSpecsExtensionFn: ExtensionAuto = (builder) => {
         });
 };
 
-export const YfmPageConstructorSpecsExtension = Object.assign(
-    YfmPageConstructorSpecsExtensionFn,
-    YfmPageConstructorConsts,
-);
+export const YfmPageConstructorSpecsExtension: ExtensionAuto & typeof YfmPageConstructorConsts =
+    Object.assign(YfmPageConstructorSpecsExtensionFn, YfmPageConstructorConsts);

@@ -49,19 +49,13 @@ for (const [format, load] of [
         assert.equal(typeof markup.wrapToLatexBlock, 'function');
     });
 
-    test(`should expose the modern toolbar items through the ${format} configs entry`, async () => {
-        const configs = await load(packageName + '/configs');
+    test(`should expose formula toolbar items through the ${format} markup entry`, async () => {
         const markup = await load(packageName + '/markup');
-        assert.equal(typeof configs.latexInlineItemMarkup.exec, 'function');
-        assert.equal(typeof configs.latexBlockItemMarkup.exec, 'function');
-        assert.equal(configs.latexBlockItemMarkup, markup.latexBlockItemMarkup);
-        assert.equal(configs.latexInlineItemMarkup, markup.latexInlineItemMarkup);
-        assert.equal(typeof configs.latexInlineItemWysiwyg.exec, 'function');
-        assert.equal(typeof configs.latexBlockItemWysiwyg.exec, 'function');
+        assert.equal(typeof markup.latexInlineItemMarkup.exec, 'function');
+        assert.equal(typeof markup.latexBlockItemMarkup.exec, 'function');
         assert.ok(
-            configs.latexInlineItemView && configs.latexBlockItemView && configs.latexListItemView,
+            markup.latexInlineItemView && markup.latexBlockItemView && markup.latexListItemView,
         );
-        assert.ok(Object.keys(configs).every((key) => !/^[mw]Latex/.test(key)));
     });
 
     test(`should load the ${format} paste utilities without a DOM`, async () => {

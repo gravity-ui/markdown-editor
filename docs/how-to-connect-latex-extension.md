@@ -108,4 +108,6 @@ The replacement paths below are relative to `@gravity-ui/markdown-editor-yfm-lat
 | `icons.functionInline`, `icons.functionBlock` | Import `Function`, `CurlyBracketsFunction` from `@gravity-ui/icons`. |
 | `withLatex`, `useLatexRuntime` and their types | Use `YfmLatex` inside `MarkdownViewer` as shown above. |
 
-The LaTeX package keeps `/specs` for its schema exports and `/configs` for its preset toolbar items. In custom translations, use the `latex-extension` keyset and replace the `math` prefix with `latex` (for example, `math_hint` becomes `latex_hint`).
+Replace `/specs` with `/wysiwyg/specs` and `/configs` with the package root. If you use only one mode, import its toolbar items from `/markup` or `/wysiwyg`.
+
+In custom translations, use the `latex-extension` keyset and replace the `math` prefix with `latex` (for example, `math_hint` becomes `latex_hint`).

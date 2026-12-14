@@ -79,26 +79,6 @@
         "types": "./build/cjs/wysiwyg/utils.d.ts",
         "default": "./build/cjs/wysiwyg/utils.js"
       }
-    },
-    "./specs": {
-      "import": {
-        "types": "./build/esm/wysiwyg/specs.d.ts",
-        "default": "./build/esm/wysiwyg/specs.js"
-      },
-      "require": {
-        "types": "./build/cjs/wysiwyg/specs.d.ts",
-        "default": "./build/cjs/wysiwyg/specs.js"
-      }
-    },
-    "./configs": {
-      "import": {
-        "types": "./build/esm/toolbar/items.d.ts",
-        "default": "./build/esm/toolbar/items.js"
-      },
-      "require": {
-        "types": "./build/cjs/toolbar/items.d.ts",
-        "default": "./build/cjs/toolbar/items.js"
-      }
     }
   },
   "main": "build/cjs/index.js",
