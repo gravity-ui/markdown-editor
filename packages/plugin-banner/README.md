@@ -79,10 +79,10 @@ Inline titles and destinations in the opening directive are not supported and re
 
 | Attribute | Values                                                               | Default |
 | --------- | -------------------------------------------------------------------- | ------- |
-| `size`    | `1`–`6`: the typography of the headings `h1`–`h6`                    | `2`     |
+| `size`    | `text` for a paragraph or `1`–`6` for a heading                        | `2`     |
 | `color`   | `auto`, `gray`, `yellow`, `orange`, `red`, `green`, `blue`, `violet` | `auto`  |
 
-The title renders as `h1`–`h6` according to `size`. It stays out of the Diplodoc table of contents.
+The title stays out of the Diplodoc table of contents.
 
 The title contains plain text. Use `\[` and `\]` for literal brackets. Empty titles are hidden. Unsupported values use the defaults.
 

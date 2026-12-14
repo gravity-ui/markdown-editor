@@ -23,6 +23,7 @@ import {
     bannerTitleDefaults,
     bannerTitleFromAttrs,
     bannerTitleSizes,
+    bannerTitleTag,
     bannerTitleTokenName,
 } from '@gravity-ui/markdown-plugin-banner';
 
@@ -64,6 +65,7 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
     builder.addNodeSpec(bannerTitleTokenName, () => ({
         group: 'block',
         content: 'text*',
+        commandMenu: false,
         isolating: true,
         marks: '',
         attrs: {
@@ -75,12 +77,12 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
             alwaysVisible: true,
         },
         parseDOM: bannerTitleSizes.map((size) => ({
-            tag: `h${size}.${bannerTitleClassName}`,
+            tag: `${bannerTitleTag(size)}.${bannerTitleClassName}`,
             // Before the regular headings.
             priority: 60,
             getAttrs: (dom) => bannerTitleFromAttrs((name) => dom.getAttribute(name)),
         })),
-        toDOM: (node) => [`h${node.attrs.size}`, bannerTitleAttrs(node.attrs), 0],
+        toDOM: (node) => [bannerTitleTag(node.attrs.size), bannerTitleAttrs(node.attrs), 0],
     }));
 
     builder.addNodeSpec(bannerContentTokenName, () => ({

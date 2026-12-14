@@ -60,9 +60,10 @@ describe('Banner title Markdown', () => {
 
     it.each([
         ['', 'h2'],
+        ['{size="text"}', 'p'],
         ['{size="3"}', 'h3'],
         ['{size="7"}', 'h2'],
-    ])('should pick the heading tag for the attributes %s', (attrs, tag) => {
+    ])('should pick the title tag for the attributes %s', (attrs, tag) => {
         expect(md.parse(`::banner-title[Title]${attrs}`, {})[0].tag).toBe(tag);
     });
 
