@@ -144,7 +144,7 @@ test.describe('Button', () => {
         await expect(button.settings).toBeVisible();
     });
 
-    test('should use theme defaults and allow custom radii in the style preview @wysiwyg', async ({
+    test('should keep the preview square when the color swatches are rounded @wysiwyg', async ({
         mount,
         page,
         button,
@@ -160,16 +160,15 @@ test.describe('Button', () => {
         await button.styleSelect.click();
         await button.option('Accent, Green').hover();
         await expect(button.styleSwatch).toHaveCSS('border-radius', '6px');
-        await expect(button.preview).toHaveCSS('border-radius', '6px');
+        await expect(button.preview).toHaveCSS('border-radius', '0px');
         await expect(button.previewPopup).toHaveCSS('background-color', 'rgb(40, 50, 60)');
         await expect(button.preview).toHaveCSS('background-color', 'rgb(100, 110, 120)');
 
         await page.addStyleTag({
-            content:
-                ':root { --g-md-banner-settings-swatch-border-radius: 5px; --g-md-button-style-preview-border-radius: 7px; }',
+            content: ':root { --g-md-banner-settings-swatch-border-radius: 5px; }',
         });
         await expect(button.styleSwatch).toHaveCSS('border-radius', '5px');
-        await expect(button.preview).toHaveCSS('border-radius', '7px');
+        await expect(button.preview).toHaveCSS('border-radius', '0px');
     });
 
     test('should remove the style preview after closing its list @wysiwyg', async ({
