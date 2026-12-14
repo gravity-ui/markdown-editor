@@ -554,6 +554,38 @@ describe('Banner extension', () => {
         expect(isGapCursorSelection(editor.state.selection)).toBe(key === 'ArrowDown');
     });
 
+    const modifiers = [{}, {ctrlKey: true}, {metaKey: true}, {altKey: true}];
+    it.each(modifiers)('should cross buttons with %j', (modifier) => {
+        const actions = inActions(':button[A] :button[B]');
+        const source = inBanner(`::banner-title[T]\n${actions}\n::banner-image[](/x)`);
+        const editor = createNodeView(source, Button);
+        const {doc, tr} = editor.state;
+        editor.dispatch(tr.setSelection(TextSelection.create(doc, 3)));
+        const node = (pos: number) => NodeSelection.create(doc, pos);
+        const path = [3, 5, node(5), 6, node(6), 7, node(8)];
+        for (const key of ['ArrowRight', 'ArrowLeft']) {
+            for (const step of path.slice(1)) {
+                expect(pressKey(editor, {key, ...modifier})).toBe(true);
+                const next = typeof step === 'number' ? TextSelection.create(doc, step) : step;
+                expect(editor.state.selection.eq(next)).toBe(true);
+            }
+            path.reverse();
+        }
+        expect(editor.state.doc.eq(doc)).toBe(true);
+    });
+
+    it.each(modifiers)('should protect buttons on Backspace with %j', (modifier) => {
+        const editor = createNodeView(inBanner(inActions(':button[A] :button[B]')), Button);
+        const {doc, tr} = editor.state;
+        editor.dispatch(tr.setSelection(TextSelection.create(doc, 2)));
+        pressKey(editor, {key: 'Backspace', ...modifier});
+        expect(editor.state.doc.eq(doc)).toBe(true);
+        pressKey(editor, {key: 'Delete', ...modifier});
+        expect(editor.state.selection).toMatchObject({from: 2, to: 3});
+        pressKey(editor, {key: 'Delete', ...modifier});
+        expect(editor.state.doc.textContent).toBe('B');
+    });
+
     it('should remove the buttons one by one, then their actions, on Ctrl-Backspace', () => {
         const editor = createNodeView(
             `:::banner\n::banner-title[Title]\n:::banner-content\nDescription\n:::\n${inActions(':button[A] :button[B]')}\n:::`,
