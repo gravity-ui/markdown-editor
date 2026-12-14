@@ -66,6 +66,7 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
         group: 'block',
         content: 'text*',
         commandMenu: false,
+        selectionContext: false,
         isolating: true,
         marks: '',
         attrs: {
