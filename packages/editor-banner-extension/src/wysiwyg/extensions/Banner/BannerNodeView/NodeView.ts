@@ -63,16 +63,21 @@ export class WBannerNodeView implements NodeView {
     private clearClamp() {
         this.dom.style.removeProperty('--_--lines');
         this.dom.style.removeProperty('--_--text-height');
+        this.dom.style.removeProperty('--_--title-clip');
+        this.dom.style.removeProperty('--_--content-clip');
     }
 
     private clampText() {
         this.clearClamp();
-        const text =
-            this.dom.querySelector<HTMLElement>(`:scope > .${bannerContentClassName}`) ??
-            this.dom.querySelector<HTMLElement>(`:scope > .${bannerTitleClassName}`);
+        const {style} = this.dom;
+        const title = this.dom.querySelector<HTMLElement>(`:scope > .${bannerTitleClassName}`);
+        const content = this.dom.querySelector<HTMLElement>(`:scope > .${bannerContentClassName}`);
+        if (content && title && title.scrollWidth > title.clientWidth) {
+            style.setProperty('--_--title-clip', ellipsisClip(title));
+        }
+        const text = content ?? title;
         if (!text) return;
 
-        const {style} = this.dom;
         const available = text.clientHeight;
         if (!available || text.scrollHeight <= available) return;
 
@@ -95,6 +100,7 @@ export class WBannerNodeView implements NodeView {
             else high = mid;
         }
         style.setProperty('--_--lines', String(low));
+        style.setProperty(content ? '--_--content-clip' : '--_--title-clip', ellipsisClip(text));
     }
 
     // Only `background-image` is written, so the styles of node decorations stay.
@@ -105,4 +111,54 @@ export class WBannerNodeView implements NodeView {
         this.attrs = attrs;
         this.dom.style.backgroundImage = backgroundImage ?? '';
     }
+}
+
+// Truncation adds a native ellipsis after any punctuation already on the last line.
+function ellipsisClip(text: HTMLElement) {
+    const box = text.getBoundingClientRect();
+    const doc = text.ownerDocument;
+    const range = doc.createRange();
+    const visible = lastVisibleText(text, range, box.bottom);
+    if (!visible) return '';
+    const {node: last, line} = visible;
+    const rtl = getComputedStyle(text).direction === 'rtl';
+    const edge = rtl ? 'left' : 'right';
+    for (const match of last.data.matchAll(/[.…]+\s*/g)) {
+        range.setStart(last, match.index);
+        range.setEnd(last, match.index + match[0].length);
+        const rects = Array.from(range.getClientRects());
+        if (rects[0]?.top >= box.bottom) break;
+        if (!rects.some((r) => r.top === line.top && r[edge] === line[edge])) continue;
+
+        const periods = match[0].match(/^\.{1,3}/)?.[0].length ?? 0;
+        range.setEnd(last, match.index + (periods || 1));
+        let x = range.getBoundingClientRect()[edge] - box.left;
+        if (periods === 1 || periods === 2) {
+            const font = getComputedStyle(last.parentElement ?? text);
+            const context = doc.createElement('canvas').getContext('2d');
+            if (!context) return '';
+            context.font = `${font.fontStyle} ${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
+            const width = (context.measureText('…').width * (3 - periods)) / 3;
+            x += rtl ? -width : width;
+        }
+        const y = line.top - box.top;
+        const start = rtl ? '100%' : '0';
+        const end = rtl ? '0' : '100%';
+        return `polygon(${start} 0, ${end} 0, ${end} ${y}px, ${x}px ${y}px, ${x}px 100%, ${start} 100%)`;
+    }
+    return '';
+}
+
+function lastVisibleText(text: HTMLElement, range: Range, bottom: number) {
+    const walker = text.ownerDocument.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+    let last: {node: Text; line: DOMRect} | undefined;
+    while (walker.nextNode()) {
+        const node = walker.currentNode as Text;
+        range.selectNodeContents(node);
+        for (const line of Array.from(range.getClientRects())) {
+            if (line.top >= bottom) return last;
+            if (line.width) last = {node, line};
+        }
+    }
+    return last;
 }

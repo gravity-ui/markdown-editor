@@ -135,6 +135,7 @@ test.describe('Banner', () => {
         await wait.markupPreview(':::banner{height="auto" width="m"}');
         await expect(banner.blocks).toHaveCSS('height', `${naturalHeight}px`);
         await expect(banner.content).toHaveCSS('-webkit-line-clamp', 'none');
+        await expect(banner.content).toHaveCSS('clip-path', 'none');
         await expect(banner.title.first()).toHaveText(text);
         await expect(banner.content).toContainText(text);
     });
@@ -146,12 +147,13 @@ test.describe('Banner', () => {
         expectScreenshot,
     }) => {
         const title = `::banner-title[${'Product announcements and upcoming events for the whole team. '.repeat(6).trim()}]`;
-        const content = `:::banner-content\nFirst paragraph.\n\nA short second line\n\n${'Read about the latest changes and share your feedback. '.repeat(8).trim()}\n:::`;
+        const content = `:::banner-content\nFirst paragraph.\n\nA short second line.\n\n${'Read about the latest changes and share your feedback. '.repeat(8).trim()}\n:::`;
         const actions = ':::banner-actions\n:button[Read more]{view="action" color="blue"}\n:::';
         const start = ':::banner{height="s" bg-color="blue-light"}';
         const initial = [start, title, content, actions, ':::', start, title, ':::'].join('\n\n');
         await mount(<BannerStories.Banner width={520} initial={initial} />);
         await banner.hideToolbar();
+        await expect(banner.content).toContainText('A short second line.');
         for (const part of [banner.title.first(), banner.content, banner.title.last()]) {
             const offset = await part.evaluate((node) => {
                 node.scrollTo(node.scrollWidth, node.scrollHeight);
