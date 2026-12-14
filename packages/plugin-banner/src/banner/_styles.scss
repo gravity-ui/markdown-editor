@@ -111,7 +111,7 @@ $image-insets: 16;
 
         > .g-md-banner-title-plugin,
         > .g-md-banner-content-plugin {
-            overflow: hidden;
+            overflow: clip;
 
             min-height: 1lh;
         }
@@ -123,23 +123,16 @@ $image-insets: 16;
 
         &:not(:has(> .g-md-banner-content-plugin)) > .g-md-banner-title-plugin,
         > .g-md-banner-content-plugin {
-            container-type: scroll-state;
+            // Static HTML breaks at whole lines. The editor measures the space for a native clamp.
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: var(--_--lines, none);
+            column-count: var(--_--text-columns, 1);
+            column-fill: auto;
+            orphans: 1;
+            widows: 1;
 
-            max-height: round(down, 100%, 1lh);
-
-            // The float reserves space only at the end of the last visible line.
-            @container scroll-state(scrollable: bottom) {
-                &::before {
-                    display: flex;
-                    float: inline-end;
-                    align-items: end;
-
-                    height: 100%;
-
-                    content: '…';
-                    shape-outside: inset(calc(100% - 1lh) 0 0);
-                }
-            }
+            height: var(--_--text-height, auto);
         }
     }
 
