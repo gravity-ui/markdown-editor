@@ -1151,13 +1151,23 @@ describe('Banner extension', () => {
 
     it.each([
         ['a letter', 'x'],
-        ['the command menu trigger', ' /'],
+        ['the command menu trigger', '/'],
         ['a block input rule', '---'],
     ])('should ignore %s typed in the banner actions', (_, typed) => {
         const editor = createActionsView(':button[A] :button[B]');
         const doc = editor.state.doc;
         typeText(editor, typed);
         expect(editor.state.doc.eq(doc)).toBe(true);
+    });
+
+    it('should accept spaces between buttons without counting them as buttons', () => {
+        const editor = createActionsView(':button[A] :button[B]');
+        const markup = serializer.serialize(editor.state.doc);
+        typeText(editor, ' x');
+        const banner = editor.state.doc.child(0);
+        expect(banner.child(0).child(1).text).toBe(' ');
+        expect(bannerParts(banner).buttons).toEqual([0, 1]);
+        expect(serializer.serialize(editor.state.doc)).toBe(markup);
     });
 
     it('should add no undo step when the command menu trigger is typed in the actions', () => {

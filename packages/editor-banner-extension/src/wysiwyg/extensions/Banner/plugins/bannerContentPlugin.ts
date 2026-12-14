@@ -63,6 +63,10 @@ export const bannerContentPlugin = () =>
                         description ??= pos + offset + child.nodeSize;
                     });
                 }
+                if (parent?.type.name === bannerActionsTokenName && node.text?.trim()) {
+                    tr.delete(tr.mapping.map(pos), tr.mapping.map(pos + node.nodeSize));
+                    return false;
+                }
                 let at = tr.mapping.map(pos);
                 if (parent?.type.name === bannerNodeName && !parts.includes(node.type.name)) {
                     const target = blocks.includes(node.type.name) ? description : after;
