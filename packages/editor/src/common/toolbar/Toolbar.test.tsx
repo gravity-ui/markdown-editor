@@ -1,11 +1,8 @@
-import type {ReactNode} from 'react';
-
-import {Provider} from '@gravity-ui/uikit';
-import {createRoot} from 'react-dom/client';
 import {renderToString} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
-import {assert, expect, it, onTestFinished, vi} from 'vitest';
+import {assert, expect, it, vi} from 'vitest';
 
+import {hover, mountToolbar} from '../../../tests/toolbar';
 import {EventEmitter} from '../utils/event-emitter';
 
 import {
@@ -139,7 +136,6 @@ it('should hide button tooltips on mobile and keep the disabled hint', async () 
         false,
     );
     const [enabled, disabled] = container.querySelectorAll('button');
-    vi.useFakeTimers();
 
     await hover(enabled);
     expect(document.querySelector('.g-action-tooltip')?.textContent).toBe(action.title);
@@ -154,7 +150,6 @@ it('should hide button tooltips on mobile and keep the disabled hint', async () 
 });
 
 it('should keep focus in an open list when mobile mode hides item hints', async () => {
-    vi.useFakeTimers();
     const exec = vi.fn();
     const data = [{...action, exec, hotkey: 'Ctrl+B', hint: 'Hint', preview: 'Preview'}];
     const {container, setMobile} = mountToolbar(
@@ -200,13 +195,6 @@ function toolbarProps() {
     return {editor: {}, events: new EventEmitter<ToolbarEvents>(), focus: () => {}};
 }
 
-async function hover(element: HTMLElement) {
-    await act(async () => {
-        element.dispatchEvent(new MouseEvent('mouseenter'));
-        await vi.runAllTimersAsync();
-    });
-}
-
 function CustomControl() {
     const {focus, onAction} = useToolbarContext();
     return (
@@ -219,23 +207,4 @@ function CustomControl() {
             Custom
         </button>
     );
-}
-
-function mountToolbar(element: ReactNode, mobile = true) {
-    const bodyClass = document.body.className;
-    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-    const container = document.body.appendChild(document.createElement('div'));
-    const root = createRoot(container);
-    onTestFinished(() => {
-        act(() => root.unmount());
-        container.remove();
-        document.body.className = bodyClass;
-        vi.useRealTimers();
-        vi.unstubAllGlobals();
-    });
-    function setMobile(isMobile: boolean) {
-        act(() => root.render(<Provider mobile={isMobile}>{element}</Provider>));
-    }
-    setMobile(mobile);
-    return {container, root, setMobile};
 }

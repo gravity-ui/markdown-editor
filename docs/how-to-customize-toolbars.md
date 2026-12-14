@@ -43,7 +43,7 @@ The editor currently provides six types of toolbars:
 
 More details can be found in [issue #508](https://github.com/gravity-ui/markdown-editor/issues/508).
 
-`Toolbar` and `FlexToolbar` follow the nearest UIKit provider's `mobile` setting. Both scroll horizontally on mobile and hide shortcut hints and previews. On desktop, `FlexToolbar` moves commands that do not fit into the **More actions** menu.
+`Toolbar` and `FlexToolbar` follow the nearest UIKit provider's `mobile` setting. Both scroll horizontally on mobile and hide tooltips, shortcuts, item hints and previews. Hints for disabled commands stay available. On desktop, `FlexToolbar` moves commands that do not fit into the **More actions** menu.
 
 ### Toolbar Configuration
 
