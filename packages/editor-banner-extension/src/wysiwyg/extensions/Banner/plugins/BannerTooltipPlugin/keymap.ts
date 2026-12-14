@@ -1,4 +1,4 @@
-import {type SelectionDirection, isMac} from '@gravity-ui/markdown-editor';
+import {isMac} from '@gravity-ui/markdown-editor';
 import type {Keymap} from '@gravity-ui/markdown-editor/core';
 import {chainCommands, deleteSelection} from '@gravity-ui/markdown-editor/pm/commands.js';
 import {type Command, NodeSelection} from '@gravity-ui/markdown-editor/pm/state.js';
@@ -69,7 +69,7 @@ const deleteWithModifier = chainCommands(deleteForward, deleteSelection, selectB
 /** Every key that deletes, so the browser never deletes across the edge of a part on its own. */
 function deleteKeys(): Keymap {
     const keys: Keymap = {Backspace: backspace, Delete: deleteForward};
-    for (const modifier of ['Mod-', 'Alt-', 'Ctrl-Alt-', 'Shift-', ...(isMac() ? ['Ctrl-'] : [])]) {
+    for (const modifier of ['Ctrl-', 'Meta-', 'Alt-', 'Ctrl-Alt-', 'Shift-']) {
         keys[`${modifier}Backspace`] = backspaceWithModifier;
         keys[`${modifier}Delete`] = deleteWithModifier;
     }
@@ -79,15 +79,20 @@ function deleteKeys(): Keymap {
     return keys;
 }
 
-const arrowKeys = (modifier: string, leave: (dir: SelectionDirection) => Command): Keymap => ({
-    [`${modifier}ArrowLeft`]: leave('before'),
-    [`${modifier}ArrowUp`]: leave('before'),
-    [`${modifier}ArrowRight`]: leave('after'),
-    [`${modifier}ArrowDown`]: leave('after'),
-});
+const paragraphModifier = isMac() ? 'Alt-' : 'Ctrl-';
 
-/** Runs ahead of the core arrows. */
-export const bannerArrowKeymap = () => arrowKeys('', leaveSelectedBannerPart);
+export const bannerArrowKeymap = () => {
+    const before = leaveSelectedBannerPart('before');
+    const after = leaveSelectedBannerPart('after');
+    const keys: Keymap = {ArrowUp: before, ArrowDown: after};
+    const left = chainCommands(selectButtonBefore, before, leaveBanner('before'));
+    const right = chainCommands(selectButtonAfter, after, leaveBanner('after'));
+    for (const modifier of ['', 'Ctrl-', 'Meta-', 'Alt-']) {
+        keys[modifier + 'ArrowLeft'] = left;
+        keys[modifier + 'ArrowRight'] = right;
+    }
+    return keys;
+};
 
 // On a child of the banner the core Enter adds a part: it splits the child, splits the banner
 // from an empty one, or adds a paragraph next to a selected one. A selected button lies deeper
@@ -103,8 +108,8 @@ const keepBannerParts: Command = ({selection, schema}) => {
 export const bannerKeymap = (): Keymap => ({
     Enter: keepBannerParts,
     ...deleteKeys(),
-    // Moves by words and paragraphs.
-    ...arrowKeys(isMac() ? 'Alt-' : 'Ctrl-', leaveBanner),
+    [`${paragraphModifier}ArrowUp`]: leaveBanner('before'),
+    [`${paragraphModifier}ArrowDown`]: leaveBanner('after'),
     Tab: focusToolbar(false),
     'Shift-Tab': focusToolbar(true),
 });
