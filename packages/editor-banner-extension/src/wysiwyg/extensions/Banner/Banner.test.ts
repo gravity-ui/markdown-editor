@@ -65,7 +65,6 @@ import {BannerSpecs, bannerNodeName} from './BannerSpecs';
 import {
     bannerBackgroundSources,
     bannerImageSources,
-    createBannerSession,
     insertBanner,
     removeBanner,
     setBannerBackground,
@@ -76,7 +75,7 @@ import {
     toggleBannerPart,
 } from './commands';
 import {bannerParts} from './parts';
-import {bannerSessionOf} from './plugins/BannerTooltipPlugin/utils';
+import {bannerSessionPlugin} from './plugins/bannerSessionPlugin';
 
 import {Banner} from '.';
 
@@ -103,7 +102,10 @@ afterEach(() => {
 function createView(markup = ':::banner\n:::') {
     const doc = markupParser.parse(markup);
     view = new EditorView(document.createElement('div'), {
-        state: EditorState.create({schema, doc, plugins: [history(), nodeUploadPlugin()]}),
+        state: EditorState.create({
+            doc,
+            plugins: [history(), nodeUploadPlugin(), bannerSessionPlugin()],
+        }),
     });
     return view;
 }
@@ -525,9 +527,8 @@ describe('Banner extension', () => {
         ['Backspace', true],
     ])('should remove the picture, then the selected banner image on %s', (key, ctrlKey) => {
         const editor = createNodeView(imageBanner('/a.png'));
-        const session = bannerSessionOf(editor.nodeDOM(0) as HTMLElement);
-        run(editor, toggleBannerPart(0, 'image', false, session));
-        run(editor, toggleBannerPart(0, 'image', true, session));
+        run(editor, toggleBannerPart(0, 'image', false));
+        run(editor, toggleBannerPart(0, 'image', true));
         editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 8)));
         expect(pressKey(editor, {key, ctrlKey})).toBe(true);
         const {selection} = editor.state;
@@ -537,7 +538,7 @@ describe('Banner extension', () => {
         expect(editor.state.doc.toString()).toBe(
             'doc(banner(g_md_banner_title("Title")), paragraph("After"))',
         );
-        run(editor, toggleBannerPart(0, 'image', true, session));
+        run(editor, toggleBannerPart(0, 'image', true));
         expect(editor.state.doc.nodeAt(8)?.attrs.src).toBeNull();
     });
 
@@ -692,14 +693,13 @@ describe('Banner extension', () => {
     it('should preserve alignment through Markdown, keep the image off while centered and undo each change separately', () => {
         const image = '::banner-image[](/a.png)';
         const editor = createView(`:::banner\n\nText\n\n${image}\n\n:::`);
-        const session = createBannerSession();
         const initial = editor.state.doc;
-        run(editor, setBannerLayout(0, 'halign', 'center', session));
+        run(editor, setBannerLayout(0, 'halign', 'center'));
         const centered = editor.state.doc;
         expect(serializer.serialize(centered)).not.toContain(image);
-        run(editor, setBannerLayout(0, 'halign', 'end', session));
+        run(editor, setBannerLayout(0, 'halign', 'end'));
         const horizontal = editor.state.doc;
-        run(editor, setBannerLayout(0, 'valign', 'bottom', session));
+        run(editor, setBannerLayout(0, 'valign', 'bottom'));
         const aligned = editor.state.doc;
         const markup = serializer.serialize(aligned);
         expect(markup).toContain('halign="end" valign="bottom"');
@@ -981,7 +981,7 @@ describe('Banner extension', () => {
 
     it('should not add a button without the Button extension', () => {
         const editor = createNodeView(':::banner\n:::');
-        expect(run(editor, toggleBannerButton(0, 0, true, createBannerSession()))).toBe(false);
+        expect(run(editor, toggleBannerButton(0, 0, true))).toBe(false);
     });
 
     it('should keep the typed text inside a banner inserted into an empty document', () => {
