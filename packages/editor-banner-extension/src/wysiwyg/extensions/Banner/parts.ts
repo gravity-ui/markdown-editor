@@ -30,6 +30,7 @@ export function findParts(banner: Node, pos: number): FoundParts {
         } else if (node.type.name === bannerActionsTokenName) {
             parts.actions.push(found);
             node.forEach((button, buttonOffset) => {
+                if (button.isText) return;
                 parts.buttons.push({node: button, pos: found.pos + 1 + buttonOffset});
             });
         }

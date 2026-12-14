@@ -29,7 +29,9 @@ export const bannerLinePlugin = () =>
                 node.forEach((child, offset) => {
                     const from = pos + 1 + offset;
                     const image = centered && child.type.name === bannerImageTokenName;
-                    const empty = child.type.name === bannerActionsTokenName && !child.childCount;
+                    const empty =
+                        child.type.name === bannerActionsTokenName &&
+                        child.children.every((item) => item.isText);
                     if (image || empty || isBlankLine(child)) {
                         extra.push({from, to: from + child.nodeSize});
                     }
