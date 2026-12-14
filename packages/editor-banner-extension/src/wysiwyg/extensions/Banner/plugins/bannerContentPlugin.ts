@@ -41,6 +41,22 @@ export function mayChangeBanner({steps, doc}: Transaction) {
  */
 export const bannerContentPlugin = () =>
     new Plugin({
+        filterTransaction(tr, {doc}) {
+            if (!mayChangeBanner(tr)) return true;
+            const from = doc.content.findDiffStart(tr.doc.content);
+            const end = doc.content.findDiffEnd(tr.doc.content);
+            if (from === null || !end) return true;
+
+            // Reject the entire drop so the source banner stays in place.
+            let after = 0;
+            let nested = false;
+            tr.doc.nodesBetween(from, Math.max(from, end.b), (node, pos) => {
+                if (node.type.name !== bannerNodeName) return;
+                if (pos < after) nested = true;
+                after = pos + node.nodeSize;
+            });
+            return !nested;
+        },
         appendTransaction(transactions, {doc: oldDoc}, {doc, tr}) {
             if (!transactions.some(mayChangeBanner)) return null;
             const from = oldDoc.content.findDiffStart(doc.content);

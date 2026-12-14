@@ -114,18 +114,18 @@ const normalizeBanners = (state: StateCore) => {
     const tokens: Token[] = [];
     const blocks: Token[] = [];
     const inline: Token[] = [];
-    const images: (Token[] | null)[] = [];
+    let images: Token[] | null | undefined;
     const append = (token: Token) => {
         if (token.type === bannerOpenTokenName) {
-            images.push(token.attrGet('data-halign') === 'center' ? null : []);
+            images = token.attrGet('data-halign') === 'center' ? null : [];
         } else if (token.type === bannerCloseTokenName) {
-            tokens.push(token, ...(images.pop()?.slice(1) ?? []));
+            tokens.push(token, ...(images?.slice(1) ?? []));
+            images = undefined;
             return;
-        } else if (token.type === bannerImageTokenName && images.length) {
-            const current = images[images.length - 1];
-            if (!current) return;
-            current.push(token);
-            if (current.length > 1) return;
+        } else if (token.type === bannerImageTokenName && images !== undefined) {
+            if (!images) return;
+            images.push(token);
+            if (images.length > 1) return;
         }
         const previous = tokens[tokens.length - 1];
         if (token.nesting === -1 && emptyParts.includes(previous?.type)) {
@@ -136,7 +136,7 @@ const normalizeBanners = (state: StateCore) => {
 
     let content = false;
     let depth = 0;
-    for (const token of state.tokens) {
+    for (const token of separateBanners(state.tokens)) {
         if (content && (depth || !contentBlockTokens.includes(token.type))) {
             depth += token.nesting;
             if (!token.type.startsWith(bannerContentTokenName)) blocks.push(token);
@@ -152,7 +152,7 @@ const normalizeBanners = (state: StateCore) => {
             });
         }
         append(token);
-        if (token.type === contentOpenTokenName) content = images.length > 0;
+        if (token.type === contentOpenTokenName) content = images !== undefined;
         if (token.type === contentCloseTokenName) content = false;
         if (token.type !== bannerCloseTokenName) continue;
         if (blocks.length) blocks.splice(0).forEach(append);
@@ -160,6 +160,38 @@ const normalizeBanners = (state: StateCore) => {
     }
     state.tokens = tokens;
 };
+
+// Keep existing nested markup readable: emit each banner at the outer level, in opening order.
+function* separateBanners(tokens: Token[]) {
+    const banners: Token[][] = [];
+    const stack: Token[][] = [];
+    for (const token of tokens) {
+        if (token.type === bannerOpenTokenName) {
+            const banner: Token[] = [];
+            banners.push(banner);
+            stack.push(banner);
+        }
+        const current = stack[stack.length - 1];
+        if (!current) {
+            yield token;
+            continue;
+        }
+        current.push(token);
+        if (token.type !== bannerCloseTokenName) continue;
+        stack.pop();
+        if (stack.length) continue;
+
+        const level = banners[0][0].level;
+        for (const banner of banners) {
+            const offset = banner[0].level - level;
+            for (const part of banner) {
+                part.level -= offset;
+                yield part;
+            }
+        }
+        banners.length = 0;
+    }
+}
 
 export const bannerPlugin = (md: MarkdownIt) => {
     md.use(directiveParser());
