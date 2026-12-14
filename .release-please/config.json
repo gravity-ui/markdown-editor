@@ -41,7 +41,7 @@
       "initial-version": "0.1.0"
     },
     "packages/viewer": {
-      "initial-version": "0.1.0"
+      "bump-minor-pre-major": false
     },
     "packages/viewer-yfm-html-extension": {
       "initial-version": "0.1.0"
