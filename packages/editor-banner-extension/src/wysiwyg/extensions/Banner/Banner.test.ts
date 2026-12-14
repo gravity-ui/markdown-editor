@@ -518,6 +518,15 @@ describe('Banner extension', () => {
     const imageBanner = (src: string) =>
         `:::banner\n::banner-title[Title]\n::banner-image{src="${src}"}\n:::\n\nAfter`;
 
+    it('should keep the first image and move the next one after the banner', () => {
+        const editor = createNodeView(imageBanner('/a.png'));
+        const image = editor.state.schema.nodes[bannerImageTokenName].create({src: '/b.png'});
+        editor.dispatch(editor.state.tr.insert(9, image));
+        const {doc} = editor.state;
+        expect(doc.child(0).lastChild?.attrs.src).toBe('/a.png');
+        expect(doc.child(1).attrs.src).toBe('/b.png');
+    });
+
     it.each(['/a.png', ''])('should select the banner image %j on Delete before it', (src) => {
         const editor = createNodeView(imageBanner(src));
         editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 7)));

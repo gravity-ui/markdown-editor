@@ -114,14 +114,18 @@ const normalizeBanners = (state: StateCore) => {
     const tokens: Token[] = [];
     const blocks: Token[] = [];
     const inline: Token[] = [];
-    const centered: boolean[] = [];
+    const images: (Token[] | null)[] = [];
     const append = (token: Token) => {
         if (token.type === bannerOpenTokenName) {
-            centered.push(token.attrGet('data-halign') === 'center');
+            images.push(token.attrGet('data-halign') === 'center' ? null : []);
         } else if (token.type === bannerCloseTokenName) {
-            centered.pop();
-        } else if (token.type === bannerImageTokenName && centered[centered.length - 1]) {
+            tokens.push(token, ...(images.pop()?.slice(1) ?? []));
             return;
+        } else if (token.type === bannerImageTokenName && images.length) {
+            const current = images[images.length - 1];
+            if (!current) return;
+            current.push(token);
+            if (current.length > 1) return;
         }
         const previous = tokens[tokens.length - 1];
         if (token.nesting === -1 && emptyParts.includes(previous?.type)) {
@@ -148,7 +152,7 @@ const normalizeBanners = (state: StateCore) => {
             });
         }
         append(token);
-        if (token.type === contentOpenTokenName) content = centered.length > 0;
+        if (token.type === contentOpenTokenName) content = images.length > 0;
         if (token.type === contentCloseTokenName) content = false;
         if (token.type !== bannerCloseTokenName) continue;
         if (blocks.length) blocks.splice(0).forEach(append);

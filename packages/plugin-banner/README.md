@@ -114,6 +114,8 @@ The description keeps paragraphs and headings; other blocks move after the banne
 :::
 ```
 
+The first image stays in the banner. Extra images follow it.
+
 A missing or rejected `src` leaves an empty image frame. Provide `alt` text for an informative image. Leave it empty for a decorative image. The quoted tooltip is optional. Existing `::banner-image{src="…" alt="…" title="…"}` directives are also supported.
 
 Use an absolute URL in Diplodoc builds. The asset pipeline skips banner images.

@@ -14,6 +14,7 @@ import {
 } from '@gravity-ui/markdown-plugin-banner';
 
 import {bannerNodeName} from '../BannerSpecs/const';
+import {findParts} from '../parts';
 
 const parts = [
     bannerTitleTokenName,
@@ -57,11 +58,16 @@ export const bannerContentPlugin = () =>
                 if (old.has(node)) return false;
                 if (node.type.name === bannerNodeName) {
                     after = pos + node.nodeSize;
-                    description = undefined;
-                    node.forEach((child, offset) => {
-                        if (child.type.name !== bannerContentTokenName) return;
-                        description ??= pos + offset + child.nodeSize;
-                    });
+                    const {
+                        content: [first],
+                        image,
+                    } = findParts(node, pos);
+                    description = first && first.pos + first.node.nodeSize - 1;
+                    for (const extra of image.slice(1)) {
+                        const start = tr.mapping.map(extra.pos);
+                        tr.delete(start, start + extra.node.nodeSize);
+                        tr.insert(tr.mapping.map(after), extra.node);
+                    }
                 }
                 if (parent?.type.name === bannerActionsTokenName && node.text?.trim()) {
                     tr.delete(tr.mapping.map(pos), tr.mapping.map(pos + node.nodeSize));

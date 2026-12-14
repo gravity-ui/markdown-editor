@@ -164,6 +164,12 @@ describe('Banner content Markdown', () => {
 });
 
 describe('Banner image Markdown', () => {
+    it('should keep one image per banner and preserve extra images after it', () => {
+        const source = ':::banner\n::banner-image[](/a)\n::banner-image[](/b)\n:::';
+        const tokens = md.parse(source, {}).map((token) => token.attrGet('src') ?? token.type);
+        expect(tokens).toEqual([bannerOpen, '/a', bannerClose, '/b']);
+    });
+
     it.each([
         [scriptUrl, null],
         ['data:text/html;base64,PHNjcmlwdD4=', null],
