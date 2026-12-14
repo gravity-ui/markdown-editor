@@ -70,7 +70,8 @@ jobs:
 
       - name: Publish package
         shell: bash
-        run: pnpm publish ${{ github.event.inputs.package }} --tag ${{ github.event.inputs.tag }} --access public --report-summary --no-git-checks --dry-run ${{ github.event.inputs.dry_run }}
+        run: pnpm publish ${{ inputs.package }} --tag "$NPM_TAG" --access public --report-summary --no-git-checks --dry-run ${{ inputs.dry_run }}
         env:
+          NPM_TAG: ${{ github.ref == 'refs/heads/release/v15' && inputs.package == 'packages/editor' && 'legacy-v15' || inputs.tag }}
           NODE_AUTH_TOKEN: ${{ secrets.GRAVITY_UI_BOT_NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
