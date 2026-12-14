@@ -13,7 +13,11 @@ import {
 } from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {pType} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {get$Cursor} from '@gravity-ui/markdown-editor/wysiwyg/utils';
-import {bannerContentTokenName, bannerImageTokenName} from '@gravity-ui/markdown-plugin-banner';
+import {
+    bannerActionsTokenName,
+    bannerContentTokenName,
+    bannerImageTokenName,
+} from '@gravity-ui/markdown-plugin-banner';
 
 import {bannerNodeType} from '../BannerSpecs';
 import {wasBannerSelected} from '../plugins/BannerSelectionPlugin';
@@ -22,7 +26,8 @@ import {setBannerImage} from './settings';
 
 export const removeBannerBackward: Command = (state, dispatch) => {
     const $cursor = get$Cursor(state.selection);
-    if (!$cursor || $cursor.parentOffset) return false;
+    if (!$cursor || $cursor.parentOffset || $cursor.parent.type.name === bannerActionsTokenName)
+        return false;
     const {depth} = $cursor;
     const bannerDepth =
         $cursor.node(depth - 1).type.name === bannerContentTokenName ? depth - 2 : depth - 1;
@@ -119,10 +124,17 @@ export const leaveBanner =
         const {selection} = state;
         const $cursor = selection instanceof TextSelection && selection.$cursor;
         if (!$cursor || !atEdge($cursor, dir === 'before')) return false;
-        if (!bannerDepthOf($cursor, bannerNodeType(state.schema))) return false;
+        const depth = bannerDepthOf($cursor, bannerNodeType(state.schema));
+        if (!depth) return false;
         const $pos = findFakeParaPosForTextSelection(selection, dir);
-        if (!$pos) return false;
-        dispatch?.(createFakeParagraph(state.tr, $pos, dir).scrollIntoView());
+        if ($pos) {
+            dispatch?.(createFakeParagraph(state.tr, $pos, dir).scrollIntoView());
+            return true;
+        }
+        const direction = dir === 'before' ? -1 : 1;
+        const cut = cutAt($cursor, direction);
+        if (cut?.depth !== depth) return false;
+        dispatch?.(state.tr.setSelection(Selection.near(cut, direction)).scrollIntoView());
         return true;
     };
 
@@ -131,13 +143,11 @@ export const leaveSelectedBannerPart =
     (state, dispatch) => {
         const {selection} = state;
         const {$from} = selection;
-        if (
-            !(selection instanceof NodeSelection) ||
-            $from.parent.type !== bannerNodeType(state.schema)
-        ) {
-            return false;
-        }
-        const isEdge = $from.index() === (dir === 'before' ? 0 : $from.parent.childCount - 1);
+        if (!(selection instanceof NodeSelection)) return false;
+        const part = $from.parent.type === bannerNodeType(state.schema);
+        if (!part && $from.parent.type.name !== bannerActionsTokenName) return false;
+        const isEdge =
+            part && $from.index() === (dir === 'before' ? 0 : $from.parent.childCount - 1);
         const $gap = isEdge && findFakeParaPosClosestToPos($from, $from.depth, dir);
         const {tr} = state;
         if ($gap) {
