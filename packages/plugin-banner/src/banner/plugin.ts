@@ -21,12 +21,12 @@ import {
     bannerTitleTokenName,
     bannerTokenName,
 } from './const';
-import {bannerTitle, isBareContainer} from './utils';
+import {bannerTitle, bannerTitleTag, isBareContainer} from './utils';
 
 const bannerTitleHandler: LeafBlockDirectiveHandler = (state, params) => {
     if (!params.inlineContent || params.dests) return false;
     const text = state.md.utils.unescapeMd(params.inlineContent.raw).trim();
-    const tag = `h${bannerTitle(params.attrs ?? {}).size}`;
+    const tag = bannerTitleTag(bannerTitle(params.attrs ?? {}).size);
     const open = state.push(`${bannerTitleTokenName}_open`, tag, 1);
     open.map = [params.startLine, params.endLine];
     open.markup = '::banner-title';

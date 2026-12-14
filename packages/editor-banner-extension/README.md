@@ -27,7 +27,7 @@ const editor = useMarkdownEditor({
 `toolbarBannerItem` inserts the block.
 In the visual editor, the button is disabled inside another banner.
 A cursor in the block opens a toolbar with settings, copy, and delete.
-A cursor in the title opens a toolbar with the heading level and the text color of the title.
+The title toolbar offers plain text, headings 1 to 6 and text color.
 The description has no toolbar of its own: a text selection in it opens the selection menu of the editor, with the text color.
 An empty title or description shows a placeholder, which is written into the Markdown markup.
 Backspace at the start of the block removes the block with all its content and leaves an empty line with the cursor in its place.
