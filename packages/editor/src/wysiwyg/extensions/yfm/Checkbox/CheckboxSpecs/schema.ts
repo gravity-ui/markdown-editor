@@ -32,12 +32,6 @@ export const getSchemaSpecs = (
         },
         parseDOM: [
             {tag: 'div.checkbox', priority: 100, getContent: getCheckboxContent},
-            {
-                tag: 'input[type=checkbox]',
-                context: `${CheckboxNode.Label}/`,
-                priority: 60,
-                ignore: true,
-            },
             {tag: 'input[type=checkbox]', priority: 50, getContent: getCheckboxContent},
         ],
         toDOM(node) {

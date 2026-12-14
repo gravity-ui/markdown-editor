@@ -14,7 +14,7 @@ export function getCheckboxContent(node: Node, schema: Schema): Fragment {
         return createCheckboxContent(schema, input.checked, label);
     }
 
-    // A selection can start inside the label and omit the input.
+    // Editor clipboard HTML uses div[type=checkbox] or omits it for a partial selection.
     const first = node.firstElementChild;
     const editorInput = first?.matches('div[type=checkbox]') ? first : null;
     const label = editorInput ? editorInput.nextElementSibling : first;
@@ -33,10 +33,18 @@ function createCheckboxContent(schema: Schema, checked: boolean, label: Element 
     });
     const topNode = checkboxLabelType(schema).create();
     const content = label
-        ? DOMParser.fromSchema(schema).parse(label, {
+        ? DOMParser.fromSchema(schema).parse(withoutCheckboxInputs(label), {
               topNode,
               preserveWhitespace: label.matches('span'),
           })
         : topNode;
     return Fragment.from([input, content]);
+}
+
+function withoutCheckboxInputs(label: Element): Element {
+    if (!label.querySelector('input[type=checkbox]')) return label;
+
+    const copy = label.cloneNode(true) as Element;
+    copy.querySelectorAll('input[type=checkbox]').forEach((el) => el.remove());
+    return copy;
 }

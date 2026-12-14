@@ -1,8 +1,9 @@
 import {DOMParser, DOMSerializer} from 'prosemirror-model';
-import {TextSelection} from 'prosemirror-state';
+import {EditorState, TextSelection} from 'prosemirror-state';
 import {builders} from 'prosemirror-test-builder';
+import {EditorView} from 'prosemirror-view';
 import dd from 'ts-dedent';
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, onTestFinished} from 'vitest';
 
 import {ExtensionsManager} from '#core';
 import {BaseNode, BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
@@ -13,6 +14,7 @@ import {
     boldMarkName,
 } from 'src/wysiwyg/extensions/markdown/specs';
 
+import {dispatchPasteEvent} from '../../../../../tests/dispatch-event';
 import {parseDOM} from '../../../../../tests/parse-dom';
 import {createMarkupChecker} from '../../../../../tests/sameMarkup';
 
@@ -164,6 +166,28 @@ two</label>
             `<div class="checkbox">${html}</div>`,
             doc(checkbox(cbInput({checked: 'true'}), cbLabel(b('done')))),
             [fixPastePlugin()],
+        );
+    });
+
+    it('should paste a checkbox without a wrapper inside another checkbox label', () => {
+        const source = doc(checkbox(cbInput(), cbLabel('a<cursor>b')));
+        const selection = TextSelection.create(source, source.tag.cursor);
+        const view = new EditorView(null, {
+            state: EditorState.create({doc: source, selection}),
+            plugins: [fixPastePlugin()],
+        });
+        onTestFinished(() => view.destroy());
+
+        dispatchPasteEvent(view, {
+            'text/html': '<input type="checkbox" checked><label><b>done</b></label>',
+        });
+
+        expect(view.state.doc).toMatchNode(
+            doc(
+                checkbox(cbInput(), cbLabel('a')),
+                checkbox(cbInput({checked: 'true'}), cbLabel(b('done'))),
+                checkbox(cbInput(), cbLabel('b')),
+            ),
         );
     });
 
