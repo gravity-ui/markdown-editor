@@ -53,9 +53,16 @@ const waitForCursorAt = (page: Page, edge: 'start' | 'end') =>
 const ONE_PIXEL_PNG =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
 
+const panelOffsets = `:root {
+    --g-md-banner-settings-top-offset: 52px;
+    --g-md-banner-settings-right-offset: 12px;
+    --g-md-banner-settings-bottom-offset: 12px;
+}`;
+
 const panelScreenshotOptions = {
     rootStyle: {padding: 0},
     hidePlaygroundBlocks: true,
+    styles: panelOffsets,
 };
 
 const dimensions = [
@@ -371,7 +378,7 @@ Read the **guide** and open the [portal](/portal).
         );
         await editor.focus();
         await editor.press('ControlOrMeta+Home');
-        await banner.openSettingsBelow(editor.locators.toolbars.main);
+        await banner.openSettings();
         await expect(banner.height).toBeFocused();
         await banner.setExpandedSections();
         await expectScreenshot();
@@ -411,7 +418,7 @@ Read the **guide** and open the [portal](/portal).
         await expect(banner.settings).toBeHidden();
     });
 
-    test('should scroll the settings below the host toolbar in a short viewport @wysiwyg', async ({
+    test('should respect the host insets and scroll the settings in a short viewport @wysiwyg', async ({
         mount,
         page,
         editor,
@@ -425,10 +432,11 @@ Read the **guide** and open the [portal](/portal).
         await editor.press('ControlOrMeta+Home');
         await banner.openSettings();
         await expect.poll(() => banner.settingsInsets()).toEqual({top: 8, right: 8, bottom: 8});
-        await page.addStyleTag({content: ':root { --g-md-banner-settings-top-offset: 52px; }'});
-        await expect.poll(() => banner.settingsInsets()).toEqual({top: 60, right: 8, bottom: 8});
+        await page.addStyleTag({content: panelOffsets});
+        await page.setViewportSize({width: 1440, height: 800});
+        await expect.poll(() => banner.settingsInsets()).toEqual({top: 60, right: 20, bottom: 20});
         await page.setViewportSize({width: 700, height: 200});
-        await expect.poll(() => banner.settingsInsets()).toEqual({top: 60, right: 8, bottom: 8});
+        await expect.poll(() => banner.settingsInsets()).toEqual({top: 60, right: 20, bottom: 20});
         await expect(banner.closeButton).toBeInViewport({ratio: 1});
         await banner.background.scrollIntoViewIfNeeded();
         await expect(banner.background).toBeInViewport({ratio: 1});
@@ -455,7 +463,12 @@ Read the **guide** and open the [portal](/portal).
         await expect.poll(() => banner.settingsInsets()).toEqual(insets);
         await page.setViewportSize({width: 1024, height: 1000});
         await expect.poll(() => banner.settingsInsets()).toMatchObject({top: 8, right: 8});
-        await expect(banner.settings).toHaveCSS('max-height', '720px');
+        await expect
+            .poll(() =>
+                banner.settings.evaluate((panel) => panel.scrollHeight - panel.clientHeight),
+            )
+            .toBe(0);
+        await expect(banner.background).toBeInViewport({ratio: 1});
     });
 
     test('should show all settings sections @wysiwyg', async ({
@@ -995,7 +1008,7 @@ test.describe('Banner on mobile', () => {
         );
         await editor.focus();
         await editor.press('ControlOrMeta+Home');
-        await banner.openSettingsBelow(editor.locators.toolbars.main);
+        await banner.openSettings();
         expect(
             await banner.settings.evaluate((element) => element.scrollWidth <= element.clientWidth),
         ).toBe(true);
@@ -1007,9 +1020,13 @@ test.describe('Banner on mobile', () => {
         await banner.setExpandedSections('Text', 'Buttons', 'Image and background');
         await banner.background.scrollIntoViewIfNeeded();
         await expect(banner.background).toBeInViewport();
+        await page.addStyleTag({
+            content:
+                ':root { --g-md-banner-settings-gap: 4px; --g-md-banner-settings-left-offset: 10px; }',
+        });
         await page.setViewportSize({width: 320, height: 480});
-        await expect.poll(() => banner.settingsInsets()).toMatchObject({right: 8, bottom: 8});
-        expect((await banner.settings.boundingBox())?.width).toBe(304);
+        await expect.poll(() => banner.settingsInsets()).toEqual({top: 56, right: 16, bottom: 16});
+        expect((await banner.settings.boundingBox())?.x).toBe(14);
         await banner.background.scrollIntoViewIfNeeded();
         await expect(banner.background).toBeInViewport();
     });

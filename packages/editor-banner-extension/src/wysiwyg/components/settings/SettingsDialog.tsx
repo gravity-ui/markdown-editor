@@ -19,6 +19,7 @@ type SettingsDialogProps = Pick<
     | 'anchorElement'
     | 'placement'
     | 'strategy'
+    | 'floatingClassName'
     | 'floatingMiddlewares'
     | 'floatingStyles'
     | 'initialFocus'

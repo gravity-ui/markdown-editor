@@ -15,13 +15,8 @@ import {type LayoutControls, type PartsControls, SettingsFields} from './Setting
 
 import './BannerSettings.scss';
 
-const PANEL_STYLES: CSSProperties = {
-    top: 'calc(var(--g-md-banner-settings-top-offset, 0px) + 8px)',
-    right: 8,
-    left: 'auto',
-    maxWidth: 'calc(100% - 16px)',
-    transform: 'none',
-};
+// Clear Popup's inline coordinates so the stylesheet positions the panel.
+const PANEL_STYLES: CSSProperties = {top: undefined, left: undefined, transform: 'none'};
 
 type BannerSettingsProps = {
     /** Receives focus when the panel closes. */
@@ -54,6 +49,7 @@ export function BannerSettings({
             onClose={onClose}
             anchorElement={button}
             strategy="fixed"
+            floatingClassName={cnBannerSettings('positioner')}
             floatingMiddlewares={[]}
             floatingStyles={PANEL_STYLES}
             initialFocus={heightRef}

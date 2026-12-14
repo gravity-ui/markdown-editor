@@ -130,21 +130,6 @@ export class BannerBlock {
         await this.expect(this.settings).toBeVisible();
     }
 
-    async openSettingsBelow(toolbar: Locator) {
-        const offset = await toolbar.evaluate((element) => {
-            const {bottom} = element.getBoundingClientRect();
-            document.documentElement.style.setProperty(
-                '--g-md-banner-settings-top-offset',
-                `${bottom}px`,
-            );
-            return bottom;
-        });
-        await this.openSettings();
-        await this.expect
-            .poll(() => this.settingsInsets())
-            .toMatchObject({top: offset + 8, right: 8});
-    }
-
     async select(control: Locator, value: string) {
         await control.click();
         await this.option(value).click();
