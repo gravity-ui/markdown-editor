@@ -34,12 +34,13 @@ const {
             .use(CheckboxSpecs, {checkboxLabelPlaceholder: 'checkbox-placeholder'}),
 }).buildDeps();
 
-const {doc, p, b, checkbox, cbInput, cbLabel} = builders<
-    'doc' | 'p' | 'b' | 'checkbox' | 'cbInput' | 'cbLabel'
+const {doc, p, b, soft, checkbox, cbInput, cbLabel} = builders<
+    'doc' | 'p' | 'b' | 'soft' | 'checkbox' | 'cbInput' | 'cbLabel'
 >(schema, {
     doc: {nodeType: BaseNode.Doc},
     p: {nodeType: BaseNode.Paragraph},
     b: {nodeType: boldMarkName},
+    soft: {nodeType: BreakNodeName.SoftBreak},
     checkbox: {nodeType: CheckboxNode.Checkbox},
     cbInput: {nodeType: CheckboxNode.Input},
     cbLabel: {nodeType: CheckboxNode.Label},
@@ -119,7 +120,7 @@ describe('Checkbox extension', () => {
         const html = DOMSerializer.fromSchema(schema).serializeFragment(
             selection.content().content,
         );
-        serialize(DOMParser.fromSchema(schema).parse(html), '[ ] **ne**\n\n[ ] two');
+        serialize(DOMParser.fromSchema(schema).parse(html), '[ ] **ne**\n[ ] two');
     });
 
     it('should substitute placeholder when label is empty', () => {
@@ -270,43 +271,18 @@ two</label>
         );
     });
 
-    describe('allow multiline', () => {
-        const {
-            schema,
-            markupParser: parser,
-            serializer,
-        } = new ExtensionsManager({
-            extensions: (builder) =>
-                builder.use(BaseSchemaSpecs, {}).use(BreaksSpecs, {}).use(CheckboxSpecs, {
-                    multiline: true,
-                    checkboxLabelPlaceholder: 'checklist',
-                }),
-        }).buildDeps();
-
-        const {doc, p, soft, chBox, chInput, chLabel} = builders<
-            'doc' | 'p' | 'soft' | 'chBox' | 'chInput' | 'chLabel'
-        >(schema, {
-            doc: {nodeType: BaseNode.Doc},
-            p: {nodeType: BaseNode.Paragraph},
-            soft: {nodeType: BreakNodeName.SoftBreak},
-            chBox: {nodeType: CheckboxNode.Checkbox},
-            chInput: {nodeType: CheckboxNode.Input},
-            chLabel: {nodeType: CheckboxNode.Label},
-        });
-
-        const checker = createMarkupChecker({parser, serializer, markdownEnv});
-
+    describe('multiline labels', () => {
         it('should parse multiline checkbox', () => {
-            checker.same(
+            same(
                 dd`
                 [ ] long
                 long
                 checkbox
                 `,
                 doc(
-                    chBox(
-                        chInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox0'}),
-                        chLabel(
+                    checkbox(
+                        cbInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox0'}),
+                        cbLabel(
                             {[CheckboxAttr.For]: 'yfm-editor-checkbox0'},
                             'long',
                             soft(),
@@ -320,7 +296,7 @@ two</label>
         });
 
         it('should remember tight checkboxes', () => {
-            checker.same(
+            same(
                 dd`
                 [ ] one
                 [ ] two
@@ -333,31 +309,31 @@ two</label>
                 five
                 `,
                 doc(
-                    chBox(
+                    checkbox(
                         {[CheckboxAttr.Tight]: true},
-                        chInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox0'}),
-                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox0'}, 'one'),
+                        cbInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox0'}),
+                        cbLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox0'}, 'one'),
                     ),
-                    chBox(
+                    checkbox(
                         {[CheckboxAttr.Tight]: false},
-                        chInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox1'}),
-                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox1'}, 'two'),
+                        cbInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox1'}),
+                        cbLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox1'}, 'two'),
                     ),
-                    chBox(
+                    checkbox(
                         {[CheckboxAttr.Tight]: true},
-                        chInput({
+                        cbInput({
                             [CheckboxAttr.Checked]: 'true',
                             [CheckboxAttr.Id]: 'yfm-editor-checkbox2',
                         }),
-                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox2'}, 'three', soft(), '3'),
+                        cbLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox2'}, 'three', soft(), '3'),
                     ),
-                    chBox(
+                    checkbox(
                         {[CheckboxAttr.Tight]: null},
-                        chInput({
+                        cbInput({
                             [CheckboxAttr.Checked]: 'true',
                             [CheckboxAttr.Id]: 'yfm-editor-checkbox3',
                         }),
-                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox3'}, 'four', soft(), '4'),
+                        cbLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox3'}, 'four', soft(), '4'),
                     ),
                     p('five'),
                 ),

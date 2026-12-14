@@ -10,63 +10,56 @@ import {isWholeSelection} from 'src/wysiwyg/utils/selection';
 
 import {checkboxInputType, checkboxLabelType, checkboxType} from './utils';
 
-export const splitCheckbox: (replaceWithParagraph?: boolean) => Command =
-    (replaceWithParagraph) => (state, dispatch) => {
-        const {$from, $to} = state.selection;
-        const {schema} = state;
-        const label = findParentNodeOfType(checkboxLabelType(schema))(state.selection);
+export const splitCheckbox: Command = (state, dispatch) => {
+    const {$from, $to} = state.selection;
+    const {schema} = state;
+    const label = findParentNodeOfType(checkboxLabelType(schema))(state.selection);
 
-        if (!label) return false;
+    if (!label) return false;
 
-        const checkbox = findParentNodeOfType(checkboxType(schema))(state.selection);
+    const checkbox = findParentNodeOfType(checkboxType(schema))(state.selection);
 
-        if (label.node.content.size === 0 && checkbox) {
-            dispatch?.(
-                state.tr
-                    .replaceWith(
-                        checkbox.pos,
-                        checkbox.pos + checkbox.node.nodeSize,
-                        pType(schema).create(),
-                    )
-                    .scrollIntoView(),
-            );
+    if (label.node.content.size === 0 && checkbox) {
+        dispatch?.(
+            state.tr
+                .replaceWith(
+                    checkbox.pos,
+                    checkbox.pos + checkbox.node.nodeSize,
+                    pType(schema).create(),
+                )
+                .scrollIntoView(),
+        );
 
-            return true;
+        return true;
+    }
+
+    if ($from.pos === $to.pos) {
+        const {tr} = state;
+
+        const content = Fragment.from($from.parent.cut($from.parentOffset).content);
+
+        const node = checkboxType(schema).create({}, [
+            checkboxInputType(schema).create(),
+            checkboxLabelType(schema).create({}, content),
+        ]);
+
+        tr.insert($from.after(), [node]);
+
+        tr.replace(label.start + $from.parentOffset, label.pos + label.node.nodeSize);
+        tr.setSelection(new TextSelection(tr.doc.resolve(tr.selection.$from.after() + 4)));
+
+        // remove break before cursor
+        if (isBreakNode($from.nodeBefore)) {
+            tr.replaceWith($from.pos - 1, $from.pos, Fragment.empty);
         }
 
-        if ($from.pos === $to.pos) {
-            const {tr} = state;
+        dispatch?.(tr);
 
-            const content = Fragment.from($from.parent.cut($from.parentOffset).content);
+        return true;
+    }
 
-            const node = replaceWithParagraph
-                ? pType(state.schema).create({}, content)
-                : checkboxType(schema).create({}, [
-                      checkboxInputType(schema).create(),
-                      checkboxLabelType(schema).create({}, content),
-                  ]);
-
-            tr.insert($from.after(), [node]);
-
-            tr.replace(label.start + $from.parentOffset, label.pos + label.node.nodeSize);
-            tr.setSelection(
-                new TextSelection(
-                    tr.doc.resolve(tr.selection.$from.after() + (replaceWithParagraph ? 2 : 4)),
-                ),
-            );
-
-            // remove break before cursor
-            if (isBreakNode($from.nodeBefore)) {
-                tr.replaceWith($from.pos - 1, $from.pos, Fragment.empty);
-            }
-
-            dispatch?.(tr);
-
-            return true;
-        }
-
-        return false;
-    };
+    return false;
+};
 
 const removeCheckbox: Command = (state, dispatch) => {
     const label = findParentNodeOfType(checkboxLabelType(state.schema))(state.selection);
@@ -98,13 +91,8 @@ const removeCheckbox: Command = (state, dispatch) => {
     return false;
 };
 
-type KeymapPluginOptions = {
-    multiline?: boolean;
-};
-
-export const keymapPlugin = (props: KeymapPluginOptions) =>
+export const keymapPlugin = () =>
     keymap({
-        Enter: splitCheckbox(),
+        Enter: splitCheckbox,
         Backspace: removeCheckbox,
-        ...(props.multiline ? undefined : {'Shift-Enter': splitCheckbox(true)}),
     });
