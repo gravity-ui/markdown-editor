@@ -13,6 +13,7 @@ export class ButtonBlock {
     readonly link: Locator;
     readonly linkError: Locator;
     readonly styleSelect: Locator;
+    readonly styleSwatch: Locator;
     readonly styleListPopup: Locator;
     readonly newTab: Locator;
     readonly preview: Locator;
@@ -31,6 +32,7 @@ export class ButtonBlock {
         this.link = this.settings.getByRole('textbox', {name: 'Link', exact: true});
         this.linkError = this.settings.getByRole('alert');
         this.styleSelect = this.settings.getByRole('combobox', {name: /^Style: /});
+        this.styleSwatch = this.styleSelect.locator('.g-md-button-style__swatch');
         this.styleListPopup = page.locator('.g-md-button-style__list');
         this.newTab = this.settings.getByText('Open in a new tab', {exact: true});
         this.preview = page.getByTestId('button-style-preview');

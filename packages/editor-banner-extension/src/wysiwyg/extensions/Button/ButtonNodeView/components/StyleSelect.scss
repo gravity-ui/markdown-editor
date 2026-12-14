@@ -1,3 +1,5 @@
+@use '../../../../variables';
+
 .g-md-button-style {
     $field-height: 36px;
     $row-height: 28px;
@@ -124,7 +126,7 @@
         min-height: 0;
         padding: 0;
 
-        border-radius: var(--g-border-radius-xs);
+        border-radius: variables.$swatch-radius;
     }
 
     &__swatch_size_m {
@@ -151,7 +153,7 @@
         width: $preview-width;
         height: $preview-height;
 
-        border-radius: var(--g-border-radius-xs);
+        border-radius: var(--g-md-button-style-preview-border-radius, variables.$preview-radius);
         background-color: var(--g-color-base-generic);
     }
 }

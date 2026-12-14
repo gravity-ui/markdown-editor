@@ -144,6 +144,28 @@ test.describe('Button', () => {
         await expect(button.settings).toBeVisible();
     });
 
+    test('should allow custom corner radii for the color sample and preview @wysiwyg', async ({
+        mount,
+        page,
+        button,
+    }) => {
+        await mount(<ButtonStories.Button initial={withSpace} />, {
+            styles: 'body.g-root { --g-border-radius-xs: 1000px; }',
+        });
+        await button.openSettings();
+        await button.styleSelect.click();
+        await button.option('Accent, Green').hover();
+        await expect(button.styleSwatch).toHaveCSS('border-radius', '4px');
+        await expect(button.preview).toHaveCSS('border-radius', '4px');
+
+        await page.addStyleTag({
+            content:
+                ':root { --g-md-banner-settings-swatch-border-radius: 5px; --g-md-button-style-preview-border-radius: 7px; }',
+        });
+        await expect(button.styleSwatch).toHaveCSS('border-radius', '5px');
+        await expect(button.preview).toHaveCSS('border-radius', '7px');
+    });
+
     test('should remove the style preview after closing its list @wysiwyg', async ({
         mount,
         button,
