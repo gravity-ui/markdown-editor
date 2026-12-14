@@ -3,7 +3,7 @@ import type {NodeSpec} from 'prosemirror-model';
 import type {ExtensionAuto} from '#core';
 import type {PlaceholderOptions} from 'src/wysiwyg/utils/placeholder';
 
-import {CheckboxAttr, CheckboxNode, b} from './const';
+import {CheckboxAttr, CheckboxNode} from './const';
 import {getCheckboxContent} from './dom';
 
 const DEFAULT_LABEL_PLACEHOLDER = 'Checkbox';
@@ -26,12 +26,18 @@ export const getSchemaSpecs = (
         selectable: true,
         allowSelection: false,
         attrs: {
-            [CheckboxAttr.Class]: {default: b(null, 'checkbox')},
+            [CheckboxAttr.Class]: {default: 'checkbox'},
             [CheckboxAttr.Line]: {default: null},
             ...(opts?.multiline ? {[CheckboxAttr.Tight]: {default: null}} : undefined),
         },
         parseDOM: [
             {tag: 'div.checkbox', priority: 100, getContent: getCheckboxContent},
+            {
+                tag: 'input[type=checkbox]',
+                context: `${CheckboxNode.Label}/`,
+                priority: 60,
+                ignore: true,
+            },
             {tag: 'input[type=checkbox]', priority: 50, getContent: getCheckboxContent},
         ],
         toDOM(node) {
@@ -61,7 +67,7 @@ export const getSchemaSpecs = (
         group: 'block checkbox',
         parseDOM: [
             {
-                tag: `span[class="${b('label')}"]`,
+                tag: 'div.checkbox > span',
                 getAttrs: (node) => ({
                     [CheckboxAttr.For]: (node as Element).getAttribute(CheckboxAttr.For) || '',
                 }),
@@ -86,7 +92,7 @@ export const getSchemaSpecs = (
             alwaysVisible: true,
         },
         toDOM(node) {
-            return ['span', {...node.attrs, class: b('label')}, 0];
+            return ['span', node.attrs, 0];
         },
         selectable: false,
         allowSelection: false,
