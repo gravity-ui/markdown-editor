@@ -41,6 +41,9 @@ permissions:
   contents: read
   id-token: write  # Required for OIDC
 
+env:
+  LEGACY_EDITOR_VERSION: v15
+
 jobs:
   publish:
     name: Publish
@@ -70,7 +73,14 @@ jobs:
 
       - name: Publish package
         shell: bash
-        run: pnpm publish ${{ github.event.inputs.package }} --tag ${{ github.event.inputs.tag }} --access public --report-summary --no-git-checks --dry-run ${{ github.event.inputs.dry_run }}
+        run: pnpm publish ${{ inputs.package }} --tag "$NPM_TAG" --access public --report-summary --no-git-checks --dry-run ${{ inputs.dry_run }}
         env:
+          NPM_TAG: |-
+            ${{ case(
+              inputs.package == 'packages/editor' &&
+              github.ref == format('refs/heads/release/{0}', env.LEGACY_EDITOR_VERSION),
+              format('legacy-{0}', env.LEGACY_EDITOR_VERSION),
+              inputs.tag
+            ) }}
           NODE_AUTH_TOKEN: ${{ secrets.GRAVITY_UI_BOT_NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
