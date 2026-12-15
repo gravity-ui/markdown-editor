@@ -275,9 +275,12 @@ describe('Banner extension', () => {
         );
     });
 
-    it('should paste a button anchor as a link outside the banner', () => {
+    const buttonLink = '<a class="g-md-button-plugin" href="/page">Open</a>';
+    it.each([
+        `<p>${buttonLink}</p>`,
+        `<div class="g-md-banner-plugin__actions">${buttonLink}</div>`,
+    ])('should paste %s as a link outside the banner', (html) => {
         const editor = createNodeView('', (builder) => builder.use(Button).use(LinkSpecs));
-        const html = '<p><a class="g-md-button-plugin" href="/page">Open</a></p>';
         editor.pasteHTML(html, new Event('paste') as ClipboardEvent);
 
         const link = editor.state.doc.firstChild?.firstChild;
@@ -301,6 +304,21 @@ describe('Banner extension', () => {
         const html =
             '<div class="g-md-banner-plugin"><div class="g-md-banner-plugin"><p>Inner</p></div></div>';
         editor.pasteHTML(html, new Event('paste') as ClipboardEvent);
+        expect(editor.state.doc.eq(doc)).toBe(true);
+    });
+
+    it.each([
+        '::banner-title[Title]',
+        ':::banner-content\nDescription\n:::',
+        inActions(':button[Open]'),
+        '::banner-image[](/a.png)',
+    ])('should keep %j in the banner when dropped outside it', (part) => {
+        const editor = createNodeView(inBanner(`Text\n\n${part}`), Button);
+        const {doc, tr} = editor.state;
+        const child = doc.child(0).child(1);
+        const end = doc.child(0).nodeSize - 1;
+        tr.delete(end - child.nodeSize, end);
+        editor.dispatch(tr.insert(tr.doc.content.size, child));
         expect(editor.state.doc.eq(doc)).toBe(true);
     });
 
@@ -538,14 +556,16 @@ describe('Banner extension', () => {
     const imageBanner = (src: string) =>
         `:::banner\n::banner-title[Title]\n::banner-image{src="${src}"}\n:::\n\nAfter`;
 
-    it('should keep the first image and move the next one after the banner', () => {
-        const editor = createNodeView(imageBanner('/a.png'));
-        const image = editor.state.schema.nodes[bannerImageTokenName].create({src: '/b.png'});
-        editor.dispatch(editor.state.tr.insert(9, image));
-        const {doc} = editor.state;
-        expect(doc.child(0).lastChild?.attrs.src).toBe('/a.png');
-        expect(doc.child(1).attrs.src).toBe('/b.png');
-    });
+    it.each(['/a.png', '/b.png'])(
+        'should reject a second image %s without moving it outside the banner',
+        (src) => {
+            const editor = createNodeView(imageBanner('/a.png'));
+            const image = editor.state.schema.nodes[bannerImageTokenName].create({src});
+            const {doc, tr} = editor.state;
+            editor.dispatch(tr.insert(9, image));
+            expect(editor.state.doc.eq(doc)).toBe(true);
+        },
+    );
 
     it.each(['/a.png', ''])('should select the banner image %j on Delete before it', (src) => {
         const editor = createNodeView(imageBanner(src));
@@ -694,11 +714,13 @@ describe('Banner extension', () => {
     it('should preserve image attribute line breaks in a single directive line', () => {
         const source =
             '::banner-image{src="/team.png" alt="First&#10;second" title="First&#13;&#10;second"}';
-        const doc = markupParser.parse(source);
-        expect(doc.firstChild?.attrs.alt).toBe('First\nsecond');
-        expect(doc.firstChild?.attrs.title).toBe('First\r\nsecond');
+        const doc = markupParser.parse(inBanner(source));
+        expect(doc.firstChild?.firstChild?.attrs.alt).toBe('First\nsecond');
+        expect(doc.firstChild?.firstChild?.attrs.title).toBe('First\r\nsecond');
         const saved = serializer.serialize(doc);
-        expect(saved).toBe('::banner-image[First&#10;second](/team.png "First&#13;&#10;second")');
+        expect(saved).toBe(
+            inBanner('::banner-image[First&#10;second](/team.png "First&#13;&#10;second")'),
+        );
         expect(markupParser.parse(saved).eq(doc)).toBe(true);
     });
 
@@ -715,9 +737,9 @@ describe('Banner extension', () => {
         ],
         ['::banner-image{src="/a&amp;amp;.png"}', '::banner-image[](/a&amp;amp;.png)'],
     ])('should save %s with Markdown image syntax', (source, expected) => {
-        const doc = markupParser.parse(source);
+        const doc = markupParser.parse(inBanner(source));
         const saved = serializer.serialize(doc);
-        expect(saved).toBe(expected);
+        expect(saved).toBe(inBanner(expected));
         expect(markupParser.parse(saved).eq(doc)).toBe(true);
     });
 

@@ -67,7 +67,7 @@ Background attributes with default values are not rendered; the others are copie
 The block is a container directive of [`@diplodoc/directive`](https://github.com/diplodoc-platform/directive).
 Unknown attributes are skipped. Unsupported values use the default, so `:::banner{height="xl" color="red"}` has automatic height and M width.
 The image address goes through `md.normalizeLink` and `md.validateLink`, as the address of a Markdown image; an address they reject, such as `javascript:`, is skipped.
-The container parses its child blocks in the same Markdown token stream.
+The container parses its child blocks in the same Markdown token stream. The title, description, image and actions must be direct children of a banner. Elsewhere they are ordinary Markdown.
 Inline titles and destinations in the opening directive are not supported and remain ordinary Markdown.
 
 ## Banner title
@@ -116,7 +116,7 @@ The description keeps paragraphs and headings; other blocks move after the banne
 :::
 ```
 
-The first image stays in the banner. Extra images follow it.
+The first image stays in the banner. Extra image directives are ordinary Markdown.
 
 A missing or rejected `src` leaves an empty image frame. Provide `alt` text for an informative image. Leave it empty for a decorative image. The quoted tooltip is optional. Existing `::banner-image{src="…" alt="…" title="…"}` directives are also supported.
 
