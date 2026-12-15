@@ -117,6 +117,8 @@ describe('Banner content Markdown', () => {
             '> ## Quote',
             '',
             '![Team](/team.png)',
+            '',
+            'See ![Photo](/photo.png)**details**',
             ':::',
             ':::',
         ].join('\n');
@@ -126,6 +128,7 @@ describe('Banner content Markdown', () => {
                 '<div class="g-md-banner-content-plugin">',
                 '<p>Text</p>',
                 '<p></p>',
+                '<p>See <strong>details</strong></p>',
                 '</div>',
                 '</div>',
                 '<ul>',
@@ -134,7 +137,7 @@ describe('Banner content Markdown', () => {
                 '<blockquote>',
                 '<h2>Quote</h2>',
                 '</blockquote>',
-                '<p><img src="/team.png" alt="Team"></p>\n',
+                '<p><img src="/team.png" alt="Team"><img src="/photo.png" alt="Photo"></p>\n',
             ].join('\n'),
         );
     });
@@ -168,6 +171,13 @@ describe('Banner image Markdown', () => {
         const source = ':::banner\n::banner-image[](/a)\n::banner-image[](/b)\n:::';
         const tokens = md.parse(source, {}).map((token) => token.attrGet('src') ?? token.type);
         expect(tokens).toEqual([bannerOpen, '/a', bannerClose, '/b']);
+    });
+
+    it('should skip only the image inside the centered banner', () => {
+        const inner = ':::banner\n::banner-image[](/b)\n:::';
+        const source = `:::banner{halign="center"}\n::banner-image[](/a)\n${inner}\n:::\n::banner-image[](/c)`;
+        const tokens = md.parse(source, {}).map((token) => token.attrGet('src') ?? token.type);
+        expect(tokens).toEqual([bannerOpen, bannerClose, bannerOpen, '/b', bannerClose, '/c']);
     });
 
     it.each([
@@ -313,14 +323,47 @@ describe('Banner Markdown', () => {
         },
     );
 
-    it('should preserve nested containers and paragraphs after them', () => {
+    it('should move a nested banner after its parent and keep the following paragraph inside', () => {
         const tokens = md.parse(':::banner\n:::banner\nInner\n:::\nOuter\n:::', {});
-        expect(tokens.filter((token) => token.type === bannerOpen)).toHaveLength(2);
-        expect(tokens.filter((token) => token.type === bannerClose)).toHaveLength(2);
-        expect(tokens[tokens.length - 1].type).toBe(bannerClose);
+        expect(
+            tokens
+                .filter((token) => [bannerOpen, bannerClose].includes(token.type))
+                .map((token) => [token.type, token.level]),
+        ).toEqual([
+            [bannerOpen, 0],
+            [bannerClose, 0],
+            [bannerOpen, 0],
+            [bannerClose, 0],
+        ]);
         expect(
             tokens.filter((token) => token.type === 'inline').map((token) => token.content),
-        ).toEqual(['Inner', 'Outer']);
+        ).toEqual(['Outer', 'Inner']);
+    });
+
+    it('should keep each description when several levels of banners become siblings', () => {
+        const inner = ':::banner\n:::banner-content\nInner\n:::\n:::';
+        const middle = ':::banner\n::banner-title[Middle]\n' + inner + '\n:::';
+        const outer = ':::banner\n:::banner-content\nBefore\n\n' + middle + '\n\nAfter\n:::\n:::';
+        const separate =
+            ':::banner\n:::banner-content\nBefore\n\nAfter\n:::\n:::\n\n' +
+            ':::banner\n::banner-title[Middle]\n:::\n\n' +
+            inner;
+        expect(md.render(outer)).toBe(md.render(separate));
+    });
+
+    it('should keep banner order and token levels inside a quote', () => {
+        const banner = (text: string, ...children: string[]) =>
+            [':::banner', ...children, text, ':::'].join('\n');
+        const quotedTokens = (markup: string) =>
+            md
+                .parse(markup.replace(/^/gm, '> '), {})
+                .map(({type, content, level}) => [type, content, level]);
+        const first = banner('First', banner('Inner'));
+        const nested = banner('Outer', banner('Parent', first, banner('Second')));
+        const separate = ['Outer', 'Parent', 'First', 'Inner', 'Second']
+            .map((text) => banner(text))
+            .join('\n');
+        expect(quotedTokens(nested)).toEqual(quotedTokens(separate));
     });
 
     const expectContainer = (markup: string, contents: string[]) => {
@@ -337,7 +380,7 @@ describe('Banner Markdown', () => {
         [':::banner\n1. a\n2. b\n:::', ['a', 'b']],
         [':::banner\n- a\n  - b\n:::', ['a', 'b']],
         [':::banner\n> a\n:::', ['a']],
-        [':::banner\n:::banner\n- a\n:::\n- b\n:::', ['a', 'b']],
+        [':::banner\n:::banner\n- a\n:::\n- b\n:::', ['b', 'a']],
         [':::banner\n| a |\n| - |\n| b |\n:::', ['a', 'b']],
     ])('should close the container right after a child block in %j', expectContainer);
 

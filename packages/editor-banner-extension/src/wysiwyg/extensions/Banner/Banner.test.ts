@@ -285,6 +285,25 @@ describe('Banner extension', () => {
         expect(link?.marks[0].attrs.href).toBe('/page');
     });
 
+    it('should leave both banners in place when one is dropped inside the other', () => {
+        const editor = createNodeView(
+            [inBanner('::banner-title[One]'), inBanner('::banner-title[Two]')].join('\n\n'),
+        );
+        const {doc, tr} = editor.state;
+        const first = doc.child(0);
+        editor.dispatch(tr.delete(0, first.nodeSize).insert(1, first));
+        expect(editor.state.doc.eq(doc)).toBe(true);
+    });
+
+    it('should reject nested banners pasted from HTML', () => {
+        const editor = createNodeView('Before');
+        const {doc} = editor.state;
+        const html =
+            '<div class="g-md-banner-plugin"><div class="g-md-banner-plugin"><p>Inner</p></div></div>';
+        editor.pasteHTML(html, new Event('paste') as ClipboardEvent);
+        expect(editor.state.doc.eq(doc)).toBe(true);
+    });
+
     it('should keep a button in a banner pasted from HTML', () => {
         const editor = createNodeView('', (builder) => builder.use(Button));
         const html =

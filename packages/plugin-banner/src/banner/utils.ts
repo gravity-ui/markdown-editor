@@ -1,4 +1,5 @@
 import type {ContainerDirectiveParams} from '@diplodoc/directive';
+import type {Token} from 'markdown-it';
 
 import {includes, nonEmptyString, valuesOtherThan} from '../utils';
 
@@ -13,11 +14,13 @@ import {
     bannerBackgroundDefaults,
     bannerBgColors,
     bannerBgThemes,
+    bannerCloseTokenName,
     bannerDefaults,
     bannerHaligns,
     bannerHeights,
     bannerImageDefaults,
     bannerLayoutDefaults,
+    bannerOpenTokenName,
     bannerTitleColors,
     bannerTitleDefaults,
     bannerTitleSizes,
@@ -107,4 +110,30 @@ export function bannerImageValues(
     attrs: Partial<Record<keyof BannerImage, unknown>>,
 ): Record<string, string> {
     return valuesOtherThan(bannerImage(attrs), bannerImageDefaults);
+}
+
+export function flattenNestedBanners(tokens: Token[], emit: (token: Token) => void) {
+    type Banner = {tokens: Token[]; offset: number; parent?: Banner};
+    const nested: Token[][] = [];
+    let outer: Token | undefined;
+    let current: Banner | undefined;
+    for (const token of tokens) {
+        if (token.type === bannerOpenTokenName && outer) {
+            current = {tokens: [], offset: token.level - outer.level, parent: current};
+            nested.push(current.tokens);
+        }
+        if (current) {
+            token.level -= current.offset;
+            current.tokens.push(token);
+            if (token.type === bannerCloseTokenName) current = current.parent;
+            continue;
+        }
+
+        emit(token);
+        if (token.type === bannerOpenTokenName) outer = token;
+        if (token.type !== bannerCloseTokenName) continue;
+        outer = undefined;
+        for (const banner of nested) banner.forEach(emit);
+        nested.length = 0;
+    }
 }
