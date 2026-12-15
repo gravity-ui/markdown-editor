@@ -68,8 +68,9 @@ export class WBannerNodeView implements NodeView {
     }
 
     private clampText() {
-        this.clearClamp();
         const {style} = this.dom;
+        const previousLines = Number(style.getPropertyValue('--_--lines'));
+        this.clearClamp();
         const title = this.dom.querySelector<HTMLElement>(`:scope > .${bannerTitleClassName}`);
         const content = this.dom.querySelector<HTMLElement>(`:scope > .${bannerContentClassName}`);
         if (content && title && title.scrollWidth > title.clientWidth) {
@@ -85,7 +86,7 @@ export class WBannerNodeView implements NodeView {
         // heights and paragraph margins, instead of assuming a uniform line height.
         style.setProperty('--_--text-height', 'max-content');
         let low = 1;
-        let high = 2;
+        let high = Math.max(2, previousLines + 1);
         const fits = (lines: number) => {
             style.setProperty('--_--lines', String(lines));
             return text.offsetHeight <= available;
@@ -93,6 +94,10 @@ export class WBannerNodeView implements NodeView {
         while (high < available && fits(high)) {
             low = high;
             high *= 2;
+        }
+        if (previousLines > low) {
+            if (fits(previousLines)) low = previousLines;
+            else high = previousLines;
         }
         while (low + 1 < high) {
             const mid = Math.floor((low + high) / 2);
