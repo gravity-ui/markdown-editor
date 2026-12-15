@@ -80,7 +80,7 @@ const dimensions = [
 
 test.describe('Banner', () => {
     test('should apply default sizes @wysiwyg', async ({mount, page, banner}) => {
-        const defaultDimensions = [...dimensions, ['l', 'm']];
+        const defaultDimensions = [...dimensions, ['l', 'm'], ['auto', 'm']];
         await mount(
             <BannerStories.Banner
                 width={1280}
@@ -100,7 +100,78 @@ test.describe('Banner', () => {
             [1200, 300],
             [column?.width, 236],
             [900, 420],
+            [900, 236],
         ]);
+    });
+
+    test('should fit long text to the selected banner height @wysiwyg', async ({
+        mount,
+        banner,
+        wait,
+    }) => {
+        const text = 'One shared space for the team. '.repeat(50).trim();
+        const initial = `:::banner\n\n::banner-title[${text}]\n\n:::banner-content\n## News\n\n${text}\n:::\n\n:::`;
+        await mount(<BannerStories.Banner width={660} initial={initial} />);
+        await banner.openSettings();
+        await expect(banner.height).toHaveText('Auto');
+        const naturalHeight = await banner.blocks.evaluate((node) => node.clientHeight);
+        const fullContentHeight = await banner.content.evaluate((node) => node.clientHeight);
+        expect(naturalHeight).toBeGreaterThan(420);
+
+        for (const [size, height] of [
+            ['S', 236],
+            ['M', 300],
+            ['L', 420],
+        ] as const) {
+            await banner.select(banner.height, size);
+            await expect(banner.blocks).toHaveCSS('height', `${height}px`);
+            await expect(banner.title.first()).toHaveCSS('overflow-y', 'auto');
+            await expect(banner.content).toHaveCSS('overflow-y', 'auto');
+            expect(await banner.content.evaluate((node) => node.clientHeight)).toBeLessThan(
+                fullContentHeight,
+            );
+        }
+        await banner.select(banner.height, 'Auto');
+        await wait.markupPreview(':::banner{height="auto" width="m"}');
+        await expect(banner.blocks).toHaveCSS('height', `${naturalHeight}px`);
+        await expect(banner.content).toHaveCSS('overflow', 'visible');
+        await expect(banner.title.first()).toHaveText(text);
+        await expect(banner.content).toContainText(text);
+    });
+
+    test('should scroll overflowing text in fixed banners with and without a description @wysiwyg', async ({
+        mount,
+        editor,
+        banner,
+        page,
+        expectScreenshot,
+    }) => {
+        const title = `::banner-title[${'Product announcements and upcoming events for the whole team. '.repeat(6).trim()}]`;
+        const content = `:::banner-content\nFirst paragraph.\n\nA short second line.\n\n${'Read about the latest changes and share your feedback. '.repeat(8).trim()}\n:::`;
+        const actions = ':::banner-actions\n:button[Read more]{view="action" color="blue"}\n:::';
+        const start = ':::banner{height="s" bg-color="blue-light"}';
+        const initial = [start, title, content, actions, ':::', start, title, ':::'].join('\n\n');
+        await mount(<BannerStories.Banner width={520} initial={initial} />);
+        await banner.hideToolbar();
+        await expect(banner.content).toContainText('A short second line.');
+        await expectScreenshot({component: editor.locators.component, themes: ['light']});
+        for (const part of [banner.content, banner.title.first(), banner.title.last()]) {
+            const offset = await part.evaluate((node) => {
+                node.scrollTo(0, node.scrollHeight);
+                return node.scrollTop;
+            });
+            expect(offset).toBeGreaterThan(0);
+            await part.click({position: {x: 8, y: 12}});
+            await page.keyboard.type('!');
+            await expect(part).toContainText('!');
+        }
+    });
+
+    test('should not scroll short text in a fixed banner @wysiwyg', async ({mount, banner}) => {
+        await mount(<BannerStories.Banner width={520} initial={filledBanner} />);
+        for (const part of [banner.title, banner.content]) {
+            expect(await part.evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0);
+        }
     });
 
     test('should change the banner title size and color @wysiwyg', async ({
@@ -386,7 +457,7 @@ Read the **guide** and open the [portal](/portal).
         await expectScreenshot();
 
         await banner.height.click();
-        await expect(banner.options).toHaveText(['S', 'M', 'L']);
+        await expect(banner.options).toHaveText(['Auto', 'S', 'M', 'L']);
         await page.keyboard.press('Escape');
         await expect(banner.options).toHaveCount(0);
         await expect(banner.settings).toBeVisible();
