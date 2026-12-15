@@ -65,7 +65,9 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
     builder.addNodeSpec(bannerTitleTokenName, () => ({
         group: 'block',
         content: 'text*',
+        complex: 'leaf',
         commandMenu: false,
+        selectionContext: false,
         isolating: true,
         marks: '',
         attrs: {

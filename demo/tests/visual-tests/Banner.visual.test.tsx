@@ -159,6 +159,25 @@ test.describe('Banner', () => {
         await expect(banner.content).toContainText(text);
     });
 
+    test('should copy the whole banner title as text @wysiwyg', async ({
+        mount,
+        banner,
+        editor,
+        page,
+    }) => {
+        await mount(<BannerStories.Banner initial={filledBanner} />);
+        await banner.title.click();
+        await editor.press('ControlOrMeta+a');
+        const data = await editor.dispatchClipboardEvent('copy');
+        expect(data['text/plain']).toBe('Team portal');
+
+        await editor.press('End');
+        await waitForCursorAt(page, 'end');
+        await editor.paste(data);
+        await expect(banner.title).toHaveText('Team portalTeam portal');
+        expect(data['text/yfm']).toBe('Team portal');
+    });
+
     test('should scroll overflowing text in fixed banners with and without a description @wysiwyg', async ({
         mount,
         editor,
