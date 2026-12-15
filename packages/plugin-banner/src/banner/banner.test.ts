@@ -122,7 +122,7 @@ describe('Banner content Markdown', () => {
         ].join('\n');
         expect(md.render(markup)).toBe(
             [
-                `${html('s', 'm').slice(0, -7)}`,
+                `${html('auto', 'm').slice(0, -7)}`,
                 '<div class="g-md-banner-content-plugin">',
                 '<p>Text</p>',
                 '<p></p>',
@@ -259,16 +259,16 @@ describe('Banner Markdown', () => {
     ])('should add a modifier and a data attribute for %s %s', (name, value) => {
         const [token] = md.parse(`:::banner{${name}="${value}"}\n:::`, {});
         expect(token.attrGet('class')).toBe(
-            `g-md-banner-plugin g-md-banner-plugin_height_s g-md-banner-plugin_width_m g-md-banner-plugin_${name}_${value}`,
+            `g-md-banner-plugin g-md-banner-plugin_height_auto g-md-banner-plugin_width_m g-md-banner-plugin_${name}_${value}`,
         );
         expect(token.attrGet(`data-${name}`)).toBe(value);
     });
 
     it.each([
-        [':::banner\n:::', 's', 'm'],
-        [':::banner{width=full}\n:::', 's', 'full'],
+        [':::banner\n:::', 'auto', 'm'],
+        [':::banner{width=full}\n:::', 'auto', 'full'],
         [":::banner{height='l'}\n:::", 'l', 'm'],
-        [':::banner{halign="start" valign="top"}\n:::', 's', 'm'],
+        [':::banner{halign="start" valign="top"}\n:::', 'auto', 'm'],
     ])('should apply independent defaults for %j', (markup, height, width) => {
         expect(md.render(markup)).toBe(html(height, width));
     });
@@ -278,15 +278,15 @@ describe('Banner Markdown', () => {
         ':::banner{.custom #id}\n:::',
         ':::banner{onclick="alert(1)"}\n:::',
     ])('should skip an unsupported attribute in %j', (markup) => {
-        expect(md.render(markup)).toBe(html('s', 'm'));
+        expect(md.render(markup)).toBe(html('auto', 'm'));
     });
 
     it.each([
-        [':::banner{height="xl" color="red"}\n:::', 's', 'm'],
+        [':::banner{height="xl" color="red"}\n:::', 'auto', 'm'],
         [':::banner{height="m" width="100%"}\n:::', 'm', 'm'],
-        [':::banner{width="full" width="s"}\n:::', 's', 'm'],
-        [':::banner{height="<script>alert(1)</script>"}\n:::', 's', 'm'],
-        [':::banner{halign="justify" valign="middle"}\n:::', 's', 'm'],
+        [':::banner{width="full" width="s"}\n:::', 'auto', 'm'],
+        [':::banner{height="<script>alert(1)</script>"}\n:::', 'auto', 'm'],
+        [':::banner{halign="justify" valign="middle"}\n:::', 'auto', 'm'],
     ])('should use the default for an unsupported value in %j', (markup, height, width) => {
         expect(md.render(markup)).toBe(html(height, width));
     });
@@ -301,7 +301,7 @@ describe('Banner Markdown', () => {
             'paragraph_close',
             bannerClose,
         ]);
-        expect(tokens[0].attrGet('data-height')).toBe('s');
+        expect(tokens[0].attrGet('data-height')).toBe('auto');
         expect(tokens[0].attrGet('data-width')).toBe('m');
         expect(md.render(markup)).toContain('<p>Text <strong>with formatting</strong></p>');
     });

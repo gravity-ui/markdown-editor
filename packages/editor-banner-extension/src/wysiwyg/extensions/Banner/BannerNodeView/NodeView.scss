@@ -14,6 +14,27 @@
     outline: none;
 }
 
+.g-md-editor .g-md-banner-nodeview.g-md-banner-plugin:not([data-height='auto']) {
+    > .g-md-banner-title-plugin,
+    > .g-md-banner-content-plugin {
+        line-clamp: none;
+        overflow: auto;
+
+        white-space: pre-wrap;
+        text-overflow: clip;
+        column-count: auto;
+
+        &::-webkit-scrollbar {
+            width: var(--g-spacing-2, 8px);
+        }
+
+        &::-webkit-scrollbar-thumb {
+            border-radius: var(--g-border-radius-s);
+            background-color: var(--g-color-text-hint);
+        }
+    }
+}
+
 // The actions are a flex container at every width: the caret nodes of ProseMirror after the last
 // button stay out of the row and its gaps. Chrome ignores `position` on `br`.
 

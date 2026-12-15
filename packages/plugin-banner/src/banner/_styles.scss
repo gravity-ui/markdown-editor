@@ -66,7 +66,6 @@ $image-insets: 16;
 
     box-sizing: border-box;
     max-width: var(--_--width);
-    min-height: var(--_--height);
     margin-block: var(--g-md-banner-plugin-margin-block, 0 var(--g-spacing-5, 20px));
     margin-inline: var(--g-md-banner-plugin-margin-inline, 0);
     padding: var(--_--padding);
@@ -99,6 +98,40 @@ $image-insets: 16;
                 --g-md-banner-plugin-image-ratio-width-#{$name},
                 #{math.div($width, 2) - $image-insets}
             );
+        }
+    }
+
+    &_height_auto {
+        min-height: var(--_--height);
+        @extend .g-md-banner-plugin_height_s;
+    }
+
+    &:not(#{&}_height_auto) {
+        height: var(--_--height);
+
+        > .g-md-banner-title-plugin,
+        > .g-md-banner-content-plugin {
+            overflow: clip;
+
+            min-height: 1lh;
+        }
+
+        &:has(> .g-md-banner-content-plugin) > .g-md-banner-title-plugin {
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        &:not(:has(> .g-md-banner-content-plugin)) > .g-md-banner-title-plugin,
+        > .g-md-banner-content-plugin {
+            line-clamp: auto;
+
+            // Put lines that do not fit in the next column, outside the visible area.
+            @supports not (line-clamp: auto) {
+                column-count: 1;
+                column-fill: auto;
+                orphans: 1;
+                widows: 1;
+            }
         }
     }
 
@@ -262,6 +295,12 @@ $image-insets: 16;
 
         &:has(> #{$image}) {
             padding-block-start: var(--_--image-padding);
+        }
+
+        &:not(#{&}_height_auto) > #{$image} {
+            place-self: stretch stretch;
+
+            min-height: 0;
         }
 
         > #{$image} {
