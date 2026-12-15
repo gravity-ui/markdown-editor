@@ -53,7 +53,7 @@ By default the title and description sit at the top of the block and are aligned
 An image is rendered in the `g-md-banner-plugin__image` frame. The frame takes the right half of the block with an inset of `--g-md-banner-plugin-image-padding` (`var(--g-spacing-2)`, 8 px by default), the image covers the frame (the frame has no padding and the same rounded corners as the image), and the text keeps to the other half with the inner padding on both sides. Center alignment centers each line of the text; a centered text leaves no side for the image, so `banner-image` in such a banner is ignored. With end alignment the lines keep the start alignment: the image moves to the start column, and without an image the text block moves to the end.
 On a screen narrower than 600 px the block takes the mobile layout: the image stands above the text and keeps the proportion of its frame in the wide layout, and the text has an inset of `var(--g-spacing-4)` regardless of `--g-md-banner-plugin-padding`. Buttons take the XL size and fill the row: two share a row while their labels fit, three and more stack.
 
-### Banner height migration (breaking change)
+### Banner height migration
 
 Earlier versions used S, M and L as minimum heights. The editor wrote `height="s"` even for the default.
 To keep all text visible, remove `height` or use `height="auto"`. Auto starts at S, so check short banners that previously used M or L.
