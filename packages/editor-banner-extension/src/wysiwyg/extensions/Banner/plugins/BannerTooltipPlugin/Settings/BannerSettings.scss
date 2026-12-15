@@ -97,7 +97,7 @@ $thumbnail-scale: 3;
         cursor: pointer;
 
         border: 0;
-        border-radius: var(--g-border-radius-m);
+        border-radius: var(--g-md-banner-settings-swatch-border-radius, var(--g-border-radius-m));
 
         &_selected {
             outline: 2px solid var(--g-color-line-generic-accent);
