@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.1.5](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-banner-extension-v0.1.4...markdown-editor-banner-extension-v0.1.5) (2026-12-15)
+
+
+### Features
+
+* **banner:** add automatic height and improve banner editing in v15 ([#1734](https://github.com/gravity-ui/markdown-editor/issues/1734)) ([9754f6c](https://github.com/gravity-ui/markdown-editor/commit/9754f6c41aae4d630692aa4b6245dcc8f3761f0a))
+* **banner:** allow plain text or a heading for the title ([#1717](https://github.com/gravity-ui/markdown-editor/issues/1717)) ([ee496f5](https://github.com/gravity-ui/markdown-editor/commit/ee496f5f0e0672be7028cc558cdbf9c9e8d50161))
+* **banner:** allow spaces between action buttons ([#1719](https://github.com/gravity-ui/markdown-editor/issues/1719)) ([8d7ae3f](https://github.com/gravity-ui/markdown-editor/commit/8d7ae3fe048a8160a65e4d93cef1c832f296975b))
+
+
+### Bug Fixes
+
+* **banner:** keep hidden parts and button switches in editor state ([#1714](https://github.com/gravity-ui/markdown-editor/issues/1714)) ([02f671d](https://github.com/gravity-ui/markdown-editor/commit/02f671d1e134f596222ae67daa698117ad97ea85))
+* **banner:** keep one image and move extra images below the banner ([#1720](https://github.com/gravity-ui/markdown-editor/issues/1720)) ([bdc7dde](https://github.com/gravity-ui/markdown-editor/commit/bdc7dde7dd19909b48d8ac53151a753e59592852))
+* **banner:** keep only toolbar formats in pasted descriptions ([#1718](https://github.com/gravity-ui/markdown-editor/issues/1718)) ([34416b9](https://github.com/gravity-ui/markdown-editor/commit/34416b982a7f37517af40e076b5c7490eac548e1))
+* **banner:** move across buttons without deleting them ([#1721](https://github.com/gravity-ui/markdown-editor/issues/1721)) ([d91b405](https://github.com/gravity-ui/markdown-editor/commit/d91b4057ebcfbe1578cf6db84ed274f2b3f9db0f))
+
+
+### Refactoring
+
+* **banner:** group editor commands by purpose ([#1715](https://github.com/gravity-ui/markdown-editor/issues/1715)) ([cb14428](https://github.com/gravity-ui/markdown-editor/commit/cb144285f5a8c4a884f0f88524766899cf6fdf54))
+
+
+### Performance Improvements
+
+* **banner:** skip unrelated text edits and process Markdown tokens once ([#1716](https://github.com/gravity-ui/markdown-editor/issues/1716)) ([1926006](https://github.com/gravity-ui/markdown-editor/commit/1926006fe21a0f14a4de072b4665aede3b532195))
+
 ## [0.1.4](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-banner-extension-v0.1.3...markdown-editor-banner-extension-v0.1.4) (2026-12-10)
 
 
