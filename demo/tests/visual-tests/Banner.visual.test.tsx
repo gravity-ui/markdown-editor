@@ -1135,6 +1135,19 @@ test.describe('Banner on mobile', () => {
 
     testLayouts(mobileLayoutCases, 335);
 
+    test('should fit the image and all three buttons at height S @wysiwyg', async ({
+        mount,
+        banner,
+    }) => {
+        const initial = [`:::banner{height="s" ${layoutBackground}}`, ...layoutAll, ':::'].join(
+            '\n\n',
+        );
+        await mount(<BannerStories.Banner width={335} initial={initial} />);
+
+        await expect(banner.actions).toBeInViewport({ratio: 1});
+        await expect(banner.images).toBeVisible();
+    });
+
     test('should fit a mobile viewport @wysiwyg', async ({
         mount,
         editor,
