@@ -1,5 +1,6 @@
 import type {ContainerDirectiveParams} from '@diplodoc/directive';
-import type {StateBlock, Token} from 'markdown-it';
+import type StateBlock from 'markdown-it/lib/rules_block/state_block';
+import type Token from 'markdown-it/lib/token';
 
 import {includes, nonEmptyString, valuesOtherThan} from '../utils';
 
@@ -31,9 +32,12 @@ import {
 export const isBareContainer = ({inlineContent, dests, contentTitle}: ContainerDirectiveParams) =>
     !inlineContent && !dests && !contentTitle;
 
-export function hasBannerPart({tokens, level}: StateBlock, type: string) {
-    for (let i = tokens.length - 1; i >= 0 && tokens[i].level >= level; i--) {
-        if (tokens[i].level === level && tokens[i].type === type) return true;
+export function canAddBannerPart({tokens, level}: StateBlock, uniqueType?: string) {
+    if (!level) return false;
+    for (let i = tokens.length - 1; i >= 0; i--) {
+        const token = tokens[i];
+        if (token.level < level && token.nesting === 1) return token.type === bannerOpenTokenName;
+        if (token.level === level && token.type === uniqueType) return false;
     }
     return false;
 }

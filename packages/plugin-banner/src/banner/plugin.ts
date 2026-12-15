@@ -33,15 +33,13 @@ import {
 import {
     bannerTitle,
     bannerTitleTag,
+    canAddBannerPart,
     flattenNestedBanners,
-    hasBannerPart,
     isBareContainer,
 } from './utils';
 
-const bannerParent = 'banner-directive';
-
 const bannerTitleHandler: LeafBlockDirectiveHandler = (state, params) => {
-    if (state.parentType !== bannerParent || !params.inlineContent || params.dests) return false;
+    if (!canAddBannerPart(state) || !params.inlineContent || params.dests) return false;
     const text = state.md.utils.unescapeMd(params.inlineContent.raw).trim();
     const tag = bannerTitleTag(bannerTitle(params.attrs ?? {}).size);
     const open = state.push(`${bannerTitleTokenName}_open`, tag, 1);
@@ -56,7 +54,7 @@ const bannerTitleHandler: LeafBlockDirectiveHandler = (state, params) => {
 
 const bannerImageHandler: LeafBlockDirectiveHandler = (state, params) => {
     const {inlineContent, dests, contentTitle} = params;
-    if (state.parentType !== bannerParent || contentTitle) return false;
+    if (contentTitle || !canAddBannerPart(state, bannerImageTokenName)) return false;
     let attrs = params.attrs ?? {};
     if (inlineContent || dests) {
         if (!inlineContent || !dests || params.attrs) return false;
@@ -66,7 +64,6 @@ const bannerImageHandler: LeafBlockDirectiveHandler = (state, params) => {
             title: dests.string ?? '',
         };
     }
-    if (hasBannerPart(state, bannerImageTokenName)) return false;
     const src = normalizeLinkUrl(state.md, attrs.src);
     const token = state.push(bannerImageTokenName, 'img', 0);
     token.map = [params.startLine, params.endLine];
@@ -81,7 +78,7 @@ const renderBannerImage: Renderer.RenderRule = (tokens, idx, options, _env, self
     `<div class="${bannerImageFrameClassName}">${self.renderToken(tokens, idx, options)}</div>\n`;
 
 const isBannerContainer = (params: ContainerDirectiveParams, state: StateBlock) =>
-    state.parentType === bannerParent && isBareContainer(params);
+    canAddBannerPart(state) && isBareContainer(params);
 
 // Spaces and line breaks separate the buttons; the rest of the content and extra buttons are dropped.
 const tokenizeActions = (state: StateBlock, {raw}: {raw: string}) => {

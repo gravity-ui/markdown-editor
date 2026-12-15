@@ -90,6 +90,13 @@ describe('Banner content Markdown', () => {
         expect(rendered).toContain('<p><a href="/page">Second</a></p>');
     });
 
+    it('should keep parts after a paragraph only inside their banner', () => {
+        const part = '::banner-title[Title]';
+        const rendered = md.render(inBanner(`Text\n\n${part}`) + `\n\n> Text\n>\n> ${part}`);
+        expect(rendered.match(/<h2 /g)).toHaveLength(1);
+        expect(rendered).toContain('<blockquote>\n<p>Text</p>\n<p>::banner-title[Title]</p>');
+    });
+
     it('should ignore content attributes and keep the following actions inside the banner', () => {
         const markup =
             ':::banner\n:::banner-content{size="1"}\nDescription\n:::\n\n:::banner-actions\n:button[Open](/page)\n:::\n:::';
