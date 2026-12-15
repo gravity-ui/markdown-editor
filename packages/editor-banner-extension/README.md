@@ -53,7 +53,7 @@ Set the following CSS variables on `:root` or the popup portal container. The of
 
 These are the defaults. For a page header ending 52 px from the top, set `--g-md-banner-settings-top-offset: 52px`. With the default gap, the panel starts 60 px from the top.
 
-Set `--g-md-banner-settings-swatch-border-radius` for the background and button color samples. It defaults to the theme's `--g-border-radius-xs`.
+Set `--g-md-banner-settings-swatch-border-radius` to change the corner radius of all color samples. By default, the background palette uses `--g-border-radius-m`, and the background preview and button color samples use `--g-border-radius-xs`.
 The banner uses `--g-md-banner-plugin-padding` for the inner padding and `--g-md-banner-title-plugin-margin-block` for the title margins. The title has no top margin by default.
 
 The alignment controls set `valign` and `halign`. Each change is a separate undo step. Markdown omits the default values.
