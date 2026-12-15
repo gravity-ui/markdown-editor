@@ -1,21 +1,17 @@
 // @vitest-environment jsdom
-import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
-import {history, undo} from '@gravity-ui/markdown-editor/pm/history.js';
-import {EditorState, NodeSelection, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
-import {BaseSchemaSpecs, BoldSpecs} from '@gravity-ui/markdown-editor/specs';
+import {history, redo, undo} from '@gravity-ui/markdown-editor/pm/history';
+import {EditorState, NodeSelection, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
+import {ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {BaseSchemaSpecs, BoldSpecs} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {afterEach, describe, expect, it} from 'vitest';
 
 import {ButtonSpecs} from '../Button/ButtonSpecs';
 
 import {BannerSpecs} from './BannerSpecs';
-import {
-    type BannerSession,
-    createBannerSession,
-    toggleBannerButton,
-    toggleBannerPart,
-} from './commands';
+import {toggleBannerButton, toggleBannerPart} from './commands';
 import {type BannerPart, bannerParts} from './parts';
+import {bannerSessionOf, bannerSessionPlugin} from './plugins/bannerSessionPlugin';
 
 const {markupParser, serializer} = new ExtensionsManager({
     extensions: (builder) =>
@@ -23,26 +19,25 @@ const {markupParser, serializer} = new ExtensionsManager({
 }).buildDeps();
 
 let view: EditorView;
-let session: BannerSession;
 afterEach(() => view.destroy());
 
 function createView(markup: string) {
     const doc = markupParser.parse(markup);
     view = new EditorView(document.createElement('div'), {
-        state: EditorState.create({schema: doc.type.schema, doc, plugins: [history()]}),
+        state: EditorState.create({doc, plugins: [history(), bannerSessionPlugin()]}),
     });
-    session = createBannerSession();
 }
 
-const switches = () => bannerParts(view.state.doc.child(0), session.buttons).buttons;
+const switches = () =>
+    bannerParts(view.state.doc.child(0), bannerSessionOf(view.state, 0)?.buttons).buttons;
 
 /** A button is added after the last one and removed from the end, or at the switch `index`. */
 function toggle(part: BannerPart | 'button', enabled = true, index?: number) {
     const {length} = switches();
     const command =
         part === 'button'
-            ? toggleBannerButton(0, index ?? (enabled ? length : length - 1), enabled, session)
-            : toggleBannerPart(0, part, enabled, session);
+            ? toggleBannerButton(0, index ?? (enabled ? length : length - 1), enabled)
+            : toggleBannerPart(0, part, enabled);
     return command(view.state, view.dispatch, view);
 }
 
@@ -58,6 +53,7 @@ const button2 = ':button[Button]{view="normal" color="gray"}';
 const button3 = ':button[Button]{view="flat" color="standard"}';
 const image = '::banner-image[]()';
 const customButton = ':button[Open](/portal){view="flat" color="standard"}';
+const actions = (...buttons: string[]) => `:::banner-actions\n${buttons.join(' ')}\n:::`;
 
 describe('Banner parts', () => {
     it('should add the title and the description to a new banner in their order', () => {
@@ -78,7 +74,7 @@ describe('Banner parts', () => {
         ['content', 'Hello', [':::banner-content\n\nHello\n\n:::']],
         ['title', 'Hello', ['::banner-title[Hello]']],
         ['title', 'Hello **world**', ['::banner-title[Banner title]', 'Hello **world**']],
-        ['button', 'Hello', ['Hello', button1]],
+        ['button', 'Hello', ['Hello', actions(button1)]],
     ])('should keep the text typed into a new banner when adding the %s', (part, text, result) => {
         createView(`:::banner\n${text}\n:::`);
         toggle(part);
@@ -91,7 +87,7 @@ describe('Banner parts', () => {
         toggle('button');
         toggle('image', false);
         toggle('image');
-        expect(markup()).toBe(banner('::banner-title[Banner title]', button1, image));
+        expect(markup()).toBe(banner('::banner-title[Banner title]', actions(button1), image));
     });
 
     it('should leave an empty paragraph after removing every part', () => {
@@ -139,9 +135,9 @@ describe('Banner parts', () => {
         expect(toggle('button')).toBe(false);
         // An empty label shows and saves the placeholder of the button.
         expect(view.state.doc.firstChild?.lastChild?.firstChild?.attrs.label).toBe('');
-        expect(markup()).toBe(banner(title, `${button1} ${button2} ${button3}`));
+        expect(markup()).toBe(banner(title, actions(button1, button2, button3)));
         toggle('button', false);
-        expect(markup()).toBe(banner(title, `${button1} ${button2}`));
+        expect(markup()).toBe(banner(title, actions(button1, button2)));
         toggle('button', false);
         toggle('button', false);
         expect(markup()).toBe(banner(title));
@@ -149,41 +145,65 @@ describe('Banner parts', () => {
     });
 
     it('should turn any button off and on in its place', () => {
-        const source = banner(title, `${button1} ${button2} ${customButton}`);
+        const source = banner(title, actions(button1, button2, customButton));
         createView(source);
         expect(toggle('button', true, 0)).toBe(false);
         toggle('button', false, 0);
-        expect(markup()).toBe(banner(title, `${button2} ${customButton}`));
+        expect(markup()).toBe(banner(title, actions(button2, customButton)));
         expect(switches()).toEqual([1, 2]);
         toggle('button', false, 2);
         toggle('button', true, 0);
-        expect(markup()).toBe(banner(title, `${button1} ${button2}`));
+        expect(markup()).toBe(banner(title, actions(button1, button2)));
         toggle('button', true, 2);
         expect(markup()).toBe(source);
     });
 
     it('should add a new button in the place of its switch', () => {
-        createView(banner(title, button1));
+        createView(banner(title, actions(button1)));
         toggle('button', true, 2);
-        expect(markup()).toBe(banner(title, `${button1} ${button3}`));
+        expect(markup()).toBe(banner(title, actions(button1, button3)));
         toggle('button', false, 0);
         toggle('button', true, 1);
-        expect(markup()).toBe(banner(title, `${button2} ${button3}`));
+        expect(markup()).toBe(banner(title, actions(button2, button3)));
         expect(switches()).toEqual([1, 2]);
     });
 
     it('should take the first switches after an undo changes the number of buttons', () => {
-        createView(banner(title, `${button1} ${button2}`));
-        toggle('button', false, 0);
+        createView(banner(actions(button1, button2, customButton)));
+        toggle('button', false, 1);
         undoLast();
+        expect(switches()).toEqual([0, 1, 2]);
+        view.dispatch(view.state.tr.delete(4, 5));
         expect(switches()).toEqual([0, 1]);
     });
 
+    it('should bring back a turned-off button after an undo and a redo', () => {
+        const [alpha, beta, gamma] = ['Alpha', 'Beta', 'Gamma'].map(
+            (label) => `:button[${label}](/${label}){view="action" color="standard"}`,
+        );
+        createView(banner(actions(alpha, beta, gamma)));
+        toggle('button', false, 0);
+        undoLast();
+        redo(view.state, view.dispatch);
+        expect(switches()).toEqual([0, 1]);
+        toggle('button', true, 2);
+        expect(markup()).toBe(banner(actions(beta, gamma, alpha)));
+    });
+
+    it('should keep hidden parts with their banner when another banner is inserted before it', () => {
+        createView(banner(title, content));
+        toggle('title', false);
+        const other = markupParser.parse(banner(content)).child(0);
+        view.dispatch(view.state.tr.insert(0, other));
+        toggleBannerPart(other.nodeSize, 'title', true)(view.state, view.dispatch);
+        expect(markup()).toBe([banner(content), banner(title, content)].join('\n\n'));
+    });
+
     it('should bring back a removed button with its label, link and style', () => {
-        const source = banner(title, `${button1} ${customButton}`);
+        const source = banner(title, actions(button1, customButton));
         createView(source);
         toggle('button', false);
-        expect(markup()).toBe(banner(title, button1));
+        expect(markup()).toBe(banner(title, actions(button1)));
         toggle('button');
         expect(markup()).toBe(source);
     });

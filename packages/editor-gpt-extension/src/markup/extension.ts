@@ -1,12 +1,11 @@
-import {ReactRendererFacet} from '@gravity-ui/markdown-editor/_/markup/codemirror/react-facet.js';
-import type {Extension} from '@gravity-ui/markdown-editor/cm/state.js';
-import {keymap} from '@gravity-ui/markdown-editor/cm/view.js';
+import type {Extension} from '@gravity-ui/markdown-editor/cm/state';
+import {keymap} from '@gravity-ui/markdown-editor/cm/view';
+import {ReactRendererFacet} from '@gravity-ui/markdown-editor/markup/utils';
 
-import type {CommonAnswer} from '../components/ErrorScreen/types';
 import {gptHotKeys} from '../constants';
-import type {GptWidgetOptions} from '../types';
+import type {CommonAnswer, GptWidgetOptions} from '../types';
 
-import {runMarkupGpt} from './commands/gpt';
+import {runMarkupGpt} from './commands/runMarkupGpt';
 import {mGptPlugin} from './plugin';
 
 export function mGptExtension<

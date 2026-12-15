@@ -7,9 +7,7 @@ import {PlaygroundLayout} from '../../components/PlaygroundLayout';
 import {toolbarPreset} from './preset';
 
 export const MobileEditor = memo(() => {
-    const editor = useMarkdownEditor({
-        mobile: true,
-    });
+    const editor = useMarkdownEditor({});
 
     return (
         <PlaygroundLayout
@@ -17,7 +15,7 @@ export const MobileEditor = memo(() => {
             view={({className}) => (
                 <MarkdownEditorView
                     stickyToolbar
-                    settingsVisible={false}
+                    settings={false}
                     editor={editor}
                     className={className}
                     toolbarsPreset={toolbarPreset}

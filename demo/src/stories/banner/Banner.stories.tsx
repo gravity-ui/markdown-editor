@@ -11,10 +11,10 @@ const title = '::banner-title[Team portal]{size="2"}';
 const content =
     ':::banner-content\nRead the **guide** and open the [portal](/portal).\n\nAsk the team in the chat.\n:::';
 const buttons = [
-    ':button[Open](/portal){view="action" color="standard"}',
-    ':button[Guide](/guide){view="normal" color="gray"}',
-    ':button[Chat](/chat){view="flat" color="standard"}',
-].join(' ');
+    ':::banner-actions',
+    ':button[Open](/portal){view="action" color="standard"} :button[Guide](/guide){view="normal" color="gray"} :button[Chat](/chat){view="flat" color="standard"}',
+    ':::',
+].join('\n');
 const image = '::banner-image[Abstract illustration](assets/banner-image.webp)';
 const background = 'bg-image="assets/banner-background.webp"';
 

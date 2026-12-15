@@ -1,0 +1,49 @@
+import type {Action, ExtensionAuto} from '#core';
+import {nodeInputRule} from 'src/wysiwyg/utils/inputrules';
+
+import {CheckboxNode, CheckboxSpecs, type CheckboxSpecsOptions} from './CheckboxSpecs';
+import {addCheckbox} from './actions';
+import {CheckboxInputView} from './nodeviews';
+import {keymapPlugin} from './plugin';
+import {fixPastePlugin} from './plugins/fix-paste';
+import {checkboxInputType, checkboxType} from './utils';
+
+const checkboxAction = 'addCheckbox';
+
+export {
+    CheckboxAttr,
+    CheckboxNode,
+    checkboxType,
+    checkboxLabelType,
+    checkboxInputType,
+} from './CheckboxSpecs';
+
+export type CheckboxOptions = CheckboxSpecsOptions;
+
+export const Checkbox: ExtensionAuto<CheckboxOptions> = (builder, opts) => {
+    builder
+        .use(CheckboxSpecs, opts)
+        .addNodeView(CheckboxNode.Input, () => CheckboxInputView.create);
+
+    builder
+        .addPlugin(keymapPlugin, builder.Priority.High)
+        .addPlugin(fixPastePlugin)
+        .addAction(checkboxAction, () => addCheckbox())
+        .addInputRules(({schema}) => ({
+            rules: [
+                nodeInputRule(
+                    /^\[(\s?)\]\s$/,
+                    checkboxType(schema).createAndFill({}, checkboxInputType(schema).create()),
+                    2,
+                ),
+            ],
+        }));
+};
+
+declare global {
+    namespace WysiwygEditor {
+        interface Actions {
+            [checkboxAction]: Action;
+        }
+    }
+}

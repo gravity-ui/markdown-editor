@@ -11,20 +11,8 @@ const nodeModuleFallback = path.join(
     '../esbuild-test/node-module-alias-fallback.js',
 );
 const forbiddenDependencies = {
-    wysiwyg: [
-        /build\/esm\/(?:modules\/toolbars|bundle\/toolbar)\/markup\//,
-        /node_modules\/(?:@codemirror\/|codemirror\/)/,
-        /build\/esm\/markup\//,
-        /build\/esm\/extensions\/additional\/GPT\/MarkupGpt\//,
-    ],
-    markup: [
-        /build\/esm\/(?:modules\/toolbars|bundle\/toolbar)\/wysiwyg\//,
-        /build\/esm\/bundle\/config\/w-heading-config\.js$/,
-        /prosemirror-/,
-        /build\/esm\/core\/Editor\.js/,
-        /build\/esm\/extensions\/(?:base|behavior|markdown)\//,
-        /build\/esm\/extensions\/yfm\/(?!Color\/(?:const|ColorSpecs\/const)\.js$)/,
-    ],
+    wysiwyg: [/build\/esm\/(?:markup|cm)\//, /node_modules\/(?:@codemirror|codemirror)\//],
+    markup: [/build\/esm\/(?:wysiwyg|pm)\//, /node_modules\/prosemirror-/],
 };
 
 test('should isolate built toolbar presets by mode', async (t) => {
@@ -35,7 +23,7 @@ test('should isolate built toolbar presets by mode', async (t) => {
     for (const mode of ['wysiwyg', 'markup']) {
         const filename = `${mode}-toolbars.mjs`;
         const {metafile} = await bundle(
-            `import {${mode}ToolbarsPresets} from '@gravity-ui/markdown-editor/toolbars'; export default ${mode}ToolbarsPresets;`,
+            `import {${mode}ToolbarsPresets} from '@gravity-ui/markdown-editor/${mode}/toolbars'; export default ${mode}ToolbarsPresets;`,
             filename,
             {
                 minify: true,
@@ -64,7 +52,7 @@ function bundle(contents, filename, options = {}) {
         bundle: true,
         format: 'esm',
         platform: 'browser',
-        alias: {fs: nodeModuleFallback, path: nodeModuleFallback},
+        alias: {fs: nodeModuleFallback, path: nodeModuleFallback, process: nodeModuleFallback},
         outfile: path.join(localBuild, filename),
         stdin: {
             contents,

@@ -1,4 +1,5 @@
-import type {Action, ExtensionBuilder} from '@gravity-ui/markdown-editor/core';
+import type {} from '@gravity-ui/markdown-editor';
+import type {Action, ExtensionBuilder} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import {bannerImageTokenName} from '@gravity-ui/markdown-plugin-banner';
 
 import type {BannerUploadLimits} from '../../components/settings';
@@ -18,6 +19,9 @@ import {
     bannerTitleTooltipPlugin,
     bannerTooltipPlugin,
 } from './plugins/BannerTooltipPlugin';
+import {bannerContentPlugin} from './plugins/bannerContentPlugin';
+import {bannerInputPlugin} from './plugins/bannerInputPlugin';
+import {bannerSessionPlugin} from './plugins/bannerSessionPlugin';
 
 import '@gravity-ui/markdown-plugin-banner/styles.css';
 
@@ -47,7 +51,10 @@ export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) =
         .addPlugin(nodeUploadPlugin)
         .addPlugin(bannerLinePlugin)
         .addPlugin(bannerSelectionPlugin)
+        .addPlugin(bannerSessionPlugin)
         .addPlugin(bannerImageWindow.plugin)
+        .addPlugin(bannerContentPlugin)
+        .addPlugin(bannerInputPlugin, builder.Priority.Highest)
         .addAction(insertBannerAction, () => ({isEnable: insertBanner, run: insertBanner}))
         // Blocks inside the banner handle Tab first.
         .addKeymap(bannerKeymap, builder.Priority.Low)

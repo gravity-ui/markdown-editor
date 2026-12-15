@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import {type ReactElement, createElement} from 'react';
 
-import {Schema} from '@gravity-ui/markdown-editor/pm/model.js';
-import {EditorState, TextSelection} from '@gravity-ui/markdown-editor/pm/state.js';
-import {EditorView} from '@gravity-ui/markdown-editor/pm/view.js';
+import {Schema} from '@gravity-ui/markdown-editor/pm/model';
+import {EditorState, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
+import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {ThemeProvider} from '@gravity-ui/uikit';
 import {createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
@@ -12,9 +12,9 @@ import {describe, expect, it, vi} from 'vitest';
 import {GptDialog} from '../../../components/GptDialog';
 import type {GptDialogProps} from '../../../types';
 
-import {runGpt} from './commands';
-import {gptWidgetPlugin} from './plugin';
-import {pluginKey} from './plugin-key';
+import {runGpt} from './commands/runGpt';
+import {gptWidgetPlugin} from './plugins/GptWidgetPlugin/GptWidgetPlugin';
+import {pluginKey} from './plugins/GptWidgetPlugin/plugin-key';
 
 const schema = new Schema({
     nodes: {

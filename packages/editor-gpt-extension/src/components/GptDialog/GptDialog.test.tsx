@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import {ThemeProvider} from '@gravity-ui/uikit';
 import {type Root, createRoot} from 'react-dom/client';
-import {act} from 'react-dom/test-utils';
+import {Simulate, act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import type {GptDialogProps} from '../../types';
@@ -60,6 +60,38 @@ describe('GPT dialog', () => {
             button?.click();
         });
     }
+
+    it.each([
+        {isComposing: true, keyCode: 13},
+        {isComposing: false, keyCode: 229},
+    ])(
+        'should submit on Enter after composition ends (isComposing=$isComposing, keyCode=$keyCode)',
+        async ({isComposing, keyCode}) => {
+            const onCustomPromptApply = vi.fn(async () => undefined);
+            props.onCustomPromptApply = onCustomPromptApply;
+            render();
+            const input = container.querySelector('input');
+            if (!input) throw new Error('GPT prompt input is missing');
+
+            await act(async () => {
+                input.value = 'Edit text';
+                Simulate.change(input);
+            });
+            await act(async () => {
+                Simulate.keyDown(input, {
+                    key: 'Enter',
+                    nativeEvent: new KeyboardEvent('keydown', {key: 'Enter', isComposing, keyCode}),
+                });
+            });
+            expect(onCustomPromptApply).not.toHaveBeenCalled();
+
+            await act(async () => Simulate.keyDown(input, {key: 'Enter'}));
+            expect(onCustomPromptApply).toHaveBeenCalledExactlyOnceWith({
+                markup: 'source',
+                customPrompt: 'Edit text',
+            });
+        },
+    );
 
     it('should render only feedback actions supplied by the caller', async () => {
         props.onLike = vi.fn(async () => {});

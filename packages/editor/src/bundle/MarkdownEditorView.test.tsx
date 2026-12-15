@@ -2,24 +2,36 @@ import {type DependencyList, createRef, useLayoutEffect} from 'react';
 
 import {searchPanelOpen} from '@codemirror/search';
 import {EditorView} from '@codemirror/view';
-import {ThemeProvider, Toaster, ToasterProvider} from '@gravity-ui/uikit';
+import {
+    LangProvider,
+    Provider,
+    ThemeProvider,
+    Toaster,
+    ToasterProvider,
+    configure,
+} from '@gravity-ui/uikit';
+import {addLanguageKeysets} from '@gravity-ui/uikit/i18n';
+import {TextSelection} from 'prosemirror-state';
 import {type Root, createRoot} from 'react-dom/client';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
-import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
+import {afterEach, assert, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
-import {configure} from 'src/configure';
-import {Logger2, globalLogger} from 'src/logger';
-import {Action, formatter} from 'src/shortcuts';
-import {ToolbarDataType} from 'src/toolbar';
+import {MarkdownEditorError} from 'src/common';
+import {Logger} from 'src/common/logger';
+import {Action, formatter} from 'src/common/shortcuts';
+import {ToolbarDataType} from 'src/common/toolbar';
+import {ToolbarName} from 'src/common/toolbars/constants';
 
 import {MarkdownEditorView, type MarkdownEditorViewProps} from './MarkdownEditorView';
 import {MarkdownEditorProvider, useMarkdownEditorContext} from './context';
+import {full} from './toolbars/presets';
 import type {MarkdownEditorInstance, MarkdownEditorOptions} from './types';
 import {useMarkdownEditor} from './useMarkdownEditor';
 
 type HarnessProps = {
     options: MarkdownEditorOptions;
+    mobile?: boolean;
     deps?: DependencyList;
     visible?: boolean;
     view?: Partial<MarkdownEditorViewProps>;
@@ -43,7 +55,7 @@ describe('MarkdownEditorView', () => {
         vi.useRealTimers();
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
-        configure({lang: undefined});
+        configure({lang: 'en'});
     });
 
     it('should require an instance from props or context', () => {
@@ -75,7 +87,7 @@ describe('MarkdownEditorView', () => {
                         editor={editor}
                         ref={ref}
                         stickyToolbar={false}
-                        settingsVisible={false}
+                        settings={false}
                         qa="editor"
                         className="custom-editor"
                     />
@@ -115,6 +127,191 @@ describe('MarkdownEditorView', () => {
 
         expect(container.querySelector('.cm-placeholder')?.textContent).toBe(expected);
     });
+
+    it('should read mobile mode from the provider when creating an editor', () => {
+        configure({lang: 'en'});
+        const extensions = vi.fn();
+        const extensionOptions = {emoji: {defs: {custom: '⭐'}}};
+        const options: MarkdownEditorOptions = {
+            initial: {toolbarVisible: false},
+            wysiwygConfig: {extensions, extensionOptions},
+        };
+        const placeholder = () => container.querySelector('.g-md-placeholder__text')?.textContent;
+
+        renderEditor({options, mobile: true, deps: [1]});
+        const first = testEditor;
+        expect(placeholder()).toBe('Enter your text');
+        expect(extensions.mock.lastCall?.[1]).toEqual({
+            ...extensionOptions,
+            mobile: true,
+        });
+
+        renderEditor({options, mobile: false, deps: [1]});
+        expect(testEditor).toBe(first);
+        expect(placeholder()).toBe('Enter your text');
+
+        renderEditor({options, mobile: false, deps: [2]});
+        expect(placeholder()).toBe("Enter your text or type '/' to open the list of commands");
+        expect(extensions.mock.lastCall?.[1]).toEqual({
+            ...extensionOptions,
+            mobile: false,
+        });
+    });
+
+    it('should update the toolbar and open settings when mobile mode changes', async () => {
+        document.body.appendChild(container);
+        const props: HarnessProps = {options: {initial: {mode: 'markup'}}, view: {settings: true}};
+        renderEditor(props);
+        const toolbar = container.querySelector('.g-md-toolbar');
+        const first = testEditor;
+        const settings = container.querySelector<HTMLButtonElement>(
+            '[data-qa="g-md-settings-button"]',
+        );
+        await act(async () => settings?.click());
+        const menu = document.querySelector('[data-qa="g-md-settings-content"]');
+        assert(toolbar && menu);
+        const help = () => menu.querySelector('.g-md-settings-content__mode-help');
+        expect(help()).not.toBeNull();
+        expect(toolbar.className).toContain('g-md-toolbar_display_shrink');
+
+        renderEditor({...props, mobile: true});
+        expect(testEditor).toBe(first);
+        expect(menu.isConnected).toBe(true);
+        expect(help()).toBeNull();
+        expect(toolbar.className).toContain('g-md-toolbar_display_scroll');
+
+        renderEditor(props);
+        expect(help()).not.toBeNull();
+        expect(toolbar.className).toContain('g-md-toolbar_display_shrink');
+    });
+
+    it('should hide only the preview tooltip on mobile when the toolbar is hidden', async () => {
+        document.body.appendChild(container);
+        const options: MarkdownEditorOptions = {
+            initial: {mode: 'markup', toolbarVisible: false},
+            markupConfig: {renderPreview: () => null},
+        };
+        renderEditor({options});
+        const button = container.querySelector<HTMLButtonElement>(
+            '[data-qa="g-md-markup-preview-button"]',
+        );
+        await act(async () => button?.focus());
+        expect(document.querySelector('.g-action-tooltip')).not.toBeNull();
+
+        renderEditor({options, mobile: true});
+        expect(document.querySelector('.g-action-tooltip')).toBeNull();
+        await act(async () => button?.click());
+        expect(testEditor.previewVisible).toBe(true);
+        renderEditor({options});
+        expect(testEditor.previewVisible).toBe(true);
+    });
+
+    it('should pass desktop mode to extensions without explicit extension options', () => {
+        const extensions = vi.fn();
+        renderEditor({options: {wysiwygConfig: {extensions}}});
+        expect(extensions.mock.lastCall?.[1]).toEqual({mobile: false});
+    });
+
+    it('should use a markup placeholder registered in UIKit', () => {
+        addLanguageKeysets('de', {'g-md-bundle': {markup_placeholder: 'Markdown eingeben'}});
+        configure({lang: 'de'});
+
+        renderEditor({options: {initial: {mode: 'markup', toolbarVisible: false}}});
+
+        expect(container.querySelector('.cm-placeholder')?.textContent).toBe('Markdown eingeben');
+    });
+
+    it('should translate the split preview label using the provider language', () => {
+        configure({lang: 'en'});
+        const options: MarkdownEditorOptions = {
+            initial: {mode: 'markup', splitModeEnabled: true, toolbarVisible: false},
+            markupConfig: {splitMode: 'vertical', renderPreview: () => null},
+        };
+
+        act(() =>
+            root.render(
+                <ToasterProvider toaster={new Toaster()}>
+                    <ThemeProvider>
+                        <LangProvider lang="ru">
+                            <Harness options={options} />
+                        </LangProvider>
+                    </ThemeProvider>
+                </ToasterProvider>,
+            ),
+        );
+
+        expect(container.querySelector('.g-md-markup-preview__preview-sign')?.textContent).toBe(
+            'Предпросмотр',
+        );
+    });
+
+    it('should update toolbar and open overflow labels when the application language changes', () => {
+        configure({lang: 'en'});
+        renderEditor({
+            options: {initial: {mode: 'markup'}},
+            mobile: true,
+            view: {
+                settings: true,
+                toolbarsPreset: {
+                    items: full.items,
+                    orders: {
+                        [ToolbarName.markupMain]: [['bold']],
+                        [ToolbarName.markupHidden]: [['italic']],
+                    },
+                },
+            },
+        });
+        const bold = container.querySelector('[data-toolbar-item="bold"]');
+        const more = container.querySelector<HTMLButtonElement>(
+            '[data-qa="g-md-toolbar-more-action"]',
+        );
+        const settings = container.querySelector('[data-qa="g-md-settings-button"]');
+        expect(settings?.getAttribute('aria-label')).toBe('Settings');
+        expect(bold?.getAttribute('aria-label')).toBe('Bold');
+        expect(more?.getAttribute('aria-label')).toBe('More actions');
+        act(() => more?.click());
+        const item = document.querySelector('[role="menuitem"][aria-label="Italic"]');
+        expect(item?.textContent).toContain('Italic');
+
+        act(() => configure({lang: 'ru'}));
+        expect(settings?.getAttribute('aria-label')).toBe('Настройки');
+        expect(bold?.getAttribute('aria-label')).toBe('Жирный');
+        expect(more?.getAttribute('aria-label')).toBe('Другие действия');
+        expect(item?.textContent).toContain('Курсив');
+        expect(item?.getAttribute('aria-label')).toBe('Курсив');
+    });
+
+    it.each([
+        {
+            toolbar: 'CodeBlock',
+            markup: '```js\n1\n```',
+            id: 'code-block-remove',
+            en: 'Remove',
+            ru: 'Удалить',
+        },
+        {
+            toolbar: 'Note',
+            markup: '{% note tip "Title" %}\n\nBody\n\n{% endnote %}',
+            id: 'note-type-tip',
+            en: 'Tip',
+            ru: 'Совет',
+        },
+    ])(
+        'should update the open $toolbar labels when the application language changes',
+        async ({markup, id, en, ru}) => {
+            document.body.appendChild(container);
+            configure({lang: 'en'});
+            renderEditor({options: {preset: 'full', initial: {mode: 'wysiwyg', markup}}});
+            await act(async () => {
+                testEditor.focus();
+                testEditor.moveCursor('start');
+            });
+            const button = document.querySelector(`[data-toolbar-item="${id}"]`);
+            expect(button?.getAttribute('aria-label')).toBe(en);
+            act(() => configure({lang: 'ru'}));
+            expect(button?.getAttribute('aria-label')).toBe(ru);
+        },
+    );
 
     it.each(['markup', 'wysiwyg'] as const)(
         'should keep the document and undo history when the %s view remounts',
@@ -180,29 +377,44 @@ describe('MarkdownEditorView', () => {
         },
     );
 
-    it('should recover the initial markup after lazy WYSIWYG initialization fails', async () => {
+    const errorDetails = 'Tokenizer rejected $t{missing-key}\nOriginal details.';
+    const englishError = `Unable to parse your markup. Please check for errors. ${errorDetails}`;
+    const russianError = `Не удалось разобрать разметку. Проверьте её на ошибки. ${errorDetails}`;
+
+    it.each([
+        ['an unrelated extension error', 'ru', false, englishError],
+        ['a parser error in English', 'en', true, englishError],
+        ['a parser error in Russian', 'ru', true, russianError],
+    ] as const)('should recover after %s', async (_name, lang, isParserError, content) => {
+        configure({lang});
         vi.useFakeTimers();
-        const error = new Error('extension initialization failed');
+        const error = isParserError
+            ? new MarkdownEditorError(MarkdownEditorError.CODES.MarkdownParseFailed, englishError, {
+                  cause: new Error(errorDetails),
+                  details: errorDetails,
+              })
+            : new Error(englishError);
+        const toaster = new Toaster();
+        const addToast = vi.spyOn(toaster, 'add');
         const handleError = (event: ErrorEvent) => {
             if (event.error === error) event.preventDefault();
         };
         window.addEventListener('error', handleError);
         onTestFinished(() => window.removeEventListener('error', handleError));
         const errors: unknown[] = [];
-        const logger = new Logger2();
+        const logger = new Logger();
         logger.on('error', (data) => errors.push(data.error));
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
-        renderEditor({
-            options: {
-                initial: {markup: 'source', toolbarVisible: false},
-                logger,
-                wysiwygConfig: {
-                    extensions: () => {
-                        throw error;
-                    },
+        const options: MarkdownEditorOptions = {
+            initial: {markup: 'source', toolbarVisible: false},
+            logger,
+            wysiwygConfig: {
+                extensions: () => {
+                    throw error;
                 },
             },
-        });
+        };
+        renderEditor({options}, toaster);
         const modes: unknown[] = [];
         testEditor.on('change-editor-mode', (value) => modes.push(value));
 
@@ -214,6 +426,7 @@ describe('MarkdownEditorView', () => {
         expect(testEditor.getValue()).toBe('source');
         expect(container.querySelector('.cm-content')?.textContent).toBe('source');
         expect(errors).toContain(error);
+        expect(addToast).toHaveBeenCalledWith(expect.objectContaining({content}));
         expect(modes).toEqual([]);
     });
 
@@ -234,7 +447,7 @@ describe('MarkdownEditorView', () => {
                         ],
                     },
                 },
-                view: {settingsVisible: true},
+                view: {settings: true},
             });
             await act(async () => pressShortcut('f', 'KeyF'));
             expect(document.querySelector('[data-qa="g-md-search-panel"]')).not.toBeNull();
@@ -294,40 +507,173 @@ describe('MarkdownEditorView', () => {
         },
     );
 
+    it('should report the toolbar render time to the editor logger', () => {
+        const logger = new Logger();
+        const onMetrics = vi.fn();
+        logger.on('metrics', onMetrics);
+
+        renderEditor({options: {initial: {mode: 'markup'}, logger}});
+
+        expect(onMetrics).toHaveBeenCalledWith({
+            component: 'toolbar',
+            event: 'render',
+            duration: expect.any(Number),
+        });
+    });
+
     it('should log each toolbar action once after the view rerenders', () => {
-        const logger = new Logger2();
-        const actions: Logger2.ActionData[] = [];
+        const logger = new Logger();
+        const actions: Logger.ActionData[] = [];
         logger.on('action', (data) => actions.push(data));
-        const originalAction = globalLogger.action;
-        const globalActions: Logger2.ActionData[] = [];
-        globalLogger.setLogger({action: (data) => globalActions.push(data)});
-        onTestFinished(() => globalLogger.setLogger({action: originalAction}));
-        const options: MarkdownEditorOptions = {initial: {mode: 'markup'}, mobile: true, logger};
+        const options: MarkdownEditorOptions = {initial: {mode: 'markup'}, logger};
         const view: Partial<MarkdownEditorViewProps> = {
-            markupToolbarConfig: [
-                [
-                    {
-                        id: 'test-action',
-                        type: ToolbarDataType.SingleButton,
-                        title: 'Test action',
-                        icon: {data: () => <svg />},
-                        exec: () => undefined,
-                        isActive: () => false,
-                        isEnable: () => true,
-                        qa: 'test-action',
+            toolbarsPreset: {
+                items: {
+                    'test-action': {
+                        view: {
+                            title: 'Test action',
+                            icon: {data: () => <svg />},
+                            qa: 'test-action',
+                        },
+                        markup: {
+                            exec: () => undefined,
+                            isActive: () => false,
+                            isEnable: () => true,
+                        },
                     },
-                ],
-            ],
-            markupHiddenActionsConfig: [],
+                },
+                orders: {[ToolbarName.markupMain]: [['test-action']]},
+            },
         };
-        renderEditor({options, view});
-        renderEditor({options, view: {...view, className: 'updated'}});
+        renderEditor({options, view, mobile: true});
+        renderEditor({options, view: {...view, className: 'updated'}, mobile: true});
         const button = container.querySelector<HTMLButtonElement>('[data-qa="test-action"]');
         expect(button).not.toBeNull();
         act(() => button?.click());
 
         expect(actions).toEqual([{mode: 'markup', source: 'toolbar', action: 'test-action'}]);
-        expect(globalActions).toEqual(actions);
+    });
+
+    it.each([
+        {source: 'component defaults', qa: undefined, props: undefined, expected: 'default-qa'},
+        {source: 'view', qa: 'view-qa', props: undefined, expected: 'view-qa'},
+        {source: 'component props', qa: 'view-qa', props: {qa: 'props-qa'}, expected: 'props-qa'},
+    ])('should use qa from $source for a custom toolbar component', ({qa, props, expected}) => {
+        renderEditor({
+            mobile: true,
+            options: {initial: {mode: 'markup'}},
+            view: {
+                toolbarsPreset: {
+                    items: {
+                        custom: {
+                            view: {type: ToolbarDataType.ReactComponent, qa},
+                            markup: {
+                                width: 32,
+                                component: (componentProps) => {
+                                    const button = {qa: 'default-qa', ...componentProps};
+                                    return <button data-qa={button.qa} />;
+                                },
+                                props,
+                            },
+                        },
+                    },
+                    orders: {[ToolbarName.markupMain]: [['custom']]},
+                },
+            },
+        });
+
+        expect(container.querySelector(`button[data-qa="${expected}"]`)).not.toBeNull();
+    });
+
+    it('should open an always active preset list when all its actions are disabled', async () => {
+        document.body.appendChild(container);
+        renderEditor({
+            mobile: true,
+            options: {initial: {mode: 'markup'}},
+            view: {
+                toolbarsPreset: {
+                    items: {
+                        'test-list': {
+                            view: {
+                                type: ToolbarDataType.ListButton,
+                                title: 'Test list',
+                                icon: {data: () => <svg />},
+                                qa: 'test-list',
+                                alwaysActive: true,
+                            },
+                        },
+                        'test-action': {
+                            view: {title: 'Test action', icon: {data: () => <svg />}},
+                            markup: {
+                                exec: () => undefined,
+                                isActive: () => false,
+                                isEnable: () => false,
+                            },
+                        },
+                    },
+                    orders: {
+                        [ToolbarName.markupMain]: [[{id: 'test-list', items: ['test-action']}]],
+                    },
+                },
+            },
+        });
+        const button = container.querySelector<HTMLButtonElement>('[data-qa="test-list"]');
+        expect(button?.disabled).toBe(false);
+        await act(async () => button?.click());
+
+        expect(
+            document.querySelector('[role="menuitem"][aria-label="Test action"]'),
+        ).not.toBeNull();
+    });
+
+    it('should update the open text selector when the format or language changes', async () => {
+        document.body.appendChild(container);
+        renderEditor({
+            options: {preset: 'full', initial: {mode: 'wysiwyg', markup: 'Body\n\n# Heading'}},
+        });
+        const view = testEditor._wysiwygView;
+        if (!view) throw new Error('WYSIWYG view is missing');
+
+        const paragraphStart = 1;
+        const headingStart = view.state.doc.child(0).nodeSize + 1;
+        const select = (from: number) => {
+            const {doc, tr} = view.state;
+            view.dispatch(tr.setSelection(TextSelection.create(doc, from, from + 2)));
+        };
+        await act(async () => {
+            view.focus();
+            select(paragraphStart);
+        });
+        const selector = document.querySelector(
+            '[data-qa="g-md-toolbar-selection"] [data-qa="g-md-toolbar-text-select"]',
+        );
+        expect(selector?.textContent).toBe('Text');
+
+        await act(async () => select(headingStart));
+        expect(selector?.textContent).toBe('Heading 1');
+
+        act(() => configure({lang: 'ru'}));
+        expect(selector?.textContent).toBe('Заголовок 1');
+    });
+
+    it('should show the final text color after two cursor moves in one render', () => {
+        renderEditor({
+            mobile: true,
+            options: {
+                preset: 'full',
+                initial: {mode: 'wysiwyg', markup: '{red}(Red)\n\n{blue}(Blue)'},
+            },
+        });
+        const button = container.querySelector('[data-selected-color]');
+        expect(button?.getAttribute('data-selected-color')).toBe('red');
+        act(() => testEditor.moveCursor('end'));
+        expect(button?.getAttribute('data-selected-color')).toBe('blue');
+
+        act(() => {
+            testEditor.moveCursor('start');
+            testEditor.moveCursor('end');
+        });
+        expect(button?.getAttribute('data-selected-color')).toBe('blue');
     });
 
     describe.each([
@@ -346,11 +692,10 @@ describe('MarkdownEditorView', () => {
                 const options: MarkdownEditorOptions = {
                     initial: {mode, tabFocusMode: 'focus', toolbarVisible: false},
                     experimental,
-                    mobile,
                 };
-                renderEditor({options, visible: false});
+                renderEditor({options, mobile, visible: false});
                 const on = vi.spyOn(testEditor, 'on');
-                renderEditor({options, view: {settingsVisible: ['tab-focus']}});
+                renderEditor({options, mobile, view: {settings: ['tab-focus']}});
 
                 expect(testEditor.tabFocusMode).toBe('indent');
                 expect(getContent().hasAttribute('aria-description')).toBe(false);
@@ -383,7 +728,8 @@ describe('MarkdownEditorView', () => {
                 };
                 renderEditor({
                     options,
-                    view: {settingsVisible: ['tab-focus'], contenteditableAttributes: attributes},
+                    mobile,
+                    view: {settings: ['tab-focus'], contenteditableAttributes: attributes},
                 });
 
                 for (const [name, value] of Object.entries(attributes)) {
@@ -476,7 +822,7 @@ describe('MarkdownEditorView', () => {
                         <MarkdownEditorView
                             editor={editor}
                             stickyToolbar={false}
-                            settingsVisible={false}
+                            settings={false}
                         />
                     );
                 }
@@ -517,13 +863,35 @@ describe('MarkdownEditorView', () => {
             },
         );
 
+        it('should show only Tab navigation when settings contains only tab-focus', async () => {
+            document.body.appendChild(container);
+            renderTabFocusEditor({
+                options: {
+                    initial: {mode: 'markup', toolbarVisible: false},
+                    markupConfig: {splitMode: 'vertical', renderPreview: () => null},
+                },
+                view: {settings: ['tab-focus']},
+            });
+
+            const button = container.querySelector<HTMLButtonElement>(
+                '[data-qa="g-md-settings-button"]',
+            );
+            if (!button) throw new Error('Settings button is missing');
+            await act(async () => button.click());
+
+            const settings = document.querySelector('[data-qa="g-md-settings-content"]');
+            expect(settings?.textContent).toContain('Tab navigation');
+            expect(settings?.querySelectorAll('input[type="checkbox"]')).toHaveLength(1);
+            expect(settings?.querySelector('[data-qa^="g-md-settings-mode-"]')).toBeNull();
+        });
+
         it.each(['wysiwyg', 'markup'] as const)(
             'should ignore the Tab mode shortcut in the settings popup for %s mode',
             async (mode) => {
                 document.body.appendChild(container);
                 renderTabFocusEditor({
                     options: {initial: {mode, toolbarVisible: false}},
-                    view: {settingsVisible: ['tab-focus']},
+                    view: {settings: ['tab-focus']},
                 });
                 const button = container.querySelector<HTMLButtonElement>(
                     '[data-qa="g-md-settings-button"]',
@@ -643,7 +1011,8 @@ describe('MarkdownEditorView', () => {
                 ({mode, mobile}) => {
                     configure({lang});
                     renderTabFocusEditor({
-                        options: {initial: {mode, toolbarVisible: false}, mobile},
+                        mobile,
+                        options: {initial: {mode, toolbarVisible: false}},
                     });
                     const shortcut = formatter.toAriaKey(Action.ToggleTabFocusMode);
                     const description =
@@ -773,13 +1142,13 @@ describe('MarkdownEditorView', () => {
         return content;
     }
 
-    function renderEditor(props: HarnessProps) {
+    function renderEditor(props: HarnessProps, toaster = new Toaster()) {
         act(() =>
             root.render(
-                <ToasterProvider toaster={new Toaster()}>
-                    <ThemeProvider>
+                <ToasterProvider toaster={toaster}>
+                    <Provider mobile={props.mobile}>
                         <Harness {...props} />
-                    </ThemeProvider>
+                    </Provider>
                 </ToasterProvider>,
             ),
         );
@@ -791,7 +1160,7 @@ describe('MarkdownEditorView', () => {
             <MarkdownEditorView
                 editor={testEditor}
                 stickyToolbar={false}
-                settingsVisible={false}
+                settings={false}
                 {...view}
             />
         ) : null;

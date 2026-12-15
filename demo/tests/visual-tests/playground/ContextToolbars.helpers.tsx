@@ -1,4 +1,4 @@
-import {type ToolbarsPreset, wysiwygToolbarConfigs} from '@gravity-ui/markdown-editor';
+import type {ToolbarsPreset} from '@gravity-ui/markdown-editor';
 import {
     ActionName as Action,
     ToolbarName as Toolbar,
@@ -8,22 +8,21 @@ import {
 import {Playground} from './Playground.helpers';
 
 const {
-    wBoldItemData,
-    wBulletListItemData,
-    wHeading1ItemData,
-    wItalicItemData,
-    wQuoteItemData,
-    wStrikethroughItemData,
-    wTextItemData,
-} = wysiwygToolbarConfigs;
-
-// The extension options apply only while the preset omits the contextual orders
-const {
     [Toolbar.wysiwygSelection]: _selection,
     [Toolbar.wysiwygSlash]: _slash,
     ...mainOrders
 } = full.orders;
-const mainOnlyPreset: ToolbarsPreset = {items: full.items, orders: mainOrders};
+const selectionPreset: ToolbarsPreset = {
+    items: full.items,
+    orders: {...mainOrders, [Toolbar.wysiwygSelection]: [[Action.italic, Action.bold]]},
+};
+const slashPreset: ToolbarsPreset = {
+    items: full.items,
+    orders: {
+        ...mainOrders,
+        [Toolbar.wysiwygSlash]: [[Action.heading1, Action.bulletList, Action.quote]],
+    },
+};
 
 const toolbarsPreset: ToolbarsPreset = {
     items: full.items,
@@ -38,41 +37,12 @@ const toolbarsPreset: ToolbarsPreset = {
     },
 };
 
-const deprecatedOptions = {
-    extensionOptions: {
-        selectionContext: {config: [[wStrikethroughItemData]]},
-        commandMenu: {actions: [wTextItemData]},
-    },
-};
-
 export function SelectionToolbarPlayground() {
-    return (
-        <Playground
-            initial="Select this text"
-            toolbarsPreset={mainOnlyPreset}
-            wysiwygConfig={{
-                extensionOptions: {
-                    selectionContext: {config: [[wItalicItemData, wBoldItemData]]},
-                },
-            }}
-        />
-    );
+    return <Playground initial="Select this text" toolbarsPreset={selectionPreset} />;
 }
 
 export function CommandMenuPlayground() {
-    return (
-        <Playground
-            initial=""
-            toolbarsPreset={mainOnlyPreset}
-            wysiwygConfig={{
-                extensionOptions: {
-                    commandMenu: {
-                        actions: [wHeading1ItemData, wBulletListItemData, wQuoteItemData],
-                    },
-                },
-            }}
-        />
-    );
+    return <Playground initial="" toolbarsPreset={slashPreset} />;
 }
 
 export function PresetSelectionToolbarPlayground() {
@@ -81,20 +51,4 @@ export function PresetSelectionToolbarPlayground() {
 
 export function PresetCommandMenuPlayground() {
     return <Playground initial="" toolbarsPreset={toolbarsPreset} />;
-}
-
-export function PresetOverOptionsSelectionToolbarPlayground() {
-    return (
-        <Playground
-            initial="Select this text"
-            toolbarsPreset={toolbarsPreset}
-            wysiwygConfig={deprecatedOptions}
-        />
-    );
-}
-
-export function PresetOverOptionsCommandMenuPlayground() {
-    return (
-        <Playground initial="" toolbarsPreset={toolbarsPreset} wysiwygConfig={deprecatedOptions} />
-    );
 }

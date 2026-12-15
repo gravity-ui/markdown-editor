@@ -1,15 +1,10 @@
-import {type SelectionDirection, isMac} from '@gravity-ui/markdown-editor';
-import type {Keymap} from '@gravity-ui/markdown-editor/core';
-import {chainCommands, deleteSelection} from '@gravity-ui/markdown-editor/pm/commands.js';
-import {type Command, NodeSelection} from '@gravity-ui/markdown-editor/pm/state.js';
+import {isMac} from '@gravity-ui/markdown-editor/common/utils';
+import {chainCommands, deleteSelection} from '@gravity-ui/markdown-editor/pm/commands';
+import {type Command, NodeSelection} from '@gravity-ui/markdown-editor/pm/state';
+import type {Keymap} from '@gravity-ui/markdown-editor/wysiwyg/core';
 import {bannerImageTokenName} from '@gravity-ui/markdown-plugin-banner';
 
-import {
-    deleteWordAfter,
-    deleteWordBefore,
-    selectButtonAfter,
-    selectButtonBefore,
-} from '../../../Button/commands';
+import {selectButtonAfter, selectButtonBefore} from '../../../Button/commands';
 import {bannerNodeType} from '../../BannerSpecs';
 import {
     clearBannerImage,
@@ -19,10 +14,10 @@ import {
     leaveSelectedBannerPart,
     removeBannerBackward,
 } from '../../commands';
+import {editBannerSession} from '../bannerSessionPlugin';
 
 import {bannerTitleToolbars} from './BannerTitleToolbar';
 import {bannerToolbars} from './BannerToolbar';
-import {bannerSessionOf} from './utils';
 
 const focusToolbar =
     (last: boolean): Command =>
@@ -37,7 +32,7 @@ const focusToolbar =
     };
 
 /** An image removed with a key is not kept: its switch then adds an empty image. */
-const removeBannerImage: Command = (state, dispatch, view) => {
+const removeBannerImage: Command = (state, dispatch) => {
     const {selection} = state;
     if (
         !(selection instanceof NodeSelection) ||
@@ -47,9 +42,9 @@ const removeBannerImage: Command = (state, dispatch, view) => {
         return false;
     }
     if (dispatch) {
-        const banner = view?.nodeDOM(selection.$from.before());
-        if (banner instanceof HTMLElement) bannerSessionOf(banner).removed.delete('image');
-        dispatch(state.tr.deleteSelection().scrollIntoView());
+        const tr = state.tr;
+        editBannerSession(state, tr, selection.$from.before()).removed.delete('image');
+        dispatch(tr.deleteSelection().scrollIntoView());
     }
     return true;
 };
@@ -68,34 +63,36 @@ const deleteForward = chainCommands(
     crossBannerEdge(1),
 );
 // The Button extension handles the keys without a modifier.
-const backspaceChar = chainCommands(backspace, deleteSelection, selectButtonBefore);
-const deleteChar = chainCommands(deleteForward, deleteSelection, selectButtonAfter);
-const backspaceWord = chainCommands(backspaceChar, deleteWordBefore);
-const deleteWord = chainCommands(deleteChar, deleteWordAfter);
+const backspaceWithModifier = chainCommands(backspace, deleteSelection, selectButtonBefore);
+const deleteWithModifier = chainCommands(deleteForward, deleteSelection, selectButtonAfter);
 
 /** Every key that deletes, so the browser never deletes across the edge of a part on its own. */
 function deleteKeys(): Keymap {
-    // With these the keys remove one character, with the rest, a word or a line.
-    const charModifiers = isMac() ? ['Shift-', 'Ctrl-'] : ['Shift-'];
     const keys: Keymap = {Backspace: backspace, Delete: deleteForward};
-    for (const modifier of ['Mod-', 'Alt-', 'Ctrl-Alt-', ...charModifiers]) {
-        const char = charModifiers.includes(modifier);
-        keys[`${modifier}Backspace`] = char ? backspaceChar : backspaceWord;
-        keys[`${modifier}Delete`] = char ? deleteChar : deleteWord;
+    for (const modifier of ['Ctrl-', 'Meta-', 'Alt-', 'Ctrl-Alt-', 'Shift-']) {
+        keys[`${modifier}Backspace`] = backspaceWithModifier;
+        keys[`${modifier}Delete`] = deleteWithModifier;
     }
-    if (isMac()) Object.assign(keys, {'Ctrl-h': backspaceChar, 'Ctrl-d': deleteChar});
+    if (isMac()) {
+        Object.assign(keys, {'Ctrl-h': backspaceWithModifier, 'Ctrl-d': deleteWithModifier});
+    }
     return keys;
 }
 
-const arrowKeys = (modifier: string, leave: (dir: SelectionDirection) => Command): Keymap => ({
-    [`${modifier}ArrowLeft`]: leave('before'),
-    [`${modifier}ArrowUp`]: leave('before'),
-    [`${modifier}ArrowRight`]: leave('after'),
-    [`${modifier}ArrowDown`]: leave('after'),
-});
+const paragraphModifier = isMac() ? 'Alt-' : 'Ctrl-';
 
-/** Runs ahead of the core arrows. */
-export const bannerArrowKeymap = () => arrowKeys('', leaveSelectedBannerPart);
+export const bannerArrowKeymap = () => {
+    const before = leaveSelectedBannerPart('before');
+    const after = leaveSelectedBannerPart('after');
+    const keys: Keymap = {ArrowUp: before, ArrowDown: after};
+    const left = chainCommands(selectButtonBefore, before, leaveBanner('before'));
+    const right = chainCommands(selectButtonAfter, after, leaveBanner('after'));
+    for (const modifier of ['', 'Ctrl-', 'Meta-', 'Alt-']) {
+        keys[modifier + 'ArrowLeft'] = left;
+        keys[modifier + 'ArrowRight'] = right;
+    }
+    return keys;
+};
 
 // On a child of the banner the core Enter adds a part: it splits the child, splits the banner
 // from an empty one, or adds a paragraph next to a selected one. A selected button lies deeper
@@ -111,8 +108,8 @@ const keepBannerParts: Command = ({selection, schema}) => {
 export const bannerKeymap = (): Keymap => ({
     Enter: keepBannerParts,
     ...deleteKeys(),
-    // Moves by words and paragraphs.
-    ...arrowKeys(isMac() ? 'Alt-' : 'Ctrl-', leaveBanner),
+    [`${paragraphModifier}ArrowUp`]: leaveBanner('before'),
+    [`${paragraphModifier}ArrowDown`]: leaveBanner('after'),
     Tab: focusToolbar(false),
     'Shift-Tab': focusToolbar(true),
 });

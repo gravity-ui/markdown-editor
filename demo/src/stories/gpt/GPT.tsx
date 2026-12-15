@@ -13,10 +13,8 @@ import {
 import {
     type GptWidgetOptions,
     gptExtension,
-    gptItemMarkup,
-    gptItemView,
-    gptItemWysiwyg,
     mGptExtension,
+    toolbarGptItem,
 } from '@gravity-ui/markdown-editor-gpt-extension';
 
 import {PlaygroundLayout, type PlaygroundLayoutProps} from '../../components/PlaygroundLayout';
@@ -29,7 +27,7 @@ import {gptWidgetProps} from './gptWidgetOptions';
 const toolbarsPreset: ToolbarsPreset = {
     items: {
         ...full.items,
-        [Action.gpt]: {view: gptItemView, wysiwyg: gptItemWysiwyg, markup: gptItemMarkup},
+        [Action.gpt]: toolbarGptItem,
     },
     orders: {
         ...full.orders,
@@ -91,7 +89,7 @@ export const GPT = memo(({initialMarkup = initialMdContent, options, compact = f
                 <MarkdownEditorView
                     autofocus={!compact}
                     stickyToolbar={!compact}
-                    settingsVisible={compact ? undefined : true}
+                    settings
                     editor={editor}
                     className={className}
                     toolbarsPreset={compact ? compactPreset : toolbarsPreset}

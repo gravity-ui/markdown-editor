@@ -1,5 +1,6 @@
 {
   "error-title": "Error in YFM editor",
+  "parse-error-hint": "Unable to parse your markup. Please check for errors.",
   "settings_wysiwyg": "Visual Editor (wysiwyg)",
   "settings_markup": "Markdown markup",
   "settings_menubar": "Toolbar",

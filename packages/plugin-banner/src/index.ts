@@ -21,9 +21,12 @@ export {
     type BannerTitleColor,
     type BannerTitleSize,
     type BannerWidth,
+    bannerActionsClassName,
+    bannerActionsTokenName,
     bannerBackgroundDefaults,
     bannerBgColorFamilies,
     bannerBgColors,
+    bannerButtonLimit,
     bannerClassName,
     bannerContentClassName,
     bannerContentTokenName,
@@ -49,6 +52,7 @@ export {
     bannerImageValues,
     bannerLayout,
     bannerLayoutValues,
+    bannerTitleTag,
     bannerTitleValues,
 } from './banner/utils';
 export {bannerPlugin} from './banner/plugin';

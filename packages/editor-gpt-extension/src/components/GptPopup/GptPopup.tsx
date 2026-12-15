@@ -10,6 +10,8 @@ import {GptPromptRefContext} from '../GptDialog/focus';
 
 import {cnGptPopup} from './classname';
 
+import './GptPopup.scss';
+
 const middlewares = [
     offset(4),
     flip({padding: 16}),

@@ -1,7 +1,8 @@
 import type {RefObject} from 'react';
 
 import {ArrowRight} from '@gravity-ui/icons';
-import gptIcon from '@gravity-ui/markdown-editor/_/icons/GPT.js';
+import gptIcon from '@gravity-ui/markdown-editor/_/common/icons/GPT.js';
+import {enterKeyHandler} from '@gravity-ui/markdown-editor/_/common/utils/handlers.js';
 import {Alert, Button, Icon, TextInput} from '@gravity-ui/uikit';
 
 import {i18n} from '../../i18n/dialog';
@@ -71,13 +72,11 @@ export function GptPrompt<A extends CommonAnswer, P>({
                             className={cnGptDialog('custom-prompt-input')}
                             placeholder={placeholder}
                             onUpdate={onPromptChange}
-                            onKeyDown={(event) => {
-                                if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-                                    event.preventDefault();
-                                    event.stopPropagation();
-                                    onSubmit();
-                                }
-                            }}
+                            onKeyDown={enterKeyHandler((event) => {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                onSubmit();
+                            })}
                         />
                         <Button
                             className={cnGptDialog('custom-prompt-ask-button')}

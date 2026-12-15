@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import {ExtensionsManager} from '@gravity-ui/markdown-editor/core';
 import {Schema} from '@gravity-ui/markdown-editor/pm/model';
 import {EditorState, NodeSelection, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
-import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/specs';
+import {ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {describe, expect, it, vi} from 'vitest';
 
 import {ExampleSpecs} from '../../ExampleSpecs/ExampleSpecs';

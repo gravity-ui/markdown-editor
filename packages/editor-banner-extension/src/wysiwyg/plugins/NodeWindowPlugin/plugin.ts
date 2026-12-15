@@ -1,12 +1,12 @@
-import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import {
     type EditorState,
     NodeSelection,
     Plugin,
     PluginKey,
     type Transaction,
-} from '@gravity-ui/markdown-editor/pm/state.js';
-import {Decoration, DecorationSet} from '@gravity-ui/markdown-editor/pm/view.js';
+} from '@gravity-ui/markdown-editor/pm/state';
+import {Decoration, DecorationSet} from '@gravity-ui/markdown-editor/pm/view';
 
 export type NodeWindow = {focus: boolean};
 

@@ -11,7 +11,7 @@ Not found
 ### Import
 
 ```ts
-import {Empty} from '@gravity-ui/markdown-editor/extensions/markdown/Empty/index.js';
+import {Empty} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/markdown/Empty/index.js';
 ```
 
 ### Options

@@ -1,35 +1,41 @@
 import type {Node} from 'prosemirror-model';
 
-import type {ExtensionAuto} from '../core';
-import {BehaviorPreset, type BehaviorPresetOptions} from '../extensions/behavior';
+import {Action as A, formatter as f} from 'src/common/shortcuts';
+import type {DirectiveSyntaxContext} from 'src/common/utils/directive';
+import type {TabFocusModeState} from 'src/common/utils/tab-focus-mode';
+import type {FileUploadHandler} from 'src/common/utils/upload';
+import {i18n as i18nPlaceholder} from 'src/i18n/placeholder';
+import type {ExtensionAuto} from 'src/wysiwyg/core';
+import {
+    BehaviorPreset,
+    type BehaviorPresetOptions,
+    type CommandMenuOptions,
+    type SelectionContextOptions,
+} from 'src/wysiwyg/extensions/behavior';
 import {
     EditorModeKeymap,
     type EditorModeKeymapOptions,
-} from '../extensions/behavior/EditorModeKeymap';
-import {TabFocusMode} from '../extensions/behavior/TabFocusMode';
-import {BaseNode, YfmHeadingAttr, YfmNoteNode} from '../extensions/specs';
-import {i18n as i18nPlaceholder} from '../i18n/placeholder';
-import {CommonMarkPreset, type CommonMarkPresetOptions} from '../presets/commonmark';
-import {DefaultPreset, type DefaultPresetOptions} from '../presets/default';
-import {FullPreset, type FullPresetOptions} from '../presets/full';
-import {YfmPreset, type YfmPresetOptions} from '../presets/yfm';
-import {ZeroPreset, type ZeroPresetOptions} from '../presets/zero';
-import {Action as A, formatter as f} from '../shortcuts';
-import type {DirectiveSyntaxContext} from '../utils/directive';
-import type {TabFocusModeState} from '../utils/tab-focus-mode';
-import type {FileUploadHandler} from '../utils/upload';
+} from 'src/wysiwyg/extensions/behavior/EditorModeKeymap';
+import {TabFocusMode} from 'src/wysiwyg/extensions/behavior/TabFocusMode';
+import {BaseNode, YfmHeadingAttr, YfmNoteNode} from 'src/wysiwyg/extensions/specs';
+import {CommonMarkPreset, type CommonMarkPresetOptions} from 'src/wysiwyg/presets/commonmark';
+import {DefaultPreset, type DefaultPresetOptions} from 'src/wysiwyg/presets/default';
+import {FullPreset, type FullPresetOptions} from 'src/wysiwyg/presets/full';
+import {YfmPreset, type YfmPresetOptions} from 'src/wysiwyg/presets/yfm';
+import {ZeroPreset, type ZeroPresetOptions} from 'src/wysiwyg/presets/zero';
 
 import {emojiDefs} from './emoji';
 import type {MarkdownEditorPreset, WysiwygPlaceholderOptions} from './preset-base-types';
 import {getTabFocusModeAttributes} from './shared/tab-focus-mode-attributes';
-import {
-    createSelectionToolbarConfig,
-    createSlashToolbarConfig,
-} from './toolbar/utils/toolbarsConfigs';
+import {createSelectionToolbarConfig, createSlashToolbarConfig} from './toolbars/contextual';
 
 const DEFAULT_IGNORED_KEYS = ['Tab', 'Shift-Tab'] as const;
 
-export type ExtensionsOptions = BehaviorPresetOptions & FullPresetOptions;
+export type ExtensionsOptions = Omit<BehaviorPresetOptions, 'commandMenu' | 'selectionContext'> &
+    FullPresetOptions & {
+        commandMenu?: Omit<CommandMenuOptions, 'actions'>;
+        selectionContext?: Omit<SelectionContextOptions, 'config'>;
+    };
 
 export type BundlePresetOptions = ExtensionsOptions &
     EditorModeKeymapOptions & {
@@ -46,8 +52,6 @@ export type BundlePresetOptions = ExtensionsOptions &
         enableNewImageSizeCalculation?: boolean;
         directiveSyntax: DirectiveSyntaxContext;
         tabFocusMode?: TabFocusModeState;
-        // MAJOR: remove markdown-it-attrs
-        disableMdAttrs?: boolean;
         mobile?: boolean;
         searchPanel: boolean;
     };
@@ -89,8 +93,8 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
               }
             : undefined,
         clipboard: {pasteFileHandler: opts.fileUploadHandler, ...opts.clipboard},
-        selectionContext: {config: createSelectionToolbarConfig('zero'), ...opts.selectionContext},
-        commandMenu: {actions: createSlashToolbarConfig('zero'), ...opts.commandMenu},
+        selectionContext: {...opts.selectionContext, config: createSelectionToolbarConfig('zero')},
+        commandMenu: {...opts.commandMenu, actions: createSlashToolbarConfig('zero')},
         history: {undoKey: f.toPM(A.Undo), redoKey: f.toPM(A.Redo), ...opts.history},
         baseSchema: {
             paragraphKey: f.toPM(A.Text),
@@ -119,10 +123,10 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
     const commonMarkOptions: BehaviorPresetOptions & CommonMarkPresetOptions = {
         ...zeroOptions,
         selectionContext: {
-            config: createSelectionToolbarConfig('commonmark'),
             ...opts.selectionContext,
+            config: createSelectionToolbarConfig('commonmark'),
         },
-        commandMenu: {actions: createSlashToolbarConfig('commonmark'), ...opts.commandMenu},
+        commandMenu: {...opts.commandMenu, actions: createSlashToolbarConfig('commonmark')},
         breaks: {
             preferredBreak: (opts.mdBreaks ? 'soft' : 'hard') as 'soft' | 'hard',
             ...opts.breaks,
@@ -149,17 +153,16 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
     const defaultOptions: BehaviorPresetOptions & DefaultPresetOptions = {
         ...commonMarkOptions,
         selectionContext: {
-            config: createSelectionToolbarConfig('default'),
             ...opts.selectionContext,
+            config: createSelectionToolbarConfig('default'),
         },
-        commandMenu: {actions: createSlashToolbarConfig('default'), ...opts.commandMenu},
+        commandMenu: {...opts.commandMenu, actions: createSlashToolbarConfig('default')},
         strike: {strikeKey: f.toPM(A.Strike), ...opts.strike},
     };
     const yfmOptions: BehaviorPresetOptions & YfmPresetOptions = {
         ...defaultOptions,
-        yfmConfigs: {disableAttrs: opts.disableMdAttrs, ...opts.yfmConfigs},
-        selectionContext: {config: createSelectionToolbarConfig('yfm'), ...opts.selectionContext},
-        commandMenu: {actions: createSlashToolbarConfig('yfm'), ...opts.commandMenu},
+        selectionContext: {...opts.selectionContext, config: createSelectionToolbarConfig('yfm')},
+        commandMenu: {...opts.commandMenu, actions: createSlashToolbarConfig('yfm')},
         underline: {underlineKey: f.toPM(A.Underline), ...opts.underline},
         imgSize: {
             imageUploadHandler: opts.fileUploadHandler,
@@ -210,12 +213,12 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
     };
     const fullOptions: BehaviorPresetOptions & FullPresetOptions = {
         ...yfmOptions,
-        selectionContext: {config: createSelectionToolbarConfig('full'), ...opts.selectionContext},
-        commandMenu: {actions: createSlashToolbarConfig('full'), ...opts.commandMenu},
+        selectionContext: {...opts.selectionContext, config: createSelectionToolbarConfig('full')},
+        commandMenu: {...opts.commandMenu, actions: createSlashToolbarConfig('full')},
         emoji: {defs: emojiDefs, ...opts.emoji},
     };
 
-    const zeroIgnoreActions = [A.Undo, A.Redo];
+    const zeroIgnoreActions: A[] = [A.Undo, A.Redo];
     const commonMarkIgnoreActions = zeroIgnoreActions.concat(
         A.Bold,
         A.Italic,

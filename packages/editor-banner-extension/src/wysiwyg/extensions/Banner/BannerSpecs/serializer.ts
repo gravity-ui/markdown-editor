@@ -1,8 +1,8 @@
-import {isNodeEmpty} from '@gravity-ui/markdown-editor/_/utils/nodes.js';
-import {getPlaceholderContent} from '@gravity-ui/markdown-editor/_/utils/placeholder.js';
-import type {ExtensionAuto, SerializerState} from '@gravity-ui/markdown-editor/core';
-import type {Node} from '@gravity-ui/markdown-editor/pm/model.js';
+import type {Node} from '@gravity-ui/markdown-editor/pm/model';
+import type {ExtensionAuto, SerializerState} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {getPlaceholderContent, isNodeEmpty} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 import {
+    bannerActionsTokenName,
     bannerBackground,
     bannerBackgroundValues,
     bannerContentTokenName,
@@ -48,6 +48,20 @@ export const BannerSerializerSpecs: ExtensionAuto = (builder) => {
             ':::banner-content',
             isNodeEmpty(node) ? placeholderOf(node, parent) : '',
         );
+    });
+
+    builder.addNodeSerializerSpec(bannerActionsTokenName, () => (state, node) => {
+        const buttons = node.children.filter((child) => !child.isText);
+        if (!buttons.length) return;
+        state.write(':::banner-actions');
+        state.ensureNewLine();
+        buttons.forEach((button, index) => {
+            if (index) state.write(' ');
+            state.render(button, node, index);
+        });
+        state.ensureNewLine();
+        state.write(':::');
+        state.closeBlock(node);
     });
 
     builder.addNodeSerializerSpec(bannerImageTokenName, () => (state, node) => {

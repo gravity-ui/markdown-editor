@@ -1,21 +1,21 @@
 import {EditorView} from '@codemirror/view';
 import {describe, expect, it, vi} from 'vitest';
 
-import {Editor} from './editor';
+import {MarkupEditor} from './editor';
 
 describe('MarkupContentHandler', () => {
     it('should clear the document', () => {
         const cm = new EditorView({
             doc: 'codemirror\n\ncontent\n',
         });
-        const contentHandler = new Editor(cm);
+        const contentHandler = new MarkupEditor(cm);
         contentHandler.clear();
         expect(cm.state.sliceDoc()).toBe('');
     });
 
     it('should append markup to empty document', () => {
         const cm = new EditorView();
-        const contentHandler = new Editor(cm);
+        const contentHandler = new MarkupEditor(cm);
         contentHandler.append('appended\n\ncontent\n');
         const selrange = cm.state.selection.main;
         expect(cm.state.sliceDoc()).toBe('appended\n\ncontent\n\n');
@@ -28,7 +28,7 @@ describe('MarkupContentHandler', () => {
             doc: 'codemirror\ncontent',
             selection: {anchor: 16},
         });
-        const contentHandler = new Editor(cm);
+        const contentHandler = new MarkupEditor(cm);
         contentHandler.append('appended\ncontent');
         const selrange = cm.state.selection.main;
         expect(cm.state.sliceDoc()).toBe('codemirror\ncontent\n\nappended\ncontent');
@@ -37,7 +37,7 @@ describe('MarkupContentHandler', () => {
 
     it('should prepend markup to empty document', () => {
         const cm = new EditorView();
-        const contentHandler = new Editor(cm);
+        const contentHandler = new MarkupEditor(cm);
         contentHandler.prepend('prepended\n\ncontent\n');
         const selrange = cm.state.selection.main;
         expect(cm.state.sliceDoc()).toBe('prepended\n\ncontent\n\n');
@@ -49,7 +49,7 @@ describe('MarkupContentHandler', () => {
             doc: 'codemirror\ncontent',
             selection: {anchor: 16},
         });
-        const contentHandler = new Editor(cm);
+        const contentHandler = new MarkupEditor(cm);
         contentHandler.prepend('prepended\ncontent');
         const selrange = cm.state.selection.main;
         expect(cm.state.sliceDoc()).toBe('prepended\ncontent\n\ncodemirror\ncontent');
@@ -60,7 +60,7 @@ describe('MarkupContentHandler', () => {
         const cm = new EditorView({
             doc: 'codemirror\ncontent',
         });
-        const contentHandler = new Editor(cm);
+        const contentHandler = new MarkupEditor(cm);
         contentHandler.replace('replaced\ncontent');
         expect(cm.state.sliceDoc()).toBe('replaced\ncontent');
     });
@@ -70,7 +70,7 @@ describe('MarkupContentHandler', () => {
             doc: 'codemirror\ncontent', // length=18
             selection: {anchor: 15},
         });
-        const contentHandler = new Editor(cm);
+        const contentHandler = new MarkupEditor(cm);
         contentHandler.moveCursor('start');
         const selrange = cm.state.selection.main;
         expect(selrange.from).toBe(0);
@@ -81,7 +81,7 @@ describe('MarkupContentHandler', () => {
             doc: 'codemirror\ncontent', // length=18
             selection: {anchor: 0},
         });
-        const contentHandler = new Editor(cm);
+        const contentHandler = new MarkupEditor(cm);
         contentHandler.moveCursor('end');
         const selrange = cm.state.selection.main;
         expect(selrange.from).toBe(18);
@@ -91,7 +91,7 @@ describe('MarkupContentHandler', () => {
         const cm = new EditorView({
             doc: 'codemirror\ncontent',
         });
-        const contentHandler = new Editor(cm);
+        const contentHandler = new MarkupEditor(cm);
         const fn = vi.fn(() => {
             contentHandler.moveCursor('test' as 'start');
         });
@@ -103,7 +103,7 @@ describe('MarkupContentHandler', () => {
             doc: 'hello world',
             selection: {anchor: 5},
         });
-        const contentHandler = new Editor(cm);
+        const contentHandler = new MarkupEditor(cm);
         contentHandler.insert(' inserted');
         expect(cm.state.sliceDoc()).toBe('hello inserted world');
     });
@@ -113,7 +113,7 @@ describe('MarkupContentHandler', () => {
             doc: 'hello world',
             selection: {anchor: 6, head: 11}, // "world" selected
         });
-        const contentHandler = new Editor(cm);
+        const contentHandler = new MarkupEditor(cm);
         contentHandler.insert('there');
         expect(cm.state.sliceDoc()).toBe('hello there');
     });
@@ -123,7 +123,7 @@ describe('MarkupContentHandler', () => {
             doc: 'hello world',
             selection: {anchor: 6, head: 11}, // "world" selected
         });
-        const contentHandler = new Editor(cm);
+        const contentHandler = new MarkupEditor(cm);
         contentHandler.insert('> quoted\n\ntext');
         expect(cm.state.sliceDoc()).toBe('hello > quoted\n\ntext');
     });

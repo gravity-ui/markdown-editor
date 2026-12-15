@@ -19,7 +19,7 @@ export function TabFocusModeEditor({mode, markup}: {mode: MarkdownEditorMode; ma
             <MarkdownEditorView
                 editor={editor}
                 qa="demo-md-editor"
-                settingsVisible={false}
+                settings={false}
                 stickyToolbar={false}
             />
             <button>After editor</button>

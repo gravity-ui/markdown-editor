@@ -14,17 +14,15 @@
     outline: none;
 }
 
-// In the mobile layout the button row is a flex container: the caret nodes of ProseMirror
-// after the last button stay out of the row and its gaps. Chrome ignores `position` on `br`.
+// The actions are a flex container at every width: the caret nodes of ProseMirror after the last
+// button stay out of the row and its gaps. Chrome ignores `position` on `br`.
 
-@media (width < 600px) {
-    .g-md-banner-nodeview > p:has(> .g-md-button-plugin) {
-        > .ProseMirror-separator {
-            position: absolute;
-        }
+.g-md-banner-nodeview > .g-md-banner-plugin__actions {
+    > .ProseMirror-separator {
+        position: absolute;
+    }
 
-        > .ProseMirror-trailingBreak {
-            display: none;
-        }
+    > .g-md-button-plugin ~ .ProseMirror-trailingBreak {
+        display: none;
     }
 }

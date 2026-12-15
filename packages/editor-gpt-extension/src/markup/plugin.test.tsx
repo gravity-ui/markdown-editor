@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import {type ReactElement, type ReactNode, createElement} from 'react';
 
-import {EditorView} from '@gravity-ui/markdown-editor/cm/view.js';
+import {EditorView} from '@gravity-ui/markdown-editor/cm/view';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import type {GptDialogProps} from '../types';
 
-import {showMarkupGpt} from './commands/gpt';
+import {showMarkupGpt} from './commands/showMarkupGpt';
 import {mGptPlugin} from './plugin';
 
 function setup() {

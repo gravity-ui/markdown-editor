@@ -1,7 +1,7 @@
 {
   "name": "@gravity-ui/markdown-editor-gpt-extension",
-  "version": "0.0.0",
-  "description": "GPT dialog and editor plugins for Markdown Editor",
+  "version": "0.1.0",
+  "description": "GPT extension for @gravity-ui/markdown-editor",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -18,14 +18,16 @@
   "scripts": {
     "clean": "gulp clean",
     "build": "gulp build",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && pnpm test:types",
     "lint": "run-p -cs lint:*",
     "lint:js": "eslint './**/*.{js,jsx,mjs,ts,tsx}'",
     "lint:styles": "stylelint \"./**/*.scss\" --allow-empty-input",
     "lint:prettier": "prettier --check './**/*.{js,jsx,mjs,ts,tsx,css,scss}'",
-    "test": "vitest run",
-    "prepublishOnly": "nx lint && nx clean && nx build",
-    "test:bundle": "node --test \"tests/bundle-test/*.test.mjs\""
+    "test": "run-s test:unit test:package",
+    "test:unit": "vitest run",
+    "test:types": "tsc -p tests/types/tsconfig.json",
+    "test:package": "pnpm build && node --test \"tests/package-imports/*.mjs\"",
+    "prepublishOnly": "nx lint && nx clean && nx build"
   },
   "exports": {
     ".": {
@@ -69,11 +71,11 @@
   ],
   "dependencies": {
     "@bem-react/classname": "^1.6.0",
+    "@floating-ui/react": "^0.27.16",
     "@gravity-ui/icons": "^2.12.0",
-    "lodash": "^4.18.1",
+    "es-toolkit": "catalog:",
     "react-hotkeys-hook": "^4.5.0",
-    "tslib": "catalog:ts",
-    "@floating-ui/react": "^0.27.16"
+    "tslib": "catalog:ts"
   },
   "devDependencies": {
     "@gravity-ui/uikit": "catalog:peer-gravity",
@@ -82,7 +84,6 @@
     "@markdown-editor/vitest-config": "workspace:*",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
-    "@types/lodash": "^4.14.177",
     "esbuild": "catalog:",
     "gulp-cli": "catalog:",
     "npm-run-all": "^4.1.5",
@@ -95,10 +96,10 @@
     "@gravity-ui/markdown-editor": "workspace:*"
   },
   "peerDependencies": {
-    "@gravity-ui/uikit": "^7.51.1",
+    "@gravity-ui/uikit": "^8.4.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
-    "@gravity-ui/markdown-editor": "workspace:^"
+    "@gravity-ui/markdown-editor": "workspace:^16.0.0"
   },
   "sideEffects": [
     "*.css",

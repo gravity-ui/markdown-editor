@@ -1,11 +1,7 @@
-import type React from 'react';
-
 import type {AlertProps} from '@gravity-ui/uikit';
 
 import {i18n} from './i18n/dialog/index';
 import type {CommonAnswer, GptDialogProps, GptWidgetOptions} from './types';
-
-type CombinedKeyboardEvent = KeyboardEvent | React.KeyboardEvent;
 
 export function getAlertGptInfo(gptAlert: GptDialogProps['gptAlertProps']): {
     alertMessage: string;
@@ -29,20 +25,6 @@ export function getInputPlaceHolder(
     customPromptPlaceholder?: string,
 ) {
     return disablePromptPresets ? disabledPromptPlaceholder : customPromptPlaceholder;
-}
-
-export const isEnter = (event: CombinedKeyboardEvent) =>
-    event.code === 'Enter' || event.code === 'NumpadEnter';
-
-export function focusWithoutScroll(element?: HTMLElement | null) {
-    const x = window.scrollX;
-    const y = window.scrollY;
-
-    element?.focus({
-        preventScroll: true,
-    });
-
-    window.scrollTo(x, y);
 }
 
 export function isEmptyGptPrompts<

@@ -17,7 +17,7 @@ const filledBanner = [
     ':::banner{height="s" width="m"}',
     '::banner-title[Team portal]',
     ':::banner-content\nRead the guide.\n:::',
-    ':button[Open]{view="action" color="blue"}',
+    ':::banner-actions\n:button[Open]{view="action" color="blue"}\n:::',
     ':::',
     'After',
 ].join('\n\n');
@@ -132,6 +132,25 @@ test.describe('Banner', () => {
 
         await banner.textColor('Default').click();
         await expect(banner.title).not.toHaveAttribute('data-color');
+    });
+
+    test('should keep the command menu closed in the banner actions @wysiwyg', async ({
+        mount,
+        page,
+        editor,
+        banner,
+    }) => {
+        await mount(
+            <BannerStories.Banner
+                width={660}
+                initial={':::banner\n:::banner-actions\n:button[Open]\n:::\n:::'}
+            />,
+        );
+        await editor.focus();
+        await editor.press('ControlOrMeta+Home');
+        await page.keyboard.type('/');
+        await expect(banner.actions).toHaveText('Open');
+        await expect(editor.locators.toolbars.commandMenu).toBeHidden();
     });
 
     test('should color the banner description text @wysiwyg', async ({
@@ -252,7 +271,7 @@ Read the **guide** and open the [portal](/portal).
         await expect
             .poll(() => page.evaluate(() => window.mdEditor?.getValue()))
             .toMatch(
-                /:::banner\{height="\w+" width="\w+"\}\n\n::banner-title\[.+\]\n\n:::banner-content\n.+\n:::\n\n:button\[.+\]\{view="action" color="blue"\}\n\n::banner-image\[\]\(\)\n\n:::/,
+                /:::banner\{height="\w+" width="\w+"\}\n\n::banner-title\[.+\]\n\n:::banner-content\n.+\n:::\n\n:::banner-actions\n:button\[.+\]\{view="action" color="blue"\}\n:::\n\n::banner-image\[\]\(\)\n\n:::/,
             );
     });
 
@@ -794,8 +813,9 @@ const layoutButtonList = [
     ':button[Guide](/guide){view="normal" color="gray"}',
     ':button[Chat](/chat){view="flat" color="standard"}',
 ];
-const layoutButtons = layoutButtonList.join(' ');
-const layoutTwoButtons = layoutButtonList.slice(0, 2).join(' ');
+const layoutActions = (buttons: string[]) => `:::banner-actions\n${buttons.join(' ')}\n:::`;
+const layoutButtons = layoutActions(layoutButtonList);
+const layoutTwoButtons = layoutActions(layoutButtonList.slice(0, 2));
 const layoutImage = '::banner-image[Abstract illustration](/assets/banner-image.webp)';
 
 const layoutFill = 'bg-color="yellow-light"';

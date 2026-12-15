@@ -1,5 +1,128 @@
 # Changelog
 
+## [16.0.0](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-v15.53.0...markdown-editor-v16.0.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* **Checkbox:** Remove checkbox.multiline from your configuration. Checkbox labels now always support line breaks.
+* **Checkbox:** Checkbox no longer uses g-md-checkbox, g-md-checkbox__input or g-md-checkbox__label. Update custom CSS to target .checkbox and its children.
+* **toolbar:** Configure the selection toolbar and slash menu with toolbarsPreset.orders.wysiwygSelection and toolbarsPreset.orders.wysiwygSlash on MarkdownEditorView. The editor ignores selectionContext.config and commandMenu.actions in wysiwygConfig.extensionOptions.
+* **toolbar:** Toolbar and FlexToolbar no longer accept display, disableTooltip, disablePreview or disableHotkey. The ToolbarDisplay type was removed. Set mobile on the UIKit provider. ToolbarButtonView still accepts disableTooltip.
+* **i18n:** Toolbar labels and slash menu search now use the application language set by UIKit configure(). Separate languages for individual editors are no longer supported. Let the UIKit provider inherit lang and fallbackLang or pass the same values to both.
+* **toolbar:** Toolbar and FlexToolbar require events and focus. Rename onClick to onAction. Replace ReactNode and ReactNodeFn with ReactComponent and remove noRerenderOnUpdate.
+* **CodeBlock:** Replace lineNumbers.showByDefault with lineNumbersByDefault. Remove lineNumbers.enabled, lineWrapping.enabled and the LineNumbersOptions type. The toolbar always shows both toggles. Line numbers and line wrapping are off by default.
+* **toolbar:** ToolbarDataType values now match their keys. Update saved toolbar presets and CSS selectors as shown in docs/how-to-customize-toolbars.md.
+* **settings:** rename settingsVisible to settings in MarkdownEditorView ([#1696](https://github.com/gravity-ui/markdown-editor/issues/1696))
+* **toolbars:** remove legacy action names ([#1693](https://github.com/gravity-ui/markdown-editor/issues/1693))
+* **wysiwyg:** remove ReactRenderer compatibility re-exports ([#1692](https://github.com/gravity-ui/markdown-editor/issues/1692))
+* replace TypeScript enums with constants and literal types ([#1682](https://github.com/gravity-ui/markdown-editor/issues/1682))
+* **i18n:** share the UIKit language and translation keysets ([#1665](https://github.com/gravity-ui/markdown-editor/issues/1665))
+* read mobile mode from the UIKit provider ([#1664](https://github.com/gravity-ui/markdown-editor/issues/1664))
+* split editor exports by mode ([#1679](https://github.com/gravity-ui/markdown-editor/issues/1679))
+* group editor sources by mode ([#1678](https://github.com/gravity-ui/markdown-editor/issues/1678))
+* remove the legacy editor viewer ([#1670](https://github.com/gravity-ui/markdown-editor/issues/1670))
+* **logging:** remove the global logger and rename Logger2 to Logger ([#1666](https://github.com/gravity-ui/markdown-editor/issues/1666))
+* move YfmHtmlBlock extension to its own package ([#1638](https://github.com/gravity-ui/markdown-editor/issues/1638))
+* move Math extension to its own package ([#1637](https://github.com/gravity-ui/markdown-editor/issues/1637))
+* move FoldingHeading extension to its own package ([#1465](https://github.com/gravity-ui/markdown-editor/issues/1465))
+* move QuoteLink extension to its own package ([#1464](https://github.com/gravity-ui/markdown-editor/issues/1464))
+* move Mermaid extension to its own package ([#1330](https://github.com/gravity-ui/markdown-editor/issues/1330))
+* move GPT extension to its own package ([#1385](https://github.com/gravity-ui/markdown-editor/issues/1385))
+* **toolbar:** remove the deprecated config props ([#1641](https://github.com/gravity-ui/markdown-editor/issues/1641))
+* remove the serializeForClipboard helper ([#1640](https://github.com/gravity-ui/markdown-editor/issues/1640))
+* replace lodash with es-toolkit ([#1639](https://github.com/gravity-ui/markdown-editor/issues/1639))
+* **core:** remove combined specs from the extension API ([#1258](https://github.com/gravity-ui/markdown-editor/issues/1258))
+* remove deprecated node view options ([#1264](https://github.com/gravity-ui/markdown-editor/issues/1264))
+* **YfmTable:** preserve horizontal and vertical cell alignment ([#1631](https://github.com/gravity-ui/markdown-editor/issues/1631))
+* **images:** write dimensions as Markdown attributes ([#1630](https://github.com/gravity-ui/markdown-editor/issues/1630))
+* **YfmTable:** enable cell attributes and background controls by default ([#1632](https://github.com/gravity-ui/markdown-editor/issues/1632))
+* migrate to Transform 5 and markdown-it 15 ([#1606](https://github.com/gravity-ui/markdown-editor/issues/1606))
+* migrate to UIKit 8 ([#1408](https://github.com/gravity-ui/markdown-editor/issues/1408))
+* require React 18 or 19 ([#1648](https://github.com/gravity-ui/markdown-editor/issues/1648))
+* remove generic Markdown attributes from the editor ([#1612](https://github.com/gravity-ui/markdown-editor/issues/1612))
+
+### Features
+
+* **Checkbox:** enable multiline labels by default ([#1700](https://github.com/gravity-ui/markdown-editor/issues/1700)) ([cdd29e4](https://github.com/gravity-ui/markdown-editor/commit/cdd29e4ca543efc2869a91489387790d3fb7da62))
+* **Checkbox:** use Transform styles and preserve formatting on paste ([#1701](https://github.com/gravity-ui/markdown-editor/issues/1701)) ([a6b6a38](https://github.com/gravity-ui/markdown-editor/commit/a6b6a382e475ca4a5703a762697ae831581a3143))
+* **CodeBlock:** simplify line number and wrapping options ([#1698](https://github.com/gravity-ui/markdown-editor/issues/1698)) ([121400a](https://github.com/gravity-ui/markdown-editor/commit/121400ad286871ad9eb04c8e3c3e2e77a41aeb2c))
+* **core:** remove combined specs from the extension API ([#1258](https://github.com/gravity-ui/markdown-editor/issues/1258)) ([dcb60ef](https://github.com/gravity-ui/markdown-editor/commit/dcb60ef6628b5902b0a76bff7ffe2cc377e44ce2))
+* **i18n:** share the UIKit language and translation keysets ([#1665](https://github.com/gravity-ui/markdown-editor/issues/1665)) ([f4a6feb](https://github.com/gravity-ui/markdown-editor/commit/f4a6feb10c67b750547a213e76bcf6e47c11a052))
+* **i18n:** use the app language for toolbars and slash menu search ([#1684](https://github.com/gravity-ui/markdown-editor/issues/1684)) ([f89c435](https://github.com/gravity-ui/markdown-editor/commit/f89c435c2d0482f7fb20714db67c430bdded3663))
+* **images:** write dimensions as Markdown attributes ([#1630](https://github.com/gravity-ui/markdown-editor/issues/1630)) ([7065b26](https://github.com/gravity-ui/markdown-editor/commit/7065b264b2884171018d83499c082f4441f07a32))
+* **logging:** remove the global logger and rename Logger2 to Logger ([#1666](https://github.com/gravity-ui/markdown-editor/issues/1666)) ([6fc81fb](https://github.com/gravity-ui/markdown-editor/commit/6fc81fbd2b6e696e100965d16bac23b0cafe7721))
+* migrate to Transform 5 and markdown-it 15 ([#1606](https://github.com/gravity-ui/markdown-editor/issues/1606)) ([15e355a](https://github.com/gravity-ui/markdown-editor/commit/15e355a0dea2b7765c38d9283ed218d57fa66f73))
+* migrate to UIKit 8 ([#1408](https://github.com/gravity-ui/markdown-editor/issues/1408)) ([b9b7ee8](https://github.com/gravity-ui/markdown-editor/commit/b9b7ee8c9aaf2c78858f12b8bd9bac83cb88535c))
+* move FoldingHeading extension to its own package ([#1465](https://github.com/gravity-ui/markdown-editor/issues/1465)) ([80fa07f](https://github.com/gravity-ui/markdown-editor/commit/80fa07feae4c8e6279387d4d4348dbd1c035d4e2))
+* move GPT extension to its own package ([#1385](https://github.com/gravity-ui/markdown-editor/issues/1385)) ([116d7fc](https://github.com/gravity-ui/markdown-editor/commit/116d7fc892b5d77fa9ab9bb8064b1be0bb3f2fe9))
+* move Math extension to its own package ([#1637](https://github.com/gravity-ui/markdown-editor/issues/1637)) ([ace416d](https://github.com/gravity-ui/markdown-editor/commit/ace416db052859744e418c2880ffbb69a90f0c41))
+* move Mermaid extension to its own package ([#1330](https://github.com/gravity-ui/markdown-editor/issues/1330)) ([786931c](https://github.com/gravity-ui/markdown-editor/commit/786931c49d5bb839e867698fcc3cf7839e6d8ed8))
+* move QuoteLink extension to its own package ([#1464](https://github.com/gravity-ui/markdown-editor/issues/1464)) ([cb6d386](https://github.com/gravity-ui/markdown-editor/commit/cb6d3861d77b88716c856d9c11f27ae3967e2141))
+* move YfmHtmlBlock extension to its own package ([#1638](https://github.com/gravity-ui/markdown-editor/issues/1638)) ([3aa5a8e](https://github.com/gravity-ui/markdown-editor/commit/3aa5a8ef869b49b1ddae3668793a5c1ced38a013))
+* read mobile mode from the UIKit provider ([#1664](https://github.com/gravity-ui/markdown-editor/issues/1664)) ([4375cf1](https://github.com/gravity-ui/markdown-editor/commit/4375cf1485c4e9a785cb587e4d2ee1fbb42ee341))
+* remove deprecated node view options ([#1264](https://github.com/gravity-ui/markdown-editor/issues/1264)) ([2fb0550](https://github.com/gravity-ui/markdown-editor/commit/2fb0550c004f255a87e3e3def6fd053dfa027a9c))
+* remove generic Markdown attributes from the editor ([#1612](https://github.com/gravity-ui/markdown-editor/issues/1612)) ([1cf234e](https://github.com/gravity-ui/markdown-editor/commit/1cf234ea44be34f5f2704b45f0ff63d6ffc8bd0c))
+* remove the legacy editor viewer ([#1670](https://github.com/gravity-ui/markdown-editor/issues/1670)) ([6828143](https://github.com/gravity-ui/markdown-editor/commit/6828143bdb544840ab27aa7b31901d553c40a45d))
+* remove the serializeForClipboard helper ([#1640](https://github.com/gravity-ui/markdown-editor/issues/1640)) ([f49412c](https://github.com/gravity-ui/markdown-editor/commit/f49412c711471cc90b81eb2ce8c944e1c5f05dae))
+* replace TypeScript enums with constants and literal types ([#1682](https://github.com/gravity-ui/markdown-editor/issues/1682)) ([83dcc7f](https://github.com/gravity-ui/markdown-editor/commit/83dcc7f043b79aa3d061a0c4ec4bc32d9945837b))
+* require React 18 or 19 ([#1648](https://github.com/gravity-ui/markdown-editor/issues/1648)) ([a3306c7](https://github.com/gravity-ui/markdown-editor/commit/a3306c74149072381367c2a4ca0699ecc82c803b))
+* **settings:** rename settingsVisible to settings in MarkdownEditorView ([#1696](https://github.com/gravity-ui/markdown-editor/issues/1696)) ([3b38f2a](https://github.com/gravity-ui/markdown-editor/commit/3b38f2a1688efd46d37f417de090382371f9d7df))
+* split editor exports by mode ([#1679](https://github.com/gravity-ui/markdown-editor/issues/1679)) ([7f290a0](https://github.com/gravity-ui/markdown-editor/commit/7f290a0ec39102de5c33a9858858517d4b7a0879))
+* **toolbar:** follow UIKit mobile mode ([#1699](https://github.com/gravity-ui/markdown-editor/issues/1699)) ([01d58e1](https://github.com/gravity-ui/markdown-editor/commit/01d58e1b4f690cfb495f48f73c8f9776dcb9e4b6))
+* **toolbar:** remove legacy contextual toolbar options from wysiwygConfig ([#1702](https://github.com/gravity-ui/markdown-editor/issues/1702)) ([53ab930](https://github.com/gravity-ui/markdown-editor/commit/53ab930d74cb4eae17e8228e6496c47be8e8dc60))
+* **toolbar:** remove the deprecated config props ([#1641](https://github.com/gravity-ui/markdown-editor/issues/1641)) ([fc8a548](https://github.com/gravity-ui/markdown-editor/commit/fc8a548934533db6cf8d60308015dbfd812693b5))
+* **toolbar:** rename item types and CSS classes ([#1687](https://github.com/gravity-ui/markdown-editor/issues/1687)) ([3cd01aa](https://github.com/gravity-ui/markdown-editor/commit/3cd01aa92b5d3b10598e3752460b1a53894c0482))
+* **toolbar:** require an explicit source for toolbar updates ([#1683](https://github.com/gravity-ui/markdown-editor/issues/1683)) ([afbafc7](https://github.com/gravity-ui/markdown-editor/commit/afbafc73b07903aabe14874a48a9877c72d09994))
+* **toolbars:** remove legacy action names ([#1693](https://github.com/gravity-ui/markdown-editor/issues/1693)) ([03ad5c0](https://github.com/gravity-ui/markdown-editor/commit/03ad5c00ca95fb682fa3b6b95c5d1278e28e6a99))
+* **wysiwyg:** remove ReactRenderer compatibility re-exports ([#1692](https://github.com/gravity-ui/markdown-editor/issues/1692)) ([3511524](https://github.com/gravity-ui/markdown-editor/commit/35115242bba0382eb58d57b4e2f3de2a3f099517))
+* **YfmTable:** enable cell attributes and background controls by default ([#1632](https://github.com/gravity-ui/markdown-editor/issues/1632)) ([85de0e8](https://github.com/gravity-ui/markdown-editor/commit/85de0e83e997e92a1f44e82539d32afed3630fd0))
+* **YfmTable:** preserve horizontal and vertical cell alignment ([#1631](https://github.com/gravity-ui/markdown-editor/issues/1631)) ([2ab815a](https://github.com/gravity-ui/markdown-editor/commit/2ab815ab0c3a56e921c36bcad8903073fee30456))
+
+
+### Bug Fixes
+
+* **deps:** raise the minimum UIKit version to 8.4.0 ([#1686](https://github.com/gravity-ui/markdown-editor/issues/1686)) ([21248f9](https://github.com/gravity-ui/markdown-editor/commit/21248f91bce8a505f52189449d915368d010ed45))
+* **deps:** update ProseMirror, CodeMirror and Lezer ([#1669](https://github.com/gravity-ui/markdown-editor/issues/1669)) ([73be2a4](https://github.com/gravity-ui/markdown-editor/commit/73be2a4efb45d30216df2b21be146111a8b521c9))
+* **YfmCut:** keep empty titles and bodies empty in Markdown ([#1649](https://github.com/gravity-ui/markdown-editor/issues/1649)) ([d9bc760](https://github.com/gravity-ui/markdown-editor/commit/d9bc76085d48e10f5d6b1a3ce29246d6f016b4da))
+* **YfmNote:** preserve empty note titles and bodies in Markdown ([#1615](https://github.com/gravity-ui/markdown-editor/issues/1615)) ([a2b0c7b](https://github.com/gravity-ui/markdown-editor/commit/a2b0c7b068b71260426329afa94e4c21af053099))
+
+
+### Refactoring
+
+* group editor sources by mode ([#1678](https://github.com/gravity-ui/markdown-editor/issues/1678)) ([8aa471b](https://github.com/gravity-ui/markdown-editor/commit/8aa471b896448e3786f00a0241aa38a40a314189))
+* replace lodash with es-toolkit ([#1639](https://github.com/gravity-ui/markdown-editor/issues/1639)) ([3930c1f](https://github.com/gravity-ui/markdown-editor/commit/3930c1f485bc75d62b18b5fd385b60669d9fd776))
+
+## [15.53.0](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-v15.52.0...markdown-editor-v15.53.0) (2026-12-10)
+
+
+### Features
+
+* **toolbar:** make the sticky top gap configurable ([#1588](https://github.com/gravity-ui/markdown-editor/issues/1588)) ([491361a](https://github.com/gravity-ui/markdown-editor/commit/491361af146e71b862662d68b6ad13f53931d568))
+* **view:** deprecate the editor view API ([#1646](https://github.com/gravity-ui/markdown-editor/issues/1646)) ([d8eb187](https://github.com/gravity-ui/markdown-editor/commit/d8eb18760986a743e02632eba28ac65bcbe90c75))
+
+
+### Bug Fixes
+
+* **i18n:** localize editor error messages ([#1591](https://github.com/gravity-ui/markdown-editor/issues/1591)) ([c071ab6](https://github.com/gravity-ui/markdown-editor/commit/c071ab630ffd0567e880404f7de9c4882a690056))
+
+## [15.52.0](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-v15.51.0...markdown-editor-v15.52.0) (2026-12-08)
+
+
+### Features
+
+* disable insert and format actions where the schema does not accept their node or mark ([#1527](https://github.com/gravity-ui/markdown-editor/issues/1527)) ([9fc1399](https://github.com/gravity-ui/markdown-editor/commit/9fc139949accccd1c0e295d8c5966c0bff6525b2))
+* **tables:** copy, cut, paste and delete selected cells ([#1505](https://github.com/gravity-ui/markdown-editor/issues/1505)) ([c392708](https://github.com/gravity-ui/markdown-editor/commit/c3927086891f311122ace10b2ab4bc1443c53c12))
+* **wysiwyg:** add cell selection for Markdown and YFM tables ([#1256](https://github.com/gravity-ui/markdown-editor/issues/1256)) ([da95d99](https://github.com/gravity-ui/markdown-editor/commit/da95d999d1b53507ca9f4848ca9aa84f0e69bd57))
+* **YfmTable:** add controls for selected cells ([#1540](https://github.com/gravity-ui/markdown-editor/issues/1540)) ([73055ab](https://github.com/gravity-ui/markdown-editor/commit/73055ab44034cf8fae2d365b47bc1701b4098131))
+* **YfmTable:** add duplication and update removal icons ([#1590](https://github.com/gravity-ui/markdown-editor/issues/1590)) ([f5ef745](https://github.com/gravity-ui/markdown-editor/commit/f5ef7455750a56e732dd3c57275cf7068792dd52))
+* **YfmTable:** merge and split selected cells ([#1554](https://github.com/gravity-ui/markdown-editor/issues/1554)) ([d1b5568](https://github.com/gravity-ui/markdown-editor/commit/d1b5568afdc8008a3ada89a8af85f0eda42141a6))
+
+
+### Bug Fixes
+
+* **tables:** preserve cell selections during drag and table content on paste ([#1623](https://github.com/gravity-ui/markdown-editor/issues/1623)) ([621238d](https://github.com/gravity-ui/markdown-editor/commit/621238d9f8ea0e0afa9b8e07c7469e2d2b29d723))
+
 ## [15.51.0](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-v15.50.0...markdown-editor-v15.51.0) (2026-12-01)
 
 
