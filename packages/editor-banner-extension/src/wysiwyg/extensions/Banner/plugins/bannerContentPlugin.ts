@@ -54,8 +54,8 @@ export const bannerContentPlugin = () =>
             tr.doc.nodesBetween(from, Math.max(from, end.b), (node, pos, parent) => {
                 if (invalid) return false;
                 if (node.type.name === bannerNodeName) {
-                    const {image} = findParts(node, pos);
-                    invalid = pos < after || image.length > 1;
+                    const {image, actions} = findParts(node, pos);
+                    invalid = pos < after || image.length > 1 || actions.length > 1;
                     after = pos + node.nodeSize;
                 } else if (parts.includes(node.type.name)) {
                     invalid = parent?.type.name !== bannerNodeName;

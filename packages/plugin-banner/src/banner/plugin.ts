@@ -12,6 +12,7 @@ import type StateBlock from 'markdown-it/lib/rules_block/state_block';
 import type StateCore from 'markdown-it/lib/rules_core/state_core';
 import type Token from 'markdown-it/lib/token';
 
+import {buttonTokenName} from '../button/const';
 import {parseButtons} from '../button/plugin';
 import {normalizeLinkUrl} from '../url';
 
@@ -90,7 +91,11 @@ const tokenizeActions = (state: StateBlock, {raw}: {raw: string}) => {
 const contentOpenTokenName = `${bannerContentTokenName}_open`;
 const contentCloseTokenName = `${bannerContentTokenName}_close`;
 
-const emptyParts = [contentOpenTokenName, `${bannerActionsTokenName}_open`];
+const actionsOpenTokenName = `${bannerActionsTokenName}_open`;
+const actionsCloseTokenName = `${bannerActionsTokenName}_close`;
+
+const actionTokens = [actionsOpenTokenName, buttonTokenName, actionsCloseTokenName];
+const emptyParts = [contentOpenTokenName, actionsOpenTokenName];
 
 const contentBlockTokens = [
     'paragraph_open',
@@ -133,9 +138,14 @@ const normalizeBanners: Core.RuleCore = (state) => {
     const blocks: Token[] = [];
     const inline: Token[] = [];
     let centered = false;
+    let actionsClosed = false;
     const append = (token: Token) => {
-        if (token.type === bannerOpenTokenName)
+        if (token.type === bannerOpenTokenName) {
             centered = token.attrGet('data-halign') === 'center';
+            actionsClosed = false;
+        }
+        if (actionsClosed && actionTokens.includes(token.type)) return;
+        if (token.type === actionsCloseTokenName) actionsClosed = true;
         if (centered && token.type === bannerImageTokenName) return;
         const previous = tokens[tokens.length - 1];
         if (token.nesting === -1 && emptyParts.includes(previous?.type)) {

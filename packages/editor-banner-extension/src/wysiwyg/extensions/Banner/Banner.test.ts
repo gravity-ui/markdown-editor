@@ -306,6 +306,14 @@ describe('Banner extension', () => {
         expect(editor.state.doc.eq(doc)).toBe(true);
     });
 
+    it('should reject a second group of buttons in the same banner', () => {
+        const editor = createNodeView(inBanner(inActions(':button[Open]')), Button);
+        const {doc, tr} = editor.state;
+        const banner = doc.child(0);
+        editor.dispatch(tr.insert(banner.nodeSize - 1, banner.child(0)));
+        expect(editor.state.doc.eq(doc)).toBe(true);
+    });
+
     it('should keep a button in a banner pasted from HTML', () => {
         const editor = createNodeView('', (builder) => builder.use(Button));
         const html =
