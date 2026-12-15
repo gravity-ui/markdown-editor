@@ -20,7 +20,7 @@ it('should translate both mounted banner toolbars when the app language changes'
     const markup = () => ':::banner\n::banner-title[Title]{size="2"}\n:::';
     const doc = parser.parse(markup());
     const view = new EditorView(null, {state: EditorState.create({doc})});
-    const banner = {view, node: doc.child(0), pos: 0, block: null, markup, parser};
+    const banner = {view, node: doc.child(0), pos: 0, markup, parser};
     const title = {view, node: banner.node.child(0), pos: 1, actions};
 
     const container = document.createElement('div');

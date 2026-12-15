@@ -9,7 +9,7 @@ import {type LinkParser, normalizeLinkUrl} from '@gravity-ui/markdown-plugin-ban
 import {Button, Icon, Text} from '@gravity-ui/uikit';
 
 import {i18n} from '../../../i18n';
-import {focusableSelector} from '../../utils/popup';
+import {tabbable} from '../../utils/popup';
 
 import {SettingsRow} from './SettingsRow';
 import {cnBannerSettings} from './classname';
@@ -59,7 +59,7 @@ export function ImageSource({
     const formRef = useCallback(
         (element: HTMLDivElement | null) => {
             form.current = element;
-            if (replacing) element?.querySelector<HTMLElement>(focusableSelector)?.focus();
+            if (replacing && element) tabbable(element)[0]?.focus();
         },
         [replacing],
     );

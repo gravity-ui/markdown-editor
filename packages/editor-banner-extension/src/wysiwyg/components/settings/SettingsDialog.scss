@@ -1,4 +1,5 @@
 @use '../../mixins';
+@use '../../variables';
 
 $label-width: 120px;
 $popup-width: 325px;
@@ -67,7 +68,7 @@ $preview-size: 16px;
         width: $preview-size;
         height: $preview-size;
 
-        border-radius: var(--g-border-radius-xs);
+        border-radius: variables.$swatch-radius;
         object-fit: cover;
     }
 
@@ -87,6 +88,13 @@ $preview-size: 16px;
 
     &__popup &__row {
         grid-template-columns: minmax(0, 1fr) minmax(0, $popup-field-width);
+    }
+
+    &__popup &__image-form {
+        > [role='tablist'],
+        .g-md-form-footer > .g-button_view_flat-secondary {
+            display: none;
+        }
     }
 
     &__image-form {

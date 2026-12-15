@@ -1,3 +1,4 @@
+import {isNonStructuralTr} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/transaction.js';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import {Plugin, type Transaction} from '@gravity-ui/markdown-editor/pm/state';
 import {ReplaceStep} from '@gravity-ui/markdown-editor/pm/transform';
@@ -41,6 +42,27 @@ export function mayChangeBanner({steps, doc}: Transaction) {
  */
 export const bannerContentPlugin = () =>
     new Plugin({
+        filterTransaction(tr) {
+            if (isNonStructuralTr(tr) || !mayChangeBanner(tr)) return true;
+            const range = tr.changedRange();
+            if (!range) return true;
+
+            // Reject the entire drop so the source banner stays in place.
+            let after = 0;
+            let invalid = false;
+            tr.doc.nodesBetween(range.from, range.to, (node, pos, parent) => {
+                if (invalid) return false;
+                if (node.type.name === bannerNodeName) {
+                    const {image, actions} = findParts(node, pos);
+                    invalid = pos < after || image.length > 1 || actions.length > 1;
+                    after = pos + node.nodeSize;
+                } else if (parts.includes(node.type.name)) {
+                    invalid = parent?.type.name !== bannerNodeName;
+                }
+                return !invalid;
+            });
+            return !invalid;
+        },
         appendTransaction(transactions, {doc: oldDoc}, {doc, tr}) {
             if (!transactions.some(mayChangeBanner)) return null;
             const from = oldDoc.content.findDiffStart(doc.content);
@@ -58,16 +80,8 @@ export const bannerContentPlugin = () =>
                 if (old.has(node)) return false;
                 if (node.type.name === bannerNodeName) {
                     after = pos + node.nodeSize;
-                    const {
-                        content: [first],
-                        image,
-                    } = findParts(node, pos);
+                    const [first] = findParts(node, pos).content;
                     description = first && first.pos + first.node.nodeSize - 1;
-                    for (const extra of image.slice(1)) {
-                        const start = tr.mapping.map(extra.pos);
-                        tr.delete(start, start + extra.node.nodeSize);
-                        tr.insert(tr.mapping.map(after), extra.node);
-                    }
                 }
                 if (parent?.type.name === bannerActionsTokenName && node.text?.trim()) {
                     tr.delete(tr.mapping.map(pos), tr.mapping.map(pos + node.nodeSize));
