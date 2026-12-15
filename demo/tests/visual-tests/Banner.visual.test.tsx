@@ -125,9 +125,8 @@ test.describe('Banner', () => {
         ] as const) {
             await banner.select(banner.height, size);
             await expect(banner.blocks).toHaveCSS('height', `${height}px`);
-            await expect(banner.title.first()).toHaveCSS('text-overflow', 'ellipsis');
-            await expect(banner.title.first()).toHaveCSS('white-space', 'nowrap');
-            await expect(banner.content).toHaveCSS('overflow', 'clip');
+            await expect(banner.title.first()).toHaveCSS('overflow-y', 'auto');
+            await expect(banner.content).toHaveCSS('overflow-y', 'auto');
             expect(await banner.content.evaluate((node) => node.clientHeight)).toBeLessThan(
                 fullContentHeight,
             );
@@ -140,10 +139,11 @@ test.describe('Banner', () => {
         await expect(banner.content).toContainText(text);
     });
 
-    test('should show whole lines in fixed banners with and without a description @wysiwyg', async ({
+    test('should scroll overflowing text in fixed banners with and without a description @wysiwyg', async ({
         mount,
         editor,
         banner,
+        page,
         expectScreenshot,
     }) => {
         const title = `::banner-title[${'Product announcements and upcoming events for the whole team. '.repeat(6).trim()}]`;
@@ -154,14 +154,24 @@ test.describe('Banner', () => {
         await mount(<BannerStories.Banner width={520} initial={initial} />);
         await banner.hideToolbar();
         await expect(banner.content).toContainText('A short second line.');
-        for (const part of [banner.title.first(), banner.content, banner.title.last()]) {
-            const offset = await part.evaluate((node) => {
-                node.scrollTo(node.scrollWidth, node.scrollHeight);
-                return [node.scrollLeft, node.scrollTop];
-            });
-            expect(offset).toEqual([0, 0]);
-        }
         await expectScreenshot({component: editor.locators.component, themes: ['light']});
+        for (const part of [banner.content, banner.title.first(), banner.title.last()]) {
+            const offset = await part.evaluate((node) => {
+                node.scrollTo(0, node.scrollHeight);
+                return node.scrollTop;
+            });
+            expect(offset).toBeGreaterThan(0);
+            await part.click({position: {x: 8, y: 12}});
+            await page.keyboard.type('!');
+            await expect(part).toContainText('!');
+        }
+    });
+
+    test('should not scroll short text in a fixed banner @wysiwyg', async ({mount, banner}) => {
+        await mount(<BannerStories.Banner width={520} initial={filledBanner} />);
+        for (const part of [banner.title, banner.content]) {
+            expect(await part.evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0);
+        }
     });
 
     test('should change the banner title size and color @wysiwyg', async ({
