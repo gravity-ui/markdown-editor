@@ -136,33 +136,34 @@ const normalizeBanners = (state: StateCore) => {
 
     let content = false;
     let depth = 0;
-    for (const token of separateBanners(state.tokens)) {
+    separateBanners(state.tokens, (token) => {
         if (content && (depth || !contentBlockTokens.includes(token.type))) {
             depth += token.nesting;
             if (!token.type.startsWith(bannerContentTokenName)) blocks.push(token);
-            continue;
+            return;
         }
         if (content && token.children) {
-            token.children = token.children.filter((child) => {
+            const children = token.children.filter((child) => {
                 if (contentInlineTokens.includes(child.type.replace(/_(open|close)$/, ''))) {
                     return true;
                 }
                 if (!child.nesting) inline.push(child);
                 return false;
             });
+            Object.assign(token, {children});
         }
         append(token);
         if (token.type === contentOpenTokenName) content = images !== undefined;
         if (token.type === contentCloseTokenName) content = false;
-        if (token.type !== bannerCloseTokenName) continue;
+        if (token.type !== bannerCloseTokenName) return;
         if (blocks.length) blocks.splice(0).forEach(append);
         if (inline.length) tokens.push(...paragraph(state, inline.splice(0)));
-    }
+    });
     state.tokens = tokens;
 };
 
 // Keep existing nested markup readable: emit each banner at the outer level, in opening order.
-function* separateBanners(tokens: Token[]) {
+function separateBanners(tokens: Token[], emit: (token: Token) => void) {
     const banners: Token[][] = [];
     const stack: Token[][] = [];
     for (const token of tokens) {
@@ -173,7 +174,7 @@ function* separateBanners(tokens: Token[]) {
         }
         const current = stack[stack.length - 1];
         if (!current) {
-            yield token;
+            emit(token);
             continue;
         }
         current.push(token);
@@ -186,7 +187,7 @@ function* separateBanners(tokens: Token[]) {
             const offset = banner[0].level - level;
             for (const part of banner) {
                 part.level -= offset;
-                yield part;
+                emit(part);
             }
         }
         banners.length = 0;
