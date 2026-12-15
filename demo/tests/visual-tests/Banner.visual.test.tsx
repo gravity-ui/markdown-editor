@@ -213,6 +213,24 @@ test.describe('Banner', () => {
         }
     });
 
+    for (const part of ['title', 'content'] as const) {
+        test(`should select the banner ${part} with the mouse after clicking the background @wysiwyg`, async ({
+            mount,
+            page,
+            banner,
+        }) => {
+            await mount(<BannerStories.Banner initial={`Before\n\n${filledBanner}`} />);
+            await banner.blocks.click({position: {x: 10, y: 10}});
+            const text = banner[part];
+            const expected = await text.innerText();
+            await text.dragTo(text, {
+                sourcePosition: {x: 1, y: 10},
+                targetPosition: {x: 200, y: 10},
+            });
+            expect(await page.evaluate(() => getSelection()?.toString())).toBe(expected);
+        });
+    }
+
     test('should change the banner title size and color @wysiwyg', async ({
         mount,
         page,
