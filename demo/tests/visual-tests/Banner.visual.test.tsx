@@ -104,6 +104,26 @@ test.describe('Banner', () => {
         ]);
     });
 
+    test('should keep the banner spacing when the page styles headings @wysiwyg', async ({
+        mount,
+        page,
+        banner,
+    }) => {
+        await mount(<BannerStories.Banner initial={imageBanner} />, {
+            styles: '.ProseMirror h2:first-child { margin-top: 16px; }',
+        });
+        await expect(banner.title).toHaveCSS('margin-top', '0px');
+        await expect(banner.title).toHaveCSS('margin-bottom', '0px');
+
+        await page.addStyleTag({
+            content:
+                ':root { --g-md-banner-plugin-padding: 24px; --g-md-banner-title-plugin-margin-block: 6px 12px; }',
+        });
+        await expect(banner.blocks).toHaveCSS('padding', '24px');
+        await expect(banner.title).toHaveCSS('margin-top', '6px');
+        await expect(banner.title).toHaveCSS('margin-bottom', '0px');
+    });
+
     test('should fit long text to the selected banner height @wysiwyg', async ({
         mount,
         banner,
