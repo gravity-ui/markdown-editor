@@ -1,12 +1,15 @@
 {
   "answer-title": "Что вы хотите сделать с ответом?",
   "close-button": "Закрыть",
+  "dislike": "Плохой ответ",
   "feedback-message": "Ваш голос учтён!",
   "fresh-start-button": "Начать сначала",
+  "like": "Хороший ответ",
   "more": "Ещё",
   "only-presets-title": "Помощь с текстом",
   "replace": "Заменить выделенный текст",
   "replace-disabled": "Вставить текст",
   "try-again": "Иначе",
-  "alert-gpt-presets-info": "Выделите текст, чтобы увидеть пресеты GPT"
+  "alert-gpt-presets-info": "Выделите текст, чтобы увидеть пресеты GPT",
+  "submit-prompt": "Отправить запрос"
 }

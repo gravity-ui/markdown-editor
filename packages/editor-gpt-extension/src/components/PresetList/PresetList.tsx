@@ -38,7 +38,7 @@ const PresetItem = <
         () => {
             onPresetClick(preset.data);
         },
-        {enableOnFormTags: true, enableOnContentEditable: true},
+        {enabled: !disablePromptPresets, enableOnFormTags: true, enableOnContentEditable: true},
     );
 
     return (
@@ -75,7 +75,7 @@ export const PresetList = <
             {visiblePresets.map((preset, index) => (
                 <PresetItem
                     preset={preset}
-                    key={preset.display}
+                    key={preset.key}
                     hotKey={preset.hotKey || gptHotKeys.presetsKey(String(index + 1))}
                     disablePromptPresets={disablePromptPresets}
                     onPresetClick={onPresetClick}

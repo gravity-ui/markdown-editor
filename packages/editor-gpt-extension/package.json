@@ -71,11 +71,11 @@
   ],
   "dependencies": {
     "@bem-react/classname": "^1.6.0",
+    "@floating-ui/react": "^0.27.16",
     "@gravity-ui/icons": "^2.12.0",
     "es-toolkit": "catalog:",
     "react-hotkeys-hook": "^4.5.0",
-    "tslib": "catalog:ts",
-    "react-use": "catalog:"
+    "tslib": "catalog:ts"
   },
   "devDependencies": {
     "@gravity-ui/uikit": "catalog:peer-gravity",

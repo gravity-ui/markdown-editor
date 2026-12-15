@@ -27,29 +27,12 @@ export function getInputPlaceHolder(
     return disablePromptPresets ? disabledPromptPlaceholder : customPromptPlaceholder;
 }
 
-export function focusWithoutScroll(element?: HTMLElement | null) {
-    const x = window.scrollX;
-    const y = window.scrollY;
-
-    element?.focus({
-        preventScroll: true,
-    });
-
-    window.scrollTo(x, y);
-}
-
 export function isEmptyGptPrompts<
     AnswerData extends CommonAnswer = CommonAnswer,
     PromptData extends unknown = unknown,
 >(gptWidgetOptions: GptWidgetOptions<AnswerData, PromptData>, disablePromptPresets: boolean) {
-    if (disablePromptPresets && !gptWidgetOptions.onCustomPromptApply) return true;
-
-    if (
-        !disablePromptPresets &&
-        !gptWidgetOptions.promptPresets?.length &&
-        !gptWidgetOptions.onCustomPromptApply
-    )
-        return true;
-
-    return false;
+    return (
+        !gptWidgetOptions.onCustomPromptApply &&
+        (disablePromptPresets || !gptWidgetOptions.promptPresets?.length)
+    );
 }

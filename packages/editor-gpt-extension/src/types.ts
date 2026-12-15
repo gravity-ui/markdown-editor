@@ -78,7 +78,7 @@ export type GptWidgetOptions<
     AnswerData extends CommonAnswer = CommonAnswer,
     PromptData extends unknown = unknown,
 > = Omit<GptSharedProps<AnswerData, PromptData>, 'disablePromptPresets'> & {
-    /** Called after WYSIWYG applies the answer. No callback by default. */
+    /** Called after the editor applies the answer. No callback by default. */
     onApplyResult?: ApplyResult;
 };
 

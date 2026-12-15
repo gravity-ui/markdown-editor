@@ -1,3 +1,4 @@
+import {getReactRendererFromState} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/ReactRenderer/ReactRenderer.js';
 import type {Action, ExtensionBuilder} from '@gravity-ui/markdown-editor/wysiwyg/core';
 
 import {gptHotKeys} from '../../../constants';
@@ -22,6 +23,7 @@ export const gptExtension = <
     builder.addPlugin(({serializer, markupParser}) => {
         return gptWidgetPlugin({
             ...options,
+            getRenderer: getReactRendererFromState,
             serializer,
             parser: markupParser,
         });
