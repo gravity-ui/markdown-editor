@@ -341,6 +341,21 @@ describe('Banner Markdown', () => {
         expect(md.render(outer)).toBe(md.render(separate));
     });
 
+    it('should keep banner order and token levels inside a quote', () => {
+        const banner = (text: string, ...children: string[]) =>
+            [':::banner', ...children, text, ':::'].join('\n');
+        const quotedTokens = (markup: string) =>
+            md
+                .parse(markup.replace(/^/gm, '> '), {})
+                .map(({type, content, level}) => [type, content, level]);
+        const first = banner('First', banner('Inner'));
+        const nested = banner('Outer', banner('Parent', first, banner('Second')));
+        const separate = ['Outer', 'Parent', 'First', 'Inner', 'Second']
+            .map((text) => banner(text))
+            .join('\n');
+        expect(quotedTokens(nested)).toEqual(quotedTokens(separate));
+    });
+
     const expectContainer = (markup: string, contents: string[]) => {
         const tokens = md.parse(markup, {});
         expect(tokens[0].type).toBe(bannerOpen);

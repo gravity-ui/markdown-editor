@@ -14,14 +14,16 @@ import {
     bannerActionsClassName,
     bannerActionsTokenName,
     bannerButtonLimit,
+    bannerCloseTokenName,
     bannerContentClassName,
     bannerContentTokenName,
     bannerImageFrameClassName,
     bannerImageTokenName,
+    bannerOpenTokenName,
     bannerTitleTokenName,
     bannerTokenName,
 } from './const';
-import {bannerTitle, bannerTitleTag, isBareContainer} from './utils';
+import {bannerTitle, bannerTitleTag, flattenNestedBanners, isBareContainer} from './utils';
 
 const bannerTitleHandler: LeafBlockDirectiveHandler = (state, params) => {
     if (!params.inlineContent || params.dests) return false;
@@ -67,8 +69,6 @@ const tokenizeActions = (state: StateBlock, {raw}: {raw: string}) => {
     state.tokens.push(...parseButtons(state, raw).slice(0, bannerButtonLimit));
 };
 
-const bannerOpenTokenName = `${bannerTokenName}_open`;
-const bannerCloseTokenName = `${bannerTokenName}_close`;
 const contentOpenTokenName = `${bannerContentTokenName}_open`;
 const contentCloseTokenName = `${bannerContentTokenName}_close`;
 
@@ -136,7 +136,7 @@ const normalizeBanners = (state: StateCore) => {
 
     let content = false;
     let depth = 0;
-    separateBanners(state.tokens, (token) => {
+    flattenNestedBanners(state.tokens, (token) => {
         if (content && (depth || !contentBlockTokens.includes(token.type))) {
             depth += token.nesting;
             if (!token.type.startsWith(bannerContentTokenName)) blocks.push(token);
@@ -161,38 +161,6 @@ const normalizeBanners = (state: StateCore) => {
     });
     state.tokens = tokens;
 };
-
-// Keep existing nested markup readable: emit each banner at the outer level, in opening order.
-function separateBanners(tokens: Token[], emit: (token: Token) => void) {
-    const banners: Token[][] = [];
-    const stack: Token[][] = [];
-    for (const token of tokens) {
-        if (token.type === bannerOpenTokenName) {
-            const banner: Token[] = [];
-            banners.push(banner);
-            stack.push(banner);
-        }
-        const current = stack[stack.length - 1];
-        if (!current) {
-            emit(token);
-            continue;
-        }
-        current.push(token);
-        if (token.type !== bannerCloseTokenName) continue;
-        stack.pop();
-        if (stack.length) continue;
-
-        const level = banners[0][0].level;
-        for (const banner of banners) {
-            const offset = banner[0].level - level;
-            for (const part of banner) {
-                part.level -= offset;
-                emit(part);
-            }
-        }
-        banners.length = 0;
-    }
-}
 
 export const bannerPlugin = (md: MarkdownIt) => {
     md.use(directiveParser());
