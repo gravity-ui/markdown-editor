@@ -856,6 +856,26 @@ Read the **guide** and open the [portal](/portal).
         await expect(upload).toBeFocused();
     });
 
+    test('should use the theme radius or the host override for the background palette @wysiwyg', async ({
+        mount,
+        page,
+        editor,
+        banner,
+    }) => {
+        await mount(<BannerStories.Banner width={660} initial={emptyBanner} />);
+        await editor.focus();
+        await editor.press('ControlOrMeta+Home');
+        await banner.openSettings();
+        await banner.background.click();
+
+        const swatch = banner.backgroundSwatch('Gray 20%');
+        await expect(swatch).toHaveCSS('border-radius', '3px');
+        await page.addStyleTag({
+            content: ':root { --g-md-banner-settings-swatch-border-radius: 4px; }',
+        });
+        await expect(swatch).toHaveCSS('border-radius', '4px');
+    });
+
     test('should select a background fill with arrow keys @wysiwyg', async ({
         mount,
         editor,
