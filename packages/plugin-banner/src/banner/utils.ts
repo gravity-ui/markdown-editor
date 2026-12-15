@@ -1,5 +1,5 @@
 import type {ContainerDirectiveParams} from '@diplodoc/directive';
-import type {Token} from 'markdown-it';
+import type {StateBlock, Token} from 'markdown-it';
 
 import {includes, nonEmptyString, valuesOtherThan} from '../utils';
 
@@ -30,6 +30,13 @@ import {
 
 export const isBareContainer = ({inlineContent, dests, contentTitle}: ContainerDirectiveParams) =>
     !inlineContent && !dests && !contentTitle;
+
+export function hasBannerPart({tokens, level}: StateBlock, type: string) {
+    for (let i = tokens.length - 1; i >= 0 && tokens[i].level >= level; i--) {
+        if (tokens[i].level === level && tokens[i].type === type) return true;
+    }
+    return false;
+}
 
 export function isBannerHeight(value: unknown): value is BannerHeight {
     return includes(bannerHeights, value);

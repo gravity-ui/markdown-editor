@@ -1,4 +1,5 @@
 import {
+    type ContainerDirectiveParams,
     type LeafBlockDirectiveHandler,
     directiveParser,
     registerContainerDirective,
@@ -28,10 +29,18 @@ import {
     bannerTitleTokenName,
     bannerTokenName,
 } from './const';
-import {bannerTitle, bannerTitleTag, flattenNestedBanners, isBareContainer} from './utils';
+import {
+    bannerTitle,
+    bannerTitleTag,
+    flattenNestedBanners,
+    hasBannerPart,
+    isBareContainer,
+} from './utils';
+
+const bannerParent = 'banner-directive';
 
 const bannerTitleHandler: LeafBlockDirectiveHandler = (state, params) => {
-    if (!params.inlineContent || params.dests) return false;
+    if (state.parentType !== bannerParent || !params.inlineContent || params.dests) return false;
     const text = state.md.utils.unescapeMd(params.inlineContent.raw).trim();
     const tag = bannerTitleTag(bannerTitle(params.attrs ?? {}).size);
     const open = state.push(`${bannerTitleTokenName}_open`, tag, 1);
@@ -46,7 +55,7 @@ const bannerTitleHandler: LeafBlockDirectiveHandler = (state, params) => {
 
 const bannerImageHandler: LeafBlockDirectiveHandler = (state, params) => {
     const {inlineContent, dests, contentTitle} = params;
-    if (contentTitle) return false;
+    if (state.parentType !== bannerParent || contentTitle) return false;
     let attrs = params.attrs ?? {};
     if (inlineContent || dests) {
         if (!inlineContent || !dests || params.attrs) return false;
@@ -56,6 +65,7 @@ const bannerImageHandler: LeafBlockDirectiveHandler = (state, params) => {
             title: dests.string ?? '',
         };
     }
+    if (hasBannerPart(state, bannerImageTokenName)) return false;
     const src = normalizeLinkUrl(state.md, attrs.src);
     const token = state.push(bannerImageTokenName, 'img', 0);
     token.map = [params.startLine, params.endLine];
@@ -68,6 +78,9 @@ const bannerImageHandler: LeafBlockDirectiveHandler = (state, params) => {
 // A part without an image keeps its empty frame, as in the editor.
 const renderBannerImage: Renderer.RenderRule = (tokens, idx, options, _env, self) =>
     `<div class="${bannerImageFrameClassName}">${self.renderToken(tokens, idx, options)}</div>\n`;
+
+const isBannerContainer = (params: ContainerDirectiveParams, state: StateBlock) =>
+    state.parentType === bannerParent && isBareContainer(params);
 
 // Spaces and line breaks separate the buttons; the rest of the content and extra buttons are dropped.
 const tokenizeActions = (state: StateBlock, {raw}: {raw: string}) => {
@@ -119,22 +132,11 @@ const normalizeBanners: Core.RuleCore = (state) => {
     const tokens: Token[] = [];
     const blocks: Token[] = [];
     const inline: Token[] = [];
-    const images: Token[] = [];
-    let banner: Token | undefined;
+    let centered = false;
     const append = (token: Token) => {
-        if (token.type === bannerOpenTokenName) {
-            banner = token;
-        } else if (token.type === bannerCloseTokenName) {
-            tokens.push(token);
-            for (let i = 1; i < images.length; i++) tokens.push(images[i]);
-            images.length = 0;
-            banner = undefined;
-            return;
-        } else if (token.type === bannerImageTokenName && banner) {
-            if (banner.attrGet('data-halign') === 'center') return;
-            images.push(token);
-            if (images.length > 1) return;
-        }
+        if (token.type === bannerOpenTokenName)
+            centered = token.attrGet('data-halign') === 'center';
+        if (centered && token.type === bannerImageTokenName) return;
         const previous = tokens[tokens.length - 1];
         if (token.nesting === -1 && emptyParts.includes(previous?.type)) {
             for (const part of [previous, token]) part.hidden = true;
@@ -163,7 +165,7 @@ const normalizeBanners: Core.RuleCore = (state) => {
             children.length = kept;
         }
         append(token);
-        if (token.type === contentOpenTokenName) content = Boolean(banner);
+        if (token.type === contentOpenTokenName) content = true;
         if (token.type === contentCloseTokenName) content = false;
         if (token.type !== bannerCloseTokenName) return;
         if (blocks.length) blocks.splice(0).forEach(append);
@@ -187,7 +189,7 @@ export const bannerPlugin: PluginSimple = (md) => {
     registerLeafBlockDirective(md, 'banner-title', bannerTitleHandler);
     registerContainerDirective(md, {
         name: 'banner-content',
-        match: isBareContainer,
+        match: isBannerContainer,
         container: {
             tag: 'div',
             token: bannerContentTokenName,
@@ -196,7 +198,7 @@ export const bannerPlugin: PluginSimple = (md) => {
     });
     registerContainerDirective(md, {
         name: 'banner-actions',
-        match: isBareContainer,
+        match: isBannerContainer,
         container: {
             tag: 'div',
             token: bannerActionsTokenName,

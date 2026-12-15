@@ -34,6 +34,7 @@ import {bannerNodeName} from './const';
 
 export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
     const placeholder = builder.context.get('placeholder');
+    const context = `${bannerNodeName}/`;
 
     builder.addNodeSpec(bannerNodeName, () => ({
         group: 'block',
@@ -80,6 +81,7 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
         },
         parseDOM: bannerTitleSizes.map((size) => ({
             tag: `${bannerTitleTag(size)}.${bannerTitleClassName}`,
+            context,
             // Before the regular headings.
             priority: 60,
             getAttrs: (dom) => bannerTitleFromAttrs((name) => dom.getAttribute(name)),
@@ -98,7 +100,7 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
             content: placeholder?.[bannerContentTokenName] ?? (() => i18n('content-placeholder')),
             alwaysVisible: true,
         },
-        parseDOM: [{tag: `div.${bannerContentClassName}`}],
+        parseDOM: [{tag: `div.${bannerContentClassName}`, context}],
         toDOM: () => ['div', {class: bannerContentClassName}, 0],
     }));
 
@@ -113,7 +115,7 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
             commandMenu: false,
             isolating: true,
             marks: '',
-            parseDOM: [{tag: `div.${bannerActionsClassName}`}],
+            parseDOM: [{tag: `div.${bannerActionsClassName}`, context}],
             toDOM: () => ['div', attrs, 0],
         };
     });
@@ -128,6 +130,7 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
         parseDOM: [
             {
                 tag: `img.${bannerImageClassName}`,
+                context,
                 priority: 60,
                 getAttrs: (dom) => bannerImageFromAttrs((name) => dom.getAttribute(name)),
             },

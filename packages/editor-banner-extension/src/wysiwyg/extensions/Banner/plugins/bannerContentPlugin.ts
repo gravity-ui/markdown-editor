@@ -50,13 +50,19 @@ export const bannerContentPlugin = () =>
 
             // Reject the entire drop so the source banner stays in place.
             let after = 0;
-            let nested = false;
-            tr.doc.nodesBetween(from, Math.max(from, end.b), (node, pos) => {
-                if (node.type.name !== bannerNodeName) return;
-                if (pos < after) nested = true;
-                after = pos + node.nodeSize;
+            let invalid = false;
+            tr.doc.nodesBetween(from, Math.max(from, end.b), (node, pos, parent) => {
+                if (invalid) return false;
+                if (node.type.name === bannerNodeName) {
+                    const {image} = findParts(node, pos);
+                    invalid = pos < after || image.length > 1;
+                    after = pos + node.nodeSize;
+                } else if (parts.includes(node.type.name)) {
+                    invalid = parent?.type.name !== bannerNodeName;
+                }
+                return !invalid;
             });
-            return !nested;
+            return !invalid;
         },
         appendTransaction(transactions, {doc: oldDoc}, {doc, tr}) {
             if (!transactions.some(mayChangeBanner)) return null;
@@ -75,16 +81,8 @@ export const bannerContentPlugin = () =>
                 if (old.has(node)) return false;
                 if (node.type.name === bannerNodeName) {
                     after = pos + node.nodeSize;
-                    const {
-                        content: [first],
-                        image,
-                    } = findParts(node, pos);
+                    const [first] = findParts(node, pos).content;
                     description = first && first.pos + first.node.nodeSize - 1;
-                    for (const extra of image.slice(1)) {
-                        const start = tr.mapping.map(extra.pos);
-                        tr.delete(start, start + extra.node.nodeSize);
-                        tr.insert(tr.mapping.map(after), extra.node);
-                    }
                 }
                 if (parent?.type.name === bannerActionsTokenName && node.text?.trim()) {
                     tr.delete(tr.mapping.map(pos), tr.mapping.map(pos + node.nodeSize));
