@@ -1,3 +1,4 @@
+import {isTextInsertTr} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/transaction.js';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import {Plugin, type Transaction} from '@gravity-ui/markdown-editor/pm/state';
 import {ReplaceStep} from '@gravity-ui/markdown-editor/pm/transform';
@@ -42,7 +43,7 @@ export function mayChangeBanner({steps, doc}: Transaction) {
 export const bannerContentPlugin = () =>
     new Plugin({
         filterTransaction(tr, {doc}) {
-            if (!mayChangeBanner(tr)) return true;
+            if (isTextInsertTr(tr) || !mayChangeBanner(tr)) return true;
             const from = doc.content.findDiffStart(tr.doc.content);
             const end = doc.content.findDiffEnd(tr.doc.content);
             if (from === null || !end) return true;
