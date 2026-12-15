@@ -60,7 +60,7 @@ The alignment controls set `valign` and `halign`. Each change is a separate undo
 Center alignment turns the image off and disables its switch; another horizontal alignment turns that image back on. An image pasted into a centered block is removed.
 Opening the panel focuses the height select; Escape or the close button closes it and returns focus to the settings button.
 Each height or width change is a separate undo step.
-Auto is the default height. It starts at S and grows with the content. S, M and L keep a fixed height unless the image or buttons need more space on screens narrower than 600 px. In the visual editor, the title and description scroll only when their text does not fit.
+Auto is the default height. It starts at S and grows with the content. S, M and L keep a fixed height unless the image or buttons need more space on screens narrower than 600 px. In WYSIWYG, the title and description wrap without a line limit and scroll independently when their text overflows.
 The switches of the panel turn the title, the description, the buttons, and the image on and off; each switch is one undo step.
 Each button switch turns its own button on and off, and the other buttons stay in place; without the `Button` extension the button switches are disabled.
 The editor remembers hidden parts and buttons until the banner is removed or the document is reloaded. When undo or a manual edit changes the button count, the switches follow the new order.
@@ -78,6 +78,8 @@ Closing the popup, choosing a fill, using Reset, or changing the image or fill w
 The Upload button receives focus when replacing a file or after a failed upload.
 
 The editor writes `height` and `width`, including default values, and background attributes other than the defaults.
+Earlier versions saved `height="s"` even for the default. To show all text in an existing banner, select Auto or remove `height` in Markdown.
+
 Syntax, sizes, and shared styles for WYSIWYG and previews are in `@gravity-ui/markdown-plugin-banner`.
 `Banner` imports those styles; previews import `@gravity-ui/markdown-plugin-banner/styles.css`.
 Child blocks remain editable and are preserved when changing dimensions, copying, or switching modes.
