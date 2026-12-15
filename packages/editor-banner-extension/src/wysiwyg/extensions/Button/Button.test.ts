@@ -37,7 +37,7 @@ const button =
     ':button[Read more](/page?a=1&b=2 "Read the page"){view="outline" color="blue" target="_blank"}';
 const inActions = (markup: string) => `:::banner\n:::banner-actions\n${markup}\n:::\n:::`;
 const savedRow = (markup: string) =>
-    `:::banner{height="s" width="m"}\n\n:::banner-actions\n${markup}\n:::\n\n:::`;
+    `:::banner{height="auto" width="m"}\n\n:::banner-actions\n${markup}\n:::\n\n:::`;
 
 const buttonPos = (doc: Node) => {
     let found = -1;

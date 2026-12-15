@@ -39,11 +39,28 @@ A line of the block left without text and buttons, such as actions after the rem
 Left and Right move between the parts of the block. At a button, one press selects it and the next moves past it. Ctrl, Command and Option also work at these boundaries.
 The toolbars of the block have the height of the selection menu of the editor.
 With the block selected or the cursor inside or next to it, Tab and Shift+Tab focus its controls; lists, tables, and code blocks inside the block handle these keys first.
-The settings panel opens inside the block, 16 px from its top and right edges, and stays within the viewport.
+The settings panel stays at the top right of the available viewport. It grows with the content and scrolls internally only when the content no longer fits.
+Set the following CSS variables on `:root` or the popup portal container. The offsets reserve space for the host application. The gap applies to the top, right and bottom edges of the remaining area.
+
+```css
+:root {
+    --g-md-banner-settings-top-offset: 0px;
+    --g-md-banner-settings-right-offset: 0px;
+    --g-md-banner-settings-bottom-offset: 0px;
+    --g-md-banner-settings-gap: 8px;
+}
+```
+
+These are the defaults. For a page header ending 52 px from the top, set `--g-md-banner-settings-top-offset: 52px`. With the default gap, the panel starts 60 px from the top.
+
+Set `--g-md-banner-settings-swatch-border-radius` to change the corner radius of all color samples. The background palette, background preview and button color samples all default to `--g-border-radius-xs`.
+The banner uses `--g-md-banner-plugin-padding` for the inner padding and `--g-md-banner-title-plugin-margin-block` for the title margins. The title has no top margin by default.
+
 The alignment controls set `valign` and `halign`. Each change is a separate undo step. Markdown omits the default values.
 Center alignment turns the image off and disables its switch; another horizontal alignment turns that image back on. An image pasted into a centered block is removed.
 Opening the panel focuses the height select; Escape or the close button closes it and returns focus to the settings button.
 Each height or width change is a separate undo step.
+Auto is the default height. It starts at S and grows with the content. S, M and L keep a fixed height unless the image or buttons need more space on screens narrower than 600 px. In WYSIWYG, the title and description wrap without a line limit and scroll independently when their text overflows.
 The switches of the panel turn the title, the description, the buttons, and the image on and off; each switch is one undo step.
 Each button switch turns its own button on and off, and the other buttons stay in place; without the `Button` extension the button switches are disabled.
 The editor remembers hidden parts and buttons until the banner is removed or the document is reloaded. When undo or a manual edit changes the button count, the switches follow the new order.
@@ -52,15 +69,17 @@ When an image is set, the Blur background checkbox appears below the Background 
 Choosing a color removes `bg-image`, `bg-theme`, and `bg-image-blur`; setting an image keeps the color; Reset and the clear button of the field remove all `bg-*` attributes.
 Each background change is one undo step.
 The popup opens with focus on the active tab. The palette has one Tab stop, and arrow keys, Home, and End move focus and select a color.
-The Image tab holds the image form of the editor: a file goes to the `uploadFile` handler of the editor, which the extension reads as `fileUploadHandler` from `builder.context`, and a link is written into `bg-image` after the Markdown link check of the editor; without the handler, the form takes a link only.
+The Image tab shows the upload hint and the Upload button when the editor provides an `uploadFile` handler. Without the handler, it shows a link field.
 A file of `imageTypes` up to `maxImageSize` is uploaded; another file shows an error and leaves the document unchanged.
 The hint of the form lists the formats of `imageTypes` and the `maxImageSize` limit.
 With an image, the Image tab shows a scaled-down banner in the light or dark page theme, the file with a replace button that opens the form again, and the text color.
 An address is written into `bg-image` only if it passes the address check; an uploaded one also requires that the banner still exists, and a newer upload into the same banner discards the older one.
-Cancel, closing the popup, choosing a fill or another address, Reset, and any other change of the image or fill, such as Undo, discard a pending upload.
-The form restores focus after a failed upload or a cancelled replacement.
+Closing the popup, choosing a fill, using Reset, or changing the image or fill with Undo discards a pending upload.
+The Upload button receives focus when replacing a file or after a failed upload.
 
 The editor writes `height` and `width`, including default values, and background attributes other than the defaults.
+Earlier versions saved `height="s"` even for the default. To show all text in an existing banner, select Auto or remove `height` in Markdown.
+
 Syntax, sizes, and shared styles for WYSIWYG and previews are in `@gravity-ui/markdown-plugin-banner`.
 `Banner` imports those styles; previews import `@gravity-ui/markdown-plugin-banner/styles.css`.
 Child blocks remain editable and are preserved when changing dimensions, copying, or switching modes.

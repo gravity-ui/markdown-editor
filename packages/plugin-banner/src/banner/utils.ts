@@ -1,4 +1,6 @@
 import type {ContainerDirectiveParams} from '@diplodoc/directive';
+import type StateBlock from 'markdown-it/lib/rules_block/state_block';
+import type Token from 'markdown-it/lib/token';
 
 import {includes, nonEmptyString, valuesOtherThan} from '../utils';
 
@@ -13,11 +15,13 @@ import {
     bannerBackgroundDefaults,
     bannerBgColors,
     bannerBgThemes,
+    bannerCloseTokenName,
     bannerDefaults,
     bannerHaligns,
     bannerHeights,
     bannerImageDefaults,
     bannerLayoutDefaults,
+    bannerOpenTokenName,
     bannerTitleColors,
     bannerTitleDefaults,
     bannerTitleSizes,
@@ -27,6 +31,16 @@ import {
 
 export const isBareContainer = ({inlineContent, dests, contentTitle}: ContainerDirectiveParams) =>
     !inlineContent && !dests && !contentTitle;
+
+export function canAddBannerPart({tokens, level}: StateBlock, uniqueType?: string) {
+    if (!level) return false;
+    for (let i = tokens.length - 1; i >= 0; i--) {
+        const token = tokens[i];
+        if (token.level < level && token.nesting === 1) return token.type === bannerOpenTokenName;
+        if (token.level === level && token.type === uniqueType) return false;
+    }
+    return false;
+}
 
 export function isBannerHeight(value: unknown): value is BannerHeight {
     return includes(bannerHeights, value);
@@ -107,4 +121,30 @@ export function bannerImageValues(
     attrs: Partial<Record<keyof BannerImage, unknown>>,
 ): Record<string, string> {
     return valuesOtherThan(bannerImage(attrs), bannerImageDefaults);
+}
+
+export function flattenNestedBanners(tokens: Token[], emit: (token: Token) => void) {
+    type Banner = {tokens: Token[]; offset: number; parent?: Banner};
+    const nested: Token[][] = [];
+    let outer: Token | undefined;
+    let current: Banner | undefined;
+    for (const token of tokens) {
+        if (token.type === bannerOpenTokenName && outer) {
+            current = {tokens: [], offset: token.level - outer.level, parent: current};
+            nested.push(current.tokens);
+        }
+        if (current) {
+            token.level -= current.offset;
+            current.tokens.push(token);
+            if (token.type === bannerCloseTokenName) current = current.parent;
+            continue;
+        }
+
+        emit(token);
+        if (token.type === bannerOpenTokenName) outer = token;
+        if (token.type !== bannerCloseTokenName) continue;
+        outer = undefined;
+        for (const banner of nested) banner.forEach(emit);
+        nested.length = 0;
+    }
 }

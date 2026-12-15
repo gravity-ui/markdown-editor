@@ -54,7 +54,6 @@ type BannerToolbarProps = BannerToolbarOptions & {
     view: EditorView;
     node: Node;
     pos: number;
-    block: HTMLElement | null;
     markup: () => string;
     parser: LinkParser;
 };
@@ -63,7 +62,6 @@ export function BannerToolbar({
     view,
     node,
     pos,
-    block,
     markup,
     parser,
     fileUploadHandler,
@@ -113,7 +111,6 @@ export function BannerToolbar({
                 exec: () => {},
                 renderPopup: ({anchorElement, hide}) => (
                     <BannerSettings
-                        block={block}
                         button={anchorElement}
                         dimensions={bannerDimensions(node.attrs)}
                         onChange={(name, value) =>

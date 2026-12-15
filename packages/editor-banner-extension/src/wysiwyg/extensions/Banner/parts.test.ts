@@ -45,7 +45,7 @@ const markup = () => serializer.serialize(view.state.doc);
 const undoLast = () => undo(view.state, view.dispatch);
 
 const banner = (...children: string[]) =>
-    [':::banner{height="s" width="m"}', ...children, ':::'].join('\n\n');
+    [':::banner{height="auto" width="m"}', ...children, ':::'].join('\n\n');
 const title = '::banner-title[Portal]';
 const content = ':::banner-content\n\nAbout **us**\n\n:::';
 const button1 = ':button[Button]{view="action" color="blue"}';
