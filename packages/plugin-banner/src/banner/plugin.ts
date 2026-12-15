@@ -1,4 +1,5 @@
 import {
+    type ContainerDirectiveParams,
     type LeafBlockDirectiveHandler,
     directiveParser,
     registerContainerDirective,
@@ -6,6 +7,7 @@ import {
 } from '@diplodoc/directive';
 import type {MarkdownIt, RendererRule, StateBlock, StateCore, Token} from 'markdown-it';
 
+import {buttonTokenName} from '../button/const';
 import {parseButtons} from '../button/plugin';
 import {normalizeLinkUrl} from '../url';
 
@@ -14,19 +16,29 @@ import {
     bannerActionsClassName,
     bannerActionsTokenName,
     bannerButtonLimit,
+    bannerCloseTokenName,
     bannerContentClassName,
     bannerContentTokenName,
     bannerImageFrameClassName,
     bannerImageTokenName,
+    bannerOpenTokenName,
     bannerTitleTokenName,
     bannerTokenName,
 } from './const';
-import {bannerTitle, isBareContainer} from './utils';
+import {
+    bannerTitle,
+    bannerTitleTag,
+    flattenNestedBanners,
+    hasBannerPart,
+    isBareContainer,
+} from './utils';
+
+const bannerParent = 'banner-directive';
 
 const bannerTitleHandler: LeafBlockDirectiveHandler = (state, params) => {
-    if (!params.inlineContent || params.dests) return false;
+    if (state.parentType !== bannerParent || !params.inlineContent || params.dests) return false;
     const text = state.md.utils.unescapeMd(params.inlineContent.raw).trim();
-    const tag = `h${bannerTitle(params.attrs ?? {}).size}`;
+    const tag = bannerTitleTag(bannerTitle(params.attrs ?? {}).size);
     const open = state.push(`${bannerTitleTokenName}_open`, tag, 1);
     open.map = [params.startLine, params.endLine];
     open.markup = '::banner-title';
@@ -39,7 +51,7 @@ const bannerTitleHandler: LeafBlockDirectiveHandler = (state, params) => {
 
 const bannerImageHandler: LeafBlockDirectiveHandler = (state, params) => {
     const {inlineContent, dests, contentTitle} = params;
-    if (contentTitle) return false;
+    if (state.parentType !== bannerParent || contentTitle) return false;
     let attrs = params.attrs ?? {};
     if (inlineContent || dests) {
         if (!inlineContent || !dests || params.attrs) return false;
@@ -49,6 +61,7 @@ const bannerImageHandler: LeafBlockDirectiveHandler = (state, params) => {
             title: dests.string ?? '',
         };
     }
+    if (hasBannerPart(state, bannerImageTokenName)) return false;
     const src = normalizeLinkUrl(state.md, attrs.src);
     const token = state.push(bannerImageTokenName, 'img', 0);
     token.map = [params.startLine, params.endLine];
@@ -62,27 +75,25 @@ const bannerImageHandler: LeafBlockDirectiveHandler = (state, params) => {
 const renderBannerImage: RendererRule = (tokens, idx, options, _env, self) =>
     `<div class="${bannerImageFrameClassName}">${self.renderToken(tokens, idx, options)}</div>\n`;
 
-const hideEmpty =
-    (name: string) =>
-    ({tokens}: StateCore) => {
-        tokens.forEach((token, idx) => {
-            const close = tokens[idx + 1];
-            if (token.type === `${name}_open` && close?.type === `${name}_close`) {
-                token.hidden = true;
-                close.hidden = true;
-            }
-        });
-    };
+const isBannerContainer = (params: ContainerDirectiveParams, state: StateBlock) =>
+    state.parentType === bannerParent && isBareContainer(params);
 
 // Spaces and line breaks separate the buttons; the rest of the content and extra buttons are dropped.
 const tokenizeActions = (state: StateBlock, {raw}: {raw: string}) => {
-    state.tokens.push(...parseButtons(state, raw).slice(0, bannerButtonLimit));
+    for (const button of parseButtons(state, raw).slice(0, bannerButtonLimit)) {
+        button.level = state.level;
+        state.tokens.push(button);
+    }
 };
 
-const bannerOpenTokenName = `${bannerTokenName}_open`;
-const bannerCloseTokenName = `${bannerTokenName}_close`;
 const contentOpenTokenName = `${bannerContentTokenName}_open`;
 const contentCloseTokenName = `${bannerContentTokenName}_close`;
+
+const actionsOpenTokenName = `${bannerActionsTokenName}_open`;
+const actionsCloseTokenName = `${bannerActionsTokenName}_close`;
+
+const actionTokens = [actionsOpenTokenName, buttonTokenName, actionsCloseTokenName];
+const emptyParts = [contentOpenTokenName, actionsOpenTokenName];
 
 const contentBlockTokens = [
     'paragraph_open',
@@ -118,52 +129,57 @@ const paragraph = ({Token}: StateCore, children: Token[]) => {
 
 // The description keeps paragraphs and headings. Other blocks move after the banner, other inline
 // content moves to a paragraph after them, other formats leave their text.
-const keepContentText = (state: StateCore) => {
+const normalizeBanners = (state: StateCore) => {
+    if (!/:::[ \t]*banner/i.test(state.src)) return;
+
     const tokens: Token[] = [];
     const blocks: Token[] = [];
     const inline: Token[] = [];
-    let banners = 0;
+    let centered = false;
+    let actionsClosed = false;
+    const append = (token: Token) => {
+        if (token.type === bannerOpenTokenName) {
+            centered = token.attrGet('data-halign') === 'center';
+            actionsClosed = false;
+        }
+        if (actionsClosed && actionTokens.includes(token.type)) return;
+        if (token.type === actionsCloseTokenName) actionsClosed = true;
+        if (centered && token.type === bannerImageTokenName) return;
+        const previous = tokens[tokens.length - 1];
+        if (token.nesting === -1 && emptyParts.includes(previous?.type)) {
+            for (const part of [previous, token]) part.hidden = true;
+        }
+        tokens.push(token);
+    };
+
     let content = false;
     let depth = 0;
-    for (const token of state.tokens) {
+    flattenNestedBanners(state.tokens, (token) => {
         if (content && (depth || !contentBlockTokens.includes(token.type))) {
             depth += token.nesting;
             if (!token.type.startsWith(bannerContentTokenName)) blocks.push(token);
-            continue;
+            return;
         }
-        if (content && token.children) {
-            token.children = token.children.filter((child) => {
+        const {children} = token;
+        if (content && children) {
+            let kept = 0;
+            for (const child of children) {
                 if (contentInlineTokens.includes(child.type.replace(/_(open|close)$/, ''))) {
-                    return true;
+                    children[kept++] = child;
+                } else if (!child.nesting) {
+                    inline.push(child);
                 }
-                if (!child.nesting) inline.push(child);
-                return false;
-            });
+            }
+            children.length = kept;
         }
-        tokens.push(token);
-        if (token.type === bannerOpenTokenName) banners++;
-        if (token.type === contentOpenTokenName) content = banners > 0;
+        append(token);
+        if (token.type === contentOpenTokenName) content = true;
         if (token.type === contentCloseTokenName) content = false;
-        if (token.type !== bannerCloseTokenName) continue;
-        banners--;
-        tokens.push(...blocks.splice(0));
+        if (token.type !== bannerCloseTokenName) return;
+        if (blocks.length) blocks.splice(0).forEach(append);
         if (inline.length) tokens.push(...paragraph(state, inline.splice(0)));
-    }
-    state.tokens = tokens;
-};
-
-// The horizontal alignment puts the text and the image side by side; a centered text leaves
-// no side for the image.
-const dropCenteredImage = (state: StateCore) => {
-    const centered: boolean[] = [];
-    state.tokens = state.tokens.filter((token) => {
-        if (token.type === bannerOpenTokenName) {
-            centered.push(token.attrGet('data-halign') === 'center');
-        } else if (token.type === bannerCloseTokenName) {
-            centered.pop();
-        }
-        return token.type !== bannerImageTokenName || !centered[centered.length - 1];
     });
+    state.tokens = tokens;
 };
 
 export const bannerPlugin = (md: MarkdownIt) => {
@@ -181,7 +197,7 @@ export const bannerPlugin = (md: MarkdownIt) => {
     registerLeafBlockDirective(md, 'banner-title', bannerTitleHandler);
     registerContainerDirective(md, {
         name: 'banner-content',
-        match: isBareContainer,
+        match: isBannerContainer,
         container: {
             tag: 'div',
             token: bannerContentTokenName,
@@ -190,7 +206,7 @@ export const bannerPlugin = (md: MarkdownIt) => {
     });
     registerContainerDirective(md, {
         name: 'banner-actions',
-        match: isBareContainer,
+        match: isBannerContainer,
         container: {
             tag: 'div',
             token: bannerActionsTokenName,
@@ -199,10 +215,7 @@ export const bannerPlugin = (md: MarkdownIt) => {
         contentTokenizer: tokenizeActions,
     });
     registerLeafBlockDirective(md, 'banner-image', bannerImageHandler);
-    md.core.ruler.push(`${bannerContentTokenName}_keep_text`, keepContentText);
-    md.core.ruler.push(`${bannerContentTokenName}_hide_empty`, hideEmpty(bannerContentTokenName));
-    md.core.ruler.push(`${bannerActionsTokenName}_hide_empty`, hideEmpty(bannerActionsTokenName));
-    md.core.ruler.push(`${bannerImageTokenName}_drop_centered`, dropCenteredImage);
+    md.core.ruler.push(`${bannerContentTokenName}_keep_text`, normalizeBanners);
     const {rules} = md.renderer;
     rules[bannerImageTokenName] = renderBannerImage;
 };

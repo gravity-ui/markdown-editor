@@ -3,7 +3,7 @@ import type {Token} from 'markdown-it';
 
 import type {ExtensionAuto, ParserToken} from '#core';
 
-import {CHECKBOX_CLOSE_TOKEN, CHECKBOX_OPEN_TOKEN, CheckboxAttr, CheckboxNode, b} from './const';
+import {CHECKBOX_CLOSE_TOKEN, CHECKBOX_OPEN_TOKEN, CheckboxAttr, CheckboxNode} from './const';
 
 const getCheckboxAttrs: ParserToken['getAttrs'] = (token, tokens, index) => {
     const tight = checkboxIsTight(tokens, index);
@@ -50,7 +50,7 @@ function checkboxIsTight(tokens: Token[], index: number): boolean | null {
 
 export const CheckboxParserSpecs: ExtensionAuto = (builder) => {
     builder
-        .configureMd((md) => md.use(checkboxPlugin, {divClass: b(null, 'checkbox')}))
+        .configureMd((md) => md.use(checkboxPlugin))
         .addMarkdownTokenParserSpec('checkbox', () => parserTokens[CheckboxNode.Checkbox])
         .addMarkdownTokenParserSpec('checkbox_input', () => parserTokens[CheckboxNode.Input])
         .addMarkdownTokenParserSpec('checkbox_label', () => parserTokens[CheckboxNode.Label]);

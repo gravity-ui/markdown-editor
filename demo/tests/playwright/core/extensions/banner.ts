@@ -107,24 +107,15 @@ export class BannerBlock {
         await this.page.mouse.move(0, 0);
     }
 
-    /** Distances from the top and right edges of the block to the panel. */
     async settingsInsets() {
-        const [block, settings] = await Promise.all([
-            this.blocks.boundingBox(),
-            this.settings.boundingBox(),
-        ]);
-        return (
-            block &&
-            settings && [
-                Math.round(settings.y - block.y),
-                Math.round(block.x + block.width - settings.x - settings.width),
-            ]
-        );
-    }
-
-    async settingsBottom() {
-        const settings = await this.settings.boundingBox();
-        return settings && Math.round(settings.y + settings.height);
+        return this.settings.evaluate((element) => {
+            const {top, right, bottom} = element.getBoundingClientRect();
+            return {
+                top,
+                right: window.innerWidth - right,
+                bottom: window.innerHeight - bottom,
+            };
+        });
     }
 
     /** The editor opens with the cursor in the first block, which shows its toolbar. */

@@ -93,17 +93,14 @@ export function ContextualToolbars({
     initialMarkup?: string;
 }) {
     const [config, setConfig] = useState(initialConfig);
+    const legacyOptions = {
+        selectionContext: {flip: false, config: legacy === 'empty' ? [] : [[legacyItalicItem]]},
+        commandMenu: {nodesIgnoreList: [], actions: legacy === 'empty' ? [] : [legacyHeading1Item]},
+    };
     const editor = useMarkdownEditor({
         preset,
         initial: {markup: initialMarkup, mode: initialMode},
-        wysiwygConfig: legacy
-            ? {
-                  extensionOptions: {
-                      selectionContext: {config: legacy === 'empty' ? [] : [[legacyItalicItem]]},
-                      commandMenu: {actions: legacy === 'empty' ? [] : [legacyHeading1Item]},
-                  },
-              }
-            : undefined,
+        wysiwygConfig: legacy ? {extensionOptions: legacyOptions} : undefined,
     });
 
     useEditorHandle(editor);

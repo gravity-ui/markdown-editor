@@ -244,7 +244,6 @@ export const Playground = memo<PlaygroundProps>((props) => {
                     yfmConfigs: {
                         mods: yfmMods,
                     },
-                    checkbox: {multiline: true},
                     imgSize: {
                         parseInsertedUrlAsImage,
                     },

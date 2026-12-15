@@ -35,7 +35,7 @@ export const bannerTooltipPlugin = (
                 idPrefix: 'banner-tooltip',
                 nodeType: bannerNodeType(view.state.schema),
                 popupPlacement: ['bottom', 'top'],
-                content: (editorView, {node, pos, dom}) => {
+                content: (editorView, {node, pos}) => {
                     const markup = () => {
                         const {doc} = editorView.state;
                         return serializer.serialize(doc.type.create(null, doc.nodeAt(pos) ?? node));
@@ -46,7 +46,6 @@ export const bannerTooltipPlugin = (
                             view={editorView}
                             node={node}
                             pos={pos}
-                            block={dom}
                             markup={markup}
                             parser={markupParser}
                             {...options}

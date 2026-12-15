@@ -1,7 +1,7 @@
 import type {Node} from 'prosemirror-model';
 import type {EditorView, NodeView, NodeViewConstructor} from 'prosemirror-view';
 
-import {CheckboxAttr, b} from './const';
+import {CheckboxAttr} from './const';
 
 export class CheckboxInputView implements NodeView {
     static create: NodeViewConstructor = (node, view, getPos) => new this(node, view, getPos);
@@ -40,7 +40,6 @@ export class CheckboxInputView implements NodeView {
 
     private _createDomElem(): HTMLInputElement {
         const dom = document.createElement('input');
-        dom.setAttribute('class', b('input'));
         dom.addEventListener('click', this._onInputClick);
         return dom;
     }

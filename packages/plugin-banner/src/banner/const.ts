@@ -1,14 +1,16 @@
 export const bannerClassName = 'g-md-banner-plugin';
 export const bannerTokenName = 'g_md_banner';
+export const bannerOpenTokenName = `${bannerTokenName}_open`;
+export const bannerCloseTokenName = `${bannerTokenName}_close`;
 export const bannerButtonLimit = 3;
 
-export const bannerHeights = ['s', 'm', 'l'] as const;
+export const bannerHeights = ['auto', 's', 'm', 'l'] as const;
 export const bannerWidths = ['s', 'm', 'l', 'full'] as const;
 export type BannerHeight = (typeof bannerHeights)[number];
 export type BannerWidth = (typeof bannerWidths)[number];
 export type BannerDimensions = {height: BannerHeight; width: BannerWidth};
 
-export const bannerDefaults: Readonly<BannerDimensions> = {height: 's', width: 'm'};
+export const bannerDefaults: Readonly<BannerDimensions> = {height: 'auto', width: 'm'};
 
 export const bannerHaligns = ['start', 'center', 'end'] as const;
 export const bannerValigns = ['top', 'center', 'bottom'] as const;
@@ -52,7 +54,7 @@ export const bannerContentClassName = 'g-md-banner-content-plugin';
 export const bannerTitleTokenName = 'g_md_banner_title';
 export const bannerTitleClassName = 'g-md-banner-title-plugin';
 
-export const bannerTitleSizes = [1, 2, 3, 4, 5, 6] as const;
+export const bannerTitleSizes = ['text', 1, 2, 3, 4, 5, 6] as const;
 export const bannerTitleColors = [
     'auto',
     'gray',

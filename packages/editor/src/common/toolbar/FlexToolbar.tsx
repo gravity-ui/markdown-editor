@@ -1,6 +1,7 @@
 import {useMemo} from 'react';
 
 import {Ellipsis} from '@gravity-ui/icons';
+import {useMobile} from '@gravity-ui/uikit';
 import {useMeasure} from 'react-use';
 
 import type {Logger} from 'src/common/logger';
@@ -26,7 +27,8 @@ export type FlexToolbarProps<E> = ToolbarProps<E> & {
     logger?: Logger.ILogger;
 };
 
-export function FlexToolbar<E>({events, focus, onAction, ...props}: FlexToolbarProps<E>) {
+export function FlexToolbar<E>(props: FlexToolbarProps<E>) {
+    const {editor, events, focus, onAction, data, className, hiddenActions, dotsTitle, qa} = props;
     const logger = useLogger(props.logger);
     useRenderTime((time) => {
         logger?.metrics({
@@ -36,16 +38,7 @@ export function FlexToolbar<E>({events, focus, onAction, ...props}: FlexToolbarP
         });
     });
 
-    const {
-        data,
-        className,
-        hiddenActions,
-        disableTooltip,
-        disablePreview,
-        disableHotkey,
-        display = 'shrink',
-    } = props;
-
+    const mobile = useMobile();
     const [ref, {width}] = useMeasure<HTMLDivElement>();
     const filteredHiddenActions = useMemo(() => {
         if (!hiddenActions?.length) return undefined;
@@ -59,40 +52,42 @@ export function FlexToolbar<E>({events, focus, onAction, ...props}: FlexToolbarP
                 ),
             ),
         );
-        const actions = hiddenActions.filter(({id}) => !toolbarActionIds.has(id));
-        return actions.length ? actions : undefined;
+        return hiddenActions.filter(({id}) => !toolbarActionIds.has(id));
     }, [data, hiddenActions]);
 
-    const {data: items, dots} = useMemo(() => {
-        if (display === 'scroll') {
-            return {data, dots: filteredHiddenActions};
-        }
-
-        return shrinkToolbarData({
-            data,
-            availableWidth: width,
-            hiddenActions: filteredHiddenActions,
-        });
-    }, [data, display, filteredHiddenActions, width]);
+    const {data: items, dots} = useMemo(
+        () =>
+            mobile
+                ? {data, dots: filteredHiddenActions}
+                : shrinkToolbarData({
+                      data,
+                      availableWidth: width,
+                      hiddenActions: filteredHiddenActions,
+                  }),
+        [data, filteredHiddenActions, mobile, width],
+    );
 
     return (
-        <ToolbarProvider editor={props.editor} events={events} focus={focus} onAction={onAction}>
+        <ToolbarProvider editor={editor} events={events} focus={focus} onAction={onAction}>
             <div ref={ref} className={b(null, [className])}>
                 <div className={b('container')}>
-                    <ToolbarContent {...props} data={items} className={b('bar')} />
-                    {dots?.length && (
+                    <ToolbarContent
+                        qa={qa}
+                        data={items}
+                        editor={editor}
+                        className={b('bar')}
+                        display={mobile ? 'scroll' : 'shrink'}
+                    />
+                    {dots && dots.length > 0 && (
                         <ToolbarListButton
                             qa="g-md-toolbar-more-action"
                             qaMenu="g-md-toolbar-additional"
                             data={dots}
                             icon={{data: Ellipsis}}
-                            title={props.dotsTitle}
-                            editor={props.editor}
+                            title={dotsTitle}
+                            editor={editor}
                             className={b('dots')}
-                            alwaysActive={true}
-                            disableTooltip={disableTooltip}
-                            disableHotkey={disableHotkey}
-                            disablePreview={disablePreview}
+                            alwaysActive
                         />
                     )}
                 </div>

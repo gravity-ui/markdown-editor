@@ -178,9 +178,13 @@ export function shouldExposeToolbarControls(
         enabled: true,
         active: false,
         onClick: context.focus,
+        disableTooltip: true,
     };
     return {button, editor, events};
 }
+
+// @ts-expect-error UIKit controls toolbar layout.
+export type RemovedToolbarDisplay = ToolbarApi.ToolbarDisplay;
 
 export function shouldHideToolbarInternals(api: typeof ToolbarApi) {
     // @ts-expect-error The toolbar owns its provider.

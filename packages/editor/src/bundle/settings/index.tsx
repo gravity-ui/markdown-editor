@@ -16,6 +16,7 @@ import {
     type QAProps,
     Text,
     sp,
+    useMobile,
 } from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {Menu} from '@gravity-ui/uikit/legacy';
@@ -49,6 +50,7 @@ export type EditorSettingsProps = Omit<SettingsContentProps, 'onClose' | 'zIndex
 
 export const EditorSettings = memo<EditorSettingsProps>(function EditorSettings(props) {
     const {t} = i18n.useTranslation();
+    const mobile = useMobile();
     const {className, onShowPreviewChange, showPreview, renderPreviewButton, settings} = props;
     const [chevronElement, setChevronElement] = useState<HTMLButtonElement | null>(null);
     const [popupShown, , hidePopup, togglePopup] = useBooleanState(false);
@@ -62,6 +64,7 @@ export const EditorSettings = memo<EditorSettingsProps>(function EditorSettings(
             {renderPreviewButton && (
                 <>
                     <ActionTooltip
+                        disabled={mobile}
                         openDelay={ToolbarTooltipDelay.Open}
                         closeDelay={ToolbarTooltipDelay.Close}
                         title={t('preview_label')}
@@ -135,7 +138,6 @@ type SettingsContentProps = ClassNameProps &
         splitMode?: MarkdownEditorSplitMode;
         splitModeEnabled?: boolean;
         onSplitModeChange?: (splitModeEnabled: boolean) => void;
-        disableMark?: boolean;
         zIndex?: number;
     };
 
@@ -156,10 +158,10 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
     showPreview,
     settings,
     qa,
-    disableMark,
     zIndex,
 }) {
     const {t} = i18n.useTranslation();
+    const mobile = useMobile();
     const isSettingsArray = Array.isArray(settings);
     const showModeSetting = isSettingsArray ? settings?.includes('mode') : true;
     const showToolbarSetting = isSettingsArray ? settings?.includes('toolbar') : true;
@@ -193,7 +195,7 @@ const SettingsContent: React.FC<SettingsContentProps> = function SettingsContent
                         iconStart={<Icon data={LogoMarkdown} />}
                     >
                         {t('settings_markup')}
-                        {!disableMark && (
+                        {!mobile && (
                             <HelpMark
                                 popoverProps={{
                                     placement: mdHelpPlacement,

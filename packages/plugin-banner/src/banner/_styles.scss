@@ -66,7 +66,6 @@ $image-insets: 16;
 
     box-sizing: border-box;
     max-width: var(--_--width);
-    min-height: var(--_--height);
     margin-block: var(--g-md-banner-plugin-margin-block, 0 var(--g-spacing-5, 20px));
     margin-inline: var(--g-md-banner-plugin-margin-inline, 0);
     padding: var(--_--padding);
@@ -99,6 +98,40 @@ $image-insets: 16;
                 --g-md-banner-plugin-image-ratio-width-#{$name},
                 #{math.div($width, 2) - $image-insets}
             );
+        }
+    }
+
+    &_height_auto {
+        min-height: var(--_--height);
+        @extend .g-md-banner-plugin_height_s;
+    }
+
+    &:not(#{&}_height_auto) {
+        height: var(--_--height);
+
+        > .g-md-banner-title-plugin,
+        > .g-md-banner-content-plugin {
+            overflow: clip;
+
+            min-height: 1lh;
+        }
+
+        &:has(> .g-md-banner-content-plugin) > .g-md-banner-title-plugin {
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        &:not(:has(> .g-md-banner-content-plugin)) > .g-md-banner-title-plugin,
+        > .g-md-banner-content-plugin {
+            line-clamp: auto;
+
+            // Put lines that do not fit in the next column, outside the visible area.
+            @supports not (line-clamp: auto) {
+                column-count: 1;
+                column-fill: auto;
+                orphans: 1;
+                widows: 1;
+            }
         }
     }
 
@@ -165,10 +198,20 @@ $image-insets: 16;
         grid-template-columns: [image] minmax(0, 50%) [text] minmax(0, 1fr);
     }
 
+    // The frame has no padding: it is the box of the image, with its rounded corners.
+    // An extra image after the block keeps the frame in the flow of the page.
+    &__image {
+        position: relative;
+
+        border-radius: var(
+            --g-md-banner-image-plugin-border-radius,
+            var(--g-border-radius-xl, 10px)
+        );
+    }
+
     // The frame lies over the whole height of the block, with its own small inset.
     // `grid-column: auto` places it by the padding box of the block, not by a column.
-    // The frame has no padding: it is the box of the image, with its rounded corners.
-    &__image {
+    > #{$image} {
         position: absolute;
         inset-block: 0;
         inset-inline: 50% 0;
@@ -176,11 +219,6 @@ $image-insets: 16;
         grid-column: auto;
 
         margin: var(--_--image-padding);
-
-        border-radius: var(
-            --g-md-banner-image-plugin-border-radius,
-            var(--g-border-radius-xl, 10px)
-        );
     }
 
     &_halign_end > #{$image} {
@@ -257,6 +295,18 @@ $image-insets: 16;
 
         &:has(> #{$image}) {
             padding-block-start: var(--_--image-padding);
+        }
+
+        &:not(#{&}_height_auto) {
+            min-height: fit-content;
+
+            // Firefox ignores intrinsic minimum heights. Allow room for the image or stacked buttons.
+            @supports (min-height: -moz-fit-content) {
+                &:has(> #{$image}, > #{$actions} > .g-md-button-plugin:nth-of-type(2)) {
+                    height: auto;
+                    min-height: var(--_--height);
+                }
+            }
         }
 
         > #{$image} {

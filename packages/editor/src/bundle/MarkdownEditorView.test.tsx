@@ -15,7 +15,7 @@ import {TextSelection} from 'prosemirror-state';
 import {type Root, createRoot} from 'react-dom/client';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
-import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
+import {afterEach, assert, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {MarkdownEditorError} from 'src/common';
 import {Logger} from 'src/common/logger';
@@ -156,6 +156,54 @@ describe('MarkdownEditorView', () => {
             ...extensionOptions,
             mobile: false,
         });
+    });
+
+    it('should update the toolbar and open settings when mobile mode changes', async () => {
+        document.body.appendChild(container);
+        const props: HarnessProps = {options: {initial: {mode: 'markup'}}, view: {settings: true}};
+        renderEditor(props);
+        const toolbar = container.querySelector('.g-md-toolbar');
+        const first = testEditor;
+        const settings = container.querySelector<HTMLButtonElement>(
+            '[data-qa="g-md-settings-button"]',
+        );
+        await act(async () => settings?.click());
+        const menu = document.querySelector('[data-qa="g-md-settings-content"]');
+        assert(toolbar && menu);
+        const help = () => menu.querySelector('.g-md-settings-content__mode-help');
+        expect(help()).not.toBeNull();
+        expect(toolbar.className).toContain('g-md-toolbar_display_shrink');
+
+        renderEditor({...props, mobile: true});
+        expect(testEditor).toBe(first);
+        expect(menu.isConnected).toBe(true);
+        expect(help()).toBeNull();
+        expect(toolbar.className).toContain('g-md-toolbar_display_scroll');
+
+        renderEditor(props);
+        expect(help()).not.toBeNull();
+        expect(toolbar.className).toContain('g-md-toolbar_display_shrink');
+    });
+
+    it('should hide only the preview tooltip on mobile when the toolbar is hidden', async () => {
+        document.body.appendChild(container);
+        const options: MarkdownEditorOptions = {
+            initial: {mode: 'markup', toolbarVisible: false},
+            markupConfig: {renderPreview: () => null},
+        };
+        renderEditor({options});
+        const button = container.querySelector<HTMLButtonElement>(
+            '[data-qa="g-md-markup-preview-button"]',
+        );
+        await act(async () => button?.focus());
+        expect(document.querySelector('.g-action-tooltip')).not.toBeNull();
+
+        renderEditor({options, mobile: true});
+        expect(document.querySelector('.g-action-tooltip')).toBeNull();
+        await act(async () => button?.click());
+        expect(testEditor.previewVisible).toBe(true);
+        renderEditor({options});
+        expect(testEditor.previewVisible).toBe(true);
     });
 
     it('should pass desktop mode to extensions without explicit extension options', () => {

@@ -19,8 +19,12 @@ import {
 import {bannerTitle} from './utils';
 
 const md = new MarkdownIt().use(bannerPlugin);
+const withButtons = new MarkdownIt().use(bannerPlugin).use(buttonPlugin);
 const bannerOpen = `${bannerTokenName}_open`;
 const bannerClose = `${bannerTokenName}_close`;
+const inBanner = (part: string) => `:::banner\n${part}\n:::`;
+const parsePart = (part: string) => md.parse(inBanner(part), {}).slice(1, -1);
+const renderPart = (part: string) => md.renderer.render(parsePart(part), md.options, {});
 const scriptUrl = ['javascript', 'alert(1)'].join(':');
 
 const html = (height: string, width: string) =>
@@ -42,7 +46,7 @@ describe('Banner title Markdown', () => {
     it('should render a plain text title as a native heading', () => {
         const markup =
             '::banner-title[Text &amp; **bold** <img src=x> \\[A\\]]{size="1" color="blue"}';
-        const tokens = md.parse(markup, {});
+        const tokens = parsePart(markup);
         expect(tokens.map((token) => token.type)).toEqual([
             `${bannerTitleTokenName}_open`,
             'text',
@@ -52,7 +56,7 @@ describe('Banner title Markdown', () => {
         expect(tokens[0].attrGet('data-color')).toBe('blue');
         expect(tokens[0].attrGet('role')).toBeNull();
         expect(tokens[0].attrGet('aria-level')).toBeNull();
-        expect(md.render(markup)).toBe(
+        expect(renderPart(markup)).toBe(
             '<h1 class="g-md-banner-title-plugin g-md-banner-title-plugin_size_1 g-md-banner-title-plugin_color_blue" data-size="1" data-color="blue">\n' +
                 'Text &amp;amp; **bold** &lt;img src=x&gt; [A]</h1>\n',
         );
@@ -60,27 +64,28 @@ describe('Banner title Markdown', () => {
 
     it.each([
         ['', 'h2'],
+        ['{size="text"}', 'p'],
         ['{size="3"}', 'h3'],
         ['{size="7"}', 'h2'],
-    ])('should pick the heading tag for the attributes %s', (attrs, tag) => {
-        expect(md.parse(`::banner-title[Title]${attrs}`, {})[0].tag).toBe(tag);
+    ])('should pick the title tag for the attributes %s', (attrs, tag) => {
+        expect(parsePart(`::banner-title[Title]${attrs}`)[0].tag).toBe(tag);
     });
 
     it('should preserve empty title tokens without rendering a heading', () => {
-        const tokens = md.parse('::banner-title[   ]', {});
+        const tokens = parsePart('::banner-title[   ]');
         expect(tokens.map((token) => token.type)).toEqual([
             `${bannerTitleTokenName}_open`,
             `${bannerTitleTokenName}_close`,
         ]);
         expect(tokens.every((token) => token.hidden)).toBe(true);
-        expect(md.render('::banner-title[   ]')).toBe('');
+        expect(renderPart('::banner-title[   ]')).toBe('');
     });
 });
 
 describe('Banner content Markdown', () => {
     it('should preserve formatting and resolve document references in content', () => {
         const markup =
-            ':::banner-content\nFirst **paragraph**\n\n[Second][ref]\n:::\n\n[ref]: /page';
+            ':::banner\n:::banner-content\nFirst **paragraph**\n\n[Second][ref]\n:::\n:::\n\n[ref]: /page';
         const rendered = md.render(markup);
         expect(rendered).toContain('<p>First <strong>paragraph</strong></p>');
         expect(rendered).toContain('<p><a href="/page">Second</a></p>');
@@ -116,15 +121,18 @@ describe('Banner content Markdown', () => {
             '> ## Quote',
             '',
             '![Team](/team.png)',
+            '',
+            'See ![Photo](/photo.png)**details**',
             ':::',
             ':::',
         ].join('\n');
         expect(md.render(markup)).toBe(
             [
-                `${html('s', 'm').slice(0, -7)}`,
+                `${html('auto', 'm').slice(0, -7)}`,
                 '<div class="g-md-banner-content-plugin">',
                 '<p>Text</p>',
                 '<p></p>',
+                '<p>See <strong>details</strong></p>',
                 '</div>',
                 '</div>',
                 '<ul>',
@@ -133,26 +141,26 @@ describe('Banner content Markdown', () => {
                 '<blockquote>',
                 '<h2>Quote</h2>',
                 '</blockquote>',
-                '<p><img src="/team.png" alt="Team"></p>\n',
+                '<p><img src="/team.png" alt="Team"><img src="/photo.png" alt="Photo"></p>\n',
             ].join('\n'),
         );
     });
 
     it('should preserve empty content tokens without rendering a container', () => {
         const markup = ':::banner-content\n\n:::';
-        const tokens = md.parse(markup, {});
+        const tokens = parsePart(markup);
         expect(tokens.map((token) => token.type)).toEqual([
             `${bannerContentTokenName}_open`,
             `${bannerContentTokenName}_close`,
         ]);
         expect(tokens.every((token) => token.hidden)).toBe(true);
-        expect(md.render(markup)).toBe('');
+        expect(renderPart(markup)).toBe('');
     });
 
     it.each([':::banner-content[Title]', ':::banner-content(link)', ':::banner-content Title'])(
         'should leave unsupported opening syntax as Markdown in %j',
         (opening) => {
-            const markup = `${opening}\nText\n:::`;
+            const markup = inBanner(`${opening}\nText\n:::`);
             expect(
                 md
                     .parse(markup, {})
@@ -163,6 +171,37 @@ describe('Banner content Markdown', () => {
 });
 
 describe('Banner image Markdown', () => {
+    it.each(['', ':::banner-actions\n:button[Open]\n:::\n'])(
+        'should keep the first image and leave the next one as Markdown with %j between them',
+        (between) => {
+            const source = inBanner(`::banner-image[](/a)\n${between}::banner-image[](/b)`);
+            const tokens = withButtons.parse(source, {});
+            expect(tokens.filter((token) => token.type === bannerImageTokenName)).toHaveLength(1);
+            expect(tokens[1].attrGet('src')).toBe('/a');
+            expect(tokens.find(({type}) => type === 'inline')?.content).toBe(
+                '::banner-image[](/b)',
+            );
+            expect(tokens.at(-1)?.type).toBe(bannerClose);
+        },
+    );
+
+    it('should skip only the image inside the centered banner', () => {
+        const inner = ':::banner\n::banner-image[](/b)\n:::';
+        const next = ':::banner\n::banner-image[](/c)\n:::';
+        const source = `:::banner{halign="center"}\n::banner-image[](/a)\n${inner}\n:::\n${next}`;
+        const tokens = md.parse(source, {}).map((token) => token.attrGet('src') ?? token.type);
+        expect(tokens).toEqual([
+            bannerOpen,
+            bannerClose,
+            bannerOpen,
+            '/b',
+            bannerClose,
+            bannerOpen,
+            '/c',
+            bannerClose,
+        ]);
+    });
+
     it.each([
         [scriptUrl, null],
         ['data:text/html;base64,PHNjcmlwdD4=', null],
@@ -170,7 +209,7 @@ describe('Banner image Markdown', () => {
         ['/images/banner.png', '/images/banner.png'],
         ['', null],
     ])('should validate image address %j and hide rejected images', (address, expected) => {
-        const [token] = md.parse(`::banner-image{src="${address}"}`, {});
+        const [token] = parsePart(`::banner-image{src="${address}"}`);
         expect(token.type).toBe(bannerImageTokenName);
         expect(token.attrGet('src')).toBe(expected);
         expect(token.hidden).toBe(expected === null);
@@ -192,7 +231,7 @@ describe('Banner image Markdown', () => {
         ],
         [`::banner-image[Team](${scriptUrl})`, null, 'Team', null],
     ] as const)('should parse the image label and destination in %s', (markup, src, alt, title) => {
-        const [token] = md.parse(markup, {});
+        const [token] = parsePart(markup);
         expect(token.type).toBe(bannerImageTokenName);
         expect(token.attrGet('src')).toBe(src);
         expect(token.attrGet('alt')).toBe(alt);
@@ -202,20 +241,20 @@ describe('Banner image Markdown', () => {
 
     it('should escape image descriptions and exclude the image from galleries', () => {
         const markup = '::banner-image{src="/team.png" alt="<Team>" title="Our &quot;team&quot;"}';
-        const [token] = md.parse(markup, {});
+        const [token] = parsePart(markup);
         expect(token.attrGet('data-files-gallery-exclude')).toBe('true');
         expect(token.attrGet('alt')).toBe('<Team>');
         expect(token.attrGet('title')).toBe('Our "team"');
-        expect(md.render(markup)).toContain('alt="&lt;Team&gt;" title="Our &quot;team&quot;"');
+        expect(renderPart(markup)).toContain('alt="&lt;Team&gt;" title="Our &quot;team&quot;"');
     });
 
     it('should preserve trailing caption text as ordinary Markdown', () => {
         const markup = '::banner-image{src="/a.png"} A caption';
-        expect(md.render(markup)).toBe(new MarkdownIt().render(markup));
+        expect(renderPart(markup)).toBe(new MarkdownIt().render(markup));
     });
 
     it('should render the image in the frame of the block', () => {
-        expect(md.render('::banner-image[Team](/team.png)')).toBe(
+        expect(renderPart('::banner-image[Team](/team.png)')).toBe(
             '<div class="g-md-banner-plugin__image"><img class="g-md-banner-image-plugin" data-files-gallery-exclude="true" src="/team.png" alt="Team">\n</div>\n',
         );
     });
@@ -223,18 +262,25 @@ describe('Banner image Markdown', () => {
     it.each(['::banner-image', `::banner-image[Team](${scriptUrl})`])(
         'should render an empty frame for %s without an image',
         (markup) => {
-            expect(md.render(markup)).toBe('<div class="g-md-banner-plugin__image"></div>\n');
+            expect(renderPart(markup)).toBe('<div class="g-md-banner-plugin__image"></div>\n');
         },
     );
 
     it('should render decorative images with an empty alternative text', () => {
-        const [token] = md.parse('::banner-image{src="/team.png"}', {});
+        const [token] = parsePart('::banner-image{src="/team.png"}');
         expect(token.attrGet('alt')).toBe('');
         expect(token.attrGet('title')).toBeNull();
     });
 });
 
 describe('Banner Markdown', () => {
+    it.each(['::banner-title[Text]', ':::banner-content\nText\n:::', '::banner-image[Text](/img)'])(
+        'should leave %j outside a banner to Markdown',
+        (source) => {
+            expect(md.render(source)).toBe(new MarkdownIt().render(source));
+        },
+    );
+
     for (const height of bannerHeights) {
         for (const width of bannerWidths) {
             it(`should render height ${height} and width ${width}`, () => {
@@ -252,16 +298,16 @@ describe('Banner Markdown', () => {
     ])('should add a modifier and a data attribute for %s %s', (name, value) => {
         const [token] = md.parse(`:::banner{${name}="${value}"}\n:::`, {});
         expect(token.attrGet('class')).toBe(
-            `g-md-banner-plugin g-md-banner-plugin_height_s g-md-banner-plugin_width_m g-md-banner-plugin_${name}_${value}`,
+            `g-md-banner-plugin g-md-banner-plugin_height_auto g-md-banner-plugin_width_m g-md-banner-plugin_${name}_${value}`,
         );
         expect(token.attrGet(`data-${name}`)).toBe(value);
     });
 
     it.each([
-        [':::banner\n:::', 's', 'm'],
-        [':::banner{width=full}\n:::', 's', 'full'],
+        [':::banner\n:::', 'auto', 'm'],
+        [':::banner{width=full}\n:::', 'auto', 'full'],
         [":::banner{height='l'}\n:::", 'l', 'm'],
-        [':::banner{halign="start" valign="top"}\n:::', 's', 'm'],
+        [':::banner{halign="start" valign="top"}\n:::', 'auto', 'm'],
     ])('should apply independent defaults for %j', (markup, height, width) => {
         expect(md.render(markup)).toBe(html(height, width));
     });
@@ -271,15 +317,15 @@ describe('Banner Markdown', () => {
         ':::banner{.custom #id}\n:::',
         ':::banner{onclick="alert(1)"}\n:::',
     ])('should skip an unsupported attribute in %j', (markup) => {
-        expect(md.render(markup)).toBe(html('s', 'm'));
+        expect(md.render(markup)).toBe(html('auto', 'm'));
     });
 
     it.each([
-        [':::banner{height="xl" color="red"}\n:::', 's', 'm'],
+        [':::banner{height="xl" color="red"}\n:::', 'auto', 'm'],
         [':::banner{height="m" width="100%"}\n:::', 'm', 'm'],
-        [':::banner{width="full" width="s"}\n:::', 's', 'm'],
-        [':::banner{height="<script>alert(1)</script>"}\n:::', 's', 'm'],
-        [':::banner{halign="justify" valign="middle"}\n:::', 's', 'm'],
+        [':::banner{width="full" width="s"}\n:::', 'auto', 'm'],
+        [':::banner{height="<script>alert(1)</script>"}\n:::', 'auto', 'm'],
+        [':::banner{halign="justify" valign="middle"}\n:::', 'auto', 'm'],
     ])('should use the default for an unsupported value in %j', (markup, height, width) => {
         expect(md.render(markup)).toBe(html(height, width));
     });
@@ -294,7 +340,7 @@ describe('Banner Markdown', () => {
             'paragraph_close',
             bannerClose,
         ]);
-        expect(tokens[0].attrGet('data-height')).toBe('s');
+        expect(tokens[0].attrGet('data-height')).toBe('auto');
         expect(tokens[0].attrGet('data-width')).toBe('m');
         expect(md.render(markup)).toContain('<p>Text <strong>with formatting</strong></p>');
     });
@@ -306,14 +352,47 @@ describe('Banner Markdown', () => {
         },
     );
 
-    it('should preserve nested containers and paragraphs after them', () => {
+    it('should move a nested banner after its parent and keep the following paragraph inside', () => {
         const tokens = md.parse(':::banner\n:::banner\nInner\n:::\nOuter\n:::', {});
-        expect(tokens.filter((token) => token.type === bannerOpen)).toHaveLength(2);
-        expect(tokens.filter((token) => token.type === bannerClose)).toHaveLength(2);
-        expect(tokens[tokens.length - 1].type).toBe(bannerClose);
+        expect(
+            tokens
+                .filter((token) => [bannerOpen, bannerClose].includes(token.type))
+                .map((token) => [token.type, token.level]),
+        ).toEqual([
+            [bannerOpen, 0],
+            [bannerClose, 0],
+            [bannerOpen, 0],
+            [bannerClose, 0],
+        ]);
         expect(
             tokens.filter((token) => token.type === 'inline').map((token) => token.content),
-        ).toEqual(['Inner', 'Outer']);
+        ).toEqual(['Outer', 'Inner']);
+    });
+
+    it('should keep each description when several levels of banners become siblings', () => {
+        const inner = ':::banner\n:::banner-content\nInner\n:::\n:::';
+        const middle = ':::banner\n::banner-title[Middle]\n' + inner + '\n:::';
+        const outer = ':::banner\n:::banner-content\nBefore\n\n' + middle + '\n\nAfter\n:::\n:::';
+        const separate =
+            ':::banner\n:::banner-content\nBefore\n\nAfter\n:::\n:::\n\n' +
+            ':::banner\n::banner-title[Middle]\n:::\n\n' +
+            inner;
+        expect(md.render(outer)).toBe(md.render(separate));
+    });
+
+    it('should keep banner order and token levels inside a quote', () => {
+        const banner = (text: string, ...children: string[]) =>
+            [':::banner', ...children, text, ':::'].join('\n');
+        const quotedTokens = (markup: string) =>
+            md
+                .parse(markup.replace(/^/gm, '> '), {})
+                .map(({type, content, level}) => [type, content, level]);
+        const first = banner('First', banner('Inner'));
+        const nested = banner('Outer', banner('Parent', first, banner('Second')));
+        const separate = ['Outer', 'Parent', 'First', 'Inner', 'Second']
+            .map((text) => banner(text))
+            .join('\n');
+        expect(quotedTokens(nested)).toEqual(quotedTokens(separate));
     });
 
     const expectContainer = (markup: string, contents: string[]) => {
@@ -330,7 +409,7 @@ describe('Banner Markdown', () => {
         [':::banner\n1. a\n2. b\n:::', ['a', 'b']],
         [':::banner\n- a\n  - b\n:::', ['a', 'b']],
         [':::banner\n> a\n:::', ['a']],
-        [':::banner\n:::banner\n- a\n:::\n- b\n:::', ['a', 'b']],
+        [':::banner\n:::banner\n- a\n:::\n- b\n:::', ['b', 'a']],
         [':::banner\n| a |\n| - |\n| b |\n:::', ['a', 'b']],
     ])('should close the container right after a child block in %j', expectContainer);
 
@@ -369,12 +448,26 @@ describe('Banner Markdown', () => {
 });
 
 describe('Banner actions Markdown', () => {
-    const withButtons = new MarkdownIt().use(bannerPlugin).use(buttonPlugin);
-    const inActions = (markup: string) => `:::banner-actions\n${markup}\n:::`;
+    const inActions = (markup: string) => inBanner(`:::banner-actions\n${markup}\n:::`);
+
+    it('should leave actions outside a banner to Markdown', () => {
+        const rendered = withButtons.render(':::banner-actions\n:button[Open](/page)\n:::');
+        expect(rendered).not.toContain('g-md-banner-plugin__actions');
+        expect(rendered).toContain(':button<a href="/page">Open</a>');
+    });
 
     it('should render the buttons of the actions in one row', () => {
         expect(withButtons.render(inActions(':button[One]\n:button[Two]'))).toMatch(
-            /^<div class="g-md-banner-plugin__actions">\n<a [^>]+>One<\/a><a [^>]+>Two<\/a><\/div>\n$/,
+            /<div class="g-md-banner-plugin__actions">\n<a [^>]+>One<\/a><a [^>]+>Two<\/a><\/div>/,
+        );
+    });
+
+    it('should keep only the first group of buttons in each banner', () => {
+        const first = ':::banner-actions\n:button[One] :button[Two] :button[Three]\n:::';
+        const second = ':::banner-actions\n:button[Four] :button[Five] :button[Six]\n:::';
+        const source = inBanner(`${first}\n${second}`) + '\n\n' + inBanner(second);
+        expect(withButtons.render(source)).toBe(
+            withButtons.render(inBanner(first) + '\n\n' + inBanner(second)),
         );
     });
 
@@ -388,15 +481,17 @@ describe('Banner actions Markdown', () => {
         expect(
             tokens.map(({type, content}) => (type === buttonTokenName ? content : type)),
         ).toEqual([
+            bannerOpen,
             `${bannerActionsTokenName}_open`,
             'One',
             'Two',
             'Three',
             `${bannerActionsTokenName}_close`,
+            bannerClose,
         ]);
     });
 
     it.each(['', 'Text'])('should render nothing for the actions %j', (content) => {
-        expect(withButtons.render(inActions(content))).toBe('');
+        expect(withButtons.render(inActions(content))).not.toContain('g-md-banner-plugin__actions');
     });
 });

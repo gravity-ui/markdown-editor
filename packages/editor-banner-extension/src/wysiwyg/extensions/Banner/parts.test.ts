@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {history, undo} from '@gravity-ui/markdown-editor/pm/history';
+import {history, redo, undo} from '@gravity-ui/markdown-editor/pm/history';
 import {EditorState, NodeSelection, TextSelection} from '@gravity-ui/markdown-editor/pm/state';
 import {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {ExtensionsManager} from '@gravity-ui/markdown-editor/wysiwyg/core';
@@ -9,13 +9,9 @@ import {afterEach, describe, expect, it} from 'vitest';
 import {ButtonSpecs} from '../Button/ButtonSpecs';
 
 import {BannerSpecs} from './BannerSpecs';
-import {
-    type BannerSession,
-    createBannerSession,
-    toggleBannerButton,
-    toggleBannerPart,
-} from './commands';
+import {toggleBannerButton, toggleBannerPart} from './commands';
 import {type BannerPart, bannerParts} from './parts';
+import {bannerSessionOf, bannerSessionPlugin} from './plugins/bannerSessionPlugin';
 
 const {markupParser, serializer} = new ExtensionsManager({
     extensions: (builder) =>
@@ -23,26 +19,25 @@ const {markupParser, serializer} = new ExtensionsManager({
 }).buildDeps();
 
 let view: EditorView;
-let session: BannerSession;
 afterEach(() => view.destroy());
 
 function createView(markup: string) {
     const doc = markupParser.parse(markup);
     view = new EditorView(document.createElement('div'), {
-        state: EditorState.create({schema: doc.type.schema, doc, plugins: [history()]}),
+        state: EditorState.create({doc, plugins: [history(), bannerSessionPlugin()]}),
     });
-    session = createBannerSession();
 }
 
-const switches = () => bannerParts(view.state.doc.child(0), session.buttons).buttons;
+const switches = () =>
+    bannerParts(view.state.doc.child(0), bannerSessionOf(view.state, 0)?.buttons).buttons;
 
 /** A button is added after the last one and removed from the end, or at the switch `index`. */
 function toggle(part: BannerPart | 'button', enabled = true, index?: number) {
     const {length} = switches();
     const command =
         part === 'button'
-            ? toggleBannerButton(0, index ?? (enabled ? length : length - 1), enabled, session)
-            : toggleBannerPart(0, part, enabled, session);
+            ? toggleBannerButton(0, index ?? (enabled ? length : length - 1), enabled)
+            : toggleBannerPart(0, part, enabled);
     return command(view.state, view.dispatch, view);
 }
 
@@ -50,7 +45,7 @@ const markup = () => serializer.serialize(view.state.doc);
 const undoLast = () => undo(view.state, view.dispatch);
 
 const banner = (...children: string[]) =>
-    [':::banner{height="s" width="m"}', ...children, ':::'].join('\n\n');
+    [':::banner{height="auto" width="m"}', ...children, ':::'].join('\n\n');
 const title = '::banner-title[Portal]';
 const content = ':::banner-content\n\nAbout **us**\n\n:::';
 const button1 = ':button[Button]{view="action" color="blue"}';
@@ -174,10 +169,34 @@ describe('Banner parts', () => {
     });
 
     it('should take the first switches after an undo changes the number of buttons', () => {
-        createView(banner(title, actions(button1, button2)));
+        createView(banner(actions(button1, button2, customButton)));
+        toggle('button', false, 1);
+        undoLast();
+        expect(switches()).toEqual([0, 1, 2]);
+        view.dispatch(view.state.tr.delete(4, 5));
+        expect(switches()).toEqual([0, 1]);
+    });
+
+    it('should bring back a turned-off button after an undo and a redo', () => {
+        const [alpha, beta, gamma] = ['Alpha', 'Beta', 'Gamma'].map(
+            (label) => `:button[${label}](/${label}){view="action" color="standard"}`,
+        );
+        createView(banner(actions(alpha, beta, gamma)));
         toggle('button', false, 0);
         undoLast();
+        redo(view.state, view.dispatch);
         expect(switches()).toEqual([0, 1]);
+        toggle('button', true, 2);
+        expect(markup()).toBe(banner(actions(beta, gamma, alpha)));
+    });
+
+    it('should keep hidden parts with their banner when another banner is inserted before it', () => {
+        createView(banner(title, content));
+        toggle('title', false);
+        const other = markupParser.parse(banner(content)).child(0);
+        view.dispatch(view.state.tr.insert(0, other));
+        toggleBannerPart(other.nodeSize, 'title', true)(view.state, view.dispatch);
+        expect(markup()).toBe([banner(content), banner(title, content)].join('\n\n'));
     });
 
     it('should bring back a removed button with its label, link and style', () => {

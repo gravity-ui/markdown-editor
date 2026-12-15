@@ -1,41 +1,50 @@
 import {DOMParser, Fragment, type Schema} from 'prosemirror-model';
 
-import {CheckboxAttr, b, checkboxInputType, checkboxLabelType} from './const';
+import {CheckboxAttr, checkboxInputType, checkboxLabelType} from './const';
 
 export function getCheckboxContent(node: Node, schema: Schema): Fragment {
     if (!(node instanceof HTMLElement)) return Fragment.empty;
 
-    const firstChild = node.firstElementChild;
-    const editorInput = firstChild?.matches('div[type=checkbox]') ? firstChild : null;
-    const editorLabel = editorInput ? editorInput.nextElementSibling : firstChild;
-    if (editorLabel?.matches(`span.${b('label')}`)) {
-        const input = checkboxInputType(schema).create({
-            [CheckboxAttr.Checked]: editorInput?.getAttribute(CheckboxAttr.Checked) ?? null,
-        });
-        const label = DOMParser.fromSchema(schema).parse(editorLabel, {
-            topNode: checkboxLabelType(schema).create(),
-            preserveWhitespace: true,
-        });
-        return Fragment.from([input, label]);
-    }
-
     const input =
         node instanceof HTMLInputElement ? node : node.querySelector('input[type=checkbox]');
-    if (!(input instanceof HTMLInputElement)) return Fragment.empty;
+    if (input instanceof HTMLInputElement) {
+        const sibling = input.nextElementSibling;
+        const label =
+            input.labels?.[0] ?? (sibling?.matches('label, div.checkbox > span') ? sibling : null);
+        return createCheckboxContent(schema, input.checked, label);
+    }
 
-    const labelText = findLabelForInput(input)?.textContent;
-    return Fragment.from([
-        checkboxInputType(schema).create({[CheckboxAttr.Checked]: input.checked ? 'true' : null}),
-        checkboxLabelType(schema).create(null, labelText ? schema.text(labelText) : null),
-    ]);
+    // Editor clipboard HTML uses div[type=checkbox] or omits it for a partial selection.
+    const first = node.firstElementChild;
+    const editorInput = first?.matches('div[type=checkbox]') ? first : null;
+    const label = editorInput ? editorInput.nextElementSibling : first;
+    if (!label?.matches('span')) return Fragment.empty;
+
+    return createCheckboxContent(
+        schema,
+        editorInput?.getAttribute(CheckboxAttr.Checked) === 'true',
+        label,
+    );
 }
 
-function findLabelForInput(element: HTMLInputElement): HTMLLabelElement | null {
-    return element.labels?.[0] || findNextSiblingLabel(element);
+function createCheckboxContent(schema: Schema, checked: boolean, label: Element | null): Fragment {
+    const input = checkboxInputType(schema).create({
+        [CheckboxAttr.Checked]: checked ? 'true' : null,
+    });
+    const topNode = checkboxLabelType(schema).create();
+    const content = label
+        ? DOMParser.fromSchema(schema).parse(withoutCheckboxInputs(label), {
+              topNode,
+              preserveWhitespace: label.matches('span'),
+          })
+        : topNode;
+    return Fragment.from([input, content]);
 }
 
-// fallback for invalid HTML (input without id + label without for)
-function findNextSiblingLabel(element: HTMLInputElement): HTMLLabelElement | null {
-    const nextSibling = element.nextElementSibling;
-    return nextSibling instanceof HTMLLabelElement ? nextSibling : null;
+function withoutCheckboxInputs(label: Element): Element {
+    if (!label.querySelector('input[type=checkbox]')) return label;
+
+    const copy = label.cloneNode(true) as Element;
+    copy.querySelectorAll('input[type=checkbox]').forEach((el) => el.remove());
+    return copy;
 }

@@ -41,19 +41,19 @@
       "initial-version": "0.1.0"
     },
     "packages/viewer": {
-      "initial-version": "0.1.0"
+      "bump-minor-pre-major": false
     },
     "packages/viewer-yfm-html-extension": {
-      "initial-version": "0.1.0"
+      "bump-minor-pre-major": false
     },
     "packages/viewer-yfm-latex-extension": {
-      "initial-version": "0.1.0"
+      "bump-minor-pre-major": false
     },
     "packages/viewer-yfm-mermaid-extension": {
-      "initial-version": "0.1.0"
+      "bump-minor-pre-major": false
     },
     "packages/viewer-yfm-page-constructor-extension": {
-      "initial-version": "0.1.0"
+      "bump-minor-pre-major": false
     }
   }
 }

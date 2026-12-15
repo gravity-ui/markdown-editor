@@ -8,8 +8,6 @@ import {keymapPlugin} from './plugin';
 import {fixPastePlugin} from './plugins/fix-paste';
 import {checkboxInputType, checkboxType} from './utils';
 
-import './index.scss';
-
 const checkboxAction = 'addCheckbox';
 
 export {
@@ -20,15 +18,7 @@ export {
     checkboxInputType,
 } from './CheckboxSpecs';
 
-export type CheckboxOptions = Pick<CheckboxSpecsOptions, 'checkboxLabelPlaceholder'> & {
-    /**
-     * Allow multiline label in checkboxes.
-     * Available with @diplodoc/transform v4.68.0 or higher.
-     * @default false
-     */
-    // TODO [MAJOR]: enable by default and remove option
-    multiline?: boolean;
-};
+export type CheckboxOptions = CheckboxSpecsOptions;
 
 export const Checkbox: ExtensionAuto<CheckboxOptions> = (builder, opts) => {
     builder
@@ -36,7 +26,7 @@ export const Checkbox: ExtensionAuto<CheckboxOptions> = (builder, opts) => {
         .addNodeView(CheckboxNode.Input, () => CheckboxInputView.create);
 
     builder
-        .addPlugin(() => keymapPlugin(opts), builder.Priority.High)
+        .addPlugin(keymapPlugin, builder.Priority.High)
         .addPlugin(fixPastePlugin)
         .addAction(checkboxAction, () => addCheckbox())
         .addInputRules(({schema}) => ({

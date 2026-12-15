@@ -37,7 +37,6 @@ for (const [format, extension] of [
             'wysiwyg/index.d.ts',
             'wysiwyg/specs.d.ts',
             'wysiwyg/utils.d.ts',
-            'toolbar/items.d.ts',
         ]) {
             assert.ok(program.getSourceFile(resolve(buildDir, entry)), entry);
         }

@@ -157,13 +157,10 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
             stickyToolbar,
             toolbarVisibility: editor.toolbarVisible && !showPreview,
             tabFocusMode: editor.tabFocusModeEnabled ? editor.tabFocusMode : undefined,
-            disableMark: editor.mobile,
         };
 
         const areSettingsVisible =
             settings === true || (Array.isArray(settings) && settings.length > 0);
-
-        const toolbarDisplay = editor.mobile ? 'scroll' : 'shrink';
 
         return (
             <div
@@ -201,7 +198,6 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
                                 className={b('editor', {mode: editorMode})}
                                 toolbarClassName={b('toolbar')}
                                 stickyToolbar={stickyToolbar}
-                                toolbarDisplay={toolbarDisplay}
                             >
                                 <Settings
                                     {...settingsProps}
@@ -226,7 +222,6 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
                                 className={b('editor', {mode: editorMode})}
                                 toolbarClassName={b('toolbar')}
                                 stickyToolbar={stickyToolbar}
-                                toolbarDisplay={toolbarDisplay}
                             >
                                 <Settings
                                     {...settingsProps}

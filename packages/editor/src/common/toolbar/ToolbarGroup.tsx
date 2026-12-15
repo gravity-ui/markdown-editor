@@ -3,7 +3,6 @@ import {cn} from '../utils/classname';
 import {ToolbarButton} from './ToolbarButton';
 import {ToolbarButtonPopup} from './ToolbarButtonPopup';
 import {ToolbarListButton} from './ToolbarListButton';
-import type {ToolbarOptions} from './options';
 import {type ToolbarBaseProps, ToolbarDataType, type ToolbarGroupData} from './types';
 
 import './ToolbarGroup.scss';
@@ -18,24 +17,18 @@ const itemClasses: Record<ToolbarDataType, string> = {
 
 export type {ToolbarGroupData};
 
-export type ToolbarGroupProps<E> = ToolbarBaseProps<E> &
-    ToolbarOptions & {
-        data: ToolbarGroupData<E>;
-    };
+export type ToolbarGroupProps<E> = ToolbarBaseProps<E> & {
+    data: ToolbarGroupData<E>;
+};
 
-export function ToolbarButtonGroup<E>({
-    className,
-    editor,
-    data,
-    disableTooltip,
-    disablePreview,
-    disableHotkey,
-}: ToolbarGroupProps<E>) {
+export function ToolbarButtonGroup<E>({className, editor, data}: ToolbarGroupProps<E>) {
     return (
         <div className={b(null, [className])}>
             {data.map((item) => {
-                const itemClassName = b(itemClasses[item.type], {id: item.id}, item.className);
-                const buttonProps = {editor, className: itemClassName, disableTooltip};
+                const buttonProps = {
+                    editor,
+                    className: b(itemClasses[item.type], {id: item.id}, item.className),
+                };
 
                 if (item.type === ToolbarDataType.SingleButton) {
                     return <ToolbarButton {...item} {...buttonProps} key={item.id} />;
@@ -52,8 +45,6 @@ export function ToolbarButtonGroup<E>({
                             {...buttonProps}
                             qaMenu="g-md-toolbar-menu"
                             key={item.id}
-                            disablePreview={disablePreview}
-                            disableHotkey={disableHotkey}
                         />
                     );
                 }
@@ -64,9 +55,8 @@ export function ToolbarButtonGroup<E>({
                         <Component
                             {...(item.qa === undefined ? {} : {qa: item.qa})}
                             {...item.props}
+                            {...buttonProps}
                             key={item.id}
-                            editor={editor}
-                            className={itemClassName}
                         />
                     );
                 }

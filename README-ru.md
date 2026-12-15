@@ -52,6 +52,7 @@ function Editor({onSubmit}) {
 ```
 
 Полезные ссылки:
+- [Миграция на v16](docs/migration-to-v16-ru.md) — несовместимые изменения и инструкции по обновлению
 - [Как подключить редактор в Create React App](https://gravity-ui.github.io/markdown-editor/getting-started/create-react-app.html)
 - [Как добавить предварительный просмотр для режима разметки](https://gravity-ui.github.io/markdown-editor/getting-started/preview.html)
 - [Как добавить расширение HTML](https://gravity-ui.github.io/markdown-editor/extensions/html-block.html)

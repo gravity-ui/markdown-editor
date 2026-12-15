@@ -4,10 +4,11 @@ import {pType} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 import {bannerActionsTokenName, bannerImageTokenName} from '@gravity-ui/markdown-plugin-banner';
 
 import {bannerNodeType} from '../../BannerSpecs';
-import {isSpace} from '../../commands';
+import {mayChangeBanner} from '../bannerContentPlugin';
 
 const isBlankLine = (node: Node) =>
-    node.type === pType(node.type.schema) && node.children.every(isSpace);
+    node.type === pType(node.type.schema) &&
+    node.children.every((child) => child.isText && !child.text?.trim());
 
 /**
  * A line of the banner without text and actions without buttons, such as after
@@ -18,7 +19,7 @@ const isBlankLine = (node: Node) =>
 export const bannerLinePlugin = () =>
     new Plugin({
         appendTransaction(transactions, _oldState, state) {
-            if (!transactions.some((tr) => tr.docChanged)) return null;
+            if (!transactions.some(mayChangeBanner)) return null;
             const banner = bannerNodeType(state.schema);
             const lines: {from: number; to: number}[] = [];
             state.doc.descendants((node, pos) => {
@@ -28,7 +29,9 @@ export const bannerLinePlugin = () =>
                 node.forEach((child, offset) => {
                     const from = pos + 1 + offset;
                     const image = centered && child.type.name === bannerImageTokenName;
-                    const empty = child.type.name === bannerActionsTokenName && !child.childCount;
+                    const empty =
+                        child.type.name === bannerActionsTokenName &&
+                        child.children.every((item) => item.isText);
                     if (image || empty || isBlankLine(child)) {
                         extra.push({from, to: from + child.nodeSize});
                     }

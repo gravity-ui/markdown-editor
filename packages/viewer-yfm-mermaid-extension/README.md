@@ -8,7 +8,7 @@ Render Diplodoc Mermaid diagrams in `MarkdownViewer`, with theme switching and z
 pnpm add @gravity-ui/markdown-viewer-yfm-mermaid-extension @gravity-ui/markdown-viewer @gravity-ui/uikit @diplodoc/mermaid-extension
 ```
 
-Requires React 18 or 19, MarkdownViewer `^0.1.0`, UIKit `^8.4.0`, and Diplodoc
+Requires React 18 or 19, MarkdownViewer `^1.0.0`, UIKit `^8.4.0`, and Diplodoc
 Mermaid extension `^3.0.0`. Your bundler must support dynamic JavaScript imports
 and handle CSS imports during both client and server builds.
 

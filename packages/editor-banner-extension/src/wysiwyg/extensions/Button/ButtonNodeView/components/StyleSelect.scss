@@ -1,3 +1,5 @@
+@use '../../../../variables';
+
 .g-md-button-style {
     $field-height: 36px;
     $row-height: 28px;
@@ -124,7 +126,7 @@
         min-height: 0;
         padding: 0;
 
-        border-radius: var(--g-border-radius-xs);
+        border-radius: variables.$swatch-radius;
     }
 
     &__swatch_size_m {
@@ -136,6 +138,12 @@
     &__swatch_size_l {
         width: $swatch-size-l;
         height: $swatch-size-l;
+    }
+
+    &__preview-popup {
+        --g-popup-background-color: var(--g-color-base-float-heavy);
+
+        box-shadow: var(--g-tooltip-box-shadow, 0 1px 5px var(--g-color-sfx-shadow));
     }
 
     // The uikit popup gives its radius to its direct child, so the preview is nested.
@@ -151,7 +159,6 @@
         width: $preview-width;
         height: $preview-height;
 
-        border-radius: var(--g-border-radius-xs);
-        background-color: var(--g-color-base-generic);
+        background-color: var(--g-color-base-float);
     }
 }

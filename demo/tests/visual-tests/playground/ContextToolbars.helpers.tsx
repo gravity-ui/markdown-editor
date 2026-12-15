@@ -5,25 +5,24 @@ import {
     full,
 } from '@gravity-ui/markdown-editor/toolbars';
 
-import {
-    legacyBoldItem,
-    legacyBulletListItem,
-    legacyHeading1Item,
-    legacyItalicItem,
-    legacyQuoteItem,
-    legacyStrikethroughItem,
-    legacyTextItem,
-} from '../utils/legacyToolbarItems';
-
 import {Playground} from './Playground.helpers';
 
-// The extension options apply only while the preset omits the contextual orders
 const {
     [Toolbar.wysiwygSelection]: _selection,
     [Toolbar.wysiwygSlash]: _slash,
     ...mainOrders
 } = full.orders;
-const mainOnlyPreset: ToolbarsPreset = {items: full.items, orders: mainOrders};
+const selectionPreset: ToolbarsPreset = {
+    items: full.items,
+    orders: {...mainOrders, [Toolbar.wysiwygSelection]: [[Action.italic, Action.bold]]},
+};
+const slashPreset: ToolbarsPreset = {
+    items: full.items,
+    orders: {
+        ...mainOrders,
+        [Toolbar.wysiwygSlash]: [[Action.heading1, Action.bulletList, Action.quote]],
+    },
+};
 
 const toolbarsPreset: ToolbarsPreset = {
     items: full.items,
@@ -38,41 +37,12 @@ const toolbarsPreset: ToolbarsPreset = {
     },
 };
 
-const deprecatedOptions = {
-    extensionOptions: {
-        selectionContext: {config: [[legacyStrikethroughItem]]},
-        commandMenu: {actions: [legacyTextItem]},
-    },
-};
-
 export function SelectionToolbarPlayground() {
-    return (
-        <Playground
-            initial="Select this text"
-            toolbarsPreset={mainOnlyPreset}
-            wysiwygConfig={{
-                extensionOptions: {
-                    selectionContext: {config: [[legacyItalicItem, legacyBoldItem]]},
-                },
-            }}
-        />
-    );
+    return <Playground initial="Select this text" toolbarsPreset={selectionPreset} />;
 }
 
 export function CommandMenuPlayground() {
-    return (
-        <Playground
-            initial=""
-            toolbarsPreset={mainOnlyPreset}
-            wysiwygConfig={{
-                extensionOptions: {
-                    commandMenu: {
-                        actions: [legacyHeading1Item, legacyBulletListItem, legacyQuoteItem],
-                    },
-                },
-            }}
-        />
-    );
+    return <Playground initial="" toolbarsPreset={slashPreset} />;
 }
 
 export function PresetSelectionToolbarPlayground() {
@@ -81,20 +51,4 @@ export function PresetSelectionToolbarPlayground() {
 
 export function PresetCommandMenuPlayground() {
     return <Playground initial="" toolbarsPreset={toolbarsPreset} />;
-}
-
-export function PresetOverOptionsSelectionToolbarPlayground() {
-    return (
-        <Playground
-            initial="Select this text"
-            toolbarsPreset={toolbarsPreset}
-            wysiwygConfig={deprecatedOptions}
-        />
-    );
-}
-
-export function PresetOverOptionsCommandMenuPlayground() {
-    return (
-        <Playground initial="" toolbarsPreset={toolbarsPreset} wysiwygConfig={deprecatedOptions} />
-    );
 }

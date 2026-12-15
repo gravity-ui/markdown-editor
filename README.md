@@ -51,6 +51,7 @@ function Editor({onSubmit}) {
 }
 ```
 Read more:
+- [Migration to v16](docs/migration-to-v16.md) — breaking changes and how to update your application
 - [How to connect the editor in the Create React App](https://gravity-ui.github.io/markdown-editor/getting-started/create-react-app.html)
 - [How to add preview for markup mode](https://gravity-ui.github.io/markdown-editor/getting-started/preview.html)
 - [How to add HTML extension](https://gravity-ui.github.io/markdown-editor/extensions/html-block.html)
