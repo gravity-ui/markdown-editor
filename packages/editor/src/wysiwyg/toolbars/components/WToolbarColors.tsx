@@ -1,10 +1,9 @@
 import {useEffect, useState} from 'react';
 
 import isEqual from 'es-toolkit/compat/isEqual';
-import {useLatest} from 'react-use';
 
 import type {ActionStorage} from '#core';
-import {useToolbarContext} from 'src/common/toolbar/context';
+import {useToolbarSubscribe} from 'src/common/toolbar/hooks';
 import {ToolbarColors, type ToolbarColorsProps} from 'src/common/toolbars/components/ToolbarColors';
 import type {WToolbarBaseProps} from 'src/wysiwyg/toolbars/types';
 
@@ -14,11 +13,9 @@ export const WToolbarColors: React.FC<WToolbarColorsProps> = ({
     disablePortal,
     className,
     editor,
-    focus,
-    onClick,
 }) => {
-    const {active, enabled, currentColor} = useColorsState(editor);
     const action = editor.actions.colorify;
+    const {active, enabled, currentColor} = useColorsState(action);
 
     return (
         <ToolbarColors
@@ -30,8 +27,6 @@ export const WToolbarColors: React.FC<WToolbarColorsProps> = ({
             }}
             disablePortal={disablePortal}
             className={className}
-            focus={focus}
-            onClick={onClick}
             withDefault
         />
     );
@@ -43,21 +38,15 @@ type ColorsState = {
     currentColor: string | null | undefined;
 };
 
-function useColorsState(editor: ActionStorage): ColorsState {
-    const action = editor.actions.colorify;
-
-    const context = useToolbarContext();
-
+function useColorsState(action: ActionStorage['actions']['colorify']): ColorsState {
+    const subscribe = useToolbarSubscribe();
     const [state, setState] = useState<ColorsState>({
         active: false,
         enabled: true,
         currentColor: '',
     });
-    const stateRef = useLatest(state);
 
     useEffect(() => {
-        if (!context) return undefined;
-
         const onUpdate = () => {
             const newState = {
                 active: action.isActive(),
@@ -65,19 +54,12 @@ function useColorsState(editor: ActionStorage): ColorsState {
                 currentColor: action.meta(),
             };
 
-            if (!isEqual(stateRef.current, newState)) {
-                setState(newState);
-            }
+            setState((currentState) => (isEqual(currentState, newState) ? currentState : newState));
         };
 
         onUpdate();
-
-        context.eventBus.on('update', onUpdate);
-
-        return () => {
-            context.eventBus.off('update', onUpdate);
-        };
-    }, [action, context, stateRef]);
+        return subscribe(onUpdate);
+    }, [action, subscribe]);
 
     return state;
 }

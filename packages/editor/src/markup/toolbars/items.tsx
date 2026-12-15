@@ -1,4 +1,3 @@
-import type {ToolbarDataType} from 'src/common/toolbar/types';
 import type {ToolbarItemMarkup} from 'src/common/toolbars/types';
 import {
     insertHRule,
@@ -133,14 +132,14 @@ export const codeItemMarkup: ToolbarItemMarkup = {
     isEnable: enable,
 };
 
-export const imageItemMarkup: ToolbarItemMarkup<typeof ToolbarDataType.ButtonPopup> = {
+export const imageItemMarkup: ToolbarItemMarkup<'ButtonPopup'> = {
     exec: noop,
     isActive: inactive,
     isEnable: enable,
     renderPopup: (props) => <MToolbarImagePopup {...props} />,
 };
 
-export const fileItemMarkup: ToolbarItemMarkup<typeof ToolbarDataType.ButtonPopup> = {
+export const fileItemMarkup: ToolbarItemMarkup<'ButtonPopup'> = {
     exec: noop,
     isActive: inactive,
     isEnable: enable,
@@ -237,8 +236,7 @@ export const paragraphItemMarkup: ToolbarItemMarkup = {
     isEnable: enable,
 };
 
-export const colorifyItemMarkup: ToolbarItemMarkup<typeof ToolbarDataType.ReactComponent> = {
+export const colorifyItemMarkup: ToolbarItemMarkup<'ReactComponent'> = {
     component: MToolbarColors,
-    noRerenderOnUpdate: true, // static state in markup mode
     width: 42,
 };

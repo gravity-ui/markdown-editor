@@ -1,4 +1,4 @@
-import {describe, expect, it} from 'vitest';
+import {beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {ToolbarDataType} from 'src/common/toolbar/types';
 import {ActionName, ToolbarName} from 'src/common/toolbars/constants';
@@ -66,6 +66,49 @@ describe('Toolbar configuration priority', () => {
             markupHiddenActionsConfig: [],
             wysiwygHiddenActionsConfig: [],
         });
+    });
+});
+
+describe('Unknown toolbar item types', () => {
+    const items = {
+        ...full.items,
+        legacy: {view: {type: 'list-b' as ToolbarDataType}},
+        custom: {view: {type: 'constructor' as ToolbarDataType}},
+    };
+
+    beforeEach(() => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        return () => warn.mockRestore();
+    });
+
+    it('should warn and skip unknown items in the main toolbar and hidden menu', () => {
+        const orders = {
+            [ToolbarName.markupMain]: [[A.bold], ['custom'], [A.italic]],
+            [ToolbarName.wysiwygHidden]: [[{id: 'legacy', items: [A.bold]}, A.italic]],
+        };
+        const config = getToolbarsConfigs({preset: 'full', toolbarsPreset: {items, orders}});
+
+        expect(config.markupToolbarConfig).toMatchObject([[{id: A.bold}], [{id: A.italic}]]);
+        expect(config.wysiwygHiddenActionsConfig).toMatchObject([{id: A.italic}]);
+        expect(console.warn).toHaveBeenCalledWith(
+            'Toolbar item "custom" has unknown type "constructor".',
+        );
+        expect(console.warn).toHaveBeenCalledWith(
+            'Toolbar item "legacy" has unknown type "list-b".',
+        );
+    });
+
+    it('should keep valid actions in a list and skip lists with no valid actions', () => {
+        const orders = {
+            [ToolbarName.wysiwygSelection]: [
+                [{id: 'heading', items: ['custom', A.heading1]}],
+                [{id: 'heading', items: ['custom']}],
+            ],
+        };
+
+        expect(createSelectionToolbarConfig({items, orders})).toMatchObject([
+            [{id: 'heading', data: [{id: A.heading1}]}],
+        ]);
     });
 });
 

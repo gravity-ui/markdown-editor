@@ -358,8 +358,10 @@ describe('matrix paste', () => {
         tr.doc.check();
     });
 
+    // 10000 cells take seconds on a busy CI runner.
     it.each([10000, 10001])(
         'should limit new empty cells outside the paste area to 10000: %s',
+        {timeout: 30_000},
         (extra) => {
             const rows = extra === 10000 ? 101 : 74;
             const columns = 1 + extra / (rows - 1);

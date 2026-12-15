@@ -6,7 +6,12 @@ import type {TabFocusModeState} from 'src/common/utils/tab-focus-mode';
 import type {FileUploadHandler} from 'src/common/utils/upload';
 import {i18n as i18nPlaceholder} from 'src/i18n/placeholder';
 import type {ExtensionAuto} from 'src/wysiwyg/core';
-import {BehaviorPreset, type BehaviorPresetOptions} from 'src/wysiwyg/extensions/behavior';
+import {
+    BehaviorPreset,
+    type BehaviorPresetOptions,
+    type CommandMenuOptions,
+    type SelectionContextOptions,
+} from 'src/wysiwyg/extensions/behavior';
 import {
     EditorModeKeymap,
     type EditorModeKeymapOptions,
@@ -26,7 +31,11 @@ import {createSelectionToolbarConfig, createSlashToolbarConfig} from './toolbars
 
 const DEFAULT_IGNORED_KEYS = ['Tab', 'Shift-Tab'] as const;
 
-export type ExtensionsOptions = BehaviorPresetOptions & FullPresetOptions;
+export type ExtensionsOptions = Omit<BehaviorPresetOptions, 'commandMenu' | 'selectionContext'> &
+    FullPresetOptions & {
+        commandMenu?: Omit<CommandMenuOptions, 'actions'>;
+        selectionContext?: Omit<SelectionContextOptions, 'config'>;
+    };
 
 export type BundlePresetOptions = ExtensionsOptions &
     EditorModeKeymapOptions & {
@@ -84,8 +93,8 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
               }
             : undefined,
         clipboard: {pasteFileHandler: opts.fileUploadHandler, ...opts.clipboard},
-        selectionContext: {config: createSelectionToolbarConfig('zero'), ...opts.selectionContext},
-        commandMenu: {actions: createSlashToolbarConfig('zero'), ...opts.commandMenu},
+        selectionContext: {...opts.selectionContext, config: createSelectionToolbarConfig('zero')},
+        commandMenu: {...opts.commandMenu, actions: createSlashToolbarConfig('zero')},
         history: {undoKey: f.toPM(A.Undo), redoKey: f.toPM(A.Redo), ...opts.history},
         baseSchema: {
             paragraphKey: f.toPM(A.Text),
@@ -114,10 +123,10 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
     const commonMarkOptions: BehaviorPresetOptions & CommonMarkPresetOptions = {
         ...zeroOptions,
         selectionContext: {
-            config: createSelectionToolbarConfig('commonmark'),
             ...opts.selectionContext,
+            config: createSelectionToolbarConfig('commonmark'),
         },
-        commandMenu: {actions: createSlashToolbarConfig('commonmark'), ...opts.commandMenu},
+        commandMenu: {...opts.commandMenu, actions: createSlashToolbarConfig('commonmark')},
         breaks: {
             preferredBreak: (opts.mdBreaks ? 'soft' : 'hard') as 'soft' | 'hard',
             ...opts.breaks,
@@ -144,16 +153,16 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
     const defaultOptions: BehaviorPresetOptions & DefaultPresetOptions = {
         ...commonMarkOptions,
         selectionContext: {
-            config: createSelectionToolbarConfig('default'),
             ...opts.selectionContext,
+            config: createSelectionToolbarConfig('default'),
         },
-        commandMenu: {actions: createSlashToolbarConfig('default'), ...opts.commandMenu},
+        commandMenu: {...opts.commandMenu, actions: createSlashToolbarConfig('default')},
         strike: {strikeKey: f.toPM(A.Strike), ...opts.strike},
     };
     const yfmOptions: BehaviorPresetOptions & YfmPresetOptions = {
         ...defaultOptions,
-        selectionContext: {config: createSelectionToolbarConfig('yfm'), ...opts.selectionContext},
-        commandMenu: {actions: createSlashToolbarConfig('yfm'), ...opts.commandMenu},
+        selectionContext: {...opts.selectionContext, config: createSelectionToolbarConfig('yfm')},
+        commandMenu: {...opts.commandMenu, actions: createSlashToolbarConfig('yfm')},
         underline: {underlineKey: f.toPM(A.Underline), ...opts.underline},
         imgSize: {
             imageUploadHandler: opts.fileUploadHandler,
@@ -204,8 +213,8 @@ export const BundlePreset: ExtensionAuto<BundlePresetOptions> = (builder, opts) 
     };
     const fullOptions: BehaviorPresetOptions & FullPresetOptions = {
         ...yfmOptions,
-        selectionContext: {config: createSelectionToolbarConfig('full'), ...opts.selectionContext},
-        commandMenu: {actions: createSlashToolbarConfig('full'), ...opts.commandMenu},
+        selectionContext: {...opts.selectionContext, config: createSelectionToolbarConfig('full')},
+        commandMenu: {...opts.commandMenu, actions: createSlashToolbarConfig('full')},
         emoji: {defs: emojiDefs, ...opts.emoji},
     };
 

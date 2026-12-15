@@ -51,6 +51,7 @@ function Editor({onSubmit}) {
 }
 ```
 Read more:
+- [Migration to v16](docs/migration-to-v16.md) — breaking changes and how to update your application
 - [How to connect the editor in the Create React App](https://gravity-ui.github.io/markdown-editor/getting-started/create-react-app.html)
 - [How to add preview for markup mode](https://gravity-ui.github.io/markdown-editor/getting-started/preview.html)
 - [How to add HTML extension](https://gravity-ui.github.io/markdown-editor/extensions/html-block.html)
@@ -70,12 +71,12 @@ Read more:
 
 ### i18n
 
-Editor commands and plugins use the application language configured in UIKit.
+Editor commands and plugins use the application language configured in UIKit. Toolbar labels and slash menu search share this language. Let the UIKit provider inherit `lang` and `fallbackLang`, or pass the same values to the provider and to `configure`.
 
 ```ts
 import {configure} from '@gravity-ui/uikit';
 
-configure({lang: 'ru'});
+configure({lang: 'ru', fallbackLang: 'en'});
 ```
 
 Use the editor namespace when registering an extension dictionary.

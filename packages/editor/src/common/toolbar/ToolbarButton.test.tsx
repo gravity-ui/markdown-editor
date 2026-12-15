@@ -7,23 +7,31 @@ import {i18n} from 'src/i18n/menubar';
 
 import {ToolbarButtonView} from './ToolbarButton';
 
-it('should update a custom toolbar label when the application language changes', () => {
+it('should update a custom label and its open tooltip when only the fallback language changes', async () => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-    const {lang} = getConfig();
-    const container = document.createElement('div');
+    const {lang, fallbackLang} = getConfig();
+    const container = document.body.appendChild(document.createElement('div'));
     const root = createRoot(container);
     onTestFinished(() => {
         act(() => root.unmount());
-        configure({lang});
+        container.remove();
+        vi.useRealTimers();
+        configure({lang, fallbackLang});
         vi.unstubAllGlobals();
     });
 
-    configure({lang: 'en'});
-    const title = Object.assign(() => i18n('bold'), {renderLabel: () => null});
+    configure({lang: 'de', fallbackLang: 'en'});
+    vi.useFakeTimers();
     act(() =>
         root.render(
             <ThemeProvider>
-                <ToolbarButtonView title={title} enabled active={false} onClick={() => {}}>
+                <ToolbarButtonView
+                    title={() => i18n('bold')}
+                    hint={() => i18n('italic')}
+                    enabled
+                    active={false}
+                    onClick={() => {}}
+                >
                     B
                 </ToolbarButtonView>
             </ThemeProvider>,
@@ -32,6 +40,14 @@ it('should update a custom toolbar label when the application language changes',
     const button = container.querySelector('button');
     expect(button?.getAttribute('aria-label')).toBe('Bold');
 
-    act(() => configure({lang: 'ru'}));
+    await act(async () => {
+        button?.dispatchEvent(new MouseEvent('mouseenter'));
+        await vi.runAllTimersAsync();
+    });
+    const hint = document.querySelector('.g-action-tooltip__description');
+    expect(hint?.textContent).toBe('Italic');
+
+    act(() => configure({fallbackLang: 'ru'}));
     expect(button?.getAttribute('aria-label')).toBe('Жирный');
+    expect(hint?.textContent).toBe('Курсив');
 });

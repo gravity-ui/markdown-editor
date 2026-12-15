@@ -1,9 +1,11 @@
 import {Fragment} from 'react';
 
+import {useMobile} from '@gravity-ui/uikit';
+
 import {cn} from '../utils/classname';
 
 import {ToolbarButtonGroup} from './ToolbarGroup';
-import {ToolbarWrapToContext} from './ToolbarRerender';
+import {ToolbarProvider, type ToolbarProviderProps} from './context';
 import type {ToolbarBaseProps, ToolbarData} from './types';
 
 import './Toolbar.scss';
@@ -12,49 +14,32 @@ const b = cn('toolbar');
 
 export type {ToolbarData};
 
-export type ToolbarProps<E> = ToolbarBaseProps<E> & {
+type ToolbarContentProps<E> = ToolbarBaseProps<E> & {
     data: ToolbarData<E>;
 };
 
-/**
- The component is not memoized. To optimize number of rerenders,
- memoize component yourself and wrap it in a toolbar context (use ToolbarProvider component).
- */
-export function Toolbar<E>({
-    editor,
-    data,
-    className,
-    focus,
-    onClick,
-    display,
-    qa,
-    disableHotkey,
-    disablePreview,
-    disableTooltip,
-}: ToolbarProps<E>) {
-    return (
-        <ToolbarWrapToContext editor={editor}>
-            <div className={b({display}, [className])} data-qa={qa}>
-                {data.map<React.ReactNode>((group, index) => {
-                    const isLastGroup = index === data.length - 1;
+export type ToolbarProps<E> = ToolbarContentProps<E> & ToolbarProviderProps<E>;
 
-                    return (
-                        <Fragment key={index}>
-                            <ToolbarButtonGroup
-                                data={group}
-                                editor={editor}
-                                focus={focus}
-                                onClick={onClick}
-                                className={b('group')}
-                                disableHotkey={disableHotkey}
-                                disablePreview={disablePreview}
-                                disableTooltip={disableTooltip}
-                            />
-                            {isLastGroup || <div className={b('group-separator')} />}
-                        </Fragment>
-                    );
-                })}
-            </div>
-        </ToolbarWrapToContext>
+/** Memoize this component to reduce parent-driven renders. */
+export function Toolbar<E>({events, focus, onAction, ...props}: ToolbarProps<E>) {
+    const mobile = useMobile();
+    return (
+        <ToolbarProvider editor={props.editor} events={events} focus={focus} onAction={onAction}>
+            <ToolbarContent {...props} display={mobile ? 'scroll' : undefined} />
+        </ToolbarProvider>
+    );
+}
+
+export function ToolbarContent<E>(props: ToolbarContentProps<E> & {display?: 'scroll' | 'shrink'}) {
+    const {editor, data, className, qa, display} = props;
+    return (
+        <div className={b({display}, [className])} data-qa={qa}>
+            {data.map((group, index) => (
+                <Fragment key={index}>
+                    {index > 0 && <div className={b('group-separator')} />}
+                    <ToolbarButtonGroup data={group} editor={editor} className={b('group')} />
+                </Fragment>
+            ))}
+        </div>
     );
 }

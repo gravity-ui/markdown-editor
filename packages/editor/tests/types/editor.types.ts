@@ -1,8 +1,23 @@
 import type {ComponentProps, DependencyList, Ref} from 'react';
 
 import type * as Public from '../../src';
-import type {ToolbarItem, ToolbarItemView} from '../../src/bundle/toolbars';
-import type {ToolbarDataType, ToolbarIconData} from '../../src/common/toolbar';
+import type {
+    ToolbarItem,
+    ToolbarItemMarkup,
+    ToolbarItemView,
+    ToolbarItemWysiwyg,
+} from '../../src/bundle/toolbars';
+import type {
+    FlexToolbarProps,
+    ToolbarBaseProps,
+    ToolbarDataType,
+    ToolbarIconData,
+    ToolbarProps,
+} from '../../src/common/toolbar';
+import type {MToolbarColors} from '../../src/markup/toolbars/components/MToolbarColors';
+import type {MToolbarFilePopup} from '../../src/markup/toolbars/components/MToolbarFilePopup';
+import type {CommandMenuOptions, SelectionContextOptions} from '../../src/wysiwyg/extensions';
+import type {WToolbarTextSelect} from '../../src/wysiwyg/toolbars/components/WToolbarTextSelect';
 
 export function shouldKeepHookArguments(useEditor: typeof Public.useMarkdownEditor) {
     const hook: (
@@ -85,6 +100,39 @@ export function shouldPassTheEditorMobileModeToExtensions() {
     return config;
 }
 
+export function shouldKeepOnlyContextualToolbarBehaviorOptions() {
+    const config: Public.MarkdownEditorWysiwygConfig = {
+        extensionOptions: {
+            commandMenu: {nodesIgnoreList: ['paragraph']},
+            selectionContext: {placement: 'top', flip: true},
+        },
+        extensions: (_builder, options) => {
+            // @ts-expect-error The view configures slash commands.
+            const actions = options.commandMenu?.actions;
+            // @ts-expect-error The view configures the selection toolbar.
+            const selection = options.selectionContext?.config;
+            return {actions, selection};
+        },
+    };
+    const invalid: Public.MarkdownEditorWysiwygConfig = {
+        extensionOptions: {
+            // @ts-expect-error Use wysiwygSlash on the view.
+            commandMenu: {actions: []},
+            // @ts-expect-error Use wysiwygSelection on the view.
+            selectionContext: {config: []},
+        },
+    };
+    return {config, invalid};
+}
+
+export function shouldKeepStandaloneContextualToolbarOptions() {
+    const commandMenu: CommandMenuOptions = {actions: []};
+    const selectionContext: SelectionContextOptions = {config: []};
+    // @ts-expect-error Standalone command menus still require actions.
+    const invalid: CommandMenuOptions = {};
+    return {commandMenu, selectionContext, invalid};
+}
+
 export function shouldConfigureTableCellSelection() {
     const config: Public.MarkdownEditorWysiwygConfig = {tableCellSelection: true};
     const invalid: Public.MarkdownEditorWysiwygConfig = {
@@ -145,11 +193,13 @@ export function shouldKeepEventPayloads(editor: Public.MarkdownEditorInstance) {
     editor.on('change-toolbar-visibility', ({visible}): boolean => visible);
     editor.on('change-split-mode-enabled', ({splitModeEnabled}): boolean => splitModeEnabled);
     editor.on('change-preview-visible', ({visible}): boolean => visible);
-    editor.on('toolbar-action', ({editorMode, id, attrs: _attrs}) => {
+    editor.on('toolbar-action', ({editorMode, id, attrs}) => {
         const mode: 'markup' | 'wysiwyg' = editorMode;
         const action: string = id;
-        const custom: typeof _attrs = {custom: {value: 1}};
-        return {mode, action, custom};
+        const custom: typeof attrs = {custom: {value: 1}};
+        // @ts-expect-error Check the attribute type before using it as a string.
+        const color: string | undefined = attrs?.color;
+        return {mode, action, custom, color};
     });
     // @ts-expect-error Change events carry null.
     editor.on('change', (_value: string) => {});
@@ -267,7 +317,7 @@ export function shouldRejectLegacyToolbarConfigs(
 
 export function shouldDefaultToolbarItemsToSingleButtons(icon: ToolbarIconData) {
     const item: ToolbarItem = {view: {icon, title: 'Save'}};
-    const button: ToolbarItem<typeof ToolbarDataType.SingleButton> = item;
+    const button: ToolbarItem<'SingleButton'> = item;
     return button;
 }
 
@@ -295,4 +345,41 @@ export function shouldLimitToolbarThemesToSupportedButtons(
         orders: {},
     };
     return preset;
+}
+
+export function shouldRejectToolbarControlsFromAnotherMode(
+    colors: typeof MToolbarColors,
+    file: typeof MToolbarFilePopup,
+    text: typeof WToolbarTextSelect,
+) {
+    // @ts-expect-error Markup controls need a CodeEditor.
+    const wysiwyg: ToolbarItemWysiwyg<'ReactComponent'>['component'] = colors;
+    // @ts-expect-error Markup popups need a CodeEditor.
+    const popup: ToolbarItemWysiwyg<'ButtonPopup'>['renderPopup'] = file;
+    // @ts-expect-error WYSIWYG controls need an ActionStorage.
+    const markup: ToolbarItemMarkup<'ReactComponent'>['component'] = text;
+    return {wysiwyg, popup, markup};
+}
+
+export function shouldConfigureToolbarActionsAtTheRoot<E>(
+    props: ToolbarProps<E>,
+    control: ToolbarBaseProps<E>,
+    key: keyof ToolbarBaseProps<E>,
+) {
+    const focus: () => void = props.focus;
+    const editor: E = control.editor;
+    const controlKey: 'editor' | 'className' | 'qa' = key;
+    props.onAction?.('colorify', {color: 'red'});
+
+    // @ts-expect-error The toolbar callback is onAction.
+    const onClick = props.onClick;
+    return {editor, focus, onClick, controlKey};
+}
+
+type ModeProp = 'mobile' | 'display' | 'disableTooltip' | 'disablePreview' | 'disableHotkey';
+
+export function shouldRejectToolbarModeProps(
+    key: Extract<keyof ToolbarProps<unknown> | keyof FlexToolbarProps<unknown>, ModeProp>,
+): never {
+    return key;
 }

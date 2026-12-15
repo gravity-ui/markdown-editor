@@ -1,6 +1,6 @@
 {
   "name": "@gravity-ui/markdown-editor",
-  "version": "15.53.0",
+  "version": "16.0.0",
   "description": "Markdown wysiwyg and markup editor",
   "license": "MIT",
   "repository": {
@@ -363,7 +363,7 @@
     "@diplodoc/tabs-extension": "^4.0.0",
     "@diplodoc/transform": "^5.0.1",
     "@gravity-ui/components": "^5.1.0",
-    "@gravity-ui/uikit": "^8.3.0",
+    "@gravity-ui/uikit": "^8.4.0",
     "@hello-pangea/dnd": "^18.0.1",
     "@tanstack/react-virtual": "^3.13.12",
     "highlight.js": "^11.8.0",

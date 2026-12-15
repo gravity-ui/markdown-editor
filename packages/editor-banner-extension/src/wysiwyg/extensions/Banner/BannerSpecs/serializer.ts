@@ -51,10 +51,11 @@ export const BannerSerializerSpecs: ExtensionAuto = (builder) => {
     });
 
     builder.addNodeSerializerSpec(bannerActionsTokenName, () => (state, node) => {
-        if (!node.childCount) return;
+        const buttons = node.children.filter((child) => !child.isText);
+        if (!buttons.length) return;
         state.write(':::banner-actions');
         state.ensureNewLine();
-        node.forEach((button, _offset, index) => {
+        buttons.forEach((button, index) => {
             if (index) state.write(' ');
             state.render(button, node, index);
         });

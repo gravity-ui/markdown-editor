@@ -1,6 +1,7 @@
 import {useMemo} from 'react';
 
 import {Ellipsis} from '@gravity-ui/icons';
+import {useMobile} from '@gravity-ui/uikit';
 import {useMeasure} from 'react-use';
 
 import type {Logger} from 'src/common/logger';
@@ -9,8 +10,9 @@ import {useLogger} from 'src/common/react-utils/logger-context';
 import {useRenderTime} from '../react-utils/hooks';
 import {cn} from '../utils/classname';
 
-import {Toolbar, type ToolbarProps} from './Toolbar';
+import {ToolbarContent, type ToolbarProps} from './Toolbar';
 import {ToolbarListButton} from './ToolbarListButton';
+import {ToolbarProvider} from './context';
 import {shrinkToolbarData} from './flexible';
 import {ToolbarDataType, type ToolbarItemData} from './types';
 
@@ -26,6 +28,7 @@ export type FlexToolbarProps<E> = ToolbarProps<E> & {
 };
 
 export function FlexToolbar<E>(props: FlexToolbarProps<E>) {
+    const {editor, events, focus, onAction, data, className, hiddenActions, dotsTitle, qa} = props;
     const logger = useLogger(props.logger);
     useRenderTime((time) => {
         logger?.metrics({
@@ -35,71 +38,60 @@ export function FlexToolbar<E>(props: FlexToolbarProps<E>) {
         });
     });
 
-    const {
-        data,
-        className,
-        hiddenActions,
-        disableTooltip,
-        disablePreview,
-        disableHotkey,
-        display = 'shrink',
-    } = props;
-
+    const mobile = useMobile();
     const [ref, {width}] = useMeasure<HTMLDivElement>();
-    const {data: items, dots} = useMemo(() => {
-        const toolbarButtonIds = data.reduce((a: string[], toolbarGroup) => {
-            return [
-                ...a,
-                ...toolbarGroup
-                    .map((toolbarButton) => {
-                        if (toolbarButton.type === ToolbarDataType.ListButton) {
-                            return toolbarButton.data.map((v) => v.id);
-                        }
-                        return toolbarButton.id;
-                    })
-                    .flat(),
-            ];
-        }, []);
+    const filteredHiddenActions = useMemo(() => {
+        if (!hiddenActions?.length) return undefined;
 
-        // Finding only actions tha are not present in the main toolbar config
-        const filteredHiddenAction = hiddenActions?.filter((a) => !toolbarButtonIds.includes(a.id));
+        const toolbarActionIds = new Set(
+            data.flatMap((group) =>
+                group.flatMap((item) =>
+                    item.type === ToolbarDataType.ListButton
+                        ? item.data.map(({id}) => id)
+                        : item.id,
+                ),
+            ),
+        );
+        return hiddenActions.filter(({id}) => !toolbarActionIds.has(id));
+    }, [data, hiddenActions]);
 
-        if (display === 'scroll') {
-            return {
-                data,
-                dots: filteredHiddenAction?.length ? filteredHiddenAction : undefined,
-            };
-        }
-
-        return shrinkToolbarData({
-            data,
-            availableWidth: width,
-            hiddenActions: filteredHiddenAction,
-        });
-    }, [data, display, hiddenActions, width]);
+    const {data: items, dots} = useMemo(
+        () =>
+            mobile
+                ? {data, dots: filteredHiddenActions}
+                : shrinkToolbarData({
+                      data,
+                      availableWidth: width,
+                      hiddenActions: filteredHiddenActions,
+                  }),
+        [data, filteredHiddenActions, mobile, width],
+    );
 
     return (
-        <div ref={ref} className={b(null, [className])}>
-            <div className={b('container')}>
-                <Toolbar {...props} data={items} className={b('bar')} />
-                {dots?.length && (
-                    <ToolbarListButton
-                        qa="g-md-toolbar-more-action"
-                        qaMenu="g-md-toolbar-additional"
-                        data={dots}
-                        icon={{data: Ellipsis}}
-                        title={props.dotsTitle}
-                        editor={props.editor}
-                        focus={props.focus}
-                        onClick={props.onClick}
-                        className={b('dots')}
-                        alwaysActive={true}
-                        disableTooltip={disableTooltip}
-                        disableHotkey={disablePreview}
-                        disablePreview={disableHotkey}
+        <ToolbarProvider editor={editor} events={events} focus={focus} onAction={onAction}>
+            <div ref={ref} className={b(null, [className])}>
+                <div className={b('container')}>
+                    <ToolbarContent
+                        qa={qa}
+                        data={items}
+                        editor={editor}
+                        className={b('bar')}
+                        display={mobile ? 'scroll' : 'shrink'}
                     />
-                )}
+                    {dots && dots.length > 0 && (
+                        <ToolbarListButton
+                            qa="g-md-toolbar-more-action"
+                            qaMenu="g-md-toolbar-additional"
+                            data={dots}
+                            icon={{data: Ellipsis}}
+                            title={dotsTitle}
+                            editor={editor}
+                            className={b('dots')}
+                            alwaysActive
+                        />
+                    )}
+                </div>
             </div>
-        </div>
+        </ToolbarProvider>
     );
 }

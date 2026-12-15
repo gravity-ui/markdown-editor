@@ -11,10 +11,11 @@ import {
     configure,
 } from '@gravity-ui/uikit';
 import {addLanguageKeysets} from '@gravity-ui/uikit/i18n';
+import {TextSelection} from 'prosemirror-state';
 import {type Root, createRoot} from 'react-dom/client';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {act} from 'react-dom/test-utils';
-import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
+import {afterEach, assert, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {MarkdownEditorError} from 'src/common';
 import {Logger} from 'src/common/logger';
@@ -157,6 +158,54 @@ describe('MarkdownEditorView', () => {
         });
     });
 
+    it('should update the toolbar and open settings when mobile mode changes', async () => {
+        document.body.appendChild(container);
+        const props: HarnessProps = {options: {initial: {mode: 'markup'}}, view: {settings: true}};
+        renderEditor(props);
+        const toolbar = container.querySelector('.g-md-toolbar');
+        const first = testEditor;
+        const settings = container.querySelector<HTMLButtonElement>(
+            '[data-qa="g-md-settings-button"]',
+        );
+        await act(async () => settings?.click());
+        const menu = document.querySelector('[data-qa="g-md-settings-content"]');
+        assert(toolbar && menu);
+        const help = () => menu.querySelector('.g-md-settings-content__mode-help');
+        expect(help()).not.toBeNull();
+        expect(toolbar.className).toContain('g-md-toolbar_display_shrink');
+
+        renderEditor({...props, mobile: true});
+        expect(testEditor).toBe(first);
+        expect(menu.isConnected).toBe(true);
+        expect(help()).toBeNull();
+        expect(toolbar.className).toContain('g-md-toolbar_display_scroll');
+
+        renderEditor(props);
+        expect(help()).not.toBeNull();
+        expect(toolbar.className).toContain('g-md-toolbar_display_shrink');
+    });
+
+    it('should hide only the preview tooltip on mobile when the toolbar is hidden', async () => {
+        document.body.appendChild(container);
+        const options: MarkdownEditorOptions = {
+            initial: {mode: 'markup', toolbarVisible: false},
+            markupConfig: {renderPreview: () => null},
+        };
+        renderEditor({options});
+        const button = container.querySelector<HTMLButtonElement>(
+            '[data-qa="g-md-markup-preview-button"]',
+        );
+        await act(async () => button?.focus());
+        expect(document.querySelector('.g-action-tooltip')).not.toBeNull();
+
+        renderEditor({options, mobile: true});
+        expect(document.querySelector('.g-action-tooltip')).toBeNull();
+        await act(async () => button?.click());
+        expect(testEditor.previewVisible).toBe(true);
+        renderEditor({options});
+        expect(testEditor.previewVisible).toBe(true);
+    });
+
     it('should pass desktop mode to extensions without explicit extension options', () => {
         const extensions = vi.fn();
         renderEditor({options: {wysiwygConfig: {extensions}}});
@@ -196,46 +245,73 @@ describe('MarkdownEditorView', () => {
         );
     });
 
-    it('should update toolbar labels when the provider language changes', () => {
+    it('should update toolbar and open overflow labels when the application language changes', () => {
         configure({lang: 'en'});
-        const options: MarkdownEditorOptions = {initial: {mode: 'markup'}};
-        const view = {
-            settings: true,
-            toolbarsPreset: {
-                items: full.items,
-                orders: {
-                    [ToolbarName.markupMain]: [['bold']],
-                    [ToolbarName.markupHidden]: [['italic']],
+        renderEditor({
+            options: {initial: {mode: 'markup'}},
+            mobile: true,
+            view: {
+                settings: true,
+                toolbarsPreset: {
+                    items: full.items,
+                    orders: {
+                        [ToolbarName.markupMain]: [['bold']],
+                        [ToolbarName.markupHidden]: [['italic']],
+                    },
                 },
             },
-        };
-        const toaster = new Toaster();
-        const renderToolbar = (lang: 'en' | 'ru') =>
-            act(() =>
-                root.render(
-                    <ToasterProvider toaster={toaster}>
-                        <Provider lang={lang} mobile>
-                            <Harness options={options} view={view} />
-                        </Provider>
-                    </ToasterProvider>,
-                ),
-            );
-
-        renderToolbar('en');
+        });
         const bold = container.querySelector('[data-toolbar-item="bold"]');
-        const more = container.querySelector('[data-qa="g-md-toolbar-more-action"]');
+        const more = container.querySelector<HTMLButtonElement>(
+            '[data-qa="g-md-toolbar-more-action"]',
+        );
         const settings = container.querySelector('[data-qa="g-md-settings-button"]');
         expect(settings?.getAttribute('aria-label')).toBe('Settings');
         expect(bold?.getAttribute('aria-label')).toBe('Bold');
         expect(more?.getAttribute('aria-label')).toBe('More actions');
+        act(() => more?.click());
+        const item = document.querySelector('[role="menuitem"][aria-label="Italic"]');
+        expect(item?.textContent).toContain('Italic');
 
-        renderToolbar('ru');
+        act(() => configure({lang: 'ru'}));
         expect(settings?.getAttribute('aria-label')).toBe('Настройки');
         expect(bold?.getAttribute('aria-label')).toBe('Жирный');
         expect(more?.getAttribute('aria-label')).toBe('Другие действия');
-        act(() => (more as HTMLButtonElement).click());
-        expect(document.querySelector('[aria-label="Курсив"]')).toBeTruthy();
+        expect(item?.textContent).toContain('Курсив');
+        expect(item?.getAttribute('aria-label')).toBe('Курсив');
     });
+
+    it.each([
+        {
+            toolbar: 'CodeBlock',
+            markup: '```js\n1\n```',
+            id: 'code-block-remove',
+            en: 'Remove',
+            ru: 'Удалить',
+        },
+        {
+            toolbar: 'Note',
+            markup: '{% note tip "Title" %}\n\nBody\n\n{% endnote %}',
+            id: 'note-type-tip',
+            en: 'Tip',
+            ru: 'Совет',
+        },
+    ])(
+        'should update the open $toolbar labels when the application language changes',
+        async ({markup, id, en, ru}) => {
+            document.body.appendChild(container);
+            configure({lang: 'en'});
+            renderEditor({options: {preset: 'full', initial: {mode: 'wysiwyg', markup}}});
+            await act(async () => {
+                testEditor.focus();
+                testEditor.moveCursor('start');
+            });
+            const button = document.querySelector(`[data-toolbar-item="${id}"]`);
+            expect(button?.getAttribute('aria-label')).toBe(en);
+            act(() => configure({lang: 'ru'}));
+            expect(button?.getAttribute('aria-label')).toBe(ru);
+        },
+    );
 
     it.each(['markup', 'wysiwyg'] as const)(
         'should keep the document and undo history when the %s view remounts',
@@ -548,6 +624,56 @@ describe('MarkdownEditorView', () => {
         expect(
             document.querySelector('[role="menuitem"][aria-label="Test action"]'),
         ).not.toBeNull();
+    });
+
+    it('should update the open text selector when the format or language changes', async () => {
+        document.body.appendChild(container);
+        renderEditor({
+            options: {preset: 'full', initial: {mode: 'wysiwyg', markup: 'Body\n\n# Heading'}},
+        });
+        const view = testEditor._wysiwygView;
+        if (!view) throw new Error('WYSIWYG view is missing');
+
+        const paragraphStart = 1;
+        const headingStart = view.state.doc.child(0).nodeSize + 1;
+        const select = (from: number) => {
+            const {doc, tr} = view.state;
+            view.dispatch(tr.setSelection(TextSelection.create(doc, from, from + 2)));
+        };
+        await act(async () => {
+            view.focus();
+            select(paragraphStart);
+        });
+        const selector = document.querySelector(
+            '[data-qa="g-md-toolbar-selection"] [data-qa="g-md-toolbar-text-select"]',
+        );
+        expect(selector?.textContent).toBe('Text');
+
+        await act(async () => select(headingStart));
+        expect(selector?.textContent).toBe('Heading 1');
+
+        act(() => configure({lang: 'ru'}));
+        expect(selector?.textContent).toBe('Заголовок 1');
+    });
+
+    it('should show the final text color after two cursor moves in one render', () => {
+        renderEditor({
+            mobile: true,
+            options: {
+                preset: 'full',
+                initial: {mode: 'wysiwyg', markup: '{red}(Red)\n\n{blue}(Blue)'},
+            },
+        });
+        const button = container.querySelector('[data-selected-color]');
+        expect(button?.getAttribute('data-selected-color')).toBe('red');
+        act(() => testEditor.moveCursor('end'));
+        expect(button?.getAttribute('data-selected-color')).toBe('blue');
+
+        act(() => {
+            testEditor.moveCursor('start');
+            testEditor.moveCursor('end');
+        });
+        expect(button?.getAttribute('data-selected-color')).toBe('blue');
     });
 
     describe.each([

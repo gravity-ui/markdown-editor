@@ -121,10 +121,26 @@ export default defineConfig(
             },
         },
         settings: {
+            'import/internal-regex':
+                '^@gravity-ui/markdown-editor-yfm-page-constructor-extension(?:/|$)',
             'import/resolver': {
                 typescript: {
                     alwaysTryTypes: true,
                     project: './packages/editor-yfm-page-constructor-extension/tsconfig.json',
+                },
+            },
+        },
+    },
+    {
+        files: ['./packages/editor-yfm-page-constructor-extension/tests/types/**/*.ts'],
+        languageOptions: {
+            parserOptions: {project: true},
+        },
+        settings: {
+            'import/resolver': {
+                typescript: {
+                    project:
+                        './packages/editor-yfm-page-constructor-extension/tests/types/tsconfig.json',
                 },
             },
         },

@@ -2,7 +2,7 @@
 
 Edit inline `$…$` and block `$$…$$` formulas with a KaTeX preview in WYSIWYG mode. Toolbar buttons and commands are available for both WYSIWYG and markup.
 
-Requires `@gravity-ui/markdown-editor@^16`, `@gravity-ui/uikit@^8.3.0`, `@diplodoc/latex-extension@^3`, `katex@^0.16.9`, `markdown-it@^15.0.3` and React and React DOM 18 or 19.
+Requires `@gravity-ui/markdown-editor@^16`, `@gravity-ui/uikit@^8.4.0`, `@diplodoc/latex-extension@^3`, `katex@^0.16.9`, `markdown-it@^15.0.3` and React and React DOM 18 or 19.
 
 ## Installation
 

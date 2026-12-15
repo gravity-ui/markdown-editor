@@ -1,17 +1,23 @@
+import {useEffect} from 'react';
+
 import {Popup, type PopupPlacement, type PopupProps, sp} from '@gravity-ui/uikit';
 
 import type {ActionStorage} from '#core';
 import {typedMemo} from 'src/common/react-utils/memo';
-import {Toolbar, type ToolbarData, type ToolbarProps} from 'src/common/toolbar';
-import {ToolbarWrapToContext} from 'src/common/toolbar/ToolbarRerender';
+import {Toolbar, type ToolbarEvents, type ToolbarProps} from 'src/common/toolbar';
+import type {Emitter} from 'src/common/utils/event-emitter';
 
 const ToolbarMemoized = typedMemo(Toolbar);
 
-export type TextSelectionTooltipProps = Pick<
+type SelectionToolbarProps = Pick<
     ToolbarProps<ActionStorage>,
-    'onClick' | 'editor' | 'focus'
+    'data' | 'editor' | 'focus' | 'onAction'
 > & {
-    toolbarData: ToolbarData<ActionStorage>;
+    events: ToolbarProps<ActionStorage>['events'] & Emitter<ToolbarEvents>;
+    toolbarRevision: number;
+};
+
+export type TextSelectionTooltipProps = SelectionToolbarProps & {
     popupPlacement: PopupPlacement;
     popupAnchor: PopupProps['anchorElement'];
     popupOnOpenChange: PopupProps['onOpenChange'];
@@ -22,11 +28,7 @@ export const TextSelectionTooltip: React.FC<TextSelectionTooltipProps> =
         popupAnchor,
         popupPlacement,
         popupOnOpenChange,
-
-        toolbarData,
-        focus,
-        editor,
-        onClick,
+        ...toolbarProps
     }) {
         return (
             <Popup
@@ -36,15 +38,15 @@ export const TextSelectionTooltip: React.FC<TextSelectionTooltipProps> =
                 anchorElement={popupAnchor}
                 onOpenChange={popupOnOpenChange}
             >
-                <ToolbarWrapToContext editor={editor}>
-                    <ToolbarMemoized
-                        focus={focus}
-                        editor={editor}
-                        onClick={onClick}
-                        data={toolbarData}
-                        qa="g-md-toolbar-selection"
-                    />
-                </ToolbarWrapToContext>
+                <SelectionToolbar {...toolbarProps} />
             </Popup>
         );
     };
+
+function SelectionToolbar({events, toolbarRevision, ...props}: SelectionToolbarProps) {
+    useEffect(() => {
+        events.emit('update', null);
+    }, [events, toolbarRevision]);
+
+    return <ToolbarMemoized {...props} events={events} qa="g-md-toolbar-selection" />;
+}

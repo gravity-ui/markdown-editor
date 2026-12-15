@@ -3,6 +3,7 @@ import {memo} from 'react';
 import {Select, type SelectOptionProps} from '@gravity-ui/uikit';
 import {ListVirtualizer} from '@gravity-ui/uikit/virtualizer';
 
+import {useToolbarContext} from 'src/common/toolbar';
 import {cn} from 'src/common/utils/classname';
 import {i18n} from 'src/i18n/codeblock';
 import {i18n as i18nPlaceholder} from 'src/i18n/placeholder';
@@ -15,19 +16,14 @@ export type CodeLangSelectProps = {
     lang: string;
     selectItems: SelectOptionProps[];
     mapping: Record<string, string>;
-    focus: () => void;
     onChange: (value: string) => void;
 };
 
 export const CodeLangSelect: React.FC<CodeLangSelectProps> = memo<CodeLangSelectProps>(
-    function CodeLangSelect({lang, focus, onChange, selectItems, mapping}) {
+    function CodeLangSelect({lang, onChange, selectItems, mapping}) {
+        const {t} = i18nPlaceholder.useTranslation();
+        const {focus} = useToolbarContext();
         const value = mapping[lang] || lang || PlainTextLang;
-
-        const handleClick = (type: string) => {
-            focus();
-            if (type === value) return;
-            onChange(type);
-        };
 
         return (
             <ListVirtualizer>
@@ -36,17 +32,20 @@ export const CodeLangSelect: React.FC<CodeLangSelectProps> = memo<CodeLangSelect
                     width="max"
                     disablePortal
                     value={[value]}
-                    onUpdate={(v) => handleClick(v[0])}
+                    onUpdate={([language]) => onChange(language)}
+                    onOpenChange={(open, _event, reason) => {
+                        if (!open && (reason === 'escape-key' || reason === 'option-action')) {
+                            focus();
+                        }
+                    }}
                     options={selectItems}
                     filterable
-                    filterPlaceholder={i18nPlaceholder('select_filter')}
+                    filterPlaceholder={t('select_filter')}
                     popupClassName={bCodeBlock('select-popup')}
                     className={bCodeBlock('select-button')}
                     renderEmptyOptions={() => (
                         <div className={bCodeBlock('select-empty')}>{i18n('empty_option')}</div>
                     )}
-                    // TODO: in onOpenChange return focus to view.dom after press Esc in Select
-                    // after https://github.com/gravity-ui/uikit/issues/2075
                 />
             </ListVirtualizer>
         );

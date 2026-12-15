@@ -7,12 +7,6 @@ const serializerTokens: Record<CheckboxNode, SerializerNodeToken> = {
     [CheckboxNode.Checkbox]: (state, node, parent, index) => {
         state.renderInline(node);
 
-        // TODO [MAJOR]: remove this check after removing `multiline` option
-        if (!node.type.spec.attrs?.[CheckboxAttr.Tight]) {
-            state.closeBlock(node);
-            return;
-        }
-
         const tight = node.attrs[CheckboxAttr.Tight];
         const nextIsCheckbox = parent.maybeChild(index + 1)?.type.name === CheckboxNode.Checkbox;
 

@@ -8,15 +8,7 @@ import {CodeBlockToolbar} from './CodeBlockToolbar';
 
 import './TooltipView.scss';
 
-type Options = {
-    showCodeWrapping: boolean;
-    showLineNumbers: boolean;
-};
-
-export const codeLangSelectTooltipViewCreator = (
-    view: EditorView,
-    {showCodeWrapping, showLineNumbers}: Options,
-) => {
+export const codeLangSelectTooltipViewCreator = (view: EditorView) => {
     return new BaseTooltipPluginView(view, {
         idPrefix: 'code-block-tooltip',
         nodeType: codeBlockType(view.state.schema),
@@ -32,8 +24,6 @@ export const codeLangSelectTooltipViewCreator = (
                     mapping={aliasMapping}
                     langItems={langItems}
                     rerenderTooltip={rerender}
-                    showLineNumbers={showLineNumbers}
-                    showCodeWrapping={showCodeWrapping}
                 />
             );
         },

@@ -1,15 +1,13 @@
-import {useCallback, useMemo} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 
 import {CircleInfo, TrashBin} from '@gravity-ui/icons';
-import {useLatest} from 'react-use';
 
 import type {Node} from '#pm/model';
 import type {Transaction} from '#pm/state';
 import type {EditorView} from '#pm/view';
 import {typedMemo} from 'src/common/react-utils/memo';
-import {Toolbar, type ToolbarData, ToolbarDataType} from 'src/common/toolbar';
-import {ToolbarWrapToContext} from 'src/common/toolbar/ToolbarRerender';
-import {toolbarLabel} from 'src/common/toolbar/labels';
+import {Toolbar, type ToolbarData, ToolbarDataType, type ToolbarEvents} from 'src/common/toolbar';
+import {EventEmitter} from 'src/common/utils/event-emitter';
 import {i18n} from 'src/i18n/yfm-note';
 import {removeNode} from 'src/wysiwyg/utils/remove-node';
 
@@ -49,8 +47,16 @@ export type YfmNoteToolbarProps = {
 };
 
 export function YfmNoteToolbar({pos, node, editorView}: YfmNoteToolbarProps) {
-    const posRef = useLatest(pos);
-    const nodeRef = useLatest(node);
+    const note = useRef({node, pos});
+    const [toolbarEvents] = useState(() => new EventEmitter<ToolbarEvents>());
+
+    useLayoutEffect(() => {
+        note.current = {node, pos};
+    }, [node, pos]);
+
+    useEffect(() => {
+        toolbarEvents.emit('update', null);
+    }, [toolbarEvents, node, pos]);
 
     const onFocus = useCallback(() => {
         editorView.focus();
@@ -61,14 +67,13 @@ export function YfmNoteToolbar({pos, node, editorView}: YfmNoteToolbarProps) {
             noteTypes.map((type) => ({
                 id: `note-type-${type}`,
                 icon: {data: CircleInfo},
-                title: toolbarLabel(i18n, type),
+                title: () => i18n(type),
                 type: ToolbarDataType.SingleButton,
-                isActive: () => nodeRef.current.attrs[NoteAttrs.Type] === type,
+                isActive: () => note.current.node.attrs[NoteAttrs.Type] === type,
                 isEnable,
                 exec: (view) =>
                     changeType(type)({
-                        pos: posRef.current,
-                        node: nodeRef.current,
+                        ...note.current,
                         tr: view.state.tr,
                         dispatch: view.dispatch,
                     }),
@@ -77,34 +82,32 @@ export function YfmNoteToolbar({pos, node, editorView}: YfmNoteToolbarProps) {
                 {
                     id: 'note-remove',
                     icon: {data: TrashBin},
-                    title: toolbarLabel(i18n, 'remove'),
+                    title: () => i18n('remove'),
                     type: ToolbarDataType.SingleButton,
                     theme: 'danger',
                     isActive: () => false,
                     isEnable,
                     exec: (view) =>
                         removeNode({
-                            pos: posRef.current,
-                            node: nodeRef.current,
+                            ...note.current,
                             tr: view.state.tr,
                             dispatch: view.dispatch,
                         }),
                 },
             ],
         ];
-    }, [nodeRef, posRef]);
+    }, []);
 
     return (
-        <ToolbarWrapToContext editor={editorView}>
-            <ToolbarMemoized
-                editor={editorView}
-                focus={onFocus}
-                // the yfm class allows to access css variables
-                // https://github.com/diplodoc-platform/transform/blob/master/src/scss/_common.scss#L17
-                className="yfm g-md-yfm-note-toolbar"
-                qa="g-md-toolbar-yfm-note"
-                data={toolbarData}
-            />
-        </ToolbarWrapToContext>
+        <ToolbarMemoized
+            editor={editorView}
+            events={toolbarEvents}
+            focus={onFocus}
+            // the yfm class allows to access css variables
+            // https://github.com/diplodoc-platform/transform/blob/master/src/scss/_common.scss#L17
+            className="yfm g-md-yfm-note-toolbar"
+            qa="g-md-toolbar-yfm-note"
+            data={toolbarData}
+        />
     );
 }

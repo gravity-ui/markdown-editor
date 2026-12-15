@@ -7,7 +7,7 @@ import type {ToolbarBaseProps, ToolbarButtonPopupData} from './types';
 export type ToolbarButtonPopupProps<E> = ToolbarBaseProps<E> & ToolbarButtonPopupData<E>;
 
 export function ToolbarButtonPopup<E>(props: ToolbarButtonPopupProps<E>) {
-    const {className, editor, renderPopup, disableTooltip, ...buttonProps} = props;
+    const {editor, renderPopup, ...buttonProps} = props;
 
     const [anchorElement, setAnchorElement] = useElementState();
     const [isOpen, , close, toggle] = useBooleanState(false);
@@ -21,16 +21,10 @@ export function ToolbarButtonPopup<E>(props: ToolbarButtonPopupProps<E>) {
                 ref={setAnchorElement}
                 active={active}
                 enabled={enabled}
-                className={className}
                 onClick={toggle}
-                disableTooltip={disableTooltip || isOpen}
+                disableTooltip={isOpen}
             />
-            {isOpen &&
-                renderPopup({
-                    ...props,
-                    anchorElement,
-                    hide: close,
-                })}
+            {isOpen && renderPopup({...props, anchorElement, hide: close})}
         </>
     );
 }

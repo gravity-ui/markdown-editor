@@ -1,3 +1,4 @@
+import type {NodeType, Schema} from '@gravity-ui/markdown-editor/pm/model';
 import {entityIdAttr, nodeTypeFactory} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 
 export const YfmPageConstructorAttrs = {
@@ -7,7 +8,9 @@ export const YfmPageConstructorAttrs = {
 
 export const yfmPageConstructorNodeName = 'yfm-page-constructor';
 export const yfmPageConstructorTokenName = 'yfm_page-constructor';
-export const yfmPageConstructorNodeType = nodeTypeFactory(yfmPageConstructorNodeName);
+export const yfmPageConstructorNodeType: (schema: Schema) => NodeType = nodeTypeFactory(
+    yfmPageConstructorNodeName,
+);
 
 export const YfmPageConstructorConsts = {
     NodeName: yfmPageConstructorNodeName,

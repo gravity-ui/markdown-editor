@@ -1,7 +1,6 @@
 import {Colors} from 'src/common/colors/const';
 import {i18n} from 'src/i18n/menubar';
 
-import type {ToolbarBaseProps} from '../../toolbar';
 import {cn} from '../../utils/classname';
 import {icons} from '../icons';
 
@@ -17,25 +16,21 @@ import '../../colors/colors.scss';
 const b = cn('toolbar-colors');
 const textColorIcon = icons.textColor;
 
-export type ToolbarColorsProps = Omit<ToolbarBaseProps<never>, 'editor'> &
-    Pick<ToolbarButtonWithPopupMenuProps, 'disablePortal'> & {
-        active?: boolean;
-        enable?: boolean;
-        currentColor?: string | null;
-        withDefault?: boolean;
-        exec(color: string): void;
-    };
+export type ToolbarColorsProps = Pick<
+    ToolbarButtonWithPopupMenuProps,
+    'className' | 'disablePortal' | 'qa'
+> & {
+    active?: boolean;
+    enable?: boolean;
+    currentColor?: string | null;
+    withDefault?: boolean;
+    exec(color: string): void;
+};
 
 export const ToolbarColors: React.FC<ToolbarColorsProps> = (props) => {
     const {t} = i18n.useTranslation();
-    const {exec, onClick, enable, currentColor, withDefault} = props;
+    const {exec, enable, currentColor, withDefault} = props;
     const isDefault = currentColor === undefined;
-
-    const onItemClick = (color: string) => () => {
-        // do not exec when current color is default and clicked to default item
-        if (!(isDefault && color === '')) exec(color);
-        onClick?.('colorify', {color: color === '' ? 'default' : color});
-    };
 
     const items = [
         Colors.Gray,
@@ -47,12 +42,14 @@ export const ToolbarColors: React.FC<ToolbarColorsProps> = (props) => {
         Colors.Violet,
     ].map<MenuItem>((color) => ({
         id: color,
+        actionId: 'colorify',
+        actionAttrs: {color},
         icon: textColorIcon.data,
         iconSize: textColorIcon.size ?? 16,
         text: t(`colorify__color_${color}`),
         iconClassname: b('item-icon', {color}),
         action: {
-            run: onItemClick(color),
+            run: () => exec(color),
             isEnable: () => Boolean(enable),
             isActive: () => color === currentColor,
             meta() {},
@@ -63,6 +60,8 @@ export const ToolbarColors: React.FC<ToolbarColorsProps> = (props) => {
     if (withDefault) {
         items.unshift({
             id: 'default',
+            actionId: 'colorify',
+            actionAttrs: {color: 'default'},
             icon: textColorIcon.data,
             iconSize: textColorIcon.size ?? 16,
             text: t(`colorify__color_default`),
@@ -70,7 +69,9 @@ export const ToolbarColors: React.FC<ToolbarColorsProps> = (props) => {
             group: t(`colorify__group_text`),
             ignoreActive: true,
             action: {
-                run: onItemClick(''),
+                run: () => {
+                    if (!isDefault) exec('');
+                },
                 isEnable: () => Boolean(enable),
                 isActive: () => isDefault,
                 meta() {},
@@ -81,9 +82,8 @@ export const ToolbarColors: React.FC<ToolbarColorsProps> = (props) => {
     return (
         <ToolbarButtonWithPopupMenu
             qa={props.qa}
-            focus={props.focus}
-            onClick={props.onClick}
             className={props.className}
+            disablePortal={props.disablePortal}
             qaMenu="g-md-toolbar-menu"
             title={t('colorify')}
             menuItems={items}

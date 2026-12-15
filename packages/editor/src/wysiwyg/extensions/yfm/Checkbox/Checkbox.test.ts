@@ -1,8 +1,9 @@
 import {DOMParser, DOMSerializer} from 'prosemirror-model';
-import {TextSelection} from 'prosemirror-state';
+import {EditorState, TextSelection} from 'prosemirror-state';
 import {builders} from 'prosemirror-test-builder';
+import {EditorView} from 'prosemirror-view';
 import dd from 'ts-dedent';
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, onTestFinished} from 'vitest';
 
 import {ExtensionsManager} from '#core';
 import {BaseNode, BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
@@ -13,6 +14,7 @@ import {
     boldMarkName,
 } from 'src/wysiwyg/extensions/markdown/specs';
 
+import {dispatchPasteEvent} from '../../../../../tests/dispatch-event';
 import {parseDOM} from '../../../../../tests/parse-dom';
 import {createMarkupChecker} from '../../../../../tests/sameMarkup';
 
@@ -28,15 +30,17 @@ const {
         builder
             .use(BaseSchemaSpecs, {})
             .use(BoldSpecs)
+            .use(BreaksSpecs, {})
             .use(CheckboxSpecs, {checkboxLabelPlaceholder: 'checkbox-placeholder'}),
 }).buildDeps();
 
-const {doc, p, b, checkbox, cbInput, cbLabel} = builders<
-    'doc' | 'p' | 'b' | 'checkbox' | 'cbInput' | 'cbLabel'
+const {doc, p, b, soft, checkbox, cbInput, cbLabel} = builders<
+    'doc' | 'p' | 'b' | 'soft' | 'checkbox' | 'cbInput' | 'cbLabel'
 >(schema, {
     doc: {nodeType: BaseNode.Doc},
     p: {nodeType: BaseNode.Paragraph},
     b: {nodeType: boldMarkName},
+    soft: {nodeType: BreakNodeName.SoftBreak},
     checkbox: {nodeType: CheckboxNode.Checkbox},
     cbInput: {nodeType: CheckboxNode.Input},
     cbLabel: {nodeType: CheckboxNode.Label},
@@ -116,7 +120,7 @@ describe('Checkbox extension', () => {
         const html = DOMSerializer.fromSchema(schema).serializeFragment(
             selection.content().content,
         );
-        serialize(DOMParser.fromSchema(schema).parse(html), '[ ] **ne**\n\n[ ] two');
+        serialize(DOMParser.fromSchema(schema).parse(html), '[ ] **ne**\n[ ] two');
     });
 
     it('should substitute placeholder when label is empty', () => {
@@ -130,17 +134,61 @@ describe('Checkbox extension', () => {
         );
     });
 
-    it('should parse dom with checkbox', () => {
+    it('should preserve formatting and line breaks when pasting a checkbox from Transform', () => {
         parseDOM(
             schema,
             `
 <meta charset='utf-8'>
 <div class="checkbox">
 <input type="checkbox" id="checkbox1" disabled="" checked="true">
-<label for="checkbox1">два</label>
+<label for="checkbox1"><strong>one</strong><br />
+two</label>
 </div>`,
-            doc(checkbox(cbInput({[CheckboxAttr.Checked]: 'true'}), cbLabel('два'))),
+            doc(
+                checkbox(
+                    cbInput({checked: 'true'}),
+                    cbLabel(
+                        b({'data-markup': null}, 'one'),
+                        schema.nodes[BreakNodeName.HardBreak].create(),
+                        'two',
+                    ),
+                ),
+            ),
             [fixPastePlugin()],
+        );
+    });
+
+    it.each([
+        ['a wrapping label', '<label><input type="checkbox" checked><b>done</b></label>'],
+        ['the editor DOM', '<input type="checkbox" checked><span><b>done</b></span>'],
+    ])('should paste a formatted checkbox from %s', (_, html) => {
+        parseDOM(
+            schema,
+            `<div class="checkbox">${html}</div>`,
+            doc(checkbox(cbInput({checked: 'true'}), cbLabel(b('done')))),
+            [fixPastePlugin()],
+        );
+    });
+
+    it('should paste a checkbox without a wrapper inside another checkbox label', () => {
+        const source = doc(checkbox(cbInput(), cbLabel('a<cursor>b')));
+        const selection = TextSelection.create(source, source.tag.cursor);
+        const view = new EditorView(null, {
+            state: EditorState.create({doc: source, selection}),
+            plugins: [fixPastePlugin()],
+        });
+        onTestFinished(() => view.destroy());
+
+        dispatchPasteEvent(view, {
+            'text/html': '<input type="checkbox" checked><label><b>done</b></label>',
+        });
+
+        expect(view.state.doc).toMatchNode(
+            doc(
+                checkbox(cbInput(), cbLabel('a')),
+                checkbox(cbInput({checked: 'true'}), cbLabel(b('done'))),
+                checkbox(cbInput(), cbLabel('b')),
+            ),
         );
     });
 
@@ -223,43 +271,18 @@ describe('Checkbox extension', () => {
         );
     });
 
-    describe('allow multiline', () => {
-        const {
-            schema,
-            markupParser: parser,
-            serializer,
-        } = new ExtensionsManager({
-            extensions: (builder) =>
-                builder.use(BaseSchemaSpecs, {}).use(BreaksSpecs, {}).use(CheckboxSpecs, {
-                    multiline: true,
-                    checkboxLabelPlaceholder: 'checklist',
-                }),
-        }).buildDeps();
-
-        const {doc, p, soft, chBox, chInput, chLabel} = builders<
-            'doc' | 'p' | 'soft' | 'chBox' | 'chInput' | 'chLabel'
-        >(schema, {
-            doc: {nodeType: BaseNode.Doc},
-            p: {nodeType: BaseNode.Paragraph},
-            soft: {nodeType: BreakNodeName.SoftBreak},
-            chBox: {nodeType: CheckboxNode.Checkbox},
-            chInput: {nodeType: CheckboxNode.Input},
-            chLabel: {nodeType: CheckboxNode.Label},
-        });
-
-        const checker = createMarkupChecker({parser, serializer, markdownEnv});
-
+    describe('multiline labels', () => {
         it('should parse multiline checkbox', () => {
-            checker.same(
+            same(
                 dd`
                 [ ] long
                 long
                 checkbox
                 `,
                 doc(
-                    chBox(
-                        chInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox0'}),
-                        chLabel(
+                    checkbox(
+                        cbInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox0'}),
+                        cbLabel(
                             {[CheckboxAttr.For]: 'yfm-editor-checkbox0'},
                             'long',
                             soft(),
@@ -273,7 +296,7 @@ describe('Checkbox extension', () => {
         });
 
         it('should remember tight checkboxes', () => {
-            checker.same(
+            same(
                 dd`
                 [ ] one
                 [ ] two
@@ -286,31 +309,31 @@ describe('Checkbox extension', () => {
                 five
                 `,
                 doc(
-                    chBox(
+                    checkbox(
                         {[CheckboxAttr.Tight]: true},
-                        chInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox0'}),
-                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox0'}, 'one'),
+                        cbInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox0'}),
+                        cbLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox0'}, 'one'),
                     ),
-                    chBox(
+                    checkbox(
                         {[CheckboxAttr.Tight]: false},
-                        chInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox1'}),
-                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox1'}, 'two'),
+                        cbInput({[CheckboxAttr.Id]: 'yfm-editor-checkbox1'}),
+                        cbLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox1'}, 'two'),
                     ),
-                    chBox(
+                    checkbox(
                         {[CheckboxAttr.Tight]: true},
-                        chInput({
+                        cbInput({
                             [CheckboxAttr.Checked]: 'true',
                             [CheckboxAttr.Id]: 'yfm-editor-checkbox2',
                         }),
-                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox2'}, 'three', soft(), '3'),
+                        cbLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox2'}, 'three', soft(), '3'),
                     ),
-                    chBox(
+                    checkbox(
                         {[CheckboxAttr.Tight]: null},
-                        chInput({
+                        cbInput({
                             [CheckboxAttr.Checked]: 'true',
                             [CheckboxAttr.Id]: 'yfm-editor-checkbox3',
                         }),
-                        chLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox3'}, 'four', soft(), '4'),
+                        cbLabel({[CheckboxAttr.For]: 'yfm-editor-checkbox3'}, 'four', soft(), '4'),
                     ),
                     p('five'),
                 ),

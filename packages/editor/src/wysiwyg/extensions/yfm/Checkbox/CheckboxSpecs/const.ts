@@ -1,7 +1,5 @@
-import {cn} from 'src/common/utils/classname';
 import type {ValueOf} from 'src/common/utils/helpers';
-
-import {nodeTypeFactory} from '../../../../utils/schema';
+import {nodeTypeFactory} from 'src/wysiwyg/utils/schema';
 
 export const CheckboxNode = {
     Checkbox: 'checkbox',
@@ -20,9 +18,6 @@ export const CheckboxAttr = {
     Line: 'data-line',
     Tight: 'data-tight',
 } as const;
-
-// TODO [MAJOR]: remove custom classname
-export const b = cn('checkbox');
 
 export const checkboxType = nodeTypeFactory(CheckboxNode.Checkbox);
 export const checkboxLabelType = nodeTypeFactory(CheckboxNode.Label);

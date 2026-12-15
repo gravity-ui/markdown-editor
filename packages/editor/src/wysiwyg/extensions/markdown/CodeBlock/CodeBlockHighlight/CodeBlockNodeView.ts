@@ -6,35 +6,25 @@ import type {
     NodeViewUpdateFn,
 } from 'src/wysiwyg/types/node-view';
 
-import {CodeBlockNodeAttr, type LineNumbersOptions} from '../CodeBlockSpecs';
+import {CodeBlockNodeAttr} from '../CodeBlockSpecs';
 
 import {hasLineWrappingDecoration} from './plugins/codeBlockLineWrappingPlugin';
 import {isLineNumbersVisible} from './utils';
 
 /** @internal */
-export type CodeBlockNodeViewOpts = {
-    lineWrapping?: {enabled?: boolean};
-    lineNumbers?: LineNumbersOptions;
-};
-
-/** @internal */
 export class CodeBlockNodeView implements NodeView {
-    static withOpts(opts: CodeBlockNodeViewOpts): NodeViewConstructor {
-        return (node, view, getPos, decorations, innerDecorations) =>
-            new this({node, view, getPos, decorations, innerDecorations}, opts);
-    }
+    static create: NodeViewConstructor = (node, view, getPos, decorations, innerDecorations) =>
+        new this({node, view, getPos, decorations, innerDecorations});
 
     readonly dom: HTMLElement;
     readonly contentDOM: HTMLElement;
 
     private _lang: string | undefined;
     private readonly _codeElem: HTMLElement;
-    private readonly _opts: CodeBlockNodeViewOpts;
 
-    private _applyLineNumbersResult: ReturnType<typeof applyLineNumbers> | undefined;
+    private _applyLineNumbersResult: ReturnType<typeof applyLineNumbers>;
 
-    constructor({node, view, decorations}: NodeViewProps, opts: CodeBlockNodeViewOpts) {
-        this._opts = opts;
+    private constructor({node, view, decorations}: NodeViewProps) {
         this._lang = node.attrs[CodeBlockNodeAttr.Lang];
 
         const document = view.dom.ownerDocument;
@@ -53,9 +43,7 @@ export class CodeBlockNodeView implements NodeView {
         this.contentDOM = document.createElement('div');
 
         const hasLineWrapping = hasLineWrappingDecoration(decorations);
-        if (this._opts.lineNumbers?.enabled) {
-            this._applyLineNumbersResult = applyLineNumbers(node, this._codeElem, hasLineWrapping);
-        }
+        this._applyLineNumbersResult = applyLineNumbers(node, this._codeElem, hasLineWrapping);
 
         this._codeElem.append(this.contentDOM);
         this.dom.append(this._codeElem);
@@ -77,15 +65,13 @@ export class CodeBlockNodeView implements NodeView {
         const hasLineWrapping = hasLineWrappingDecoration(decorations);
         this._codeElem.classList.toggle('wrap', hasLineWrapping);
 
-        if (this._opts.lineNumbers?.enabled) {
-            this._applyLineNumbersResult = applyLineNumbers(
-                node,
-                this._codeElem,
-                hasLineWrapping,
-                this._applyLineNumbersResult?.container,
-                this._applyLineNumbersResult?.lineCount,
-            );
-        }
+        this._applyLineNumbersResult = applyLineNumbers(
+            node,
+            this._codeElem,
+            hasLineWrapping,
+            this._applyLineNumbersResult.container,
+            this._applyLineNumbersResult.lineCount,
+        );
 
         return true;
     };

@@ -52,6 +52,7 @@ export {
     bannerImageValues,
     bannerLayout,
     bannerLayoutValues,
+    bannerTitleTag,
     bannerTitleValues,
 } from './banner/utils';
 export {bannerPlugin} from './banner/plugin';

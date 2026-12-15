@@ -1,6 +1,6 @@
 {
   "name": "@gravity-ui/markdown-editor-yfm-folding-heading-extension",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Folding heading extension for @gravity-ui/markdown-editor",
   "license": "MIT",
   "repository": {
@@ -96,7 +96,7 @@
   "peerDependencies": {
     "@diplodoc/folding-headings-extension": "^1.0.0",
     "@gravity-ui/markdown-editor": "workspace:^16.0.0",
-    "@gravity-ui/uikit": "^8.3.0",
+    "@gravity-ui/uikit": "^8.4.0",
     "markdown-it": "^15.0.3"
   },
   "sideEffects": [

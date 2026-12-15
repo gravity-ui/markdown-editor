@@ -1,14 +1,18 @@
+import {useCallback, useSyncExternalStore} from 'react';
+
 import {
     HelpMark,
     Hotkey,
     Icon,
     Select,
-    type SelectOptionProps,
     type SelectProps,
+    useLang,
+    useMobile,
 } from '@gravity-ui/uikit';
-import isFunction from 'es-toolkit/compat/isFunction';
 
+import {useToolbarContext} from 'src/common/toolbar';
 import {PreviewTooltip} from 'src/common/toolbar/PreviewTooltip';
+import {useToolbarSubscribe} from 'src/common/toolbar/hooks';
 import {cn} from 'src/common/utils/classname';
 import type {WToolbarBaseProps, WToolbarItemData} from 'src/wysiwyg/toolbars/types';
 
@@ -25,12 +29,18 @@ export const ToolbarSelect: React.FC<ToolbarSelectProps> = ({
     disablePortal,
     className,
     editor,
-    focus,
-    onClick,
     items,
     qa,
 }) => {
-    const activeItem = items.find((item) => item.isActive(editor));
+    useLang();
+    const mobile = useMobile();
+    const {focus, onAction} = useToolbarContext();
+    const subscribe = useToolbarSubscribe();
+    const getActiveItemId = useCallback(
+        () => items.find((item) => item.isActive(editor))?.id,
+        [editor, items],
+    );
+    const activeItemId = useSyncExternalStore(subscribe, getActiveItemId, getActiveItemId);
 
     return (
         <>
@@ -43,35 +53,36 @@ export const ToolbarSelect: React.FC<ToolbarSelectProps> = ({
                 onOpenChange={(open) => {
                     if (!open) focus();
                 }}
-                value={activeItem ? [activeItem.id] : undefined}
-                options={items.map<SelectOptionProps>((item) => ({
+                value={activeItemId === undefined ? undefined : [activeItemId]}
+                options={items.map((item) => ({
                     data: item,
                     value: item.id,
-                    content: isFunction(item.title) ? item.title() : item.title,
+                    content: typeof item.title === 'function' ? item.title() : item.title,
                 }))}
-                renderOption={({data}) => {
-                    const {icon, hotkey, hint, preview, title} = data as WToolbarItemData;
-                    const text = isFunction(title) ? title() : title;
-                    const hintText = isFunction(hint) ? hint() : hint;
+                renderOption={({data, content}) => {
+                    const {icon, hotkey, hint, preview} = data as WToolbarItemData;
+                    const hintText = typeof hint === 'function' ? hint() : hint;
                     return (
-                        <PreviewTooltip preview={preview}>
-                            <div aria-label={text} className={b('item')}>
+                        <PreviewTooltip preview={preview} disabled={mobile}>
+                            <div aria-label={String(content)} className={b('item')}>
                                 <div className={b('item-icon')}>
                                     <Icon data={icon.data} size={Number(icon.size ?? 16) + 2} />
                                 </div>
                                 <div className={b('item-content')}>
-                                    {text}
-                                    <div className={b('item-extra')}>
-                                        {hotkey && <Hotkey value={hotkey} />}
-                                        {hintText && (
-                                            <HelpMark
-                                                popoverProps={{modal: false}}
-                                                className={b('item-hint')}
-                                            >
-                                                {hintText}
-                                            </HelpMark>
-                                        )}
-                                    </div>
+                                    {content}
+                                    {!mobile && (
+                                        <div className={b('item-extra')}>
+                                            {hotkey && <Hotkey value={hotkey} />}
+                                            {hintText && (
+                                                <HelpMark
+                                                    popoverProps={{modal: false}}
+                                                    className={b('item-hint')}
+                                                >
+                                                    {hintText}
+                                                </HelpMark>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </PreviewTooltip>
@@ -79,7 +90,7 @@ export const ToolbarSelect: React.FC<ToolbarSelectProps> = ({
                 }}
                 onUpdate={([id]) => {
                     items.find((item) => item.id === id)?.exec(editor);
-                    onClick?.(id);
+                    onAction(id);
                     focus();
                 }}
             />

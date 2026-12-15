@@ -28,7 +28,7 @@ const selectButtonNear =
     (state, dispatch) => {
         const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
         const node = dir < 0 ? $cursor?.nodeBefore : $cursor?.nodeAfter;
-        if (!$cursor || node?.type !== buttonNodeType(state.schema)) return false;
+        if (!$cursor || !node || node.type !== buttonNodeType(state.schema)) return false;
         if (dispatch) {
             const pos = dir < 0 ? $cursor.pos - node.nodeSize : $cursor.pos;
             dispatch(state.tr.setSelection(NodeSelection.create(state.doc, pos)).scrollIntoView());

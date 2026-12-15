@@ -3,8 +3,8 @@ import {useMemo} from 'react';
 import isNumber from 'is-number';
 
 import {
-    type ToolbarImagePopuProps,
     ToolbarImagePopup,
+    type ToolbarImagePopupProps,
 } from 'src/common/toolbars/components/ToolbarImagePopup';
 import {getImageDimensions} from 'src/common/utils/get-image-dimensions';
 import type {UploadSuccessItem} from 'src/common/utils/upload';
@@ -19,13 +19,9 @@ const noop = (err: unknown) => {
 };
 
 export type MToolbarImagePopupProps = MToolbarBaseProps &
-    Pick<ToolbarImagePopuProps, 'anchorElement'> & {
-        hide: () => void;
-    };
+    Pick<ToolbarImagePopupProps, 'anchorElement' | 'hide'>;
 
 export const MToolbarImagePopup: React.FC<MToolbarImagePopupProps> = ({
-    focus,
-    onClick,
     hide,
     anchorElement,
     editor,
@@ -45,8 +41,6 @@ export const MToolbarImagePopup: React.FC<MToolbarImagePopupProps> = ({
             imageTitle={selectedString}
             hide={hide}
             anchorElement={anchorElement}
-            focus={focus}
-            onClick={onClick}
             className={className}
             onSubmit={({url, name, alt, width, height}) => {
                 insertImages([

@@ -11,24 +11,12 @@ export const CodeBlockNodeAttr = {
 export const codeBlockNodeName = 'code_block';
 export const codeBlockType = nodeTypeFactory(codeBlockNodeName);
 
-export type LineNumbersOptions = {
+export type CodeBlockSpecsOptions = {
     /**
-     * Allow line numbers in codeblock.
-     * Available with @diplodoc/transform v4.55.0 or higher.
-     * @default true
-     */
-    // TODO [MAJOR]: enable by default and remove option
-    enabled?: boolean;
-    /**
-     * By default, new code blocks are added with line numbers.
+     * Show line numbers in new code blocks.
      * @default false
      */
-    showByDefault?: boolean;
-};
-
-export type CodeBlockSpecsOptions = {
-    /** Configure line numbers in code block */
-    lineNumbers?: LineNumbersOptions;
+    lineNumbersByDefault?: boolean;
 };
 
 const getLangOfNode = (node: Element) => {
@@ -56,13 +44,9 @@ export const CodeBlockSpecs: ExtensionAuto<CodeBlockSpecsOptions> = (builder, op
                 [CodeBlockNodeAttr.Lang]: {default: ''},
                 [CodeBlockNodeAttr.Markup]: {default: '```'},
                 [CodeBlockNodeAttr.Line]: {default: null},
-                ...(opts.lineNumbers?.enabled
-                    ? {
-                          [CodeBlockNodeAttr.ShowLineNumbers]: {
-                              default: opts.lineNumbers.showByDefault ? 'true' : '',
-                          },
-                      }
-                    : {}),
+                [CodeBlockNodeAttr.ShowLineNumbers]: {
+                    default: opts.lineNumbersByDefault ? 'true' : '',
+                },
             },
             content: 'text*',
             group: 'block',
@@ -101,13 +85,10 @@ export const CodeBlockSpecs: ExtensionAuto<CodeBlockSpecsOptions> = (builder, op
         }))
         .addNodeSerializerSpec(codeBlockNodeName, () => (state, node) => {
             const lang: string = node.attrs[CodeBlockNodeAttr.Lang];
-            const showLineNumbers: string = opts.lineNumbers?.enabled
-                ? node.attrs[CodeBlockNodeAttr.ShowLineNumbers]
-                : '';
 
             let info = lang;
 
-            if (showLineNumbers === 'true') {
+            if (node.attrs[CodeBlockNodeAttr.ShowLineNumbers] === 'true') {
                 info += ' showLineNumbers';
             }
 
@@ -137,18 +118,12 @@ export const CodeBlockSpecs: ExtensionAuto<CodeBlockSpecsOptions> = (builder, op
             if (tok.info) {
                 // like in markdown-it
                 // https://github.com/markdown-it/markdown-it/blob/d07d585b6b15aaee2bc8f7a54b994526dad4dbc5/lib/renderer.mjs#L36-L37
-                const parts = tok.info.split(/\s+/);
-
-                const isFirstPartForLineNumbers =
-                    opts.lineNumbers?.enabled && parts[0] === 'showLineNumbers';
-
-                attrs[CodeBlockNodeAttr.Lang] = isFirstPartForLineNumbers ? '' : parts[0];
+                const [lang] = tok.info.split(/\s+/);
+                attrs[CodeBlockNodeAttr.Lang] = lang === 'showLineNumbers' ? '' : lang;
             }
-            if (opts.lineNumbers?.enabled && tok.info?.includes('showLineNumbers')) {
-                attrs[CodeBlockNodeAttr.ShowLineNumbers] = 'true';
-            } else {
-                attrs[CodeBlockNodeAttr.ShowLineNumbers] = '';
-            }
+            attrs[CodeBlockNodeAttr.ShowLineNumbers] = tok.info.includes('showLineNumbers')
+                ? 'true'
+                : '';
 
             return attrs;
         },

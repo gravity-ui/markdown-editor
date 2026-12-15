@@ -5,12 +5,7 @@ import {colorify} from '../../commands';
 
 export type MToolbarColorsProps = MToolbarBaseProps;
 
-export const MToolbarColors: React.FC<MToolbarColorsProps> = ({
-    className,
-    editor,
-    focus,
-    onClick,
-}) => {
+export const MToolbarColors: React.FC<MToolbarColorsProps> = ({className, editor}) => {
     return (
         <ToolbarColors
             enable
@@ -18,8 +13,6 @@ export const MToolbarColors: React.FC<MToolbarColorsProps> = ({
                 colorify(color)(editor.cm);
             }}
             className={className}
-            focus={focus}
-            onClick={onClick}
         />
     );
 };

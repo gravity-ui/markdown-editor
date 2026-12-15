@@ -1,15 +1,16 @@
 import {type ReactNode, forwardRef} from 'react';
 
-import {ActionTooltip, Button, Icon, Popover, setRef} from '@gravity-ui/uikit';
+import {ActionTooltip, Button, Icon, Popover, setRef, useMobile} from '@gravity-ui/uikit';
 
 import {i18n} from 'src/i18n/common';
 
 import {cn} from '../utils/classname';
 
 import {ToolbarTooltipDelay} from './const';
+import {useToolbarContext} from './context';
 import {useActionState} from './hooks';
-import {ToolbarLabels} from './labels';
 import type {ToolbarBaseProps, ToolbarItemData} from './types';
+import {getDisabledHint} from './utils';
 
 import './ToolbarButton.scss';
 
@@ -24,29 +25,21 @@ export type ToolbarButtonViewProps = Pick<
     active: boolean;
     enabled: boolean;
     onClick: () => void;
+    disableTooltip?: boolean;
     id?: string;
     className?: string;
-} & (Pick<ToolbarItemData<unknown>, 'icon'> | {children: ReactNode}) &
-    Pick<ToolbarBaseProps<unknown>, 'disableTooltip'>;
+} & (Pick<ToolbarItemData<unknown>, 'icon'> | {children: ReactNode});
 
 const DEFAULT_ICON_SIZE = 16;
 
-type ToolbarButtonContentProps = ToolbarButtonViewProps & {
-    title: string;
-    hint?: string;
-    hintWhenDisabled?: boolean | string;
-    defaultDisabledHint: string;
-};
-
-const ToolbarButtonContent = forwardRef<HTMLButtonElement, ToolbarButtonContentProps>(
-    function ToolbarButtonContent(
+export const ToolbarButtonView = forwardRef<HTMLButtonElement, ToolbarButtonViewProps>(
+    function ToolbarButtonView(
         {
             title,
             hint,
             hotkey,
             theme = 'normal',
             hintWhenDisabled,
-            defaultDisabledHint,
             active,
             enabled,
             onClick,
@@ -58,25 +51,30 @@ const ToolbarButtonContent = forwardRef<HTMLButtonElement, ToolbarButtonContentP
         },
         ref,
     ) {
+        const mobile = useMobile();
+        const {t} = i18n.useTranslation();
+        const titleText = typeof title === 'function' ? title() : title;
         const disabled = !active && !enabled;
-        const hideHintWhenDisabled = hintWhenDisabled === false || !disabled;
-        const hintWhenDisabledText =
-            typeof hintWhenDisabled === 'string' ? hintWhenDisabled : defaultDisabledHint;
+        const disabledHint = getDisabledHint(
+            disabled,
+            hintWhenDisabled,
+            t('toolbar_action_disabled'),
+        );
 
         return (
             <Popover
-                content={<div className={b('action-disabled-tooltip')}>{hintWhenDisabledText}</div>}
-                disabled={hideHintWhenDisabled}
+                content={<div className={b('action-disabled-tooltip')}>{disabledHint}</div>}
+                disabled={disabledHint === undefined}
                 placement={['bottom']}
             >
                 {(_, refForPopover) => (
                     <ActionTooltip
                         openDelay={ToolbarTooltipDelay.Open}
                         closeDelay={ToolbarTooltipDelay.Close}
-                        description={hint}
-                        title={title}
+                        description={typeof hint === 'function' ? hint() : hint}
+                        title={titleText}
                         hotkey={hotkey}
-                        disabled={disableTooltip || !hideHintWhenDisabled}
+                        disabled={mobile || disableTooltip || disabledHint !== undefined}
                     >
                         {(__, refForTooltip) => (
                             <Button
@@ -94,7 +92,7 @@ const ToolbarButtonContent = forwardRef<HTMLButtonElement, ToolbarButtonContentP
                                 }
                                 onClick={onClick}
                                 className={b(null, [className])}
-                                aria-label={title}
+                                aria-label={titleText}
                                 data-toolbar-item={id}
                             >
                                 {'icon' in props ? (
@@ -114,32 +112,15 @@ const ToolbarButtonContent = forwardRef<HTMLButtonElement, ToolbarButtonContentP
     },
 );
 
-export const ToolbarButtonView = forwardRef<HTMLButtonElement, ToolbarButtonViewProps>(
-    function ToolbarButtonView(props, ref) {
-        const {t} = i18n.useTranslation();
-        return (
-            <ToolbarLabels item={props}>
-                {(text) => (
-                    <ToolbarButtonContent
-                        {...props}
-                        {...text}
-                        defaultDisabledHint={t('toolbar_action_disabled')}
-                        ref={ref}
-                    />
-                )}
-            </ToolbarLabels>
-        );
-    },
-);
-
 export function ToolbarButton<E>(props: ToolbarButtonProps<E>) {
-    const {id, editor, focus, exec, onClick} = props;
+    const {id, editor, exec} = props;
+    const {focus, onAction} = useToolbarContext();
     const {active, enabled} = useActionState(editor, props);
 
     const handleClick = () => {
         focus();
         exec(editor);
-        onClick?.(id);
+        onAction(id);
     };
 
     return <ToolbarButtonView {...props} active={active} enabled={enabled} onClick={handleClick} />;

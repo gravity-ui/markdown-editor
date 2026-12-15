@@ -43,6 +43,8 @@ The editor currently provides six types of toolbars:
 
 More details can be found in [issue #508](https://github.com/gravity-ui/markdown-editor/issues/508).
 
+`Toolbar` and `FlexToolbar` follow the nearest UIKit provider's `mobile` setting. Both scroll horizontally on mobile and hide tooltips, shortcuts, item hints and previews. Hints for disabled commands stay available. On desktop, `FlexToolbar` moves commands that do not fit into the **More actions** menu.
+
 ### Toolbar Configuration
 
 All six toolbars are configured using a shared dictionary of items and arrays defining the order of those items.
@@ -57,9 +59,9 @@ Built-in **toolbar presets** are available in the `gravity-ui/markdown-editor` r
 
 See the [combined toolbar presets](../packages/editor/src/bundle/toolbars/presets.ts) and the presets for [WYSIWYG](../packages/editor/src/wysiwyg/toolbars/presets.ts) and [Markdown](../packages/editor/src/markup/toolbars/presets.ts).
 
-The presets, the toolbar items and the `ActionName` and `ToolbarName` constants are exported from `@gravity-ui/markdown-editor/toolbars`, starting with version 15.48.0.
+The presets, the toolbar items and the `ActionName` and `ToolbarName` constants are exported from `@gravity-ui/markdown-editor/toolbars`.
 
-Use `ToolbarItem` for a single button. You can omit `view.type` because it defaults to `ToolbarDataType.SingleButton`. For a list button, use `ToolbarItem<typeof ToolbarDataType.ListButton>` and set `view.type` to `ToolbarDataType.ListButton`.
+Use `ToolbarItem` for a single button. You can omit `view.type` because it defaults to `ToolbarDataType.SingleButton`. For a list button, use `ToolbarItem<'ListButton'>` and set `view.type` to `ToolbarDataType.ListButton`.
 
 Pass a combined preset to `MarkdownEditorView` to configure the toolbars for both modes. Each mode also exports its toolbar items and their order by preset name. Import `wysiwygToolbarsPresets` from `@gravity-ui/markdown-editor/wysiwyg/toolbars` or `markupToolbarsPresets` from `@gravity-ui/markdown-editor/markup/toolbars`.
 
@@ -156,18 +158,13 @@ function MyEditor() {
 
 > **Key point:** By providing `toolbarsPreset`, you override the default toolbar configuration. Without it, the editor would use the built-in `'default'` toolbar preset (matching the editor preset name).
 
-### Migrating Main and Hidden Toolbars
+### Main and Hidden Toolbars
 
-Version 16 removes the `MarkdownEditorView` props for the main and hidden toolbars. Their content moves to the orders of `toolbarsPreset`:
+Use `ToolbarName.wysiwygMain` and `ToolbarName.markupMain` for the main toolbars. Use `ToolbarName.wysiwygHidden` and `ToolbarName.markupHidden` for hidden actions.
 
-| Removed prop | Order |
-| --- | --- |
-| `wysiwygToolbarConfig` | `ToolbarName.wysiwygMain` |
-| `wysiwygHiddenActionsConfig` | `ToolbarName.wysiwygHidden` |
-| `markupToolbarConfig` | `ToolbarName.markupMain` |
-| `markupHiddenActionsConfig` | `ToolbarName.markupHidden` |
+Start with the preset that matches your editor. To add a button, define it in `items` and add its ID to the relevant orders. Put its presentation in `view` and its actions in `wysiwyg` and `markup`.
 
-Start from the toolbar preset that matches the editor configuration and change only the orders you need. Move a custom button to `items`. Put its presentation in `view` and its actions in `wysiwyg` and `markup`. Single buttons and popup buttons support `view.theme`. A list button uses `view.alwaysActive` and appears as `{id, items}` in the order. A custom React component receives `view.qa` unless its mode-specific `props.qa` overrides it.
+Single buttons and popup buttons support `view.theme`. A list button uses `view.alwaysActive` and appears as `{id, items}` in the order. A custom React component receives `view.qa` unless its mode-specific `props.qa` overrides it.
 
 ```ts
 import {PaperPlane} from '@gravity-ui/icons';
@@ -191,15 +188,6 @@ const toolbarsPreset: ToolbarsPreset = {
         [Toolbar.markupMain]: [...yfm.orders[Toolbar.markupMain], ['publish']],
     },
 };
-```
-
-If the editor still uses the `selectionContext.config` or `commandMenu.actions` extension option, omit the matching order so the option keeps working:
-
-```ts
-const {[Toolbar.wysiwygSelection]: _selection, [Toolbar.wysiwygSlash]: _slash, ...orders} =
-    yfm.orders;
-
-const toolbarsPreset: ToolbarsPreset = {items: yfm.items, orders};
 ```
 
 ### Selection and Slash Toolbars
@@ -237,15 +225,13 @@ Selection orders preserve button groups and support the same buttons, lists, and
 
 Slash orders are flattened into a command list, including the entries of list buttons. Only executable buttons with WYSIWYG actions are included; React components and popup buttons are skipped. Search matches each command's ID, title, and optional `view.aliases`. Built-in headings support aliases from `h1` to `h6`.
 
-Set a contextual order to `[]` to disable that toolbar. The `zero` toolbar preset disables both contextual toolbars by default. Contextual toolbars remain disabled on mobile.
+Omit a contextual order to use the editor preset's built-in items and order for that menu. Set it to `[]` to disable the menu. The `zero` toolbar preset disables both contextual toolbars by default.
 
-#### Migrating existing configurations
+The editor disables the selection toolbar and slash menu when it starts in mobile mode. Changing `mobile` later updates toolbar layout and hints, but the set of editor extensions stays the same.
 
-The `wysiwygConfig.extensionOptions.selectionContext.config` and `wysiwygConfig.extensionOptions.commandMenu.actions` options are deprecated and remain supported for compatibility. An explicitly supplied contextual order in `toolbarsPreset` takes priority, including an empty array. If that order is omitted, the editor uses the corresponding extension option, or the built-in toolbar preset matching the editor preset.
+Pass a new `toolbarsPreset` object to update the menus while they are open without recreating the editor.
 
-This lets existing custom presets that configure only the main toolbars continue working. To migrate, move each button's presentation into `items[id].view`, its WYSIWYG behavior into `items[id].wysiwyg`, and its position into the appropriate contextual order. Placement, flipping, and ignored node options still belong to the extensions.
-
-Changes to `toolbarsPreset` update both contextual toolbars without recreating the editor, including while their menus are open. Supply a new preset object when changing the configuration. Removing an override restores the extension or built-in configuration.
+Use `wysiwygConfig.extensionOptions` to set `selectionContext.placement`, `selectionContext.flip`, and `commandMenu.nodesIgnoreList`.
 
 ### Conditional Toolbar Items
 

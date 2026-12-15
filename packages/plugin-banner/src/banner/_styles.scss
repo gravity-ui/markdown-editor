@@ -165,10 +165,20 @@ $image-insets: 16;
         grid-template-columns: [image] minmax(0, 50%) [text] minmax(0, 1fr);
     }
 
+    // The frame has no padding: it is the box of the image, with its rounded corners.
+    // An extra image after the block keeps the frame in the flow of the page.
+    &__image {
+        position: relative;
+
+        border-radius: var(
+            --g-md-banner-image-plugin-border-radius,
+            var(--g-border-radius-xl, 10px)
+        );
+    }
+
     // The frame lies over the whole height of the block, with its own small inset.
     // `grid-column: auto` places it by the padding box of the block, not by a column.
-    // The frame has no padding: it is the box of the image, with its rounded corners.
-    &__image {
+    > #{$image} {
         position: absolute;
         inset-block: 0;
         inset-inline: 50% 0;
@@ -176,11 +186,6 @@ $image-insets: 16;
         grid-column: auto;
 
         margin: var(--_--image-padding);
-
-        border-radius: var(
-            --g-md-banner-image-plugin-border-radius,
-            var(--g-border-radius-xl, 10px)
-        );
     }
 
     &_halign_end > #{$image} {

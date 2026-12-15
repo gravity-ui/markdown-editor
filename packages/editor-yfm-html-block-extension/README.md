@@ -2,7 +2,7 @@
 
 Edit `::: html` blocks with an iframe preview in WYSIWYG mode. A toolbar button and commands are available for WYSIWYG and markup.
 
-Requires `@gravity-ui/markdown-editor@^16`, `@gravity-ui/uikit@^8.3.0`, `@diplodoc/html-extension@^3.0.1` and React and React DOM 18 or 19. The default HTML sanitizer uses `@diplodoc/transform/sanitize` from Transform 5.
+Requires `@gravity-ui/markdown-editor@^16`, `@gravity-ui/uikit@^8.4.0`, `@diplodoc/html-extension@^3.0.1` and React and React DOM 18 or 19. The default HTML sanitizer uses `@diplodoc/transform/sanitize` from Transform 5.
 
 ## Installation
 

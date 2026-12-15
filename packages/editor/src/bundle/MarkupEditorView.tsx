@@ -4,7 +4,6 @@ import type {QAProps} from '@gravity-ui/uikit';
 
 import {ReactRendererComponent} from 'src/common/react-renderer';
 import {useRenderTime} from 'src/common/react-utils/hooks';
-import type {ToolbarDisplay} from 'src/common/toolbar/types';
 import {type ClassNameProps, cn} from 'src/common/utils/classname';
 import {MarkupToolbarContextProvider} from 'src/markup/toolbars/components/context';
 import type {MToolbarData, MToolbarItemData} from 'src/markup/toolbars/types';
@@ -32,7 +31,6 @@ export type MarkupEditorViewProps = ClassNameProps &
         splitModeEnabled: boolean;
         hiddenActionsConfig?: MToolbarItemData[];
         children?: React.ReactNode;
-        toolbarDisplay?: ToolbarDisplay;
     };
 
 export const MarkupEditorView = memo<MarkupEditorViewProps>((props) => {
@@ -49,7 +47,6 @@ export const MarkupEditorView = memo<MarkupEditorViewProps>((props) => {
         toolbarClassName,
         children,
         stickyToolbar = true,
-        toolbarDisplay,
     } = props;
     useRenderTime((time) => {
         editor.logger.metrics({
@@ -79,7 +76,6 @@ export const MarkupEditorView = memo<MarkupEditorViewProps>((props) => {
                         toolbarConfig={toolbarConfig}
                         settingsVisible={settingsVisible}
                         className={b('toolbar', [toolbarClassName])}
-                        toolbarDisplay={toolbarDisplay}
                     >
                         {children}
                     </ToolbarView>

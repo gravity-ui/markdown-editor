@@ -85,6 +85,8 @@ export function bannerTitle(attrs: {size?: unknown; color?: unknown}): BannerTit
     };
 }
 
+export const bannerTitleTag = (size: BannerTitle['size']) => (size === 'text' ? 'p' : `h${size}`);
+
 export function bannerTitleValues(attrs: {
     size?: unknown;
     color?: unknown;

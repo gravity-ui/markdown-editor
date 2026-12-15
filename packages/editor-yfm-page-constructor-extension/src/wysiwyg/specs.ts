@@ -2,10 +2,10 @@ export {
     YfmPageConstructorSpecsExtension,
     YfmPageConstructorConsts,
     yfmPageConstructorNodeName,
-} from './extension/YfmPageConstructorSpecs';
+} from '../extension/YfmPageConstructorSpecs';
 export {
     YfmPageConstructorAttrs,
     yfmPageConstructorTokenName,
     yfmPageConstructorNodeType,
     defaultYfmPageConstructorEntityId,
-} from './extension/YfmPageConstructorSpecs/const';
+} from '../extension/YfmPageConstructorSpecs/const';

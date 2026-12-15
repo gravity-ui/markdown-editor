@@ -8,18 +8,22 @@ import {
     type IconProps,
     Popup,
     type PopupProps,
+    type QAProps,
+    useMobile,
 } from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {Menu} from '@gravity-ui/uikit/legacy';
 
 import {LAYOUT} from 'src/common/layout';
 import {useTargetZIndex} from 'src/common/react-utils/useTargetZIndex';
+import {useToolbarContext} from 'src/common/toolbar';
 import {ToolbarTooltipDelay} from 'src/common/toolbar/const';
-import type {ToolbarBaseProps, ToolbarIconData} from 'src/common/toolbar/types';
+import type {ToolbarActionAttrs} from 'src/common/toolbar/context';
+import type {ToolbarIconData} from 'src/common/toolbar/types';
 import type {Action} from 'src/wysiwyg/core';
 
 import {useBooleanState, useElementState} from '../../react-utils/hooks';
-import {cn} from '../../utils/classname';
+import {type ClassNameProps, cn} from '../../utils/classname';
 
 import './ToolbarButtonWithPopupMenu.scss';
 const b = cn('toolbar-button-with-popup-menu');
@@ -27,6 +31,8 @@ const b = cn('toolbar-button-with-popup-menu');
 export type MenuItem = {
     id: string;
     action: Action;
+    actionId?: string;
+    actionAttrs?: ToolbarActionAttrs;
     icon: IconProps['data'];
     text: string;
     iconSize?: IconProps['size'];
@@ -35,10 +41,8 @@ export type MenuItem = {
     ignoreActive?: boolean;
 };
 
-export type ToolbarButtonWithPopupMenuProps = Pick<
-    ToolbarBaseProps<never>,
-    'className' | 'focus' | 'onClick' | 'qa'
-> &
+export type ToolbarButtonWithPopupMenuProps = ClassNameProps &
+    QAProps &
     Pick<PopupProps, 'disablePortal'> & {
         icon: ToolbarIconData;
         iconClassName?: string;
@@ -53,8 +57,6 @@ export type ToolbarButtonWithPopupMenuProps = Pick<
 export const ToolbarButtonWithPopupMenu: React.FC<ToolbarButtonWithPopupMenuProps> = ({
     disablePortal,
     className,
-    focus,
-    onClick,
     icon,
     iconClassName,
     chevronIconClassName,
@@ -65,6 +67,8 @@ export const ToolbarButtonWithPopupMenu: React.FC<ToolbarButtonWithPopupMenuProp
     qaMenu,
     ...props
 }) => {
+    const mobile = useMobile();
+    const {focus, onAction} = useToolbarContext();
     const [anchorElement, setAnchorElement] = useElementState();
     const [open, , hide, toggleOpen] = useBooleanState(false);
     const zIndex = useTargetZIndex(LAYOUT.STICKY_TOOLBAR);
@@ -103,7 +107,7 @@ export const ToolbarButtonWithPopupMenu: React.FC<ToolbarButtonWithPopupMenuProp
     return (
         <>
             <ActionTooltip
-                disabled={popupOpen}
+                disabled={mobile || popupOpen}
                 openDelay={ToolbarTooltipDelay.Open}
                 closeDelay={ToolbarTooltipDelay.Close}
                 title={textTitle}
@@ -139,12 +143,21 @@ export const ToolbarButtonWithPopupMenu: React.FC<ToolbarButtonWithPopupMenuProp
                         return (
                             <Menu.Group label={label} key={key} className={b('menu-group')}>
                                 {items.map(
-                                    ({id, icon, iconSize = 16, action, text, iconClassname}) => (
+                                    ({
+                                        id,
+                                        icon: itemIcon,
+                                        iconSize = 16,
+                                        action,
+                                        text,
+                                        iconClassname,
+                                        actionId,
+                                        actionAttrs,
+                                    }) => (
                                         <Menu.Item
                                             key={id}
                                             iconStart={
                                                 <Icon
-                                                    data={icon}
+                                                    data={itemIcon}
                                                     size={iconSize}
                                                     className={iconClassname}
                                                 />
@@ -155,7 +168,7 @@ export const ToolbarButtonWithPopupMenu: React.FC<ToolbarButtonWithPopupMenuProp
                                                 hide();
                                                 focus();
                                                 action.run();
-                                                onClick?.(id);
+                                                onAction(actionId ?? id, actionAttrs);
                                             }}
                                             extraProps={{'aria-label': text}}
                                         >
