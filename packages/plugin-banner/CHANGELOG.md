@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.2.0](https://github.com/gravity-ui/markdown-editor/compare/markdown-plugin-banner-v0.1.3...markdown-plugin-banner-v0.2.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* migrate to Transform 5 and markdown-it 15 ([#1606](https://github.com/gravity-ui/markdown-editor/issues/1606))
+
+### Features
+
+* **banner:** add automatic height and improve banner editing ([#1733](https://github.com/gravity-ui/markdown-editor/issues/1733)) ([0aecd10](https://github.com/gravity-ui/markdown-editor/commit/0aecd10140766d300273127d691772f37baf1a20))
+* **banner:** allow plain text or a heading for the title ([#1481](https://github.com/gravity-ui/markdown-editor/issues/1481)) ([3caf4e4](https://github.com/gravity-ui/markdown-editor/commit/3caf4e4c57c4931302fb0ab6c88930c0ddbaa7b9))
+* migrate to Transform 5 and markdown-it 15 ([#1606](https://github.com/gravity-ui/markdown-editor/issues/1606)) ([15e355a](https://github.com/gravity-ui/markdown-editor/commit/15e355a0dea2b7765c38d9283ed218d57fa66f73))
+
+
+### Bug Fixes
+
+* **banner:** keep one image and move extra images below the banner ([#1487](https://github.com/gravity-ui/markdown-editor/issues/1487)) ([c25225d](https://github.com/gravity-ui/markdown-editor/commit/c25225d6a8893c29ea59d15d71333f5a221dd118))
+
+
+### Performance Improvements
+
+* **banner:** skip unrelated text edits and process Markdown tokens once ([#1690](https://github.com/gravity-ui/markdown-editor/issues/1690)) ([6e3545f](https://github.com/gravity-ui/markdown-editor/commit/6e3545f00bb3728bde6ed50cc57a0b2b17df3c78))
+
 ## [0.1.3](https://github.com/gravity-ui/markdown-editor/compare/markdown-plugin-banner-v0.1.2...markdown-plugin-banner-v0.1.3) (2026-12-10)
 
 
