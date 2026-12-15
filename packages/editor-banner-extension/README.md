@@ -39,7 +39,20 @@ A line of the block left without text and buttons, such as actions after the rem
 Left and Right move between the parts of the block. At a button, one press selects it and the next moves past it. Ctrl, Command and Option also work at these boundaries.
 The toolbars of the block have the height of the selection menu of the editor.
 With the block selected or the cursor inside or next to it, Tab and Shift+Tab focus its controls; lists, tables, and code blocks inside the block handle these keys first.
-The settings panel opens inside the block, 16 px from its top and right edges, and stays within the viewport.
+The settings panel stays at the top right of the available viewport. It grows with the content and scrolls internally only when the content no longer fits.
+Set the following CSS variables on `:root` or the popup portal container. The offsets reserve space for the host application. The gap applies to the top, right and bottom edges of the remaining area.
+
+```css
+:root {
+    --g-md-banner-settings-top-offset: 0px;
+    --g-md-banner-settings-right-offset: 0px;
+    --g-md-banner-settings-bottom-offset: 0px;
+    --g-md-banner-settings-gap: 8px;
+}
+```
+
+These are the defaults. For a page header ending 52 px from the top, set `--g-md-banner-settings-top-offset: 52px`. With the default gap, the panel starts 60 px from the top.
+
 The alignment controls set `valign` and `halign`. Each change is a separate undo step. Markdown omits the default values.
 Center alignment turns the image off and disables its switch; another horizontal alignment turns that image back on. An image pasted into a centered block is removed.
 Opening the panel focuses the height select; Escape or the close button closes it and returns focus to the settings button.
