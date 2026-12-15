@@ -117,6 +117,8 @@ describe('Banner content Markdown', () => {
             '> ## Quote',
             '',
             '![Team](/team.png)',
+            '',
+            'See ![Photo](/photo.png)**details**',
             ':::',
             ':::',
         ].join('\n');
@@ -126,6 +128,7 @@ describe('Banner content Markdown', () => {
                 '<div class="g-md-banner-content-plugin">',
                 '<p>Text</p>',
                 '<p></p>',
+                '<p>See <strong>details</strong></p>',
                 '</div>',
                 '</div>',
                 '<ul>',
@@ -134,7 +137,7 @@ describe('Banner content Markdown', () => {
                 '<blockquote>',
                 '<h2>Quote</h2>',
                 '</blockquote>',
-                '<p><img src="/team.png" alt="Team"></p>\n',
+                '<p><img src="/team.png" alt="Team"><img src="/photo.png" alt="Photo"></p>\n',
             ].join('\n'),
         );
     });
@@ -168,6 +171,13 @@ describe('Banner image Markdown', () => {
         const source = ':::banner\n::banner-image[](/a)\n::banner-image[](/b)\n:::';
         const tokens = md.parse(source, {}).map((token) => token.attrGet('src') ?? token.type);
         expect(tokens).toEqual([bannerOpen, '/a', bannerClose, '/b']);
+    });
+
+    it('should skip only the image inside the centered banner', () => {
+        const inner = ':::banner\n::banner-image[](/b)\n:::';
+        const source = `:::banner{halign="center"}\n::banner-image[](/a)\n${inner}\n:::\n::banner-image[](/c)`;
+        const tokens = md.parse(source, {}).map((token) => token.attrGet('src') ?? token.type);
+        expect(tokens).toEqual([bannerOpen, bannerClose, bannerOpen, '/b', bannerClose, '/c']);
     });
 
     it.each([

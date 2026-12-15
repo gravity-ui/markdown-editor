@@ -114,16 +114,19 @@ const normalizeBanners = (state: StateCore) => {
     const tokens: Token[] = [];
     const blocks: Token[] = [];
     const inline: Token[] = [];
-    let images: Token[] | null | undefined;
+    const images: Token[] = [];
+    let banner: Token | undefined;
     const append = (token: Token) => {
         if (token.type === bannerOpenTokenName) {
-            images = token.attrGet('data-halign') === 'center' ? null : [];
+            banner = token;
         } else if (token.type === bannerCloseTokenName) {
-            tokens.push(token, ...(images?.slice(1) ?? []));
-            images = undefined;
+            tokens.push(token);
+            for (let i = 1; i < images.length; i++) tokens.push(images[i]);
+            images.length = 0;
+            banner = undefined;
             return;
-        } else if (token.type === bannerImageTokenName && images !== undefined) {
-            if (!images) return;
+        } else if (token.type === bannerImageTokenName && banner) {
+            if (banner.attrGet('data-halign') === 'center') return;
             images.push(token);
             if (images.length > 1) return;
         }
@@ -142,18 +145,20 @@ const normalizeBanners = (state: StateCore) => {
             if (!token.type.startsWith(bannerContentTokenName)) blocks.push(token);
             return;
         }
-        if (content && token.children) {
-            const children = token.children.filter((child) => {
+        const {children} = token;
+        if (content && children) {
+            let kept = 0;
+            for (const child of children) {
                 if (contentInlineTokens.includes(child.type.replace(/_(open|close)$/, ''))) {
-                    return true;
+                    children[kept++] = child;
+                } else if (!child.nesting) {
+                    inline.push(child);
                 }
-                if (!child.nesting) inline.push(child);
-                return false;
-            });
-            Object.assign(token, {children});
+            }
+            children.length = kept;
         }
         append(token);
-        if (token.type === contentOpenTokenName) content = images !== undefined;
+        if (token.type === contentOpenTokenName) content = Boolean(banner);
         if (token.type === contentCloseTokenName) content = false;
         if (token.type !== bannerCloseTokenName) return;
         if (blocks.length) blocks.splice(0).forEach(append);

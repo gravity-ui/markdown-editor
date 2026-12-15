@@ -1,4 +1,4 @@
-import {isTextInsertTr} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/transaction.js';
+import {isNonStructuralTr} from '@gravity-ui/markdown-editor/_/wysiwyg/utils/transaction.js';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import {Plugin, type Transaction} from '@gravity-ui/markdown-editor/pm/state';
 import {ReplaceStep} from '@gravity-ui/markdown-editor/pm/transform';
@@ -42,16 +42,15 @@ export function mayChangeBanner({steps, doc}: Transaction) {
  */
 export const bannerContentPlugin = () =>
     new Plugin({
-        filterTransaction(tr, {doc}) {
-            if (isTextInsertTr(tr) || !mayChangeBanner(tr)) return true;
-            const from = doc.content.findDiffStart(tr.doc.content);
-            const end = doc.content.findDiffEnd(tr.doc.content);
-            if (from === null || !end) return true;
+        filterTransaction(tr) {
+            if (isNonStructuralTr(tr) || !mayChangeBanner(tr)) return true;
+            const range = tr.changedRange();
+            if (!range) return true;
 
             // Reject the entire drop so the source banner stays in place.
             let after = 0;
             let nested = false;
-            tr.doc.nodesBetween(from, Math.max(from, end.b), (node, pos) => {
+            tr.doc.nodesBetween(range.from, range.to, (node, pos) => {
                 if (node.type.name !== bannerNodeName) return;
                 if (pos < after) nested = true;
                 after = pos + node.nodeSize;
