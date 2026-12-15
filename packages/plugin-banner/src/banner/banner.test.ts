@@ -457,6 +457,15 @@ describe('Banner actions Markdown', () => {
         );
     });
 
+    it('should keep only the first group of buttons in each banner', () => {
+        const first = ':::banner-actions\n:button[One] :button[Two] :button[Three]\n:::';
+        const second = ':::banner-actions\n:button[Four] :button[Five] :button[Six]\n:::';
+        const source = inBanner(`${first}\n${second}`) + '\n\n' + inBanner(second);
+        expect(withButtons.render(source)).toBe(
+            withButtons.render(inBanner(first) + '\n\n' + inBanner(second)),
+        );
+    });
+
     it('should keep the first three buttons and drop the rest of the actions', () => {
         const tokens = withButtons.parse(
             inActions(

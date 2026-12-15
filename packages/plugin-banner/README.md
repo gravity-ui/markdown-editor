@@ -145,7 +145,7 @@ const md = new MarkdownIt().use(bannerPlugin).use(buttonPlugin);
 ```
 
 A button is an inline directive of the actions, the `:::banner-actions` container. Elsewhere `:button` is text, and Markdown reads the rest of it as usual, such as `[Ask](/ask)` as a link.
-The actions hold up to `bannerButtonLimit` (3) buttons separated by spaces or line breaks and render them in `div.g-md-banner-plugin__actions` (`bannerActionsClassName`), a wrapping row with a 4 px gap. Other content and the buttons after the third are dropped; actions without buttons render nothing.
+Only the first actions container in each banner is used. It holds up to `bannerButtonLimit` (3) buttons separated by spaces or line breaks and renders them in `div.g-md-banner-plugin__actions` (`bannerActionsClassName`), a wrapping row with a 4 px gap. Other content and the buttons after the third are dropped; actions without buttons render nothing.
 The label in square brackets is plain text; Markdown inside it is shown as written, and `\]` writes a closing bracket.
 The address and the title in parentheses are written and read like those of a Markdown link; the title becomes the `title` attribute.
 A button without parentheses has no address. A button without square brackets or with an empty label renders an empty link.
