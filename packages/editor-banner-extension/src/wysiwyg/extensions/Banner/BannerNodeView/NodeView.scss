@@ -1,15 +1,3 @@
-.g-md-banner-nodeview {
-    --_--text-columns: auto;
-
-    > .g-md-banner-title-plugin {
-        clip-path: var(--_--title-clip, none);
-    }
-
-    > .g-md-banner-content-plugin {
-        clip-path: var(--_--content-clip, none);
-    }
-}
-
 // The dashed frame marks a block without a background. An outline takes no space,
 // so the content keeps the offsets of the preview.
 

@@ -123,16 +123,15 @@ $image-insets: 16;
 
         &:not(:has(> .g-md-banner-content-plugin)) > .g-md-banner-title-plugin,
         > .g-md-banner-content-plugin {
-            // Static HTML breaks at whole lines. The editor measures the space for a native clamp.
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: var(--_--lines, none);
-            column-count: var(--_--text-columns, 1);
-            column-fill: auto;
-            orphans: 1;
-            widows: 1;
+            line-clamp: auto;
 
-            height: var(--_--text-height, auto);
+            // Put lines that do not fit in the next column, outside the visible area.
+            @supports not (line-clamp: auto) {
+                column-count: 1;
+                column-fill: auto;
+                orphans: 1;
+                widows: 1;
+            }
         }
     }
 

@@ -115,6 +115,7 @@ test.describe('Banner', () => {
         await banner.openSettings();
         await expect(banner.height).toHaveText('Auto');
         const naturalHeight = await banner.blocks.evaluate((node) => node.clientHeight);
+        const fullContentHeight = await banner.content.evaluate((node) => node.clientHeight);
         expect(naturalHeight).toBeGreaterThan(420);
 
         for (const [size, height] of [
@@ -126,21 +127,20 @@ test.describe('Banner', () => {
             await expect(banner.blocks).toHaveCSS('height', `${height}px`);
             await expect(banner.title.first()).toHaveCSS('text-overflow', 'ellipsis');
             await expect(banner.title.first()).toHaveCSS('white-space', 'nowrap');
-            await expect(banner.content).toHaveCSS('-webkit-line-clamp', /^\d+$/);
-            expect(
-                await banner.content.evaluate((node) => node.scrollHeight > node.clientHeight),
-            ).toBe(true);
+            await expect(banner.content).toHaveCSS('overflow', 'clip');
+            expect(await banner.content.evaluate((node) => node.clientHeight)).toBeLessThan(
+                fullContentHeight,
+            );
         }
         await banner.select(banner.height, 'Auto');
         await wait.markupPreview(':::banner{height="auto" width="m"}');
         await expect(banner.blocks).toHaveCSS('height', `${naturalHeight}px`);
-        await expect(banner.content).toHaveCSS('-webkit-line-clamp', 'none');
-        await expect(banner.content).toHaveCSS('clip-path', 'none');
+        await expect(banner.content).toHaveCSS('overflow', 'visible');
         await expect(banner.title.first()).toHaveText(text);
         await expect(banner.content).toContainText(text);
     });
 
-    test('should show ellipses for fixed banner heights with and without a description @wysiwyg', async ({
+    test('should show whole lines in fixed banners with and without a description @wysiwyg', async ({
         mount,
         editor,
         banner,
