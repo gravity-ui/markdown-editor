@@ -80,7 +80,10 @@ const isBannerContainer = (params: ContainerDirectiveParams, state: StateBlock) 
 
 // Spaces and line breaks separate the buttons; the rest of the content and extra buttons are dropped.
 const tokenizeActions = (state: StateBlock, {raw}: {raw: string}) => {
-    state.tokens.push(...parseButtons(state, raw).slice(0, bannerButtonLimit));
+    for (const button of parseButtons(state, raw).slice(0, bannerButtonLimit)) {
+        button.level = state.level;
+        state.tokens.push(button);
+    }
 };
 
 const contentOpenTokenName = `${bannerContentTokenName}_open`;

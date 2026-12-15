@@ -19,6 +19,7 @@ import {
 import {bannerTitle} from './utils';
 
 const md = new MarkdownIt().use(bannerPlugin);
+const withButtons = new MarkdownIt().use(bannerPlugin).use(buttonPlugin);
 const bannerOpen = `${bannerTokenName}_open`;
 const bannerClose = `${bannerTokenName}_close`;
 const inBanner = (part: string) => `:::banner\n${part}\n:::`;
@@ -170,14 +171,19 @@ describe('Banner content Markdown', () => {
 });
 
 describe('Banner image Markdown', () => {
-    it('should keep one image and leave the next one as Markdown inside the banner', () => {
-        const source = ':::banner\n::banner-image[](/a)\n::banner-image[](/b)\n:::';
-        const tokens = md.parse(source, {});
-        expect(tokens.filter((token) => token.type === bannerImageTokenName)).toHaveLength(1);
-        expect(tokens[1].attrGet('src')).toBe('/a');
-        expect(tokens.find(({type}) => type === 'inline')?.content).toBe('::banner-image[](/b)');
-        expect(tokens.at(-1)?.type).toBe(bannerClose);
-    });
+    it.each(['', ':::banner-actions\n:button[Open]\n:::\n'])(
+        'should keep the first image and leave the next one as Markdown with %j between them',
+        (between) => {
+            const source = inBanner(`::banner-image[](/a)\n${between}::banner-image[](/b)`);
+            const tokens = withButtons.parse(source, {});
+            expect(tokens.filter((token) => token.type === bannerImageTokenName)).toHaveLength(1);
+            expect(tokens[1].attrGet('src')).toBe('/a');
+            expect(tokens.find(({type}) => type === 'inline')?.content).toBe(
+                '::banner-image[](/b)',
+            );
+            expect(tokens.at(-1)?.type).toBe(bannerClose);
+        },
+    );
 
     it('should skip only the image inside the centered banner', () => {
         const inner = ':::banner\n::banner-image[](/b)\n:::';
@@ -442,7 +448,6 @@ describe('Banner Markdown', () => {
 });
 
 describe('Banner actions Markdown', () => {
-    const withButtons = new MarkdownIt().use(bannerPlugin).use(buttonPlugin);
     const inActions = (markup: string) => inBanner(`:::banner-actions\n${markup}\n:::`);
 
     it('should leave actions outside a banner to Markdown', () => {
