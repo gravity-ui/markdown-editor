@@ -297,10 +297,16 @@ $image-insets: 16;
             padding-block-start: var(--_--image-padding);
         }
 
-        &:not(#{&}_height_auto) > #{$image} {
-            place-self: stretch stretch;
+        &:not(#{&}_height_auto) {
+            min-height: fit-content;
 
-            min-height: 0;
+            // Firefox ignores intrinsic minimum heights. Allow room for the image or stacked buttons.
+            @supports (min-height: -moz-fit-content) {
+                &:has(> #{$image}, > #{$actions} > .g-md-button-plugin:nth-of-type(2)) {
+                    height: auto;
+                    min-height: var(--_--height);
+                }
+            }
         }
 
         > #{$image} {
