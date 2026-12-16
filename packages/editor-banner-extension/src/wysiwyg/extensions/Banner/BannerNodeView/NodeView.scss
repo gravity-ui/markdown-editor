@@ -33,6 +33,18 @@
             background-color: var(--g-color-text-hint);
         }
     }
+
+    @media (width >= 600px) {
+        &:has(> .g-md-banner-content-plugin) > .g-md-banner-title-plugin {
+            overflow-y: hidden;
+
+            white-space: pre;
+
+            &::-webkit-scrollbar {
+                height: var(--g-spacing-2, 8px);
+            }
+        }
+    }
 }
 
 // The actions are a flex container at every width: the caret nodes of ProseMirror after the last
