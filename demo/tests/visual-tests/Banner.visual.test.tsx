@@ -145,7 +145,7 @@ test.describe('Banner', () => {
         ] as const) {
             await banner.select(banner.height, size);
             await expect(banner.blocks).toHaveCSS('height', `${height}px`);
-            await expect(banner.title.first()).toHaveCSS('overflow-y', 'auto');
+            await expect(banner.title.first()).toHaveCSS('overflow-y', 'hidden');
             await expect(banner.content).toHaveCSS('overflow-y', 'auto');
             expect(await banner.content.evaluate((node) => node.clientHeight)).toBeLessThan(
                 fullContentHeight,
@@ -190,11 +190,13 @@ test.describe('Banner', () => {
         const actions = ':::banner-actions\n:button[Read more]{view="action" color="blue"}\n:::';
         const start = ':::banner{height="s" bg-color="blue-light"}';
         const initial = [start, title, content, actions, ':::', start, title, ':::'].join('\n\n');
+        await page.setViewportSize({width: 600, height: 720});
         await mount(<BannerStories.Banner width={520} initial={initial} />);
         await banner.hideToolbar();
         await expect(banner.content).toContainText('A short second line.');
         await expectScreenshot({component: editor.locators.component, themes: ['light']});
-        for (const part of [banner.content, banner.title.first(), banner.title.last()]) {
+
+        for (const part of [banner.content, banner.title.last()]) {
             const offset = await part.evaluate((node) => {
                 node.scrollTo(0, node.scrollHeight);
                 return node.scrollTop;
@@ -204,6 +206,16 @@ test.describe('Banner', () => {
             await page.keyboard.type('!');
             await expect(part).toContainText('!');
         }
+
+        const firstTitle = banner.title.first();
+        await firstTitle.click();
+        await editor.press('End');
+        await page.keyboard.type('!');
+        await expect(firstTitle).toHaveText(/!$/);
+        expect(await firstTitle.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
+
+        await page.setViewportSize({width: 599, height: 720});
+        expect(await firstTitle.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
     });
 
     test('should not scroll short text in a fixed banner @wysiwyg', async ({mount, banner}) => {

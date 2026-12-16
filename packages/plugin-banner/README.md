@@ -47,7 +47,7 @@ S, M and L have fixed heights on screens at least 600 px wide. On narrower scree
 For fixed heights, text overflow depends on the mode.
 
 - In static HTML, a title above a description stays on one line and ends with an ellipsis if it overflows. A title without a description can wrap. Multiline text is clipped at whole lines. Browsers that support `line-clamp: auto` also add an ellipsis.
-- In WYSIWYG, the title and description wrap without a line limit. Each scrolls independently when its text overflows.
+- In WYSIWYG, a title above a description stays on one line and scrolls horizontally. Other titles and all descriptions wrap and scroll vertically when needed.
 
 By default the title and description sit at the top of the block and are aligned to the start.
 An image is rendered in the `g-md-banner-plugin__image` frame. The frame takes the right half of the block with an inset of `--g-md-banner-plugin-image-padding` (`var(--g-spacing-2)`, 8 px by default), the image covers the frame (the frame has no padding and the same rounded corners as the image), and the text keeps to the other half with the inner padding on both sides. Center alignment centers each line of the text; a centered text leaves no side for the image, so `banner-image` in such a banner is ignored. With end alignment the lines keep the start alignment: the image moves to the start column, and without an image the text block moves to the end.
