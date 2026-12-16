@@ -1004,7 +1004,10 @@ const layoutButtonList = [
 ];
 const layoutActions = (buttons: string[]) => `:::banner-actions\n${buttons.join(' ')}\n:::`;
 const layoutButtons = layoutActions(layoutButtonList);
-const layoutTwoButtons = layoutActions(layoutButtonList.slice(0, 2));
+const layoutTwoButtons = layoutActions([
+    ':button[Go](/portal)',
+    ':button[Read more](/guide){view="normal"}',
+]);
 const layoutImage = '::banner-image[Abstract illustration](/assets/banner-image.webp)';
 
 const layoutFill = 'bg-color="yellow-light"';
@@ -1012,7 +1015,7 @@ const layoutBackground = 'bg-image="/assets/banner-background.webp"';
 const layoutBlur = `${layoutBackground} bg-image-blur="true"`;
 const layoutAll = [layoutTitle, layoutContent, layoutButtons, layoutImage];
 
-type LayoutCase = [name: string, attrs: string, parts: string[], theme: 'light' | 'dark'];
+type LayoutCase = [name: string, attrs: string, parts: string[], theme: 'light' | 'dark' | 'both'];
 
 // The scenarios add one part at a time: in the light theme on a fill, then on a background image;
 // the full banner is also checked in the dark theme, with the page theme and with a fixed one.
@@ -1080,11 +1083,37 @@ const layoutCases: LayoutCase[] = [
     ],
 ];
 
-// The mobile layout gets light screenshots of all parts on a fill and of the text with two buttons
-// on a background image: of a medium block aligned to the left, to the center and to the right,
-// and of a full-width block.
+const mobileText = [
+    '::banner-title[Getting started with the team portal]',
+    ':::banner-content\nRead our guide to the main tools and find out where to ask questions.\n:::',
+];
+const mobileSingleAction = [
+    layoutTitle,
+    ':::banner-content\nRead the guide.\n:::',
+    layoutActions(layoutButtonList.slice(0, 1)),
+];
+const mobileLongButtons = layoutActions([
+    layoutButtonList[0],
+    ':button[Read the full guide for new team members](/guide){view="normal"}',
+]);
+const mobileImageAttrs = 'width="s" height="s" valign="bottom" bg-color="blue-light"';
+const mobileImageParts = [...mobileText, layoutTwoButtons, layoutImage];
+
+// The editor adds another 4 px on each side, leaving a 343 px banner on a 375 px screen.
+const mobileEditorWidth = 351;
+const mobileEditorOptions = {rootStyle: {padding: 12}};
+
+// The paragraphs make it visible when a banner overlaps the rest of the page.
+const withSurroundingText = (block: string) => `Welcome to the team.\n\n${block}\n\nNext steps`;
+
 const mobileLayoutCases: LayoutCase[] = [
-    ['the image above the text and three buttons in a column', layoutFill, layoutAll, 'light'],
+    ['the image and two equal buttons at height S', mobileImageAttrs, mobileImageParts, 'light'],
+    [
+        'the image above the text and three buttons in a column',
+        `width="s" height="s" valign="bottom" ${layoutFill}`,
+        [...mobileText, layoutButtons, layoutImage],
+        'light',
+    ],
     [
         'two buttons in a row on a background image',
         `width="m" ${layoutBackground}`,
@@ -1093,25 +1122,27 @@ const mobileLayoutCases: LayoutCase[] = [
     ],
     [
         'a centered text on a background image',
-        `width="m" halign="center" ${layoutBackground}`,
-        [layoutTitle, layoutContent, layoutTwoButtons],
+        `width="m" height="s" halign="center" valign="center" ${layoutBackground}`,
+        [...mobileText, layoutButtons],
         'light',
     ],
     [
-        'a text aligned to the right on a background image',
+        'the right side of the background image with end alignment',
         `width="m" halign="end" ${layoutBackground}`,
-        [layoutTitle, layoutContent, layoutTwoButtons],
+        mobileSingleAction,
         'light',
     ],
     [
         'a full-width block on a background image',
         layoutBackground,
-        [layoutTitle, layoutContent, layoutTwoButtons],
+        [...mobileText, mobileLongButtons],
         'light',
     ],
+    ['a full-width button without a background', 'halign="end"', mobileSingleAction, 'both'],
 ];
 
-function testLayouts(cases: LayoutCase[], width: number) {
+function testLayouts(cases: LayoutCase[], screen: 'desktop' | 'mobile') {
+    const mobile = screen === 'mobile';
     for (const [name, attrs, parts, theme] of cases) {
         test(`should show ${name} @wysiwyg`, async ({
             mount,
@@ -1121,11 +1152,13 @@ function testLayouts(cases: LayoutCase[], width: number) {
             expectScreenshot,
         }) => {
             const blockAttrs = attrs.includes('width=') ? attrs : `width="full" ${attrs}`;
+            const block = [`:::banner{${blockAttrs}}`, ...parts, ':::'].join('\n\n');
             await mount(
                 <BannerStories.Banner
-                    width={width}
-                    initial={[`:::banner{${blockAttrs}}`, ...parts, ':::'].join('\n\n')}
+                    width={mobile ? mobileEditorWidth : 740}
+                    initial={mobile ? withSurroundingText(block) : block}
                 />,
+                mobile ? mobileEditorOptions : undefined,
             );
             await expect(banner.blocks).toBeVisible();
             for (const image of await banner.images.all()) {
@@ -1140,44 +1173,91 @@ function testLayouts(cases: LayoutCase[], width: number) {
                     await image.decode();
                 });
             }
-            await banner.hideToolbar();
-            await expectScreenshot({component: editor.locators.component, themes: [theme]});
+            if (!mobile) await banner.hideToolbar();
+            await expectScreenshot({
+                component: editor.locators.component,
+                themes: theme === 'both' ? undefined : [theme],
+            });
         });
     }
 }
 
 test.describe('Banner layout', () => {
-    testLayouts(layoutCases, 740);
+    testLayouts(layoutCases, 'desktop');
 });
 
 test.describe('Banner on mobile', () => {
     test.use({viewport: {width: 375, height: 812}});
 
-    testLayouts(mobileLayoutCases, 335);
+    testLayouts(mobileLayoutCases, 'mobile');
 
     test('should fit the image and all three buttons at height S @wysiwyg', async ({
         mount,
         banner,
     }) => {
-        const initial = [`:::banner{height="s" ${layoutBackground}}`, ...layoutAll, ':::'].join(
-            '\n\n',
+        const initial = [
+            `:::banner{height="s" valign="bottom" ${layoutBackground}}`,
+            ...layoutAll,
+            ':::',
+        ].join('\n\n');
+        await mount(
+            <BannerStories.Banner width={mobileEditorWidth} initial={initial} />,
+            mobileEditorOptions,
         );
-        await mount(<BannerStories.Banner width={335} initial={initial} />);
 
         await expect(banner.actions).toBeInViewport({ratio: 1});
-        await expect(banner.images).toBeVisible();
+        await expect(banner.images).toBeInViewport({ratio: 1});
     });
 
-    test('should fit a mobile viewport @wysiwyg', async ({
+    const previews = [
+        [
+            'fit an image and two buttons',
+            [`:::banner{${mobileImageAttrs}}`, ...mobileImageParts, ':::'],
+        ],
+        [
+            'wrap the title and fit the buttons',
+            [
+                ':::banner{height="s" bg-color="blue-light"}',
+                ...mobileText,
+                mobileLongButtons,
+                ':::',
+                ':::banner{halign="end"}',
+                ...mobileSingleAction,
+                ':::',
+            ],
+        ],
+    ] as const;
+    for (const [name, parts] of previews) {
+        test(`should ${name} in the mobile preview @markup`, async ({
+            mount,
+            editor,
+            page,
+            wait,
+            expectScreenshot,
+        }) => {
+            const initial = withSurroundingText(parts.join('\n\n'));
+            await mount(<BannerStories.Banner mode="markup" width={375} initial={initial} />, {
+                rootStyle: {padding: 0},
+            });
+            await editor.switchPreview('visible');
+            await expect(editor.locators.previewContent).toContainText('Next steps');
+            await page.mouse.move(0, 0);
+            await wait.tooltipsHidden();
+            await expectScreenshot({component: editor.locators.component, themes: ['light']});
+        });
+    }
+
+    test('should fit an empty banner to the mobile text column @wysiwyg', async ({
         mount,
-        editor,
         banner,
-        expectScreenshot,
     }) => {
-        await mount(<BannerStories.Banner width={335} initial={emptyBanner} />);
-        await expect(banner.blocks).toBeVisible();
-        await banner.hideToolbar();
-        await expectScreenshot({component: editor.locators.component});
+        await mount(
+            <BannerStories.Banner width={mobileEditorWidth} initial={emptyBanner} />,
+            mobileEditorOptions,
+        );
+        await expect(banner.blocks).toHaveCSS('width', '343px');
+        await expect(banner.blocks).toHaveCSS('height', '236px');
+        await expect(banner.blocks).toHaveCSS('border-radius', '0px');
     });
 
     test('should keep the settings inside a mobile viewport @wysiwyg', async ({

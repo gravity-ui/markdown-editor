@@ -36,13 +36,13 @@ The block is left-aligned; the width is a `max-width`, so the block never exceed
 Sizes are set by `--g-md-banner-plugin-height-{s,m,l}` and `--g-md-banner-plugin-width-{s,m,l}`.
 A host that changes them also sets the proportion of the image in the mobile layout with the unitless `--g-md-banner-plugin-image-ratio-width-{s,m,l}` and `--g-md-banner-plugin-image-ratio-height-{s,m,l}`.
 Margins are set by `--g-md-banner-plugin-margin-block` (`0 var(--g-spacing-5)` by default) and `--g-md-banner-plugin-margin-inline` (`0` by default).
-The corner radius uses `--g-border-radius-2xl` (16 px by default).
+The corner radius uses `--g-border-radius-2xl` (16 px by default on wide screens).
 
 ### Layout
 
 The height includes the inner padding of `--g-md-banner-plugin-padding` (`var(--g-spacing-8)`, 32 px by default).
 With `auto`, the banner starts at the S height and grows to fit its content.
-S, M and L have fixed heights. On screens narrower than 600 px, the banner grows if needed to fit the image and buttons.
+S, M and L have fixed heights on screens at least 600 px wide. On narrower screens these are minimum heights, so the title and description can wrap and the banner grows to fit all its content.
 
 For fixed heights, text overflow depends on the mode.
 
@@ -51,7 +51,11 @@ For fixed heights, text overflow depends on the mode.
 
 By default the title and description sit at the top of the block and are aligned to the start.
 An image is rendered in the `g-md-banner-plugin__image` frame. The frame takes the right half of the block with an inset of `--g-md-banner-plugin-image-padding` (`var(--g-spacing-2)`, 8 px by default), the image covers the frame (the frame has no padding and the same rounded corners as the image), and the text keeps to the other half with the inner padding on both sides. Center alignment centers each line of the text; a centered text leaves no side for the image, so `banner-image` in such a banner is ignored. With end alignment the lines keep the start alignment: the image moves to the start column, and without an image the text block moves to the end.
-On a screen narrower than 600 px the block takes the mobile layout: the image stands above the text and keeps the proportion of its frame in the wide layout, and the text has an inset of `var(--g-spacing-4)` regardless of `--g-md-banner-plugin-padding`. Buttons take the XL size and fill the row: two share a row while their labels fit, three and more stack.
+
+On screens narrower than 600 px, the image sits above the text and keeps the proportions of its frame in the wide layout.
+The text column fills the width between the `var(--g-spacing-4)` insets, even with end alignment. Centered text stays centered.
+By default, the banner has a 24 px corner radius with a background and square corners without one. The image and buttons have a 16 px radius. The description and button labels use 14 px text.
+One XL button fills the row. Two buttons share the row equally if both labels fit in half a row. Otherwise they stack, as do three buttons.
 
 ### Banner height migration
 
