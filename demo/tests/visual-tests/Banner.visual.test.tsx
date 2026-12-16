@@ -1098,7 +1098,7 @@ const mobileLayoutCases: LayoutCase[] = [
         'light',
     ],
     [
-        'a text aligned to the right on a background image',
+        'the right side of the background image with end alignment',
         `width="m" halign="end" ${layoutBackground}`,
         [layoutTitle, layoutContent, layoutTwoButtons],
         'light',
@@ -1159,13 +1159,44 @@ test.describe('Banner on mobile', () => {
         mount,
         banner,
     }) => {
-        const initial = [`:::banner{height="s" ${layoutBackground}}`, ...layoutAll, ':::'].join(
-            '\n\n',
-        );
+        const initial = [
+            `:::banner{height="s" valign="bottom" ${layoutBackground}}`,
+            ...layoutAll,
+            ':::',
+        ].join('\n\n');
         await mount(<BannerStories.Banner width={335} initial={initial} />);
 
         await expect(banner.actions).toBeInViewport({ratio: 1});
-        await expect(banner.images).toBeVisible();
+        await expect(banner.images).toBeInViewport({ratio: 1});
+    });
+
+    test('should wrap the title and fit the buttons in the mobile preview @markup', async ({
+        mount,
+        editor,
+        page,
+        wait,
+        expectScreenshot,
+    }) => {
+        const initial = [
+            ':::banner{height="s" bg-color="blue-light"}',
+            '::banner-title[Getting started with the team portal]',
+            layoutContent,
+            layoutActions([
+                ':button[Go](/portal)',
+                ':button[Read the guide](/guide){view="normal"}',
+            ]),
+            ':::',
+            ':::banner{halign="end"}',
+            layoutTitle,
+            layoutActions(layoutButtonList.slice(0, 1)),
+            ':::',
+        ].join('\n\n');
+        await mount(<BannerStories.Banner mode="markup" width={335} initial={initial} />);
+        await editor.switchPreview('visible');
+        await expect(editor.locators.previewContent).toContainText('Read the guide');
+        await page.mouse.move(0, 0);
+        await wait.tooltipsHidden();
+        await expectScreenshot({component: editor.locators.component, themes: ['light']});
     });
 
     test('should fit a mobile viewport @wysiwyg', async ({
@@ -1175,7 +1206,7 @@ test.describe('Banner on mobile', () => {
         expectScreenshot,
     }) => {
         await mount(<BannerStories.Banner width={335} initial={emptyBanner} />);
-        await expect(banner.blocks).toBeVisible();
+        await expect(banner.blocks).toHaveCSS('border-radius', '0px');
         await banner.hideToolbar();
         await expectScreenshot({component: editor.locators.component});
     });

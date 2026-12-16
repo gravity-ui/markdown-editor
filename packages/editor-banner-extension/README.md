@@ -60,7 +60,9 @@ The alignment controls set `valign` and `halign`. Each change is a separate undo
 Center alignment turns the image off and disables its switch; another horizontal alignment turns that image back on. An image pasted into a centered block is removed.
 Opening the panel focuses the height select; Escape or the close button closes it and returns focus to the settings button.
 Each height or width change is a separate undo step.
-Auto is the default height. It starts at S and grows with the content. S, M and L keep a fixed height unless the image or buttons need more space on screens narrower than 600 px. In WYSIWYG, the title and description wrap without a line limit and scroll independently when their text overflows.
+Auto is the default height. It starts at S and grows with the content.
+On screens narrower than 600 px, S, M and L are minimum heights and the banner grows to fit all its content.
+On wider screens, S, M and L have fixed heights. In WYSIWYG, the title and description wrap without a line limit and scroll independently when their text overflows.
 The switches of the panel turn the title, the description, the buttons, and the image on and off; each switch is one undo step.
 Each button switch turns its own button on and off, and the other buttons stay in place; without the `Button` extension the button switches are disabled.
 The editor remembers hidden parts and buttons until the banner is removed or the document is reloaded. When undo or a manual edit changes the button count, the switches follow the new order.
