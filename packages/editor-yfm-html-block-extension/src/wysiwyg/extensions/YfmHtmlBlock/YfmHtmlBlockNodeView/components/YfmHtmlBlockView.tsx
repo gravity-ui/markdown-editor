@@ -3,7 +3,6 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {getStyles} from '@diplodoc/html-extension';
 import type {IHTMLIFrameElementConfig} from '@diplodoc/html-extension/runtime';
 import {Ellipsis as DotsIcon, Eye} from '@gravity-ui/icons';
-import {TextAreaFixed as TextArea} from '@gravity-ui/markdown-editor/_/common/forms/TextInput.js';
 import {
     useAutoSave,
     useBooleanState,
@@ -206,17 +205,37 @@ const CodeEditMode: React.FC<{
         autoSave,
     });
 
+    const inputRef = useRef<HTMLTextAreaElement>(null);
+    const rows = value.split('\n').length;
+    const lineNumbers = Array.from({length: rows + 2}, (_, index) => index + 1).join('\n');
+
+    useEffect(() => {
+        inputRef.current?.focus({preventScroll: true});
+    }, []);
+
     return (
         <div className={b('body', {editing: true})}>
             <div className={b('editor')}>
-                <TextArea
-                    controlProps={{
-                        className: STOP_EVENT_CLASSNAME,
-                    }}
-                    value={value}
-                    onUpdate={handleChange}
-                    autoFocus
-                />
+                <div className={b('code')}>
+                    <div className={b('line-numbers')} aria-hidden="true">
+                        {lineNumbers}
+                    </div>
+                    <div aria-hidden="true">::: html</div>
+                    <textarea
+                        ref={inputRef}
+                        className={`${b('code-input')} ${STOP_EVENT_CLASSNAME}`}
+                        aria-label="HTML"
+                        value={value}
+                        rows={rows}
+                        wrap="off"
+                        spellCheck={false}
+                        autoCapitalize="off"
+                        autoCorrect="off"
+                        autoComplete="off"
+                        onChange={(event) => handleChange(event.target.value)}
+                    />
+                    <div aria-hidden="true">:::</div>
+                </div>
 
                 <div className={b('controls')}>
                     <div>
