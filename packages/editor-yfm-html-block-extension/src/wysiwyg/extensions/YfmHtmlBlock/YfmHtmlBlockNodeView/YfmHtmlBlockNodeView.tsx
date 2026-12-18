@@ -7,11 +7,8 @@ import {Portal} from '@gravity-ui/uikit';
 import type {YfmHtmlBlockOptions} from '../YfmHtmlBlock';
 import {YfmHtmlBlockConsts, defaultYfmHtmlBlockEntityId} from '../YfmHtmlBlockSpecs/const';
 
-import {
-    STOP_EVENT_CLASSNAME,
-    YfmHtmlBlockView,
-    cnYfmHtmlBlockNodeView,
-} from './components/YfmHtmlBlockView';
+import {YfmHtmlBlockView} from './components/YfmHtmlBlockView';
+import {STOP_EVENT_CLASSNAME, cnYfmHtmlBlockNodeView} from './const';
 
 import './YfmHtmlBlockNodeView.scss';
 
@@ -67,7 +64,7 @@ export class WYfmHtmlBlockNodeView implements NodeView {
 
     stopEvent(e: Event) {
         const target = e.target as Element;
-        return target.classList.contains(STOP_EVENT_CLASSNAME);
+        return target.closest(`.${STOP_EVENT_CLASSNAME}`) !== null;
     }
 
     private validateEntityId() {

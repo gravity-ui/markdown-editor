@@ -1,191 +1,158 @@
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {type ReactNode, useEffect, useMemo, useRef, useState} from 'react';
 
 import {getStyles} from '@diplodoc/html-extension';
 import type {IHTMLIFrameElementConfig} from '@diplodoc/html-extension/runtime';
-import {Ellipsis as DotsIcon, Eye} from '@gravity-ui/icons';
-import {
-    useAutoSave,
-    useBooleanState,
-    useElementState,
-} from '@gravity-ui/markdown-editor/_/common/react-utils/hooks.js';
+import {Code, TrashBin} from '@gravity-ui/icons';
+import {useAutoSave} from '@gravity-ui/markdown-editor/_/common/react-utils/hooks.js';
 import {SharedStateKey} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/SharedState/utils.js';
 import {useSharedEditingState} from '@gravity-ui/markdown-editor/_/wysiwyg/react-utils/hooks/useSharedEditingState.js';
-import {cn} from '@gravity-ui/markdown-editor/common/utils';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {removeNode} from '@gravity-ui/markdown-editor/wysiwyg/utils';
-import {Button, Icon, Label, Popup} from '@gravity-ui/uikit';
-// TODO: migrate to Menu from '@gravity-ui/uikit'
-import {Menu} from '@gravity-ui/uikit/legacy';
-import debounce from 'es-toolkit/compat/debounce';
+import {Button, Icon, SegmentedRadioGroup} from '@gravity-ui/uikit';
 
 import {i18n} from '../../../../../i18n';
 import type {YfmHtmlBlockOptions} from '../../YfmHtmlBlock';
 import {YfmHtmlBlockConsts} from '../../YfmHtmlBlockSpecs/const';
 import type {YfmHtmlBlockEntitySharedState} from '../../types';
+import {STOP_EVENT_CLASSNAME, cnYfmHtmlBlockNodeView as b} from '../const';
+import {
+    type ElementSource,
+    getElementSource,
+    getPreviewCaret,
+    matchElements,
+} from '../sourceEditing';
 
-export const cnYfmHtmlBlockNodeView = cn('yfm-html-block-nodeview');
-export const STOP_EVENT_CLASSNAME = 'prosemirror-stop-event';
+import {ElementSourceEditor} from './ElementSourceEditor';
 
-const b = cnYfmHtmlBlockNodeView;
+type ViewMode = 'editor' | 'code';
 
-interface YfmHtmlBlockViewProps {
+const HtmlBlockToolbar: React.FC<{
+    mode: ViewMode;
+    onModeChange: (mode: ViewMode) => void;
+    onRemove: () => void;
+    modeSwitchDisabled?: boolean;
+    actions?: ReactNode;
+}> = ({mode, onModeChange, onRemove, modeSwitchDisabled, actions}) => (
+    <div className={b('header')}>
+        <div className={`${b('toolbar')} ${STOP_EVENT_CLASSNAME}`}>
+            <div className={b('block-title')}>
+                <Icon data={Code} size={16} />
+                <span>HTML</span>
+            </div>
+            <SegmentedRadioGroup<ViewMode>
+                size="m"
+                value={mode}
+                onUpdate={onModeChange}
+                aria-label={i18n('viewMode')}
+            >
+                <SegmentedRadioGroup.Option value="editor">
+                    {i18n('visual')}
+                </SegmentedRadioGroup.Option>
+                <SegmentedRadioGroup.Option value="code" disabled={modeSwitchDisabled}>
+                    {i18n('code')}
+                </SegmentedRadioGroup.Option>
+            </SegmentedRadioGroup>
+            <div className={b('toolbar-actions')}>{actions}</div>
+            <Button
+                view="flat-danger"
+                size="m"
+                aria-label={i18n('remove')}
+                title={i18n('remove')}
+                onClick={onRemove}
+            >
+                <Icon data={TrashBin} size={16} />
+            </Button>
+        </div>
+    </div>
+);
+
+interface ElementSelection {
+    target: Element;
+    source: ElementSource;
+}
+
+const YfmHtmlBlockPreview: React.FC<{
     html: string;
-    onClick: () => void;
+    sourceHtml: string;
     config?: IHTMLIFrameElementConfig;
-}
-
-export function generateID() {
-    return Math.random().toString(36).substr(2, 8);
-}
-
-const DEFAULT_PADDING = 20;
-const DEFAULT_DELAY = 100;
-
-const createLinkCLickHandler = (value: Element, document: Document) => (event: Event) => {
-    event.preventDefault();
-    const targetId = value.getAttribute('href');
-
-    if (targetId) {
-        const targetElement = document.querySelector(targetId);
-        if (targetElement) {
-            targetElement.scrollIntoView({behavior: 'smooth'});
-        }
-    }
-};
-
-const YfmHtmlBlockPreview: React.FC<YfmHtmlBlockViewProps> = ({html, onClick, config}) => {
-    const ref = useRef<HTMLIFrameElement>(null);
+    editing: boolean;
+    onSelect: (selection: ElementSelection | null) => void;
+}> = ({html, sourceHtml, config, editing, onSelect}) => {
+    const [frameDocument, setFrameDocument] = useState<Document | null>(null);
     const styles = useRef<Record<string, string>>({});
     const classNames = useRef<string[]>([]);
-    const resizeConfig = useRef<Record<string, number>>({});
-
     const [height, setHeight] = useState('100%');
 
     useEffect(() => {
-        setStyles(config?.styles);
-        setClassNames(config?.classNames);
-    }, [config, ref.current?.contentWindow?.document?.body]);
+        const body = frameDocument?.body;
+        if (!body) return undefined;
 
-    const handleLoadIFrame = () => {
-        const contentWindow = ref.current?.contentWindow;
+        const nextClasses = config?.classNames ?? [];
+        classNames.current.forEach((name) => {
+            if (!nextClasses.includes(name)) body.classList.remove(name);
+        });
+        nextClasses.forEach((name) => body.classList.add(name));
+        classNames.current = nextClasses;
 
-        handleResizeIFrame();
+        const nextStyles = {margin: '0', display: 'flow-root', ...config?.styles};
+        Object.keys(styles.current).forEach((name) => {
+            if (!(name in nextStyles)) body.style.removeProperty(name);
+        });
+        Object.entries(nextStyles).forEach(([name, value]) => body.style.setProperty(name, value));
+        styles.current = nextStyles;
 
-        if (contentWindow) {
-            const frameDocument = contentWindow.document;
-            frameDocument.addEventListener('dblclick', () => {
-                onClick();
-            });
-        }
-    };
-
-    const handleResizeIFrame = () => {
-        if (ref.current) {
-            const contentWindow = ref.current?.contentWindow;
-            if (contentWindow) {
-                const body = contentWindow.document.body;
-                if (body) {
-                    const height =
-                        body.scrollHeight +
-                        (resizeConfig.current?.padding || DEFAULT_PADDING) +
-                        'px';
-
-                    setHeight(height);
-                }
-            }
-        }
-    };
-
-    const setClassNames = (newClassNames: string[] | undefined) => {
-        const body = ref.current?.contentWindow?.document.body;
-
-        if (body && newClassNames) {
-            const previousClassNames = classNames.current;
-
-            // remove all classes that were in previousClassNames but are not in classNames
-            previousClassNames.forEach((className) => {
-                if (!newClassNames.includes(className)) {
-                    body.classList.remove(className);
-                }
-            });
-
-            // add classes that are in classNames
-            newClassNames.forEach((className) => {
-                if (!body.classList.contains(className)) {
-                    body.classList.add(className);
-                }
-            });
-
-            classNames.current = newClassNames;
-        }
-    };
-
-    const setStyles = (newStyles: Record<string, string> | undefined) => {
-        const body = ref.current?.contentWindow?.document.body;
-
-        if (body && newStyles) {
-            const previousStyles = styles.current;
-
-            // remove all styles that are in previousStyles but not in styles
-            Object.keys(previousStyles).forEach((property) => {
-                if (!Object.prototype.hasOwnProperty.call(newStyles, property)) {
-                    body.style.removeProperty(property);
-                }
-            });
-
-            // sdd or update styles that are in styles
-            Object.keys(newStyles).forEach((property) => {
-                body.style.setProperty(property, newStyles[property]);
-            });
-
-            // update current styles to the new styles
-            styles.current = newStyles;
-        }
-    };
-
-    // finds all relative links (href^="#") and changes their click behavior
-    const createAnchorLinkHandlers = (type: 'add' | 'remove') => () => {
-        const document = ref.current?.contentWindow!.document;
-
-        if (document) {
-            document.querySelectorAll('a[href^="#"]').forEach((value: Element) => {
-                const handler = createLinkCLickHandler(value, document);
-                if (type === 'add') {
-                    value.addEventListener('click', handler);
-                } else {
-                    value.removeEventListener('click', handler);
-                }
-            });
-        }
-    };
-
-    useEffect(() => {
-        ref.current?.addEventListener('load', handleLoadIFrame);
-        ref.current?.addEventListener('load', createAnchorLinkHandlers('add'));
-        return () => {
-            ref.current?.removeEventListener('load', handleLoadIFrame);
-            ref.current?.removeEventListener('load', createAnchorLinkHandlers('remove'));
-        };
-    }, [html]);
-
-    useEffect(() => {
-        if (ref.current) {
-            const resizeObserver = new window.ResizeObserver(
-                debounce(handleResizeIFrame, DEFAULT_DELAY),
+        const resize = () => {
+            setHeight(
+                `${Math.ceil(Math.max(body.scrollHeight, body.getBoundingClientRect().height))}px`,
             );
-            resizeObserver.observe(ref.current);
+        };
+        const observer = new ResizeObserver(resize);
+        observer.observe(body);
+        body.querySelectorAll('img').forEach((image) => observer.observe(image));
+        resize();
+        return () => observer.disconnect();
+    }, [config, frameDocument]);
+
+    useEffect(() => {
+        if (!frameDocument) return undefined;
+        const matching = editing ? null : matchElements(sourceHtml, frameDocument.body);
+        const hover = frameDocument.createElement('style');
+        if (matching) {
+            hover.textContent = `
+                body :hover:not(:has(:hover), svg *), body svg:hover {
+                    cursor: pointer !important;
+                    outline: 1px dashed #d9d9d9 !important;
+                    outline-offset: -1px !important;
+                }
+            `;
+            frameDocument.head.append(hover);
         }
-    }, [ref.current?.contentWindow?.document?.body]);
+        const onClick = (event: MouseEvent) => {
+            event.preventDefault();
+            if (!matching) return;
+            const element = event.target as Element;
+            const target = element.closest('svg') ?? element;
+            const source = getElementSource(matching, target, getPreviewCaret(event));
+            if (source) onSelect({target, source});
+        };
+        frameDocument.addEventListener('click', onClick, true);
+        return () => {
+            hover.remove();
+            frameDocument.removeEventListener('click', onClick, true);
+        };
+    }, [editing, frameDocument, onSelect, sourceHtml]);
 
     return (
         <iframe
-            style={{
-                height,
+            style={{height}}
+            onLoad={(event) => {
+                setFrameDocument(event.currentTarget.contentDocument);
+                onSelect(null);
             }}
-            ref={ref}
-            title={generateID()}
+            title={i18n('preview')}
             frameBorder={0}
+            scrolling="no"
             className={b('content')}
             srcDoc={html}
         />
@@ -196,14 +163,11 @@ const CodeEditMode: React.FC<{
     initialText: string;
     onSave: (v: string) => void;
     onCancel: () => void;
+    onRemove: () => void;
     options: YfmHtmlBlockOptions;
-}> = ({initialText, onSave, onCancel, options: {autoSave}}) => {
-    const {value, handleChange, handleManualSave, isSaveDisabled, isAutoSaveEnabled} = useAutoSave({
-        initialValue: initialText || '\n',
-        onSave,
-        onClose: onCancel,
-        autoSave,
-    });
+}> = ({initialText, onSave, onCancel, onRemove, options: {autoSave}}) => {
+    const {value, handleChange, handleManualSave, hasUnsavedChanges, isAutoSaveEnabled} =
+        useAutoSave({initialValue: initialText || '\n', onSave, onClose: onCancel, autoSave});
 
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const rows = value.split('\n').length;
@@ -213,9 +177,31 @@ const CodeEditMode: React.FC<{
         inputRef.current?.focus({preventScroll: true});
     }, []);
 
+    const closeWithChanges = () => {
+        if (hasUnsavedChanges) handleManualSave();
+        else onCancel();
+    };
+
     return (
-        <div className={b('body', {editing: true})}>
-            <div className={b('editor')}>
+        <div className={b('block')}>
+            <HtmlBlockToolbar
+                mode="code"
+                onModeChange={(mode) => {
+                    if (mode === 'editor') closeWithChanges();
+                }}
+                onRemove={onRemove}
+                actions={
+                    <>
+                        <Button onClick={onCancel} view="flat">
+                            {isAutoSaveEnabled ? i18n('close') : i18n('cancel')}
+                        </Button>
+                        <Button onClick={closeWithChanges} view="action">
+                            {i18n('save')}
+                        </Button>
+                    </>
+                }
+            />
+            <div className={b('body')}>
                 <div className={b('code')}>
                     <div className={b('line-numbers')} aria-hidden="true">
                         {lineNumbers}
@@ -235,25 +221,6 @@ const CodeEditMode: React.FC<{
                         onChange={(event) => handleChange(event.target.value)}
                     />
                     <div aria-hidden="true">:::</div>
-                </div>
-
-                <div className={b('controls')}>
-                    <div>
-                        <Button onClick={onCancel} view={'flat'}>
-                            <span className={STOP_EVENT_CLASSNAME}>
-                                {isAutoSaveEnabled ? i18n('close') : i18n('cancel')}
-                            </span>
-                        </Button>
-                        {!isAutoSaveEnabled && (
-                            <Button
-                                onClick={handleManualSave}
-                                view={'action'}
-                                disabled={isSaveDisabled}
-                            >
-                                <span className={STOP_EVENT_CLASSNAME}>{i18n('save')}</span>
-                            </Button>
-                        )}
-                    </div>
                 </div>
             </div>
         </div>
@@ -277,17 +244,30 @@ export const YfmHtmlBlockView: React.FC<{
     const config = useConfig?.();
 
     const [editing, setEditing, unsetEditing] = useSharedEditingState(view, entityKey);
-    const [menuOpen, _openMenu, closeMenu, toggleMenuOpen] = useBooleanState(false);
-    const [anchorElement, setAnchorElement] = useElementState();
+    const blockRef = useRef<HTMLDivElement>(null);
+    const [selection, setSelection] = useState<ElementSelection | null>(null);
+    const sourceHtml: string = node.attrs[YfmHtmlBlockConsts.NodeAttrs.srcdoc] ?? '';
+
+    const onRemove = () => {
+        const pos = getPos();
+        if (pos === undefined) return;
+        removeNode({
+            node,
+            pos,
+            tr: view.state.tr,
+            dispatch: view.dispatch,
+        });
+    };
 
     if (editing) {
         return (
             <CodeEditMode
-                initialText={node.attrs[YfmHtmlBlockConsts.NodeAttrs.srcdoc]}
+                initialText={sourceHtml}
                 onCancel={unsetEditing}
                 onSave={(v) => {
                     onChange({[YfmHtmlBlockConsts.NodeAttrs.srcdoc]: v});
                 }}
+                onRemove={onRemove}
                 options={options}
             />
         );
@@ -303,7 +283,7 @@ export const YfmHtmlBlockView: React.FC<{
     }
 
     const head = `<head>${headContent || additional}</head>`;
-    const body = `<body>${node.attrs[YfmHtmlBlockConsts.NodeAttrs.srcdoc] ?? ''}</body>`;
+    const body = `<body>${sourceHtml}</body>`;
     const html = `<!DOCTYPE html><html>${head}${body}</html>`;
 
     const sanitizeFunction = typeof sanitize === 'function' ? sanitize : sanitize?.body;
@@ -311,53 +291,36 @@ export const YfmHtmlBlockView: React.FC<{
     const resultHtml = sanitizeFunction ? sanitizeFunction(html) : html;
 
     return (
-        <div className={b('body')} onDoubleClick={setEditing}>
-            <Label className={b('label')} icon={<Icon size={16} data={Eye} />}>
-                {i18n('preview')}
-            </Label>
-            <YfmHtmlBlockPreview html={resultHtml} onClick={setEditing} config={config} />
-
-            <div className={b('menu')}>
-                <Button
-                    onClick={toggleMenuOpen}
-                    ref={setAnchorElement}
-                    size="s"
-                    className={STOP_EVENT_CLASSNAME}
-                    aria-label={i18n('actions')}
-                >
-                    <Icon data={DotsIcon} className={STOP_EVENT_CLASSNAME} />
-                </Button>
-                <Popup
-                    anchorElement={anchorElement}
-                    open={menuOpen}
-                    onOpenChange={closeMenu}
-                    placement="bottom-end"
-                >
-                    <Menu>
-                        <Menu.Item
-                            onClick={() => {
-                                setEditing();
-                                closeMenu();
-                            }}
-                        >
-                            {i18n('edit')}
-                        </Menu.Item>
-                        <Menu.Item
-                            onClick={() => {
-                                const pos = getPos();
-                                if (pos === undefined) return;
-                                removeNode({
-                                    node,
-                                    pos,
-                                    tr: view.state.tr,
-                                    dispatch: view.dispatch,
-                                });
-                            }}
-                        >
-                            {i18n('remove')}
-                        </Menu.Item>
-                    </Menu>
-                </Popup>
+        <div ref={blockRef} className={b('block')} tabIndex={-1}>
+            <HtmlBlockToolbar
+                mode="editor"
+                onModeChange={(mode) => {
+                    if (mode === 'code') setEditing();
+                }}
+                onRemove={onRemove}
+                modeSwitchDisabled={Boolean(selection)}
+            />
+            <div className={b('body')}>
+                <YfmHtmlBlockPreview
+                    html={resultHtml}
+                    sourceHtml={sourceHtml}
+                    config={config}
+                    editing={Boolean(selection)}
+                    onSelect={setSelection}
+                />
+                {selection && (
+                    <ElementSourceEditor
+                        target={selection.target}
+                        source={selection.source}
+                        onCommit={(nextHtml) =>
+                            onChange({[YfmHtmlBlockConsts.NodeAttrs.srcdoc]: nextHtml})
+                        }
+                        onClose={() => {
+                            setSelection(null);
+                            blockRef.current?.focus({preventScroll: true});
+                        }}
+                    />
+                )}
             </div>
         </div>
     );
