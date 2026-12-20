@@ -234,6 +234,39 @@ test('should reopen single-character links when clicked at either edge @wysiwyg'
     await expect(tooltipInput).toHaveValue('https://example.net');
 });
 
+test('should edit only the clicked link at a shared caret position @wysiwyg', async ({
+    mount,
+    editor,
+}) => {
+    await mount(<EditorTooltips markup={'[a](https://example.com)[b](https://example.net)'} />);
+    const first = editor.link.getByName('a');
+    const second = editor.link.getByName('b');
+    const {tooltipInput} = editor.link;
+
+    await editor.link.clickEdge(first, 'right');
+    await expect(tooltipInput).toHaveValue('https://example.com');
+    await editor.link.clickEdge(second, 'left');
+    await expect(tooltipInput).toHaveValue('https://example.net');
+    await tooltipInput.fill('https://example.org');
+    await tooltipInput.press('Enter');
+
+    await expect(first).toHaveAttribute('href', 'https://example.com');
+    await expect(second).toHaveAttribute('href', 'https://example.org');
+});
+
+test('should select a single-character link on double click @wysiwyg', async ({
+    mount,
+    editor,
+    page,
+}) => {
+    await mount(<EditorTooltips markup={'[a](https://example.com)'} />);
+
+    await editor.link.getByName('a').dblclick();
+
+    await expect.poll(() => page.evaluate(() => document.getSelection()?.toString())).toBe('a');
+    await expect(editor.link.tooltip).toBeHidden();
+});
+
 test('should keep the link editor anchored inside a note @wysiwyg', async ({mount, editor}) => {
     const markup =
         'Before the note\n\n{% note info "Note" %}\n\n[Link in a note](https://example.com)\n\n{% endnote %}';

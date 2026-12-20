@@ -1,4 +1,5 @@
 import type {PopupPlacement, PopupProps} from '@gravity-ui/uikit';
+import size from 'es-toolkit/compat/size';
 import {keydownHandler} from 'prosemirror-keymap';
 import type {Node} from 'prosemirror-model';
 import {
@@ -18,6 +19,8 @@ import {ErrorLoggerBoundary} from 'src/common/react-utils/ErrorBoundary';
 import type {ExtensionDeps} from '../../../../../core';
 import {findMark, isMarkActive} from '../../../../../utils/marks';
 import {getReactRendererFromState} from '../../../../behavior/ReactRenderer';
+import {widgetDecorationPluginKey} from '../../../../behavior/WidgetDecoration/plugin-key';
+import type {Meta as WidgetMeta} from '../../../../behavior/WidgetDecoration/types';
 import {LinkAttr, linkType} from '../../LinkSpecs';
 import {normalizeUrlFactory} from '../../utils';
 
@@ -28,10 +31,7 @@ type ClickedLink = {from: number; to: number};
 const className = 'pm-link-focus-deco';
 const placement: PopupPlacement = ['bottom-start', 'bottom-end', 'top-start', 'top-end'];
 const clickedLinkKey = new PluginKey<ClickedLink | null>('clicked-link');
-const graphemeSegmenter =
-    typeof Intl.Segmenter === 'function'
-        ? new Intl.Segmenter(undefined, {granularity: 'grapheme'})
-        : undefined;
+let graphemeSegmenter: Intl.Segmenter | undefined;
 
 function getTextNode(state: EditorState) {
     if (!(state.selection instanceof TextSelection) || !state.selection.empty) return null;
@@ -65,16 +65,14 @@ function getTextNode(state: EditorState) {
         const start = n.pos + contentStart;
         const end = start + n.node.nodeSize;
         return start <= position && end > position;
-    })!;
+    });
 
     if (!textNode) return null;
 
     const absolutePos = textNode.pos + contentStart;
 
     return {
-        ...textNode,
-        absolutePos,
-        parent,
+        node: textNode.node,
         from: clickedLink?.from ?? absolutePos,
         to: clickedLink?.to ?? absolutePos + textNode.node.nodeSize,
     };
@@ -90,6 +88,14 @@ export const linkTooltipPlugin = (deps: ExtensionDeps) => {
                 const clickedLink = tr.getMeta(clickedLinkKey) as ClickedLink | undefined;
                 if (clickedLink) return clickedLink;
                 if (!link || tr.selectionSet) return null;
+                const widget: WidgetMeta | undefined = tr.getMeta(widgetDecorationPluginKey);
+                if (
+                    widget?.type === 'add' &&
+                    'isForm' in widget.descriptor &&
+                    widget.descriptor.isForm
+                ) {
+                    return null;
+                }
                 if (!tr.docChanged) return link;
 
                 // Insertions at the edges belong outside the saved link.
@@ -115,6 +121,11 @@ export const linkTooltipPlugin = (deps: ExtensionDeps) => {
         props: {
             handleClick(_view, pos, event) {
                 return viewTooltip?.onLinkClick(pos, event) ?? false;
+            },
+            // ProseMirror groups nearby clicks even when the browser reports separate
+            // clicks on adjacent links. Leave native double-click selection intact.
+            handleDoubleClick(_view, pos, event) {
+                return event.detail === 1 && (viewTooltip?.onLinkClick(pos, event) ?? false);
             },
             handleKeyDown: keydownHandler({
                 Escape: () => viewTooltip?.onEscapeDown() ?? false,
@@ -443,7 +454,8 @@ const SelectionTooltipView: React.FC<SelectionTooltipViewProps> = (props) => {
 };
 
 function isSingleCharacter(text: string): boolean {
-    return graphemeSegmenter
-        ? graphemeSegmenter.segment(text).containing(0)?.segment === text
-        : [...text].length === 1;
+    if (typeof Intl.Segmenter !== 'function') return size(text) === 1;
+
+    graphemeSegmenter ??= new Intl.Segmenter(undefined, {granularity: 'grapheme'});
+    return graphemeSegmenter.segment(text).containing(0)?.segment === text;
 }

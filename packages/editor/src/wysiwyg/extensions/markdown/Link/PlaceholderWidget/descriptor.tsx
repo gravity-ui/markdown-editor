@@ -14,6 +14,8 @@ export const addPlaceholder = (tr: Transaction, deps: ExtensionDeps) => {
 };
 
 export class LinkWidgetDescriptor extends ReactWidgetDescriptor {
+    readonly isForm = true;
+
     #domElem;
     #view?: EditorView;
     #getPos?: () => number;
