@@ -23,6 +23,8 @@ export const addWidget = (
 export const removeWidget = removeDecoration;
 
 class FileWidgetDescriptor extends ReactWidgetDescriptor {
+    readonly isForm = true;
+
     private readonly domElem;
     private readonly deps;
     private readonly uploadFiles;

@@ -207,6 +207,93 @@ test.describe('Editor tooltips', () => {
     }
 });
 
+test('should reopen single-character links when clicked at either edge @wysiwyg', async ({
+    mount,
+    editor,
+}) => {
+    await mount(
+        <EditorTooltips
+            markup={'Before [a](https://example.com), then [b](https://example.net).'}
+        />,
+    );
+    const {contenteditable} = editor.locators;
+    const {tooltipInput} = editor.link;
+    const firstLink = editor.link.getByName('a');
+    const secondLink = editor.link.getByName('b');
+
+    await editor.link.clickEdge(firstLink, 'left');
+    await expect(tooltipInput).toHaveValue('https://example.com');
+    await tooltipInput.fill('https://example.org');
+    await tooltipInput.press('Enter');
+    await expect(firstLink).toHaveAttribute('href', 'https://example.org');
+    await expect(tooltipInput).toBeHidden();
+    await expect(contenteditable).toBeFocused();
+    await expect(contenteditable.locator(':scope > p')).toHaveCount(1);
+
+    await editor.link.clickEdge(secondLink, 'right');
+    await expect(tooltipInput).toHaveValue('https://example.net');
+});
+
+test('should edit only the clicked link at a shared caret position @wysiwyg', async ({
+    mount,
+    editor,
+}) => {
+    await mount(<EditorTooltips markup={'[a](https://example.com)[b](https://example.net)'} />);
+    const first = editor.link.getByName('a');
+    const second = editor.link.getByName('b');
+    const {tooltipInput} = editor.link;
+
+    await editor.link.clickEdge(first, 'right');
+    await expect(tooltipInput).toHaveValue('https://example.com');
+    await editor.link.clickEdge(second, 'left');
+    await expect(tooltipInput).toHaveValue('https://example.net');
+    await tooltipInput.fill('https://example.org');
+    await tooltipInput.press('Enter');
+
+    await expect(first).toHaveAttribute('href', 'https://example.com');
+    await expect(second).toHaveAttribute('href', 'https://example.org');
+});
+
+test('should select a single-character link on double click @wysiwyg', async ({
+    mount,
+    editor,
+    page,
+}) => {
+    await mount(<EditorTooltips markup={'[a](https://example.com)'} />);
+
+    await editor.link.getByName('a').dblclick();
+
+    await expect.poll(() => page.evaluate(() => document.getSelection()?.toString())).toBe('a');
+    await expect(editor.link.tooltip).toBeHidden();
+});
+
+test('should keep the link editor anchored inside a note @wysiwyg', async ({mount, editor}) => {
+    const markup =
+        'Before the note\n\n{% note info "Note" %}\n\n[Link in a note](https://example.com)\n\n{% endnote %}';
+    await mount(<EditorTooltips markup={markup} />);
+
+    const link = editor.link.getByName('Link in a note', editor.yfmNote.note);
+    const {tooltip, tooltipInput, tooltipPositioner} = editor.link;
+
+    await link.click();
+    await expect(tooltipInput).toHaveValue('https://example.com');
+    await expect
+        .poll(async () => {
+            const anchor = await link.boundingBox();
+            const box = await tooltipPositioner.boundingBox();
+            if (!anchor || !box) return Infinity;
+            return Math.abs(box.y - anchor.y - anchor.height - 4) + Math.abs(box.x - anchor.x);
+        })
+        .toBeLessThan(2);
+
+    await editor.link.clickEdge(link, 'left');
+    await expect(tooltip).toBeVisible();
+    await tooltipInput.fill('https://example.org');
+    await editor.locators.contenteditable.getByText('Before the note', {exact: true}).click();
+    await expect(link).toHaveAttribute('href', 'https://example.org');
+    await expect(tooltip).toBeHidden();
+});
+
 test('Editor tooltips follow a different block and scrolling', async ({mount, page}) => {
     await mount(<EditorTooltips markup={'```js\nthis.first\n```\n\n```js\nthis.second\n```'} />, {
         rootStyle: {minHeight: 1200},

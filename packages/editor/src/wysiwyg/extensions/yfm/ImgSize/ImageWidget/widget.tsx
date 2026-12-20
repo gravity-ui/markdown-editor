@@ -31,6 +31,8 @@ export type ImageWidgetDescriptorOpts = {
 };
 
 class ImageWidgetDescriptor extends ReactWidgetDescriptor {
+    readonly isForm = true;
+
     private readonly domElem;
     private readonly deps;
     private readonly uploadImages;
