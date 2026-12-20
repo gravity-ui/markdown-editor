@@ -21,9 +21,9 @@ export const closeUnlessAnchor =
         if (!onAnchor) onClose(reason);
     };
 
-export const focusableSelector = 'input:not([type="file"]), button, [tabindex="0"]';
+const focusableSelector = 'input:not([type="file"]), button, [tabindex="0"]';
 
-const tabbable = (container: Element) =>
+export const tabbable = (container: Element) =>
     Array.from(container.querySelectorAll<HTMLElement>(focusableSelector)).filter(
         (element) =>
             element.tabIndex >= 0 &&

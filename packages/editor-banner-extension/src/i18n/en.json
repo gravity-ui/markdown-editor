@@ -2,6 +2,7 @@
   "insert": "Banner",
   "title": "Banner settings",
   "height": "Height",
+  "auto": "Auto",
   "width": "Width",
   "full-width": "Full width",
   "text": "Text",

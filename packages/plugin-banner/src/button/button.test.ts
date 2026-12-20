@@ -6,14 +6,14 @@ import {bannerPlugin, buttonAttrs, buttonFromAttrs, buttonPlugin} from '../index
 import {buttonDefaults, buttonTokenName, buttonViewColors} from './const';
 
 const md = new MarkdownIt({html: true}).use(bannerPlugin).use(buttonPlugin);
-const inActions = (markup: string) => `:::banner-actions\n${markup}\n:::`;
+const inActions = (markup: string) => `:::banner\n:::banner-actions\n${markup}\n:::\n:::`;
 const openToken = (markup: string) =>
     md.parse(inActions(markup), {}).find((token) => token.type === buttonTokenName);
 const inlineTokens = (markup: string) => md.parseInline(markup, {})[0].children ?? [];
 const renderRow = (markup: string) =>
     md
         .render(inActions(markup))
-        .match(/^<div class="g-md-banner-plugin__actions">\n(.*)<\/div>\n$/s)?.[1];
+        .match(/<div class="g-md-banner-plugin__actions">\n(.*?)<\/div>/s)?.[1];
 const scriptUrl = ['javascript', 'alert(1)'].join(':');
 
 describe('Button Markdown', () => {

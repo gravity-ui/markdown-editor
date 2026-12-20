@@ -20,7 +20,7 @@ const md = new MarkdownIt().use(bannerPlugin);
 
 | Attribute       | Values                                                                                                     | Default  |
 | --------------- | ---------------------------------------------------------------------------------------------------------- | -------- |
-| `height`        | `s` 236 px, `m` 300 px, `l` 420 px (minimum height)                                                        | `s`      |
+| `height`        | `auto` (at least S), `s` 236 px, `m` 300 px, `l` 420 px                                                       | `auto`   |
 | `width`         | `s` 740 px, `m` 900 px, `l` 1200 px, `full` (container width)                                              | `m`      |
 | `halign`        | `start`, `center`, `end`                                                                                   | `start`  |
 | `valign`        | `top`, `center`, `bottom`                                                                                  | `top`    |
@@ -29,7 +29,7 @@ const md = new MarkdownIt().use(bannerPlugin);
 | `bg-theme`      | the theme of the content over the image: `system` as the page, `dark` light text, `light` dark text        | `system` |
 | `bg-image-blur` | `true`                                                                                                     | none     |
 
-The block is rendered as `div.g-md-banner-plugin` with the modifiers `_height_{s,m,l}` and `_width_{s,m,l,full}`.
+The block is rendered as `div.g-md-banner-plugin` with the modifiers `_height_{auto,s,m,l}` and `_width_{s,m,l,full}`.
 The `data-height` and `data-width` attributes of the element and of the opening token hold the same dimensions.
 A `halign` or `valign` value other than the default adds the `_halign_<value>` or `_valign_<value>` modifier and the `data-halign` or `data-valign` attribute of the element and of the opening token.
 The block is left-aligned; the width is a `max-width`, so the block never exceeds its container.
@@ -40,10 +40,25 @@ The corner radius uses `--g-border-radius-2xl` (16 px by default).
 
 ### Layout
 
-The block has an inner padding of `--g-md-banner-plugin-padding` (`var(--g-spacing-8)`, 32 px by default); the minimum height includes it.
+The height includes the inner padding of `--g-md-banner-plugin-padding` (`var(--g-spacing-8)`, 32 px by default).
+With `auto`, the banner starts at the S height and grows to fit its content.
+S, M and L have fixed heights. On screens narrower than 600 px, the banner grows if needed to fit the image and buttons.
+
+For fixed heights, text overflow depends on the mode.
+
+- In static HTML, a title above a description stays on one line and ends with an ellipsis if it overflows. A title without a description can wrap. Multiline text is clipped at whole lines. Browsers that support `line-clamp: auto` also add an ellipsis.
+- In WYSIWYG, the title and description wrap without a line limit. Each scrolls independently when its text overflows.
+
 By default the title and description sit at the top of the block and are aligned to the start.
 An image is rendered in the `g-md-banner-plugin__image` frame. The frame takes the right half of the block with an inset of `--g-md-banner-plugin-image-padding` (`var(--g-spacing-2)`, 8 px by default), the image covers the frame (the frame has no padding and the same rounded corners as the image), and the text keeps to the other half with the inner padding on both sides. Center alignment centers each line of the text; a centered text leaves no side for the image, so `banner-image` in such a banner is ignored. With end alignment the lines keep the start alignment: the image moves to the start column, and without an image the text block moves to the end.
 On a screen narrower than 600 px the block takes the mobile layout: the image stands above the text and keeps the proportion of its frame in the wide layout, and the text has an inset of `var(--g-spacing-4)` regardless of `--g-md-banner-plugin-padding`. Buttons take the XL size and fill the row: two share a row while their labels fit, three and more stack.
+
+### Banner height migration
+
+Earlier versions used S, M and L as minimum heights. The editor wrote `height="s"` even for the default.
+To keep all text visible, remove `height` or use `height="auto"`. Auto starts at S, so check short banners that previously used M or L.
+
+`BannerHeight` now includes `'auto'`. Handle it in exhaustive switches and records. For a table of fixed heights, use `Record<Exclude<BannerHeight, 'auto'>, number>` and handle `'auto'` before looking up the height.
 
 ### Background
 
@@ -63,9 +78,9 @@ Background attributes with default values are not rendered; the others are copie
 ### Parsing
 
 The block is a container directive of [`@diplodoc/directive`](https://github.com/diplodoc-platform/directive).
-An unknown attribute is skipped, and an unsupported value is replaced with the default: `:::banner{height="xl" color="red"}` is an `s` × `m` block.
+Unknown attributes are skipped. Unsupported values use the default, so `:::banner{height="xl" color="red"}` has automatic height and M width.
 The image address goes through `md.normalizeLink` and `md.validateLink`, as the address of a Markdown image; an address they reject, such as `javascript:`, is skipped.
-The container parses its child blocks in the same Markdown token stream.
+The container parses its child blocks in the same Markdown token stream. The title, description, image and actions must be direct children of a banner. Elsewhere they are ordinary Markdown.
 Inline titles and destinations in the opening directive are not supported and remain ordinary Markdown.
 
 ## Banner title
@@ -114,7 +129,7 @@ The description keeps paragraphs and headings; other blocks move after the banne
 :::
 ```
 
-The first image stays in the banner. Extra images follow it.
+The first image stays in the banner. Extra image directives are ordinary Markdown.
 
 A missing or rejected `src` leaves an empty image frame. Provide `alt` text for an informative image. Leave it empty for a decorative image. The quoted tooltip is optional. Existing `::banner-image{src="…" alt="…" title="…"}` directives are also supported.
 
@@ -143,7 +158,7 @@ const md = new MarkdownIt().use(bannerPlugin).use(buttonPlugin);
 ```
 
 A button is an inline directive of the actions, the `:::banner-actions` container. Elsewhere `:button` is text, and Markdown reads the rest of it as usual, such as `[Ask](/ask)` as a link.
-The actions hold up to `bannerButtonLimit` (3) buttons separated by spaces or line breaks and render them in `div.g-md-banner-plugin__actions` (`bannerActionsClassName`), a wrapping row with a 4 px gap. Other content and the buttons after the third are dropped; actions without buttons render nothing.
+Only the first actions container in each banner is used. It holds up to `bannerButtonLimit` (3) buttons separated by spaces or line breaks and renders them in `div.g-md-banner-plugin__actions` (`bannerActionsClassName`), a wrapping row with a 4 px gap. Other content and the buttons after the third are dropped; actions without buttons render nothing.
 The label in square brackets is plain text; Markdown inside it is shown as written, and `\]` writes a closing bracket.
 The address and the title in parentheses are written and read like those of a Markdown link; the title becomes the `title` attribute.
 A button without parentheses has no address. A button without square brackets or with an empty label renders an empty link.
