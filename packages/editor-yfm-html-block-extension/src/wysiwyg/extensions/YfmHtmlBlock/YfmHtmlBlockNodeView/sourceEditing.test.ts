@@ -42,6 +42,21 @@ describe('HTML element source editing', () => {
         );
     });
 
+    it('should leave the original markup outside the edited element untouched', () => {
+        const html = "<div class='before'>&copy;<br/></div><p>same</p><p>same</p><input checked>";
+        const result = select(html, 'p:last-of-type');
+        expect(result.replace('<p>Updated</p>')).toBe(
+            "<div class='before'>&copy;<br/></div><p>same</p><p>Updated</p><input checked>",
+        );
+    });
+
+    it('should keep quotes and entities in the selected HTML and find the caret', () => {
+        const html = "<p title='marker'>&copy; &amp; text</p>";
+        const result = select(html, 'p', (target) => ({node: target.childNodes[0], offset: 4}));
+        expect(result.html).toBe(html);
+        expect(result.html.slice(result.offset)).toBe('text</p>');
+    });
+
     it('should place an image caret before its attributes', () => {
         const html = '<p>Before<img src="image.png" alt="Image">after</p>';
         const result = select(html, 'img');
@@ -51,8 +66,8 @@ describe('HTML element source editing', () => {
         );
     });
 
-    it('should map element boundaries and avoid marker collisions', () => {
-        const html = '<p>__html_caret__<b>text</b>after</p>';
+    it('should map a caret between child nodes', () => {
+        const html = '<p>before<b>text</b>after</p>';
         const result = select(html, 'p', (node) => ({node, offset: 2}));
         expect(result.html.slice(result.offset)).toBe('after</p>');
     });

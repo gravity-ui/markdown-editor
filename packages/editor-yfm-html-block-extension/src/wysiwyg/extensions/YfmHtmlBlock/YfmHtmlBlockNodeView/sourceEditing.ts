@@ -1,42 +1,43 @@
+import {decodeHTML} from 'entities';
+import {type DefaultTreeAdapterTypes, parseFragment} from 'parse5';
+
 const nonRenderedTags = new Set([
-    'BASE',
-    'LINK',
-    'META',
-    'NOSCRIPT',
-    'SCRIPT',
-    'STYLE',
-    'TEMPLATE',
-    'TITLE',
+    'base',
+    'link',
+    'meta',
+    'noscript',
+    'script',
+    'style',
+    'template',
+    'title',
 ]);
 
-const getRenderedElements = (root: ParentNode): Element[] =>
-    Array.from(root.querySelectorAll('*')).filter(
-        (element) => !nonRenderedTags.has(element.tagName.toUpperCase()),
-    );
-
 interface MatchedElements {
-    source: HTMLTemplateElement;
-    previewElements: Element[];
-    sourceElements: Element[];
+    sourceHtml: string;
+    elements: Map<Element, DefaultTreeAdapterTypes.Element>;
 }
 
 export const matchElements = (
     sourceHtml: string,
     previewRoot: HTMLElement,
 ): MatchedElements | null => {
-    const source = document.createElement('template');
-    source.innerHTML = sourceHtml;
-    const previewElements = getRenderedElements(previewRoot);
-    const sourceElements = getRenderedElements(source.content);
-
-    if (
-        sourceElements.length !== previewElements.length ||
-        sourceElements.some((element, index) => element.tagName !== previewElements[index].tagName)
-    ) {
-        return null;
+    const source = parseFragment(sourceHtml, {sourceCodeLocationInfo: true});
+    const preview = Array.from(previewRoot.querySelectorAll('*')).filter(
+        (element) => !nonRenderedTags.has(element.localName),
+    );
+    const elements = new Map<Element, DefaultTreeAdapterTypes.Element>();
+    const pending = source.childNodes.reverse();
+    while (pending.length) {
+        const node = pending.pop();
+        if (!node || !('tagName' in node)) continue;
+        if (!nonRenderedTags.has(node.tagName)) {
+            const element = preview[elements.size];
+            if (element?.localName !== node.tagName) return null;
+            elements.set(element, node);
+        }
+        for (let i = node.childNodes.length - 1; i >= 0; i--) pending.push(node.childNodes[i]);
     }
-
-    return {source, previewElements, sourceElements};
+    return elements.size === preview.length ? {sourceHtml, elements} : null;
 };
 
 export interface PreviewCaret {
@@ -54,51 +55,55 @@ export const getPreviewCaret = (event: MouseEvent): PreviewCaret | null => {
 };
 
 export const getElementSource = (
-    matching: MatchedElements,
+    {sourceHtml, elements}: MatchedElements,
     target: Element,
     caret: PreviewCaret | null,
 ) => {
-    const sourceTarget = matching.sourceElements[matching.previewElements.indexOf(target)];
-    if (!sourceTarget) return null;
-    const html = sourceTarget.outerHTML;
-    let offset = sourceTarget.tagName.length + 1;
-
-    if (caret && target.contains(caret.node)) {
-        const path: number[] = [];
-        let node = caret.node;
-        while (node !== target && node.parentNode) {
-            path.unshift(Array.prototype.indexOf.call(node.parentNode.childNodes, node));
-            node = node.parentNode;
-        }
-        const clone = sourceTarget.cloneNode(true) as Element;
-        let sourceNode: Node | undefined = clone;
-        for (const index of path) sourceNode = sourceNode?.childNodes[index];
-        if (sourceNode && sourceNode.nodeType === caret.node.nodeType) {
-            let marker = '__html_caret__';
-            while (html.includes(marker)) marker += '_';
-            if (sourceNode.nodeType === 3 && sourceNode.nodeValue === caret.node.nodeValue) {
-                (sourceNode as Text).insertData(caret.offset, marker);
-                offset = clone.outerHTML.indexOf(marker);
-            } else if (sourceNode.nodeType === 1) {
-                sourceNode.insertBefore(
-                    document.createTextNode(marker),
-                    sourceNode.childNodes[caret.offset] ?? null,
-                );
-                offset = clone.outerHTML.indexOf(marker);
-            }
-        }
-    }
+    const location = elements.get(target)?.sourceCodeLocation;
+    if (!location) return null;
+    const {startOffset, endOffset} = location;
+    const position =
+        caret && target.contains(caret.node)
+            ? getSourceOffset(sourceHtml, elements, caret)
+            : undefined;
 
     return {
-        html,
-        offset,
-        replace: (value: string): string => {
-            const range = document.createRange();
-            range.selectNode(sourceTarget);
-            sourceTarget.replaceWith(range.createContextualFragment(value));
-            return matching.source.innerHTML;
-        },
+        html: sourceHtml.slice(startOffset, endOffset),
+        offset: position === undefined ? target.tagName.length + 1 : position - startOffset,
+        replace: (value: string) =>
+            sourceHtml.slice(0, startOffset) + value + sourceHtml.slice(endOffset),
     };
 };
+
+function getSourceOffset(
+    html: string,
+    elements: MatchedElements['elements'],
+    {node, offset}: PreviewCaret,
+) {
+    if (node.nodeType === Node.ELEMENT_NODE) {
+        const element = elements.get(node as Element);
+        return (
+            element?.childNodes[offset]?.sourceCodeLocation?.startOffset ??
+            element?.sourceCodeLocation?.endTag?.startOffset
+        );
+    }
+    const parent = node.parentElement;
+    if (!parent) return undefined;
+    const index = Array.prototype.indexOf.call(parent.childNodes, node);
+    const text = elements.get(parent)?.childNodes[index];
+    if (!text || !('value' in text) || text.value !== node.nodeValue || !text.sourceCodeLocation) {
+        return undefined;
+    }
+
+    // A preview caret counts decoded characters, while the source contains the full entities.
+    const {startOffset, endOffset} = text.sourceCodeLocation;
+    const raw = html.slice(startOffset, endOffset);
+    let result = offset;
+    for (const match of raw.matchAll(/&(?:#\d+|#x[\da-f]+|\w+);/gi)) {
+        if (match.index >= result) break;
+        result += match[0].length - decodeHTML(match[0]).length;
+    }
+    return startOffset + result;
+}
 
 export type ElementSource = NonNullable<ReturnType<typeof getElementSource>>;
