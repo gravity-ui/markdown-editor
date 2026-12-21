@@ -218,6 +218,7 @@ test.describe('Table cell selection @wysiwyg', () => {
             const table = editor.tableCellSelection.getTable(kind);
             const cell = editor.tableCellSelection.getCells(table).first();
             await editor.tableCellSelection.clickCell(cell);
+            // FIXME: After Home, Shift+Right sometimes selects "d ta" instead of "word".
             await page.keyboard.press('Home');
             for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+ArrowRight');
             await editor.tableCellSelection.waitForSelectedText('word');
