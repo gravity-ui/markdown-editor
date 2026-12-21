@@ -1,8 +1,8 @@
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {Fragment, useEffect, useMemo, useRef, useState} from 'react';
 
 import {getStyles} from '@diplodoc/html-extension';
 import type {IHTMLIFrameElementConfig} from '@diplodoc/html-extension/runtime';
-import {Ellipsis as DotsIcon, Eye} from '@gravity-ui/icons';
+import {ArrowUturnCwLeft, Ellipsis as DotsIcon, Eye, ListOl} from '@gravity-ui/icons';
 import {
     useAutoSave,
     useBooleanState,
@@ -10,6 +10,7 @@ import {
 } from '@gravity-ui/markdown-editor/_/common/react-utils/hooks.js';
 import {SharedStateKey} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/SharedState/utils.js';
 import {useSharedEditingState} from '@gravity-ui/markdown-editor/_/wysiwyg/react-utils/hooks/useSharedEditingState.js';
+import {ToolbarButtonView} from '@gravity-ui/markdown-editor/common/toolbar';
 import {cn} from '@gravity-ui/markdown-editor/common/utils';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
@@ -206,8 +207,9 @@ const CodeEditMode: React.FC<{
     });
 
     const inputRef = useRef<HTMLTextAreaElement>(null);
-    const rows = value.split('\n').length;
-    const lineNumbers = Array.from({length: rows + 2}, (_, index) => index + 1).join('\n');
+    const [wrap, , , toggleWrap] = useBooleanState(false);
+    const [showNumbers, , , toggleNumbers] = useBooleanState(true);
+    const lines = value.split('\n');
 
     useEffect(() => {
         inputRef.current?.focus({preventScroll: true});
@@ -215,26 +217,48 @@ const CodeEditMode: React.FC<{
 
     return (
         <div className={b('body', {editing: true})}>
-            <div className={b('editor')}>
-                <div className={b('code')}>
-                    <div className={b('line-numbers')} aria-hidden="true">
-                        {lineNumbers}
-                    </div>
-                    <div aria-hidden="true">::: html</div>
+            <div className={b('editor', [STOP_EVENT_CLASSNAME])}>
+                <ToolbarButtonView
+                    icon={{data: ArrowUturnCwLeft}}
+                    title={i18n('wrapping')}
+                    active={wrap}
+                    enabled
+                    onClick={toggleWrap}
+                />
+                <ToolbarButtonView
+                    icon={{data: ListOl}}
+                    title={i18n('lineNumbers')}
+                    active={showNumbers}
+                    enabled
+                    onClick={toggleNumbers}
+                />
+                <div className={b('code', {wrap})}>
+                    {/* Each grid row sizes its number to the wrapped line under the textarea. */}
+                    {['::: html', ...lines, ':::'].map((line, index) => (
+                        <Fragment key={index}>
+                            {showNumbers && (
+                                <div className={b('line-number')} aria-hidden="true">
+                                    {index + 1}
+                                </div>
+                            )}
+                            <div className={b('line')} aria-hidden="true">
+                                {line}
+                            </div>
+                        </Fragment>
+                    ))}
                     <textarea
                         ref={inputRef}
-                        className={`${b('code-input')} ${STOP_EVENT_CLASSNAME}`}
+                        className={b('code-input')}
                         aria-label="HTML"
                         value={value}
-                        rows={rows}
-                        wrap="off"
+                        style={{gridRow: `2 / span ${lines.length}`}}
+                        wrap={wrap ? 'soft' : 'off'}
                         spellCheck={false}
                         autoCapitalize="off"
                         autoCorrect="off"
                         autoComplete="off"
                         onChange={(event) => handleChange(event.target.value)}
                     />
-                    <div aria-hidden="true">:::</div>
                 </div>
 
                 <div className={b('controls')}>

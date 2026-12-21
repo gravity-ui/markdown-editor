@@ -12,9 +12,45 @@ test('should number HTML lines without saving the block markers @wysiwyg', async
     await mount(<YFMStories.YfmHtmlBlock width={660} initial={'::: html\n<p>Initial</p>\n:::'} />);
     await htmlBlock.openCode();
     await expect(htmlBlock.code).toBeFocused();
-    await htmlBlock.code.fill('<p>First</p>\n<p>Second</p>');
-    await expect(htmlBlock.numbers).toHaveText('1\n2\n3\n4');
+    await htmlBlock.code.fill(
+        '<p title="A long line of HTML that extends beyond the visible width of the editor">First</p>\n<p>Second</p>',
+    );
+    await expect(htmlBlock.numbers).toHaveText(['1', '2', '3', '4']);
     await expectScreenshot({component: editor.locators.component});
     await htmlBlock.save.click();
     await expect(htmlBlock.preview.locator('body')).toHaveText('First Second');
+});
+
+test('should scroll long HTML lines until wrapping is enabled @wysiwyg', async ({
+    mount,
+    htmlBlock,
+}) => {
+    await mount(<YFMStories.YfmHtmlBlock width={480} initial={'::: html\n<p>Initial</p>\n:::'} />);
+    await htmlBlock.openCode();
+    const {code, wrapping, lineNumbers, numbers} = htmlBlock;
+    const value = `<p>${'a'.repeat(150)}</p>\n<p>End</p>`;
+    const fitsInput = () =>
+        code.evaluate(
+            (el) => el.scrollHeight === el.clientHeight && el.scrollWidth === el.clientWidth,
+        );
+    await code.fill(value);
+    expect(await fitsInput()).toBe(true);
+    expect(await htmlBlock.scrollRight()).toBeGreaterThan(0);
+    await expect(wrapping).toHaveAttribute('aria-pressed', 'false');
+    await wrapping.click();
+    await expect(wrapping).toHaveAttribute('aria-pressed', 'true');
+    expect(await htmlBlock.scrollRight()).toBe(0);
+    expect(await fitsInput()).toBe(true);
+    await expect(numbers).toHaveText(['1', '2', '3', '4']);
+    const firstHeight = await numbers.nth(1).evaluate((el) => el.clientHeight);
+    const lastHeight = await numbers.nth(2).evaluate((el) => el.clientHeight);
+    expect(firstHeight).toBeGreaterThan(lastHeight);
+    await lineNumbers.click();
+    await expect(numbers).toHaveCount(0);
+    await expect(lineNumbers).toHaveAttribute('aria-pressed', 'false');
+    await wrapping.click();
+    expect(await htmlBlock.scrollRight()).toBeGreaterThan(0);
+    await lineNumbers.click();
+    await expect(numbers).toHaveText(['1', '2', '3', '4']);
+    await expect(code).toHaveValue(value);
 });

@@ -6,15 +6,28 @@ class HtmlBlock {
     readonly block;
     readonly preview;
     readonly code;
+    readonly source;
     readonly numbers;
+    readonly wrapping;
+    readonly lineNumbers;
     readonly save;
 
     constructor(page: Page) {
         this.block = page.locator('.g-md-yfm-html-block-nodeview').first();
         this.preview = this.block.frameLocator('iframe');
         this.code = this.block.getByRole('textbox', {name: 'HTML'});
-        this.numbers = this.block.locator('.g-md-yfm-html-block-nodeview__line-numbers');
+        this.source = this.block.locator('.g-md-yfm-html-block-nodeview__code');
+        this.wrapping = this.block.getByRole('button', {name: 'Text wrapping'});
+        this.lineNumbers = this.block.getByRole('button', {name: 'Line numbers'});
+        this.numbers = this.block.locator('.g-md-yfm-html-block-nodeview__line-number');
         this.save = this.block.getByRole('button', {name: 'Save', exact: true});
+    }
+
+    async scrollRight() {
+        return this.source.evaluate((el) => {
+            el.scrollTo(el.scrollWidth, 0);
+            return el.scrollLeft;
+        });
     }
 
     async openCode() {
