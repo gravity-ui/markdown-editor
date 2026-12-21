@@ -12,17 +12,19 @@ class HtmlBlock {
     readonly wrapping;
     readonly lineNumbers;
     readonly save;
+    readonly cancel;
 
     constructor(page: Page) {
         this.block = page.locator('.g-md-yfm-html-block-nodeview').first();
         this.preview = this.block.frameLocator('iframe');
         this.code = this.block.getByRole('textbox', {name: 'HTML'});
         this.source = this.block.locator('.g-md-yfm-html-block-nodeview__code');
-        this.toolbar = page.getByRole('group', {name: 'HTML', exact: true});
+        this.toolbar = page.getByRole('toolbar', {name: 'HTML', exact: true});
         this.wrapping = this.toolbar.getByRole('button', {name: 'Text wrapping'});
         this.lineNumbers = this.toolbar.getByRole('button', {name: 'Line numbers'});
         this.numbers = this.block.locator('.g-md-yfm-html-block-nodeview__line-number');
-        this.save = this.block.getByRole('button', {name: 'Save', exact: true});
+        this.cancel = this.toolbar.getByRole('button', {name: 'Cancel'});
+        this.save = this.toolbar.getByRole('button', {name: 'Save', exact: true});
     }
 
     async scrollRight() {

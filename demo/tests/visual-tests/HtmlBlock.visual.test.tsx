@@ -60,4 +60,6 @@ test('should scroll long HTML lines until wrapping is enabled @wysiwyg', async (
     await expect(htmlBlock.toolbar).toBeHidden();
     await code.click();
     await expect(htmlBlock.toolbar).toBeVisible();
+    await htmlBlock.cancel.click();
+    await expect(htmlBlock.preview.locator('body')).toHaveText('Initial');
 });

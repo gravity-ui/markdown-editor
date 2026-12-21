@@ -132,8 +132,6 @@
     }
 
     &__code-toolbar {
-        display: flex;
-
         padding: var(--g-spacing-half);
     }
 
@@ -141,15 +139,6 @@
         z-index: 1;
 
         float: right;
-    }
-
-    &__controls {
-        display: flex;
-        justify-content: end;
-
-        padding: 8px;
-
-        border-top: 1px solid var(--g-color-line-generic);
     }
 
     &__content {
