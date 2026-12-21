@@ -222,16 +222,21 @@ test.describe('Table cell controls @wysiwyg', () => {
         editor,
         page,
     }) => {
-        await mount(<TableCellSelection initialMarkup={markup} />);
+        const initial =
+            '#|\n|| A1 | B1 | C1 ||\n|| A2 |::{halign="end" valign="bottom"} B2 | C2 ||\n|| A3 | B3 | C3 ||\n|#';
+        await mount(<TableCellSelection initialMarkup={initial} />);
         const table = editor.tableCellSelection.getTable('yfm');
         const cells = editor.tableCellSelection.getCells(table);
         await editor.tableCellSelection.selectCells(cells.nth(4), cells.nth(8));
         await editor.tableCellSelection.openSelectionMenu();
         await editor.tableCellSelection.getSelectionAction('add-row-before').click();
+        await expect(cells).toHaveCount(12);
         await expect(editor.tableCellSelection.selectionButton).toHaveCount(0);
         await expect(editor.locators.contenteditable).toBeFocused();
         await page.keyboard.type('New');
         await expect(cells.nth(4)).toHaveText('New');
+        await expect(cells.nth(4)).toHaveAttribute('data-halign', 'end');
+        await expect(cells.nth(4)).toHaveAttribute('data-valign', 'bottom');
     });
 
     test('should close the menu with Escape and leave cell selection until a second Escape', async ({
