@@ -1,6 +1,6 @@
 import type {CSSProperties} from 'react';
 
-import type {Page} from '@playwright/test';
+import type {Locator, Page} from '@playwright/test';
 
 import {expect} from 'playwright/core';
 import {test} from 'playwright/core/extensions/banner';
@@ -1213,4 +1213,72 @@ test.describe('Banner on mobile', () => {
         await banner.background.scrollIntoViewIfNeeded();
         await expect(banner.background).toBeInViewport();
     });
+});
+
+test.describe('Banner preview', () => {
+    for (const width of [900, 360]) {
+        test(`should match the editor at ${width}px @wysiwyg @markup`, async ({
+            page,
+            mount,
+            editor,
+            banner,
+        }) => {
+            const rows = [
+                ['auto', layoutFill],
+                ['s', layoutBackground],
+                ['m', `${layoutBlur} bg-theme="light"`],
+                ['l', `${layoutBlur} bg-theme="dark"`],
+            ];
+            const widths = ['s', 'm', 'l', 'full'];
+            const initial = rows
+                .flatMap(([height, background]) =>
+                    widths.map((size) =>
+                        [
+                            `:::banner{height="${height}" width="${size}" ${background}}`,
+                            ...(size === 'full' ? layoutAll : [layoutTitle]),
+                            ':::',
+                        ].join('\n\n'),
+                    ),
+                )
+                .join('\n\n');
+            await mount(<BannerStories.Banner width={width} initial={initial} />);
+            await banner.hideToolbar();
+            const measure = async (blocks: Locator) => {
+                await expect(blocks).toHaveCount(rows.length * widths.length);
+                const full = blocks.last();
+                const inset = width - (await full.evaluate((el) => el.clientWidth));
+                await editor.locators.component.evaluate((el, size) => {
+                    el.style.setProperty('width', `${el.clientWidth + size}px`);
+                }, inset);
+                await expect(full).toHaveCSS('width', `${width}px`);
+                const layouts = [];
+                for (const colorScheme of ['light', 'dark'] as const) {
+                    await page.emulateMedia({colorScheme});
+                    await expect(page.locator('body')).toHaveClass(
+                        new RegExp(`g-root_theme_${colorScheme}`),
+                    );
+                    await page.evaluate(() => document.fonts.ready);
+                    layouts.push(
+                        await blocks.evaluateAll((elements) =>
+                            elements.map((el) => {
+                                const style = getComputedStyle(el);
+                                return {
+                                    width: el.clientWidth,
+                                    height: el.clientHeight,
+                                    fill: style.backgroundColor,
+                                    image: style.backgroundImage,
+                                    color: style.color,
+                                    blur: getComputedStyle(el, '::before').backdropFilter,
+                                };
+                            }),
+                        ),
+                    );
+                }
+                return layouts;
+            };
+            const sizes = await measure(banner.blocks);
+            await editor.switchPreview('visible');
+            expect(await measure(banner.previewBlocks)).toEqual(sizes);
+        });
+    }
 });

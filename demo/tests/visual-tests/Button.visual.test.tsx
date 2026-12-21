@@ -237,14 +237,13 @@ test.describe('Button', () => {
         await button.openSettings();
         await button.label.fill('Read more');
         await button.styleSelect.click();
-        await button.option('Accent, Green').click();
+        await button.option('Outline, Green').click();
         await button.link.fill('/guide');
         await button.newTab.click();
         await expect(button.settings).toBeVisible();
-        await editor.switchMode('markup');
         await editor.switchPreview('visible');
         await expect(button.variants).toHaveText('Read more');
-        await expect(button.variants).toHaveAttribute('data-view', 'action');
+        await expect(button.variants).toHaveAttribute('data-view', 'outline');
         await expect(button.variants).toHaveAttribute('data-color', 'green');
         await expect(button.variants).toHaveAttribute('href', '/guide');
         await expect(button.variants).toHaveAttribute('target', '_blank');
