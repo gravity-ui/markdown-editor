@@ -189,6 +189,39 @@ test.describe('Table cell controls @wysiwyg', () => {
         await expect(cells.nth(1)).not.toHaveAttribute('data-valign');
     });
 
+    test('should open the three formatting submenus on the left in RTL', async ({
+        mount,
+        editor,
+        expectScreenshot,
+    }) => {
+        await mount(
+            <ThemeProvider direction="rtl" scoped>
+                <TableCellSelection initialMarkup={markup} viewWidth={560} />
+            </ThemeProvider>,
+            {rootStyle: {marginInline: 'auto'}},
+        );
+        const controls = editor.tableCellSelection;
+        const cells = controls.getCells(controls.getTable('yfm'));
+        await controls.selectCell(cells.nth(4));
+        await controls.openSelectionMenu();
+        await expectScreenshot({component: controls.selectionMenu, themes: ['light']});
+
+        const menuLeft = await controls.selectionMenu.evaluate(
+            (menu) => menu.getBoundingClientRect().left,
+        );
+        for (const [action, submenu] of [
+            ['cell-bg', editor.yfmTable.cellBgPaletteLocator],
+            ['cell-valign', editor.yfmTable.alignmentMenus.valign],
+            ['cell-halign', editor.yfmTable.alignmentMenus.halign],
+        ] as const) {
+            await controls.getSelectionAction(action).hover({scroll: 'none'});
+            await expect(submenu).toBeVisible();
+            await expect
+                .poll(() => submenu.evaluate((menu) => menu.getBoundingClientRect().right))
+                .toBeLessThanOrEqual(menuLeft);
+        }
+    });
+
     test('should show Right first in RTL and write the default horizontal alignment explicitly', async ({
         mount,
         editor,
