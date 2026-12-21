@@ -12,6 +12,7 @@
         border-radius: var(--g-border-radius-m);
 
         &_editing {
+            display: block;
             overflow: hidden;
 
             margin-bottom: 40px;
@@ -45,12 +46,6 @@
         font-family: var(--g-font-family-monospace);
 
         color: var(--g-color-text-danger);
-    }
-
-    &__editor {
-        flex: 1;
-
-        width: 50%;
     }
 
     &__code {

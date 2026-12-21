@@ -235,7 +235,10 @@ const CodeEditMode: React.FC<{
     const focusInput = useCallback(() => inputRef.current?.focus({preventScroll: true}), []);
     useEffect(focusInput, [focusInput]);
 
-    const keepInputFocus = (event: MouseEvent) => event.preventDefault();
+    const lineProps = {
+        'aria-hidden': true,
+        onMouseDown: (event: MouseEvent) => event.preventDefault(),
+    };
 
     const display = [
         {
@@ -274,63 +277,56 @@ const CodeEditMode: React.FC<{
 
     return (
         <div className={b('body', {editing: true})}>
-            <div ref={setAnchor} className={b('editor', [STOP_EVENT_CLASSNAME])}>
-                <div className={b('code', {wrap, large})}>
-                    {/* Each grid row sizes its number to the wrapped line under the textarea. */}
-                    {['::: html', ...lines, ':::'].map((line, index) => (
-                        <Fragment key={index}>
-                            {numbered && (
-                                <div
-                                    className={b('line-number')}
-                                    aria-hidden="true"
-                                    onMouseDown={keepInputFocus}
-                                >
-                                    {index + 1}
-                                </div>
-                            )}
-                            <div
-                                className={b('line', {mirror: index > 0 && index <= lines.length})}
-                                aria-hidden="true"
-                                onMouseDown={keepInputFocus}
-                            >
-                                {line}
+            <div ref={setAnchor} className={b('code', {wrap, large}, [STOP_EVENT_CLASSNAME])}>
+                {/* Each grid row sizes its number to the wrapped line under the textarea. */}
+                {['::: html', ...lines, ':::'].map((line, index) => (
+                    <Fragment key={index}>
+                        {numbered && (
+                            <div className={b('line-number')} {...lineProps}>
+                                {index + 1}
                             </div>
-                        </Fragment>
-                    ))}
-                    <textarea
-                        ref={inputRef}
-                        onFocus={openToolbar}
-                        onClick={openToolbar}
-                        className={b('code-input')}
-                        aria-label="HTML"
-                        value={value}
-                        style={{gridRow: `2 / span ${lines.length}`}}
-                        wrap={wrap ? 'soft' : 'off'}
-                        spellCheck={false}
-                        autoCapitalize="off"
-                        autoCorrect="off"
-                        autoComplete="off"
-                        onChange={(event) => handleChange(event.target.value)}
+                        )}
+                        <div
+                            className={b('line', {mirror: index > 0 && index <= lines.length})}
+                            {...lineProps}
+                        >
+                            {line}
+                        </div>
+                    </Fragment>
+                ))}
+                <textarea
+                    ref={inputRef}
+                    onFocus={openToolbar}
+                    onClick={openToolbar}
+                    className={b('code-input')}
+                    aria-label="HTML"
+                    value={value}
+                    style={{gridRow: `2 / span ${lines.length}`}}
+                    wrap={wrap ? 'soft' : 'off'}
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    autoComplete="off"
+                    onChange={(event) => handleChange(event.target.value)}
+                />
+            </div>
+
+            <Popup
+                open={toolbarOpen}
+                anchorElement={anchor}
+                placement={['bottom', 'top']}
+                returnFocus={false}
+                onOpenChange={closeToolbar}
+            >
+                <div role="toolbar" aria-label="HTML" className={b('code-toolbar')}>
+                    <Toolbar
+                        editor={editor}
+                        data={[display, actions]}
+                        events={toolbarEvents}
+                        focus={focusInput}
                     />
                 </div>
-
-                <Popup
-                    open={toolbarOpen}
-                    anchorElement={anchor}
-                    placement={['bottom', 'top']}
-                    returnFocus={false}
-                    onOpenChange={closeToolbar}
-                >
-                    <div role="toolbar" aria-label="HTML" className={b('code-toolbar')}>
-                        <Toolbar
-                            editor={editor}
-                            data={[display, actions]}
-                            events={toolbarEvents}
-                            focus={focusInput}
-                        />
-                    </div>
-                </Popup>
-            </div>
+            </Popup>
         </div>
     );
 };
