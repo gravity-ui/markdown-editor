@@ -8,6 +8,7 @@ class HtmlBlock {
     readonly code;
     readonly source;
     readonly numbers;
+    readonly toolbar;
     readonly wrapping;
     readonly lineNumbers;
     readonly save;
@@ -17,8 +18,9 @@ class HtmlBlock {
         this.preview = this.block.frameLocator('iframe');
         this.code = this.block.getByRole('textbox', {name: 'HTML'});
         this.source = this.block.locator('.g-md-yfm-html-block-nodeview__code');
-        this.wrapping = this.block.getByRole('button', {name: 'Text wrapping'});
-        this.lineNumbers = this.block.getByRole('button', {name: 'Line numbers'});
+        this.toolbar = page.getByRole('group', {name: 'HTML', exact: true});
+        this.wrapping = this.toolbar.getByRole('button', {name: 'Text wrapping'});
+        this.lineNumbers = this.toolbar.getByRole('button', {name: 'Line numbers'});
         this.numbers = this.block.locator('.g-md-yfm-html-block-nodeview__line-number');
         this.save = this.block.getByRole('button', {name: 'Save', exact: true});
     }

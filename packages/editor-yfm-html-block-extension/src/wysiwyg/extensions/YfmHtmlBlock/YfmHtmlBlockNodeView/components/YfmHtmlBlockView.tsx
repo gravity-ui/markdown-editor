@@ -207,31 +207,19 @@ const CodeEditMode: React.FC<{
     });
 
     const inputRef = useRef<HTMLTextAreaElement>(null);
+    const [anchor, setAnchor] = useElementState<HTMLDivElement>();
+    const [toolbarOpen, openToolbar, closeToolbar] = useBooleanState(false);
     const [wrap, , , toggleWrap] = useBooleanState(false);
     const [showNumbers, , , toggleNumbers] = useBooleanState(true);
     const lines = value.split('\n');
 
     useEffect(() => {
         inputRef.current?.focus({preventScroll: true});
-    }, []);
+    }, [wrap, showNumbers]);
 
     return (
         <div className={b('body', {editing: true})}>
-            <div className={b('editor', [STOP_EVENT_CLASSNAME])}>
-                <ToolbarButtonView
-                    icon={{data: ArrowUturnCwLeft}}
-                    title={i18n('wrapping')}
-                    active={wrap}
-                    enabled
-                    onClick={toggleWrap}
-                />
-                <ToolbarButtonView
-                    icon={{data: ListOl}}
-                    title={i18n('lineNumbers')}
-                    active={showNumbers}
-                    enabled
-                    onClick={toggleNumbers}
-                />
+            <div ref={setAnchor} className={b('editor', [STOP_EVENT_CLASSNAME])}>
                 <div className={b('code', {wrap})}>
                     {/* Each grid row sizes its number to the wrapped line under the textarea. */}
                     {['::: html', ...lines, ':::'].map((line, index) => (
@@ -241,13 +229,18 @@ const CodeEditMode: React.FC<{
                                     {index + 1}
                                 </div>
                             )}
-                            <div className={b('line')} aria-hidden="true">
+                            <div
+                                className={b('line', {mirror: index > 0 && index <= lines.length})}
+                                aria-hidden="true"
+                            >
                                 {line}
                             </div>
                         </Fragment>
                     ))}
                     <textarea
                         ref={inputRef}
+                        onFocus={openToolbar}
+                        onClick={openToolbar}
                         className={b('code-input')}
                         aria-label="HTML"
                         value={value}
@@ -261,6 +254,30 @@ const CodeEditMode: React.FC<{
                     />
                 </div>
 
+                <Popup
+                    open={toolbarOpen}
+                    anchorElement={anchor}
+                    placement={['bottom', 'top']}
+                    returnFocus={false}
+                    onOpenChange={closeToolbar}
+                >
+                    <div role="group" aria-label="HTML" className={b('code-toolbar')}>
+                        <ToolbarButtonView
+                            icon={{data: ArrowUturnCwLeft}}
+                            title={i18n('wrapping')}
+                            active={wrap}
+                            enabled
+                            onClick={toggleWrap}
+                        />
+                        <ToolbarButtonView
+                            icon={{data: ListOl}}
+                            title={i18n('lineNumbers')}
+                            active={showNumbers}
+                            enabled
+                            onClick={toggleNumbers}
+                        />
+                    </div>
+                </Popup>
                 <div className={b('controls')}>
                     <div>
                         <Button onClick={onCancel} view={'flat'}>

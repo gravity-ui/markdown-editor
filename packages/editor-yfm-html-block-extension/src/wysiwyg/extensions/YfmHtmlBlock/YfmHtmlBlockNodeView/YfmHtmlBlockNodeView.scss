@@ -12,11 +12,14 @@
         border-radius: var(--g-border-radius-m);
 
         &_editing {
-            display: flex;
+            overflow: hidden;
 
+            margin-bottom: 40px;
             padding-top: 0;
 
-            border: 0;
+            &:focus-within {
+                border-color: var(--g-color-line-focus);
+            }
         }
     }
 
@@ -57,7 +60,7 @@
         overflow-x: auto;
         grid-template-columns: auto 1fr;
 
-        margin-top: 4px;
+        padding: 10px 12px;
 
         font-family: var(--g-font-family-monospace);
         font-size: 13px;
@@ -66,16 +69,12 @@
         white-space: pre;
         tab-size: 2;
 
-        color: var(--g-color-text-hint);
-        background: var(--g-color-base-generic);
+        color: var(--g-color-text-secondary);
+        background: var(--yfm-color-code-background, var(--yfm-color-code-background-private));
 
         &_wrap {
             white-space: break-spaces;
             overflow-wrap: anywhere;
-        }
-
-        &:focus-within {
-            outline: 1px solid var(--g-color-line-focus);
         }
 
         &::-webkit-scrollbar {
@@ -91,7 +90,7 @@
     &__line-number {
         grid-column: 1;
 
-        padding: 0 10px;
+        padding-right: 1em;
 
         text-align: right;
 
@@ -102,6 +101,10 @@
         grid-column: 2;
 
         min-height: 1lh;
+
+        &_mirror {
+            visibility: hidden;
+        }
     }
 
     &__code-input {
@@ -124,8 +127,14 @@
         color: var(--yfm-color-text, var(--g-color-text-primary));
         border: 0;
         outline: none;
-        background: var(--g-color-base-background);
+        background: transparent;
         overflow-wrap: inherit;
+    }
+
+    &__code-toolbar {
+        display: flex;
+
+        padding: var(--g-spacing-half);
     }
 
     &__editor-popover {
@@ -138,7 +147,9 @@
         display: flex;
         justify-content: end;
 
-        margin-top: 5px;
+        padding: 8px;
+
+        border-top: 1px solid var(--g-color-line-generic);
     }
 
     &__content {

@@ -16,8 +16,10 @@ test('should number HTML lines without saving the block markers @wysiwyg', async
         '<p title="A long line of HTML that extends beyond the visible width of the editor">First</p>\n<p>Second</p>',
     );
     await expect(htmlBlock.numbers).toHaveText(['1', '2', '3', '4']);
+    await expect(htmlBlock.toolbar).toBeVisible();
     await expectScreenshot({component: editor.locators.component});
     await htmlBlock.save.click();
+    await expect(htmlBlock.toolbar).toBeHidden();
     await expect(htmlBlock.preview.locator('body')).toHaveText('First Second');
 });
 
@@ -39,6 +41,7 @@ test('should scroll long HTML lines until wrapping is enabled @wysiwyg', async (
     await expect(wrapping).toHaveAttribute('aria-pressed', 'false');
     await wrapping.click();
     await expect(wrapping).toHaveAttribute('aria-pressed', 'true');
+    await expect(code).toBeFocused();
     expect(await htmlBlock.scrollRight()).toBe(0);
     expect(await fitsInput()).toBe(true);
     await expect(numbers).toHaveText(['1', '2', '3', '4']);
@@ -53,4 +56,8 @@ test('should scroll long HTML lines until wrapping is enabled @wysiwyg', async (
     await lineNumbers.click();
     await expect(numbers).toHaveText(['1', '2', '3', '4']);
     await expect(code).toHaveValue(value);
+    await code.press('Escape');
+    await expect(htmlBlock.toolbar).toBeHidden();
+    await code.click();
+    await expect(htmlBlock.toolbar).toBeVisible();
 });
