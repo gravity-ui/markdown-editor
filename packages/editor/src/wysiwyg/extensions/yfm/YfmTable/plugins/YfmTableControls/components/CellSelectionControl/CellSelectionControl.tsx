@@ -14,13 +14,14 @@ import {i18n} from 'src/i18n/yfm-table';
 import {TableCellSelection} from 'src/wysiwyg/utils/table/cell-selection/selection';
 
 import {useRafThrottle} from '../../hooks/use-raf-throttle';
+import {type CellAlignmentControlProps, CellAlignmentMenuItems} from '../CellAlignmentMenuItems';
 import {CellBgMenuItem} from '../CellBgMenuItem';
 import {FloatingPopup, type FloatingPopupRef} from '../FloatingPopup';
 import {ClearMenuItem, InsertMenuItem, RemoveMenuItem} from '../TableMenuItems';
 
 import {type SelectionRect, getSelectionControlPosition} from './selection-geometry';
 
-export type CellSelectionControlProps = {
+export type CellSelectionControlProps = CellAlignmentControlProps & {
     view: EditorView;
     tableElement: Element;
     selection: TableCellSelection;
@@ -44,6 +45,8 @@ export function CellSelectionControl({
     onOpen,
     currentCellBg,
     onCellBgChange,
+    getAlignment,
+    onAlignmentChange,
     onMergeCellsClick,
     onSplitCellsClick,
     onClearCellsClick,
@@ -160,6 +163,15 @@ export function CellSelectionControl({
                                 setOpen(false);
                             }}
                         />
+                        {onAlignmentChange && (
+                            <CellAlignmentMenuItems
+                                getAlignment={getAlignment}
+                                onAlignmentChange={(change) => {
+                                    onAlignmentChange(change);
+                                    setOpen(false);
+                                }}
+                            />
+                        )}
                     </Menu.Group>
                     <Menu.Group>
                         {onMergeCellsClick && (

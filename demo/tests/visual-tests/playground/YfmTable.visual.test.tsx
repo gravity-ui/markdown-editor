@@ -391,13 +391,112 @@ test.describe('YfmTable', () => {
             await expectScreenshot({component: menu});
         });
 
+        test('should tab through the palette and vertical alignment to horizontal alignment', async ({
+            editor,
+            page,
+        }) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            await controls.openFirstMenu('row', table);
+            await controls.openCellBgPaletteWithKeyboard('row');
+            for (const swatch of await controls.getCellBgSwatches().all()) {
+                await expect(swatch).toBeFocused();
+                await page.keyboard.press('Tab');
+            }
+
+            const vertical = controls.getCellActionLocator('row', 'cell-valign');
+            await expect(vertical).toBeFocused();
+            await expect(controls.cellBgPaletteLocator).toBeHidden();
+            await page.keyboard.press('Space');
+            const items = controls.getAlignmentItems('valign');
+            await expect(items).toHaveCount(3);
+            for (const item of await items.all()) {
+                await expect(item).toBeFocused();
+                await page.keyboard.press('Tab');
+            }
+
+            const horizontal = controls.getCellActionLocator('row', 'cell-halign');
+            await expect(horizontal).toBeFocused();
+            await expect(items).toHaveCount(0);
+            await page.keyboard.press('Shift+Tab');
+            await expect(vertical).toBeFocused();
+        });
+
+        test('should return to the palette with Enter after Shift+Tab', async ({editor, page}) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            await controls.openFirstMenu('row', table);
+            const background = await controls.openCellBgPaletteWithKeyboard('row');
+            await page.keyboard.press('Shift+Tab');
+            await expect(background).toBeFocused();
+            await page.keyboard.press('Enter');
+            await expect(controls.getCellBgSwatchLocator('No color')).toBeFocused();
+        });
+
+        test('should return to alignment options with Space after Shift+Tab', async ({
+            editor,
+            page,
+        }) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            await controls.openFirstMenu('column', table);
+            const vertical = controls.getCellActionLocator('column', 'cell-valign');
+            await vertical.press('Enter');
+            const first = controls.getAlignmentItems('valign').first();
+            await expect(first).toBeFocused();
+            await page.keyboard.press('Shift+Tab');
+            await expect(vertical).toBeFocused();
+            await page.keyboard.press('Space');
+            await expect(first).toBeFocused();
+        });
+
+        test('should close the palette on Escape after tabbing back to its trigger', async ({
+            editor,
+            page,
+        }) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            await controls.openFirstMenu('row', table);
+            const background = await controls.openCellBgPaletteWithKeyboard('row');
+            await page.keyboard.press('Shift+Tab');
+            await expect(background).toBeFocused();
+            await page.keyboard.press('Escape');
+
+            await expect(controls.cellBgPaletteLocator).toBeHidden();
+            await expect(background).toBeFocused();
+        });
+
+        test('should return focus to the column action on Escape after keyboard alignment', async ({
+            editor,
+            page,
+        }) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            await controls.openFirstMenu('column', table);
+            const horizontal = controls.getCellActionLocator('column', 'cell-halign');
+            await horizontal.press('Enter');
+            const items = controls.getAlignmentItems('halign');
+            await expect(items.first()).toBeFocused();
+            await page.keyboard.press('Tab');
+            await page.keyboard.press('Enter');
+            await expect(controls.getAlignmentItems('halign', true)).toHaveText(['Center']);
+            await page.keyboard.press('Escape');
+
+            await expect(items).toHaveCount(0);
+            await expect(horizontal).toBeFocused();
+            await expect(controls.getMenuLocator('column')).toBeVisible();
+        });
+
         test('should duplicate a row and undo it separately from typing', async ({
             editor,
             page,
         }) => {
             const table = await editor.yfmTable.getTable(editor.locators.contenteditable);
             const cells = await editor.yfmTable.getCells(table);
-            await editor.press('Home');
+            await expect(async () => {
+                await editor.press('Home');
+                expect((await editor.getWysiwygState()).parentOffset).toBe(0);
+            }).toPass({timeout: 5000});
             await editor.pressSequentially('?');
             await cells.first().hover();
             await (await editor.yfmTable.getRowButtons()).first().click();
@@ -933,6 +1032,124 @@ test.describe('YfmTable', () => {
             await expect(rowsLocator).toHaveCount(2);
             await expect(rowsLocator.nth(0)).toHaveAttribute('data-header', 'true');
             await expect(rowsLocator.nth(1)).not.toHaveAttribute('data-header', 'true');
+        });
+    });
+
+    test.describe('disabled cell alignment @wysiwyg', () => {
+        test.beforeEach(async ({mount}) => {
+            const initial = '#|\n||::{halign="end" valign="bottom"} A | B ||\n|| C | D ||\n|#';
+            await mount(
+                <Playground
+                    initial={initial}
+                    tableCellSelection
+                    wysiwygConfig={{extensionOptions: {yfmTable: {cellAlignment: false}}}}
+                />,
+            );
+        });
+
+        test('should hide alignment actions in row and column menus', async ({editor}) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            for (const type of ['row', 'column'] as const) {
+                await controls.openFirstMenu(type, table);
+                await expect(controls.getCellActionLocator(type, 'cell-bg-open')).toBeVisible();
+                await expect(controls.getCellActionLocator(type, 'cell-valign')).toHaveCount(0);
+                await expect(controls.getCellActionLocator(type, 'cell-halign')).toHaveCount(0);
+                await controls.closeMenu(type);
+            }
+        });
+
+        test('should hide alignment actions for selected cells and keep their alignment', async ({
+            editor,
+        }) => {
+            const selection = editor.tableCellSelection;
+            const table = selection.getTable('yfm');
+            const cell = selection.getCells(table).first();
+            await selection.selectCell(cell);
+            await selection.openSelectionMenu();
+            await expect(selection.getSelectionAction('cell-bg')).toBeVisible();
+            await expect(selection.getSelectionAction('cell-valign')).toHaveCount(0);
+            await expect(selection.getSelectionAction('cell-halign')).toHaveCount(0);
+            await expect(cell).toHaveAttribute('data-halign', 'end');
+            await expect(cell).toHaveAttribute('data-valign', 'bottom');
+            expect(await editor.getValue()).toContain('::{halign="end" valign="bottom"}');
+        });
+    });
+
+    test.describe('cell alignment @wysiwyg', () => {
+        test('should update the mixed row alignment when the first cell already matches', async ({
+            mount,
+            editor,
+        }) => {
+            const initial = '#|\n||::{halign="center"} A | B ||\n|| C | D ||\n|#';
+            await mount(<Playground initial={initial} tableCellSelection={false} />);
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            const cells = await controls.getCells(table);
+            await controls.openFirstMenu('row', table);
+            await controls.openAlignmentMenu('row', 'halign');
+            const items = controls.getAlignmentItems('halign');
+            const checked = controls.getAlignmentItems('halign', true);
+            await expect(items).toHaveText(['Left', 'Center', 'Right']);
+            await expect(checked).toHaveCount(0);
+            await items.nth(1).click({scroll: 'none'});
+
+            await expect(cells.nth(1)).toHaveAttribute('data-halign', 'center');
+            await expect(cells.nth(2)).not.toHaveAttribute('data-halign');
+            await expect(controls.getMenuLocator('row')).toBeVisible();
+            await expect(checked).toHaveText(['Center']);
+        });
+
+        test('should switch between background and alignment menus for a column', async ({
+            mount,
+            editor,
+            expectScreenshot,
+        }) => {
+            await mount(<Playground initial={'#|\n|| A | B ||\n|| C | D ||\n|#'} />);
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            const cells = await controls.getCells(table);
+            await controls.openFirstMenu('column', table);
+            const background = await controls.openCellBgPaletteWithKeyboard('column');
+            await expect(background).toHaveAttribute('aria-haspopup', 'dialog');
+            await expect(background).toHaveAttribute('aria-expanded', 'true');
+            await controls.openAlignmentMenu('column', 'valign');
+            await expect(controls.cellBgPaletteLocator).toBeHidden();
+            await expect(background).toHaveAttribute('aria-expanded', 'false');
+            await expectScreenshot({component: controls.alignmentMenus.valign, themes: ['light']});
+            await controls.getAlignmentItems('valign').last().click({scroll: 'none'});
+
+            await expect(cells.first()).toHaveAttribute('data-valign', 'bottom');
+            await expect(cells.nth(2)).toHaveAttribute('data-valign', 'bottom');
+            await expect(cells.nth(1)).not.toHaveAttribute('data-valign');
+            await expect(controls.getMenuLocator('column')).toBeVisible();
+            await expect(controls.getAlignmentItems('valign', true)).toHaveText(['Bottom']);
+        });
+
+        test('should undo each alignment separately after choosing both axes in the same row menu', async ({
+            mount,
+            editor,
+            page,
+        }) => {
+            await mount(<Playground initial={'#|\n|| A | B ||\n|| C | D ||\n|#'} />);
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            const cell = (await controls.getCells(table)).first();
+            await controls.openFirstMenu('row', table);
+            await controls.openAlignmentMenu('row', 'valign');
+            await controls.getAlignmentItems('valign').last().click({scroll: 'none'});
+            await controls.openAlignmentMenu('row', 'halign');
+            await controls.getAlignmentItems('halign').last().click({scroll: 'none'});
+            await expect(cell).toHaveAttribute('data-halign', 'end');
+            await expect(cell).toHaveAttribute('data-valign', 'bottom');
+
+            await controls.closeMenu('row');
+            await controls.focusFirstCell(table);
+            await page.keyboard.press('ControlOrMeta+z');
+            await expect(cell).not.toHaveAttribute('data-halign');
+            await expect(cell).toHaveAttribute('data-valign', 'bottom');
+            await page.keyboard.press('ControlOrMeta+z');
+            await expect(cell).not.toHaveAttribute('data-valign');
         });
     });
 

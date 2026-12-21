@@ -27,6 +27,11 @@ import {insertEmptyColumn} from '../commands/insert-empty-column';
 import {insertEmptyRow} from '../commands/insert-empty-row';
 import {removeColumnRange} from '../commands/remove-column-range';
 import {removeRowRange} from '../commands/remove-row-range';
+import {
+    type AlignmentChange,
+    getCellAlignment,
+    setCellAlignment,
+} from '../commands/set-cell-alignment';
 import {setCellBg} from '../commands/set-cell-bg';
 import {canMakeRowHeader, toggleHeaderRows} from '../commands/toggle-header-rows';
 import {FloatingMenuControl} from '../components/FloatingMenuControl';
@@ -42,7 +47,7 @@ import {
     deactivateColumn,
     deactivateRow,
 } from '../plugins/dnd-plugin';
-import {getSelectedCellsForColumns, getSelectedCellsForRows} from '../utils';
+import {dispatchCellAction, getSelectedCellsForColumns, getSelectedCellsForRows} from '../utils';
 
 import './yfm-table-cell-view.scss';
 
@@ -54,6 +59,7 @@ const dropCursorParams: DropCursorParams = {
 type GetPos = () => number | undefined;
 type YfmTableCellViewOptions = {
     dndEnabled: boolean;
+    cellAlignmentEnabled: boolean;
     headerRowsEnabled: boolean;
 };
 
@@ -126,6 +132,7 @@ class YfmTableCellView implements NodeView {
 
                 const tableElem = this._view.domAtPos(tablePos + 1).node as Element;
 
+                // TODO: Check the background of all cells in the range.
                 const currentCellBg = this._node.attrs[YfmTableAttr.CellBg] || null;
 
                 return (
@@ -155,7 +162,13 @@ class YfmTableCellView implements NodeView {
                                         : undefined
                                 }
                                 currentCellBg={currentCellBg}
-                                onCellBgChange={this._onRowSetCellBg}
+                                onCellBgChange={(bg) => this._setCellBg('row', bg)}
+                                getAlignment={() => this._getAlignment('row')}
+                                onAlignmentChange={
+                                    opts.cellAlignmentEnabled
+                                        ? (change) => this._setAlignment('row', change)
+                                        : undefined
+                                }
                             />
                         )}
                         {showColumnControl && (
@@ -177,7 +190,13 @@ class YfmTableCellView implements NodeView {
                                 onRemoveRangeClick={this._onColumnRemoveRangeClick}
                                 onRemoveTableClick={this._onRemoveTableClick}
                                 currentCellBg={currentCellBg}
-                                onCellBgChange={this._onColumnSetCellBg}
+                                onCellBgChange={(bg) => this._setCellBg('column', bg)}
+                                getAlignment={() => this._getAlignment('column')}
+                                onAlignmentChange={
+                                    opts.cellAlignmentEnabled
+                                        ? (change) => this._setAlignment('column', change)
+                                        : undefined
+                                }
                             />
                         )}
                     </ErrorLoggerBoundary>
@@ -385,41 +404,49 @@ class YfmTableCellView implements NodeView {
         this._view.focus();
     };
 
-    private _onRowSetCellBg = (bg: string | null) => {
+    private _getCellTargets(type: 'row' | 'column') {
+        const info = this._getCellInfo();
+        if (!info) return undefined;
+        const {table, tableDesc, cell} = info;
+        if (type === 'row') {
+            const range = tableDesc.base.getRowRangeByRowIdx(cell.row);
+            return {tablePos: table.pos, rows: iterate(range.startIdx, range.endIdx + 1)};
+        }
+        const range = tableDesc.base.getColumnRangeByColumnIdx(cell.column);
+        return {tablePos: table.pos, cols: iterate(range.startIdx, range.endIdx + 1)};
+    }
+
+    private _getAlignment(type: 'row' | 'column') {
+        const targets = this._getCellTargets(type);
+        return targets ? getCellAlignment(this._view.state, targets) : {};
+    }
+
+    private _setAlignment(type: 'row' | 'column', change: AlignmentChange) {
+        const view = this._view;
+        const targets = this._getCellTargets(type);
+        if (!targets || !view.editable) return;
+
+        setCellAlignment(targets, change)(view.state, (tr) => {
+            dispatchCellAction(view, tr);
+            // FIXME: External changes to other cells do not update the open menu.
+            this._renderer.rerender();
+        });
         this._logger.event({
-            event: 'row-set-cell-bg',
-            source: 'row-menu',
+            event: `${type}-set-cell-alignment`,
+            source: `${type}-menu`,
+            ...change,
+        });
+    }
+
+    private _setCellBg(type: 'row' | 'column', bg: string | null) {
+        this._logger.event({
+            event: `${type}-set-cell-bg`,
+            source: `${type}-menu`,
             value: bg || 'no-color',
         });
-
-        const info = this._getCellInfo();
-        if (info) {
-            const rowRange = info.tableDesc.base.getRowRangeByRowIdx(info.cell.row);
-            setCellBg({
-                tablePos: info.table.pos,
-                rows: iterate(rowRange.startIdx, rowRange.endIdx + 1),
-                bg,
-            })(this._view.state, this._view.dispatch);
-        }
-    };
-
-    private _onColumnSetCellBg = (bg: string | null) => {
-        this._logger.event({
-            event: 'column-set-cell-bg',
-            source: 'column-menu',
-            value: bg || 'no-color',
-        });
-
-        const info = this._getCellInfo();
-        if (info) {
-            const colRange = info.tableDesc.base.getColumnRangeByColumnIdx(info.cell.column);
-            setCellBg({
-                tablePos: info.table.pos,
-                cols: iterate(colRange.startIdx, colRange.endIdx + 1),
-                bg,
-            })(this._view.state, this._view.dispatch);
-        }
-    };
+        const targets = this._getCellTargets(type);
+        if (targets) setCellBg({...targets, bg})(this._view.state, this._view.dispatch);
+    }
 
     private _onRowInsertBeforeClick = () => {
         this._logger.event({event: 'row-insert-before', source: 'row-menu'});

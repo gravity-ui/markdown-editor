@@ -1,6 +1,5 @@
 import range from 'es-toolkit/compat/range';
-import {closeHistory} from 'prosemirror-history';
-import type {Command, Transaction} from 'prosemirror-state';
+import type {Command} from 'prosemirror-state';
 
 import {getLoggerFromState} from '#core';
 import type {Node} from '#pm/model';
@@ -22,17 +21,24 @@ import {insertEmptyRow} from '../commands/insert-empty-row';
 import {mergeSelectedCells} from '../commands/merge-selected-cells';
 import {removeColumnRange} from '../commands/remove-column-range';
 import {removeRowRange} from '../commands/remove-row-range';
+import {
+    type AlignmentChange,
+    getCommonCellAlignment,
+    setCellAlignment,
+} from '../commands/set-cell-alignment';
 import {setCellBg} from '../commands/set-cell-bg';
 import {splitSelectedCells} from '../commands/split-selected-cells';
 import {CellSelectionControl} from '../components/CellSelectionControl';
 import {FloatingPlusControl} from '../components/FloatingPlusControl';
 import {YfmTableDecorationType, YfmTableDecorationTypeKey} from '../const';
+import {dispatchCellAction} from '../utils';
 
 import './yfm-table-view.scss';
 
 type GetPos = () => number | undefined;
 type CellSelectionOptions = {
     cellSelectionEnabled: boolean;
+    cellAlignmentEnabled: boolean;
 };
 
 export const yfmTableView =
@@ -92,6 +98,14 @@ class YfmTableNewView implements NodeView {
                             selection={selection}
                             onOpen={this._onCellMenuOpen}
                             currentCellBg={currentCellBg}
+                            getAlignment={() =>
+                                getCommonCellAlignment(selection.ranges, ({$from}) => $from.parent)
+                            }
+                            onAlignmentChange={
+                                this._opts.cellAlignmentEnabled
+                                    ? this._onAlignmentChange
+                                    : undefined
+                            }
                             onCellBgChange={this._onCellBgChange}
                             onMergeCellsClick={
                                 mergeSelectedCells(this._view.state)
@@ -215,19 +229,17 @@ class YfmTableNewView implements NodeView {
         if (!selection) return false;
         const command = createCommand(selection);
         if (!command) return false;
-        const success = command(this._view.state, this._dispatchCellAction, this._view);
+        const success = command(
+            this._view.state,
+            (tr) => dispatchCellAction(this._view, tr),
+            this._view,
+        );
         if (success) {
             this._view.focus();
             this._logger.event({...event, source: 'cell-selection-menu'});
         }
         return success;
     }
-
-    private _dispatchCellAction = (tr: Transaction) => {
-        if (!tr.docChanged) return;
-        this._view.dispatch(closeHistory(tr));
-        this._view.dispatch(closeHistory(this._view.state.tr));
-    };
 
     private _onCellMenuOpen = () => {
         this._logger.event({event: 'open-cell-selection-menu'});
@@ -236,15 +248,12 @@ class YfmTableNewView implements NodeView {
     private _onCellBgChange = (bg: string | null) =>
         this._runCellCommand(
             {event: 'selection-set-cell-bg', value: bg || 'no-color'},
-            (selection) =>
-                setCellBg({
-                    tablePos: selection.tablePos,
-                    bg,
-                    cells: selection.geometry.cellsInRect(selection.rect).map((cell) => ({
-                        row: cell.rect.top,
-                        col: cell.rect.left,
-                    })),
-                }),
+            (selection) => setCellBg({...selectedCells(selection), bg}),
+        );
+
+    private _onAlignmentChange = (change: AlignmentChange) =>
+        this._runCellCommand({event: 'selection-set-cell-alignment', ...change}, (selection) =>
+            setCellAlignment(selectedCells(selection), change),
         );
 
     private _onMergeCellsClick = () =>
@@ -335,5 +344,15 @@ class YfmTableNewView implements NodeView {
         })(this._view.state, this._view.dispatch);
 
         this._view.focus();
+    };
+}
+
+function selectedCells(selection: TableCellSelection) {
+    return {
+        tablePos: selection.tablePos,
+        cells: selection.geometry.cellsInRect(selection.rect).map(({rect}) => ({
+            row: rect.top,
+            col: rect.left,
+        })),
     };
 }

@@ -1,3 +1,5 @@
+import {ThemeProvider} from '@gravity-ui/uikit';
+
 import {expect, test} from 'playwright/core';
 
 import {TableCellSelection} from '../utils/table-cell-test-editors';
@@ -22,6 +24,8 @@ test.describe('Table cell controls @wysiwyg', () => {
         await editor.tableCellSelection.openSelectionMenu();
         await expect(editor.tableCellSelection.getSelectionMenuItems()).toHaveText([
             'Background color',
+            'Vertical alignment',
+            'Horizontal alignment',
             'Add row before',
             'Add column before',
             'Add row after',
@@ -98,6 +102,8 @@ test.describe('Table cell controls @wysiwyg', () => {
         await controls.openSelectionMenu();
         await expect(controls.getSelectionMenuItems()).toHaveText([
             'Background color',
+            'Vertical alignment',
+            'Horizontal alignment',
             'Merge cells',
             'Split cells',
             'Add row before',
@@ -142,12 +148,73 @@ test.describe('Table cell controls @wysiwyg', () => {
             'aria-pressed',
             'true',
         );
-        await editor.tableCellSelection.getBackgroundSwatch('No color').click({scroll: 'none'});
+        await editor.tableCellSelection.getBackgroundSwatch('No color').press('Enter');
         await editor.tableCellSelection.openSelectionPalette();
         await expect(editor.tableCellSelection.getBackgroundSwatch('No color')).toHaveAttribute(
             'aria-pressed',
             'true',
         );
+    });
+
+    test('should apply vertical alignment with the keyboard and undo it for the whole selection', async ({
+        mount,
+        editor,
+        page,
+    }) => {
+        await mount(<TableCellSelection initialMarkup={mixedMarkup} />);
+        const controls = editor.tableCellSelection;
+        const table = controls.getTable('yfm');
+        const cells = controls.getCells(table);
+        await controls.selectCells(cells.first(), cells.nth(1));
+        await controls.openSelectionMenu();
+        await controls.getSelectionAction('cell-valign').press('Enter');
+        const items = editor.yfmTable.getAlignmentItems('valign');
+        await expect(items).toHaveText(['Top', 'Middle', 'Bottom']);
+        await expect(editor.yfmTable.getAlignmentItems('valign', true)).toHaveText(['Top']);
+        await expect(items.first()).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(items.nth(1)).toBeFocused();
+        await page.keyboard.press('Space');
+
+        await expect(controls.selectionMenu).toBeHidden();
+        await expect(items).toHaveCount(0);
+        await expect(editor.locators.contenteditable).toBeFocused();
+        await expect(controls.getSelectedCells(table)).toHaveText(['A1', 'C1']);
+        await expect(cells.first()).toHaveAttribute('data-valign', 'center');
+        await expect(cells.nth(1)).toHaveAttribute('data-valign', 'center');
+        await expect(cells.nth(2)).not.toHaveAttribute('data-valign');
+
+        await page.keyboard.press('ControlOrMeta+z');
+        await expect(cells.first()).not.toHaveAttribute('data-valign');
+        await expect(cells.nth(1)).not.toHaveAttribute('data-valign');
+    });
+
+    test('should show Right first in RTL and write the default horizontal alignment explicitly', async ({
+        mount,
+        editor,
+        expectScreenshot,
+    }) => {
+        await mount(
+            <ThemeProvider direction="rtl" scoped>
+                <TableCellSelection initialMarkup={markup} />
+            </ThemeProvider>,
+        );
+        const controls = editor.tableCellSelection;
+        const cell = controls.getCells(controls.getTable('yfm')).first();
+        await controls.selectCell(cell);
+        await controls.openSelectionMenu();
+        await controls.getSelectionAction('cell-halign').click({scroll: 'none'});
+        const items = editor.yfmTable.getAlignmentItems('halign');
+        await expect(items).toHaveText(['Right', 'Center', 'Left']);
+        await expect(editor.yfmTable.getAlignmentItems('halign', true)).toHaveText(['Right']);
+        await expectScreenshot({
+            component: editor.yfmTable.alignmentMenus.halign,
+            themes: ['light'],
+        });
+        await expect(cell).not.toHaveAttribute('data-halign');
+        await items.first().click({scroll: 'none'});
+        await expect(cell).toHaveAttribute('data-halign', 'start');
+        await expect(controls.selectionMenu).toBeHidden();
     });
 
     test('should insert one row and type at the selected left column', async ({

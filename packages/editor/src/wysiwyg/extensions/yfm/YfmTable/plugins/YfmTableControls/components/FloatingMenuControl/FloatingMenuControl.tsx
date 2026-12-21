@@ -9,13 +9,14 @@ import {DropdownMenu, Menu} from '@gravity-ui/uikit/legacy';
 import {i18n} from 'src/i18n/yfm-table';
 
 import type {DnDControlHandler} from '../../dnd/dnd';
+import {type CellAlignmentControlProps, CellAlignmentMenuItems} from '../CellAlignmentMenuItems';
 import {CellBgMenuItem} from '../CellBgMenuItem';
 import {FloatingMenu, type FloatingMenuProps} from '../FloatingMenu/FloatingMenu';
 import {ClearMenuItem, InsertMenuItem, RemoveMenuItem} from '../TableMenuItems';
 
 type ControlType = FloatingMenuProps['dirtype'];
 
-export type FloatingMenuControlProps = {
+export type FloatingMenuControlProps = CellAlignmentControlProps & {
     cellElement: Element;
     tableElement: Element;
     multiple: boolean;
@@ -52,6 +53,8 @@ export const FloatingMenuControl: React.FC<FloatingMenuControlProps> =
         onRowHeaderChange,
         currentCellBg,
         onCellBgChange,
+        getAlignment,
+        onAlignmentChange,
     }) {
         const dropdownContent = (
             <Menu qa={`g-md-yfm-table-${type}-menu`}>
@@ -80,6 +83,12 @@ export const FloatingMenuControl: React.FC<FloatingMenuControlProps> =
                         />
                     )}
                     <CellBgMenuItem currentCellBg={currentCellBg} onCellBgChange={onCellBgChange} />
+                    {onAlignmentChange && (
+                        <CellAlignmentMenuItems
+                            getAlignment={getAlignment}
+                            onAlignmentChange={onAlignmentChange}
+                        />
+                    )}
                 </Menu.Group>
 
                 <Menu.Group>
