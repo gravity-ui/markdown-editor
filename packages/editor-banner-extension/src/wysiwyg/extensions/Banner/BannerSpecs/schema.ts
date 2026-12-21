@@ -82,8 +82,8 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
         parseDOM: bannerTitleSizes.map((size) => ({
             tag: `${bannerTitleTag(size)}.${bannerTitleClassName}`,
             context,
-            // Before the regular headings.
-            priority: 60,
+            // Before YFM headings.
+            priority: 101,
             getAttrs: (dom) => bannerTitleFromAttrs((name) => dom.getAttribute(name)),
         })),
         toDOM: (node) => [bannerTitleTag(node.attrs.size), bannerTitleAttrs(node.attrs), 0],
@@ -128,6 +128,7 @@ export const BannerSchemaSpecs: ExtensionAuto = (builder) => {
             title: {default: bannerImageDefaults.title},
         },
         parseDOM: [
+            {tag: `div.${bannerImageFrameClassName}:empty`, context},
             {
                 tag: `img.${bannerImageClassName}`,
                 context,

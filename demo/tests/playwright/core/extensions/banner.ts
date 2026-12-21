@@ -1,9 +1,10 @@
-import type {Expect, Locator, Page} from '@playwright/test';
+import type {Locator, Page} from '@playwright/test';
 
 import {test as base, expect} from '../index';
 
 export class BannerBlock {
     readonly blocks: Locator;
+    readonly previewBlocks: Locator;
     readonly toolbar: Locator;
     readonly title: Locator;
     readonly titleSizeButton: Locator;
@@ -24,12 +25,11 @@ export class BannerBlock {
     readonly images: Locator;
     readonly backgroundPopup: Locator;
     protected readonly page: Page;
-    protected readonly expect: Expect;
 
-    constructor(page: Page, expect: Expect) {
+    constructor(page: Page, preview: Locator) {
         this.page = page;
-        this.expect = expect;
         this.blocks = page.locator('.ProseMirror .g-md-banner-plugin');
+        this.previewBlocks = preview.locator('.g-md-banner-plugin');
         this.toolbar = page.getByTestId('g-md-toolbar-banner');
         this.title = this.blocks.getByRole('heading');
         const titleToolbar = page.getByTestId('g-md-toolbar-banner-title');
@@ -120,14 +120,14 @@ export class BannerBlock {
 
     /** The editor opens with the cursor in the first block, which shows its toolbar. */
     async hideToolbar() {
-        await this.expect(this.toolbar).toBeVisible();
+        await expect(this.toolbar).toBeVisible();
         await this.page.keyboard.press('Escape');
-        await this.expect(this.toolbar).toBeHidden();
+        await expect(this.toolbar).toBeHidden();
     }
 
     async openSettings() {
         await this.settingsButton.click();
-        await this.expect(this.settings).toBeVisible();
+        await expect(this.settings).toBeVisible();
     }
 
     async select(control: Locator, value: string) {
@@ -140,7 +140,7 @@ type BannerFixtures = {banner: BannerBlock};
 type Test = ReturnType<typeof base.extend<BannerFixtures>>;
 
 export const test: Test = base.extend<BannerFixtures>({
-    banner: async ({page}, use) => {
-        await use(new BannerBlock(page, expect));
+    banner: async ({page, editor}, use) => {
+        await use(new BannerBlock(page, editor.locators.previewContent));
     },
 });

@@ -26,6 +26,7 @@ run_command() {
     -v $(pwd):/work \
     -v "$NODE_MODULES_CACHE_DIR:/work/node_modules" \
     -v "$PNPM_STORE_CACHE_DIR:/root/.local/share/pnpm/store" \
+    -e BANNER_PERF \
     -e IS_DOCKER=1 \
     -e NODE_OPTIONS="--max-old-space-size=8192" \
     -p 8082:8082 \
