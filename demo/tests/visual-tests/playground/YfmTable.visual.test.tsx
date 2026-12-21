@@ -1,7 +1,10 @@
 import type {YFMMods} from '@gravity-ui/markdown-viewer';
+import {ThemeProvider} from '@gravity-ui/uikit';
 import dd from 'ts-dedent';
 
 import {expect, test} from 'playwright/core';
+
+import {TableCellSelection} from '../utils/table-cell-test-editors';
 
 import {Playground} from './Playground.helpers';
 
@@ -173,6 +176,81 @@ test.describe('YfmTable', () => {
         function getSelText() {
             return document.getSelection()?.toString();
         }
+    });
+
+    test.describe('RTL controls @wysiwyg', () => {
+        test.beforeEach(async ({mount, editor}) => {
+            const markup =
+                '#|\n|| First | Second | Third | Fourth | Fifth | Sixth | Seventh | Eighth ||\n|#';
+            await mount(
+                <ThemeProvider direction="rtl" scoped>
+                    <TableCellSelection initialMarkup={markup} viewWidth={340} />
+                </ThemeProvider>,
+                {rootStyle: {marginInline: 'auto'}},
+            );
+            await editor.yfmTable.focusFirstCell();
+        });
+
+        test('should show row controls on the right and open the menu to the left', async ({
+            editor,
+        }) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable();
+            const {right} = await controls.getRect(table);
+            const row = (await controls.getRowButtons()).first();
+            const plus = controls.buttonPlusRowLocator.first();
+            await expect
+                .poll(async () => (await controls.getRect(row)).right)
+                .toBeGreaterThan(right);
+            await expect
+                .poll(async () => (await controls.getRect(plus)).left)
+                .toBeGreaterThan(right);
+
+            await row.click();
+            const menu = controls.getMenuLocator('row');
+            await expect(menu).toBeVisible();
+            await expect.poll(async () => (await controls.getRect(menu)).right).toBeLessThan(right);
+        });
+
+        test('should preview a new column at the left edge of the first cell', async ({editor}) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable();
+            const first = (await controls.getCells(table)).first();
+            const plus = controls.buttonPlusColumnLocator.first();
+            const {left} = await controls.getRect(first);
+            await plus.hover({scroll: 'none'});
+            const plusX = async () => (await controls.getRect(plus)).centerX;
+            const cursorX = async () => (await controls.getRect(controls.insertCursor)).centerX;
+            await expect.poll(cursorX).toBeCloseTo(left, 0);
+
+            await editor.tableCellSelection.scrollTableBy(table, -5);
+            await expect.poll(plusX).toBeCloseTo(left + 5, 0);
+            await expect.poll(cursorX).toBeCloseTo(left + 5, 0);
+
+            await editor.tableCellSelection.scrollTableBy(table, 5);
+            await expect.poll(cursorX).toBeCloseTo(left, 0);
+        });
+
+        test('should show the column plus when the left edge scrolls back into view', async ({
+            editor,
+        }) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable();
+            const first = (await controls.getCells()).first();
+            const {width} = await controls.getRect(first);
+            const plus = controls.buttonPlusColumnLocator.first();
+            await expect(plus).toBeVisible();
+            await editor.tableCellSelection.scrollTableBy(table, -2 * width);
+            await expect(plus).toBeHidden();
+            await editor.tableCellSelection.scrollTableBy(table, 1.5 * width);
+            await expect(plus).toBeVisible();
+        });
+
+        test('should mirror the column insertion icons', async ({editor, expectScreenshot}) => {
+            const controls = editor.yfmTable;
+            await (await controls.getColumnButtons()).first().click();
+            await expectScreenshot({component: controls.getColumnInsertGroup(), themes: ['light']});
+        });
     });
 
     test('should show floating plus buttons only if table is focused @wysiwyg', async ({

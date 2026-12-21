@@ -1,7 +1,7 @@
-import {memo, useEffect, useMemo, useRef, useState} from 'react';
+import {memo, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 
 import type {VirtualElement} from '@floating-ui/react';
-import {useEffectOnce} from 'react-use';
+import {useDirection} from '@gravity-ui/uikit';
 
 import {useRafThrottle} from '../../hooks/use-raf-throttle';
 import {
@@ -22,6 +22,9 @@ export type FloatingPlusControlProps = {
 
 export const FloatingPlusControl = memo<FloatingPlusControlProps>(
     function YfmTableRowFloatingPlusControl({type, index, cellElem, tableElem, onClick}) {
+        const direction = useDirection();
+        const rowSide = direction === 'rtl' ? 'right' : 'left';
+        const columnEdge = direction === 'rtl' ? 'left' : 'right';
         const anchor = useMemo<VirtualElement>(
             () => ({
                 contextElement: tableElem,
@@ -29,47 +32,32 @@ export const FloatingPlusControl = memo<FloatingPlusControlProps>(
                     const cellRect = cellElem.getBoundingClientRect();
                     const tableRect = tableElem.getBoundingClientRect();
 
+                    // Anchor the button and the preview to the same insertion line.
                     return type === 'row'
-                        ? {
-                              x: tableRect.x,
-                              y: cellRect.y,
-                              width: tableRect.width,
-                              height: cellRect.height,
-                              top: cellRect.top,
-                              left: tableRect.left,
-                              right: tableRect.right,
-                              bottom: cellRect.top,
-                          }
-                        : {
-                              x: cellRect.x,
-                              y: tableRect.y,
-                              width: cellRect.width,
-                              height: tableRect.height,
-                              top: tableRect.top,
-                              left: cellRect.left,
-                              right: cellRect.right,
-                              bottom: tableRect.top,
-                          };
+                        ? new DOMRect(tableRect.left, cellRect.bottom, tableRect.width, 0)
+                        : new DOMRect(cellRect[columnEdge], tableRect.top, 0, tableRect.height);
                 },
             }),
-            [cellElem, tableElem, type],
+            [cellElem, tableElem, type, columnEdge],
         );
 
-        const [visible, setVisible] = useState(() => shouldBeVisible(type, cellElem, tableElem));
+        const getVisibility = useCallback(
+            () =>
+                type === 'row' ||
+                isEdgeVisible(cellElem.getBoundingClientRect()[columnEdge], tableElem),
+            [type, cellElem, tableElem, columnEdge],
+        );
+        const [visible, setVisible] = useState(getVisibility);
         const buttonRef = useRef<FloatingPlusButtonRef>(null);
-
-        const updateVisibility = () => {
-            const newVisible = shouldBeVisible(type, cellElem, tableElem);
-            if (visible !== newVisible) setVisible(newVisible);
-        };
 
         const onChange = useRafThrottle(() => {
             buttonRef.current?.forceUpdate();
-            updateVisibility();
+            setVisible(getVisibility());
         });
 
-        // Update after first render
-        useEffectOnce(updateVisibility);
+        useEffect(() => {
+            setVisible(getVisibility());
+        }, [getVisibility]);
 
         useEffect(() => {
             if (type !== 'column') return undefined;
@@ -89,6 +77,7 @@ export const FloatingPlusControl = memo<FloatingPlusControlProps>(
                 ref={buttonRef}
                 anchor={anchor}
                 type={type}
+                placement={type === 'row' ? rowSide : 'top'}
                 onClick={() => onClick(index)}
                 floatingStyles={visible ? undefined : {display: 'none'}}
             />
@@ -96,16 +85,8 @@ export const FloatingPlusControl = memo<FloatingPlusControlProps>(
     },
 );
 
-function shouldBeVisible(type: ControlType, cellElem: Element, tableElem: Element): boolean {
-    if (type !== 'column') return true;
-
+function isEdgeVisible(edge: number, tableElem: Element): boolean {
     const THRESHOLD = 4; // px
-
-    const cellRect = cellElem.getBoundingClientRect();
     const tableRect = tableElem.getBoundingClientRect();
-
-    return (
-        tableRect.left - cellRect.right <= THRESHOLD &&
-        cellRect.right - tableRect.right <= THRESHOLD
-    );
+    return tableRect.left - edge <= THRESHOLD && edge - tableRect.right <= THRESHOLD;
 }

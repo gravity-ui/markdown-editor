@@ -202,6 +202,7 @@ class YfmNote {
 class YfmTable {
     readonly buttonPlusRowLocator;
     readonly buttonPlusColumnLocator;
+    readonly insertCursor;
     readonly cellBgPaletteLocator: Locator;
     readonly alignmentMenus;
     private readonly tableLocator;
@@ -217,6 +218,7 @@ class YfmTable {
         this.tableLocator = page.locator('table');
         this.buttonPlusRowLocator = page.getByTestId('g-md-yfm-table-plus-row');
         this.buttonPlusColumnLocator = page.getByTestId('g-md-yfm-table-plus-column');
+        this.insertCursor = page.getByTestId('g-md-yfm-table-insert-cursor');
 
         this.rowButtonLocator = page.getByTestId('g-md-yfm-table-row-btn');
         this.columnButtonLocator = page.getByTestId('g-md-yfm-table-column-btn');
@@ -279,6 +281,19 @@ class YfmTable {
         const button = type === 'row' ? this.rowButtonLocator : this.columnButtonLocator;
         await button.first().click();
         await this.expect(this.cellMenus[type]).toBeVisible();
+    }
+
+    getColumnInsertGroup() {
+        return this.cellMenus.column.getByRole('group').filter({
+            has: this.cellMenuActions['add-column-before'],
+        });
+    }
+
+    getRect(locator: Locator) {
+        return locator.evaluate((element) => {
+            const {left, right, width} = element.getBoundingClientRect();
+            return {left, right, width, centerX: (left + right) / 2};
+        });
     }
 
     async getTable(locator?: Locator) {

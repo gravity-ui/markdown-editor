@@ -1,60 +1,53 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useEffect, useState} from 'react';
 
-import {
-    type Placement,
-    type ReferenceElement,
-    autoUpdate,
-    computePosition,
-} from '@floating-ui/react';
+import {type VirtualElement, autoUpdate, computePosition, offset} from '@floating-ui/react';
 import {Portal} from '@gravity-ui/uikit';
-import {useLatest} from 'react-use';
 
 import {useElementState} from 'src/common/react-utils/hooks';
 
-const placementByType: Record<InsertCursorProps['type'], Placement> = {
-    row: 'bottom-start',
-    column: 'right-start',
-};
+const thickness = 2;
 
 export type InsertCursorProps = {
-    anchor: ReferenceElement;
+    anchor: VirtualElement;
     type: 'row' | 'column';
 };
 
 export const InsertCursor: React.FC<InsertCursorProps> = function YfmTableInsertCursor({
     type,
-    anchor: referenceEl,
+    anchor,
 }) {
     const [floatingEl, setFloatingEl] = useElementState();
-    const {width, height, updateRect} = useSize(type, () => referenceEl.getBoundingClientRect());
-    const widhtRef = useLatest(width);
     const [floatingStyles, setFloatingStyles] = useState({top: -9999, left: -9999});
+    const dimension = type === 'row' ? 'width' : 'height';
+    const [length, setLength] = useState(() => anchor.getBoundingClientRect()[dimension]);
 
     useEffect(() => {
-        if (referenceEl && floatingEl) {
-            return autoUpdate(referenceEl, floatingEl, () => {
-                updateRect(referenceEl.getBoundingClientRect());
+        if (!floatingEl) return undefined;
 
-                computePosition(referenceEl, floatingEl, {
-                    placement: placementByType[type],
-                }).then(({x, y}) => {
-                    if (type === 'row') setFloatingStyles({left: x, top: y - 1});
-                    else setFloatingStyles({left: x - 1, top: y});
-                });
-            });
-        }
-        return undefined;
-    }, [referenceEl, floatingEl, widhtRef, type, updateRect]);
+        const update = () => {
+            setLength(anchor.getBoundingClientRect()[dimension]);
+            computePosition(anchor, floatingEl, {
+                placement: type === 'row' ? 'bottom-start' : 'right-start',
+                middleware: [offset(-thickness / 2)],
+            }).then(({x, y}) => setFloatingStyles({left: x, top: y}));
+        };
+
+        // Watch the body so autoUpdate also tracks scroll events on the table.
+        const tbody =
+            type === 'column' ? anchor.contextElement?.querySelector(':scope > tbody') : null;
+        return autoUpdate(tbody ?? anchor, floatingEl, update);
+    }, [anchor, floatingEl, type, dimension]);
 
     return (
         <Portal>
             <div
                 ref={setFloatingEl}
+                data-qa="g-md-yfm-table-insert-cursor"
                 style={{
                     position: 'absolute',
                     zIndex: 1005,
-                    width,
-                    height,
+                    width: type === 'row' ? length : thickness,
+                    height: type === 'row' ? thickness : length,
                     pointerEvents: 'auto',
                     outline: 'none',
                     backgroundColor: 'var(--g-color-line-brand)',
@@ -64,32 +57,3 @@ export const InsertCursor: React.FC<InsertCursorProps> = function YfmTableInsert
         </Portal>
     );
 };
-
-type Size = {
-    width: number;
-    height: number;
-};
-
-function useSize(type: InsertCursorProps['type'], getRect: () => Size) {
-    const [size, setSize] = useState<Size>(() => getSize(type, getRect()));
-    const sizeRef = useLatest(size);
-
-    return {
-        width: size.width,
-        height: size.height,
-        updateRect: useCallback(
-            (rect: Size) => {
-                const newSize = getSize(type, rect);
-                if (type === 'row' && newSize.width !== sizeRef.current.width) setSize(newSize);
-                if (type === 'column' && newSize.height !== sizeRef.current.height)
-                    setSize(newSize);
-            },
-            [sizeRef, type],
-        ),
-    };
-}
-
-function getSize(type: InsertCursorProps['type'], rect: Size): Size {
-    if (type === 'row') return {height: 2, width: rect.width};
-    return {width: 2, height: rect.height};
-}
