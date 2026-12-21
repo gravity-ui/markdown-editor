@@ -197,6 +197,8 @@ const YfmHtmlBlockPreview: React.FC<YfmHtmlBlockViewProps> = ({html, onClick, co
     );
 };
 
+const MAX_NUMBERED_LINES = 5000;
+
 const toolbarButton = {
     type: ToolbarDataType.SingleButton,
     isActive: () => false,
@@ -223,7 +225,11 @@ const CodeEditMode: React.FC<{
     const [toolbarOpen, openToolbar, closeToolbar] = useBooleanState(false);
     const [wrap, , , toggleWrap] = useBooleanState(false);
     const [showNumbers, , , toggleNumbers] = useBooleanState(true);
-    const lines = value.split('\n');
+    const sourceLines = value.split('\n', MAX_NUMBERED_LINES + 1);
+    const large = sourceLines.length > MAX_NUMBERED_LINES;
+    // For large blocks, let the textarea scroll in one grid row between the markers.
+    const lines = large ? [''] : sourceLines;
+    const numbered = showNumbers && !large;
 
     const focusInput = useCallback(() => inputRef.current?.focus({preventScroll: true}), []);
     useEffect(focusInput, [focusInput]);
@@ -244,7 +250,8 @@ const CodeEditMode: React.FC<{
             id: 'html-line-numbers',
             icon: {data: ListOl},
             title: i18n('lineNumbers'),
-            isActive: () => showNumbers,
+            isActive: () => numbered,
+            isEnable: () => !large,
             exec: toggleNumbers,
         },
     ];
@@ -270,11 +277,11 @@ const CodeEditMode: React.FC<{
     return (
         <div className={b('body', {editing: true})}>
             <div ref={setAnchor} className={b('editor', [STOP_EVENT_CLASSNAME])}>
-                <div className={b('code', {wrap})}>
+                <div className={b('code', {wrap, large})}>
                     {/* Each grid row sizes its number to the wrapped line under the textarea. */}
                     {['::: html', ...lines, ':::'].map((line, index) => (
                         <Fragment key={index}>
-                            {showNumbers && (
+                            {numbered && (
                                 <div
                                     className={b('line-number')}
                                     aria-hidden="true"

@@ -66,3 +66,20 @@ test('should scroll long HTML lines until wrapping is enabled @wysiwyg', async (
     await htmlBlock.cancel.click();
     await expect(htmlBlock.preview.locator('body')).toHaveText('Initial');
 });
+
+test('should keep all HTML editable when there are too many lines to number @wysiwyg', async ({
+    mount,
+    htmlBlock,
+}) => {
+    const value = '<p>First</p>' + '\n'.repeat(5000) + '<p>Last</p>';
+    await mount(<YFMStories.YfmHtmlBlock width={480} initial={`::: html\n${value}\n:::`} />);
+    await htmlBlock.openCode();
+    const {code, numbers, lineNumbers, save} = htmlBlock;
+    await expect(lineNumbers).toBeDisabled();
+    await expect(numbers).toHaveCount(0);
+    await expect(code).toHaveValue(value + '\n');
+    await code.press('Control+Home');
+    await code.press('1');
+    await save.click();
+    await expect(htmlBlock.preview.locator('body')).toHaveText('1First Last');
+});

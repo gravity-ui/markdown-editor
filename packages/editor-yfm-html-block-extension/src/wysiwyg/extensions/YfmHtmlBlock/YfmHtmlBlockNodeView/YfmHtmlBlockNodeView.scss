@@ -72,6 +72,10 @@
         color: var(--g-color-text-secondary);
         background: var(--yfm-color-code-background, var(--yfm-color-code-background-private));
 
+        &_large {
+            grid-template-rows: auto 20lh auto;
+        }
+
         &_wrap {
             white-space: break-spaces;
             overflow-wrap: anywhere;
