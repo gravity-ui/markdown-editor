@@ -51,10 +51,14 @@ export const YfmTabs: Story = {
     args: {initial: markup.yfmTabs},
 };
 
+const htmlBlockImageUrl = new URL('./assets/gravity-language-light.webp', import.meta.url).href;
+
 export const YfmHtmlBlock: Story = {
     name: 'YFM HTML',
     args: {
-        initial: markup.yfmHtmlBlock,
+        initial: markup.yfmHtmlBlock(
+            `<img src="${htmlBlockImageUrl}" alt="Gravity of language and light" style="display: block; width: 33.333%; height: auto; border-radius: 12px;">`,
+        ),
         storyAdditionalControls: {
             yfmHtmlBlockAutoSaveEnabled: false,
             yfmHtmlBlockAutoSaveDelay: 2000,
