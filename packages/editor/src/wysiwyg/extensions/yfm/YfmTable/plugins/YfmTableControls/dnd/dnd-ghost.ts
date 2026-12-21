@@ -1,3 +1,5 @@
+import type {Direction} from '@gravity-ui/uikit';
+
 import type {EditorView} from '#pm/view';
 import type {TableDescBinded} from 'src/wysiwyg/utils/table/table-desc';
 
@@ -11,10 +13,9 @@ type BuildGhostResult = {
 
 export type YfmTableDnDGhostParams = {
     initial: Event;
-    type: 'row' | 'column';
     rangeIdx: number;
     tableDesc: TableDescBinded;
-};
+} & ({type: 'row'} | {type: 'column'; direction: Direction});
 
 export class YfmTableDnDGhost {
     private _x: number;
@@ -58,14 +59,14 @@ export class YfmTableDnDGhost {
                     : this._buildColumnGhost(view, params);
 
             this._ghostTable = domElement;
+            if (params.type === 'column') this._ghostTable.dir = params.direction;
             this._tblShiftX = shiftX;
             this._tblShiftY = shiftY;
             this._dndBackgroundElem.appendChild(this._ghostTable);
         }
 
-        this._updatePositions();
-
         this._rafId = requestAnimationFrame(() => {
+            this._updatePositions();
             document.body.append(this._dndBackgroundElem);
             this._startAnimation();
         });
