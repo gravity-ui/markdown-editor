@@ -1,4 +1,4 @@
-import {Fragment, useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {Fragment, type MouseEvent, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 
 import {getStyles} from '@diplodoc/html-extension';
 import type {IHTMLIFrameElementConfig} from '@diplodoc/html-extension/runtime';
@@ -228,6 +228,8 @@ const CodeEditMode: React.FC<{
     const focusInput = useCallback(() => inputRef.current?.focus({preventScroll: true}), []);
     useEffect(focusInput, [focusInput]);
 
+    const keepInputFocus = (event: MouseEvent) => event.preventDefault();
+
     const display = [
         {
             ...toolbarButton,
@@ -273,13 +275,18 @@ const CodeEditMode: React.FC<{
                     {['::: html', ...lines, ':::'].map((line, index) => (
                         <Fragment key={index}>
                             {showNumbers && (
-                                <div className={b('line-number')} aria-hidden="true">
+                                <div
+                                    className={b('line-number')}
+                                    aria-hidden="true"
+                                    onMouseDown={keepInputFocus}
+                                >
                                     {index + 1}
                                 </div>
                             )}
                             <div
                                 className={b('line', {mirror: index > 0 && index <= lines.length})}
                                 aria-hidden="true"
+                                onMouseDown={keepInputFocus}
                             >
                                 {line}
                             </div>

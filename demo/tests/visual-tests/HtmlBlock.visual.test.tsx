@@ -11,6 +11,9 @@ test('should number HTML lines without saving the block markers @wysiwyg', async
 }) => {
     await mount(<YFMStories.YfmHtmlBlock width={660} initial={'::: html\n<p>Initial</p>\n:::'} />);
     await htmlBlock.openCode();
+    await htmlBlock.numbers.first().click();
+    await expect(htmlBlock.code).toBeFocused();
+    await htmlBlock.marker.click();
     await expect(htmlBlock.code).toBeFocused();
     await htmlBlock.code.fill(
         '<p title="A long line of HTML that extends beyond the visible width of the editor">First</p>\n<p>Second</p>',

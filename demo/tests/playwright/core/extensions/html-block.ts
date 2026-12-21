@@ -8,6 +8,7 @@ class HtmlBlock {
     readonly code;
     readonly source;
     readonly numbers;
+    readonly marker;
     readonly toolbar;
     readonly wrapping;
     readonly lineNumbers;
@@ -22,6 +23,7 @@ class HtmlBlock {
         this.toolbar = page.getByRole('toolbar', {name: 'HTML', exact: true});
         this.wrapping = this.toolbar.getByRole('button', {name: 'Text wrapping'});
         this.lineNumbers = this.toolbar.getByRole('button', {name: 'Line numbers'});
+        this.marker = this.source.getByText('::: html', {exact: true});
         this.numbers = this.block.locator('.g-md-yfm-html-block-nodeview__line-number');
         this.cancel = this.toolbar.getByRole('button', {name: 'Cancel'});
         this.save = this.toolbar.getByRole('button', {name: 'Save', exact: true});
