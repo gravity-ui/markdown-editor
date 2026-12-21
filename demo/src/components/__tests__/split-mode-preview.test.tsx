@@ -132,6 +132,38 @@ describe('SplitModePreview', () => {
         expect(onHeadingEdit).not.toHaveBeenCalled();
     });
 
+    it('should remove unsafe HTML and addresses from a banner and keep its safe link', async () => {
+        const unsafe = ['javascript', 'alert(1)'].join(':');
+        const source = [
+            `:::banner{bg-image="${unsafe}"}`,
+            ':::banner-content',
+            'Read [the guide](/guide) <form>now</form> <img src="/photo" onerror="alert(1)">',
+            ':::',
+            ':::banner-actions',
+            `:button[Open](${unsafe})`,
+            ':::',
+            `::banner-image{src="${unsafe}"}`,
+            ':::',
+        ].join('\n');
+        await act(async () => {
+            root.render(
+                <ThemeProvider>
+                    <SplitModePreview getValue={() => source} allowHTML />
+                </ThemeProvider>,
+            );
+        });
+        await act(async () => vi.advanceTimersByTime(200));
+
+        const banner = container.querySelector('.g-md-banner-plugin');
+        assert(banner instanceof HTMLElement);
+        expect(banner.querySelector('a[href="/guide"]')?.textContent).toBe('the guide');
+        expect(banner.querySelector('.g-md-button-plugin')?.textContent).toBe('Open');
+        expect(banner.querySelector('.g-md-button-plugin[href]')).toBeNull();
+        expect(banner.hasAttribute('data-bg-image')).toBe(false);
+        expect(banner.style.backgroundImage).toBe('');
+        expect(container.querySelector('form, [onerror], img.g-md-banner-image-plugin')).toBeNull();
+    });
+
     it('should keep reserved URL characters in a sanitized banner background', async () => {
         const address = 'https://cdn.example.com/a(b)/*;image.png?token=a*b&width=800';
         const source = `:::banner{bg-image="${address}"}\nBanner\n:::`;
