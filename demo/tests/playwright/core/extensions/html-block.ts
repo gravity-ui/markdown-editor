@@ -14,6 +14,7 @@ class HtmlBlock {
     readonly lineNumbers;
     readonly save;
     readonly cancel;
+    readonly close;
 
     constructor(page: Page) {
         this.block = page.locator('.g-md-yfm-html-block-nodeview').first();
@@ -25,6 +26,7 @@ class HtmlBlock {
         this.lineNumbers = this.toolbar.getByRole('button', {name: 'Line numbers'});
         this.marker = this.source.getByText('::: html', {exact: true});
         this.numbers = this.block.locator('.g-md-yfm-html-block-nodeview__line-number');
+        this.close = this.toolbar.getByRole('button', {name: 'Close'});
         this.cancel = this.toolbar.getByRole('button', {name: 'Cancel'});
         this.save = this.toolbar.getByRole('button', {name: 'Save', exact: true});
     }

@@ -218,7 +218,8 @@ const CodeEditMode: React.FC<{
         autoSave,
     });
 
-    const {value, handleChange, handleManualSave, isAutoSaveEnabled} = editor;
+    const {value, handleChange, isAutoSaveEnabled} = editor;
+    const saveAndClose = editor.hasUnsavedChanges ? editor.handleManualSave : onCancel;
     const [toolbarEvents] = useState(() => new EventEmitter<ToolbarEvents>());
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const [anchor, setAnchor] = useElementState<HTMLDivElement>();
@@ -255,24 +256,21 @@ const CodeEditMode: React.FC<{
             exec: toggleNumbers,
         },
     ];
-    const actions = [
-        {
-            ...toolbarButton,
-            id: 'html-cancel',
-            icon: {data: Xmark},
-            title: isAutoSaveEnabled ? i18n('close') : i18n('cancel'),
-            exec: onCancel,
-        },
-    ];
-    if (!isAutoSaveEnabled) {
-        actions.unshift({
-            ...toolbarButton,
-            id: 'html-save',
-            icon: {data: Check},
-            title: i18n('save'),
-            exec: handleManualSave,
-        });
-    }
+    const save = {
+        ...toolbarButton,
+        id: 'html-save',
+        icon: {data: Check},
+        title: i18n('save'),
+        exec: saveAndClose,
+    };
+    const cancel = {
+        ...toolbarButton,
+        id: 'html-cancel',
+        icon: {data: Xmark},
+        title: isAutoSaveEnabled ? i18n('close') : i18n('cancel'),
+        exec: isAutoSaveEnabled ? saveAndClose : onCancel,
+    };
+    const actions = isAutoSaveEnabled ? [cancel] : [save, cancel];
 
     return (
         <div className={b('body', {editing: true})}>

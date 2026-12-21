@@ -83,3 +83,22 @@ test('should keep all HTML editable when there are too many lines to number @wys
     await save.click();
     await expect(htmlBlock.preview.locator('body')).toHaveText('1First Last');
 });
+
+test('should keep pending HTML changes when closing with autosave enabled @wysiwyg', async ({
+    mount,
+    htmlBlock,
+}) => {
+    await mount(
+        <YFMStories.YfmHtmlBlock
+            initial={'::: html\n<p>Initial</p>\n:::'}
+            storyAdditionalControls={{
+                yfmHtmlBlockAutoSaveEnabled: true,
+                yfmHtmlBlockAutoSaveDelay: 5000,
+            }}
+        />,
+    );
+    await htmlBlock.openCode();
+    await htmlBlock.code.fill('<p>Updated</p>');
+    await htmlBlock.close.click();
+    await expect(htmlBlock.preview.locator('body')).toHaveText('Updated');
+});
