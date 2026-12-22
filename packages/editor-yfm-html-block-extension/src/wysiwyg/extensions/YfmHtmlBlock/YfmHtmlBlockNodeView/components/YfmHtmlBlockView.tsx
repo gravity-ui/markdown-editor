@@ -210,36 +210,34 @@ const LINES_PER_GROUP = 100;
 interface CodeLinesProps {
     text: string;
     firstNumber?: number;
-    wrap?: boolean;
-    visible?: boolean;
+    wrap: boolean;
 }
 
-const CodeLines = memo(function CodeLines({text, firstNumber, wrap, visible}: CodeLinesProps) {
-    const row = (content: string, label?: string | number) => (
+const CodeLines = memo(function CodeLines({text, firstNumber, wrap}: CodeLinesProps) {
+    if (firstNumber === undefined) {
+        return renderLine(text);
+    }
+
+    const lines = text.split('\n');
+    if (!wrap) {
+        return renderLine(text, lines.map((_, index) => firstNumber + index).join('\n'));
+    }
+
+    return (
+        <div className={b('wrapped-lines')}>
+            {lines.map((line, index) => renderLine(line, firstNumber + index))}
+        </div>
+    );
+});
+
+function renderLine(content: string, label?: string | number) {
+    return (
         <Fragment key={label}>
             {label !== undefined && <div className={b('line-number')}>{label}</div>}
             <div className={b('line')}>{content + '\n'}</div>
         </Fragment>
     );
-
-    if (firstNumber === undefined) {
-        return row(text);
-    }
-
-    // A single block of text keeps the wrapped height of an offscreen group.
-    if (wrap) {
-        return (
-            <div className={b('wrapped-lines')}>
-                {visible
-                    ? text.split('\n').map((line, index) => row(line, firstNumber + index))
-                    : row(text)}
-            </div>
-        );
-    }
-
-    const lines = text.split('\n');
-    return row(text, lines.map((_, index) => firstNumber + index).join('\n'));
-});
+}
 
 const CodeEditMode: React.FC<{
     initialText: string;
@@ -267,8 +265,13 @@ const CodeEditMode: React.FC<{
     const numbered = showNumbers && !large;
     const virtualize = wrap && numbered && lines.length > LINES_PER_GROUP;
     const [groups, setGroups] = useElementState<HTMLDivElement>();
-    // One full group is taller than the viewport. Keep its neighbors ready at both edges.
     const firstVisible = useFirstVisibleGroup(anchor, groups);
+
+    // A full group is taller than the viewport. Its neighbors cover both edges.
+    const getFirstNumber = (index: number) => {
+        if (!numbered || (virtualize && Math.abs(index - firstVisible) > 1)) return undefined;
+        return 2 + index * LINES_PER_GROUP;
+    };
 
     useEffect(() => {
         inputRef.current?.focus();
@@ -282,19 +285,18 @@ const CodeEditMode: React.FC<{
                     aria-hidden="true"
                     onMouseDown={(event) => event.preventDefault()}
                 >
-                    <CodeLines text="::: html" firstNumber={numbered ? 1 : undefined} />
+                    {renderLine('::: html', numbered ? 1 : undefined)}
                     <div ref={virtualize ? setGroups : undefined} className={b('source-lines')}>
                         {chunk(lines, LINES_PER_GROUP).map((group, i) => (
                             <CodeLines
                                 key={i}
                                 text={group.join('\n')}
-                                firstNumber={numbered ? 2 + i * LINES_PER_GROUP : undefined}
+                                firstNumber={getFirstNumber(i)}
                                 wrap={wrap}
-                                visible={Math.abs(i - firstVisible) <= 1}
                             />
                         ))}
                     </div>
-                    <CodeLines text=":::" firstNumber={numbered ? lines.length + 2 : undefined} />
+                    {renderLine(':::', numbered ? lines.length + 2 : undefined)}
                 </div>
                 <textarea
                     ref={inputRef}
@@ -479,16 +481,14 @@ function useFirstVisibleGroup(scroller: HTMLDivElement | null, groups: HTMLDivEl
         [scroller, groups],
     );
 
-    // Update before paint even if a scroll jump skips many groups.
-    return useSyncExternalStore(
-        subscribe,
-        () => {
-            if (!scroller || !groups) return 0;
-            const top = scroller.getBoundingClientRect().top;
-            return Array.from(groups.children).findIndex(
-                (group) => group.getBoundingClientRect().bottom > top,
-            );
-        },
-        () => 0,
-    );
+    const getFirstVisible = () => {
+        if (!scroller || !groups) return 0;
+        const top = scroller.getBoundingClientRect().top;
+        return Array.from(groups.children).findIndex(
+            (group) => group.getBoundingClientRect().bottom > top,
+        );
+    };
+
+    // A scroll jump must update the numbers before the next paint.
+    return useSyncExternalStore(subscribe, getFirstVisible, getFirstVisible);
 }
