@@ -1,4 +1,4 @@
-import {Fragment, type MouseEvent, useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {Fragment, useEffect, useMemo, useRef, useState} from 'react';
 
 import {getStyles} from '@diplodoc/html-extension';
 import type {IHTMLIFrameElementConfig} from '@diplodoc/html-extension/runtime';
@@ -10,16 +10,12 @@ import {
 } from '@gravity-ui/markdown-editor/_/common/react-utils/hooks.js';
 import {SharedStateKey} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/behavior/SharedState/utils.js';
 import {useSharedEditingState} from '@gravity-ui/markdown-editor/_/wysiwyg/react-utils/hooks/useSharedEditingState.js';
-import {
-    Toolbar,
-    ToolbarDataType,
-    type ToolbarEvents,
-} from '@gravity-ui/markdown-editor/common/toolbar';
-import {EventEmitter, cn} from '@gravity-ui/markdown-editor/common/utils';
+import {ToolbarButtonView} from '@gravity-ui/markdown-editor/common/toolbar';
+import {cn} from '@gravity-ui/markdown-editor/common/utils';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {removeNode} from '@gravity-ui/markdown-editor/wysiwyg/utils';
-import {Button, Icon, Label, Popup} from '@gravity-ui/uikit';
+import {Button, Divider, Icon, Label, Popup} from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {Menu} from '@gravity-ui/uikit/legacy';
 import debounce from 'es-toolkit/compat/debounce';
@@ -199,28 +195,21 @@ const YfmHtmlBlockPreview: React.FC<YfmHtmlBlockViewProps> = ({html, onClick, co
 
 const MAX_NUMBERED_LINES = 5000;
 
-const toolbarButton = {
-    type: ToolbarDataType.SingleButton,
-    isActive: () => false,
-    isEnable: () => true,
-};
-
 const CodeEditMode: React.FC<{
     initialText: string;
     onSave: (v: string) => void;
     onCancel: () => void;
     options: YfmHtmlBlockOptions;
 }> = ({initialText, onSave, onCancel, options: {autoSave}}) => {
-    const editor = useAutoSave({
-        initialValue: initialText || '\n',
-        onSave,
-        onClose: onCancel,
-        autoSave,
-    });
+    const {value, handleChange, handleManualSave, hasUnsavedChanges, isAutoSaveEnabled} =
+        useAutoSave({
+            initialValue: initialText || '\n',
+            onSave,
+            onClose: onCancel,
+            autoSave,
+        });
 
-    const {value, handleChange, isAutoSaveEnabled} = editor;
-    const saveAndClose = editor.hasUnsavedChanges ? editor.handleManualSave : onCancel;
-    const [toolbarEvents] = useState(() => new EventEmitter<ToolbarEvents>());
+    const saveAndClose = hasUnsavedChanges ? handleManualSave : onCancel;
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const [anchor, setAnchor] = useElementState<HTMLDivElement>();
     const [toolbarOpen, openToolbar, closeToolbar] = useBooleanState(false);
@@ -232,68 +221,30 @@ const CodeEditMode: React.FC<{
     const lines = large ? [''] : sourceLines;
     const numbered = showNumbers && !large;
 
-    const focusInput = useCallback(() => inputRef.current?.focus({preventScroll: true}), []);
-    useEffect(focusInput, [focusInput]);
-
-    const lineProps = {
-        'aria-hidden': true,
-        onMouseDown: (event: MouseEvent) => event.preventDefault(),
-    };
-
-    const display = [
-        {
-            ...toolbarButton,
-            id: 'html-wrapping',
-            icon: {data: ArrowUturnCwLeft},
-            title: i18n('wrapping'),
-            isActive: () => wrap,
-            exec: toggleWrap,
-        },
-        {
-            ...toolbarButton,
-            id: 'html-line-numbers',
-            icon: {data: ListOl},
-            title: i18n('lineNumbers'),
-            isActive: () => numbered,
-            isEnable: () => !large,
-            exec: toggleNumbers,
-        },
-    ];
-    const save = {
-        ...toolbarButton,
-        id: 'html-save',
-        icon: {data: Check},
-        title: i18n('save'),
-        exec: saveAndClose,
-    };
-    const cancel = {
-        ...toolbarButton,
-        id: 'html-cancel',
-        icon: {data: Xmark},
-        title: isAutoSaveEnabled ? i18n('close') : i18n('cancel'),
-        exec: isAutoSaveEnabled ? saveAndClose : onCancel,
-    };
-    const actions = isAutoSaveEnabled ? [cancel] : [save, cancel];
+    useEffect(() => {
+        inputRef.current?.focus({preventScroll: true});
+    }, [wrap, showNumbers]);
 
     return (
         <div className={b('body', {editing: true})}>
             <div ref={setAnchor} className={b('code', {wrap, large}, [STOP_EVENT_CLASSNAME])}>
                 {/* Each grid row sizes its number to the wrapped line under the textarea. */}
-                {['::: html', ...lines, ':::'].map((line, index) => (
-                    <Fragment key={index}>
-                        {numbered && (
-                            <div className={b('line-number')} {...lineProps}>
-                                {index + 1}
+                <div
+                    className={b('lines')}
+                    aria-hidden="true"
+                    onMouseDown={(event) => event.preventDefault()}
+                >
+                    {['::: html', ...lines, ':::'].map((line, index) => (
+                        <Fragment key={index}>
+                            {numbered && <div className={b('line-number')}>{index + 1}</div>}
+                            <div
+                                className={b('line', {mirror: index > 0 && index <= lines.length})}
+                            >
+                                {line}
                             </div>
-                        )}
-                        <div
-                            className={b('line', {mirror: index > 0 && index <= lines.length})}
-                            {...lineProps}
-                        >
-                            {line}
-                        </div>
-                    </Fragment>
-                ))}
+                        </Fragment>
+                    ))}
+                </div>
                 <textarea
                     ref={inputRef}
                     onFocus={openToolbar}
@@ -319,11 +270,40 @@ const CodeEditMode: React.FC<{
                 onOpenChange={closeToolbar}
             >
                 <div role="toolbar" aria-label="HTML" className={b('code-toolbar')}>
-                    <Toolbar
-                        editor={editor}
-                        data={[display, actions]}
-                        events={toolbarEvents}
-                        focus={focusInput}
+                    <ToolbarButtonView
+                        id="html-wrapping"
+                        icon={{data: ArrowUturnCwLeft}}
+                        title={i18n('wrapping')}
+                        active={wrap}
+                        enabled
+                        onClick={toggleWrap}
+                    />
+                    <ToolbarButtonView
+                        id="html-line-numbers"
+                        icon={{data: ListOl}}
+                        title={i18n('lineNumbers')}
+                        active={numbered}
+                        enabled={!large}
+                        onClick={toggleNumbers}
+                    />
+                    <Divider orientation="vertical" className={b('code-divider')} />
+                    {!isAutoSaveEnabled && (
+                        <ToolbarButtonView
+                            id="html-save"
+                            icon={{data: Check}}
+                            title={i18n('save')}
+                            active={false}
+                            enabled
+                            onClick={saveAndClose}
+                        />
+                    )}
+                    <ToolbarButtonView
+                        id="html-cancel"
+                        icon={{data: Xmark}}
+                        title={isAutoSaveEnabled ? i18n('close') : i18n('cancel')}
+                        active={false}
+                        enabled
+                        onClick={isAutoSaveEnabled ? saveAndClose : onCancel}
                     />
                 </div>
             </Popup>

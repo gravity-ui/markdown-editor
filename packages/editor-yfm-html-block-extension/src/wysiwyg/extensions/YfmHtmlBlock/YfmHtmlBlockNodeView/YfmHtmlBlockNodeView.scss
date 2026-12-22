@@ -86,6 +86,10 @@
         }
     }
 
+    &__lines {
+        display: contents;
+    }
+
     &__line-number {
         grid-column: 1;
 
@@ -131,13 +135,14 @@
     }
 
     &__code-toolbar {
+        display: flex;
+        gap: var(--g-spacing-half);
+
         padding: var(--g-spacing-half);
     }
 
-    &__editor-popover {
-        z-index: 1;
-
-        float: right;
+    &__code-divider {
+        margin: 6px;
     }
 
     &__content {
