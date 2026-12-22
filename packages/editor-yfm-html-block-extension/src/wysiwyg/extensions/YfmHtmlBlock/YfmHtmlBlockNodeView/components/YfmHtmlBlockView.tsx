@@ -29,6 +29,7 @@ import {Button, Divider, Icon, Label, Popup} from '@gravity-ui/uikit';
 import {Menu} from '@gravity-ui/uikit/legacy';
 import chunk from 'es-toolkit/compat/chunk';
 import debounce from 'es-toolkit/compat/debounce';
+import isEqual from 'es-toolkit/compat/isEqual';
 
 import {i18n} from '../../../../../i18n';
 import type {YfmHtmlBlockOptions} from '../../YfmHtmlBlock';
@@ -208,27 +209,26 @@ const MAX_NUMBERED_LINES = 5000;
 const LINES_PER_GROUP = 100;
 
 interface CodeLinesProps {
-    text: string;
+    lines: string[];
     firstNumber?: number;
     wrap: boolean;
 }
 
-const CodeLines = memo(function CodeLines({text, firstNumber, wrap}: CodeLinesProps) {
-    if (firstNumber === undefined) {
-        return renderLine(text);
+const CodeLines = memo(function CodeLines({lines, firstNumber, wrap}: CodeLinesProps) {
+    if (wrap && firstNumber !== undefined) {
+        return (
+            <div className={b('wrapped-lines')}>
+                {lines.map((line, index) => renderLine(line, firstNumber + index))}
+            </div>
+        );
     }
 
-    const lines = text.split('\n');
-    if (!wrap) {
-        return renderLine(text, lines.map((_, index) => firstNumber + index).join('\n'));
-    }
-
-    return (
-        <div className={b('wrapped-lines')}>
-            {lines.map((line, index) => renderLine(line, firstNumber + index))}
-        </div>
-    );
-});
+    const numbers =
+        firstNumber === undefined
+            ? undefined
+            : lines.map((_, index) => firstNumber + index).join('\n');
+    return renderLine(lines.join('\n'), numbers);
+}, isEqual);
 
 function renderLine(content: string, label?: string | number) {
     return (
@@ -290,7 +290,7 @@ const CodeEditMode: React.FC<{
                         {chunk(lines, LINES_PER_GROUP).map((group, i) => (
                             <CodeLines
                                 key={i}
-                                text={group.join('\n')}
+                                lines={group}
                                 firstNumber={getFirstNumber(i)}
                                 wrap={wrap}
                             />
