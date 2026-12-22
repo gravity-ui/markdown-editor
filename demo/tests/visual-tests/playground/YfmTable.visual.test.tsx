@@ -1132,7 +1132,7 @@ test.describe('YfmTable', () => {
             await expect(controls.cellBgPaletteLocator).toBeHidden();
             await expect(background).toHaveAttribute('aria-expanded', 'false');
             await expectScreenshot({component: controls.alignmentMenus.valign, themes: ['light']});
-            await controls.getAlignmentItems('valign').last().click({scroll: 'none'});
+            await controls.getAlignmentItems('valign').last().click({scroll: 'none', steps: 20});
 
             await expect(cells.first()).toHaveAttribute('data-valign', 'bottom');
             await expect(cells.nth(2)).toHaveAttribute('data-valign', 'bottom');
