@@ -2,6 +2,8 @@ import type {Page} from '@playwright/test';
 
 import {test as base} from '../index';
 
+const lineNumberSelector = '.g-md-yfm-html-block-nodeview__line-number';
+
 class HtmlBlock {
     readonly block;
     readonly preview;
@@ -25,7 +27,7 @@ class HtmlBlock {
         this.wrapping = this.toolbar.getByRole('button', {name: 'Text wrapping'});
         this.lineNumbers = this.toolbar.getByRole('button', {name: 'Line numbers'});
         this.marker = this.source.getByText('::: html', {exact: true});
-        this.numbers = this.block.locator('.g-md-yfm-html-block-nodeview__line-number');
+        this.numbers = this.block.locator(lineNumberSelector);
         this.close = this.toolbar.getByRole('button', {name: 'Close'});
         this.cancel = this.toolbar.getByRole('button', {name: 'Cancel'});
         this.save = this.toolbar.getByRole('button', {name: 'Save', exact: true});
@@ -36,6 +38,19 @@ class HtmlBlock {
             el.scrollTo(el.scrollWidth, 0);
             return el.scrollLeft;
         });
+    }
+
+    async jumpTo(edge: 'start' | 'end') {
+        return this.source.evaluate(
+            async (el, {direction, selector}) => {
+                el.scrollTo(0, direction === 'start' ? 0 : el.scrollHeight);
+                await new Promise(requestAnimationFrame);
+                const numbers = el.querySelectorAll(selector);
+                // Skip the opening and closing block markers.
+                return numbers[direction === 'start' ? 1 : numbers.length - 2].textContent;
+            },
+            {direction: edge, selector: lineNumberSelector},
+        );
     }
 
     async openCode() {

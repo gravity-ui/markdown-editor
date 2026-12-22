@@ -1,4 +1,13 @@
-import {Fragment, memo, useEffect, useMemo, useRef, useState} from 'react';
+import {
+    Fragment,
+    memo,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    useSyncExternalStore,
+} from 'react';
 
 import {getStyles} from '@diplodoc/html-extension';
 import type {IHTMLIFrameElementConfig} from '@diplodoc/html-extension/runtime';
@@ -202,9 +211,10 @@ interface CodeLinesProps {
     text: string;
     firstNumber?: number;
     wrap?: boolean;
+    visible?: boolean;
 }
 
-const CodeLines = memo(function CodeLines({text, firstNumber, wrap}: CodeLinesProps) {
+const CodeLines = memo(function CodeLines({text, firstNumber, wrap, visible}: CodeLinesProps) {
     const row = (content: string, label?: string | number) => (
         <Fragment key={label}>
             {label !== undefined && <div className={b('line-number')}>{label}</div>}
@@ -216,16 +226,18 @@ const CodeLines = memo(function CodeLines({text, firstNumber, wrap}: CodeLinesPr
         return row(text);
     }
 
-    const lines = text.split('\n');
-    // With wrapping, each number follows the height of its own line.
+    // A single block of text keeps the wrapped height of an offscreen group.
     if (wrap) {
         return (
             <div className={b('wrapped-lines')}>
-                {lines.map((line, index) => row(line, firstNumber + index))}
+                {visible
+                    ? text.split('\n').map((line, index) => row(line, firstNumber + index))
+                    : row(text)}
             </div>
         );
     }
 
+    const lines = text.split('\n');
     return row(text, lines.map((_, index) => firstNumber + index).join('\n'));
 });
 
@@ -253,6 +265,10 @@ const CodeEditMode: React.FC<{
     const lines = value.split('\n');
     const large = lines.length > MAX_NUMBERED_LINES;
     const numbered = showNumbers && !large;
+    const virtualize = wrap && numbered && lines.length > LINES_PER_GROUP;
+    const [groups, setGroups] = useElementState<HTMLDivElement>();
+    // One full group is taller than the viewport. Keep its neighbors ready at both edges.
+    const firstVisible = useFirstVisibleGroup(anchor, groups);
 
     useEffect(() => {
         inputRef.current?.focus();
@@ -267,13 +283,14 @@ const CodeEditMode: React.FC<{
                     onMouseDown={(event) => event.preventDefault()}
                 >
                     <CodeLines text="::: html" firstNumber={numbered ? 1 : undefined} />
-                    <div className={b('source-lines')}>
+                    <div ref={virtualize ? setGroups : undefined} className={b('source-lines')}>
                         {chunk(lines, LINES_PER_GROUP).map((group, i) => (
                             <CodeLines
                                 key={i}
                                 text={group.join('\n')}
                                 firstNumber={numbered ? 2 + i * LINES_PER_GROUP : undefined}
                                 wrap={wrap}
+                                visible={Math.abs(i - firstVisible) <= 1}
                             />
                         ))}
                     </div>
@@ -446,3 +463,32 @@ export const YfmHtmlBlockView: React.FC<{
         </div>
     );
 };
+
+function useFirstVisibleGroup(scroller: HTMLDivElement | null, groups: HTMLDivElement | null) {
+    const subscribe = useCallback(
+        (update: () => void) => {
+            if (!scroller || !groups) return () => {};
+            const observer = new ResizeObserver(update);
+            observer.observe(groups);
+            scroller.addEventListener('scroll', update);
+            return () => {
+                observer.disconnect();
+                scroller.removeEventListener('scroll', update);
+            };
+        },
+        [scroller, groups],
+    );
+
+    // Update before paint even if a scroll jump skips many groups.
+    return useSyncExternalStore(
+        subscribe,
+        () => {
+            if (!scroller || !groups) return 0;
+            const top = scroller.getBoundingClientRect().top;
+            return Array.from(groups.children).findIndex(
+                (group) => group.getBoundingClientRect().bottom > top,
+            );
+        },
+        () => 0,
+    );
+}

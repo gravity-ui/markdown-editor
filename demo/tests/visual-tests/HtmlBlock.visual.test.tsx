@@ -75,6 +75,19 @@ test('should scroll long HTML lines until wrapping is enabled @wysiwyg', async (
     await expect(htmlBlock.preview.locator('body')).toHaveText('Initial');
 });
 
+test('should show wrapped HTML line numbers in the first frame after a scroll jump @wysiwyg', async ({
+    mount,
+    htmlBlock,
+}) => {
+    const value = '<p>First</p>' + '\n'.repeat(999) + '<p>Last</p>';
+    await mount(<YFMStories.YfmHtmlBlock width={480} initial={`::: html\n${value}\n:::`} />);
+    await htmlBlock.openCode();
+    await htmlBlock.wrapping.click();
+    expect(await htmlBlock.numbers.count()).toBeLessThan(1000);
+    expect(await htmlBlock.jumpTo('end')).toBe('1001');
+    expect(await htmlBlock.jumpTo('start')).toBe('2');
+});
+
 test('should keep all HTML editable when there are too many lines to number @wysiwyg', async ({
     mount,
     htmlBlock,
