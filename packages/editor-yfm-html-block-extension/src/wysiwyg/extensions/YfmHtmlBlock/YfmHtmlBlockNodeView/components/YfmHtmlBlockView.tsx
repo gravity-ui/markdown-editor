@@ -1,4 +1,4 @@
-import {Fragment, useEffect, useMemo, useRef, useState} from 'react';
+import {Fragment, memo, useEffect, useMemo, useRef, useState} from 'react';
 
 import {getStyles} from '@diplodoc/html-extension';
 import type {IHTMLIFrameElementConfig} from '@diplodoc/html-extension/runtime';
@@ -18,6 +18,7 @@ import {removeNode} from '@gravity-ui/markdown-editor/wysiwyg/utils';
 import {Button, Divider, Icon, Label, Popup} from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {Menu} from '@gravity-ui/uikit/legacy';
+import chunk from 'es-toolkit/compat/chunk';
 import debounce from 'es-toolkit/compat/debounce';
 
 import {i18n} from '../../../../../i18n';
@@ -194,6 +195,39 @@ const YfmHtmlBlockPreview: React.FC<YfmHtmlBlockViewProps> = ({html, onClick, co
 };
 
 const MAX_NUMBERED_LINES = 5000;
+// Reuse unchanged groups when typing in long blocks.
+const LINES_PER_GROUP = 100;
+
+interface CodeLinesProps {
+    text: string;
+    firstNumber?: number;
+    wrap?: boolean;
+}
+
+const CodeLines = memo(function CodeLines({text, firstNumber, wrap}: CodeLinesProps) {
+    const row = (content: string, label?: string | number) => (
+        <Fragment key={label}>
+            {label !== undefined && <div className={b('line-number')}>{label}</div>}
+            <div className={b('line')}>{content + '\n'}</div>
+        </Fragment>
+    );
+
+    if (firstNumber === undefined) {
+        return row(text);
+    }
+
+    const lines = text.split('\n');
+    // With wrapping, each number follows the height of its own line.
+    if (wrap) {
+        return (
+            <div className={b('wrapped-lines')}>
+                {lines.map((line, index) => row(line, firstNumber + index))}
+            </div>
+        );
+    }
+
+    return row(text, lines.map((_, index) => firstNumber + index).join('\n'));
+});
 
 const CodeEditMode: React.FC<{
     initialText: string;
@@ -203,8 +237,9 @@ const CodeEditMode: React.FC<{
 }> = ({initialText, onSave, onCancel, options: {autoSave}}) => {
     const {value, handleChange, handleManualSave, hasUnsavedChanges, isAutoSaveEnabled} =
         useAutoSave({
-            initialValue: initialText || '\n',
-            onSave,
+            // The last newline separates the HTML from the closing marker.
+            initialValue: (initialText ?? '').replace(/\n$/, ''),
+            onSave: (html) => onSave(html + '\n'),
             onClose: onCancel,
             autoSave,
         });
@@ -215,35 +250,34 @@ const CodeEditMode: React.FC<{
     const [toolbarOpen, openToolbar, closeToolbar] = useBooleanState(false);
     const [wrap, , , toggleWrap] = useBooleanState(false);
     const [showNumbers, , , toggleNumbers] = useBooleanState(true);
-    const sourceLines = value.split('\n', MAX_NUMBERED_LINES + 1);
-    const large = sourceLines.length > MAX_NUMBERED_LINES;
-    // For large blocks, let the textarea scroll in one grid row between the markers.
-    const lines = large ? [''] : sourceLines;
+    const lines = value.split('\n');
+    const large = lines.length > MAX_NUMBERED_LINES;
     const numbered = showNumbers && !large;
 
     useEffect(() => {
-        inputRef.current?.focus({preventScroll: true});
+        inputRef.current?.focus();
     }, [wrap, showNumbers]);
 
     return (
         <div className={b('body', {editing: true})}>
-            <div ref={setAnchor} className={b('code', {wrap, large}, [STOP_EVENT_CLASSNAME])}>
-                {/* Each grid row sizes its number to the wrapped line under the textarea. */}
+            <div ref={setAnchor} className={b('code', {wrap}, [STOP_EVENT_CLASSNAME])}>
                 <div
                     className={b('lines')}
                     aria-hidden="true"
                     onMouseDown={(event) => event.preventDefault()}
                 >
-                    {['::: html', ...lines, ':::'].map((line, index) => (
-                        <Fragment key={index}>
-                            {numbered && <div className={b('line-number')}>{index + 1}</div>}
-                            <div
-                                className={b('line', {mirror: index > 0 && index <= lines.length})}
-                            >
-                                {line}
-                            </div>
-                        </Fragment>
-                    ))}
+                    <CodeLines text="::: html" firstNumber={numbered ? 1 : undefined} />
+                    <div className={b('source-lines')}>
+                        {chunk(lines, LINES_PER_GROUP).map((group, i) => (
+                            <CodeLines
+                                key={i}
+                                text={group.join('\n')}
+                                firstNumber={numbered ? 2 + i * LINES_PER_GROUP : undefined}
+                                wrap={wrap}
+                            />
+                        ))}
+                    </div>
+                    <CodeLines text=":::" firstNumber={numbered ? lines.length + 2 : undefined} />
                 </div>
                 <textarea
                     ref={inputRef}
@@ -252,7 +286,6 @@ const CodeEditMode: React.FC<{
                     className={b('code-input')}
                     aria-label="HTML"
                     value={value}
-                    style={{gridRow: `2 / span ${lines.length}`}}
                     wrap={wrap ? 'soft' : 'off'}
                     spellCheck={false}
                     autoCapitalize="off"
