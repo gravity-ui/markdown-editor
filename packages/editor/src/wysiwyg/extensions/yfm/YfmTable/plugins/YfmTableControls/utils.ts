@@ -1,4 +1,5 @@
 import {closeHistory} from 'prosemirror-history';
+import type {Node} from 'prosemirror-model';
 import type {Transaction} from 'prosemirror-state';
 import type {EditorView} from 'prosemirror-view';
 
@@ -13,7 +14,17 @@ import type {
 import {YfmTableAttr} from '../../YfmTableSpecs/const';
 import {getCellAlignmentAxes} from '../../YfmTableSpecs/utils';
 
-import type {SelectedCellPos} from './plugins/dnd-plugin';
+export type SelectedCellPos = {
+    from: number;
+    to: number;
+    node: Node;
+    mods: {
+        'first-row'?: boolean;
+        'last-row'?: boolean;
+        'first-column'?: boolean;
+        'last-column'?: boolean;
+    };
+};
 
 export type RemoveRangeParams =
     | {rangeIdx: number; range?: never}
@@ -88,7 +99,11 @@ function getSelectedCellPos(
     const pos = tableDesc.getPosForCell(rowIdx, colIdx);
     if (pos.type === 'virtual') return null;
 
+    const {node, rowspan, colspan} = tableDesc.base.rowsDesc[rowIdx].cells[
+        colIdx
+    ] as TableCellRealDesc;
     const cell: SelectedCellPos = {
+        node,
         from: pos.from,
         to: pos.to,
         mods: {
@@ -99,7 +114,6 @@ function getSelectedCellPos(
         },
     };
 
-    const {rowspan, colspan} = tableDesc.base.rowsDesc[rowIdx].cells[colIdx] as TableCellRealDesc;
     if (rowspan && rowspan > 0 && rowIdx + rowspan >= tableDesc.rows) {
         cell.mods['last-row'] = true;
     }

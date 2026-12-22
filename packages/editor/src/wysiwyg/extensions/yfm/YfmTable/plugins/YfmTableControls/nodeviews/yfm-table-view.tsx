@@ -26,7 +26,7 @@ import {
     getCommonCellAlignment,
     setCellAlignment,
 } from '../commands/set-cell-alignment';
-import {setCellBg} from '../commands/set-cell-bg';
+import {getCommonCellBg, setCellBg} from '../commands/set-cell-bg';
 import {splitSelectedCells} from '../commands/split-selected-cells';
 import {CellSelectionControl} from '../components/CellSelectionControl';
 import {FloatingPlusControl} from '../components/FloatingPlusControl';
@@ -83,12 +83,7 @@ class YfmTableNewView implements NodeView {
         this._renderer = getReactRendererFromState(view.state).createItem('yfm-table-view', () => {
             const selection = this._getCellSelection();
             if (selection) {
-                const bg = selection.$from.parent.attrs[YfmTableAttr.CellBg] || null;
-                const currentCellBg = selection.ranges.every(
-                    ({$from}) => ($from.parent.attrs[YfmTableAttr.CellBg] || null) === bg,
-                )
-                    ? bg
-                    : undefined;
+                const currentCellBg = getCommonCellBg(selection.ranges, ({$from}) => $from.parent);
                 const allRows = selection.isColSelection();
                 const allColumns = selection.isRowSelection();
                 return (
