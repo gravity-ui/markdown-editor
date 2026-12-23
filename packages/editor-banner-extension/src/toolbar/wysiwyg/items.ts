@@ -1,0 +1,12 @@
+import type {ToolbarItem} from '@gravity-ui/markdown-editor/wysiwyg/toolbars';
+
+import {bannerItemView} from '../view/items';
+
+export const toolbarBannerItem: Omit<ToolbarItem, 'markup'> = {
+    view: bannerItemView,
+    wysiwyg: {
+        exec: (e) => e.actions.insertBanner.run(),
+        isActive: (e) => e.actions.insertBanner.isActive(),
+        isEnable: (e) => e.actions.insertBanner.isEnable(),
+    },
+};

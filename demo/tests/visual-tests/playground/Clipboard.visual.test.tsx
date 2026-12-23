@@ -31,7 +31,13 @@ test.describe('Clipboard', () => {
 
         await editor.switchMode('wysiwyg');
         await editor.paste(emphasisMarkup);
-        await editor.press(keys.selectAll);
+        // Playwright sends a different key for an uppercase A.
+        const selectAll = 'ControlOrMeta+a';
+        await editor.press(selectAll);
+        await expect
+            .poll(() => page.evaluate(() => document.getSelection()?.toString()))
+            .toBe('Strikethrough');
+        await editor.press(selectAll);
         await editor.press(keys.copy);
 
         await editor.switchMode('markup');
@@ -39,7 +45,7 @@ test.describe('Clipboard', () => {
 
         await editor.press(keys.paste);
 
-        await page.waitForTimeout(500);
+        await expect.poll(() => editor.getValue()).toBe(emphasisMarkup);
         await expectScreenshot();
     });
 
@@ -72,23 +78,26 @@ test.describe('Clipboard', () => {
         });
 
         test('should copy and paste with preserve markup', async ({
-            helpers: {keys},
             editor,
             expectScreenshot,
             wait,
             page,
         }) => {
+            const getMarkup = () => page.evaluate(() => window.mdEditor?.getValue().trim());
+
             await editor.paste(emphasisMarkup);
-            await editor.press(keys.selectAll);
+            await expect.poll(getMarkup).toBe(emphasisMarkup);
+            await editor.selectTextIn();
             const data = await editor.dispatchClipboardEvent('copy');
             expect(data['text/yfm']?.trim()).toBe(emphasisMarkup);
-            await editor.press('ArrowRight');
+
+            await editor.press('ControlOrMeta+End');
+            await editor.waitForTextCursorAtEnd();
             await editor.press('Enter');
+            await expect(editor.getBySelectorInContenteditable('p')).toHaveCount(4);
             await editor.paste(data);
 
-            await expect
-                .poll(() => page.evaluate(() => window.mdEditor?.getValue().trim()))
-                .toBe(`${emphasisMarkup}\n\n${emphasisMarkup}`);
+            await expect.poll(getMarkup).toBe(`${emphasisMarkup}\n\n${emphasisMarkup}`);
             await wait.timeout(500);
             await expectScreenshot();
         });

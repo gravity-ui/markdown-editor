@@ -8,10 +8,12 @@ export type PlaygroundMiniProps = Pick<
     PlaygroundProps,
     | 'mobile'
     | 'initialEditor'
-    | 'settingsVisible'
+    | 'settings'
     | 'breaks'
     | 'allowHTML'
     | 'linkify'
+    | 'fuzzyLink'
+    | 'urlAuth'
     | 'linkifyTlds'
     | 'sanitizeHtml'
     | 'prepareRawMarkup'
@@ -24,11 +26,11 @@ export type PlaygroundMiniProps = Pick<
     | 'height'
     | 'width'
     | 'initial'
+    | 'syncMarkupToUrl'
     | 'onChangeEditorType'
     | 'onChangeSplitModeEnabled'
     | 'directiveSyntax'
     | 'disabledHTMLBlockModes'
-    | 'disableMarkdownItAttrs'
     | 'storyAdditionalControls'
 > & {withDefaultInitialContent?: boolean};
 

@@ -20,8 +20,10 @@ test.describe('Colorify', () => {
             await editor.colorify.assertMainToolbarColorButtonDefault();
 
             await editor.focus();
-            await editor.press('ArrowDown');
+            await editor.press('ControlOrMeta+End');
+            await editor.waitForTextCursorAtEnd();
             await editor.press('Enter');
+            await expect(editor.getBySelectorInContenteditable('p')).toHaveText(['some text', '']);
 
             await editor.clickMainToolbarButton('Text color', 'Yellow');
             await wait.timeout();
@@ -149,7 +151,8 @@ test.describe('Colorify', () => {
             await editor.colorify.assertMainToolbarColorButtonDefault();
 
             await editor.focus();
-            await editor.press('ArrowDown');
+            await editor.press('ControlOrMeta+End');
+            await editor.waitForTextCursorAtEnd();
             await editor.press('Enter');
 
             await editor.clickMainToolbarButton('Text color', 'Yellow');
@@ -167,7 +170,11 @@ test.describe('Colorify', () => {
 
             await editor.pressSequentially(')');
             await page.mouse.move(-1, -1);
-            await wait.timeout(400);
+            await wait.markupPreview(
+                String.raw`some text
+
+{yellow}(some\(){red}(2, 3){yellow}(\))`,
+            );
 
             await expectScreenshot({nameSuffix: 'wysiwyg'});
 

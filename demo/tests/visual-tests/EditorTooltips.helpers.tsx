@@ -12,7 +12,7 @@ export function EditorTooltips({markup = defaultMarkup}: {markup?: string}) {
     return (
         <div style={{marginTop: 120, width: 850}}>
             <div style={{overflow: 'clip'}}>
-                <MarkdownEditorView editor={editor} settingsVisible={false} stickyToolbar={false} />
+                <MarkdownEditorView editor={editor} settings={false} stickyToolbar={false} />
             </div>
             <Button>After editor</Button>
         </div>

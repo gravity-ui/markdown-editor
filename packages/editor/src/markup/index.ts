@@ -1,3 +1,1 @@
-export * from './codemirror';
-export * from './commands';
-export * from './editor';
+export {MarkupEditor, type CodeEditor} from './editor';

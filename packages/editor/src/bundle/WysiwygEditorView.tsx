@@ -1,14 +1,14 @@
 import type {QAProps} from '@gravity-ui/uikit';
 
-import {type ClassNameProps, cn} from '../classname';
-import {ReactRendererComponent} from '../extensions';
-import {globalLogger} from '../logger';
-import {useRenderTime} from '../react-utils/hooks';
+import {ReactRendererComponent} from 'src/common/react-renderer';
+import {useRenderTime} from 'src/common/react-utils/hooks';
+import {type ClassNameProps, cn} from 'src/common/utils/classname';
+import type {WToolbarData, WToolbarItemData} from 'src/wysiwyg/toolbars/types';
 
 import type {EditorInt} from './Editor';
 import {ToolbarView} from './ToolbarView';
 import {WysiwygEditorComponent} from './WysiwygEditorComponent';
-import type {ToolbarDisplay, WToolbarData, WToolbarItemData} from './toolbar/types';
+import type {WysiwygContenteditableAttributes} from './types';
 
 import './WysiwygEditorView.scss';
 
@@ -18,6 +18,7 @@ export type WysiwygEditorViewProps = ClassNameProps &
     QAProps & {
         editor: EditorInt;
         autofocus?: boolean;
+        contenteditableAttributes?: WysiwygContenteditableAttributes;
         settingsVisible?: boolean;
         toolbarConfig: WToolbarData;
         toolbarVisible?: boolean;
@@ -25,13 +26,13 @@ export type WysiwygEditorViewProps = ClassNameProps &
         toolbarClassName?: string;
         hiddenActionsConfig?: WToolbarItemData[];
         children?: React.ReactNode;
-        toolbarDisplay?: ToolbarDisplay;
     };
 
 export const WysiwygEditorView: React.FC<WysiwygEditorViewProps> = (props) => {
     const {
         editor,
         autofocus,
+        contenteditableAttributes,
         settingsVisible,
         toolbarVisible,
         toolbarConfig,
@@ -41,15 +42,9 @@ export const WysiwygEditorView: React.FC<WysiwygEditorViewProps> = (props) => {
         toolbarClassName,
         children,
         stickyToolbar = true,
-        toolbarDisplay,
     } = props;
 
     useRenderTime((time) => {
-        globalLogger.metrics({
-            component: 'wysiwyg-editor',
-            event: 'render',
-            duration: time,
-        });
         editor.logger.metrics({
             component: 'wysiwyg-editor',
             event: 'render',
@@ -70,12 +65,16 @@ export const WysiwygEditorView: React.FC<WysiwygEditorViewProps> = (props) => {
                     hiddenActionsConfig={hiddenActionsConfig}
                     settingsVisible={settingsVisible}
                     className={b('toolbar', [toolbarClassName])}
-                    toolbarDisplay={toolbarDisplay}
                 >
                     {children}
                 </ToolbarView>
             ) : null}
-            <WysiwygEditorComponent autofocus={autofocus} editor={editor} className={b('editor')}>
+            <WysiwygEditorComponent
+                autofocus={autofocus}
+                editor={editor}
+                contenteditableAttributes={contenteditableAttributes}
+                className={b('editor')}
+            >
                 <ReactRendererComponent storage={editor.renderStorage} />
             </WysiwygEditorComponent>
         </div>

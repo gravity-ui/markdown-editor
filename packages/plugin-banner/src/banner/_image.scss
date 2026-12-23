@@ -1,0 +1,22 @@
+.g-md-banner-image-plugin {
+    --_--border-radius: var(
+        --g-md-banner-image-plugin-border-radius,
+        var(--g-border-radius-xl, 10px)
+    );
+    --_--background: var(--g-md-banner-image-plugin-background, var(--g-color-base-float-hover));
+
+    display: block;
+
+    // The image fills its frame. Doubled class: `.yfm img` limits the size to the picture.
+    &#{&} {
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        margin: 0;
+
+        border-radius: var(--_--border-radius);
+        background-color: var(--_--background);
+        object-fit: cover;
+    }
+}

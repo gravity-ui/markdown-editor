@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
+    "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "sb:start": "storybook dev -p 8888 -c .storybook",
     "sb:build": "storybook build -c .storybook -o storybook-static",
@@ -21,22 +22,38 @@
     "playwright:docker:report": "playwright show-report playwright-report-docker"
   },
   "dependencies": {
+    "@diplodoc/color-extension": "catalog:peer-diplodoc",
     "@diplodoc/cut-extension": "catalog:peer-diplodoc",
     "@diplodoc/file-extension": "catalog:peer-diplodoc",
     "@diplodoc/folding-headings-extension": "catalog:peer-diplodoc",
     "@diplodoc/html-extension": "catalog:peer-diplodoc",
     "@diplodoc/latex-extension": "catalog:peer-diplodoc",
     "@diplodoc/mermaid-extension": "catalog:peer-diplodoc",
+    "@diplodoc/notes-extension": "catalog:peer-diplodoc",
     "@diplodoc/page-constructor-extension": "catalog:peer-diplodoc",
     "@diplodoc/quote-link-extension": "catalog:peer-diplodoc",
     "@diplodoc/tabs-extension": "catalog:peer-diplodoc",
     "@diplodoc/transform": "catalog:peer-diplodoc",
     "@gravity-ui/components": "catalog:peer-gravity",
     "@gravity-ui/markdown-editor": "workspace:*",
-    "@gravity-ui/markdown-editor-latex-extension": "workspace:*",
-    "@gravity-ui/markdown-editor-page-constructor-extension": "workspace:*",
+    "@gravity-ui/markdown-editor-banner-extension": "workspace:*",
+    "@gravity-ui/markdown-editor-yfm-folding-heading-extension": "workspace:*",
+    "@gravity-ui/markdown-editor-gpt-extension": "workspace:*",
+    "@gravity-ui/markdown-editor-yfm-mermaid-extension": "workspace:*",
+    "@gravity-ui/markdown-editor-yfm-page-constructor-extension": "workspace:*",
+    "@gravity-ui/markdown-editor-yfm-quote-link-extension": "workspace:*",
+    "@gravity-ui/markdown-editor-yfm-html-block-extension": "workspace:*",
+    "@gravity-ui/markdown-editor-yfm-latex-extension": "workspace:*",
+    "@gravity-ui/markdown-plugin-banner": "workspace:*",
+    "@gravity-ui/markdown-viewer": "workspace:*",
+    "@gravity-ui/markdown-viewer-yfm-html-extension": "workspace:*",
+    "@gravity-ui/markdown-viewer-yfm-latex-extension": "workspace:*",
+    "@gravity-ui/markdown-viewer-yfm-mermaid-extension": "workspace:*",
+    "@gravity-ui/markdown-viewer-yfm-page-constructor-extension": "workspace:*",
     "@gravity-ui/page-constructor": "catalog:peer-gravity",
     "@gravity-ui/uikit": "catalog:peer-gravity",
+    "highlight.js": "catalog:peers",
+    "lowlight": "catalog:peers",
     "markdown-it": "catalog:peers"
   },
   "devDependencies": {
@@ -45,21 +62,22 @@
     "@babel/preset-typescript": "7.29.7",
     "@bem-react/classname": "^1.8.0",
     "@gravity-ui/icons": "^2.12.0",
+    "@markdown-editor/markup-url": "workspace:*",
     "@playwright/experimental-ct-react": "1.62.1",
     "@playwright/test": "1.62.1",
-    "@storybook/addon-docs": "10.6.0",
+    "@storybook/addon-docs": "10.6.3",
     "@storybook/addon-webpack5-compiler-babel": "4.0.1",
-    "@storybook/cli": "10.6.0",
+    "@storybook/cli": "10.6.3",
     "@storybook/preset-scss": "1.0.3",
-    "@storybook/react": "10.6.0",
-    "@storybook/react-webpack5": "10.6.0",
-    "@types/markdown-it": "catalog:",
+    "@storybook/react": "10.6.3",
+    "@storybook/react-webpack5": "10.6.3",
     "@types/node": "catalog:",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
     "@markdown-editor/tsconfig": "workspace:*",
+    "@markdown-editor/vitest-config": "workspace:*",
     "eslint": "catalog:linters",
-    "lowlight": "catalog:peers",
+    "jsdom": "catalog:testing",
     "npm-run-all": "^4.1.5",
     "path-browserify": "1.0.1",
     "postcss": "catalog:linters",
@@ -69,25 +87,24 @@
     "react": "catalog:react",
     "react-dom": "catalog:react",
     "react-use": "catalog:",
-    "storybook": "10.6.0",
+    "storybook": "10.6.3",
     "stylelint": "catalog:linters",
     "ts-dedent": "2.3.0",
     "typescript": "catalog:ts",
+    "vitest": "catalog:testing",
     "url": "0.11.4",
-    "webpack": "^5.111.1"
+    "webpack": "^5.112.2"
   },
   "nx": {
     "targets": {
       "playwright": {
         "dependsOn": [
-          "^clean",
-          "^build"
+          "prepare-deps"
         ]
       },
       "sb:build": {
         "dependsOn": [
-          "^clean",
-          "^build"
+          "prepare-deps"
         ],
         "outputs": [
           "{projectRoot}/demo/storybook-static"
@@ -97,10 +114,24 @@
       "sb:start": {
         "continuous": true,
         "dependsOn": [
-          "^clean",
           "^build",
           "watch-deps"
         ]
+      },
+      "clean-deps": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "pnpm run clean"
+        }
+      },
+      "prepare-deps": {
+        "dependsOn": [
+          "clean-deps"
+        ],
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "pnpm exec nx build-deps @markdown-editor/demo"
+        }
       },
       "build-deps": {
         "dependsOn": [

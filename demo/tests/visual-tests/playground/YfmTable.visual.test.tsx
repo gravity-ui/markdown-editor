@@ -1,4 +1,4 @@
-import type {YfmMods} from '@gravity-ui/markdown-editor';
+import type {YFMMods} from '@gravity-ui/markdown-viewer';
 import dd from 'ts-dedent';
 
 import {expect, test} from 'playwright/core';
@@ -54,6 +54,7 @@ test.describe('YfmTable', () => {
 
             await page.mouse.move(-50, -50);
 
+            await wait.tooltipsHidden();
             await expectScreenshot();
         });
 
@@ -78,6 +79,48 @@ test.describe('YfmTable', () => {
             await wait.timeout(500); //waiting for changes in .playground__markup
             await expectScreenshot();
         });
+    });
+
+    test('should move vertically across fully covered rows and leave the table @wysiwyg', async ({
+        mount,
+        editor,
+        page,
+    }) => {
+        const initial = dd`
+        #|
+        || side | one ||
+        || ^    | ^   ||
+        || ^    | ^   ||
+        || ^    | two ||
+        |#
+        `;
+
+        const pageErrors: Error[] = [];
+        page.on('pageerror', (error) => pageErrors.push(error));
+        await mount(<Playground initial={initial} />);
+
+        const table = await editor.yfmTable.getTable(editor.locators.contenteditable);
+        const cells = await editor.yfmTable.getCells(table);
+
+        await editor.yfmTable.focusCellByText('one', table);
+        await editor.press('End');
+        await editor.press('ArrowDown');
+        await editor.pressSequentially('!');
+        await expect(cells).toHaveText(['side', 'one', '!two']);
+
+        await editor.press('Home');
+        await editor.press('ArrowUp');
+        await editor.pressSequentially('!');
+        await expect(cells).toHaveText(['side', '!one', '!two']);
+
+        await editor.yfmTable.focusCellByText('side', table);
+        await editor.press('End');
+        await editor.press('ArrowDown');
+        await editor.pressSequentially('!');
+        const paragraph = editor.yfmTable.getParagraphAfterTable(editor.locators.contenteditable);
+        await expect(paragraph).toHaveText('!');
+        await expect(cells).toHaveText(['side', '!one', '!two']);
+        expect(pageErrors).toEqual([]);
     });
 
     test('should move focus to the adjacent cell @wysiwyg', async ({
@@ -348,6 +391,49 @@ test.describe('YfmTable', () => {
             await expectScreenshot({component: menu});
         });
 
+        test('should duplicate a row and undo it separately from typing', async ({
+            editor,
+            page,
+        }) => {
+            const table = await editor.yfmTable.getTable(editor.locators.contenteditable);
+            const cells = await editor.yfmTable.getCells(table);
+            await editor.press('Home');
+            await editor.pressSequentially('?');
+            await cells.first().hover();
+            await (await editor.yfmTable.getRowButtons()).first().click();
+            await editor.yfmTable.doCellAction('row', 'duplicate-row');
+
+            await expect(cells).toHaveText(['?one', 'two', '?one', 'two', 'three', 'four']);
+            await editor.pressSequentially('!');
+            await expect(cells.nth(2)).toHaveText('!?one');
+            await editor.press('ControlOrMeta+z');
+            await expect(cells.nth(2)).toHaveText('?one');
+            await editor.press('ControlOrMeta+z');
+            await expect(cells).toHaveText(['?one', 'two', 'three', 'four']);
+            await editor.press('Shift+ArrowLeft');
+            expect(await page.evaluate(() => document.getSelection()?.toString())).toBe('?');
+        });
+
+        test('should duplicate a column and keep the original column menu working', async ({
+            editor,
+        }) => {
+            const table = await editor.yfmTable.getTable(editor.locators.contenteditable);
+            const cells = await editor.yfmTable.getCells(table);
+            await cells.first().hover();
+            await (await editor.yfmTable.getColumnButtons()).first().click();
+            await editor.yfmTable.doCellAction('column', 'duplicate-column');
+
+            await expect(cells).toHaveText(['one', 'one', 'two', 'three', 'three', 'four']);
+            await editor.pressSequentially('!');
+            await expect(cells.nth(1)).toHaveText('!one');
+
+            await cells.first().click();
+            await cells.first().hover();
+            await (await editor.yfmTable.getColumnButtons()).first().click();
+            await editor.yfmTable.doCellAction('column', 'remove-column');
+            await expect(cells).toHaveText(['!one', 'two', 'three', 'four']);
+        });
+
         test('should remove table', async ({editor}) => {
             const tableLocator = (
                 await editor.yfmTable.getTable(editor.locators.contenteditable)
@@ -509,8 +595,38 @@ test.describe('YfmTable', () => {
         }
     });
 
+    test('should hide duplication across merged boundaries @wysiwyg', async ({mount, editor}) => {
+        await mount(
+            <Playground
+                initial={dd`
+                    #|
+                    || A | B | C ||
+                    || D | > | E ||
+                    || F | G | ^ ||
+                    |#
+                `}
+            />,
+        );
+        const table = await editor.yfmTable.getTable(editor.locators.contenteditable);
+        const cells = await editor.yfmTable.getCells(table);
+        await editor.yfmTable.focusCellByText('D', table);
+        await cells.nth(3).hover();
+        await (await editor.yfmTable.getRowButtons()).first().click();
+        await expect(editor.yfmTable.getMenuLocator('row')).toBeVisible();
+        await expect(editor.yfmTable.getCellActionLocator('row', 'duplicate-row')).toHaveCount(0);
+        await editor.yfmTable.closeMenu('row');
+
+        await editor.yfmTable.focusCellByText('A', table);
+        await cells.first().hover();
+        await (await editor.yfmTable.getColumnButtons()).first().click();
+        await expect(editor.yfmTable.getMenuLocator('column')).toBeVisible();
+        await expect(
+            editor.yfmTable.getCellActionLocator('column', 'duplicate-column'),
+        ).toHaveCount(0);
+    });
+
     test.describe('header rows @wysiwyg', () => {
-        const yfmMods: YfmMods = {'no-stripe-table': true};
+        const yfmMods: YFMMods = {'no-stripe-table': true};
 
         test('should set header on the first row', async ({
             page,
@@ -606,7 +722,7 @@ test.describe('YfmTable', () => {
             #|
             |:{header-rows="1"}
             || one   | two ||
-            || three | ^   ||
+            ||::{valign="bottom"} three | ^ ||
             || five  | six ||
             |#
             `;
@@ -634,6 +750,7 @@ test.describe('YfmTable', () => {
             await expect(rowsLocator.nth(0)).toHaveAttribute('data-header', 'true');
             await expect(rowsLocator.nth(1)).toHaveAttribute('data-header', 'true');
             await expect(rowsLocator.nth(2)).not.toHaveAttribute('data-header', 'true');
+            await expect(cellsLocator.nth(2)).toHaveCSS('vertical-align', 'bottom');
         });
 
         test('should make all rows header when first cell rowspan covers entire table', async ({
@@ -820,7 +937,7 @@ test.describe('YfmTable', () => {
     });
 
     test.describe('cell background @wysiwyg', () => {
-        const yfmMods: YfmMods = {'no-stripe-table': true};
+        const yfmMods: YFMMods = {'no-stripe-table': true};
 
         test('should set background color on a row', async ({
             page,

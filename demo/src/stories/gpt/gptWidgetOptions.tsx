@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import type {GptWidgetOptions} from '@gravity-ui/markdown-editor';
+import type {GptWidgetOptions} from '@gravity-ui/markdown-editor-gpt-extension';
 
 const gptRequestHandler = async ({
     markup,

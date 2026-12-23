@@ -1,9 +1,7 @@
 import {Ghost} from '@gravity-ui/icons';
-import {
-    ToolbarDataType,
-    type ToolbarItemMarkup,
-    type ToolbarItemView,
-} from '@gravity-ui/markdown-editor';
+import {ToolbarDataType} from '@gravity-ui/markdown-editor/common/toolbar';
+import type {ToolbarItemMarkup} from '@gravity-ui/markdown-editor/markup/toolbars';
+import type {ToolbarItemView} from '@gravity-ui/markdown-editor/toolbars';
 
 import {showGhostPopup} from './commands';
 

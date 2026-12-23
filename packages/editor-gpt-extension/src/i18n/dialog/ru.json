@@ -1,0 +1,12 @@
+{
+  "answer-title": "Что вы хотите сделать с ответом?",
+  "close-button": "Закрыть",
+  "feedback-message": "Ваш голос учтён!",
+  "fresh-start-button": "Начать сначала",
+  "more": "Ещё",
+  "only-presets-title": "Помощь с текстом",
+  "replace": "Заменить выделенный текст",
+  "replace-disabled": "Вставить текст",
+  "try-again": "Иначе",
+  "alert-gpt-presets-info": "Выделите текст, чтобы увидеть пресеты GPT"
+}

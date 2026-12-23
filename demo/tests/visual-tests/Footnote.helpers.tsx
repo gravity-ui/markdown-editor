@@ -24,7 +24,7 @@ export function FootnoteEditor({
     return (
         <ThemeProvider theme={theme}>
             <div style={{width: 700, paddingTop: 100, paddingBottom: 100}}>
-                <MarkdownEditorView editor={editor} settingsVisible={false} stickyToolbar={false} />
+                <MarkdownEditorView editor={editor} settings={false} stickyToolbar={false} />
                 <Button onClick={() => setSaved(editor.getValue())}>Save document</Button>
                 <output data-qa="footnote-markup" style={{display: 'none'}}>
                     {saved}
@@ -53,7 +53,7 @@ export function FootnoteCatalogueCheck({group}: {group?: string}) {
     return (
         <div style={{width: 900}}>
             <FootnoteCatalogue group={group} />
-            <MarkdownEditorView editor={editor} settingsVisible={false} stickyToolbar={false} />
+            <MarkdownEditorView editor={editor} settings={false} stickyToolbar={false} />
         </div>
     );
 }

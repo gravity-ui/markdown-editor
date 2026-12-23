@@ -1,0 +1,12 @@
+{
+  "extends": "@markdown-editor/tsconfig/tsconfig",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": [],
+    "verbatimModuleSyntax": false
+  },
+  "include": ["package/**/*.types.ts"]
+}

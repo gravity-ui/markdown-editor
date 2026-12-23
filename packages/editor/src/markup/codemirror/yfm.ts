@@ -4,8 +4,7 @@ import type {Extension} from '@codemirror/state';
 import {Tag, tags} from '@lezer/highlight';
 // @ts-ignore TODO: https://github.com/lezer-parser/markdown/issues/51
 import type {DelimiterType, MarkdownConfig} from '@lezer/markdown';
-
-import {capitalize} from '../../lodash';
+import capitalize from 'es-toolkit/compat/capitalize';
 
 import {DirectiveSyntaxFacet} from './directive-facet';
 
@@ -145,7 +144,7 @@ export const mdAutocomplete: LanguageData = {
                 ],
             };
         }
-        if (directiveContext.option !== 'disabled' && word?.text.startsWith(':')) {
+        if (directiveContext.option !== 'disabled' && word?.text.startsWith('::')) {
             const options: Completion[] = [];
 
             if (directiveContext.valueFor('yfmCut') !== 'disabled') {

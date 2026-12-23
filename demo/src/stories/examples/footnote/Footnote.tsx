@@ -1,11 +1,11 @@
 import {type MouseEvent, memo} from 'react';
 
-import transform from '@diplodoc/transform';
-import {colorClassName} from '@gravity-ui/markdown-editor';
-import {YfmStaticView} from '@gravity-ui/markdown-editor/view/components/YfmHtml/index.js';
+import transform from '@diplodoc/transform/browser/minimal';
+import {MarkdownViewer, cnYFM} from '@gravity-ui/markdown-viewer';
 
 import {Playground} from '../../../components/Playground';
 import {getPlugins} from '../../../defaults/md-plugins';
+import '../../../defaults/preview-assets';
 import {block} from '../../../utils/cn';
 
 import {footnoteEditorMarkup, footnoteExamples} from './markup';
@@ -16,8 +16,7 @@ const b = block('footnote-catalogue');
 
 const plugins = getPlugins();
 
-const render = (markup: string) =>
-    transform(markup, {plugins, defaultClassName: colorClassName}).result.html;
+const render = (markup: string) => transform(markup, {pluginConfiguration: {plugins}}).result.html;
 
 const catalogue = Object.entries(footnoteExamples).map(([group, items]) => ({
     group,
@@ -38,7 +37,10 @@ const FootnoteGroup = memo(function FootnoteGroup({group: {group, id, items}}: F
                     <h3 className={b('name')}>{name}</h3>
                     <div className={b('card')}>
                         <pre className={b('markup')}>{markup}</pre>
-                        <YfmStaticView className={b('preview')} html={html} noListReset />
+                        <MarkdownViewer
+                            html={html}
+                            className={cnYFM({'no-list-reset': true}, b('preview'))}
+                        />
                     </div>
                 </article>
             ))}
@@ -95,7 +97,7 @@ export const FootnoteEditor = memo(function FootnoteEditor() {
             initialSplitModeEnabled
             splitModeOrientation="horizontal"
             renderPreviewDefined
-            settingsVisible
+            settings
             stickyToolbar
             breaks
         />

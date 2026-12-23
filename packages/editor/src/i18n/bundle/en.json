@@ -1,5 +1,6 @@
 {
   "error-title": "Error in YFM editor",
+  "parse-error-hint": "Unable to parse your markup. Please check for errors.",
   "settings_wysiwyg": "Visual Editor (wysiwyg)",
   "settings_markup": "Markdown markup",
   "settings_menubar": "Toolbar",
@@ -7,6 +8,11 @@
   "settings_split-mode": "Split mode",
   "split-mode-text": "Preview",
   "settings_split-mode-hint": "Splitting the editor into two windows: preview and editing",
+  "settings_tab-focus": "Tab navigation",
+  "settings_tab-focus-hint": "Switch the Tab key between focus navigation and editor commands. Press {{shortcut}} in the editor to toggle this setting",
+  "tab-focus-mode_hint": "Press {{shortcut}} to toggle Tab navigation.",
+  "tab-focus-mode_focus": "Enabled Tab navigation",
+  "tab-focus-mode_indent": "Disabled Tab navigation",
   "markup_placeholder": "Add your markup here",
   "preview_label": "Preview",
   "settings_label": "Settings"

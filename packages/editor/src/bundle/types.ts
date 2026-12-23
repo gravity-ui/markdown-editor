@@ -2,13 +2,19 @@
 
 import type {ReactNode} from 'react';
 
+import type {Logger} from 'src/common/logger';
+import type {DirectiveSyntaxContext, DirectiveSyntaxOption} from 'src/common/utils/directive';
+import type {TabFocusMode} from 'src/common/utils/tab-focus-mode';
+import type {FileUploadHandler, ParseInsertedUrlAsImage} from 'src/common/utils/upload';
+import type {CreateCodemirrorParams, YfmLangOptions} from 'src/markup/codemirror';
+import type {
+    EscapeConfig,
+    ExtensionWithOptions,
+    WysiwygContenteditableAttributes,
+} from 'src/wysiwyg/core';
+
 import type {MarkupString} from '../common';
-import type {EscapeConfig, Extension} from '../core';
-import type {Logger2} from '../logger';
-import type {CreateCodemirrorParams, YfmLangOptions} from '../markup';
-import type {FileUploadHandler} from '../utils';
-import type {DirectiveSyntaxContext, DirectiveSyntaxOption} from '../utils/directive';
-import type {ParseInsertedUrlAsImage} from '../utils/upload';
+import type {MarkupContenteditableAttributes} from '../markup/codemirror/input-attributes';
 
 import type {ChangeEditorModeOptions} from './editor-public-types';
 import type {
@@ -17,7 +23,7 @@ import type {
     MarkdownEditorSplitMode,
     WysiwygPlaceholderOptions,
 } from './preset-base-types';
-import type {ExtensionsOptions as WysiwygPresetExtensionsOptions} from './wysiwyg-preset';
+import type {ExtensionsOptions} from './wysiwyg-preset';
 
 export type {
     MarkdownEditorMode,
@@ -27,6 +33,17 @@ export type {
 };
 export type {ParseInsertedUrlAsImage};
 export type {MarkdownEditorInstance, ChangeEditorModeOptions} from './editor-public-types';
+export type {WysiwygContenteditableAttributes, MarkupContenteditableAttributes};
+
+type ModeContenteditableAttributes = {
+    wysiwyg: WysiwygContenteditableAttributes;
+    markup: MarkupContenteditableAttributes;
+};
+
+export type ContenteditableAttributes =
+    | WysiwygContenteditableAttributes
+    | MarkupContenteditableAttributes
+    | ModeContenteditableAttributes;
 
 export type RenderPreviewParams = {
     getValue: () => MarkupString;
@@ -37,9 +54,17 @@ export type RenderPreviewParams = {
 export type RenderPreview = (params: RenderPreviewParams) => ReactNode;
 
 export type MarkdownEditorMdOptions = {
+    /** Parse raw HTML in Markdown. Defaults to false. */
     html?: boolean;
+    /** Prefer soft line breaks in WYSIWYG. Defaults to false (hard breaks). */
     breaks?: boolean;
+    /** Turn URLs in plain text into links. Defaults to false. */
     linkify?: boolean;
+    /** Recognize domains without a protocol, such as example.com, as links. Defaults to true. */
+    fuzzyLink?: boolean;
+    /** Include user information in automatic URLs, such as https://user@example.org. Defaults to true. */
+    urlAuth?: boolean;
+    /** Add top-level domains for automatic links. Defaults to the built-in list. */
     linkifyTlds?: string | string[];
 };
 
@@ -49,6 +74,11 @@ export type MarkdownEditorInitialOptions = {
     mode?: MarkdownEditorMode;
     /** Default – true */
     toolbarVisible?: boolean;
+    /**
+     * Initial Tab behavior. Used only when experimental.tabFocusMode is enabled.
+     * @default indent
+     */
+    tabFocusMode?: TabFocusMode;
     /**
      * Default – false
      *
@@ -63,6 +93,11 @@ export type MarkdownEditorHandlers = {
 };
 
 export type MarkdownEditorExperimentalOptions = {
+    /**
+     * Enables Tab navigation mode, its shortcut, setting, hints and announcements.
+     * @default false
+     */
+    tabFocusMode?: boolean;
     /**
      * If we need to set dimensions for uploaded images
      * @default false
@@ -166,31 +201,39 @@ export type MarkdownEditorMarkupConfig = {
     searchPanel?: boolean;
 };
 
-// do not export this type
-type ExtensionsOptions<T extends object = {}> = Omit<
-    WysiwygPresetExtensionsOptions,
-    'reactRenderer'
-> &
-    T;
+type WysiwygExtensionOptions = Omit<
+    ExtensionsOptions,
+    'mobile' | 'reactRenderer' | 'tableCellSelection'
+>;
 
 export type MarkdownEditorWysiwygConfig = {
-    /** Additional extensions */
-    extensions?: Extension;
-    extensionOptions?: ExtensionsOptions;
+    /**
+     * Enable cell selection in Markdown and YFM tables.
+     * @default false
+     */
+    tableCellSelection?: boolean;
+    /** Additional extensions. They receive the extension options and the editor's mobile mode. */
+    extensions?: ExtensionWithOptions<WysiwygExtensionOptions & {mobile: boolean}>;
+    /** Options for WYSIWYG extensions. */
+    extensionOptions?: WysiwygExtensionOptions;
     escapeConfig?: EscapeConfig;
     placeholderOptions?: WysiwygPlaceholderOptions;
-    // MAJOR: remove markdown-it-attrs
-    /**
-     * Disable the markdown-it-attrs plugin in the markup parser.
-     *
-     * Note: The use of the markdown-it-attrs plugin will be removed in the next major version.
-     */
-    disableMarkdownAttrs?: boolean;
     /**
      * Show search panel in the editor.
      * @default true
      */
     searchPanel?: boolean;
+};
+
+export type MarkdownEditorConfig = {
+    /**
+     * Emoji available in the `full` preset.
+     * In WYSIWYG mode, `wysiwygConfig.extensionOptions.emoji` overrides this option.
+     */
+    emoji?: {
+        /** Map of emoji names to symbols. */
+        defs?: Record<string, string>;
+    };
 };
 
 export type MarkdownEditorOptions = {
@@ -205,11 +248,11 @@ export type MarkdownEditorOptions = {
     initial?: MarkdownEditorInitialOptions;
     handlers?: MarkdownEditorHandlers;
     experimental?: MarkdownEditorExperimentalOptions;
+    /** Options shared by WYSIWYG and markup modes */
+    config?: MarkdownEditorConfig;
     /** Options for markup mode */
     markupConfig?: MarkdownEditorMarkupConfig;
     /** Options for wysiwyg mode */
     wysiwygConfig?: MarkdownEditorWysiwygConfig;
-    logger?: Logger2.ILogger;
-    /** Mobile view */
-    mobile?: boolean;
+    logger?: Logger.ILogger;
 };
