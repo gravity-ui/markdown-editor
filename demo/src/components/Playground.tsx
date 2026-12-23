@@ -233,7 +233,7 @@ export const Playground = memo<PlaygroundProps>((props) => {
                                 margin: 0;
                                 padding: 0;
                             }
-                        </style
+                        </style>
                     `,
                         });
                     if (wysiwygConfig?.extensions) {
