@@ -18,7 +18,7 @@ export function setCellAlignment(targets: CellTargets, change: AlignmentChange):
         if (!dispatch) return true;
 
         const {tr} = state;
-        for (const [pos, node] of cells) {
+        for (const [pos, {node}] of cells) {
             const {halign, valign} = getCellAlignmentAxes(node.attrs);
             const attrs = {
                 [YfmTableAttr.CellHAlign]:
@@ -36,19 +36,31 @@ export function setCellAlignment(targets: CellTargets, change: AlignmentChange):
     };
 }
 
-export function getCellAlignment(state: EditorState, targets: CellTargets): Partial<CellAlignment> {
+export function getCellAlignment(
+    state: EditorState,
+    targets: CellTargets,
+    headerRowsEnabled = false,
+): Partial<CellAlignment> {
     const cells = getTargetCells(state, targets);
-    return cells ? getCommonCellAlignment(cells, ([, node]) => node) : {};
+    if (!cells) return {};
+    return getCommonCellAlignment(
+        cells.values(),
+        (cell) => cell.node,
+        (cell) => headerRowsEnabled && cell.isHeader,
+    );
 }
 
 export function getCommonCellAlignment<T>(
     cells: Iterable<T>,
     getNode: (cell: T) => Node,
+    isHeader: (cell: T) => boolean,
 ): Partial<CellAlignment> {
     let common: Partial<CellAlignment> | undefined;
     for (const cell of cells) {
         const node = getNode(cell);
-        const {halign = 'start', valign = 'top'} = getCellAlignmentAxes(node.attrs);
+        const {halign = 'start', valign = isHeader(cell) ? 'center' : 'top'} = getCellAlignmentAxes(
+            node.attrs,
+        );
         if (!common) {
             common = {halign, valign};
             continue;

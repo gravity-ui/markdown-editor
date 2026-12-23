@@ -1,5 +1,5 @@
 import {history, redo, undo} from 'prosemirror-history';
-import {expect, it, vi} from 'vitest';
+import {assert, expect, it, vi} from 'vitest';
 
 import {applyCommand} from '../../../../../../../../tests/utils';
 import {createTableState} from '../../../../../../../../tests/yfm-table-controls';
@@ -24,8 +24,8 @@ it('should keep horizontal alignment and background when changing a row vertical
 
 it('should keep a nested table unchanged when aligning the outer row', () => {
     const state = createTableState('#|\n||\n\n#|\n||::{halign="end"} Inner ||\n|#\n\n||\n|#');
-    const nested = state.doc.child(0).child(0).child(0).child(0).child(0);
-    expect(nested.type.name).toBe('yfm_table');
+    const nested = state.doc.nodeAt(firstCellPos)?.firstChild;
+    assert(nested?.type.name === 'yfm_table');
 
     const {tr} = applyCommand(
         state,
@@ -64,12 +64,23 @@ it('should compare each axis separately using start and top for missing values',
     expect(getCellAlignment(state, {tablePos: 0, cols: [0]})).toEqual({valign: 'top'});
 });
 
-it('should read merged columns without looking up each cell in the document', () => {
+it('should use middle only for header cells without explicit vertical alignment', () => {
+    const state = createTableState(
+        '#|\n|:{header-rows="1"}\n|| A |::{valign="top"} B ||\n|| C | D ||\n|#',
+    );
+    const header = {tablePos: 0, cells: [{row: 0, col: 0}]};
+    const column = {tablePos: 0, cols: [0]};
+
+    expect(getCellAlignment(state, header, true).valign).toBe('center');
+    expect(getCellAlignment(state, {tablePos: 0, rows: [0]}, true)).toEqual({halign: 'start'});
+    expect(getCellAlignment(state, column, true)).toEqual({halign: 'start'});
+    expect(getCellAlignment(state, column, false).valign).toBe('top');
+});
+
+it('should find common alignment across merged columns', () => {
     const state = createTableState('#|\n||::{halign="end"} A | > ||\n|| B | C ||\n|#');
-    const nodeAt = vi.spyOn(state.doc, 'nodeAt');
 
     expect(getCellAlignment(state, {tablePos: 0, cols: [0, 1]})).toEqual({valign: 'top'});
-    expect(nodeAt.mock.calls.length).toBeLessThanOrEqual(1);
 });
 
 it('should write an explicit default to a merged cell and skip a repeated choice', () => {

@@ -18,7 +18,7 @@ export const setCellBg = (params: SetCellBgParams): Command => {
         const {tr} = state;
         const newBgValue = params.bg || null;
 
-        for (const [pos, node] of targets) {
+        for (const [pos, {node}] of targets) {
             if (node.attrs[YfmTableAttr.CellBg] === newBgValue) continue;
             tr.setNodeAttribute(pos, YfmTableAttr.CellBg, newBgValue);
         }

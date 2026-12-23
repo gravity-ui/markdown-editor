@@ -39,6 +39,7 @@ type GetPos = () => number | undefined;
 type CellSelectionOptions = {
     cellSelectionEnabled: boolean;
     cellAlignmentEnabled: boolean;
+    headerRowsEnabled: boolean;
 };
 
 export const yfmTableView =
@@ -98,9 +99,16 @@ class YfmTableNewView implements NodeView {
                             selection={selection}
                             onOpen={this._onCellMenuOpen}
                             currentCellBg={currentCellBg}
-                            getAlignment={() =>
-                                getCommonCellAlignment(selection.ranges, ({$from}) => $from.parent)
-                            }
+                            getAlignment={() => {
+                                const headerRows = this._opts.headerRowsEnabled
+                                    ? selection.geometry.table.attrs[YfmTableAttr.HeaderRows]
+                                    : 0;
+                                return getCommonCellAlignment(
+                                    selection.ranges,
+                                    ({$from}) => $from.parent,
+                                    ({$from}) => $from.index(-2) < headerRows,
+                                );
+                            }}
                             onAlignmentChange={
                                 this._opts.cellAlignmentEnabled
                                     ? this._onAlignmentChange

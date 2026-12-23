@@ -25,7 +25,8 @@ export type CellAlignmentControlProps = {
 };
 
 export function CellAlignmentMenuItems(props: CellAlignmentMenuItemsProps) {
-    const rtl = useDirection() === 'rtl';
+    const direction = useDirection();
+    const rtl = direction === 'rtl';
 
     return (
         <>
@@ -34,14 +35,14 @@ export function CellAlignmentMenuItems(props: CellAlignmentMenuItemsProps) {
                 iconStart={<Icon data={ArrowUpToLine} />}
                 text={i18n('cells.valign')}
             >
-                <AlignmentMenu axis="valign" {...props} />
+                <AlignmentMenu axis="valign" rtl={rtl} {...props} />
             </SubmenuItem>
             <SubmenuItem
                 qa="g-md-yfm-table-action-cell-halign"
                 iconStart={<Icon data={rtl ? TextAlignRight : TextAlignLeft} />}
                 text={i18n('cells.halign')}
             >
-                <AlignmentMenu axis="halign" {...props} />
+                <AlignmentMenu axis="halign" rtl={rtl} {...props} />
             </SubmenuItem>
         </>
     );
@@ -49,10 +50,10 @@ export function CellAlignmentMenuItems(props: CellAlignmentMenuItemsProps) {
 
 type AlignmentMenuProps = CellAlignmentMenuItemsProps & {
     axis: keyof CellAlignment;
+    rtl: boolean;
 };
 
-function AlignmentMenu({axis, getAlignment, onAlignmentChange}: AlignmentMenuProps) {
-    const rtl = useDirection() === 'rtl';
+function AlignmentMenu({axis, rtl, getAlignment, onAlignmentChange}: AlignmentMenuProps) {
     const alignment = getAlignment();
     const left = {label: 'left', icon: TextAlignLeft} as const;
     const right = {label: 'right', icon: TextAlignRight} as const;

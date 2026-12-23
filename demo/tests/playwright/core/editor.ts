@@ -266,6 +266,13 @@ class YfmTable {
         await this.expect(this.alignmentMenus[axis]).toBeVisible();
     }
 
+    async openAlignmentMenuWithKeyboard(type: YfmTableCellMenuType, axis: 'halign' | 'valign') {
+        const trigger = this.getCellActionLocator(type, `cell-${axis}`);
+        await trigger.press('Enter');
+        await this.expect(this.getAlignmentItems(axis).first()).toBeFocused();
+        return trigger;
+    }
+
     async openFirstMenu(type: YfmTableCellMenuType, table: Locator) {
         await this.focusFirstCell(table);
         await (await this.getCells(table)).first().hover();

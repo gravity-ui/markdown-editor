@@ -418,7 +418,7 @@ class YfmTableCellView implements NodeView {
 
     private _getAlignment(type: 'row' | 'column') {
         const targets = this._getCellTargets(type);
-        return targets ? getCellAlignment(this._view.state, targets) : {};
+        return targets ? getCellAlignment(this._view.state, targets, this._headerRowsEnabled) : {};
     }
 
     private _setAlignment(type: 'row' | 'column', change: AlignmentChange) {

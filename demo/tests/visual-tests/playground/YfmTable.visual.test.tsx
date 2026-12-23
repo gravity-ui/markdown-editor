@@ -440,14 +440,11 @@ test.describe('YfmTable', () => {
             const controls = editor.yfmTable;
             const table = await controls.getTable(editor.locators.contenteditable);
             await controls.openFirstMenu('column', table);
-            const vertical = controls.getCellActionLocator('column', 'cell-valign');
-            await vertical.press('Enter');
-            const first = controls.getAlignmentItems('valign').first();
-            await expect(first).toBeFocused();
+            const vertical = await controls.openAlignmentMenuWithKeyboard('column', 'valign');
             await page.keyboard.press('Shift+Tab');
             await expect(vertical).toBeFocused();
             await page.keyboard.press('Space');
-            await expect(first).toBeFocused();
+            await expect(controls.getAlignmentItems('valign').first()).toBeFocused();
         });
 
         test('should close the palette on Escape after tabbing back to its trigger', async ({
@@ -473,16 +470,13 @@ test.describe('YfmTable', () => {
             const controls = editor.yfmTable;
             const table = await controls.getTable(editor.locators.contenteditable);
             await controls.openFirstMenu('column', table);
-            const horizontal = controls.getCellActionLocator('column', 'cell-halign');
-            await horizontal.press('Enter');
-            const items = controls.getAlignmentItems('halign');
-            await expect(items.first()).toBeFocused();
+            const horizontal = await controls.openAlignmentMenuWithKeyboard('column', 'halign');
             await page.keyboard.press('Tab');
             await page.keyboard.press('Enter');
             await expect(controls.getAlignmentItems('halign', true)).toHaveText(['Center']);
             await page.keyboard.press('Escape');
 
-            await expect(items).toHaveCount(0);
+            await expect(controls.getAlignmentItems('halign')).toHaveCount(0);
             await expect(horizontal).toBeFocused();
             await expect(controls.getMenuLocator('column')).toBeVisible();
         });
