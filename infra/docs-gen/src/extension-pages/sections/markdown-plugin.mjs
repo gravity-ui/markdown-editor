@@ -11,8 +11,8 @@ import {optionsList, parameterType} from '../type-members.mjs';
 
 const SHARED_OPTIONS = {
     name: 'MarkdownItPluginOpts',
-    file: '@diplodoc/transform/lib/typings.d.ts',
-    line: `- Shared transform options: ${inlineCode('MarkdownItPluginOpts')} from ${inlineCode('@diplodoc/transform/lib/typings')}`,
+    file: '@diplodoc/transform/lib/shared-types.d.ts',
+    line: `- Shared transform options: ${inlineCode('MarkdownItPluginOpts')} from ${inlineCode('@diplodoc/transform/types')}`,
 };
 
 /** Checks for a `.use(...)` call. */

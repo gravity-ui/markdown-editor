@@ -1,5 +1,49 @@
-.g-md-banner-nodeview {
-    box-sizing: border-box;
+// The dashed frame marks a block without a background. An outline takes no space,
+// so the content keeps the offsets of the preview.
 
-    border: 2px dashed var(--g-color-line-generic);
+.g-md-banner-nodeview:not([data-bg-color], [data-bg-image]) {
+    outline: 2px dashed var(--g-color-line-generic);
+    outline-offset: -1px;
+}
+
+// The frame of a text selection replaces the dashed one; a selected node keeps the outline
+// of the editor.
+
+.g-md-editor.ProseMirror-focused
+    .g-md-banner-nodeview.pm-node-selected:not(.ProseMirror-selectednode) {
+    outline: none;
+}
+
+.g-md-editor .g-md-banner-nodeview.g-md-banner-plugin:not([data-height='auto']) {
+    > .g-md-banner-title-plugin,
+    > .g-md-banner-content-plugin {
+        line-clamp: none;
+        overflow: auto;
+
+        white-space: pre-wrap;
+        text-overflow: clip;
+        column-count: auto;
+
+        &::-webkit-scrollbar {
+            width: var(--g-spacing-2, 8px);
+        }
+
+        &::-webkit-scrollbar-thumb {
+            border-radius: var(--g-border-radius-s);
+            background-color: var(--g-color-text-hint);
+        }
+    }
+}
+
+// The actions are a flex container at every width: the caret nodes of ProseMirror after the last
+// button stay out of the row and its gaps. Chrome ignores `position` on `br`.
+
+.g-md-banner-nodeview > .g-md-banner-plugin__actions {
+    > .ProseMirror-separator {
+        position: absolute;
+    }
+
+    > .g-md-button-plugin ~ .ProseMirror-trailingBreak {
+        display: none;
+    }
 }

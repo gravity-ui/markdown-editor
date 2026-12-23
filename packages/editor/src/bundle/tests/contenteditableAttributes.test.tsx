@@ -3,22 +3,20 @@ import {StrictMode} from 'react';
 import {autocompletion, startCompletion} from '@codemirror/autocomplete';
 import {EditorState, type Extension, Prec} from '@codemirror/state';
 import {EditorView as CodeMirrorView} from '@codemirror/view';
-import {ThemeProvider, Toaster, ToasterProvider} from '@gravity-ui/uikit';
+import {ThemeProvider, Toaster, ToasterProvider, configure} from '@gravity-ui/uikit';
 import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import {ReactRenderStorage} from '../../extensions';
-import {Logger2, globalLogger} from '../../logger';
-import {ZeroPreset} from '../../presets/zero';
-import {DirectiveSyntaxContext} from '../../utils/directive';
-import {SafeEventEmitter} from '../../utils/event-emitter';
-import {EditorImpl, type EditorOptions} from '../Editor';
+import {Action, formatter} from 'src/common/shortcuts';
+
+import {EditorImpl} from '../Editor';
 import {MarkdownEditorView, type MarkdownEditorViewProps} from '../MarkdownEditorView';
+import {createEditorRuntime} from '../createEditorRuntime';
 import {MarkupCore} from '../markup/MarkupCore';
-import type {EditorEventMap} from '../shared/events';
 import type {MarkdownEditorMode} from '../types';
 import {WysiwygCore} from '../wysiwyg/WysiwygCore';
+import {BundlePreset} from '../wysiwyg-preset';
 
 type ContenteditableAttributes = MarkdownEditorViewProps['contenteditableAttributes'];
 
@@ -29,6 +27,7 @@ describe('contenteditableAttributes', () => {
     let editors: EditorImpl[];
 
     beforeEach(() => {
+        configure({lang: 'en'});
         vi.useFakeTimers();
         vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
         container = document.createElement('div');
@@ -46,6 +45,7 @@ describe('contenteditableAttributes', () => {
         vi.useRealTimers();
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
+        configure({lang: 'en'});
     });
 
     function createEditor(
@@ -53,14 +53,20 @@ describe('contenteditableAttributes', () => {
         attributes: Record<string, string> = {},
         markupExtensions: Extension[] = [],
     ) {
-        const options: EditorOptions = {
-            logger: new Logger2(),
-            renderStorage: new ReactRenderStorage(),
+        const {options, events, markupState, getInitialMarkup} = createEditorRuntime({
             preset: 'zero',
-            directiveSyntax: new DirectiveSyntaxContext(undefined),
+            experimental: {tabFocusMode: true},
             initial: {mode, markup: 'Initial content', toolbarVisible: false},
             wysiwygConfig: {
-                extensions: (builder) => builder.use(ZeroPreset, {baseStyles: {attributes}}),
+                extensions: (builder) =>
+                    builder.use(BundlePreset, {
+                        preset: 'zero',
+                        reactRenderer: options.renderStorage,
+                        directiveSyntax: options.directiveSyntax,
+                        tabFocusMode: options.tabFocusMode,
+                        searchPanel: false,
+                        baseStyles: {attributes},
+                    }),
             },
             markupConfig: {
                 extensions: [
@@ -69,15 +75,7 @@ describe('contenteditableAttributes', () => {
                 ],
                 renderPreview: () => <div>Preview content</div>,
             },
-        };
-        const events = new SafeEventEmitter<EditorEventMap>({
-            onError: (error) => {
-                options.logger.error(error);
-                globalLogger.error(error);
-            },
         });
-        const markupState = {markup: options.initial?.markup ?? ''};
-        const getInitialMarkup = () => markupState.markup;
         const editor = new EditorImpl(options, {
             events,
             markupState,
@@ -99,7 +97,7 @@ describe('contenteditableAttributes', () => {
                             <MarkdownEditorView
                                 editor={editor}
                                 stickyToolbar={false}
-                                settingsVisible={false}
+                                settings={false}
                                 contenteditableAttributes={attributes}
                             />
                         </StrictMode>
@@ -149,11 +147,15 @@ describe('contenteditableAttributes', () => {
             const editor = createEditor(mode, {
                 'aria-invalid': 'grammar',
                 'aria-describedby': 'editor-hint',
+                'aria-description': 'Static description',
+                'aria-keyshortcuts': 'Alt+S',
                 title: 'Static title',
             });
             const attributes = {
                 'aria-invalid': 'false',
                 'aria-describedby': 'validation-error',
+                'aria-description': 'Dynamic description',
+                'aria-keyshortcuts': 'Alt+D',
                 'data-validation': 'invalid',
                 title: 'Validation title',
             };
@@ -161,6 +163,8 @@ describe('contenteditableAttributes', () => {
             const element = getEditable(editor);
             expect(element.getAttribute('aria-invalid')).toBe('false');
             expect(element.getAttribute('aria-describedby')).toBe('validation-error');
+            expect(element.getAttribute('aria-description')).toBe('Dynamic description');
+            expect(element.getAttribute('aria-keyshortcuts')).toBe('Alt+D');
             expect(element.getAttribute('data-validation')).toBe('invalid');
             expect(element.getAttribute('title')).toBe('Validation title');
 
@@ -168,6 +172,8 @@ describe('contenteditableAttributes', () => {
 
             expect(element.getAttribute('aria-invalid')).toBe('true');
             expect(element.getAttribute('aria-describedby')).toBe('editor-hint');
+            expect(element.getAttribute('aria-description')).toBe('Static description');
+            expect(element.getAttribute('aria-keyshortcuts')).toBe('Alt+S');
             expect(element.getAttribute('title')).toBe('Static title');
             expect(element.hasAttribute('data-validation')).toBe(false);
 
@@ -179,8 +185,43 @@ describe('contenteditableAttributes', () => {
 
             expect(element.getAttribute('aria-invalid')).toBe('grammar');
             expect(element.getAttribute('aria-describedby')).toBe('editor-hint');
+            expect(element.getAttribute('aria-description')).toBe('Static description');
+            expect(element.getAttribute('aria-keyshortcuts')).toBe('Alt+S');
             expect(element.getAttribute('title')).toBe('Static title');
             expect(element.hasAttribute('data-validation')).toBe(false);
+        });
+
+        it('should restore default Tab attributes when consumer overrides are removed', () => {
+            const editor = createEditor(mode);
+            const shortcut = formatter.toAriaKey(Action.ToggleTabFocusMode);
+            render(editor, {
+                'aria-description': 'Consumer description',
+                'aria-describedby': 'consumer-help',
+                'aria-keyshortcuts': 'Alt+S',
+            });
+            const element = getEditable(editor);
+            expect(element.getAttribute('aria-description')).toBe('Consumer description');
+            expect(element.getAttribute('aria-keyshortcuts')).toBe('Alt+S');
+
+            render(editor, {
+                'aria-description': 'Consumer description',
+                'aria-describedby': 'consumer-help',
+            });
+            expect(element.getAttribute('aria-description')).toBe('Consumer description');
+            expect(element.getAttribute('aria-keyshortcuts')).toBe(shortcut);
+
+            render(editor, {'aria-describedby': 'consumer-help'});
+
+            const description = `Press ${shortcut} to toggle Tab navigation.`;
+            expect(element.getAttribute('aria-description')).toBe(description);
+            expect(element.getAttribute('aria-keyshortcuts')).toBe(shortcut);
+            expect(element.getAttribute('aria-describedby')).toBe('consumer-help');
+
+            render(editor);
+
+            expect(element.getAttribute('aria-description')).toBe(description);
+            expect(element.getAttribute('aria-keyshortcuts')).toBe(shortcut);
+            expect(element.hasAttribute('aria-describedby')).toBe(false);
         });
 
         it('should remove the attribute when no static value exists', () => {

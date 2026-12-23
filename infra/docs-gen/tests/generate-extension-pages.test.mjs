@@ -31,7 +31,7 @@ it('should keep Not recognized out of the complete fixture', () => {
 
 it('should import the only extension function of a directory under its own name', () => {
     expect(pages.get('Helper')).toContain(
-        "import {helperExtension} from '@gravity-ui/markdown-editor/extensions/additional/Helper/index.js';",
+        "import {helperExtension} from '@gravity-ui/markdown-editor/_/wysiwyg/extensions/additional/Helper/index.js';",
     );
 });
 

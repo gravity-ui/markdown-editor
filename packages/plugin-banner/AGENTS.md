@@ -12,7 +12,7 @@ The banner follows the [Banner Spec](https://htmlpreview.github.io/?https://gist
 
 The block is named banner.
 
-- Syntax: `:::banner`, `::banner-image`, `::banner-title[…]`, `:::banner-content`.
+- Syntax: `:::banner`, `::banner-image`, `::banner-title[…]`, `:::banner-content`, `:::banner-actions`.
 - Packages: `@gravity-ui/markdown-plugin-banner` in `packages/plugin-banner`, `@gravity-ui/markdown-editor-banner-extension` in `packages/editor-banner-extension`.
 - Demo stories: `demo/src/stories/banner/`.
 - The button keeps the name `button`.
@@ -98,4 +98,5 @@ A color change is checked in the light and the dark theme.
 ## Comments
 
 No TSDoc and no comments. A comment stays only in a rare case that the code cannot express.
+Use `FIXME:` and `TODO:` for out-of-scope findings as required by the [root instructions](../../AGENTS.md).
 Fields of a public options type follow [the root rule](../../AGENTS.md#extensions): a short TSDoc with the behavior and the default.

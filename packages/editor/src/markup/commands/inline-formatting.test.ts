@@ -3,8 +3,9 @@ import {EditorSelection, EditorState, type StateCommand} from '@codemirror/state
 import MarkdownIt from 'markdown-it';
 import {describe, expect, it} from 'vitest';
 
+import {toggleInlineMarkupFactory} from '../utils/helpers';
+
 import {wrapToInlineCode} from './code';
-import {toggleInlineMarkupFactory} from './helpers';
 import {
     colorify,
     toggleBold,
@@ -14,7 +15,6 @@ import {
     toggleStrikethrough,
     toggleUnderline,
 } from './marks';
-import {wrapToMathInline} from './math';
 
 describe('inline paragraph formatting', () => {
     it.each([
@@ -53,7 +53,6 @@ describe('inline paragraph formatting', () => {
         it.each([
             ['bold', toggleBold, '**First**\n\n**Second**'],
             ['color', colorify('red'), '{red}(First)\n\n{red}(Second)'],
-            ['math', wrapToMathInline, '$First$\n\n$Second$'],
             ['code', wrapToInlineCode, '`First`\n\n`Second`'],
         ] as const)(
             'should include new %s markers before applying italic',
@@ -356,7 +355,6 @@ describe('inline paragraph formatting', () => {
 
     it.each([
         ['color', colorify('red'), '{red}(First)\n\n{red}(Second)'],
-        ['math', wrapToMathInline, '$First$\n\n$Second$'],
         ['code', wrapToInlineCode, '`First`\n\n`Second`'],
     ] as const)('should wrap each paragraph with %s markup', (_name, command, expected) => {
         const editor = createEditor('First\n\nSecond');
@@ -368,7 +366,6 @@ describe('inline paragraph formatting', () => {
     it.each([
         ['bold', toggleBold, '****', 2],
         ['color', colorify('red'), '{red}()', 6],
-        ['math', wrapToMathInline, '$$', 1],
         ['code', wrapToInlineCode, '``', 1],
     ] as const)(
         'should keep the cursor inside empty %s markup',

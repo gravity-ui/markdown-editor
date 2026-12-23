@@ -85,3 +85,38 @@ function collectLocalReferences(node, references) {
     }
     ts.forEachChild(node, (child) => collectLocalReferences(child, references));
 }
+
+for (const [format, extension] of [
+    ['esm', 'mts'],
+    ['cjs', 'cts'],
+]) {
+    test(`should type-check ${format} consumers of the public entries with NodeNext`, () => {
+        const configFile = path.join(packageDir, 'tests/types/tsconfig.package.json');
+        const contractConfig = ts.readConfigFile(configFile, ts.sys.readFile);
+        assert.ifError(contractConfig.error);
+        const {options, fileNames, errors} = ts.parseJsonConfigFileContent(
+            contractConfig.config,
+            ts.sys,
+            path.dirname(configFile),
+            undefined,
+            configFile,
+        );
+        assert.deepEqual(errors, []);
+        assert.ok(fileNames.length);
+        // Check the same consumer files as both .mts and .cts.
+        const contracts = new Map(
+            fileNames.map((file) => [file.replace(/\.ts$/, '.' + extension), file]),
+        );
+        const host = ts.createCompilerHost(options);
+        const readFile = host.readFile;
+        host.readFile = (file) => readFile(contracts.get(file) ?? file);
+        const program = ts.createProgram([...contracts.keys()], options, host);
+
+        assert.ok(program.getSourceFile(path.join(packageDir, 'build', format, 'index.d.ts')));
+        const otherFormat = format === 'esm' ? 'cjs' : 'esm';
+        const otherDir = path.join(packageDir, 'build', otherFormat) + path.sep;
+        assert.ok(!program.getSourceFiles().some((file) => file.fileName.startsWith(otherDir)));
+        const diagnostics = ts.getPreEmitDiagnostics(program);
+        assert.equal(diagnostics.length, 0, ts.formatDiagnostics(diagnostics, host));
+    });
+}

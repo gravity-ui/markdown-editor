@@ -16,7 +16,7 @@ export const CustomCSSVariablesDemo = memo((styles) => {
                 <MarkdownEditorView
                     autofocus
                     stickyToolbar
-                    settingsVisible
+                    settings
                     editor={editor}
                     className={className}
                 />

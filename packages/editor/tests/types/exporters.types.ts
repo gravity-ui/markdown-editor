@@ -2,7 +2,7 @@
 import type {Fragment, Node, Schema} from 'prosemirror-model';
 
 import type * as PublicPackage from '../../src';
-import type * as Core from '../../src/core';
+import type * as Core from '../../src/wysiwyg/core';
 
 interface TextExporter extends Core.Exporter<string> {
     clearCache(): void;
@@ -30,7 +30,7 @@ export function shouldPreserveConcreteExporter(
 
 export function shouldUseReadonlyFactoryContext(context: Core.ExporterFactoryContext) {
     const schema: Schema = context.schema;
-    const logger: PublicPackage.Logger2.ILogger = context.logger;
+    const logger: PublicPackage.Logger.ILogger = context.logger;
     const factoryContext: Core.ExporterFactoryContext = {schema, logger};
 
     // @ts-expect-error The schema field is read-only.
@@ -50,7 +50,7 @@ export function shouldRegisterDifferentExporterResults() {
     });
     const statistics: Core.ExporterRegistration = {name: 'statistics', create: createStatistics};
     const text: Core.ExporterRegistration = {name: 'text', create: () => ({export: () => 'text'})};
-    const registrations: readonly PublicPackage.ExporterRegistration[] = [statistics, text];
+    const registrations: readonly Core.ExporterRegistration[] = [statistics, text];
     const options: Core.WysiwygEditorOptions = {exporters: registrations};
 
     // @ts-expect-error Registration names are read-only.
@@ -78,9 +78,8 @@ export function shouldPreserveObjectResults(
 
 export function shouldRequireEditorLookup(editor: Core.WysiwygEditor) {
     const storage: Core.ExporterStorage = editor;
-    const publicStorage: PublicPackage.ExporterStorage = editor;
 
-    return {storage, publicStorage};
+    return storage;
 }
 
 export function shouldAcceptLegacyExtensionDeps(
@@ -92,20 +91,19 @@ export function shouldAcceptLegacyExtensionDeps(
 ) {
     const legacyDeps = {schema, textParser, markupParser, serializer, actions};
     const deps: Core.ExtensionDeps = legacyDeps;
-    const publicDeps: PublicPackage.ExtensionDeps = legacyDeps;
 
-    return {deps, publicDeps};
+    return deps;
 }
 
 export function shouldPreserveConditionalExporterLookup(
     deps: Core.ExtensionDeps,
     input: Node | Fragment,
 ) {
-    const publicDeps: PublicPackage.ExtensionDeps = deps;
-    const {getExporter} = publicDeps;
+    const viewDeps: Parameters<Core.NodeViewFactory>[0] = deps;
+    const {getExporter} = viewDeps;
 
     // @ts-expect-error The exporter lookup is read-only.
-    publicDeps.getExporter = getExporter;
+    viewDeps.getExporter = getExporter;
 
     // @ts-expect-error Extension dependencies may omit the exporter lookup.
     getExporter<TextExporter>('text');
@@ -124,11 +122,11 @@ export function shouldPreserveConditionalExporterLookup(
 }
 
 export type PackageExporterContracts = {
-    exporter: PublicPackage.Exporter;
-    factory: PublicPackage.ExporterFactory;
-    context: PublicPackage.ExporterFactoryContext;
-    registration: PublicPackage.ExporterRegistration;
-    storage: PublicPackage.ExporterStorage;
+    exporter: Core.Exporter;
+    factory: Core.ExporterFactory;
+    context: Core.ExporterFactoryContext;
+    registration: Core.ExporterRegistration;
+    storage: Core.ExporterStorage;
 };
 
 type AssertFalse<Value extends false> = Value;

@@ -1,11 +1,8 @@
 import {memo} from 'react';
 
 import {FilePlus} from '@gravity-ui/icons';
-import {
-    type ImgSizeOptions,
-    MarkdownEditorView,
-    useMarkdownEditor,
-} from '@gravity-ui/markdown-editor';
+import {MarkdownEditorView, useMarkdownEditor} from '@gravity-ui/markdown-editor';
+import type {ImgSizeOptions} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {Button, FilePreview, Icon, useFileInput} from '@gravity-ui/uikit';
 
 import {PlaygroundLayout} from '../../../components/PlaygroundLayout';
@@ -90,7 +87,7 @@ export const ImageCustomFormDemo = memo(() => {
                 <MarkdownEditorView
                     autofocus
                     stickyToolbar
-                    settingsVisible
+                    settings
                     editor={editor}
                     className={className}
                 />

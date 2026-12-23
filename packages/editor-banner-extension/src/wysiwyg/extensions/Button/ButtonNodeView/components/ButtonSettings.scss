@@ -1,17 +1,17 @@
+@use '../../../../mixins';
+
+:where(.g-md-button-settings) {
+    // Zero specificity leaves the width to the block styles.
+    @include mixins.reset-dialog;
+}
+
 .g-md-button-settings {
     $width: 256px;
 
-    --_--font-size: 14px;
-
     width: $width;
 
-    .g-text-input__control,
-    .g-switch__content {
-        font-size: var(--_--font-size);
-    }
-
     &__popup {
-        border-radius: var(--g-border-radius-xl);
+        --g-popup-border-radius: var(--g-border-radius-xl);
     }
 
     &__label {

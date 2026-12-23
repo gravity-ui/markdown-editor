@@ -1,21 +1,64 @@
-import type {Action, ExtensionAuto} from '@gravity-ui/markdown-editor/core';
+import type {} from '@gravity-ui/markdown-editor';
+import type {Action, ExtensionBuilder} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {bannerImageTokenName} from '@gravity-ui/markdown-plugin-banner';
 
+import type {BannerUploadLimits} from '../../components/settings';
+import {nodeUploadPlugin} from '../../plugins/NodeUploadPlugin';
+
+import {WBannerImageNodeView} from './BannerImageNodeView';
 import {WBannerNodeView} from './BannerNodeView';
 import {BannerSpecs, bannerNodeName} from './BannerSpecs';
 import {insertBanner} from './commands';
 import {insertBannerAction} from './const';
-import {bannerKeymap, bannerTooltipPlugin} from './plugins/BannerTooltipPlugin';
+import {bannerImageWindow} from './plugins/BannerImageWindowPlugin';
+import {bannerLinePlugin} from './plugins/BannerLinePlugin';
+import {bannerSelectionPlugin} from './plugins/BannerSelectionPlugin';
+import {
+    bannerArrowKeymap,
+    bannerKeymap,
+    bannerTitleTooltipPlugin,
+    bannerTooltipPlugin,
+} from './plugins/BannerTooltipPlugin';
+import {bannerContentPlugin} from './plugins/bannerContentPlugin';
+import {bannerInputPlugin} from './plugins/bannerInputPlugin';
+import {bannerSessionPlugin} from './plugins/bannerSessionPlugin';
 
 import '@gravity-ui/markdown-plugin-banner/styles.css';
 
-export const Banner: ExtensionAuto = (builder) => {
+export type BannerOptions = BannerUploadLimits;
+
+export const Banner = (builder: ExtensionBuilder, options: BannerOptions = {}) => {
     builder
         .use(BannerSpecs)
         .addNodeView(bannerNodeName, () => (node) => new WBannerNodeView(node))
-        .addPlugin(bannerTooltipPlugin)
+        .addNodeView(
+            bannerImageTokenName,
+            ({markupParser}) =>
+                (node, view, getPos, decorations) =>
+                    new WBannerImageNodeView(node, view, getPos, decorations, {
+                        ...options,
+                        parser: markupParser,
+                        fileUploadHandler: builder.context.get('fileUploadHandler'),
+                    }),
+        )
+        .addPlugin((deps) =>
+            bannerTooltipPlugin(deps, {
+                ...options,
+                fileUploadHandler: builder.context.get('fileUploadHandler'),
+            }),
+        )
+        .addPlugin(bannerTitleTooltipPlugin)
+        .addPlugin(nodeUploadPlugin)
+        .addPlugin(bannerLinePlugin)
+        .addPlugin(bannerSelectionPlugin)
+        .addPlugin(bannerSessionPlugin)
+        .addPlugin(bannerImageWindow.plugin)
+        .addPlugin(bannerContentPlugin)
+        .addPlugin(bannerInputPlugin, builder.Priority.Highest)
         .addAction(insertBannerAction, () => ({isEnable: insertBanner, run: insertBanner}))
         // Blocks inside the banner handle Tab first.
-        .addKeymap(bannerKeymap, builder.Priority.Low);
+        .addKeymap(bannerKeymap, builder.Priority.Low)
+        .addKeymap(bannerArrowKeymap, builder.Priority.High);
 };
 
 declare global {

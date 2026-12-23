@@ -1,7 +1,11 @@
 {
   "extends": "@markdown-editor/tsconfig/tsconfig",
   "compilerOptions": {
-    "outDir": "build/esm"
+    "outDir": "build/esm",
+    "baseUrl": ".",
+    "paths": {
+      "src/*": ["./src/*"]
+    }
   },
   "include": ["src/**/*", "tests/**/*"],
   "exclude": ["build"]

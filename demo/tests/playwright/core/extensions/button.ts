@@ -13,8 +13,12 @@ export class ButtonBlock {
     readonly link: Locator;
     readonly linkError: Locator;
     readonly styleSelect: Locator;
+    readonly styleSwatch: Locator;
+    readonly styleListPopup: Locator;
     readonly newTab: Locator;
+    readonly previewPopup: Locator;
     readonly preview: Locator;
+    readonly previewButton: Locator;
     protected readonly page: Page;
 
     constructor(page: Page, preview: Locator) {
@@ -29,8 +33,12 @@ export class ButtonBlock {
         this.link = this.settings.getByRole('textbox', {name: 'Link', exact: true});
         this.linkError = this.settings.getByRole('alert');
         this.styleSelect = this.settings.getByRole('combobox', {name: /^Style: /});
+        this.styleSwatch = this.styleSelect.locator('.g-md-button-style__swatch');
+        this.styleListPopup = page.locator('.g-md-button-style__list');
         this.newTab = this.settings.getByText('Open in a new tab', {exact: true});
+        this.previewPopup = page.locator('.g-md-button-style__preview-popup');
         this.preview = page.getByTestId('button-style-preview');
+        this.previewButton = this.preview.locator('.g-md-button-plugin');
     }
 
     async getSettingsGeometry() {
@@ -80,7 +88,8 @@ export class ButtonBlock {
 
     async openSettings(block = this.blocks.first()) {
         await block.click();
-        await this.label.waitFor({state: 'visible'});
+        // The window focuses the label after it opens and would take the focus from another field.
+        await this.label.and(this.page.locator(':focus')).waitFor();
     }
 
     /** The theme root defines the variables, so a value set above it has no effect. */

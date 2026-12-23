@@ -1,15 +1,26 @@
+import type {CSSProperties} from 'react';
+
 import {expect} from 'playwright/core';
 import {test} from 'playwright/core/extensions/button';
 
 import {ButtonStories} from './Button.helpers';
 
+const inBanner = (buttons: string) => `:::banner\n:::banner-actions\n${buttons}\n:::\n:::`;
+
+// Host sizes keep the screenshots of the story banners small.
+const compactBanners = {
+    '--g-md-banner-plugin-height-s': '0px',
+    '--g-md-banner-plugin-padding': 'var(--g-spacing-2)',
+} as CSSProperties;
+
 const singleButton = ':button[Кнопка](https://example.com){view="action" color="standard"}';
 
-const withSpace = `${singleButton}${'\n\nТекст'.repeat(12)}`;
+const paragraphs = '\n\nТекст'.repeat(15);
+const withSpace = `${inBanner(singleButton)}${paragraphs}`;
 
 const scriptUrl = ['javascript', 'alert(1)'].join(':');
 
-const EXAMPLES_COUNT = 34;
+const EXAMPLES_COUNT = 28;
 
 const stateStyles = [
     ['action', 'standard'],
@@ -22,14 +33,19 @@ const stateStyles = [
     ['flat', 'gray'],
     ['flat', 'blue'],
 ] as const;
-const statesMarkup = stateStyles
-    .map(([view, color]) => `:button[Button](https://example.com){view="${view}" color="${color}"}`)
-    .join(' ');
+const stateButtons = stateStyles.map(
+    ([view, color]) => `:button[Button](https://example.com){view="${view}" color="${color}"}`,
+);
+const statesMarkup = [0, 3, 6]
+    .map((start) => inBanner(stateButtons.slice(start, start + 3).join(' ')))
+    .join('\n\n');
 
 test.describe('Button', () => {
     test('should take the colors from the theme @wysiwyg', async ({mount, button}) => {
         await mount(
-            <ButtonStories.Button initial={':button[Кнопка]{view="action" color="blue"}'} />,
+            <ButtonStories.Button
+                initial={inBanner(':button[Кнопка]{view="action" color="blue"}')}
+            />,
         );
         await expect(button.blocks).toHaveCount(1);
         await button.setThemeVariable('--g-color-base-info-heavy', 'rgb(100, 110, 120)');
@@ -42,7 +58,11 @@ test.describe('Button', () => {
         button,
         expectScreenshot,
     }) => {
-        await mount(<ButtonStories.Button width={500} />);
+        await mount(
+            <div style={compactBanners}>
+                <ButtonStories.Button width={500} />
+            </div>,
+        );
         await editor.assertMode('wysiwyg');
         await expect(button.blocks).toHaveCount(EXAMPLES_COUNT);
         expect(await button.getFilledBackgrounds()).not.toContain('rgba(0, 0, 0, 0)');
@@ -57,7 +77,11 @@ test.describe('Button', () => {
         wait,
         expectScreenshot,
     }) => {
-        await mount(<ButtonStories.Button width={560} />);
+        await mount(
+            <div style={compactBanners}>
+                <ButtonStories.Button width={560} />
+            </div>,
+        );
         await expect(button.blocks).toHaveCount(EXAMPLES_COUNT);
         const before = await button.getValues();
         await editor.switchMode('markup');
@@ -120,6 +144,33 @@ test.describe('Button', () => {
         await expect(button.settings).toBeVisible();
     });
 
+    test('should keep the preview square when the color swatches are rounded @wysiwyg', async ({
+        mount,
+        page,
+        button,
+    }) => {
+        await mount(<ButtonStories.Button initial={withSpace} />, {
+            styles: `body.g-root {
+                --g-border-radius-xs: 6px;
+                --g-color-base-float-heavy: rgb(40, 50, 60);
+                --g-color-base-float: rgb(100, 110, 120);
+            }`,
+        });
+        await button.openSettings();
+        await button.styleSelect.click();
+        await button.option('Accent, Green').hover();
+        await expect(button.styleSwatch).toHaveCSS('border-radius', '6px');
+        await expect(button.preview).toHaveCSS('border-radius', '0px');
+        await expect(button.previewPopup).toHaveCSS('background-color', 'rgb(40, 50, 60)');
+        await expect(button.preview).toHaveCSS('background-color', 'rgb(100, 110, 120)');
+
+        await page.addStyleTag({
+            content: ':root { --g-md-banner-settings-swatch-border-radius: 5px; }',
+        });
+        await expect(button.styleSwatch).toHaveCSS('border-radius', '5px');
+        await expect(button.preview).toHaveCSS('border-radius', '0px');
+    });
+
     test('should remove the style preview after closing its list @wysiwyg', async ({
         mount,
         button,
@@ -148,19 +199,28 @@ test.describe('Button', () => {
 
     test('should change the style of a button in its window @wysiwyg', async ({
         mount,
+        page,
         editor,
         button,
         expectScreenshot,
     }) => {
+        await page.setViewportSize({width: 1280, height: 1000});
         await mount(<ButtonStories.Button initial={withSpace} width={600} />);
         await button.openSettings();
         await button.styleSelect.click();
         await expect(button.option(/, Green$/)).toHaveCount(4);
         await expect(button.styleSelect).toHaveAccessibleName('Style: Accent, Standard');
-        await button.option('Accent, Green').hover();
-        await expect(button.preview).toBeVisible();
-        await expectScreenshot({component: editor.locators.component});
-        await button.option('Accent, Green').click();
+        expect((await button.styleListPopup.boundingBox())?.height).toBe(392);
+        const green = button.option('Accent, Green');
+        for (const theme of ['light', 'dark'] as const) {
+            await page.emulateMedia({colorScheme: theme});
+            await expect(page.locator('body')).toHaveClass(new RegExp(`g-root_theme_${theme}`));
+            await editor.locators.component.scrollIntoViewIfNeeded();
+            await green.hover();
+            await expect(button.previewButton).toHaveClass(/g-md-button-plugin_color_green/);
+            await expectScreenshot({component: editor.locators.component, themes: [theme]});
+        }
+        await green.click();
         await expect(button.blocks).toHaveAttribute('data-view', 'action');
         await expect(button.blocks).toHaveAttribute('data-color', 'green');
         await button.newTab.click();
@@ -204,11 +264,10 @@ test.describe('Button', () => {
         page,
         editor,
         button,
-        expectScreenshot,
     }) => {
         await mount(
             <ButtonStories.Button
-                initial={`:button[Кнопка]{view="action" color="standard"} и текст${'\n\nТекст'.repeat(12)}`}
+                initial={`${inBanner(':button[Кнопка]{view="action" color="standard"}')}${paragraphs}`}
                 width={440}
             />,
         );
@@ -217,15 +276,26 @@ test.describe('Button', () => {
         await editor.press('Control+Home');
         await editor.press('ArrowRight');
         await expect(button.selectedBlocks).toHaveCount(1);
+        await expect(button.settings).toBeVisible();
+        await expect(editor.locators.contenteditable).toBeFocused();
         await editor.press('Enter');
         await expect(button.label).toBeFocused();
         await page.keyboard.press('Tab');
         await page.keyboard.press('Tab');
         await expect(button.styleSelect).toBeFocused();
         await page.keyboard.press('ArrowDown');
-        await expect(button.option('Accent, Blue')).toBeVisible();
-        await expectScreenshot({component: editor.locators.component});
+        await expect(button.styleSelect).toBeFocused();
+        await expect(button.styleSelect).toHaveAttribute('aria-expanded', 'true');
+        await expect(button.option('Accent, Standard')).toHaveAttribute(
+            'id',
+            (await button.styleSelect.getAttribute('aria-activedescendant')) ?? '',
+        );
         await page.keyboard.press('ArrowDown');
+        await expect(button.option('Accent, Blue')).toHaveAttribute(
+            'id',
+            (await button.styleSelect.getAttribute('aria-activedescendant')) ?? '',
+        );
+        await expect(button.preview).toHaveCount(0);
         await page.keyboard.press('Enter');
         await expect(button.blocks).toHaveAttribute('data-color', 'blue');
         await expect(button.option(/, Blue$/)).toHaveCount(0);
@@ -246,6 +316,7 @@ test.describe('Button', () => {
         await expect(button.selectedBlocks).toHaveCount(0);
         await editor.press('Backspace');
         await expect(button.selectedBlocks).toHaveCount(1);
+        await expect(button.settings).toBeVisible();
         await editor.press('Backspace');
         await expect(button.blocks).toHaveCount(0);
     });

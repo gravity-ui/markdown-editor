@@ -9,8 +9,8 @@ import {
   WysiwygEditor,
   type Exporter,
   type ExporterRegistration,
-} from '@gravity-ui/markdown-editor/core';
-import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/specs';
+} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {BaseSchemaSpecs} from '@gravity-ui/markdown-editor/wysiwyg/extensions/specs';
 
 const statistics: ExporterRegistration = {
   name: 'statistics',

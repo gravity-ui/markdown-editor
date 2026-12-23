@@ -1,8 +1,5 @@
-import {
-    MarkdownEditorView,
-    type SelectionContextOptions,
-    useMarkdownEditor,
-} from '@gravity-ui/markdown-editor';
+import {MarkdownEditorView, useMarkdownEditor} from '@gravity-ui/markdown-editor';
+import type {SelectionContextOptions} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 
 import {PlaygroundLayout} from '../../../components/PlaygroundLayout';
 import {loremIpsum} from '../../../defaults/content';
@@ -32,7 +29,7 @@ export const SelectionContext: React.FC<SelectionContextProps> = ({flip, placeme
                 <MarkdownEditorView
                     autofocus
                     stickyToolbar
-                    settingsVisible
+                    settings
                     editor={editor}
                     className={className}
                 />

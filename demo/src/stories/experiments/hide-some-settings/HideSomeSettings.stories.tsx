@@ -3,7 +3,7 @@ import type {StoryObj} from '@storybook/react';
 import {HideSomeSettingsDemo as component} from './HideSomeSettings';
 
 export const Story: StoryObj<typeof component> = {
-    args: {settingsVisilbe: ['toolbar']},
+    args: {settings: ['toolbar']},
 };
 Story.storyName = 'Hide some settings';
 

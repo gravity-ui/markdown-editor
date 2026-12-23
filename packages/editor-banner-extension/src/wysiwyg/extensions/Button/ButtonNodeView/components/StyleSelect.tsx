@@ -1,14 +1,14 @@
 import {type MouseEvent, type Ref, useEffect, useRef, useState} from 'react';
 
 import {ChevronDown, Text as TextIcon} from '@gravity-ui/icons';
-import {cn} from '@gravity-ui/markdown-editor';
+import {cn} from '@gravity-ui/markdown-editor/common/utils';
 import {
     type ButtonColor,
     type ButtonView,
     buttonAttrs,
     buttonViewColors,
 } from '@gravity-ui/markdown-plugin-banner';
-import {Icon, Popup, Select, type SelectOption} from '@gravity-ui/uikit';
+import {Icon, Popup, Select, type SelectOptionProps} from '@gravity-ui/uikit';
 
 import {i18n} from '../../../../../i18n';
 
@@ -86,7 +86,7 @@ export function StyleSelect({style, onUpdate}: StyleSelectProps) {
     const options = views.map((view) => ({
         label: i18n(`button-group-${view}`),
         options: buttonViewColors[view].map(
-            (color): SelectOption<Style> => ({
+            (color): SelectOptionProps<Style> => ({
                 value: styleValue({view, color}),
                 data: {view, color},
             }),
@@ -141,16 +141,18 @@ export function StyleSelect({style, onUpdate}: StyleSelectProps) {
             />
             {open && preview && (
                 <Popup
-                    open
                     className={b('preview-popup')}
+                    open
                     anchorElement={preview.row}
                     placement="right"
                     offset={PREVIEW_OFFSET}
                 >
-                    <div className={b('preview')} data-qa="button-style-preview">
-                        <span className={buttonClass(preview.style)}>
-                            {i18n('button-placeholder')}
-                        </span>
+                    <div className={b('preview-frame')}>
+                        <div className={b('preview')} data-qa="button-style-preview">
+                            <span className={buttonClass(preview.style)}>
+                                {i18n('button-placeholder')}
+                            </span>
+                        </div>
                     </div>
                 </Popup>
             )}

@@ -5,6 +5,15 @@ import {test as base, expect} from '../index';
 export class BannerBlock {
     readonly blocks: Locator;
     readonly toolbar: Locator;
+    readonly title: Locator;
+    readonly titleSizeButton: Locator;
+    readonly titleColorButton: Locator;
+    readonly content: Locator;
+    readonly actions: Locator;
+    readonly selectionColorButton: Locator;
+    readonly imageRemoveButton: Locator;
+    readonly imagePlaceholder: Locator;
+    readonly imagePopup: Locator;
     readonly settingsButton: Locator;
     readonly removeButton: Locator;
     readonly settings: Locator;
@@ -12,6 +21,8 @@ export class BannerBlock {
     readonly width: Locator;
     readonly closeButton: Locator;
     readonly options: Locator;
+    readonly images: Locator;
+    readonly backgroundPopup: Locator;
     protected readonly page: Page;
     protected readonly expect: Expect;
 
@@ -20,6 +31,15 @@ export class BannerBlock {
         this.expect = expect;
         this.blocks = page.locator('.ProseMirror .g-md-banner-plugin');
         this.toolbar = page.getByTestId('g-md-toolbar-banner');
+        this.title = this.blocks.getByRole('heading');
+        const titleToolbar = page.getByTestId('g-md-toolbar-banner-title');
+        this.titleSizeButton = titleToolbar.getByTestId('g-md-banner-title-size');
+        this.titleColorButton = titleToolbar.getByRole('button', {name: 'Text color'});
+        this.content = this.blocks.locator('.g-md-banner-content-plugin');
+        this.actions = this.blocks.locator('.g-md-banner-plugin__actions');
+        this.selectionColorButton = page
+            .getByTestId('g-md-toolbar-selection')
+            .getByRole('button', {name: 'Text color'});
         this.settingsButton = this.toolbar.getByRole('button', {name: 'Settings', exact: true});
         this.removeButton = this.toolbar.getByRole('button', {name: 'Delete', exact: true});
         this.settings = page.getByRole('dialog', {name: 'Banner settings'});
@@ -27,6 +47,19 @@ export class BannerBlock {
         this.width = this.settings.getByRole('combobox', {name: 'Width', exact: true});
         this.closeButton = this.settings.getByRole('button', {name: 'Close', exact: true});
         this.options = page.getByRole('option');
+        this.images = this.blocks.locator('img.g-md-banner-image-plugin');
+        this.backgroundPopup = page.getByRole('dialog', {name: 'Background', exact: true});
+        this.imageRemoveButton = this.blocks.getByRole('button', {name: 'Delete image'});
+        this.imagePlaceholder = this.blocks.getByRole('button', {name: 'Add image'});
+        this.imagePopup = page.getByRole('dialog', {name: 'Image', exact: true});
+    }
+
+    titleSize(level: number) {
+        return this.page.getByRole('option', {name: `Heading ${level}`, exact: true});
+    }
+
+    textColor(name: string) {
+        return this.page.getByTestId('g-md-toolbar-menu').getByText(name, {exact: true});
     }
 
     option(name: string) {
@@ -55,6 +88,14 @@ export class BannerBlock {
         return this.settings.getByRole('button', {name: 'Background No background', exact: true});
     }
 
+    backgroundTab(name: string) {
+        return this.backgroundPopup.getByRole('tab', {name, exact: true});
+    }
+
+    backgroundSwatch(name: string) {
+        return this.backgroundPopup.getByRole('radio', {name, exact: true});
+    }
+
     /** Collapses every section except the given ones. */
     async setExpandedSections(...expanded: string[]) {
         for (const name of ['Text', 'Buttons', 'Image and background']) {
@@ -66,24 +107,15 @@ export class BannerBlock {
         await this.page.mouse.move(0, 0);
     }
 
-    /** Distances from the top and right edges of the block to the panel. */
     async settingsInsets() {
-        const [block, settings] = await Promise.all([
-            this.blocks.boundingBox(),
-            this.settings.boundingBox(),
-        ]);
-        return (
-            block &&
-            settings && [
-                Math.round(settings.y - block.y),
-                Math.round(block.x + block.width - settings.x - settings.width),
-            ]
-        );
-    }
-
-    async settingsBottom() {
-        const settings = await this.settings.boundingBox();
-        return settings && Math.round(settings.y + settings.height);
+        return this.settings.evaluate((element) => {
+            const {top, right, bottom} = element.getBoundingClientRect();
+            return {
+                top,
+                right: window.innerWidth - right,
+                bottom: window.innerHeight - bottom,
+            };
+        });
     }
 
     /** The editor opens with the cursor in the first block, which shows its toolbar. */

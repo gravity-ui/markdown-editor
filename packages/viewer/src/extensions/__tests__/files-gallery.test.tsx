@@ -1,7 +1,7 @@
 import {type ReactNode, StrictMode} from 'react';
 
 import {type GalleryItemProps, GalleryProvider} from '@gravity-ui/components';
-import {MobileProvider, ThemeProvider} from '@gravity-ui/uikit';
+import {Provider} from '@gravity-ui/uikit';
 import {createPortal} from 'react-dom';
 import {type Root, createRoot} from 'react-dom/client';
 import {afterEach, assert, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -15,6 +15,7 @@ describe('FilesGallery', () => {
     let root: Root;
 
     beforeEach(() => {
+        vi.useFakeTimers();
         vi.stubGlobal('matchMedia', (media: string) =>
             Object.assign(new EventTarget(), {matches: false, media, onchange: null}),
         );
@@ -35,12 +36,19 @@ describe('FilesGallery', () => {
         root = createRoot(container);
     });
 
-    afterEach(() => {
-        act(() => root.unmount());
-        container.remove();
-        vi.unstubAllGlobals();
-        Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
-        Reflect.deleteProperty(navigator, 'clipboard');
+    afterEach(async () => {
+        try {
+            act(() => root.unmount());
+            await act(async () => {
+                await vi.runOnlyPendingTimersAsync();
+            });
+        } finally {
+            container.remove();
+            vi.unstubAllGlobals();
+            Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+            Reflect.deleteProperty(navigator, 'clipboard');
+            vi.useRealTimers();
+        }
     });
 
     it.each(['click', 'Enter', ' '])('should open the selected image with %s', async (action) => {
@@ -63,6 +71,21 @@ describe('FilesGallery', () => {
         const dialog = document.querySelector('[role="dialog"]');
         expect(dialog?.textContent).toContain('Second');
         expect(dialog?.textContent).toContain('2 / 2');
+    });
+
+    it('should report when the gallery opens and closes', async () => {
+        const onOpenChange = vi.fn();
+        await render(
+            <MarkdownViewer html='<p>Text</p><img src="/image.png">'>
+                <FilesGallery onOpenChange={onOpenChange} />
+            </MarkdownViewer>,
+        );
+
+        await click('p');
+        expect(onOpenChange).not.toHaveBeenCalled();
+        await click('img');
+        await closeGallery();
+        expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
     });
 
     it.each([-1, 0, 2])('should keep an explicit tabindex of %s', async (tabIndex) => {
@@ -153,6 +176,28 @@ describe('FilesGallery', () => {
         });
         await act(async () => pendingImage.dispatchEvent(new Event('load')));
         expect(pendingImage.outerHTML).toBe(pendingHtml);
+    });
+
+    it('should use the next gallery label when the first gallery unmounts', async () => {
+        const html = '<img src="/image.png">';
+        const update = (first: boolean) =>
+            render(
+                <MarkdownViewer html={html}>
+                    {first && <FilesGallery />}
+                    <Provider lang="ru">
+                        <FilesGallery />
+                    </Provider>
+                </MarkdownViewer>,
+            );
+
+        await update(true);
+        const image = container.querySelector('img');
+        assert(image);
+        expect(image.getAttribute('aria-label')).toBe('Open image');
+
+        await update(false);
+        expect(image.getAttribute('aria-label')).toBe('Открыть изображение');
+        expect(image.getAttribute('role')).toBe('button');
     });
 
     it('should show a mobile gallery without a stray zero when there are no actions', async () => {
@@ -756,11 +801,9 @@ describe('FilesGallery', () => {
     async function render(children: ReactNode, {mobile = false, lang = 'en'} = {}) {
         await act(async () => {
             root.render(
-                <ThemeProvider lang={lang}>
-                    <MobileProvider mobile={mobile}>
-                        <GalleryProvider>{children}</GalleryProvider>
-                    </MobileProvider>
-                </ThemeProvider>,
+                <Provider lang={lang} mobile={mobile}>
+                    <GalleryProvider>{children}</GalleryProvider>
+                </Provider>,
             );
         });
     }

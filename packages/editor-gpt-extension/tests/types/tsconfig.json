@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": [],
+    "paths": {
+      "@gravity-ui/markdown-editor-gpt-extension": ["../../src/index.ts"],
+      "@gravity-ui/markdown-editor-gpt-extension/*": ["../../src/*/index.ts"]
+    }
+  },
+  "include": ["**/*.types.ts"]
+}

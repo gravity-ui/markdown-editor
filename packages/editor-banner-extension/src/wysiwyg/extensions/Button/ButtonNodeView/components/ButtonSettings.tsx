@@ -1,21 +1,15 @@
 import {type ChangeEvent, type KeyboardEvent, useMemo, useRef, useState} from 'react';
 
 import {Link} from '@gravity-ui/icons';
-import {cn} from '@gravity-ui/markdown-editor';
-import {enterKeyHandler} from '@gravity-ui/markdown-editor/_/utils/handlers.js';
+import {enterKeyHandler} from '@gravity-ui/markdown-editor/_/common/utils/handlers.js';
+import {cn} from '@gravity-ui/markdown-editor/common/utils';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
-import {normalizeLinkUrl} from '@gravity-ui/markdown-plugin-banner';
-import {
-    Icon,
-    Popup,
-    type PopupAnchorElement,
-    type PopupProps,
-    Switch,
-    TextInput,
-} from '@gravity-ui/uikit';
+import {type LinkParser, normalizeLinkUrl} from '@gravity-ui/markdown-plugin-banner';
+import {Icon, Popup, Switch, TextInput} from '@gravity-ui/uikit';
 
 import {i18n} from '../../../../../i18n';
+import {closeOnTabOut, closeUnlessAnchor, nodeAnchor} from '../../../../utils/popup';
 import {ButtonNodeAttr} from '../../ButtonSpecs';
 import {setButtonAttrs} from '../../commands';
 
@@ -27,14 +21,14 @@ const b = cn('button-settings');
 
 const LINK_ICON_SIZE = 16;
 
-export type LinkParser = Parameters<typeof normalizeLinkUrl>[0];
-
 type ButtonSettingsProps = {
     view: EditorView;
     node: Node;
     getPos: () => number | undefined;
     anchor: HTMLElement;
     parser: LinkParser;
+    /** The focus moves into the window. */
+    focus: boolean;
     onClose: (reason?: string) => void;
 };
 
@@ -76,7 +70,15 @@ function useSavedText(saved: string, save: (value: string) => boolean | void, cl
     };
 }
 
-export function ButtonSettings({view, node, getPos, anchor, parser, onClose}: ButtonSettingsProps) {
+export function ButtonSettings({
+    view,
+    node,
+    getPos,
+    anchor,
+    parser,
+    focus,
+    onClose,
+}: ButtonSettingsProps) {
     const update = (attrs: Parameters<typeof setButtonAttrs>[1]) => {
         const pos = getPos();
         return pos !== undefined && setButtonAttrs(pos, attrs)(view.state, view.dispatch);
@@ -101,35 +103,13 @@ export function ButtonSettings({view, node, getPos, anchor, parser, onClose}: Bu
         href.save();
         onClose(reason);
     };
-    const closeOnTab = (shiftKey: boolean) => (event: KeyboardEvent) => {
-        if (event.key !== 'Tab' || event.shiftKey !== shiftKey) return;
-        event.preventDefault();
-        saveAndClose();
-    };
-    const handleOpenChange: PopupProps['onOpenChange'] = (open, event, reason) => {
-        const onButton =
-            reason === 'outside-press' &&
-            event?.target instanceof window.Node &&
-            anchor.contains(event.target);
-        if (!open && !onButton) saveAndClose(reason);
-    };
-    const handleLabelKeyDown = (event: KeyboardEvent) => {
-        label.input.onKeyDown(event);
-        closeOnTab(true)(event);
-    };
-    const handleNewTabKeyDown = closeOnTab(false);
     const handleNewTabUpdate = (checked: boolean) => {
         update({target: checked ? '_blank' : '_self'});
     };
+    const handleOpenChange = closeUnlessAnchor(anchor, saveAndClose);
+    const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => closeOnTabOut(event, saveAndClose);
     const labelRef = useRef<HTMLInputElement>(null);
-    // Floating UI adds a focus element next to a DOM anchor, and ProseMirror owns the editor DOM.
-    const anchorElement = useMemo<PopupAnchorElement>(
-        () => ({
-            contextElement: anchor,
-            getBoundingClientRect: () => anchor.getBoundingClientRect(),
-        }),
-        [anchor],
-    );
+    const anchorElement = useMemo(() => nodeAnchor(anchor), [anchor]);
     return (
         <Popup
             open
@@ -138,19 +118,20 @@ export function ButtonSettings({view, node, getPos, anchor, parser, onClose}: Bu
             anchorElement={anchorElement}
             placement={['bottom-start', 'top-start']}
             offset={4}
-            initialFocus={labelRef}
+            // Floating UI moves the focus when the value changes from -1.
+            initialFocus={focus ? labelRef : -1}
             onOpenChange={handleOpenChange}
         >
-            <section
+            <dialog
+                open
                 className={b()}
-                role="dialog"
                 aria-label={i18n('button-settings')}
                 data-qa="button-settings"
+                onKeyDown={handleKeyDown}
             >
                 <div className={b('label')}>
                     <TextInput
                         {...label.input}
-                        onKeyDown={handleLabelKeyDown}
                         size="l"
                         hasClear
                         controlRef={labelRef}
@@ -183,11 +164,10 @@ export function ButtonSettings({view, node, getPos, anchor, parser, onClose}: Bu
                         size="m"
                         checked={node.attrs[ButtonNodeAttr.Target] === '_blank'}
                         content={i18n('button-new-tab')}
-                        controlProps={{onKeyDown: handleNewTabKeyDown}}
                         onUpdate={handleNewTabUpdate}
                     />
                 </div>
-            </section>
+            </dialog>
         </Popup>
     );
 }

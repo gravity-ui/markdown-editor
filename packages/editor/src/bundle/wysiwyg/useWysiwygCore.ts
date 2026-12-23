@@ -1,9 +1,9 @@
 import {useMemo} from 'react';
 
 import type {MarkupString} from 'src/common';
-import type {Extension} from 'src/core';
 
 import type {ModeEvents} from '../shared/events';
+import type {MarkdownEditorWysiwygConfig} from '../types';
 import {BundlePreset} from '../wysiwyg-preset';
 
 import {WysiwygCore} from './WysiwygCore';
@@ -20,21 +20,23 @@ export function useWysiwygCore(
             preset,
             renderStorage,
             directiveSyntax,
+            tabFocusMode,
             md = {},
             handlers = {},
             experimental = {},
             config = {},
             wysiwygConfig = {},
-            mobile,
         } = options;
 
-        const extensions: Extension = (builder) => {
-            const extensionOptions = wysiwygConfig.extensionOptions;
-
+        const extensions: NonNullable<MarkdownEditorWysiwygConfig['extensions']> = (
+            builder,
+            extensionOptions,
+        ) => {
             builder.use(BundlePreset, {
                 ...extensionOptions,
-                emoji: {...config.emoji, ...extensionOptions?.emoji},
+                emoji: {...config.emoji, ...extensionOptions.emoji},
                 directiveSyntax,
+                tabFocusMode,
                 preset,
                 reactRenderer: renderStorage,
                 onCancel: () => {
@@ -45,7 +47,6 @@ export function useWysiwygCore(
                     events.emit('submit', null);
                     return true;
                 },
-                disableMdAttrs: wysiwygConfig.disableMarkdownAttrs,
                 preserveEmptyRows: experimental.preserveEmptyRows,
                 placeholderOptions: wysiwygConfig.placeholderOptions,
                 mdBreaks: md.breaks,
@@ -53,8 +54,8 @@ export function useWysiwygCore(
                 needToSetDimensionsForUploadedImages:
                     experimental.needToSetDimensionsForUploadedImages,
                 enableNewImageSizeCalculation: experimental.enableNewImageSizeCalculation,
-                mobile,
                 searchPanel: wysiwygConfig.searchPanel ?? true,
+                tableCellSelection: wysiwygConfig.tableCellSelection,
             });
 
             if (wysiwygConfig.extensions) {

@@ -90,6 +90,8 @@ export const StoreRawMarkupDemo = memo<StoreRawMarkupDemoProps>((props) => {
                 getValue={getValue}
                 allowHTML={md.html}
                 linkify={md.linkify}
+                fuzzyLink={md.fuzzyLink}
+                urlAuth={md.urlAuth}
                 linkifyTlds={md.linkifyTlds}
                 breaks={md.breaks}
                 needToSanitizeHtml
@@ -120,7 +122,7 @@ export const StoreRawMarkupDemo = memo<StoreRawMarkupDemoProps>((props) => {
                 <MarkdownEditorView
                     autofocus
                     stickyToolbar
-                    settingsVisible
+                    settings
                     editor={editor}
                     className={className}
                 />

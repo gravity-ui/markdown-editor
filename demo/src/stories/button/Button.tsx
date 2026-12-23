@@ -13,7 +13,7 @@ import {SplitModePreviewLazy} from '../../components/SplitModePreviewLazy';
 import {toolbars} from '../banner/Banner';
 
 export function ButtonExample({
-    initial = ':button[Кнопка](https://example.com){view="action" color="standard"}',
+    initial = ':::banner\n:::banner-actions\n:button[Кнопка](https://example.com){view="action" color="standard"}\n:::\n:::',
     mode = 'wysiwyg',
     width,
 }: {

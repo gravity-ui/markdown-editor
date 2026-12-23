@@ -8,7 +8,7 @@ export default mergeConfig(
     defineConfig({
         resolve: {
             alias: {
-                '#core': fileURLToPath(new URL('./src/core', import.meta.url)),
+                '#core': fileURLToPath(new URL('./src/wysiwyg/core', import.meta.url)),
                 '#cm': fileURLToPath(new URL('./src/cm', import.meta.url)),
                 '#pm': fileURLToPath(new URL('./src/pm', import.meta.url)),
                 src: fileURLToPath(new URL('./src', import.meta.url)),
@@ -28,6 +28,7 @@ export default mergeConfig(
             },
         },
         test: {
+            include: ['src/**/*.test.{ts,tsx}', 'tests/integration/**/*.test.{ts,tsx}'],
             environment: 'jsdom',
             setupFiles: ['./tests/setup.ts'],
         },
