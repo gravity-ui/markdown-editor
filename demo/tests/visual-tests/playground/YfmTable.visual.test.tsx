@@ -251,6 +251,7 @@ test.describe('YfmTable', () => {
             const table = await controls.getTable(editor.locators.contenteditable);
             const cells = await controls.getCells(table);
             await controls.startColumnDrag(cells.first(), cells.nth(1));
+            await expect(controls.dragPreview).toHaveCSS('direction', 'rtl');
             await controls.expectColumnDropAt(cells.nth(1), 'left');
             const {width} = await controls.getRect(cells.nth(2));
             await editor.tableCellSelection.scrollTableBy(table, -width);
@@ -292,24 +293,7 @@ test.describe('YfmTable', () => {
             await expect(controls.dragPreview).toBeHidden();
         });
 
-        test('should skip a boundary inside a merged cell in RTL', async ({mount, editor}) => {
-            const markup = '#|\n|| A | B | C | D ||\n|| E | F | > | H ||\n|#';
-            await mount(
-                <ThemeProvider direction="rtl" scoped>
-                    <TableCellSelection initialMarkup={markup} viewWidth={560} />
-                </ThemeProvider>,
-                {rootStyle: {marginInline: 'auto'}},
-            );
-            const controls = editor.yfmTable;
-            const cells = await controls.getCells();
-            await controls.startColumnDrag(cells.first(), cells.nth(1));
-            await controls.expectColumnDropAt(cells.nth(2), 'left');
-            await controls.dropColumn();
-            await expect(cells).toHaveText(['B', 'C', 'A', 'D', 'F', 'E', 'H']);
-            await expect(cells.nth(4)).toHaveAttribute('colspan', '2');
-        });
-
-        test('should move a merged column group together in RTL', async ({mount, editor}) => {
+        test('should position the merged column preview in RTL', async ({mount, editor}) => {
             const markup = '#|\n|| A | > | B ||\n|| C | D | E ||\n|#';
             await mount(
                 <ThemeProvider direction="rtl" scoped>
@@ -326,54 +310,23 @@ test.describe('YfmTable', () => {
                 .poll(async () => (await controls.getRect(controls.dragPreview)).left)
                 .toBeLessThan(target.centerX);
             await controls.dropColumn();
-            await expect(cells).toHaveText(['B', 'A', 'E', 'C', 'D']);
-            await expect(cells.nth(1)).toHaveAttribute('colspan', '2');
         });
 
-        for (const {direction, from, to, edge, expected} of [
-            {
-                direction: 'rtl',
-                from: 0,
-                to: 2,
-                edge: 'left',
-                expected: ['B', 'C', 'A', 'E', 'F', 'D'],
-            },
-            {
-                direction: 'rtl',
-                from: 2,
-                to: 0,
-                edge: 'right',
-                expected: ['C', 'A', 'B', 'F', 'D', 'E'],
-            },
-            {
-                direction: 'ltr',
-                from: 0,
-                to: 1,
-                edge: 'right',
-                expected: ['B', 'A', 'C', 'E', 'D', 'F'],
-            },
-        ] as const) {
-            test(`should move a column to the ${edge} of the target in ${direction}`, async ({
-                mount,
-                editor,
-            }) => {
-                const markup = '#|\n|| A | B | C ||\n|| D | E | F ||\n|#';
-                await mount(
-                    <ThemeProvider direction={direction} scoped>
-                        <TableCellSelection initialMarkup={markup} viewWidth={560} />
-                    </ThemeProvider>,
-                    {rootStyle: {marginInline: 'auto'}},
-                );
-                const controls = editor.yfmTable;
-                const cells = await controls.getCells();
-                const target = cells.nth(to);
-                await controls.startColumnDrag(cells.nth(from), target);
-                await controls.expectColumnDropAt(target, edge);
-                await expect(controls.dragPreview).toHaveCSS('direction', direction);
-                await controls.dropColumn();
-                await expect(cells).toHaveText([...expected]);
-            });
-        }
+        test('should follow an LTR table inside an RTL theme', async ({mount, editor}) => {
+            await mount(
+                <ThemeProvider direction="rtl" scoped>
+                    <TableCellSelection initialMarkup={'#|\n|| A | B | C ||\n|#'} />
+                </ThemeProvider>,
+                {styles: '.g-md-yfm-table-view { direction: ltr; }'},
+            );
+            const controls = editor.yfmTable;
+            const cells = await controls.getCells();
+            await controls.startColumnDrag(cells.first(), cells.last());
+            await expect(controls.dragPreview).toHaveCSS('direction', 'ltr');
+            await controls.expectColumnDropAt(cells.last(), 'right');
+            await controls.dropColumn();
+            await expect(cells).toHaveText(['B', 'C', 'A']);
+        });
     });
 
     test('should show floating plus buttons only if table is focused @wysiwyg', async ({

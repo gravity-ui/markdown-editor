@@ -2,7 +2,7 @@ import {useMemo} from 'react';
 
 import type {ClientRectObject, VirtualElement} from '@floating-ui/react';
 import {CopyPlus as DuplicateIcon, LayoutHeader as HeaderRowIcon} from '@gravity-ui/icons';
-import {Flex, Icon, Switch, useDirection} from '@gravity-ui/uikit';
+import {Flex, Icon, Switch} from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {DropdownMenu, Menu} from '@gravity-ui/uikit/legacy';
 
@@ -56,7 +56,6 @@ export const FloatingMenuControl: React.FC<FloatingMenuControlProps> =
         getAlignment,
         onAlignmentChange,
     }) {
-        const direction = useDirection();
         const dropdownContent = (
             <Menu qa={`g-md-yfm-table-${type}-menu`}>
                 <Menu.Group>
@@ -129,8 +128,7 @@ export const FloatingMenuControl: React.FC<FloatingMenuControlProps> =
                         ? {
                               onMouseLeave: dndHandler.control_handleMouseLeave,
                               onMouseDown: dndHandler.control_handleMouseDown,
-                              onMouseMove: (event) =>
-                                  dndHandler.control_handleMouseMove(event, direction),
+                              onMouseMove: dndHandler.control_handleMouseMove,
                               onMouseUp: dndHandler.control_handleMouseUp,
                           }
                         : undefined

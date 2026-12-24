@@ -1,5 +1,3 @@
-import type {Direction} from '@gravity-ui/uikit';
-
 import {type Node, Slice} from '#pm/model';
 import {TextSelection} from '#pm/state';
 import {findParentNodeClosestToPos} from '#pm/utils';
@@ -39,10 +37,7 @@ type PageCoords = Pick<MouseEvent, 'pageX' | 'pageY'>;
 export type DnDControlHandler = {
     canDrag(): boolean;
     control_handleMouseDown: React.MouseEventHandler<HTMLButtonElement>;
-    control_handleMouseMove: (
-        event: React.MouseEvent<HTMLButtonElement>,
-        direction?: Direction,
-    ) => void;
+    control_handleMouseMove: React.MouseEventHandler<HTMLButtonElement>;
     control_handleMouseUp: React.MouseEventHandler<HTMLButtonElement>;
     control_handleMouseLeave: React.MouseEventHandler<HTMLButtonElement>;
 };
@@ -136,14 +131,11 @@ abstract class YfmTableDnDAbstractHandler<Cursor extends DropCursor>
         this.__dragMouseDown = false;
     };
 
-    control_handleMouseMove: DnDControlHandler['control_handleMouseMove'] = (
-        event,
-        direction = 'ltr',
-    ) => {
+    control_handleMouseMove: React.MouseEventHandler<HTMLButtonElement> = (event) => {
         if (!this._dragMouseDown || !isDragThresholdPassed(this._dragMouseDown, event)) return;
 
         if (this._editorView.dragging || this._dragging) return;
-        this._startDragging(event, direction);
+        this._startDragging(event);
     };
 
     protected get _cellNode(): Node {
@@ -166,7 +158,7 @@ abstract class YfmTableDnDAbstractHandler<Cursor extends DropCursor>
         return this.__dragMouseDown;
     }
 
-    protected abstract _startDragging(event: React.MouseEvent, direction: Direction): void;
+    protected abstract _startDragging(event: React.MouseEvent): void;
 
     protected _getTableDescAndCellInfo() {
         const tcellPos = this._cellGetPos();
@@ -448,7 +440,7 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler<TableColumnDro
         return columnRange.safeLeftBoundary && columnRange.safeRightBoundary;
     }
 
-    protected _startDragging(event: React.MouseEvent, direction: Direction) {
+    protected _startDragging(event: React.MouseEvent) {
         const info = this._getTableDescAndCellInfo();
         if (!info) return;
 
@@ -459,6 +451,7 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler<TableColumnDro
 
         const {node: tableElem} = this._editorView.domAtPos(tableDesc.pos + 1);
         if (!(tableElem instanceof HTMLElement)) return;
+        const rtl = getComputedStyle(tableElem).direction === 'rtl';
 
         this._dragging = true;
         this._logger.event({event: 'column-drag-start'});
@@ -478,7 +471,7 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler<TableColumnDro
 
         const ghost = new YfmTableDnDGhost(this._editorView, {
             type: 'column',
-            direction,
+            direction: rtl ? 'rtl' : 'ltr',
             initial: event,
             rangeIdx: draggedRangeIdx,
             tableDesc,
@@ -487,7 +480,7 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler<TableColumnDro
         const autoScroller = new DnDAutoScroller(tableElem, 'horizontal');
 
         const getDropTarget = (move: MouseEvent) =>
-            this._getDropTarget(move.clientX, draggedRangeIdx, tableDesc, direction);
+            this._getDropTarget(move.clientX, draggedRangeIdx, tableDesc, rtl);
         const updateCursor = throttleMouseMove(
             (move) => {
                 const target = getDropTarget(move);
@@ -529,7 +522,7 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler<TableColumnDro
         clientX: number,
         rangeIdx: number,
         initialTableDesc: TableDescBinded,
-        direction: Direction,
+        rtl: boolean,
     ) {
         const info = this._getTableDescAndCellInfo();
         if (!info || info.tableDesc.base !== initialTableDesc.base) {
@@ -539,7 +532,6 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler<TableColumnDro
 
         const {tableDesc} = info;
         const ranges = tableDesc.base.getColumnRanges();
-        const rtl = direction === 'rtl';
         const isBefore = (a: number, b: number) => (rtl ? a > b : a < b);
         const getBox = (index: number) => {
             const cell = tableDesc.getPosForCell(0, ranges[index].startIdx);
