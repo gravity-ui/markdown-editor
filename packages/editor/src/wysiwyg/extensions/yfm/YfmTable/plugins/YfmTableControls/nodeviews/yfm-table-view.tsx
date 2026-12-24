@@ -48,7 +48,7 @@ export const yfmTableView =
         new YfmTableNewView(node, view, getPos, decorations, opts);
 
 class YfmTableNewView implements NodeView {
-    dom: HTMLElement;
+    dom: HTMLTableElement;
     contentDOM: HTMLElement;
 
     private _node: Node;
@@ -138,7 +138,6 @@ class YfmTableNewView implements NodeView {
             const tableDesc = this._getTableDesc();
             if (!tableDesc) return null;
 
-            const tableElem = this._view.domAtPos(tableDesc.pos + 1).node as Element;
             const children: React.ReactNode[] = [];
 
             for (let rowIdx = 0; rowIdx < tableDesc.rows; rowIdx++) {
@@ -154,7 +153,7 @@ class YfmTableNewView implements NodeView {
                             type="row"
                             index={rowIdx}
                             cellElem={cellElem}
-                            tableElem={tableElem}
+                            tableElem={this.dom}
                             onClick={this._onRowPlusClick}
                         />,
                     );
@@ -174,7 +173,7 @@ class YfmTableNewView implements NodeView {
                             type="column"
                             index={colIdx}
                             cellElem={cellElem}
-                            tableElem={tableElem}
+                            tableElem={this.dom}
                             onClick={this._onColumnPlusClick}
                         />,
                     );

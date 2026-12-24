@@ -43,6 +43,7 @@ const SUBMENU_OPEN = 'yfm-table-submenu-open';
 const insertIcons = {
     row: {before: AddRowBeforeIcon, after: AddRowAfterIcon},
     column: {before: AddColumnBeforeIcon, after: AddColumnAfterIcon},
+    columnRtl: {before: AddColumnAfterIcon, after: AddColumnBeforeIcon},
 } as const;
 
 export function SubmenuItem({qa, text, iconStart, popupRole = 'menu', children}: SubmenuItemProps) {
@@ -148,10 +149,12 @@ export function SubmenuItem({qa, text, iconStart, popupRole = 'menu', children}:
 }
 
 export function InsertMenuItem({type, position, onClick}: InsertMenuItemProps) {
+    const direction = useDirection();
+    const icons = insertIcons[type === 'column' && direction === 'rtl' ? 'columnRtl' : type];
     return (
         <DropdownMenu.Item
             qa={`g-md-yfm-table-action-add-${type}-${position}`}
-            iconStart={<Icon data={insertIcons[type][position]} />}
+            iconStart={<Icon data={icons[position]} />}
             text={i18n(`${type}.add.${position}`)}
             action={() => onClick(position)}
         />
