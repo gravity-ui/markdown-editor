@@ -24,7 +24,15 @@ import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import {NodeSelection} from '@gravity-ui/markdown-editor/pm/state';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {removeNode} from '@gravity-ui/markdown-editor/wysiwyg/utils';
-import {Button, Divider, Icon, Popup, SegmentedRadioGroup} from '@gravity-ui/uikit';
+import {
+    Button,
+    ClipboardButton,
+    Divider,
+    Icon,
+    Popup,
+    SegmentedRadioGroup,
+    useMobile,
+} from '@gravity-ui/uikit';
 import chunk from 'es-toolkit/compat/chunk';
 import isEqual from 'es-toolkit/compat/isEqual';
 
@@ -221,6 +229,7 @@ const CodeEditMode: React.FC<{
             autoSave,
         });
 
+    const mobile = useMobile();
     const saveAndClose = hasUnsavedChanges ? handleManualSave : onCancel;
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const [anchor, setAnchor] = useElementState<HTMLDivElement>();
@@ -320,6 +329,7 @@ const CodeEditMode: React.FC<{
                         enabled={!large}
                         onClick={toggleNumbers}
                     />
+                    <ClipboardButton text={value} hasTooltip={!mobile} />
                     <Divider orientation="vertical" className={b('code-divider')} />
                     {!isAutoSaveEnabled && (
                         <ToolbarButtonView
@@ -374,6 +384,7 @@ export const YfmHtmlBlockView: React.FC<{
             tr: view.state.tr,
             dispatch: view.dispatch,
         });
+        view.focus();
     };
 
     if (editing) {

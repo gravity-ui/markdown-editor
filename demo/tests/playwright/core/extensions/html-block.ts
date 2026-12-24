@@ -14,6 +14,7 @@ class HtmlBlock {
     readonly toolbar;
     readonly wrapping;
     readonly lineNumbers;
+    readonly copy;
     readonly save;
     readonly cancel;
     readonly close;
@@ -37,6 +38,7 @@ class HtmlBlock {
         this.dialog = this.block.getByRole('dialog', {name: /Edit element/});
         const actions = this.toolbar.or(this.dialog);
         this.save = actions.getByRole('button', {name: 'Save', exact: true});
+        this.copy = this.toolbar.getByRole('button', {name: 'Copy'});
         this.close = this.toolbar.getByRole('button', {name: 'Close'});
         this.cancel = actions.getByRole('button', {name: 'Cancel'});
         this.remove = this.block.getByRole('button', {name: 'Remove'});
