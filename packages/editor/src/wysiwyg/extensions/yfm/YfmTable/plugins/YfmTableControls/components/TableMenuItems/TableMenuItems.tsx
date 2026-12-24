@@ -1,6 +1,6 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 
-import {useFloatingTree} from '@floating-ui/react';
+import {safePolygon, useFloatingRootContext, useFloatingTree, useHover} from '@floating-ui/react';
 import {
     ArrowShapeRightFromLine as AddColumnAfterIcon,
     ArrowShapeLeftFromLine as AddColumnBeforeIcon,
@@ -39,106 +39,108 @@ type RemoveMenuItemProps = {
     onClick: () => void;
 };
 
-const CLOSE_DELAY = 120;
 const SUBMENU_OPEN = 'yfm-table-submenu-open';
 const insertIcons = {
     row: {before: AddRowBeforeIcon, after: AddRowAfterIcon},
     column: {before: AddColumnBeforeIcon, after: AddColumnAfterIcon},
 } as const;
 
-// TODO: Check diagonal mouse movement when migrating to UIKit Menu.
 export function SubmenuItem({qa, text, iconStart, popupRole = 'menu', children}: SubmenuItemProps) {
-    const rtl = useDirection() === 'rtl';
+    const direction = useDirection();
+    const rtl = direction === 'rtl';
     const tree = useFloatingTree();
-    const [popup, setPopup] = useState<{anchor: HTMLElement; keyboard: boolean}>();
-    const contentRef = useRef<HTMLDivElement>(null);
-    const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-    const close = useCallback(() => {
-        clearTimeout(closeTimer.current);
-        setPopup(undefined);
+    const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+    const [floating, setFloating] = useState<HTMLDivElement | null>(null);
+    const [openedBy, setOpenedBy] = useState<'keyboard' | 'pointer'>();
+    const keyboard = openedBy === 'keyboard';
+    const setItemRef = useCallback((item: HTMLElement | null) => {
+        setAnchor(item?.querySelector<HTMLElement>('[role="menuitem"]') ?? null);
     }, []);
+    const context = useFloatingRootContext({
+        open: Boolean(openedBy),
+        elements: {reference: anchor, floating},
+        onOpenChange(isOpen, event, reason) {
+            // A delayed mouse event can arrive after Enter.
+            if (keyboard && (reason === 'hover' || reason === 'safe-polygon')) return;
+            if (!isOpen) {
+                setOpenedBy(undefined);
+                return;
+            }
+            setOpenedBy(event?.type === 'keydown' ? 'keyboard' : 'pointer');
+            if (anchor) tree?.events.emit(SUBMENU_OPEN, anchor);
+        },
+    });
+    const {open, onOpenChange} = context;
+    const hover = useHover(context, {
+        enabled: !keyboard,
+        restMs: 100,
+        delay: {close: 120},
+        handleClose: safePolygon(),
+    });
 
     useEffect(() => {
-        if (!popup) return undefined;
-        // A submenu opened by keyboard may never get a mouseleave event.
-        const onSiblingOpen = (anchor: HTMLElement) => {
-            if (popup.keyboard) anchor.focus({preventScroll: true});
-            close();
-        };
-        tree?.events.on(SUBMENU_OPEN, onSiblingOpen);
-        return () => {
-            clearTimeout(closeTimer.current);
-            tree?.events.off(SUBMENU_OPEN, onSiblingOpen);
-        };
-    }, [tree, popup, close]);
+        if (!tree) return undefined;
+        function onSiblingOpen(trigger: HTMLElement) {
+            if (trigger === anchor) return;
+            // Also cancel a pending hover before it takes focus.
+            onOpenChange(false);
+            if (keyboard) trigger.focus({preventScroll: true});
+        }
+        tree.events.on(SUBMENU_OPEN, onSiblingOpen);
+        return () => tree.events.off(SUBMENU_OPEN, onSiblingOpen);
+    }, [tree, anchor, keyboard, onOpenChange]);
 
-    function open(event: React.SyntheticEvent<HTMLElement>) {
-        cancelClose();
-        if (!popup) tree?.events.emit(SUBMENU_OPEN, event.currentTarget);
-        if (popup && event.type === 'mouseenter') return;
-        if (popup?.keyboard && event.type === 'keydown') {
-            contentRef.current
+    function onTriggerClick(event: React.SyntheticEvent<HTMLElement>) {
+        const keyDown = event.type === 'keydown';
+        // Passing a click event prevents useHover from closing the submenu on mouse leave.
+        onOpenChange(true, keyDown ? event.nativeEvent : undefined);
+        if (keyboard && keyDown) {
+            floating
                 ?.querySelector<HTMLElement>('button:enabled, [role="menuitemradio"]')
                 ?.focus({preventScroll: true});
-            return;
         }
-        setPopup({anchor: event.currentTarget, keyboard: event.type === 'keydown'});
-    }
-
-    function cancelClose() {
-        clearTimeout(closeTimer.current);
-    }
-
-    function scheduleClose() {
-        if (popup?.keyboard) return;
-        cancelClose();
-        closeTimer.current = setTimeout(close, CLOSE_DELAY);
     }
 
     function onTriggerKeyDown(event: React.KeyboardEvent<HTMLElement>) {
-        if (!popup) return;
+        if (!open) return;
         if (event.key === 'Escape') {
             event.preventDefault();
             event.stopPropagation();
-            close();
+            onOpenChange(false);
         } else if (event.key === 'Tab' && event.shiftKey) {
-            close();
+            onOpenChange(false);
         }
     }
 
     return (
         <>
             <Menu.Item
+                ref={setItemRef}
                 qa={qa}
                 iconStart={iconStart}
                 iconEnd={<Icon data={rtl ? ChevronLeft : ChevronRight} />}
-                onClick={open}
+                onClick={onTriggerClick}
                 extraProps={{
                     'aria-haspopup': popupRole,
-                    'aria-expanded': Boolean(popup),
+                    'aria-expanded': open,
                     onKeyDownCapture: onTriggerKeyDown,
-                    onMouseEnter: open,
-                    onMouseLeave: scheduleClose,
+                    ...hover.reference,
                 }}
             >
                 {text}
             </Menu.Item>
-            {popup && (
+            {open && (
                 <Popup
                     open
-                    anchorElement={popup.anchor}
+                    floatingContext={context}
+                    floatingRef={setFloating}
                     placement={rtl ? 'left-start' : 'right-start'}
                     zIndex={1011}
                     role={popupRole === 'dialog' ? 'dialog' : undefined}
                     aria-label={popupRole === 'dialog' ? text : undefined}
-                    initialFocus={popup.keyboard ? 0 : -1}
-                    onOpenChange={(isOpen) => {
-                        if (!isOpen) close();
-                    }}
+                    initialFocus={keyboard ? 0 : -1}
                 >
-                    <div ref={contentRef} onMouseEnter={cancelClose} onMouseLeave={scheduleClose}>
-                        {children}
-                    </div>
+                    {children}
                 </Popup>
             )}
         </>
