@@ -233,7 +233,9 @@ const CodeLines = memo(function CodeLines({lines, firstNumber, wrap}: CodeLinesP
 function renderLine(content: string, label?: string | number) {
     return (
         <Fragment key={label}>
-            {label !== undefined && <div className={b('line-number')}>{label}</div>}
+            {label !== undefined && (
+                <div className={b('line-number', ['yfm-line-number'])}>{label}</div>
+            )}
             <div className={b('line')}>{content + '\n'}</div>
         </Fragment>
     );
@@ -256,7 +258,7 @@ const CodeEditMode: React.FC<{
 
     const saveAndClose = hasUnsavedChanges ? handleManualSave : onCancel;
     const inputRef = useRef<HTMLTextAreaElement>(null);
-    const [anchor, setAnchor] = useElementState<HTMLDivElement>();
+    const [anchor, setAnchor] = useElementState<HTMLElement>();
     const [toolbarOpen, openToolbar, closeToolbar] = useBooleanState(false);
     const [wrap, , , toggleWrap] = useBooleanState(false);
     const [showNumbers, , , toggleNumbers] = useBooleanState(true);
@@ -278,41 +280,48 @@ const CodeEditMode: React.FC<{
     }, [wrap, showNumbers]);
 
     return (
-        <div className={b('body', {editing: true})}>
-            <div ref={setAnchor} className={b('code', {wrap}, [STOP_EVENT_CLASSNAME])}>
-                <div
-                    className={b('lines')}
-                    aria-hidden="true"
-                    onMouseDown={(event) => event.preventDefault()}
-                >
-                    {renderLine('::: html', numbered ? 1 : undefined)}
-                    <div ref={virtualize ? setGroups : undefined} className={b('source-lines')}>
-                        {chunk(lines, LINES_PER_GROUP).map((group, i) => (
-                            <CodeLines
-                                key={i}
-                                lines={group}
-                                firstNumber={getFirstNumber(i)}
-                                wrap={wrap}
-                            />
-                        ))}
+        <>
+            <pre>
+                <code ref={setAnchor} className={b('code', [STOP_EVENT_CLASSNAME])}>
+                    <div className={b('source', {wrap})}>
+                        <div
+                            className={b('lines')}
+                            aria-hidden="true"
+                            onMouseDown={(event) => event.preventDefault()}
+                        >
+                            {renderLine('::: html', numbered ? 1 : undefined)}
+                            <div
+                                ref={virtualize ? setGroups : undefined}
+                                className={b('source-lines')}
+                            >
+                                {chunk(lines, LINES_PER_GROUP).map((group, i) => (
+                                    <CodeLines
+                                        key={i}
+                                        lines={group}
+                                        firstNumber={getFirstNumber(i)}
+                                        wrap={wrap}
+                                    />
+                                ))}
+                            </div>
+                            {renderLine(':::', numbered ? lines.length + 2 : undefined)}
+                        </div>
+                        <textarea
+                            ref={inputRef}
+                            onFocus={openToolbar}
+                            onClick={openToolbar}
+                            className={b('code-input')}
+                            aria-label="HTML"
+                            value={value}
+                            wrap={wrap ? 'soft' : 'off'}
+                            spellCheck={false}
+                            autoCapitalize="off"
+                            autoCorrect="off"
+                            autoComplete="off"
+                            onChange={(event) => handleChange(event.target.value)}
+                        />
                     </div>
-                    {renderLine(':::', numbered ? lines.length + 2 : undefined)}
-                </div>
-                <textarea
-                    ref={inputRef}
-                    onFocus={openToolbar}
-                    onClick={openToolbar}
-                    className={b('code-input')}
-                    aria-label="HTML"
-                    value={value}
-                    wrap={wrap ? 'soft' : 'off'}
-                    spellCheck={false}
-                    autoCapitalize="off"
-                    autoCorrect="off"
-                    autoComplete="off"
-                    onChange={(event) => handleChange(event.target.value)}
-                />
-            </div>
+                </code>
+            </pre>
 
             <Popup
                 open={toolbarOpen}
@@ -359,7 +368,7 @@ const CodeEditMode: React.FC<{
                     />
                 </div>
             </Popup>
-        </div>
+        </>
     );
 };
 
@@ -466,7 +475,7 @@ export const YfmHtmlBlockView: React.FC<{
     );
 };
 
-function useFirstVisibleGroup(scroller: HTMLDivElement | null, groups: HTMLDivElement | null) {
+function useFirstVisibleGroup(scroller: HTMLElement | null, groups: HTMLDivElement | null) {
     const subscribe = useCallback(
         (update: () => void) => {
             if (!scroller || !groups) return () => {};

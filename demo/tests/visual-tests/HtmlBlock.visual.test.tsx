@@ -6,7 +6,6 @@ import {YFMStories} from './YfmExtensions.helpers';
 test('should number HTML lines without saving the block markers @wysiwyg', async ({
     mount,
     htmlBlock,
-    editor,
     expectScreenshot,
 }) => {
     await mount(<YFMStories.YfmHtmlBlock width={660} initial={'::: html\n<p>Initial</p>\n:::'} />);
@@ -22,7 +21,7 @@ test('should number HTML lines without saving the block markers @wysiwyg', async
     );
     await expect(htmlBlock.numbers).toHaveText(['1', '2\n3', '4']);
     await expect(htmlBlock.toolbar).toBeVisible();
-    await expectScreenshot({component: editor.locators.component});
+    await expectScreenshot();
     await htmlBlock.save.click();
     await expect(htmlBlock.toolbar).toBeHidden();
     await expect(htmlBlock.preview.locator('body')).toHaveText('First Second');
