@@ -2,7 +2,8 @@ import {history, redo, undo} from 'prosemirror-history';
 import {assert, expect, it, vi} from 'vitest';
 
 import {applyCommand} from '../../../../../../../../tests/utils';
-import {createTableState} from '../../../../../../../../tests/yfm-table-controls';
+import {createTableState, getTableDesc} from '../../../../../../../../tests/yfm-table-controls';
+import {getSelectedCellsForColumns, getSelectedCellsForRows} from '../utils';
 
 import {getCellAlignment, setCellAlignment} from './set-cell-alignment';
 
@@ -60,27 +61,33 @@ it('should compare each axis separately using start and top for missing values',
     const state = createTableState(
         '#|\n|| A |::{halign="start" valign="bottom"} B ||\n||::{halign="end" valign="top"} C | D ||\n|#',
     );
-    expect(getCellAlignment(state, {tablePos: 0, rows: [0]})).toEqual({halign: 'start'});
-    expect(getCellAlignment(state, {tablePos: 0, cols: [0]})).toEqual({valign: 'top'});
+    const table = getTableDesc(state.doc.child(0)).bind(0);
+    const row = getSelectedCellsForRows(table, table.base.getRowRangeByRowIdx(0));
+    const column = getSelectedCellsForColumns(table, table.base.getColumnRangeByColumnIdx(0));
+    expect(getCellAlignment(row)).toEqual({halign: 'start'});
+    expect(getCellAlignment(column)).toEqual({valign: 'top'});
 });
 
 it('should use middle only for header cells without explicit vertical alignment', () => {
     const state = createTableState(
         '#|\n|:{header-rows="1"}\n|| A |::{valign="top"} B ||\n|| C | D ||\n|#',
     );
-    const header = {tablePos: 0, cells: [{row: 0, col: 0}]};
-    const column = {tablePos: 0, cols: [0]};
+    const table = getTableDesc(state.doc.child(0)).bind(0);
+    const header = getSelectedCellsForRows(table, table.base.getRowRangeByRowIdx(0));
+    const column = getSelectedCellsForColumns(table, table.base.getColumnRangeByColumnIdx(0));
 
-    expect(getCellAlignment(state, header, true).valign).toBe('center');
-    expect(getCellAlignment(state, {tablePos: 0, rows: [0]}, true)).toEqual({halign: 'start'});
-    expect(getCellAlignment(state, column, true)).toEqual({halign: 'start'});
-    expect(getCellAlignment(state, column, false).valign).toBe('top');
+    expect(getCellAlignment([header[0]], true).valign).toBe('center');
+    expect(getCellAlignment(header, true)).toEqual({halign: 'start'});
+    expect(getCellAlignment(column, true)).toEqual({halign: 'start'});
+    expect(getCellAlignment(column, false).valign).toBe('top');
 });
 
 it('should find common alignment across merged columns', () => {
     const state = createTableState('#|\n||::{halign="end"} A | > ||\n|| B | C ||\n|#');
+    const table = getTableDesc(state.doc.child(0)).bind(0);
+    const columns = getSelectedCellsForColumns(table, table.base.getColumnRangeByColumnIdx(0));
 
-    expect(getCellAlignment(state, {tablePos: 0, cols: [0, 1]})).toEqual({valign: 'top'});
+    expect(getCellAlignment(columns)).toEqual({valign: 'top'});
 });
 
 it('should write an explicit default to a merged cell and skip a repeated choice', () => {
@@ -100,10 +107,11 @@ it('should prefer explicit values over legacy axes in a mixed selection', () => 
     const state = base.apply(
         base.tr.setNodeAttribute(firstCellPos, 'data-cell-align', 'cell-align-bottom-left'),
     );
-    const first = {row: 0, col: 0};
-    expect(getCellAlignment(state, {tablePos: 0, cells: [first]})).toEqual({
+    const table = getTableDesc(state.doc.child(0)).bind(0);
+    const row = getSelectedCellsForRows(table, table.base.getRowRangeByRowIdx(0));
+    expect(getCellAlignment([row[0]])).toEqual({
         halign: 'end',
         valign: 'bottom',
     });
-    expect(getCellAlignment(state, {tablePos: 0, rows: [0]})).toEqual({});
+    expect(getCellAlignment(row)).toEqual({});
 });
