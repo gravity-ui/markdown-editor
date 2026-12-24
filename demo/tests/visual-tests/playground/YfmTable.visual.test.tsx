@@ -1031,7 +1031,12 @@ test.describe('YfmTable', () => {
 
     test.describe('disabled cell alignment @wysiwyg', () => {
         test.beforeEach(async ({mount}) => {
-            const initial = '#|\n||::{halign="end" valign="bottom"} A | B ||\n|| C | D ||\n|#';
+            const initial = dd`
+            #|
+            ||::{halign="end" valign="bottom"} A |::{valign="top"} B ||
+            ||::{halign="center"} C | D ||
+            |#
+            `;
             await mount(
                 <Playground
                     initial={initial}
@@ -1039,6 +1044,22 @@ test.describe('YfmTable', () => {
                     wysiwygConfig={{extensionOptions: {yfmTable: {cellAlignment: false}}}}
                 />,
             );
+        });
+
+        test('should inherit alignment with the floating plus buttons', async ({editor}) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            const cells = await controls.getCells(table);
+            await controls.focusFirstCell(table);
+
+            await controls.clickPlusRow(table);
+            await expect(cells.nth(4)).toHaveAttribute('data-halign', 'center');
+            await expect(cells.nth(4)).not.toHaveAttribute('data-valign');
+
+            await controls.clickPlusColumn(table);
+            await expect(cells).toHaveCount(9);
+            await expect(cells.nth(2)).toHaveAttribute('data-valign', 'top');
+            await expect(cells.nth(2)).not.toHaveAttribute('data-halign');
         });
 
         test('should hide alignment actions in row and column menus', async ({editor}) => {
@@ -1539,11 +1560,11 @@ test.describe('YfmTable', () => {
             await expectScreenshot();
         });
 
-        test('should inherit bg when adding row after', async ({wait, mount, editor}) => {
+        test('should inherit bg and alignment when adding row after', async ({mount, editor}) => {
             const initial = dd`
             #|
-            ||::{bg="yellow"} one  |::{bg="blue"} two ||
-            ||::{bg="green"} three | four             ||
+            ||::{bg="yellow" halign="end"} one |::{bg="blue" valign="bottom"} two ||
+            ||::{bg="green"} three | four ||
             |#
             `;
 
@@ -1553,18 +1574,15 @@ test.describe('YfmTable', () => {
                 await editor.yfmTable.getTable(editor.locators.contenteditable)
             ).first();
             const cellsLocator = await editor.yfmTable.getCells(tableLocator);
-            const firstCell = cellsLocator.first();
-            const rowButton = (await editor.yfmTable.getRowButtons(tableLocator)).first();
 
-            await editor.yfmTable.focusFirstCell(tableLocator);
-            await firstCell.hover(); // first row
-            await wait.timeout(200);
-            await rowButton.click();
+            await editor.yfmTable.openFirstMenu('row', tableLocator);
             await editor.yfmTable.doCellAction('row', 'add-row-after');
 
             await expect(cellsLocator).toHaveCount(6);
             await expect(cellsLocator.nth(2)).toHaveAttribute('data-bg', 'yellow');
             await expect(cellsLocator.nth(3)).toHaveAttribute('data-bg', 'blue');
+            await expect(cellsLocator.nth(2)).toHaveAttribute('data-halign', 'end');
+            await expect(cellsLocator.nth(3)).toHaveAttribute('data-valign', 'bottom');
             await expect(cellsLocator.nth(4)).toHaveAttribute('data-bg', 'green');
             await expect(cellsLocator.nth(5)).not.toHaveAttribute('data-bg');
         });
@@ -1632,11 +1650,15 @@ test.describe('YfmTable', () => {
             await expect(cellsLocator.nth(5)).not.toHaveAttribute('data-bg');
         });
 
-        test('should inherit bg when adding column before', async ({wait, mount, editor}) => {
+        test('should inherit bg and alignment when adding column before', async ({
+            wait,
+            mount,
+            editor,
+        }) => {
             const initial = dd`
             #|
-            ||::{bg="yellow"} one  |::{bg="blue"} two ||
-            ||::{bg="green"} three | four             ||
+            ||::{bg="yellow"} one |::{bg="blue" valign="center"} two ||
+            ||::{bg="green"} three |::{halign="start"} four ||
             |#
             `;
 
@@ -1655,6 +1677,8 @@ test.describe('YfmTable', () => {
             await editor.yfmTable.doCellAction('column', 'add-column-before');
 
             await expect(cellsLocator).toHaveCount(6);
+            await expect(cellsLocator.nth(1)).toHaveAttribute('data-valign', 'center');
+            await expect(cellsLocator.nth(4)).toHaveAttribute('data-halign', 'start');
             await expect(cellsLocator.nth(0)).toHaveAttribute('data-bg', 'yellow');
             await expect(cellsLocator.nth(1)).toHaveAttribute('data-bg', 'blue');
             await expect(cellsLocator.nth(2)).toHaveAttribute('data-bg', 'blue');

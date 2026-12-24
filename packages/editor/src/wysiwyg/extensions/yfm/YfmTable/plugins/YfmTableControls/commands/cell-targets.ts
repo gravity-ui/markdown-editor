@@ -3,6 +3,8 @@ import type {EditorState} from 'prosemirror-state';
 
 import {TableDesc} from 'src/wysiwyg/utils/table/table-desc';
 
+import {getCellOwner} from '../utils';
+
 export type CellTargets = {
     tablePos: number;
     rows?: number[];
@@ -40,11 +42,4 @@ export function getTargetCells(state: EditorState, params: CellTargets) {
         for (let row = 0; row < tableDesc.rows; row++) addCell(row, col);
     }
     return targets;
-}
-
-function getCellOwner(table: TableDesc, row: number, col: number): [number, number] | undefined {
-    if (!Number.isInteger(row) || !Number.isInteger(col)) return undefined;
-    const cell = table.rowsDesc[row]?.cells[col];
-    if (!cell) return undefined;
-    return cell.type === 'virtual' ? (cell.rowspan ?? cell.colspan) : [row, col];
 }

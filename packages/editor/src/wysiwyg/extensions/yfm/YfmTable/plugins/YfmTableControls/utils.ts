@@ -11,6 +11,7 @@ import type {
 } from 'src/wysiwyg/utils/table/table-desc';
 
 import {YfmTableAttr} from '../../YfmTableSpecs/const';
+import {getCellAlignmentAxes} from '../../YfmTableSpecs/utils';
 
 import type {SelectedCellPos} from './plugins/dnd-plugin';
 
@@ -109,21 +110,34 @@ function getSelectedCellPos(
     return cell;
 }
 
-export function getCellBg(tableDesc: TableDesc, rowIdx: number, colIdx: number): string | null {
-    const cell = tableDesc.rowsDesc[rowIdx]?.cells[colIdx];
-    if (!cell) return null;
+export function getInheritedCellAttrs(
+    table: TableDesc,
+    row: number | undefined,
+    col: number | undefined,
+) {
+    if (row === undefined || col === undefined) return undefined;
+    const owner = getCellOwner(table, row, col);
+    if (!owner) return undefined;
+    const cell = table.rowsDesc[owner[0]].cells[owner[1]];
+    if (cell.type !== 'real') return undefined;
 
-    if (cell.type === 'real') {
-        return cell.node.attrs[YfmTableAttr.CellBg] ?? null;
-    }
+    const {attrs} = cell.node;
+    const bg = attrs[YfmTableAttr.CellBg] || null;
+    const {halign, valign} = getCellAlignmentAxes(attrs);
+    return {
+        [YfmTableAttr.CellBg]: bg,
+        [YfmTableAttr.CellHAlign]: halign,
+        [YfmTableAttr.CellVAlign]: valign,
+    };
+}
 
-    const ref = cell.rowspan ?? cell.colspan;
-    if (!ref) return null;
-
-    const realCell = tableDesc.rowsDesc[ref[0]]?.cells[ref[1]];
-    if (realCell?.type === 'real') {
-        return realCell.node.attrs[YfmTableAttr.CellBg] ?? null;
-    }
-
-    return null;
+export function getCellOwner(
+    table: TableDesc,
+    row: number,
+    col: number,
+): [number, number] | undefined {
+    if (!Number.isInteger(row) || !Number.isInteger(col)) return undefined;
+    const cell = table.rowsDesc[row]?.cells[col];
+    if (!cell) return undefined;
+    return cell.type === 'virtual' ? (cell.rowspan ?? cell.colspan) : [row, col];
 }
