@@ -14,6 +14,7 @@ import {
     emojiItemView,
     fileItemView,
     filePopupItemView,
+    footnoteItemView,
     heading1ItemView,
     heading2ItemView,
     heading3ItemView,
@@ -373,6 +374,7 @@ const full: ToolbarsPreset = {
             view: emojiItemView,
             markup: emojiItemMarkup,
         },
+        [Action.footnote]: {view: footnoteItemView},
     },
     orders: {
         ...yfm.orders,

@@ -8,6 +8,7 @@ const names = [
     'emoji',
     'file',
     'filePopup',
+    'footnote',
     'gpt',
     'heading1',
     'heading2',

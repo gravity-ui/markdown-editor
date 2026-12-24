@@ -3,6 +3,7 @@ import {ToolbarDataType} from 'src/common/toolbar/types';
 import {icons} from 'src/common/toolbars/icons';
 import {HeadingPreview} from 'src/common/toolbars/previews/HeadingPreview';
 import {TextPreview} from 'src/common/toolbars/previews/TextPreview';
+import {i18n as footnoteI18n} from 'src/i18n/footnote';
 import {i18n} from 'src/i18n/menubar';
 
 import type {ToolbarItemView} from '../types';
@@ -141,6 +142,13 @@ export const fileItemView: ToolbarItemView = {
     type: ToolbarDataType.SingleButton,
     title: () => i18n('file'),
     icon: icons.file,
+};
+
+export const footnoteItemView: ToolbarItemView = {
+    type: ToolbarDataType.SingleButton,
+    title: () => footnoteI18n('title'),
+    icon: icons.note,
+    aliases: ['footnote', 'сноска'],
 };
 
 export const filePopupItemView: ToolbarItemView = {

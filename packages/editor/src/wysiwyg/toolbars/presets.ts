@@ -14,6 +14,7 @@ import {
     emojiItemView,
     fileItemView,
     filePopupItemView,
+    footnoteItemView,
     heading1ItemView,
     heading2ItemView,
     heading3ItemView,
@@ -54,6 +55,7 @@ import {
     cutItemWysiwyg,
     emojiItemWysiwyg,
     fileItemWysiwyg,
+    footnoteItemWysiwyg,
     heading1ItemWysiwyg,
     heading2ItemWysiwyg,
     heading3ItemWysiwyg,
@@ -437,6 +439,7 @@ const full: ToolbarsPreset = {
             view: emojiItemView,
             wysiwyg: emojiItemWysiwyg,
         },
+        [Action.footnote]: {view: footnoteItemView, wysiwyg: footnoteItemWysiwyg},
     },
     orders: {
         ...yfm.orders,
@@ -451,7 +454,7 @@ const full: ToolbarsPreset = {
                 Action.mark,
                 Action.codeInline,
             ],
-            [Action.colorify, Action.link],
+            [Action.colorify, Action.link, Action.footnote],
         ],
         [Toolbar.wysiwygSlash]: [
             [
@@ -476,6 +479,7 @@ const full: ToolbarsPreset = {
                 Action.image,
                 Action.horizontalRule,
                 Action.emoji,
+                Action.footnote,
                 Action.file,
                 Action.tabs,
             ],
