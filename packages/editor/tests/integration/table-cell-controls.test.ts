@@ -107,6 +107,18 @@ describe('table cell controls integration', () => {
         },
     );
 
+    it('should distinguish header and body defaults in a cell selection', () => {
+        const context = createEditor({
+            headerRows: true,
+            initialContent: '#|\n|:{header-rows="1"}\n|| A | B ||\n|| C | D ||\n|#',
+        });
+        selectCells(context.editor, 0, 1);
+        expect(control(context).getAlignment().valign).toBe('center');
+
+        selectCells(context.editor, 0, 2);
+        expect(control(context).getAlignment()).toEqual({halign: 'start'});
+    });
+
     it('should report opening the cell menu and running its actions', async () => {
         const context = createEditor();
         selectCells(context.editor, 0);
@@ -453,11 +465,13 @@ describe('table cell controls integration', () => {
 function createEditor({
     enabled = true,
     controls = true,
+    headerRows = false,
     extra,
     ...options
 }: Pick<WysiwygEditorOptions, 'initialContent' | 'onChange'> & {
     enabled?: boolean;
     controls?: boolean;
+    headerRows?: boolean;
     extra?: Extension;
 } = {}) {
     const storage = new ReactRenderStorage();
@@ -469,7 +483,7 @@ function createEditor({
                 .use(BaseSchemaSpecs, {})
                 .use(ReactRendererExtension, storage)
                 .use(History, {})
-                .use(YfmTable, {controls});
+                .use(YfmTable, {controls, headerRows});
             if (enabled) builder.use(TableCellSelectionExtension);
             extra?.(builder);
         },

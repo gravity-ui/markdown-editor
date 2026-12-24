@@ -43,16 +43,6 @@ export const CellBgPalette: React.FC<CellBgPaletteProps> = function YfmTableCell
                             aria-label={i18n(swatch.i18nKey)}
                             aria-pressed={isSelected}
                             onClick={() => handleClick(swatch.value)}
-                            // Parent Menu.Item listens for Enter/Space and re-opens its popup,
-                            // shadowing the button's native activation. Handle the keys here
-                            // and stop propagation so the swatch is actually selected.
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === ' ') {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    handleClick(swatch.value);
-                                }
-                            }}
                         >
                             <span
                                 className={b('swatch', {

@@ -16,6 +16,8 @@ type YfmTableActionKind =
     | 'add-row-before'
     | 'add-row-after'
     | 'header-toggle'
+    | 'cell-valign'
+    | 'cell-halign'
     | 'cell-bg-open';
 
 type MarkdownEditorToolbarsLocators = Record<
@@ -201,6 +203,7 @@ class YfmTable {
     readonly buttonPlusRowLocator;
     readonly buttonPlusColumnLocator;
     readonly cellBgPaletteLocator: Locator;
+    readonly alignmentMenus;
     private readonly tableLocator;
     private readonly expect: Expect;
 
@@ -233,8 +236,17 @@ class YfmTable {
             'remove-table': page.getByTestId('g-md-yfm-table-action-remove-table'),
             'header-toggle': page.getByTestId('g-md-yfm-table-row-header-toggle'),
             'cell-bg-open': page.getByTestId('g-md-yfm-table-action-cell-bg'),
+            'cell-valign': page.getByTestId('g-md-yfm-table-action-cell-valign'),
+            'cell-halign': page.getByTestId('g-md-yfm-table-action-cell-halign'),
         };
-        this.cellBgPaletteLocator = page.locator('.g-md-yfm-table-cell-bg-palette');
+        this.alignmentMenus = {
+            valign: page.getByTestId('g-md-yfm-table-valign-menu'),
+            halign: page.getByTestId('g-md-yfm-table-halign-menu'),
+        };
+        this.cellBgPaletteLocator = page.getByRole('dialog', {
+            name: 'Background color',
+            exact: true,
+        });
     }
 
     getMenuLocator(type: YfmTableCellMenuType) {
@@ -243,6 +255,30 @@ class YfmTable {
 
     getCellActionLocator(menuType: YfmTableCellMenuType, kind: YfmTableActionKind) {
         return this.cellMenus[menuType].locator(this.cellMenuActions[kind]);
+    }
+
+    getAlignmentItems(axis: 'halign' | 'valign', checked?: boolean) {
+        return this.alignmentMenus[axis].getByRole('menuitemradio', {checked});
+    }
+
+    async openAlignmentMenu(type: YfmTableCellMenuType, axis: 'halign' | 'valign') {
+        await this.getCellActionLocator(type, `cell-${axis}`).hover({scroll: 'none'});
+        await this.expect(this.alignmentMenus[axis]).toBeVisible();
+    }
+
+    async openAlignmentMenuWithKeyboard(type: YfmTableCellMenuType, axis: 'halign' | 'valign') {
+        const trigger = this.getCellActionLocator(type, `cell-${axis}`);
+        await trigger.press('Enter');
+        await this.expect(this.getAlignmentItems(axis).first()).toBeFocused();
+        return trigger;
+    }
+
+    async openFirstMenu(type: YfmTableCellMenuType, table: Locator) {
+        await this.focusFirstCell(table);
+        await (await this.getCells(table)).first().hover();
+        const button = type === 'row' ? this.rowButtonLocator : this.columnButtonLocator;
+        await button.first().click();
+        await this.expect(this.cellMenus[type]).toBeVisible();
     }
 
     async getTable(locator?: Locator) {
@@ -320,6 +356,17 @@ class YfmTable {
 
     getCellBgSwatchLocator(label: string) {
         return this.cellBgPaletteLocator.getByLabel(label, {exact: true});
+    }
+
+    getCellBgSwatches() {
+        return this.cellBgPaletteLocator.getByRole('button');
+    }
+
+    async openCellBgPaletteWithKeyboard(menuType: YfmTableCellMenuType) {
+        const trigger = this.getCellActionLocator(menuType, 'cell-bg-open');
+        await trigger.press('Enter');
+        await this.expect(this.getCellBgSwatchLocator('No color')).toBeFocused();
+        return trigger;
     }
 
     async openCellBgPalette(menuType: YfmTableCellMenuType) {
@@ -629,6 +676,7 @@ export class MarkdownEditorPage {
             return {
                 doc: state.doc.toJSON(),
                 selection: state.selection.toJSON(),
+                parentOffset: state.selection.$head.parentOffset,
                 selectedNode: state.doc.nodeAt(state.selection.from)?.toJSON(),
             };
         });

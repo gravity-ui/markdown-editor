@@ -1,3 +1,7 @@
+import {closeHistory} from 'prosemirror-history';
+import type {Transaction} from 'prosemirror-state';
+import type {EditorView} from 'prosemirror-view';
+
 import type {
     TableCellRealDesc,
     TableColumnRange,
@@ -13,6 +17,12 @@ import type {SelectedCellPos} from './plugins/dnd-plugin';
 export type RemoveRangeParams =
     | {rangeIdx: number; range?: never}
     | {range: {startIdx: number; endIdx: number}; rangeIdx?: never};
+
+export function dispatchCellAction(view: EditorView, tr: Transaction) {
+    if (!tr.docChanged) return;
+    view.dispatch(closeHistory(tr));
+    view.dispatch(closeHistory(view.state.tr));
+}
 
 export function resolveRemovalRange(
     table: TableDesc,

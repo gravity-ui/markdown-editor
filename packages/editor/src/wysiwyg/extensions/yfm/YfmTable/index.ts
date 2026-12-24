@@ -36,6 +36,12 @@ export type YfmTableOptions = YfmTableSpecsOptions & {
      */
     dnd?: boolean;
     /**
+     * Shows alignment actions in cell, row and column menus when controls are enabled.
+     * Existing cell alignment is preserved when the actions are hidden.
+     * @default true
+     */
+    cellAlignment?: boolean;
+    /**
      * Enables header rows functionality in table (toggle row as header, visual decoration).
      * The `controls` property must also be `true`.
      * @default false
@@ -70,6 +76,7 @@ export const YfmTable: ExtensionWithOptions<YfmTableOptions> = (builder, options
         builder.addPlugin((deps) =>
             yfmTableControlsPlugins({
                 dndEnabled: options.dnd !== false,
+                cellAlignmentEnabled: options.cellAlignment !== false,
                 headerRowsEnabled: options.headerRows === true,
                 cellSelectionEnabled: builder.context.get('tableCellSelection') === true,
             })(deps),
