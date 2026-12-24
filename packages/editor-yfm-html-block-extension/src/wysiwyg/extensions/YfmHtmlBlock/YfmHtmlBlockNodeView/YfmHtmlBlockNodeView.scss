@@ -7,12 +7,8 @@
         border-radius: var(--g-border-radius-m);
         outline: 1px solid var(--g-color-line-generic);
 
-        &_editing {
-            margin-bottom: 40px;
-
-            &:focus-within {
-                outline-color: var(--g-color-line-focus);
-            }
+        &_editing:focus-within {
+            outline-color: var(--g-color-line-focus);
         }
     }
 
@@ -62,44 +58,41 @@
     }
 
     &__code {
+        max-height: 20lh;
+
+        &::-webkit-scrollbar {
+            width: 6px;
+        }
+    }
+
+    &__block &__pre {
+        margin: 0;
+    }
+
+    &__block &__code {
+        border-radius: 0 0 var(--g-border-radius-m) var(--g-border-radius-m);
+    }
+
+    &__source {
         position: relative;
 
         display: grid;
-        overflow: auto;
         grid-template-columns: auto 1fr;
 
-        max-height: 20lh;
-        padding: 10px 12px;
-
-        font-family: var(--g-font-family-monospace);
-        font-size: 13px;
-        line-height: 20px;
-        user-select: none;
         white-space: pre;
-        tab-size: 2;
-
-        color: var(--g-color-text-secondary);
-        border-radius: 0 0 var(--g-border-radius-m) var(--g-border-radius-m);
-        background: var(--yfm-color-code-background, var(--yfm-color-code-background-private));
 
         &_wrap {
             white-space: break-spaces;
             overflow-wrap: anywhere;
         }
-
-        &::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-
-        &::-webkit-scrollbar-thumb {
-            border-radius: 3px;
-            background: var(--g-color-scroll-handle);
-        }
     }
 
     &__lines {
         display: contents;
+
+        user-select: none;
+
+        color: var(--g-color-text-secondary);
     }
 
     &__source-lines {
@@ -122,12 +115,8 @@
     &__line-number {
         grid-column: 1;
 
-        padding-right: 1em;
-
         text-align: right;
         white-space: pre;
-
-        color: var(--yfm-color-line-numbers, var(--g-color-text-secondary));
     }
 
     &__line {
@@ -155,11 +144,10 @@
 
         font: inherit;
         resize: none;
-        user-select: text;
         white-space: inherit;
         tab-size: inherit;
 
-        color: var(--yfm-color-text, var(--g-color-text-primary));
+        color: inherit;
         border: 0;
         outline: none;
         background: transparent;
