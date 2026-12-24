@@ -131,3 +131,27 @@ test('should keep pending HTML changes when closing with autosave enabled @wysiw
     await htmlBlock.close.click();
     await expect(htmlBlock.preview.locator('body')).toHaveText('Updated');
 });
+
+test('should copy unsaved HTML from the toolbar @wysiwyg', async ({mount, htmlBlock, helpers}) => {
+    await mount(<YFMStories.YfmHtmlBlock initial={'::: html\n<p>Initial</p>\n:::'} />);
+    await htmlBlock.openCode();
+    await htmlBlock.code.fill('<p>Updated</p>');
+    await htmlBlock.copy.click();
+    await expect
+        .poll(async () => (await helpers.getClipboardData())['text/plain'])
+        .toBe('<p>Updated</p>');
+});
+
+test('should undo removing the HTML block from the toolbar @wysiwyg', async ({
+    mount,
+    page,
+    htmlBlock,
+}) => {
+    await mount(<YFMStories.YfmHtmlBlock initial={'::: html\n<p>Initial</p>\n:::'} />);
+    await htmlBlock.openCode();
+    await htmlBlock.remove.click();
+    await expect(htmlBlock.block).toBeHidden();
+    await expect(htmlBlock.toolbar).toBeHidden();
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(htmlBlock.block).toBeVisible();
+});

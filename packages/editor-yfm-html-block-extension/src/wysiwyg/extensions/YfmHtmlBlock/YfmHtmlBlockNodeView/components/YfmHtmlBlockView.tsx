@@ -11,7 +11,15 @@ import {
 
 import {getStyles} from '@diplodoc/html-extension';
 import type {IHTMLIFrameElementConfig} from '@diplodoc/html-extension/runtime';
-import {ArrowUturnCwLeft, Check, Ellipsis as DotsIcon, Eye, ListOl, Xmark} from '@gravity-ui/icons';
+import {
+    ArrowUturnCwLeft,
+    Check,
+    Ellipsis as DotsIcon,
+    Eye,
+    ListOl,
+    TrashBin,
+    Xmark,
+} from '@gravity-ui/icons';
 import {
     useAutoSave,
     useBooleanState,
@@ -24,7 +32,7 @@ import {cn} from '@gravity-ui/markdown-editor/common/utils';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import type {EditorView} from '@gravity-ui/markdown-editor/pm/view';
 import {removeNode} from '@gravity-ui/markdown-editor/wysiwyg/utils';
-import {Button, Divider, Icon, Label, Popup} from '@gravity-ui/uikit';
+import {Button, ClipboardButton, Divider, Icon, Label, Popup, useMobile} from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {Menu} from '@gravity-ui/uikit/legacy';
 import chunk from 'es-toolkit/compat/chunk';
@@ -245,8 +253,9 @@ const CodeEditMode: React.FC<{
     initialText: string;
     onSave: (v: string) => void;
     onCancel: () => void;
+    onRemove: () => void;
     options: YfmHtmlBlockOptions;
-}> = ({initialText, onSave, onCancel, options: {autoSave}}) => {
+}> = ({initialText, onSave, onCancel, onRemove, options: {autoSave}}) => {
     const {value, handleChange, handleManualSave, hasUnsavedChanges, isAutoSaveEnabled} =
         useAutoSave({
             // The last newline separates the HTML from the closing marker.
@@ -256,6 +265,7 @@ const CodeEditMode: React.FC<{
             autoSave,
         });
 
+    const mobile = useMobile();
     const saveAndClose = hasUnsavedChanges ? handleManualSave : onCancel;
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const [anchor, setAnchor] = useElementState<HTMLElement>();
@@ -347,6 +357,7 @@ const CodeEditMode: React.FC<{
                         enabled={!large}
                         onClick={toggleNumbers}
                     />
+                    <ClipboardButton text={value} hasTooltip={!mobile} />
                     <Divider orientation="vertical" className={b('code-divider')} />
                     {!isAutoSaveEnabled && (
                         <ToolbarButtonView
@@ -365,6 +376,16 @@ const CodeEditMode: React.FC<{
                         active={false}
                         enabled
                         onClick={isAutoSaveEnabled ? saveAndClose : onCancel}
+                    />
+                    <Divider orientation="vertical" className={b('code-divider')} />
+                    <ToolbarButtonView
+                        id="html-remove"
+                        icon={{data: TrashBin}}
+                        title={i18n('remove')}
+                        theme="danger"
+                        active={false}
+                        enabled
+                        onClick={onRemove}
                     />
                 </div>
             </Popup>
@@ -392,6 +413,18 @@ export const YfmHtmlBlockView: React.FC<{
     const [menuOpen, _openMenu, closeMenu, toggleMenuOpen] = useBooleanState(false);
     const [anchorElement, setAnchorElement] = useElementState();
 
+    const onRemove = () => {
+        const pos = getPos();
+        if (pos === undefined) return;
+        removeNode({
+            node,
+            pos,
+            tr: view.state.tr,
+            dispatch: view.dispatch,
+        });
+        view.focus();
+    };
+
     if (editing) {
         return (
             <CodeEditMode
@@ -400,6 +433,7 @@ export const YfmHtmlBlockView: React.FC<{
                 onSave={(v) => {
                     onChange({[YfmHtmlBlockConsts.NodeAttrs.srcdoc]: v});
                 }}
+                onRemove={onRemove}
                 options={options}
             />
         );
@@ -454,20 +488,7 @@ export const YfmHtmlBlockView: React.FC<{
                         >
                             {i18n('edit')}
                         </Menu.Item>
-                        <Menu.Item
-                            onClick={() => {
-                                const pos = getPos();
-                                if (pos === undefined) return;
-                                removeNode({
-                                    node,
-                                    pos,
-                                    tr: view.state.tr,
-                                    dispatch: view.dispatch,
-                                });
-                            }}
-                        >
-                            {i18n('remove')}
-                        </Menu.Item>
+                        <Menu.Item onClick={onRemove}>{i18n('remove')}</Menu.Item>
                     </Menu>
                 </Popup>
             </div>
