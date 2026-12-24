@@ -113,24 +113,20 @@ export class YfmTableDnDGhost {
         view: EditorView,
         {tableDesc, rangeIdx}: YfmTableDnDGhostParams,
     ): BuildGhostResult {
-        let shiftX = 0;
         let shiftY = 0;
-        let isHorizontallyScrolled = false;
 
         const document = view.dom.ownerDocument;
         const container = this._buildGhostContainer(view);
+        const source = view.domAtPos(tableDesc.pos + 1).node as HTMLElement;
+        const tableRect = source.getBoundingClientRect();
+        const shiftX = tableRect.left - this._x;
+        container.dir = getComputedStyle(source).direction;
 
         const table = container.appendChild(document.createElement('table'));
+        table.style.width = tableRect.width + 'px';
+        table.style.overflow = 'hidden';
         const tbody = table.appendChild(document.createElement('tbody'));
-
-        {
-            const tableNode = view.domAtPos(tableDesc.pos + 1).node;
-            isHorizontallyScrolled = (tableNode as Element).scrollLeft > 0;
-
-            const tbodyNode = view.domAtPos(tableDesc.bodyPos + 1).node;
-            const tbodyRect = (tbodyNode as Element).getBoundingClientRect();
-            tbody.style.width = tbodyRect.width + 'px';
-        }
+        tbody.style.transform = `translateX(${-source.scrollLeft}px)`;
 
         const range = tableDesc.base.getRowRanges()[rangeIdx];
         for (let rowIdx = range.startIdx; rowIdx <= range.endIdx; rowIdx++) {
@@ -140,22 +136,17 @@ export class YfmTableDnDGhost {
                 const cellPos = tableDesc.getPosForCell(rowIdx, colIdx);
                 if (cellPos.type === 'real') {
                     const origNode = view.domAtPos(cellPos.from + 1).node as HTMLElement;
-                    const cloned = tr.appendChild(origNode.cloneNode(true));
+                    const cloned = tr.appendChild(origNode.cloneNode(true) as HTMLElement);
 
                     const rect = origNode.getBoundingClientRect();
-                    (cloned as HTMLElement).style.width = rect.width + 'px';
-                    (cloned as HTMLElement).style.height = rect.height + 'px';
+                    cloned.style.minWidth = rect.width + 'px';
+                    cloned.style.height = rect.height + 'px';
 
                     if (rowIdx === range.startIdx && colIdx === 0) {
-                        shiftX = rect.left - this._x;
                         shiftY = rect.top - this._y;
                     }
                 }
             }
-        }
-
-        if (isHorizontallyScrolled) {
-            shiftX = 0;
         }
 
         removeIdAttributes(table);
