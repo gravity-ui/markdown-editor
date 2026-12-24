@@ -32,10 +32,7 @@ export const InsertCursor: React.FC<InsertCursorProps> = function YfmTableInsert
             }).then(({x, y}) => setFloatingStyles({left: x, top: y}));
         };
 
-        // Watch the body so autoUpdate also tracks scroll events on the table.
-        const tbody =
-            type === 'column' ? anchor.contextElement?.querySelector(':scope > tbody') : null;
-        return autoUpdate(tbody ?? anchor, floatingEl, update);
+        return autoUpdate(anchor, floatingEl, update);
     }, [anchor, floatingEl, type, dimension]);
 
     return (

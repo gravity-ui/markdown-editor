@@ -16,7 +16,7 @@ export type FloatingPlusControlProps = {
     type: ControlType;
     index: number;
     cellElem: Element;
-    tableElem: Element;
+    tableElem: HTMLTableElement;
     onClick: (rowIdx: number) => void;
 };
 
@@ -27,7 +27,8 @@ export const FloatingPlusControl = memo<FloatingPlusControlProps>(
         const columnEdge = direction === 'rtl' ? 'left' : 'right';
         const anchor = useMemo<VirtualElement>(
             () => ({
-                contextElement: tableElem,
+                // The body scrolls with the cells and resizes when any row grows.
+                contextElement: type === 'column' ? tableElem.tBodies[0] : tableElem,
                 getBoundingClientRect() {
                     const cellRect = cellElem.getBoundingClientRect();
                     const tableRect = tableElem.getBoundingClientRect();
@@ -50,10 +51,7 @@ export const FloatingPlusControl = memo<FloatingPlusControlProps>(
         const [visible, setVisible] = useState(getVisibility);
         const buttonRef = useRef<FloatingPlusButtonRef>(null);
 
-        const onChange = useRafThrottle(() => {
-            buttonRef.current?.forceUpdate();
-            setVisible(getVisibility());
-        });
+        const updateVisibility = useRafThrottle(() => setVisible(getVisibility()));
 
         useEffect(() => {
             setVisible(getVisibility());
@@ -62,15 +60,18 @@ export const FloatingPlusControl = memo<FloatingPlusControlProps>(
         useEffect(() => {
             if (type !== 'column') return undefined;
 
-            const observer = new ResizeObserver(onChange);
+            const observer = new ResizeObserver(() => {
+                buttonRef.current?.forceUpdate();
+                updateVisibility();
+            });
             observer.observe(tableElem);
-            tableElem.addEventListener('scroll', onChange);
+            tableElem.addEventListener('scroll', updateVisibility);
 
             return () => {
                 observer.unobserve(tableElem);
-                tableElem.removeEventListener('scroll', onChange);
+                tableElem.removeEventListener('scroll', updateVisibility);
             };
-        }, [tableElem, onChange, type]);
+        }, [tableElem, updateVisibility, type]);
 
         return (
             <FloatingPlusButton
