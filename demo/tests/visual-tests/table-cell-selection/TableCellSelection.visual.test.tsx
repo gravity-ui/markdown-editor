@@ -447,6 +447,29 @@ test.describe('Table cell selection @wysiwyg', () => {
         await expect(editor.tableCellSelection.getSelectedCells(inner)).toHaveCount(0);
     });
 
+    test('should select Hebrew text before extending to the YFM cell on the left', async ({
+        mount,
+        editor,
+        page,
+    }) => {
+        const word = 'שלום';
+        await mount(
+            <ThemeProvider direction="rtl" scoped>
+                <TableCellSelection initialMarkup={`#|\n|| A | ${word} | C ||\n|#`} />
+            </ThemeProvider>,
+        );
+        const selection = editor.tableCellSelection;
+        const table = selection.getTable('yfm');
+        await selection.clickCell(selection.getCells(table).nth(1));
+        await page.keyboard.press('Home');
+        for (let i = 0; i < word.length; i++) await page.keyboard.press('Shift+ArrowLeft');
+        await selection.waitForSelectedText(word);
+        await expect(selection.getSelectedCells(table)).toHaveCount(0);
+
+        await page.keyboard.press('Shift+ArrowLeft');
+        await expect(selection.getSelectedCells(table)).toHaveText([word, 'C']);
+    });
+
     test('should mirror the first YFM cell selection border in RTL', async ({mount, editor}) => {
         await mount(
             <ThemeProvider direction="rtl" scoped>
