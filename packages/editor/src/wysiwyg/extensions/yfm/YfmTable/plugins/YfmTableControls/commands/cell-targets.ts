@@ -20,14 +20,12 @@ export function getTargetCells(state: EditorState, params: CellTargets) {
     const tableDesc = table && TableDesc.create(table)?.bind(params.tablePos);
     if (!tableDesc) return null;
 
-    const targets = new Map<number, {node: Node; isHeader: boolean}>();
+    const targets = new Map<number, Node>();
     const addCell = (row: number, col: number) => {
         const cell = tableDesc.base.rowsDesc[row].cells[col];
         if (cell.type === 'virtual') return;
         const pos = tableDesc.getPosForCell(row, col);
-        if (pos.type === 'real') {
-            targets.set(pos.from, {node: cell.node, isHeader: tableDesc.base.isHeaderRow(row)});
-        }
+        if (pos.type === 'real') targets.set(pos.from, cell.node);
     };
 
     for (const {row, col} of params.cells ?? []) {

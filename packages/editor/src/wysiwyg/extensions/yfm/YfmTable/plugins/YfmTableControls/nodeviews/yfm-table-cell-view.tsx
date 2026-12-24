@@ -42,7 +42,7 @@ import {
 import {YfmTableDnDHandler} from '../dnd/dnd';
 import type {DropCursorParams} from '../dnd/dnd-drop-cursor';
 import {closeMenu, openMenu} from '../plugins/dnd-plugin';
-import {dispatchCellAction} from '../utils';
+import {type SelectedCellPos, dispatchCellAction} from '../utils';
 
 import './yfm-table-cell-view.scss';
 
@@ -80,6 +80,7 @@ class YfmTableCellView implements NodeView {
     private readonly _menuKeys: Partial<Record<'row' | 'column', number>> = {};
     private _cellInfo: null | {
         tablePos: number;
+        menuCells?: SelectedCellPos[];
         currentCellBg?: string | null;
         rowRange: Readonly<TableRowRange>;
         columnRange: Readonly<TableColumnRange>;
@@ -153,7 +154,7 @@ class YfmTableCellView implements NodeView {
                                 }
                                 currentCellBg={this._cellInfo.currentCellBg}
                                 onCellBgChange={(bg) => this._setCellBg('row', bg)}
-                                getAlignment={() => this._getAlignment('row')}
+                                getAlignment={this._getAlignment}
                                 onAlignmentChange={
                                     opts.cellAlignmentEnabled
                                         ? (change) => this._setAlignment('row', change)
@@ -181,7 +182,7 @@ class YfmTableCellView implements NodeView {
                                 onRemoveTableClick={this._onRemoveTableClick}
                                 currentCellBg={this._cellInfo.currentCellBg}
                                 onCellBgChange={(bg) => this._setCellBg('column', bg)}
-                                getAlignment={() => this._getAlignment('column')}
+                                getAlignment={this._getAlignment}
                                 onAlignmentChange={
                                     opts.cellAlignmentEnabled
                                         ? (change) => this._setAlignment('column', change)
@@ -230,6 +231,7 @@ class YfmTableCellView implements NodeView {
                 info.showColumnControl ||= type === DecoType.OpenColumnMenu;
 
                 if (type === DecoType.OpenRowMenu || type === DecoType.OpenColumnMenu) {
+                    info.menuCells = deco.spec.menuCells;
                     info.currentCellBg = deco.spec.currentCellBg;
                 }
             }
@@ -382,10 +384,8 @@ class YfmTableCellView implements NodeView {
         return {tablePos: table.pos, cols: iterate(range.startIdx, range.endIdx + 1)};
     }
 
-    private _getAlignment(type: 'row' | 'column') {
-        const targets = this._getCellTargets(type);
-        return targets ? getCellAlignment(this._view.state, targets, this._headerRowsEnabled) : {};
-    }
+    private _getAlignment = () =>
+        getCellAlignment(this._cellInfo?.menuCells ?? [], this._headerRowsEnabled);
 
     private _setAlignment(type: 'row' | 'column', change: AlignmentChange) {
         const view = this._view;

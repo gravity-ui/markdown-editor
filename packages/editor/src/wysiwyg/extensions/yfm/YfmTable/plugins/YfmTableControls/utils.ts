@@ -18,6 +18,7 @@ export type SelectedCellPos = {
     from: number;
     to: number;
     node: Node;
+    isHeader: boolean;
     mods: {
         'first-row'?: boolean;
         'last-row'?: boolean;
@@ -104,6 +105,7 @@ function getSelectedCellPos(
     ] as TableCellRealDesc;
     const cell: SelectedCellPos = {
         node,
+        isHeader: tableDesc.base.isHeaderRow(rowIdx),
         from: pos.from,
         to: pos.to,
         mods: {

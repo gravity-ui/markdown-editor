@@ -1,8 +1,9 @@
 import type {Node} from 'prosemirror-model';
-import type {Command, EditorState} from 'prosemirror-state';
+import type {Command} from 'prosemirror-state';
 
 import {YfmTableAttr} from '../../../YfmTableSpecs/const';
 import {getCellAlignmentAxes} from '../../../YfmTableSpecs/utils';
+import type {SelectedCellPos} from '../utils';
 
 import {type CellTargets, getTargetCells} from './cell-targets';
 
@@ -18,7 +19,7 @@ export function setCellAlignment(targets: CellTargets, change: AlignmentChange):
         if (!dispatch) return true;
 
         const {tr} = state;
-        for (const [pos, {node}] of cells) {
+        for (const [pos, node] of cells) {
             const {halign, valign} = getCellAlignmentAxes(node.attrs);
             const attrs = {
                 [YfmTableAttr.CellHAlign]:
@@ -37,14 +38,11 @@ export function setCellAlignment(targets: CellTargets, change: AlignmentChange):
 }
 
 export function getCellAlignment(
-    state: EditorState,
-    targets: CellTargets,
+    cells: SelectedCellPos[],
     headerRowsEnabled = false,
 ): Partial<CellAlignment> {
-    const cells = getTargetCells(state, targets);
-    if (!cells) return {};
     return getCommonCellAlignment(
-        cells.values(),
+        cells,
         (cell) => cell.node,
         (cell) => headerRowsEnabled && cell.isHeader,
     );

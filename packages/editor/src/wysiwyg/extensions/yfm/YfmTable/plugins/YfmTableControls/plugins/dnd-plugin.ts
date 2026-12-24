@@ -129,7 +129,7 @@ function menuDecorations(tr: Transaction, menu: Menu) {
     const column = desc.base.rowsDesc[rowIndex].cells.findIndex(
         (cell) => cell.type === 'real' && cell.offset === $cell.parentOffset,
     );
-    if (column < 0) return DecorationSet.empty;
+    if (column < 0 || (rowIndex > 0 && column > 0)) return DecorationSet.empty;
     const cells = row
         ? getSelectedCellsForRows(desc, desc.base.getRowRangeByRowIdx(rowIndex))
         : getSelectedCellsForColumns(desc, desc.base.getColumnRangeByColumnIdx(column));
@@ -142,6 +142,7 @@ function menuDecorations(tr: Transaction, menu: Menu) {
                 [decoUniqKey]: menu.uniqKey,
                 [decoTypeKey]: row ? DecoType.OpenRowMenu : DecoType.OpenColumnMenu,
                 menuTable: table.node,
+                menuCells: cells,
                 currentCellBg: getCommonCellBg(cells, (cell) => cell.node),
             },
         ),

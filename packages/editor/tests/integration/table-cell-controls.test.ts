@@ -15,6 +15,8 @@ import {History} from 'src/wysiwyg/extensions/behavior/History';
 import {ReactRendererExtension} from 'src/wysiwyg/extensions/behavior/ReactRenderer';
 import {TableCellSelectionExtension} from 'src/wysiwyg/extensions/behavior/TableCellSelection/TableCellSelectionExtension';
 import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {insertEmptyColumn} from 'src/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/insert-empty-column';
+import {insertEmptyRow} from 'src/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/insert-empty-row';
 import {
     CellSelectionControl,
     type CellSelectionControlProps,
@@ -29,6 +31,25 @@ afterEach(() => {
 });
 
 describe('table cell controls integration', () => {
+    it.each([
+        {type: 'row', cellIndex: 2, insert: insertEmptyColumn({tablePos: 0, colIndex: 0})},
+        {type: 'column', cellIndex: 1, insert: insertEmptyRow({tablePos: 0, rowIndex: 0})},
+    ] as const)(
+        'should clear the $type highlight when the menu cell moves inside the table',
+        async ({type, cellIndex, insert}) => {
+            const view = await openMenu(type, 'bg', '#|\n|| A | B ||\n|| C | D ||\n|#', cellIndex);
+            const palette = required(document.querySelector('.g-md-yfm-table-cell-bg-palette'));
+            const highlight = '.g-md-yfm-table-selected-cell';
+            expect(view.dom.querySelectorAll(highlight)).toHaveLength(2);
+
+            await act(async () => {
+                insert(view.state, view.dispatch);
+            });
+            expect(palette.isConnected).toBe(false);
+            expect(view.dom.querySelector(highlight)).toBeNull();
+        },
+    );
+
     it('should update the open palette across merged columns', async () => {
         const view = await openMenu(
             'column',
@@ -570,15 +591,20 @@ function tableGeometry(doc: Node, tablePos = 0) {
     return required(getTableGeometry(required(doc.nodeAt(tablePos))));
 }
 
-async function openMenu(type: 'row' | 'column', action: 'bg' | 'valign', initialContent: string) {
+async function openMenu(
+    type: 'row' | 'column',
+    action: 'bg' | 'valign',
+    initialContent: string,
+    cellIndex = 0,
+) {
     const {editor, storage} = createEditor({initialContent});
     const table = required(editor.dom.querySelector('table'));
-    const cell = required(table.querySelector('td'));
+    const cells = table.querySelectorAll('td');
     // jsdom returns plain objects without toJSON().
-    for (const element of [table, cell]) {
+    for (const element of [table, ...cells]) {
         vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(new DOMRect());
     }
-    cell.dispatchEvent(new MouseEvent('mousemove', {bubbles: true}));
+    cells[cellIndex].dispatchEvent(new MouseEvent('mousemove', {bubbles: true}));
     await renderWithTheme(createElement(ReactRendererComponent, {storage}));
     for (const qa of [`${type}-btn`, `action-cell-${action}`]) {
         const element = required(
