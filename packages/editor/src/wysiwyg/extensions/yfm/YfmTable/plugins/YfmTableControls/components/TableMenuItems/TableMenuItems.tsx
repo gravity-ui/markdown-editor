@@ -6,11 +6,12 @@ import {
     ArrowShapeLeftFromLine as AddColumnBeforeIcon,
     ArrowShapeDownFromLine as AddRowAfterIcon,
     ArrowShapeUpFromLine as AddRowBeforeIcon,
+    ChevronLeft,
     ChevronRight,
     BroomMotion as ClearCellsIcon,
     TrashBin as RemoveIcon,
 } from '@gravity-ui/icons';
-import {Icon, Popup} from '@gravity-ui/uikit';
+import {Icon, Popup, useDirection} from '@gravity-ui/uikit';
 import {DropdownMenu, Menu} from '@gravity-ui/uikit/legacy';
 
 import {i18n} from 'src/i18n/yfm-table';
@@ -47,6 +48,7 @@ const insertIcons = {
 
 // TODO: Check diagonal mouse movement when migrating to UIKit Menu.
 export function SubmenuItem({qa, text, iconStart, popupRole = 'menu', children}: SubmenuItemProps) {
+    const rtl = useDirection() === 'rtl';
     const tree = useFloatingTree();
     const [popup, setPopup] = useState<{anchor: HTMLElement; keyboard: boolean}>();
     const contentRef = useRef<HTMLDivElement>(null);
@@ -109,7 +111,7 @@ export function SubmenuItem({qa, text, iconStart, popupRole = 'menu', children}:
             <Menu.Item
                 qa={qa}
                 iconStart={iconStart}
-                iconEnd={<Icon data={ChevronRight} />}
+                iconEnd={<Icon data={rtl ? ChevronLeft : ChevronRight} />}
                 onClick={open}
                 extraProps={{
                     'aria-haspopup': popupRole,
@@ -125,7 +127,7 @@ export function SubmenuItem({qa, text, iconStart, popupRole = 'menu', children}:
                 <Popup
                     open
                     anchorElement={popup.anchor}
-                    placement="right-start"
+                    placement={rtl ? 'left-start' : 'right-start'}
                     zIndex={1011}
                     role={popupRole === 'dialog' ? 'dialog' : undefined}
                     aria-label={popupRole === 'dialog' ? text : undefined}
