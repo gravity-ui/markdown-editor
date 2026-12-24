@@ -1,3 +1,5 @@
+import {ThemeProvider} from '@gravity-ui/uikit';
+
 import {expect, test} from 'playwright/core';
 
 import {TableCellSelection} from '../utils/table-cell-test-editors';
@@ -443,6 +445,22 @@ test.describe('Table cell selection @wysiwyg', () => {
         );
         await expect(editor.tableCellSelection.getSelectedCells(table)).toHaveCount(2);
         await expect(editor.tableCellSelection.getSelectedCells(inner)).toHaveCount(0);
+    });
+
+    test('should mirror the first YFM cell selection border in RTL', async ({mount, editor}) => {
+        await mount(
+            <ThemeProvider direction="rtl" scoped>
+                <TableCellSelection initialMarkup={tableMarkup('yfm')} />
+            </ThemeProvider>,
+        );
+        const selection = editor.tableCellSelection;
+        const cell = selection.getCells(selection.getTable('yfm')).first();
+        await selection.selectCell(cell);
+        expect(await selection.getSelectedStyles(cell)).toMatchObject({
+            left: '-1px',
+            right: '0px',
+            borderRadius: '0px 8px 0px 0px',
+        });
     });
 
     for (const theme of ['light', 'dark'] as const) {
