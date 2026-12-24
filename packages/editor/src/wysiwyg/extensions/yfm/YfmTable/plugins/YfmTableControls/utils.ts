@@ -124,7 +124,6 @@ export function getInheritedCellAttrs(
     const {attrs} = cell.node;
     const bg = attrs[YfmTableAttr.CellBg] || null;
     const {halign, valign} = getCellAlignmentAxes(attrs);
-    if (!bg && !halign && !valign) return undefined;
     return {
         [YfmTableAttr.CellBg]: bg,
         [YfmTableAttr.CellHAlign]: halign,
