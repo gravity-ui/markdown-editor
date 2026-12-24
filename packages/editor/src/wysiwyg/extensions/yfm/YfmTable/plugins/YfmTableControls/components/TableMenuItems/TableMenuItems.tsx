@@ -92,6 +92,7 @@ export function SubmenuItem({qa, text, iconStart, popupRole = 'menu', children}:
 
     function onTriggerClick(event: React.SyntheticEvent<HTMLElement>) {
         const keyDown = event.type === 'keydown';
+        // Passing a click event prevents useHover from closing the submenu on mouse leave.
         onOpenChange(true, keyDown ? event.nativeEvent : undefined);
         if (keyboard && keyDown) {
             floating
