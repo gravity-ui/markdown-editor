@@ -7,14 +7,12 @@ import {throttleMouseMove} from 'src/common/utils/throttle-mouse-move';
 import {isTableNode} from 'src/wysiwyg/utils/table';
 import {
     type CellPos,
-    type RealCellPos,
     type TableColumnRange,
     TableDesc,
     type TableDescBinded,
     type TableRowRange,
 } from 'src/wysiwyg/utils/table/table-desc';
 
-import {YfmTableNode} from '../../../YfmTableSpecs';
 import {YfmTableAttr} from '../../../YfmTableSpecs/const';
 import {clearAllSelections, selectDraggedColumn, selectDraggedRow} from '../plugins/dnd-plugin';
 import {hideHoverDecos} from '../plugins/focus-plugin-key';
@@ -84,11 +82,14 @@ export class YfmTableDnDHandler implements TableHandler {
     }
 }
 
-abstract class YfmTableDnDAbstractHandler implements TableHandler, DnDControlHandler {
+abstract class YfmTableDnDAbstractHandler<Cursor extends DropCursor>
+    implements TableHandler, DnDControlHandler
+{
     protected readonly _cellGetPos: () => number | undefined;
     protected readonly _editorView: EditorView;
     protected readonly _logger: Logger.ILogger;
-    protected readonly _dropCursor: DropCursor;
+    protected readonly _dropCursor: Cursor;
+    protected _cleanupDrag?: () => void;
 
     private __cellNode: Node;
     private __dragging = false;
@@ -97,7 +98,7 @@ abstract class YfmTableDnDAbstractHandler implements TableHandler, DnDControlHan
 
     constructor(
         view: EditorView,
-        params: Omit<YfmTableDnDHandlerParams, 'dropCursor'> & {dropCursor: DropCursor},
+        params: Omit<YfmTableDnDHandlerParams, 'dropCursor'> & {dropCursor: Cursor},
     ) {
         this._editorView = view;
         this.__cellNode = params.cellNode;
@@ -181,6 +182,8 @@ abstract class YfmTableDnDAbstractHandler implements TableHandler, DnDControlHan
     }
 
     protected _clearDragging(clearDecorations?: boolean) {
+        this._cleanupDrag?.();
+        this._cleanupDrag = undefined;
         this.__dragging = false;
         this.__dragMouseDown = false;
         this._dropCursor.clear();
@@ -190,7 +193,7 @@ abstract class YfmTableDnDAbstractHandler implements TableHandler, DnDControlHan
     }
 }
 
-class YfmTableRowDnDHandler extends YfmTableDnDAbstractHandler {
+class YfmTableRowDnDHandler extends YfmTableDnDAbstractHandler<TableRowDropCursor> {
     constructor(view: EditorView, params: YfmTableDnDHandlerParams) {
         super(view, {
             ...params,
@@ -421,7 +424,7 @@ class YfmTableRowDnDHandler extends YfmTableDnDAbstractHandler {
     }
 }
 
-class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler {
+class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler<TableColumnDropCursor> {
     constructor(view: EditorView, params: YfmTableDnDHandlerParams) {
         super(view, {
             ...params,
@@ -433,8 +436,8 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler {
     canDrag(): boolean {
         const res = this._getTableDescAndCellInfo();
         if (!res) return false;
-        const rowRange = res.tableDesc.base.getColumnRangeByColumnIdx(res.cellInfo.column);
-        return rowRange.safeLeftBoundary && rowRange.safeRightBoundary;
+        const columnRange = res.tableDesc.base.getColumnRangeByColumnIdx(res.cellInfo.column);
+        return columnRange.safeLeftBoundary && columnRange.safeRightBoundary;
     }
 
     protected _startDragging(event: React.MouseEvent) {
@@ -442,9 +445,13 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler {
         if (!info) return;
 
         const {tableDesc, cellInfo} = info;
-        const columnRanges = tableDesc.base.getColumnRanges();
-        const currColumnRange = tableDesc.base.getColumnRangeByColumnIdx(cellInfo.column);
+        const draggedRangeIdx = tableDesc.base.getColumnRangeIdxByColumnIdx(cellInfo.column);
+        const currColumnRange = tableDesc.base.getColumnRanges()[draggedRangeIdx];
         if (!currColumnRange.safeLeftBoundary || !currColumnRange.safeRightBoundary) return;
+
+        const {node: tableElem} = this._editorView.domAtPos(tableDesc.pos + 1);
+        if (!(tableElem instanceof HTMLElement)) return;
+        const rtl = getComputedStyle(tableElem).direction === 'rtl';
 
         this._dragging = true;
         this._logger.event({event: 'column-drag-start'});
@@ -462,171 +469,114 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler {
             };
         }
 
-        const draggedRangeIdx = columnRanges.indexOf(currColumnRange);
-
         const ghost = new YfmTableDnDGhost(this._editorView, {
             type: 'column',
+            direction: rtl ? 'rtl' : 'ltr',
             initial: event,
             rangeIdx: draggedRangeIdx,
             tableDesc,
         });
 
-        const {node: tableElem} = this._editorView.domAtPos(tableDesc.pos + 1);
-        const autoScroller =
-            tableElem instanceof HTMLElement ? new DnDAutoScroller(tableElem, 'horizontal') : null;
+        const autoScroller = new DnDAutoScroller(tableElem, 'horizontal');
 
-        const onMoveDebounced = throttleMouseMove(
-            (move) => this._moveDragging(move, {rangeIdx: draggedRangeIdx, tableDesc}),
+        const getDropTarget = (move: MouseEvent) =>
+            this._getDropTarget(move.clientX, draggedRangeIdx, tableDesc, rtl);
+        const updateCursor = throttleMouseMove(
+            (move) => {
+                const target = getDropTarget(move);
+                if (target) this._dropCursor.showAt(target.x, tableElem);
+                else this._dropCursor.clear();
+            },
             MOUSE_MOVE_DEBOUNCE,
             {leading: false},
         );
 
-        const onMove = (event: MouseEvent) => {
-            ghost.move(event);
-            autoScroller?.update(event.clientX, event.clientY);
-            onMoveDebounced(event);
+        let lastMove = event.nativeEvent;
+        const onMove = (move: MouseEvent) => {
+            lastMove = move;
+            ghost.move(move);
+            autoScroller.update(move.clientX, move.clientY);
+            updateCursor(move);
+        };
+        // Scrolling can move another column under a stationary pointer.
+        const onScroll = () => updateCursor(lastMove);
+        const onMouseUp = (up: MouseEvent) => {
+            this._endDragging(currColumnRange, tableDesc, getDropTarget(up)?.column);
         };
 
+        const document = this._editorView.dom.ownerDocument;
         document.addEventListener('mousemove', onMove);
-
-        document.addEventListener(
-            'mouseup',
-            () => {
-                onMoveDebounced.flush();
-                autoScroller?.destroy();
-                ghost.destroy();
-                document.removeEventListener('mousemove', onMove);
-                this._endDragging(currColumnRange, tableDesc);
-            },
-            {once: true},
-        );
+        document.addEventListener('mouseup', onMouseUp);
+        tableElem.addEventListener('scroll', onScroll);
+        this._cleanupDrag = () => {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            tableElem.removeEventListener('scroll', onScroll);
+            updateCursor.cancel();
+            autoScroller.destroy();
+            ghost.destroy();
+        };
     }
 
-    private _moveDragging(
-        event: MouseEvent,
-        {
-            rangeIdx,
-            tableDesc: initialTableDesc,
-        }: {
-            rangeIdx: number;
-            tableDesc: TableDescBinded;
-        },
+    private _getDropTarget(
+        clientX: number,
+        rangeIdx: number,
+        initialTableDesc: TableDescBinded,
+        rtl: boolean,
     ) {
-        if (this._destroyed || !this._dragging) return;
-
         const info = this._getTableDescAndCellInfo();
         if (!info || info.tableDesc.base !== initialTableDesc.base) {
             this._clearDragging();
-            return;
+            return null;
         }
 
         const {tableDesc} = info;
         const ranges = tableDesc.base.getColumnRanges();
+        const isBefore = (a: number, b: number) => (rtl ? a > b : a < b);
+        const getBox = (index: number) => {
+            const cell = tableDesc.getPosForCell(0, ranges[index].startIdx);
+            const pos = getCellPos(cell, 'start');
+            const element = this._editorView.domAtPos(pos + 1).node as Element;
+            const {left, right} = element.getBoundingClientRect();
+            return rtl ? {start: right, end: left} : {start: left, end: right};
+        };
 
-        const boxes = ranges.map((range: Readonly<TableColumnRange>) => {
-            const firstColStartPos = getCellPos(
-                tableDesc.getPosForCell(0, range.startIdx),
-                'start',
-            );
-            const lastColPos = tableDesc.getPosForCell(0, range.startIdx);
-            const lastColStartPos = getCellPos(lastColPos, 'start');
-            const lastColEndPos = getCellPos(lastColPos, 'end');
-
-            const firstColElem = this._editorView.domAtPos(firstColStartPos + 1).node as Element;
-            const firstColBox = firstColElem.getBoundingClientRect();
-
-            const lastColElem = this._editorView.domAtPos(lastColStartPos + 1).node as Element;
-            const lastColBox = lastColElem.getBoundingClientRect();
-
-            return {
-                pos: {from: firstColStartPos, to: lastColEndPos},
-                rect: {
-                    left: firstColBox.left,
-                    right: lastColBox.right,
-                },
-                safeLeftBoundary: range.safeLeftBoundary,
-                safeRightBoundary: range.safeRightBoundary,
-            };
-        });
-
-        const pos = ((): number | null => {
-            const {clientX} = event;
-            const draggedRangeBox = boxes[rangeIdx];
-            const isDraggedFirst = rangeIdx === 0;
-            const isDraggedLast = rangeIdx === boxes.length - 1;
-
-            if (!isDraggedFirst && clientX < draggedRangeBox.rect.left) {
-                for (const box of boxes.slice(0, rangeIdx).reverse()) {
-                    if (clientX < box.rect.left) continue;
-                    if (!box.safeLeftBoundary) continue;
-                    return box.pos.from;
+        const source = getBox(rangeIdx);
+        if (isBefore(clientX, source.start)) {
+            for (let i = rangeIdx - 1; i >= 0; i--) {
+                if (!ranges[i].safeLeftBoundary) continue;
+                const {start} = getBox(i);
+                if (i === 0 || !isBefore(clientX, start)) {
+                    return {column: ranges[i].startIdx, x: start};
                 }
-                return boxes[0].pos.from;
             }
-
-            if (!isDraggedLast && clientX > draggedRangeBox.rect.right) {
-                for (const box of boxes.slice(rangeIdx + 1)) {
-                    if (clientX > box.rect.right) continue;
-                    if (!box.safeRightBoundary) continue;
-                    return box.pos.to;
+        } else if (isBefore(source.end, clientX)) {
+            for (let i = rangeIdx + 1; i < ranges.length; i++) {
+                if (!ranges[i].safeRightBoundary) continue;
+                const {end} = getBox(i);
+                if (i === ranges.length - 1 || !isBefore(end, clientX)) {
+                    return {column: ranges[i].endIdx + 1, x: end};
                 }
-                return boxes.at(-1)!.pos.to;
             }
-
-            return null;
-        })();
-
-        if (typeof pos === 'number') this._dropCursor.setPos(pos);
-        else this._dropCursor.clear();
+        }
+        return null;
     }
 
     private _endDragging(
         draggedRange: Readonly<TableColumnRange>,
         initialTableDesc: TableDescBinded,
+        targetColumnIndex: number | undefined,
     ) {
         if (this._destroyed || !this._dragging) return;
 
-        const point = this._dropCursor.getPos();
         this._clearDragging();
         this._logger.event({event: 'column-drag-end'});
 
-        if (point === null) {
-            this._editorView.focus();
-            return;
-        }
-
         const info = this._getTableDescAndCellInfo();
-        if (!info || info.tableDesc.base !== initialTableDesc.base) {
-            this._editorView.focus();
-            return;
-        }
-
-        const currRangeFrom = (
-            info.tableDesc.getPosForCell(0, draggedRange.startIdx) as RealCellPos
-        ).from;
-        const currRangeTo = (info.tableDesc.getPosForCell(0, draggedRange.endIdx) as RealCellPos)
-            .to;
-
-        if (point === currRangeFrom || point === currRangeTo) return;
-
-        const targetColumnIndex = ((): number | null => {
-            if (point === info.tableDesc.getPosForRow(0).to - 1) {
-                return info.tableDesc.cols;
-            }
-
-            const cellNode = this._editorView.state.doc.nodeAt(point);
-            if (!cellNode || cellNode.type.name !== YfmTableNode.Cell) return null;
-
-            const cellInfo = info.tableDesc.base.getCellInfo(cellNode);
-            if (!cellInfo) return null;
-
-            return cellInfo.column;
-        })();
-
         if (
-            targetColumnIndex === null ||
-            targetColumnIndex === info.cellInfo.column ||
-            targetColumnIndex === info.cellInfo.column + 1
+            targetColumnIndex === undefined ||
+            !info ||
+            info.tableDesc.base !== initialTableDesc.base
         ) {
             this._editorView.focus();
             return;

@@ -203,6 +203,8 @@ class YfmTable {
     readonly buttonPlusRowLocator;
     readonly buttonPlusColumnLocator;
     readonly insertCursor;
+    readonly dropCursor;
+    readonly dragPreview;
     readonly cellBgPaletteLocator: Locator;
     readonly alignmentMenus;
     private readonly tableLocator;
@@ -219,6 +221,8 @@ class YfmTable {
         this.buttonPlusRowLocator = page.getByTestId('g-md-yfm-table-plus-row');
         this.buttonPlusColumnLocator = page.getByTestId('g-md-yfm-table-plus-column');
         this.insertCursor = page.getByTestId('g-md-yfm-table-insert-cursor');
+        this.dropCursor = page.locator('.prosemirror-dropcursor-block');
+        this.dragPreview = page.locator('.g-md-yfm-table-dnd-ghost');
 
         this.rowButtonLocator = page.getByTestId('g-md-yfm-table-row-btn');
         this.columnButtonLocator = page.getByTestId('g-md-yfm-table-column-btn');
@@ -294,6 +298,36 @@ class YfmTable {
             const {left, right, width} = element.getBoundingClientRect();
             return {left, right, width, centerX: (left + right) / 2};
         });
+    }
+
+    async startColumnDrag(source: Locator, target: Locator, offsetX?: number) {
+        await source.click();
+        await source.hover();
+        const handle = this.columnButtonLocator.first();
+        await handle.hover();
+        const start = await handle.boundingBox();
+        const end = await target.boundingBox();
+        if (!start || !end) throw new Error('Column handle and target must be visible');
+
+        const {mouse} = source.page();
+        await mouse.down();
+        await mouse.move(start.x + start.width / 2 + 5, start.y + start.height / 2);
+        await mouse.move(end.x + (offsetX ?? end.width / 2), end.y + end.height / 2);
+        await this.expect(this.dragPreview).toBeVisible();
+    }
+
+    async expectColumnDropAt(cell: Locator, edge: 'left' | 'right') {
+        const x = (await this.getRect(cell))[edge];
+        await this.expect(this.dropCursor).toBeVisible();
+        await this.expect
+            .poll(async () => (await this.getRect(this.dropCursor)).centerX)
+            .toBeCloseTo(x, 0);
+    }
+
+    async dropColumn() {
+        await this.dragPreview.page().mouse.up();
+        await this.expect(this.dragPreview).toBeHidden();
+        await this.expect(this.dropCursor).toBeHidden();
     }
 
     async getTable(locator?: Locator) {
