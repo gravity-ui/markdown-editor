@@ -30,41 +30,40 @@ export class DirectiveRegistry {
         const match = parseDirective(source);
         if (!match) throw new Error('Invalid directive source');
         const [, name, body] = match;
-        let dispose: (() => void) | undefined;
-        const refresh = () => {
+        let cleanup: ReturnType<DirectiveRenderer>;
+        const reset = () => {
+            root.replaceChildren(source);
+            const dispose = cleanup;
+            cleanup = undefined;
             dispose?.();
+        };
+        const refresh = () => {
+            reset();
             const render = this.#renderers.get(name);
-            if (!render) {
-                root.replaceChildren(source);
-                dispose = undefined;
-                return;
-            }
+            if (!render) return;
+
             const container = root.ownerDocument.createElement('div');
             root.replaceChildren(container);
-            const cleanup = render(
-                container,
-                body,
-                onChange &&
-                    ((value) => {
-                        if (
-                            container.parentNode === root &&
-                            typeof value === 'string' &&
-                            !/[\r\n]/.test(value)
-                        ) {
-                            onChange(`::ext-${name}[${value}]`);
-                        }
-                    }),
-            );
-            dispose = () => {
-                container.remove();
-                cleanup?.();
+            const change = (value: string) => {
+                if (
+                    container.parentNode === root &&
+                    typeof value === 'string' &&
+                    !/[\r\n]/.test(value)
+                ) {
+                    onChange?.(`::ext-${name}[${value}]`);
+                }
             };
+            try {
+                cleanup = render(container, body, onChange && change);
+            } catch {
+                root.replaceChildren(source);
+            }
         };
         this.#events.on(name, refresh);
         refresh();
         return () => {
             this.#events.off(name, refresh);
-            dispose?.();
+            reset();
         };
     }
 }

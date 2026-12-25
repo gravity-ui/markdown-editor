@@ -22,9 +22,10 @@ export class DynamicDirectivesNodeView implements NodeView {
                 pos === undefined ||
                 !view.editable ||
                 source === next ||
-                view.state.doc.nodeAt(pos) !== node
-            )
+                !view.state.doc.nodeAt(pos)?.eq(node)
+            ) {
                 return;
+            }
             view.dispatch(view.state.tr.setNodeAttribute(pos, directiveSourceAttr, next));
         });
     }
