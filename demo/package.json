@@ -61,6 +61,7 @@
     "@babel/preset-react": "7.29.7",
     "@babel/preset-typescript": "7.29.7",
     "@bem-react/classname": "^1.8.0",
+    "@diplodoc/directive": "^1.0.0",
     "@gravity-ui/icons": "^2.12.0",
     "@markdown-editor/markup-url": "workspace:*",
     "@playwright/experimental-ct-react": "1.62.1",

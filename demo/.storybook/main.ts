@@ -50,12 +50,16 @@ const config: StorybookConfig = {
         config.ignoreWarnings.push(/\.js\.map$/);
         config.module ||= {};
         config.module.rules ||= [];
-        config.module.rules.push({
-            test: /\.(js|css)\.map$/,
-            include: /node_modules/,
-            type: 'asset/resource' as const,
-            generator: {emit: false},
-        });
+        config.module.rules.push(
+            {
+                test: /\.(js|css)\.map$/,
+                include: /node_modules/,
+                type: 'asset/resource' as const,
+                generator: {emit: false},
+            },
+            // The last matching `type` wins, and Storybook sets one for every `.js` file.
+            {resourceQuery: /raw/, type: 'asset/source' as const},
+        );
 
         config.watchOptions ||= {};
         config.watchOptions.ignored = /node_modules([\\]+|\/)+(?!@gravity-ui\/markdown-editor)/;
