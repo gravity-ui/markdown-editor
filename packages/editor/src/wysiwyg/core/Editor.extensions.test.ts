@@ -96,6 +96,19 @@ describe('WysiwygEditor runtime extensions', () => {
         expect(editor.getValue()).toBe('First edit');
     });
 
+    it('should restore the document when a node view fails to mount', () => {
+        const editor = createEditor(':count[2]');
+        editor.setExtensions([counter]);
+        const broken: Extension = (builder) => {
+            builder.addNodeView('paragraph', () => () => {
+                throw new Error('Cannot mount');
+            });
+        };
+        expect(() => editor.setExtensions([counter, broken])).toThrow('Cannot mount');
+        editor.dom.querySelector('button')?.click();
+        expect(editor.getValue()).toBe(':count[3]');
+    });
+
     it('should keep the previous editor usable after a failed registration', () => {
         const editor = createEditor(':count[7]');
         editor.setExtensions([counter]);

@@ -561,7 +561,28 @@ type VisibleState = 'attached' | 'detached' | 'visible' | 'hidden' | undefined;
 
 const DEFAULT_DELAY = 100;
 
+class NativeExtensions {
+    readonly preview;
+    readonly panel;
+    private readonly page: Page;
+
+    constructor(page: Page, content: Locator) {
+        this.page = page;
+        this.preview = page.getByTestId('demo-md-preview');
+        this.panel = content.locator('aside');
+    }
+
+    button(name: string) {
+        return this.page.getByRole('button', {name, exact: true});
+    }
+
+    async openModules() {
+        await this.page.getByText('Edit modules or load a bundle').click();
+    }
+}
+
 export class MarkdownEditorPage {
+    readonly nativeExtensions;
     readonly locators;
     readonly yfmTable;
     readonly tableCellSelection;
@@ -579,6 +600,7 @@ export class MarkdownEditorPage {
         this.expect = expect;
 
         this.locators = new MarkdownEditorLocators(page);
+        this.nativeExtensions = new NativeExtensions(page, this.locators.contenteditable);
         this.yfmTable = new YfmTable(page, expect);
         this.tableCellSelection = new TableCellSelection(page, expect);
         this.colorify = new Colorify(page, expect, this.locators);

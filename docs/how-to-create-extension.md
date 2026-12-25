@@ -102,3 +102,40 @@ Schema specs, Markdown token parsers, serializers, and views have separate regis
 - Duplicate registrations throw immediately. Each `override*` method requires a previous registration in the same collection. Overrides run in registration order and receive the previous result.
 
 `ExtensionsManager` resolves spec callbacks after extensions are registered, then validates their final values against the registered schema specs before creating the ProseMirror schema. Unknown non-ignored parser targets and missing serializers cause a build error. Serializers whose target is absent from the corresponding schema collection are skipped with a warning. A schema entity without a non-ignored parser spec emits a warning through the configured logger. Root and text nodes are excluded from these warnings because the parser handles them directly.
+
+### Load native extensions in an open editor
+
+Pass the complete ordered list of runtime extensions to `setWysiwygExtensions`. The editor registers them after the extensions from its initial configuration. Each function receives the same builder as a built-in extension.
+
+```ts
+import type {Extension} from '@gravity-ui/markdown-editor/wysiwyg/core';
+
+const {default: markdown} = await import('./rating-markdown');
+const {default: rating} = await import('./rating-editor');
+
+const extension: Extension = (builder) => {
+  builder.configureMd((md) => md.use(markdown));
+  builder.use(rating);
+};
+
+editor.setWysiwygExtensions([extension]);
+```
+
+To update a module, pass a new function in its place. Call `editor.setWysiwygExtensions([])` to remove all runtime extensions. With a standalone `WysiwygEditor`, use `setExtensions` instead. Apply the same Markdown plugins to your preview renderer.
+
+The editor keeps its ProseMirror view and reparses the current Markdown with the new schema. A different list starts fresh plugin state and undo history. Passing the same functions in the same order preserves both. A registration error leaves the previous configuration active.
+
+Install extensions before editing their syntax. The editor can reparse the original source of an untouched document. After visual edits, the active serializer may escape syntax it does not recognize. Use markup mode to edit source while an extension is disconnected.
+
+#### Try the demo
+
+Open **Examples / Native extensions** in Storybook. Click **Connect rating** to turn `:rating[3]` into interactive stars. Change the rating and open **Markdown & preview**. Try **toggle** for a standalone block or **panel** for a container with editable Markdown. **Save** and **Reopen saved** keep a copy in memory until the page reloads.
+
+Open **Edit modules or load a bundle** to change either module. Paste code, select a file or load an HTTPS URL that allows cross-origin requests. Each module must be a self-contained JavaScript ES module with a synchronous default function.
+
+- The Markdown function receives a MarkdownIt instance and the exports of `@diplodoc/directive`. It registers parsing and preview rules.
+- The editor function receives the extension builder and the exports of `@gravity-ui/markdown-editor/pm/state`. It can register nodes, marks, serializers, views, actions, key bindings and plugins.
+
+**Only connect trusted modules.** The [demo loader](../demo/src/stories/examples/native-extensions/modules.ts) runs both modules in the page when you click **Connect** or **Update**. They have the same access as the application. Keep module selection under application control. Never load code from document content.
+
+See the [complete module pairs](../demo/src/stories/examples/native-extensions/examples.ts) for all three examples.
