@@ -153,6 +153,7 @@ export function shouldKeepInstanceMethods(editor: Public.MarkdownEditorInstance)
     const results: void[] = [
         editor.focus(),
         editor.setEditorMode('markup', {emit: false}),
+        editor.setWysiwygExtensions([(builder) => builder.configureMd((md) => md)]),
         editor.clear(),
         editor.replace('replacement'),
         editor.prepend('before'),

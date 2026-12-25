@@ -1,4 +1,4 @@
-import {type Fragment, Slice} from 'prosemirror-model';
+import {type Fragment, type Node, Slice} from 'prosemirror-model';
 import {AllSelection, TextSelection, type Transaction} from 'prosemirror-state';
 import type {EditorView} from 'prosemirror-view';
 
@@ -7,12 +7,19 @@ import type {ContentHandler, MarkupString} from 'src/common';
 import type {Parser} from './types/parser';
 
 export class WysiwygContentHandler implements ContentHandler {
+    // Keep unescaped input only while it belongs to the exact parsed document.
+    readonly #sources = new WeakMap<Node, string>();
     #view: EditorView;
     #parser: Parser;
 
-    constructor(view: EditorView, parser: Parser) {
+    constructor(view: EditorView, parser: Parser, initial?: {doc: Node; markup: string}) {
         this.#view = view;
         this.#parser = parser;
+        if (initial) this.#sources.set(initial.doc, initial.markup);
+    }
+
+    get source() {
+        return this.#sources.get(this.#view.state.doc);
     }
 
     clear(): void {
@@ -24,11 +31,11 @@ export class WysiwygContentHandler implements ContentHandler {
     }
 
     replace(newMarkup: MarkupString): void {
-        this.#view.dispatch(
-            this.#view.state.tr
-                .setSelection(new AllSelection(this.#view.state.doc))
-                .replaceSelection(new Slice(this.#parser.parse(newMarkup).content, 0, 0)),
-        );
+        const tr = this.#view.state.tr
+            .setSelection(new AllSelection(this.#view.state.doc))
+            .replaceSelection(new Slice(this.#parser.parse(newMarkup).content, 0, 0));
+        this.#sources.set(tr.doc, newMarkup);
+        this.#view.dispatch(tr);
     }
 
     prepend(markup: MarkupString): void {

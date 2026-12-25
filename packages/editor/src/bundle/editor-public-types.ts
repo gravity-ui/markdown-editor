@@ -3,6 +3,7 @@ import type {EditorView as PMEditorView} from 'prosemirror-view';
 import type {Logger} from 'src/common/logger';
 import type {Receiver} from 'src/common/utils/event-emitter';
 import type {TabFocusMode} from 'src/common/utils/tab-focus-mode';
+import type {Extension} from 'src/wysiwyg/core';
 
 import type {CommonEditor, MarkupString} from '../common';
 
@@ -26,6 +27,8 @@ export interface MarkdownEditorInstance extends Receiver<EventMap>, CommonEditor
     readonly tabFocusMode: TabFocusMode;
     /** Whether the full-screen markup preview is currently visible. */
     readonly previewVisible: boolean;
+    /** Replace the runtime WYSIWYG extensions. The new schema starts a fresh undo history. */
+    setWysiwygExtensions(extensions: readonly Extension[]): void;
     setEditorMode(mode: MarkdownEditorMode, opts?: Pick<ChangeEditorModeOptions, 'emit'>): void;
     /**
      * Set the Tab behavior.

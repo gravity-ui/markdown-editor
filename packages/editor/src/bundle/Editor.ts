@@ -10,7 +10,7 @@ import type {Emitter, Listener, Receiver, SafeEventEmitter} from 'src/common/uti
 import type {TabFocusMode, TabFocusModeState} from 'src/common/utils/tab-focus-mode';
 import type {FileUploadHandler} from 'src/common/utils/upload';
 import type {CodeEditor, MarkupEditor} from 'src/markup/editor';
-import type {ActionStorage, EscapeConfig, WysiwygEditor} from 'src/wysiwyg/core';
+import type {ActionStorage, EscapeConfig, Extension, WysiwygEditor} from 'src/wysiwyg/core';
 
 import type {ChangeEditorModeOptions, MarkdownEditorInstance} from './editor-public-types';
 import type {EventMap, ToolbarActionData} from './events';
@@ -62,6 +62,8 @@ export interface EditorInt
     readonly renderPreview?: RenderPreview;
 
     changeEditorMode(opts: ChangeEditorModeOptions): void;
+
+    setWysiwygExtensions(extensions: readonly Extension[]): void;
 
     setEditorMode(mode: EditorMode, opts?: SetEditorModeOptions): void;
 
@@ -351,6 +353,15 @@ export class EditorImpl implements EditorInt {
         this.#destroyed = true;
         this.#wysiwygCore.destroy();
         this.#markupCore.destroy();
+    }
+
+    setWysiwygExtensions(extensions: readonly Extension[]): void {
+        if (this.#destroyed) throw new Error('Cannot update a destroyed editor');
+        this.wysiwygEditor.setExtensions(
+            extensions,
+            this.currentMode === 'markup' ? this.getValue() : undefined,
+        );
+        this.emit('rerender', null);
     }
 
     setEditorMode(mode: EditorMode, opts?: SetEditorModeOptions): void {

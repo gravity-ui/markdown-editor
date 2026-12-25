@@ -63,6 +63,7 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
         ref,
     ) => {
         const showPreview = editor.previewVisible;
+        const schema = editorMode === 'wysiwyg' ? editor.wysiwygEditor.schema : undefined;
         const contextualConfig = useMemo(
             () => getContextualToolbarsConfig(toolbarsPreset),
             [toolbarsPreset],
@@ -87,7 +88,7 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
             ) {
                 view.dispatch(view.state.tr.setMeta(contextualToolbarsKey, contextualConfig));
             }
-        }, [editor, editorMode, contextualConfig]);
+        }, [editor, editorMode, contextualConfig, schema]);
 
         const {
             wysiwygToolbarConfig,

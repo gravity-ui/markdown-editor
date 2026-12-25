@@ -8,6 +8,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {Action, formatter} from 'src/common/shortcuts';
 import type {Extension} from 'src/wysiwyg/core';
+import {Bold} from 'src/wysiwyg/extensions/markdown/Bold';
 
 import type {MarkdownEditorInstance, MarkdownEditorOptions} from './types';
 import {useMarkdownEditor} from './useMarkdownEditor';
@@ -27,6 +28,24 @@ describe('useMarkdownEditor', () => {
         vi.clearAllTimers();
         vi.useRealTimers();
         vi.unstubAllGlobals();
+    });
+
+    it('should use the live Markdown when changing native extensions in markup mode', () => {
+        render({preset: 'zero', initial: {mode: 'markup', markup: 'original'}});
+        editor.replace('**edited**');
+        const change = vi.fn();
+        editor.on('change', change);
+        editor.setWysiwygExtensions([
+            (builder) => builder.use(Bold, {}).configureMd((md) => md.enable('emphasis')),
+        ]);
+        expect(editor.currentMode).toBe('markup');
+        expect(editor.getValue()).toBe('**edited**');
+        expect(change).not.toHaveBeenCalled();
+        editor.setEditorMode('wysiwyg');
+        expect(editor._wysiwygView?.dom.querySelector('strong')?.textContent).toBe('edited');
+        editor.setWysiwygExtensions([]);
+        expect(editor._wysiwygView?.dom.querySelector('strong')).toBeNull();
+        expect(editor.getValue()).toBe('**edited**');
     });
 
     it('should capture options with the default dependencies', () => {
