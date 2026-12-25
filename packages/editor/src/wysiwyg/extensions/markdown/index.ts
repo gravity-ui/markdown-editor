@@ -18,3 +18,8 @@ export * from './Image';
 export * from './Table';
 export * from './Heading';
 export * from './HorizontalRule';
+export {DynamicDirectives} from './DynamicDirectives/DynamicDirectives';
+export {DirectiveRegistry, type DirectiveRenderer} from './DynamicDirectives/DirectiveRegistry';
+export {dynamicDirectivePlugin} from './DynamicDirectives/DynamicDirectivesSpecs/DynamicDirectivesSpecs';
+export {sandboxedDirective, type DirectiveModules} from './DynamicDirectives/sandboxedDirective';
+export {parseDirective, type Directive} from './DynamicDirectives/DynamicDirectivesSpecs/directive';

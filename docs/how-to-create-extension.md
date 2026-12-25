@@ -102,3 +102,123 @@ Schema specs, Markdown token parsers, serializers, and views have separate regis
 - Duplicate registrations throw immediately. Each `override*` method requires a previous registration in the same collection. Overrides run in registration order and receive the previous result.
 
 `ExtensionsManager` resolves spec callbacks after extensions are registered, then validates their final values against the registered schema specs before creating the ProseMirror schema. Unknown non-ignored parser targets and missing serializers cause a build error. Serializers whose target is absent from the corresponding schema collection are skipped with a warning. A schema entity without a non-ignored parser spec emits a warning through the configured logger. Root and text nodes are excluded from these warnings because the parser handles them directly.
+
+### Connect a directive while editing
+
+Run `pnpm start` and open **Examples / Dynamic directives** in Storybook.
+Select **Connect rating** and click a star inside the sentence.
+Select **poll**, connect it and choose a drink. Open **Markdown & preview** to see both edits.
+
+To write an extension, open **Edit extension code or load a bundle**. Enter one directive
+in **Initial Markdown**. Its name identifies the extension. For each module, paste code,
+choose a file or supply an HTTPS URL that supports CORS. A URL overrides the corresponding
+code field. The demo fetches the bundle without credentials or redirects.
+
+Select **Connect** to activate existing occurrences or **Insert** to add one.
+Use **Edit** and **Update** to replace a module while the document is open.
+**Disconnect** restores the Markdown. **Save** keeps a Markdown snapshot in memory
+until the page reloads.
+
+#### Write the Markdown and view modules
+
+The editor recognizes three forms before any module loads.
+
+```md
+Rate this example :rating[3] out of five.
+
+::toggle{state=off}
+
+:::poll[Choose your drinks]{multiple=true}
+- [ ] Tea
+- [ ] Coffee
+:::
+```
+
+Names match `[a-z][a-z0-9-]*`. A name can have a label in brackets, a destination in
+parentheses and attributes in braces, in that order. Inline directives need at least
+one of these parts. A container ends with a separate `:::` line. Nested containers and
+fenced code belong to its body. The outer module edits the whole container as one unit.
+
+The Markdown module receives the full source and a directive object. Its `kind` is
+`inline`, `leaf` or `container`. The object includes `name`, `source` and the raw values of
+`label`, `destination`, `attributes` and `content` when present. Use `parseDirective(source)`
+from the WYSIWYG extensions entry to inspect a single directive in the host.
+
+For a counter, enter `:count[1]` and use this Markdown module.
+
+```js
+export function parse(source, {label}) {
+    const count = Number(label);
+    if (!Number.isInteger(count)) throw new Error('Expected an integer');
+    return count;
+}
+
+export function serialize(count, {name}) {
+    return ':' + name + '[' + count + ']';
+}
+```
+
+The view receives the parsed value and an optional change callback. Preview omits the callback.
+
+```js
+export default function render({root, value, change}) {
+    const button = document.createElement('button');
+    button.textContent = String(value);
+    button.disabled = !change;
+    button.onclick = () => change(value + 1);
+    root.append(button);
+}
+```
+
+The editor accepts one complete directive of the original name and kind for each change.
+It applies the replacement in a single transaction and mounts the view again.
+A module error or invalid result leaves the stored source intact.
+See the [three examples](../demo/src/stories/examples/dynamic-directives/examples.ts).
+
+#### Connect the modules in an application
+
+Keep a registry for the lifetime of the editor. Pass the two self-contained ES modules as strings.
+
+```tsx
+import {useEffect, useState} from 'react';
+import {MarkdownEditorView, useMarkdownEditor} from '@gravity-ui/markdown-editor';
+import {
+    DirectiveRegistry,
+    DynamicDirectives,
+    sandboxedDirective,
+} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
+
+function Example({markdown, view}: {markdown: string; view: string}) {
+    const [registry] = useState(() => new DirectiveRegistry());
+    const editor = useMarkdownEditor({
+        initial: {markup: 'Count :count[1] items.'},
+        wysiwygConfig: {extensions: (builder) => builder.use(DynamicDirectives, registry)},
+    });
+
+    useEffect(() => {
+        const render = sandboxedDirective({title: 'Count', markdown, view});
+        return registry.register('count', render);
+    }, [registry, markdown, view]);
+
+    return <MarkdownEditorView editor={editor} />;
+}
+```
+
+Only connect code you trust. Keep module selection outside the document. The adapter needs
+a secure browser context and permission to run inline and blob scripts in a sandboxed frame.
+Each occurrence gets its own frame with scripts enabled and no same-origin access.
+Modules can read their directive and consume browser resources.
+
+For a native view, pass `(root, directive, change) => cleanup` to `registry.register`.
+The optional `change` callback takes the full Markdown string. Returning a cleanup function
+is optional. The function returned by `register` disconnects the view.
+
+For preview, use `md.use(dynamicDirectivePlugin)` with HTML disabled. Mount each
+`[data-dynamic-directive]` element with `registry.mount(element, element.textContent ?? '')`.
+Call the returned cleanup function before replacing the preview. See the
+[demo](../demo/src/stories/examples/dynamic-directives/Editor.tsx).
+
+Clients sharing a document need the same inline and block node specs.
+They can register different views. Connecting or removing a view keeps the schema,
+document and undo history intact. Clients that only need the source can use
+`DynamicDirectivesSpecs` from the WYSIWYG specs entry.
