@@ -54,8 +54,12 @@ export function reparseState(
     while (ahead-- > 0) undo(state, restore);
     state.doc.check();
     const selection = current.selection.map(state.doc, positions(current.doc, state.doc));
-    state = state.apply(closeHistory(state.tr.setSelection(selection)));
-    return state.reconfigure({plugins});
+    const tr = state.tr.setSelection(selection);
+    const marks = current.storedMarks?.flatMap(
+        ({type, attrs}) => state.schema.marks[type.name]?.create(attrs) ?? [],
+    );
+    if (marks) tr.setStoredMarks(selection.$from.parent.type.allowedMarks(marks));
+    return state.apply(closeHistory(tr)).reconfigure({plugins});
 }
 
 function translateSteps(state: EditorState, tr: Transaction, initial: Mapping) {

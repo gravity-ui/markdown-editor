@@ -95,13 +95,18 @@ describe('WysiwygEditor runtime extensions', () => {
         expect(editor.dom.querySelector('img[src]')?.getAttribute('alt')).toBe('b');
     });
 
-    it('should keep a pending space even when the edit is outside history', () => {
+    it('should keep a pending space and formatting outside history', () => {
         const editor = createEditor('one');
+        const bold: Extension = (b) => b.use(Bold, {});
+        editor.setExtensions([bold]);
         editor.moveCursor('end');
         const {view} = editor;
         view.dispatch(view.state.tr.insertText(' ').setMeta('addToHistory', false));
-        editor.setExtensions([image]);
-        expect(editor.doc.textContent).toBe('one ');
+        editor.actions.bold.run();
+        editor.setExtensions([bold, image]);
+        view.dispatch(view.state.tr.insertText('two'));
+        expect(editor.doc.textContent).toBe('one two');
+        expect(editor.dom.querySelector('strong')?.textContent).toBe('two');
     });
 
     it('should ignore a replacement rejected by a plugin', () => {
