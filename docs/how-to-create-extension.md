@@ -102,3 +102,70 @@ Schema specs, Markdown token parsers, serializers, and views have separate regis
 - Duplicate registrations throw immediately. Each `override*` method requires a previous registration in the same collection. Overrides run in registration order and receive the previous result.
 
 `ExtensionsManager` resolves spec callbacks after extensions are registered, then validates their final values against the registered schema specs before creating the ProseMirror schema. Unknown non-ignored parser targets and missing serializers cause a build error. Serializers whose target is absent from the corresponding schema collection are skipped with a warning. A schema entity without a non-ignored parser spec emits a warning through the configured logger. Root and text nodes are excluded from these warnings because the parser handles them directly.
+
+### Connect a directive while editing
+
+Run `pnpm start` and open **Examples / Dynamic directives** in Storybook.
+Choose **Connect rating** to turn `::ext-rating[3]` into stars in the open document.
+Change the score and select **Markdown & preview**. The saved text contains the new score.
+Select **toggle**, connect it and insert it to try a second extension.
+
+Keep a registry for the lifetime of the editor. Registering or removing a renderer leaves the
+document and undo history intact. Use one line per block and names matching `[a-z][a-z0-9-]*`.
+
+```tsx
+import {useEffect, useState} from 'react';
+import {MarkdownEditorView, useMarkdownEditor} from '@gravity-ui/markdown-editor';
+import {DirectiveRegistry, DynamicDirectives} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
+
+function Example() {
+    const [registry] = useState(() => new DirectiveRegistry());
+    const [enabled, setEnabled] = useState(false);
+    const editor = useMarkdownEditor({
+        initial: {markup: '::ext-count[1]'},
+        wysiwygConfig: {extensions: (builder) => builder.use(DynamicDirectives, registry)},
+    });
+
+    useEffect(() => {
+        if (!enabled) return;
+        return registry.register('count', (root, body, change) => {
+            const button = document.createElement('button');
+            button.textContent = body;
+            button.disabled = !change;
+            button.onclick = () => change?.(String(Number(body) + 1));
+            root.append(button);
+        });
+    }, [registry, enabled]);
+
+    return <>
+        <button onClick={() => setEnabled(!enabled)}>{enabled ? 'Disconnect' : 'Connect'}</button>
+        <MarkdownEditorView editor={editor} />
+    </>;
+}
+```
+
+A trusted renderer receives a fresh element, the text inside the brackets and an optional change
+callback. It can return a cleanup function. Each change replaces the body in one editor transaction
+and mounts the renderer again. Calling the function returned by `register` restores the source.
+
+All clients sharing a document need the same block schema. They can register different renderers.
+The specs-only entry exports `DynamicDirectivesSpecs` for clients that only need the source.
+
+For preview, use `md.use(dynamicDirectivePlugin)` with HTML disabled. Mount each
+`[data-dynamic-directive]` element with `registry.mount(element, element.textContent ?? '')`.
+Omit the change callback for read-only output. Call the returned cleanup function before replacing the preview.
+See the [demo](../demo/src/stories/examples/dynamic-directives/Editor.tsx).
+
+#### Load modules
+
+Use `registry.register(name, sandboxedDirective({title, markdown, view}))` for two self-contained
+ES modules supplied as strings. The Markdown module exports synchronous `parse(body)` and
+`serialize(value)` functions. The view exports a default function that takes `{root, value, change}`.
+The [examples](../demo/src/stories/examples/dynamic-directives/examples.ts) show both modules.
+
+Only connect code you trust. The module adapter needs a secure browser context and permission to run
+inline and blob scripts inside a sandboxed frame. Each block gets its own frame with scripts enabled
+and no same-origin access. Code can read the block body and consume browser resources.
+Keep module selection outside the document. The demo accepts a pasted view, a file or an HTTPS URL
+that supports CORS. The URL is fetched without credentials or redirects. Saving in the demo keeps
+a Markdown snapshot in memory for the current session.
