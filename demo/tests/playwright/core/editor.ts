@@ -300,19 +300,25 @@ class YfmTable {
         });
     }
 
-    async startColumnDrag(source: Locator, target: Locator, offsetX?: number) {
+    async startDrag(type: 'row' | 'column', source: Locator, target?: Locator, offsetX?: number) {
         await source.click();
         await source.hover();
-        const handle = this.columnButtonLocator.first();
+        const handle = (type === 'row' ? this.rowButtonLocator : this.columnButtonLocator).first();
         await handle.hover();
         const start = await handle.boundingBox();
-        const end = await target.boundingBox();
-        if (!start || !end) throw new Error('Column handle and target must be visible');
+        if (!start) throw new Error('Drag handle must be visible');
 
         const {mouse} = source.page();
+        const x = start.x + start.width / 2;
+        const y = start.y + start.height / 2;
         await mouse.down();
-        await mouse.move(start.x + start.width / 2 + 5, start.y + start.height / 2);
-        await mouse.move(end.x + (offsetX ?? end.width / 2), end.y + end.height / 2);
+        if (type === 'row') await mouse.move(x, y + 5);
+        else await mouse.move(x + 5, y);
+        if (target) {
+            const end = await target.boundingBox();
+            if (!end) throw new Error('Drag target must be visible');
+            await mouse.move(end.x + (offsetX ?? end.width / 2), end.y + end.height / 2);
+        }
         await this.expect(this.dragPreview).toBeVisible();
     }
 
@@ -324,7 +330,7 @@ class YfmTable {
             .toBeCloseTo(x, 0);
     }
 
-    async dropColumn() {
+    async finishDrag() {
         await this.dragPreview.page().mouse.up();
         await this.expect(this.dragPreview).toBeHidden();
         await this.expect(this.dropCursor).toBeHidden();

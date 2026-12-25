@@ -250,12 +250,12 @@ test.describe('YfmTable', () => {
             const controls = editor.yfmTable;
             const table = await controls.getTable(editor.locators.contenteditable);
             const cells = await controls.getCells(table);
-            await controls.startColumnDrag(cells.first(), cells.nth(1));
+            await controls.startDrag('column', cells.first(), cells.nth(1));
             await expect(controls.dragPreview).toHaveCSS('direction', 'rtl');
             await controls.expectColumnDropAt(cells.nth(1), 'left');
             const {width} = await controls.getRect(cells.nth(2));
             await editor.tableCellSelection.scrollTableBy(table, -width);
-            await controls.dropColumn();
+            await controls.finishDrag();
             await expect(cells.nth(2)).toHaveText('First');
         });
 
@@ -265,12 +265,12 @@ test.describe('YfmTable', () => {
             const controls = editor.yfmTable;
             const table = await controls.getTable(editor.locators.contenteditable);
             const cells = await controls.getCells(table);
-            await controls.startColumnDrag(cells.first(), table, 5);
+            await controls.startDrag('column', cells.first(), table, 5);
             await expect
                 .poll(() => table.evaluate((el) => el.scrollWidth - el.clientWidth + el.scrollLeft))
                 .toBeLessThanOrEqual(1);
             await controls.expectColumnDropAt(cells.last(), 'left');
-            await controls.dropColumn();
+            await controls.finishDrag();
             await expect(cells.last()).toHaveText('First');
         });
 
@@ -281,17 +281,53 @@ test.describe('YfmTable', () => {
         });
     });
 
-    test.describe('column drag and drop @wysiwyg', () => {
-        test('should remove the drag preview when the editor unmounts', async ({mount, editor}) => {
-            const component = await mount(
-                <TableCellSelection initialMarkup={'#|\n|| A | B ||\n|#'} />,
-            );
-            const controls = editor.yfmTable;
-            const cells = await controls.getCells();
-            await controls.startColumnDrag(cells.first(), cells.last());
-            await component.unmount();
-            await expect(controls.dragPreview).toBeHidden();
-        });
+    test.describe('drag and drop @wysiwyg', () => {
+        for (const type of ['row', 'column'] as const) {
+            test(`should remove the ${type} preview when the editor unmounts`, async ({
+                mount,
+                editor,
+            }) => {
+                const component = await mount(
+                    <TableCellSelection initialMarkup={'#|\n|| A | B ||\n|| C | D ||\n|#'} />,
+                );
+                const controls = editor.yfmTable;
+                const cells = await controls.getCells();
+                await controls.startDrag(type, cells.first(), cells.last());
+                await expect(controls.dropCursor).toBeVisible();
+                await component.unmount();
+                await expect(controls.dragPreview).toBeHidden();
+                await expect(controls.dropCursor).toBeHidden();
+            });
+        }
+
+        for (const direction of ['rtl', 'ltr'] as const) {
+            test(`should align the row preview with the scrolled ${direction.toUpperCase()} table`, async ({
+                mount,
+                editor,
+            }) => {
+                const markup =
+                    '#|\n|| A | > | B | C ||\n|| January | February | March | April ||\n|#';
+                await mount(
+                    <ThemeProvider direction={direction} scoped>
+                        <TableCellSelection initialMarkup={markup} viewWidth={260} />
+                    </ThemeProvider>,
+                );
+                const controls = editor.yfmTable;
+                const table = await controls.getTable(editor.locators.contenteditable);
+                const cell = (await controls.getCells(table)).nth(2);
+                await cell.scrollIntoViewIfNeeded();
+                const scrollLeft = await table.evaluate((element) => element.scrollLeft);
+                expect(scrollLeft).not.toBe(0);
+                const {right} = await controls.getRect(cell);
+                await controls.startDrag('row', cell);
+                await expect(controls.dragPreview).toHaveCSS('direction', direction);
+                const preview = await controls.getTable(controls.dragPreview);
+                await expect(preview).toHaveJSProperty('scrollLeft', scrollLeft);
+                const previewCell = (await controls.getCells(preview)).last();
+                expect((await controls.getRect(previewCell)).right).toBeCloseTo(right, 0);
+                await controls.finishDrag();
+            });
+        }
 
         test('should position the merged column preview in RTL', async ({mount, editor}) => {
             const markup = '#|\n|| A | > | B ||\n|| C | D | E ||\n|#';
@@ -303,13 +339,13 @@ test.describe('YfmTable', () => {
             );
             const controls = editor.yfmTable;
             const cells = await controls.getCells();
-            await controls.startColumnDrag(cells.first(), cells.nth(1));
+            await controls.startDrag('column', cells.first(), cells.nth(1));
             const target = await controls.getRect(cells.nth(1));
             await expect(controls.dragPreview).toBeInViewport();
             await expect
                 .poll(async () => (await controls.getRect(controls.dragPreview)).left)
                 .toBeLessThan(target.centerX);
-            await controls.dropColumn();
+            await controls.finishDrag();
         });
 
         test('should follow an LTR table inside an RTL theme', async ({mount, editor}) => {
@@ -321,10 +357,10 @@ test.describe('YfmTable', () => {
             );
             const controls = editor.yfmTable;
             const cells = await controls.getCells();
-            await controls.startColumnDrag(cells.first(), cells.last());
+            await controls.startDrag('column', cells.first(), cells.last());
             await expect(controls.dragPreview).toHaveCSS('direction', 'ltr');
             await controls.expectColumnDropAt(cells.last(), 'right');
-            await controls.dropColumn();
+            await controls.finishDrag();
             await expect(cells).toHaveText(['B', 'C', 'A']);
         });
     });

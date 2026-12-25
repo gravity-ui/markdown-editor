@@ -229,6 +229,7 @@ class YfmTableRowDnDHandler extends YfmTableDnDAbstractHandler<TableRowDropCurso
             hideHoverDecos(tr);
             selectDraggedRow(tr, getSelectedCellsForRows(info.tableDesc, currRowRange));
             this._editorView.dispatch(tr);
+            if (this._destroyed) return;
         }
 
         {
@@ -254,31 +255,32 @@ class YfmTableRowDnDHandler extends YfmTableDnDAbstractHandler<TableRowDropCurso
             ? new DnDAutoScroller(scrollContainer, 'vertical')
             : null;
 
-        const onMoveDebounced = throttleMouseMove(
+        const updateCursor = throttleMouseMove(
             (move) => this._moveDragging(move, {rangeIdx: draggedRangeIdx, tableDesc}),
             MOUSE_MOVE_DEBOUNCE,
             {leading: false},
         );
 
-        const onMove = (event: MouseEvent) => {
-            ghost.move(event);
-            autoScroller?.update(event.clientX, event.clientY);
-            onMoveDebounced(event);
+        const onMove = (move: MouseEvent) => {
+            ghost.move(move);
+            autoScroller?.update(move.clientX, move.clientY);
+            updateCursor(move);
+        };
+        const onMouseUp = () => {
+            updateCursor.flush();
+            this._endDragging(currRowRange, tableDesc);
         };
 
+        const document = this._editorView.dom.ownerDocument;
         document.addEventListener('mousemove', onMove);
-
-        document.addEventListener(
-            'mouseup',
-            () => {
-                onMoveDebounced.flush();
-                autoScroller?.destroy();
-                ghost.destroy();
-                document.removeEventListener('mousemove', onMove);
-                this._endDragging(currRowRange, tableDesc);
-            },
-            {once: true},
-        );
+        document.addEventListener('mouseup', onMouseUp);
+        this._cleanupDrag = () => {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            updateCursor.cancel();
+            autoScroller?.destroy();
+            ghost.destroy();
+        };
     };
 
     private _moveDragging(
@@ -461,6 +463,7 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler<TableColumnDro
             hideHoverDecos(tr);
             selectDraggedColumn(tr, getSelectedCellsForColumns(tableDesc, currColumnRange));
             this._editorView.dispatch(tr);
+            if (this._destroyed) return;
         }
         {
             this._editorView.dragging = {
@@ -471,7 +474,6 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler<TableColumnDro
 
         const ghost = new YfmTableDnDGhost(this._editorView, {
             type: 'column',
-            direction: rtl ? 'rtl' : 'ltr',
             initial: event,
             rangeIdx: draggedRangeIdx,
             tableDesc,

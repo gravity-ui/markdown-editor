@@ -1,5 +1,3 @@
-import type {Direction} from '@gravity-ui/uikit';
-
 import type {EditorView} from '#pm/view';
 import type {TableDescBinded} from 'src/wysiwyg/utils/table/table-desc';
 
@@ -9,13 +7,15 @@ type BuildGhostResult = {
     domElement: HTMLElement;
     shiftX: number;
     shiftY: number;
+    scroll?: {table: HTMLTableElement; left: number};
 };
 
 export type YfmTableDnDGhostParams = {
+    type: 'row' | 'column';
     initial: Event;
     rangeIdx: number;
     tableDesc: TableDescBinded;
-} & ({type: 'row'} | {type: 'column'; direction: Direction});
+};
 
 export class YfmTableDnDGhost {
     private _x: number;
@@ -52,22 +52,20 @@ export class YfmTableDnDGhost {
             }
         }
 
-        {
-            const {domElement, shiftX, shiftY} =
-                params.type === 'row'
-                    ? this._buildRowGhost(view, params)
-                    : this._buildColumnGhost(view, params);
+        const {domElement, shiftX, shiftY, scroll} =
+            params.type === 'row'
+                ? this._buildRowGhost(view, params)
+                : this._buildColumnGhost(view, params);
 
-            this._ghostTable = domElement;
-            if (params.type === 'column') this._ghostTable.dir = params.direction;
-            this._tblShiftX = shiftX;
-            this._tblShiftY = shiftY;
-            this._dndBackgroundElem.appendChild(this._ghostTable);
-        }
+        this._ghostTable = domElement;
+        this._tblShiftX = shiftX;
+        this._tblShiftY = shiftY;
+        this._dndBackgroundElem.appendChild(this._ghostTable);
 
         this._rafId = requestAnimationFrame(() => {
             this._updatePositions();
             document.body.append(this._dndBackgroundElem);
+            if (scroll) scroll.table.scrollLeft = scroll.left;
             this._startAnimation();
         });
     }
@@ -113,24 +111,18 @@ export class YfmTableDnDGhost {
         view: EditorView,
         {tableDesc, rangeIdx}: YfmTableDnDGhostParams,
     ): BuildGhostResult {
-        let shiftX = 0;
         let shiftY = 0;
-        let isHorizontallyScrolled = false;
 
         const document = view.dom.ownerDocument;
-        const container = this._buildGhostContainer(view);
+        const source = view.domAtPos(tableDesc.pos + 1).node as HTMLElement;
+        const container = this._buildGhostContainer(view, source);
+        const tableRect = source.getBoundingClientRect();
+        const shiftX = tableRect.left - this._x;
 
         const table = container.appendChild(document.createElement('table'));
+        table.style.width = tableRect.width + 'px';
+        table.style.overflow = 'hidden';
         const tbody = table.appendChild(document.createElement('tbody'));
-
-        {
-            const tableNode = view.domAtPos(tableDesc.pos + 1).node;
-            isHorizontallyScrolled = (tableNode as Element).scrollLeft > 0;
-
-            const tbodyNode = view.domAtPos(tableDesc.bodyPos + 1).node;
-            const tbodyRect = (tbodyNode as Element).getBoundingClientRect();
-            tbody.style.width = tbodyRect.width + 'px';
-        }
 
         const range = tableDesc.base.getRowRanges()[rangeIdx];
         for (let rowIdx = range.startIdx; rowIdx <= range.endIdx; rowIdx++) {
@@ -140,27 +132,22 @@ export class YfmTableDnDGhost {
                 const cellPos = tableDesc.getPosForCell(rowIdx, colIdx);
                 if (cellPos.type === 'real') {
                     const origNode = view.domAtPos(cellPos.from + 1).node as HTMLElement;
-                    const cloned = tr.appendChild(origNode.cloneNode(true));
+                    const cloned = tr.appendChild(origNode.cloneNode(true) as HTMLElement);
 
                     const rect = origNode.getBoundingClientRect();
-                    (cloned as HTMLElement).style.width = rect.width + 'px';
-                    (cloned as HTMLElement).style.height = rect.height + 'px';
+                    cloned.style.minWidth = rect.width + 'px';
+                    cloned.style.height = rect.height + 'px';
 
                     if (rowIdx === range.startIdx && colIdx === 0) {
-                        shiftX = rect.left - this._x;
                         shiftY = rect.top - this._y;
                     }
                 }
             }
         }
 
-        if (isHorizontallyScrolled) {
-            shiftX = 0;
-        }
-
         removeIdAttributes(table);
 
-        return {domElement: container, shiftX, shiftY};
+        return {domElement: container, shiftX, shiftY, scroll: {table, left: source.scrollLeft}};
     }
 
     private _buildColumnGhost(
@@ -171,14 +158,9 @@ export class YfmTableDnDGhost {
         let shiftY = 0;
 
         const document = view.dom.ownerDocument;
-        const container = this._buildGhostContainer(view);
-
-        {
-            const tablePos = tableDesc.pos;
-            const table = view.domAtPos(tablePos + 1).node;
-            const rect = (table as Element).getBoundingClientRect();
-            container.style.height = rect.height + 'px';
-        }
+        const source = view.domAtPos(tableDesc.pos + 1).node as HTMLElement;
+        const container = this._buildGhostContainer(view, source);
+        container.style.height = source.getBoundingClientRect().height + 'px';
 
         const table = container.appendChild(document.createElement('table'));
         const tbody = table.appendChild(document.createElement('tbody'));
@@ -237,8 +219,9 @@ export class YfmTableDnDGhost {
         };
     }
 
-    private _buildGhostContainer(view: EditorView): HTMLElement {
+    private _buildGhostContainer(view: EditorView, source: Element): HTMLElement {
         const container = view.dom.ownerDocument.createElement('div');
+        container.dir = getComputedStyle(source).direction;
         container.setAttribute('aria-hidden', 'true');
 
         const yfmClasses = Array.from(view.dom.classList).filter((val) => val.startsWith('yfm_'));
