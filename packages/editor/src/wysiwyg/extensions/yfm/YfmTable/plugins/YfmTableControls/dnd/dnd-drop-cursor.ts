@@ -44,7 +44,7 @@ export class DropCursor {
 
     setPos(val: number) {
         if (typeof val !== 'number' || isNaN(val)) throw new Error('"val" is not a number');
-        if (this.cursorPos === val) return;
+        // Scrolling can move the same row on screen.
         this.cursorPos = val;
         this.update();
     }

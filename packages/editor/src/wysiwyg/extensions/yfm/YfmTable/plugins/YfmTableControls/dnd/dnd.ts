@@ -250,153 +250,116 @@ class YfmTableRowDnDHandler extends YfmTableDnDAbstractHandler<TableRowDropCurso
             tableDesc,
         });
 
+        const document = this._editorView.dom.ownerDocument;
         const scrollContainer = findScrollableAncestor(this._editorView.dom, 'vertical');
+        const scrollTarget =
+            scrollContainer === document.documentElement ? document : scrollContainer;
         const autoScroller = scrollContainer
             ? new DnDAutoScroller(scrollContainer, 'vertical')
             : null;
 
+        const getDropTarget = (move: MouseEvent) =>
+            this._getDropTarget(move.clientY, draggedRangeIdx, tableDesc);
         const updateCursor = throttleMouseMove(
-            (move) => this._moveDragging(move, {rangeIdx: draggedRangeIdx, tableDesc}),
+            (move) => {
+                const target = getDropTarget(move);
+                if (target) this._dropCursor.setPos(target.pos);
+                else this._dropCursor.clear();
+            },
             MOUSE_MOVE_DEBOUNCE,
             {leading: false},
         );
 
+        let lastMove = event.nativeEvent;
         const onMove = (move: MouseEvent) => {
+            lastMove = move;
             ghost.move(move);
             autoScroller?.update(move.clientX, move.clientY);
             updateCursor(move);
         };
-        const onMouseUp = () => {
-            updateCursor.flush();
-            this._endDragging(currRowRange, tableDesc);
+        const onScroll = () => updateCursor(lastMove);
+        const onMouseUp = (up: MouseEvent) => {
+            this._endDragging(currRowRange, tableDesc, getDropTarget(up)?.row);
         };
 
-        const document = this._editorView.dom.ownerDocument;
         document.addEventListener('mousemove', onMove);
         document.addEventListener('mouseup', onMouseUp);
+        scrollTarget?.addEventListener('scroll', onScroll);
         this._cleanupDrag = () => {
             document.removeEventListener('mousemove', onMove);
             document.removeEventListener('mouseup', onMouseUp);
+            scrollTarget?.removeEventListener('scroll', onScroll);
             updateCursor.cancel();
             autoScroller?.destroy();
             ghost.destroy();
         };
     };
 
-    private _moveDragging(
-        event: MouseEvent,
-        {
-            rangeIdx,
-            tableDesc: initialTableDesc,
-        }: {
-            rangeIdx: number;
-            tableDesc: TableDescBinded;
-        },
-    ) {
-        if (this._destroyed || !this._dragging) return;
-
+    private _getDropTarget(clientY: number, rangeIdx: number, initialTableDesc: TableDescBinded) {
         const info = this._getTableDescAndCellInfo();
         if (!info || info.tableDesc.base !== initialTableDesc.base) {
             this._clearDragging();
-            return;
+            return null;
         }
 
         const {tableDesc} = info;
         const ranges = tableDesc.base.getRowRanges();
+        const {rows} = this._editorView.nodeDOM(tableDesc.bodyPos) as HTMLTableSectionElement;
+        const source = ranges[rangeIdx];
+        const first = rows[source.startIdx].getBoundingClientRect();
+        const last =
+            source.startIdx === source.endIdx ? first : rows[source.endIdx].getBoundingClientRect();
 
-        const boxes = ranges.map((range: Readonly<TableRowRange>) => {
-            const firstRowStartPos = tableDesc.getPosForRow(range.startIdx).from;
-            const lastRowPos = tableDesc.getPosForRow(range.endIdx);
-            const lastRowStartPos = lastRowPos.from;
-            const lastRowEndPos = lastRowPos.to;
-
-            const firstRowElem = this._editorView.domAtPos(firstRowStartPos + 1).node as Element;
-            const firstRowBox = firstRowElem.getBoundingClientRect();
-
-            const lastRowElem = this._editorView.domAtPos(lastRowStartPos + 1).node as Element;
-            const lastRowBox = lastRowElem.getBoundingClientRect();
-
-            return {
-                pos: {from: firstRowStartPos, to: lastRowEndPos},
-                rect: {
-                    top: firstRowBox.top,
-                    bottom: lastRowBox.bottom,
-                },
-                safeTopBoundary: range.safeTopBoundary,
-                safeBottomBoundary: range.safeBottomBoundary,
-            };
-        });
-
-        const pos = ((): number | null => {
-            const {clientY} = event;
-            const draggedRangeBox = boxes[rangeIdx];
-            const isDraggedFirst = rangeIdx === 0;
-            const isDraggedLast = rangeIdx === boxes.length - 1;
-
-            if (!isDraggedFirst && clientY < draggedRangeBox.rect.top) {
-                for (const box of boxes.slice(0, rangeIdx).reverse()) {
-                    if (clientY < box.rect.top) continue;
-                    if (!box.safeTopBoundary) continue;
-                    return box.pos.from;
+        if (clientY < first.top) {
+            for (let i = rangeIdx - 1; i >= 0; i--) {
+                const {startIdx, safeTopBoundary} = ranges[i];
+                if (!safeTopBoundary) continue;
+                if (i === 0 || clientY >= rows[startIdx].getBoundingClientRect().top) {
+                    return {row: startIdx, pos: tableDesc.getPosForRow(startIdx).from};
                 }
-                return boxes[0].pos.from;
             }
-
-            if (!isDraggedLast && clientY > draggedRangeBox.rect.bottom) {
-                for (const box of boxes.slice(rangeIdx + 1)) {
-                    if (clientY > box.rect.bottom) continue;
-                    if (!box.safeBottomBoundary) continue;
-                    return box.pos.to;
+        } else if (clientY > last.bottom) {
+            for (let i = rangeIdx + 1; i < ranges.length; i++) {
+                const {endIdx, safeBottomBoundary} = ranges[i];
+                if (!safeBottomBoundary) continue;
+                if (
+                    i === ranges.length - 1 ||
+                    clientY <= rows[endIdx].getBoundingClientRect().bottom
+                ) {
+                    return {row: endIdx + 1, pos: tableDesc.getPosForRow(endIdx).to};
                 }
-                return boxes.at(-1)!.pos.to;
             }
-
-            return null;
-        })();
-
-        if (typeof pos === 'number') this._dropCursor.setPos(pos);
-        else this._dropCursor.clear();
+        }
+        return null;
     }
 
-    private _endDragging(draggedRange: Readonly<TableRowRange>, initialTableDesc: TableDescBinded) {
+    private _endDragging(
+        draggedRange: Readonly<TableRowRange>,
+        initialTableDesc: TableDescBinded,
+        insertIdx: number | undefined,
+    ) {
         if (this._destroyed || !this._dragging) return;
 
-        const point = this._dropCursor.getPos();
         this._clearDragging();
         this._logger.event({event: 'row-drag-end'});
 
-        if (point === null) {
-            this._editorView.focus();
-            return;
-        }
-
         const info = this._getTableDescAndCellInfo();
-        if (!info || info.tableDesc.base !== initialTableDesc.base) {
+        if (insertIdx === undefined || !info || info.tableDesc.base !== initialTableDesc.base) {
             this._editorView.focus();
             return;
         }
 
         const rangeFrom = info.tableDesc.getPosForRow(draggedRange.startIdx).from;
         const rangeTo = info.tableDesc.getPosForRow(draggedRange.endIdx).to;
-        if (point === rangeFrom || point === rangeTo) {
-            this._editorView.focus();
-            return;
-        }
-
-        const insertIdx = ((): number => {
-            const total = info.tableDesc.base.rows;
-            for (let i = 0; i < total; i++) {
-                const {from, to} = info.tableDesc.getPosForRow(i);
-                if (point === from) return i;
-                if (point === to) return i + 1;
-            }
-            return -1;
-        })();
+        const point =
+            insertIdx === info.tableDesc.rows
+                ? info.tableDesc.getPosForRow(insertIdx - 1).to
+                : info.tableDesc.getPosForRow(insertIdx).from;
 
         const tablePos = info.tableDesc.pos;
         const prevHeaderRows = info.tableDesc.base.headerRows;
         const nextHeaderRows = ((): number => {
-            if (prevHeaderRows <= 0 || insertIdx < 0) return prevHeaderRows;
+            if (prevHeaderRows <= 0) return prevHeaderRows;
             const from = draggedRange.startIdx;
             const to = draggedRange.endIdx + 1;
             // dragged downwards
