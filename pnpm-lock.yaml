@@ -290,6 +290,9 @@ importers:
       '@bem-react/classname':
         specifier: ^1.8.0
         version: 1.8.0
+      '@diplodoc/directive':
+        specifier: ^1.0.0
+        version: 1.0.0(markdown-it@15.0.3)
       '@gravity-ui/icons':
         specifier: ^2.12.0
         version: 2.13.0(react@18.2.0)
