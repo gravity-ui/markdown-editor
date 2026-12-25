@@ -561,7 +561,31 @@ type VisibleState = 'attached' | 'detached' | 'visible' | 'hidden' | undefined;
 
 const DEFAULT_DELAY = 100;
 
+class DynamicDirectives {
+    private readonly page: Page;
+
+    constructor(page: Page) {
+        this.page = page;
+    }
+
+    button(name: string) {
+        return this.page.getByRole('button', {name, exact: true});
+    }
+
+    control(title: string, name: string) {
+        return this.page
+            .getByTitle(title, {exact: true})
+            .contentFrame()
+            .getByRole('button', {name, exact: true});
+    }
+
+    async openCode() {
+        await this.page.getByText('Edit extension code or load a bundle').click();
+    }
+}
+
 export class MarkdownEditorPage {
+    readonly directives;
     readonly locators;
     readonly yfmTable;
     readonly tableCellSelection;
@@ -579,6 +603,7 @@ export class MarkdownEditorPage {
         this.expect = expect;
 
         this.locators = new MarkdownEditorLocators(page);
+        this.directives = new DynamicDirectives(page);
         this.yfmTable = new YfmTable(page, expect);
         this.tableCellSelection = new TableCellSelection(page, expect);
         this.colorify = new Colorify(page, expect, this.locators);
