@@ -1,5 +1,57 @@
 # Changelog
 
+## [0.2.0](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-banner-extension-v0.1.4...markdown-editor-banner-extension-v0.2.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **toolbar:** Toolbar and FlexToolbar no longer accept display, disableTooltip, disablePreview or disableHotkey. The ToolbarDisplay type was removed. Set mobile on the UIKit provider. ToolbarButtonView still accepts disableTooltip.
+* **i18n:** Toolbar labels and slash menu search now use the application language set by UIKit configure(). Separate languages for individual editors are no longer supported. Let the UIKit provider inherit lang and fallbackLang or pass the same values to both.
+* **toolbar:** Toolbar and FlexToolbar require events and focus. Rename onClick to onAction. Replace ReactNode and ReactNodeFn with ReactComponent and remove noRerenderOnUpdate.
+* **wysiwyg:** remove ReactRenderer compatibility re-exports ([#1692](https://github.com/gravity-ui/markdown-editor/issues/1692))
+* replace TypeScript enums with constants and literal types ([#1682](https://github.com/gravity-ui/markdown-editor/issues/1682))
+* **i18n:** share the UIKit language and translation keysets ([#1665](https://github.com/gravity-ui/markdown-editor/issues/1665))
+* split editor exports by mode ([#1679](https://github.com/gravity-ui/markdown-editor/issues/1679))
+* group editor sources by mode ([#1678](https://github.com/gravity-ui/markdown-editor/issues/1678))
+* move FoldingHeading extension to its own package ([#1465](https://github.com/gravity-ui/markdown-editor/issues/1465))
+* migrate to UIKit 8 ([#1408](https://github.com/gravity-ui/markdown-editor/issues/1408))
+
+### Features
+
+* **banner:** add automatic height and improve banner editing ([#1733](https://github.com/gravity-ui/markdown-editor/issues/1733)) ([0aecd10](https://github.com/gravity-ui/markdown-editor/commit/0aecd10140766d300273127d691772f37baf1a20))
+* **banner:** allow plain text or a heading for the title ([#1481](https://github.com/gravity-ui/markdown-editor/issues/1481)) ([3caf4e4](https://github.com/gravity-ui/markdown-editor/commit/3caf4e4c57c4931302fb0ab6c88930c0ddbaa7b9))
+* **banner:** allow spaces between action buttons ([#1376](https://github.com/gravity-ui/markdown-editor/issues/1376)) ([f26408c](https://github.com/gravity-ui/markdown-editor/commit/f26408cb57b4237588d2b4ff14bfdab4740aac06))
+* **i18n:** share the UIKit language and translation keysets ([#1665](https://github.com/gravity-ui/markdown-editor/issues/1665)) ([f4a6feb](https://github.com/gravity-ui/markdown-editor/commit/f4a6feb10c67b750547a213e76bcf6e47c11a052))
+* **i18n:** use the app language for toolbars and slash menu search ([#1684](https://github.com/gravity-ui/markdown-editor/issues/1684)) ([f89c435](https://github.com/gravity-ui/markdown-editor/commit/f89c435c2d0482f7fb20714db67c430bdded3663))
+* migrate to UIKit 8 ([#1408](https://github.com/gravity-ui/markdown-editor/issues/1408)) ([b9b7ee8](https://github.com/gravity-ui/markdown-editor/commit/b9b7ee8c9aaf2c78858f12b8bd9bac83cb88535c))
+* move FoldingHeading extension to its own package ([#1465](https://github.com/gravity-ui/markdown-editor/issues/1465)) ([80fa07f](https://github.com/gravity-ui/markdown-editor/commit/80fa07feae4c8e6279387d4d4348dbd1c035d4e2))
+* replace TypeScript enums with constants and literal types ([#1682](https://github.com/gravity-ui/markdown-editor/issues/1682)) ([83dcc7f](https://github.com/gravity-ui/markdown-editor/commit/83dcc7f043b79aa3d061a0c4ec4bc32d9945837b))
+* split editor exports by mode ([#1679](https://github.com/gravity-ui/markdown-editor/issues/1679)) ([7f290a0](https://github.com/gravity-ui/markdown-editor/commit/7f290a0ec39102de5c33a9858858517d4b7a0879))
+* **toolbar:** follow UIKit mobile mode ([#1699](https://github.com/gravity-ui/markdown-editor/issues/1699)) ([01d58e1](https://github.com/gravity-ui/markdown-editor/commit/01d58e1b4f690cfb495f48f73c8f9776dcb9e4b6))
+* **toolbar:** require an explicit source for toolbar updates ([#1683](https://github.com/gravity-ui/markdown-editor/issues/1683)) ([afbafc7](https://github.com/gravity-ui/markdown-editor/commit/afbafc73b07903aabe14874a48a9877c72d09994))
+* **wysiwyg:** remove ReactRenderer compatibility re-exports ([#1692](https://github.com/gravity-ui/markdown-editor/issues/1692)) ([3511524](https://github.com/gravity-ui/markdown-editor/commit/35115242bba0382eb58d57b4e2f3de2a3f099517))
+
+
+### Bug Fixes
+
+* **banner:** keep hidden parts and button switches in editor state ([#1688](https://github.com/gravity-ui/markdown-editor/issues/1688)) ([1efad58](https://github.com/gravity-ui/markdown-editor/commit/1efad5878e3764a985d3c7f895dd795fe4e1b772))
+* **banner:** keep one image and move extra images below the banner ([#1487](https://github.com/gravity-ui/markdown-editor/issues/1487)) ([c25225d](https://github.com/gravity-ui/markdown-editor/commit/c25225d6a8893c29ea59d15d71333f5a221dd118))
+* **banner:** keep only toolbar formats in pasted descriptions ([#1482](https://github.com/gravity-ui/markdown-editor/issues/1482)) ([ae7b6a2](https://github.com/gravity-ui/markdown-editor/commit/ae7b6a221284457c087b855f04c18963b232b3a0))
+* **banner:** move across buttons without deleting them ([#1451](https://github.com/gravity-ui/markdown-editor/issues/1451)) ([17c917f](https://github.com/gravity-ui/markdown-editor/commit/17c917f200d207390ac45b55f454be37cd2dcf79))
+* **deps:** raise the minimum UIKit version to 8.4.0 ([#1686](https://github.com/gravity-ui/markdown-editor/issues/1686)) ([21248f9](https://github.com/gravity-ui/markdown-editor/commit/21248f91bce8a505f52189449d915368d010ed45))
+* **deps:** update ProseMirror, CodeMirror and Lezer ([#1669](https://github.com/gravity-ui/markdown-editor/issues/1669)) ([73be2a4](https://github.com/gravity-ui/markdown-editor/commit/73be2a4efb45d30216df2b21be146111a8b521c9))
+
+
+### Refactoring
+
+* **banner:** group editor commands by purpose ([#1689](https://github.com/gravity-ui/markdown-editor/issues/1689)) ([c918010](https://github.com/gravity-ui/markdown-editor/commit/c91801051fd4032a813e76f3de0e1364fd43ea6c))
+* group editor sources by mode ([#1678](https://github.com/gravity-ui/markdown-editor/issues/1678)) ([8aa471b](https://github.com/gravity-ui/markdown-editor/commit/8aa471b896448e3786f00a0241aa38a40a314189))
+
+
+### Performance Improvements
+
+* **banner:** skip unrelated text edits and process Markdown tokens once ([#1690](https://github.com/gravity-ui/markdown-editor/issues/1690)) ([6e3545f](https://github.com/gravity-ui/markdown-editor/commit/6e3545f00bb3728bde6ed50cc57a0b2b17df3c78))
+
 ## [0.1.4](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-banner-extension-v0.1.3...markdown-editor-banner-extension-v0.1.4) (2026-12-10)
 
 
