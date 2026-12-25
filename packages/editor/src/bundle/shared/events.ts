@@ -1,4 +1,4 @@
-import type {Emitter, Receiver} from 'src/utils/event-emitter';
+import type {Emitter, Receiver} from 'src/common/utils/event-emitter';
 
 import type {EventMap} from '../events';
 

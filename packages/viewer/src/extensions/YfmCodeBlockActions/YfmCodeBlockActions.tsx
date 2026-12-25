@@ -1,20 +1,17 @@
-import {type ReactElement, useState} from 'react';
+import type {ReactElement} from 'react';
 
 import {ClipboardButton} from '@gravity-ui/uikit';
 
 import {ViewerTargets} from '../../components/ViewerTargets/ViewerTargets';
+import {useTargetClass} from '../../hooks/use-target-class';
 import {cn} from '../../utils/classname';
-import {useClientLayoutEffect} from '../../utils/use-client-layout-effect';
 
 import {CodeTextWrappingToggleButton} from './TextWrappingButton';
 
 import './YfmCodeBlockActions.scss';
 
 const b = cn('yfm-code-block');
-const blockClass = b();
-const blockInstances = new WeakMap<HTMLElement, SetBlockOwner[]>();
-
-type SetBlockOwner = (ownsBlock: boolean) => void;
+export const YFM_CODE_BLOCK_ACTIONS_SLOT_KEY = 'yfm-code-block-actions';
 
 export interface YfmCodeBlockActionsProps {
     /** @default true */
@@ -33,7 +30,12 @@ export function YfmCodeBlockActions({
     getCodeBlockText = getCodeBlockTextDefault,
 }: YfmCodeBlockActionsProps): ReactElement {
     return (
-        <ViewerTargets selector={codeBlockSelector} as="div" className={b('actions')}>
+        <ViewerTargets
+            selector={codeBlockSelector}
+            slotKey={YFM_CODE_BLOCK_ACTIONS_SLOT_KEY}
+            as="div"
+            className={b('actions')}
+        >
             {(element) => (
                 <CodeBlockActions
                     element={element}
@@ -52,11 +54,7 @@ function CodeBlockActions({
     lineWrappingButton,
     getCodeBlockText,
 }: {element: HTMLElement} & Required<Omit<YfmCodeBlockActionsProps, 'codeBlockSelector'>>) {
-    const [ownsBlock, setOwnsBlock] = useState(false);
-
-    useClientLayoutEffect(() => registerBlockActions(element, setOwnsBlock), [element]);
-
-    if (!ownsBlock) return null;
+    useTargetClass(element, b());
 
     return (
         <>
@@ -64,34 +62,6 @@ function CodeBlockActions({
             {copyButton && <ClipboardButton size="m" text={() => getCodeBlockText(element)} />}
         </>
     );
-}
-
-function registerBlockActions(element: HTMLElement, setOwnsBlock: SetBlockOwner) {
-    const queue = blockInstances.get(element) ?? [];
-    const isFirst = queue.length === 0;
-    const canJoin = !isFirst || !element.classList.contains(blockClass);
-    setOwnsBlock(isFirst && canJoin);
-    if (!canJoin) return undefined;
-
-    if (isFirst) {
-        blockInstances.set(element, queue);
-        element.classList.add(blockClass);
-    }
-    queue.push(setOwnsBlock);
-
-    return () => {
-        const index = queue.indexOf(setOwnsBlock);
-        queue.splice(index, 1);
-        if (index !== 0) return;
-
-        const nextOwner = queue[0];
-        if (nextOwner) {
-            nextOwner(true);
-        } else {
-            blockInstances.delete(element);
-            element.classList.remove(blockClass);
-        }
-    };
 }
 
 function getCodeBlockTextDefault(element: HTMLElement) {

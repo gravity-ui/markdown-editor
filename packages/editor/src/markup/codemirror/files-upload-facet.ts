@@ -1,6 +1,6 @@
 import {Facet} from '@codemirror/state';
 
-import type {FileUploadHandler} from '../../utils/upload';
+import type {FileUploadHandler} from 'src/common/utils/upload';
 
 export type {FileUploadHandler};
 

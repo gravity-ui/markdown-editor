@@ -3,13 +3,14 @@ import type {ReactNode} from 'react';
 import type {EditorView as PMEditorView} from 'prosemirror-view';
 
 import type {CommonEditor, MarkupString} from 'src/common';
-import type {ActionStorage, EscapeConfig, WysiwygEditor} from 'src/core';
-import type {Logger2} from 'src/logger';
-import type {CodeEditor, Editor as MarkupEditor} from 'src/markup/editor';
-import type {ReactRenderStorage, RenderStorage} from 'src/modules/react-renderer';
-import type {DirectiveSyntaxContext} from 'src/utils/directive';
-import type {Emitter, Listener, Receiver, SafeEventEmitter} from 'src/utils/event-emitter';
-import type {FileUploadHandler} from 'src/utils/upload';
+import type {Logger} from 'src/common/logger';
+import type {ReactRenderStorage, RenderStorage} from 'src/common/react-renderer';
+import type {DirectiveSyntaxContext} from 'src/common/utils/directive';
+import type {Emitter, Listener, Receiver, SafeEventEmitter} from 'src/common/utils/event-emitter';
+import type {TabFocusMode, TabFocusModeState} from 'src/common/utils/tab-focus-mode';
+import type {FileUploadHandler} from 'src/common/utils/upload';
+import type {CodeEditor, MarkupEditor} from 'src/markup/editor';
+import type {ActionStorage, EscapeConfig, WysiwygEditor} from 'src/wysiwyg/core';
 
 import type {ChangeEditorModeOptions, MarkdownEditorInstance} from './editor-public-types';
 import type {EventMap, ToolbarActionData} from './events';
@@ -31,9 +32,11 @@ export type Editor = MarkdownEditorInstance;
 /** @internal */
 export interface EditorInt
     extends CommonEditor, Emitter<EventMapInt>, Receiver<EventMapInt>, ActionStorage, CodeEditor {
-    readonly logger: Logger2.ILogger;
+    readonly logger: Logger.ILogger;
     readonly currentMode: EditorMode;
     readonly toolbarVisible: boolean;
+    readonly tabFocusMode: TabFocusMode;
+    readonly tabFocusModeEnabled: boolean;
     readonly splitModeEnabled: boolean;
     readonly splitMode: SplitMode;
     readonly preset: EditorPreset;
@@ -41,7 +44,10 @@ export interface EditorInt
     readonly directiveSyntax: DirectiveSyntaxContext;
     readonly mobile: boolean;
 
-    /** @internal used in demo for dev-tools */
+    /**
+     * Used in the demo for dev-tools.
+     * @internal
+     */
     readonly _wysiwygView?: PMEditorView;
 
     readonly currentEditor: CommonEditor;
@@ -58,6 +64,8 @@ export interface EditorInt
     changeEditorMode(opts: ChangeEditorModeOptions): void;
 
     setEditorMode(mode: EditorMode, opts?: SetEditorModeOptions): void;
+
+    setTabFocusMode(mode: TabFocusMode): void;
 
     moveCursor(position: 'start' | 'end' | {line: number}): void;
 
@@ -76,7 +84,7 @@ type SetEditorModeOptions = Pick<ChangeEditorModeOptions, 'emit'>;
 
 /** @internal */
 export type EditorOptions = ModeCoreOptions &
-    Pick<MarkdownEditorOptions, 'md' | 'initial' | 'markupConfig' | 'wysiwygConfig' | 'mobile'>;
+    Pick<MarkdownEditorOptions, 'md' | 'initial' | 'markupConfig' | 'wysiwygConfig'>;
 
 interface EditorRuntime {
     markupState: EditorMarkupState;
@@ -91,10 +99,11 @@ export class EditorImpl implements EditorInt {
     readonly #wysiwygCore: ModeCore<WysiwygEditor>;
     readonly #markupCore: ModeCore<MarkupEditor>;
     #destroyed = false;
-    #logger: Logger2.ILogger;
+    #logger: Logger.ILogger;
     readonly #markupState: EditorMarkupState;
     #editorMode: EditorMode;
     #toolbarVisible: boolean;
+    readonly #tabFocusMode?: TabFocusModeState;
     #splitModeEnabled: boolean;
     #splitMode: SplitMode;
     #previewVisible: boolean;
@@ -119,7 +128,7 @@ export class EditorImpl implements EditorInt {
         return this.#wysiwygCore.editor?.view;
     }
 
-    get logger(): Logger2.ILogger {
+    get logger(): Logger.ILogger {
         return this.#logger;
     }
 
@@ -187,6 +196,14 @@ export class EditorImpl implements EditorInt {
 
     get toolbarVisible(): boolean {
         return this.#toolbarVisible;
+    }
+
+    get tabFocusMode(): TabFocusMode {
+        return this.#tabFocusMode?.getMode() ?? 'indent';
+    }
+
+    get tabFocusModeEnabled(): boolean {
+        return this.#tabFocusMode !== undefined;
     }
 
     get splitModeEnabled(): boolean {
@@ -272,6 +289,7 @@ export class EditorImpl implements EditorInt {
         this.#logger = logger;
         this.#editorMode = initial.mode ?? 'wysiwyg';
         this.#toolbarVisible = initial.toolbarVisible ?? true;
+        this.#tabFocusMode = opts.tabFocusMode;
         this.#splitMode = (markupConfig.renderPreview && markupConfig.splitMode) ?? false;
         this.#splitModeEnabled = (this.#splitMode && initial.splitModeEnabled) ?? false;
         this.#previewVisible = false;
@@ -337,6 +355,10 @@ export class EditorImpl implements EditorInt {
 
     setEditorMode(mode: EditorMode, opts?: SetEditorModeOptions): void {
         this.changeEditorMode({mode, reason: 'manually', emit: opts?.emit});
+    }
+
+    setTabFocusMode(mode: TabFocusMode): void {
+        this.#tabFocusMode?.setMode(mode);
     }
 
     changeEditorMode({emit = true, ...opts}: ChangeEditorModeOptions): void {

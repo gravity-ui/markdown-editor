@@ -5,8 +5,6 @@ import {
     MarkdownEditorView,
     type ToolbarsPreset,
     useMarkdownEditor,
-    wHeading1ItemData,
-    wItalicItemData,
 } from '@gravity-ui/markdown-editor';
 import {
     ActionName as Action,
@@ -15,6 +13,8 @@ import {
 } from '@gravity-ui/markdown-editor/toolbars';
 
 import {useEditorHandle} from '../../src/hooks/useEditorHandle';
+
+import {legacyHeading1Item, legacyItalicItem} from './utils/legacyToolbarItems';
 
 const custom: ToolbarsPreset = {
     items: {
@@ -83,30 +83,24 @@ export function ContextualToolbars({
     initialConfig = 'custom',
     preset = 'full',
     legacy = false,
-    mobile = false,
     initialMode = 'wysiwyg',
     initialMarkup = 'Select this text',
 }: {
     initialConfig?: keyof typeof configs;
     preset?: MarkdownEditorPreset;
     legacy?: boolean | 'empty';
-    mobile?: boolean;
     initialMode?: 'wysiwyg' | 'markup';
     initialMarkup?: string;
 }) {
     const [config, setConfig] = useState(initialConfig);
+    const legacyOptions = {
+        selectionContext: {flip: false, config: legacy === 'empty' ? [] : [[legacyItalicItem]]},
+        commandMenu: {nodesIgnoreList: [], actions: legacy === 'empty' ? [] : [legacyHeading1Item]},
+    };
     const editor = useMarkdownEditor({
         preset,
-        mobile,
         initial: {markup: initialMarkup, mode: initialMode},
-        wysiwygConfig: legacy
-            ? {
-                  extensionOptions: {
-                      selectionContext: {config: legacy === 'empty' ? [] : [[wItalicItemData]]},
-                      commandMenu: {actions: legacy === 'empty' ? [] : [wHeading1ItemData]},
-                  },
-              }
-            : undefined,
+        wysiwygConfig: legacy ? {extensionOptions: legacyOptions} : undefined,
     });
 
     useEditorHandle(editor);

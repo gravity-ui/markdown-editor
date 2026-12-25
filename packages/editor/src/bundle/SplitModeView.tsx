@@ -2,15 +2,16 @@ import {forwardRef, useEffect, useImperativeHandle, useMemo, useReducer, useRef}
 
 import {Eye} from '@gravity-ui/icons';
 import {Label} from '@gravity-ui/uikit';
+import throttle from 'es-toolkit/compat/throttle';
 
-import {cn} from '../classname';
-import {i18n} from '../i18n/bundle';
-import {throttle} from '../lodash';
+import {cn} from 'src/common/utils/classname';
 import {
     type CodeLineElement,
     getEditorLineNumberForOffset,
     scrollToRevealSourceLine,
-} from '../utils/sync-scroll';
+} from 'src/common/utils/sync-scroll';
+
+import {i18n} from '../i18n/bundle';
 
 import type {EditorInt} from './Editor';
 
@@ -21,6 +22,7 @@ export type SplitModeProps = {
 };
 
 const SplitModeView = forwardRef<HTMLDivElement, SplitModeProps>(({editor}, ref) => {
+    const {t} = i18n.useTranslation();
     const cm = editor.cm;
 
     const [, forceUpdate] = useReducer((x) => x + 1, 0);
@@ -104,7 +106,7 @@ const SplitModeView = forwardRef<HTMLDivElement, SplitModeProps>(({editor}, ref)
             ref={outerRef}
         >
             <Label icon={<Eye />} className={b('preview-sign')} size={'m'}>
-                {i18n('split-mode-text')}
+                {t('split-mode-text')}
             </Label>
             {editor.renderPreview?.({
                 getValue: editor.getValue,

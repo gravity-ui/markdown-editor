@@ -82,7 +82,6 @@ updates:
       - dependency-name: "@diplodoc/*-extension"
       - dependency-name: "@diplodoc/themes"
       - dependency-name: "@diplodoc/transform"
-      - dependency-name: "@diplodoc/utils"
       - dependency-name: "@gravity-ui/components"
       - dependency-name: "@gravity-ui/i18n"
       - dependency-name: "@gravity-ui/icons"

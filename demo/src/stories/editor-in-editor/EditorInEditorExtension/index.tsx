@@ -1,44 +1,41 @@
-import {
-    type ExtensionAuto,
-    MarkdownEditorView,
-    getReactRendererFromState,
-    useMarkdownEditor,
-} from '@gravity-ui/markdown-editor';
+import {MarkdownEditorView, useMarkdownEditor} from '@gravity-ui/markdown-editor';
 import type {Node} from '@gravity-ui/markdown-editor/pm/model';
 import type {EditorView, NodeView} from '@gravity-ui/markdown-editor/pm/view';
+import type {ExtensionAuto} from '@gravity-ui/markdown-editor/wysiwyg/core';
+import {getReactRendererFromState} from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {createPortal} from 'react-dom';
 
 import './index.scss';
 
 export const editorInEditorNodeName = '__editor-in-editor';
-export enum EditorInEditorAttr {
-    Markup = '__markup',
-}
+export const EditorInEditorAttr = {
+    Markup: '__markup',
+} as const;
 
 const CONTAINER_CLASSNAME = editorInEditorNodeName;
 
 export type EditorInEditorOptions = {};
 
 export const EditorInEditor: ExtensionAuto<EditorInEditorOptions> = (builder) => {
-    builder.addNode(editorInEditorNodeName, () => ({
-        spec: {
+    builder
+        .addNodeSpec(editorInEditorNodeName, () => ({
             attrs: {[EditorInEditorAttr.Markup]: {}},
             atom: true,
             group: 'block',
             toDOM: (node) => ['div', {class: CONTAINER_CLASSNAME, ...node.attrs}, 0],
             parseDOM: [{tag: `div.${CONTAINER_CLASSNAME}`, priority: 100}],
-        },
-        fromMd: {
-            tokenSpec: {
-                name: editorInEditorNodeName,
-                type: 'block',
-            },
-        },
-        toMd: (state, node) => {
+        }))
+        .addMarkdownTokenParserSpec(editorInEditorNodeName, () => ({
+            name: editorInEditorNodeName,
+            type: 'block',
+        }))
+        .addNodeSerializerSpec(editorInEditorNodeName, () => (state, node) => {
             state.closeBlock(node);
-        },
-        view: () => (node, view) => new EditorInEditorNodeView(node, view),
-    }));
+        })
+        .addNodeView(
+            editorInEditorNodeName,
+            () => (node, view) => new EditorInEditorNodeView(node, view),
+        );
 };
 
 class EditorInEditorNodeView implements NodeView {
@@ -105,5 +102,5 @@ function InnerEditor({initialContent}: YfmEditorProps) {
             toolbarVisible: true,
         },
     });
-    return <MarkdownEditorView editor={mdEditor} settingsVisible={false} stickyToolbar={false} />;
+    return <MarkdownEditorView editor={mdEditor} settings={false} stickyToolbar={false} />;
 }

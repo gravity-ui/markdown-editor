@@ -1,10 +1,17 @@
-import {createContext, createRef, useContext, useState} from 'react';
+import {
+    type HTMLAttributes,
+    type ReactNode,
+    createContext,
+    createRef,
+    useContext,
+    useState,
+} from 'react';
 
 import {type Root, createRoot} from 'react-dom/client';
 import {afterEach, assert, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {act} from '../../tests/utils/act';
-import {MarkdownViewer, ViewerTargets} from '../index';
+import {MarkdownViewer, ViewerTargets, type ViewerTargetsProps} from '../index';
 
 describe('ViewerTargets', () => {
     let container: HTMLDivElement;
@@ -44,6 +51,24 @@ describe('ViewerTargets', () => {
         expect(slot?.tagName).toBe('SPAN');
         expect(slot?.hasAttribute('data-markdown-viewer-slot')).toBe(true);
         expect(slot?.querySelector('button')?.textContent).toBe('Copy link');
+    });
+
+    it('should keep the rendered children when forwarding native slot attributes', () => {
+        const attrs: HTMLAttributes<HTMLDivElement> = {
+            title: 'Actions',
+            dangerouslySetInnerHTML: {__html: 'Other content'},
+        };
+        act(() =>
+            root.render(
+                <MarkdownViewer html="<section>Text</section>">
+                    <ViewerTargets selector="section" as="div" slotProps={attrs}>
+                        {() => <button>Copy</button>}
+                    </ViewerTargets>
+                </MarkdownViewer>,
+            ),
+        );
+
+        expect(container.querySelector('div[title="Actions"] > button')?.textContent).toBe('Copy');
     });
 
     it('should render slots when the viewer is mounted in an iframe document', () => {
@@ -95,31 +120,41 @@ describe('ViewerTargets', () => {
     });
 
     it('should update slot class and style without resetting its content', () => {
-        function render(className?: string, color?: string) {
+        function render(props: Pick<ViewerTargetsProps, 'className' | 'style' | 'slotProps'> = {}) {
             act(() =>
                 root.render(
                     <MarkdownViewer html='<h2 id="title">Title</h2>'>
-                        <ViewerTargets selector="h2" className={className} style={{color}}>
+                        <ViewerTargets selector="h2" {...props}>
                             {() => <Counter label="Count" />}
                         </ViewerTargets>
                     </MarkdownViewer>,
                 ),
             );
         }
-        render('first', 'red');
-        const slot = container.querySelector<HTMLElement>('[data-markdown-viewer-slot]');
+
+        const onClick = vi.fn();
+        const slotProps = {
+            'data-qa': 'actions',
+            className: 'first',
+            style: {color: 'red'},
+            onClick,
+        };
+        render({slotProps});
+        const slot = container.querySelector<HTMLElement>('[data-qa="actions"]');
         assert(slot);
         expect(slot.className).toBe('first');
         expect(slot.style.color).toBe('red');
         act(() => slot.querySelector('button')?.click());
+        expect(onClick).toHaveBeenCalledOnce();
 
-        render('second', 'blue');
+        render({className: 'second', style: {color: 'blue'}, slotProps});
         expect(container.querySelector('[data-markdown-viewer-slot]')).toBe(slot);
         expect(slot.className).toBe('second');
         expect(slot.style.color).toBe('blue');
         expect(slot.textContent).toBe('Count: 1');
 
         render();
+        expect(slot.hasAttribute('data-qa')).toBe(false);
         expect(slot.getAttribute('class')).toBeNull();
         expect(slot.style.color).toBe('');
     });
@@ -243,6 +278,65 @@ describe('ViewerTargets', () => {
         expect(container.querySelector('h2')?.firstChild?.textContent).toBe('Title');
     });
 
+    it('should give each target to the first matching slot in registration order', () => {
+        function slot(name: string, selector: string, label = name) {
+            return (
+                <ViewerTargets key={name} selector={selector} slotKey="action">
+                    {() => label}
+                </ViewerTargets>
+            );
+        }
+        const update = (...slots: ReactNode[]) =>
+            renderTargets('<h2></h2><h3></h3><h4></h4>', ...slots);
+        const second = slot('B', 'h3,h4');
+        const third = slot('C', 'h3');
+
+        update(slot('A', 'h2,h3'), second, third);
+        const shared = container.querySelector('h3 > span');
+        expect(container.querySelector('h2')?.textContent).toBe('A');
+        expect(container.querySelector('h3')?.textContent).toBe('A');
+        expect(container.querySelector('h4')?.textContent).toBe('B');
+
+        update(third, second, slot('A', 'h3', 'Updated'));
+        expect(container.querySelector('h3 > span')).toBe(shared);
+        expect(shared?.textContent).toBe('Updated');
+
+        update(third, second, slot('A', 'h2'));
+        expect(container.querySelector('h3')?.textContent).toBe('B');
+        update(slot('A', 'h2,h3'), third, second);
+        expect(container.querySelector('h3')?.textContent).toBe('B');
+        update(slot('A', 'h2,h3'), third);
+        expect(container.querySelector('h3')?.textContent).toBe('C');
+    });
+
+    it('should keep an empty named slot until its key changes', () => {
+        const waiting = vi.fn(() => 'Copy');
+        function update(slotKey: string) {
+            renderTargets(
+                '<h2></h2>',
+                <ViewerTargets key="empty" selector="h2" slotKey={slotKey}>
+                    {() => null}
+                </ViewerTargets>,
+                <ViewerTargets key="copy" selector="h2" slotKey="copy">
+                    {waiting}
+                </ViewerTargets>,
+                <ViewerTargets key="edit" selector="h2" slotKey="edit">
+                    {() => 'Edit'}
+                </ViewerTargets>,
+            );
+        }
+        update('copy');
+        const heading = container.querySelector('h2');
+        expect(waiting).not.toHaveBeenCalled();
+        expect(heading?.children).toHaveLength(2);
+        expect(heading?.textContent).toBe('Edit');
+
+        update('edit');
+        expect(heading?.children).toHaveLength(2);
+        expect(heading?.textContent).toContain('Copy');
+        expect(heading?.textContent).toContain('Edit');
+    });
+
     it('should scope target searches to each viewer root', () => {
         act(() =>
             root.render(
@@ -286,24 +380,44 @@ describe('ViewerTargets', () => {
         expect(container.querySelector('#new button')?.textContent).toBe('Action');
     });
 
-    it('should search a nested viewer inside an outer portal using its own root', () => {
-        act(() =>
-            root.render(
-                <MarkdownViewer html='<section data-host=""></section>'>
-                    <ViewerTargets selector="[data-host]" as="div">
-                        {() => (
-                            <MarkdownViewer html='<h2 id="inner">Inner</h2>'>
-                                <ViewerTargets selector="h2[id]">
-                                    {() => <button>Inner action</button>}
-                                </ViewerTargets>
-                            </MarkdownViewer>
-                        )}
-                    </ViewerTargets>
-                </MarkdownViewer>,
-            ),
-        );
-        expect(container.querySelector('#inner button')?.textContent).toBe('Inner action');
+    it('should advance named slots independently in the outer viewer and its portal', () => {
+        function action(label: string) {
+            return (
+                <ViewerTargets key={label} selector="p" slotKey="action">
+                    {() => label}
+                </ViewerTargets>
+            );
+        }
+        const first = action('first');
+        const next = action('next');
+        function render(outerFirst: boolean, innerFirst: boolean) {
+            renderTargets(
+                '<p></p><section></section>',
+                outerFirst && first,
+                next,
+                <ViewerTargets key="inner" selector="section" as="div">
+                    {() => (
+                        <MarkdownViewer html="<p></p>">
+                            {innerFirst && first}
+                            {next}
+                        </MarkdownViewer>
+                    )}
+                </ViewerTargets>,
+            );
+        }
+
+        render(true, true);
+        const [outer, inner] = Array.from(container.querySelectorAll('p'));
+        expect([outer.textContent, inner.textContent]).toEqual(['first', 'first']);
+        render(true, false);
+        expect([outer.textContent, inner.textContent]).toEqual(['first', 'next']);
+        render(false, false);
+        expect([outer.textContent, inner.textContent]).toEqual(['next', 'next']);
     });
+
+    function renderTargets(html: string, ...slots: ReactNode[]) {
+        act(() => root.render(<MarkdownViewer html={html}>{slots}</MarkdownViewer>));
+    }
 });
 
 function Counter({label}: {label: string}) {

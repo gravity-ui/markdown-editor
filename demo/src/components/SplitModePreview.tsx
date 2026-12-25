@@ -1,19 +1,25 @@
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {useMemo, useState} from 'react';
 
-import type {HTMLRuntimeConfig} from '@diplodoc/html-extension';
-import transform from '@diplodoc/transform';
-import {type MarkupString, colorClassName} from '@gravity-ui/markdown-editor';
-import {debounce} from '@gravity-ui/markdown-editor/_/lodash.js';
-import {YfmStaticView} from '@gravity-ui/markdown-editor/view/components/YfmHtml/index.js';
-import {withLatex} from '@gravity-ui/markdown-editor/view/hocs/withLatex/index.js';
+import '@diplodoc/folding-headings-extension/runtime';
+import transform, {type ConfiguredPlugin} from '@diplodoc/transform/browser/minimal';
+import {sanitize} from '@diplodoc/transform/sanitize';
+import {GalleryProvider} from '@gravity-ui/components';
+import type {MarkupString} from '@gravity-ui/markdown-editor';
+import {MarkdownViewer, cnYFM} from '@gravity-ui/markdown-viewer';
 import {
-    type MermaidConfig,
-    withMermaid,
-} from '@gravity-ui/markdown-editor/view/hocs/withMermaid/index.js';
-import {withYfmHtmlBlock} from '@gravity-ui/markdown-editor/view/hocs/withYfmHtml/index.js';
-import {withYfmPageConstructor} from '@gravity-ui/markdown-editor-page-constructor-extension/view';
-import {useThemeValue} from '@gravity-ui/uikit';
-import type MarkdownIt from 'markdown-it';
+    FilesGallery,
+    type FilesGallerySource,
+    HeadingEditButtons,
+    YfmCodeBlockActions,
+} from '@gravity-ui/markdown-viewer/extensions';
+import {
+    YfmHtmlBlock,
+    type YfmHtmlRuntimeConfig,
+} from '@gravity-ui/markdown-viewer-yfm-html-extension';
+import {YfmLatex} from '@gravity-ui/markdown-viewer-yfm-latex-extension';
+import {YfmMermaid} from '@gravity-ui/markdown-viewer-yfm-mermaid-extension';
+import {YfmPageConstructor} from '@gravity-ui/markdown-viewer-yfm-page-constructor-extension';
+import {useDebounce} from 'react-use';
 
 import {
     type GetPluginsOptions,
@@ -23,31 +29,27 @@ import {
     YFM_HTML_BLOCK_RUNTIME,
     getPlugins,
 } from '../defaults/md-plugins';
+import '../defaults/preview-assets';
+import {previewHighlighter} from '../defaults/preview-options';
 import useYfmHtmlBlockStyles from '../hooks/useYfmHtmlBlockStyles';
 
-const ML_ATTR = 'data-ml';
-const mermaidConfig: MermaidConfig = {theme: 'forest'};
-
-const Preview = withMermaid({runtime: MERMAID_RUNTIME})(
-    withLatex({runtime: LATEX_RUNTIME})(
-        withYfmPageConstructor({runtime: PAGE_CONSTRUCTOR_RUNTIME})(
-            withYfmHtmlBlock({runtime: YFM_HTML_BLOCK_RUNTIME})(YfmStaticView),
-        ),
-    ),
-);
+import '@diplodoc/folding-headings-extension/runtime/styles.css';
+import '@gravity-ui/markdown-plugin-banner/styles.css';
 
 export type SplitModePreviewProps = {
     pluginsOptions?: GetPluginsOptions;
     /** Appended to the default plugin set */
-    extraPlugins?: MarkdownIt.PluginSimple[];
+    extraPlugins?: readonly ConfiguredPlugin[];
     getValue: () => MarkupString;
     allowHTML?: boolean;
     breaks?: boolean;
     linkify?: boolean;
-    linkifyTlds?: string | string[];
+    fuzzyLink?: boolean;
+    urlAuth?: boolean;
     needToSanitizeHtml?: boolean;
-    htmlRuntimeConfig?: HTMLRuntimeConfig;
-    disableMarkdownItAttrs?: boolean;
+    linkifyTlds?: string | string[];
+    htmlRuntimeConfig?: YfmHtmlRuntimeConfig;
+    onHeadingEdit?: (line: number, source: MarkupString) => void;
 };
 
 export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
@@ -58,10 +60,12 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
         allowHTML,
         breaks,
         linkify,
+        fuzzyLink,
+        urlAuth,
+        needToSanitizeHtml = true,
         linkifyTlds,
-        needToSanitizeHtml,
         htmlRuntimeConfig,
-        disableMarkdownItAttrs,
+        onHeadingEdit,
     } = props;
     const {
         directiveSyntax,
@@ -69,76 +73,88 @@ export const SplitModePreview: React.FC<SplitModePreviewProps> = (props) => {
         table_ignoreSplittersInInlineMath: ignoreSplittersInInlineMath,
     } = pluginsOptions ?? {};
 
-    // Deps are the option fields, not the options object: callers build it inline on every render,
-    // and a new plugin array would recreate `render` and retrigger the transform effect.
+    // Use option fields because callers build the options object on each render.
     const mdPlugins = useMemo(
-        () => [
-            ...getPlugins({
-                directiveSyntax,
-                table_ignoreSplittersInBlockMath: ignoreSplittersInBlockMath,
-                table_ignoreSplittersInInlineMath: ignoreSplittersInInlineMath,
-            }),
-            ...(extraPlugins ?? []),
-        ],
-        [directiveSyntax, ignoreSplittersInBlockMath, ignoreSplittersInInlineMath, extraPlugins],
-    );
-    const [html, setHtml] = useState('');
-    const [meta, setMeta] = useState<object | undefined>({});
-    const divRef = useRef<HTMLDivElement>(null);
-
-    const theme = useThemeValue();
-
-    const render = useMemo(
         () =>
-            debounce(() => {
-                const res = transform(getValue(), {
-                    allowHTML,
-                    breaks,
-                    linkify,
-                    linkifyTlds,
-                    needToSanitizeHtml,
-                    linkAttrs: [[ML_ATTR, true]],
-                    defaultClassName: colorClassName,
-                    plugins: [
-                        ...mdPlugins,
-                        ...(disableMarkdownItAttrs
-                            ? [(md: MarkdownIt) => md.core.ruler.disable('curly_attributes')]
-                            : []),
-                    ],
-                }).result;
-                setHtml(res.html);
-                setMeta(res.meta);
-            }, 200),
+            getPlugins(
+                {
+                    fuzzyLink,
+                    urlAuth,
+                    directiveSyntax,
+                    table_ignoreSplittersInBlockMath: ignoreSplittersInBlockMath,
+                    table_ignoreSplittersInInlineMath: ignoreSplittersInInlineMath,
+                },
+                extraPlugins,
+            ),
         [
-            getValue,
-            allowHTML,
-            breaks,
-            mdPlugins,
-            disableMarkdownItAttrs,
-            linkify,
-            linkifyTlds,
-            needToSanitizeHtml,
-            theme,
+            directiveSyntax,
+            fuzzyLink,
+            urlAuth,
+            ignoreSplittersInBlockMath,
+            ignoreSplittersInInlineMath,
+            extraPlugins,
         ],
     );
+    const [result, setResult] = useState<{
+        html: string;
+        meta?: {script?: string[]; style?: string[]};
+        source: MarkupString;
+    }>({html: '', source: ''});
 
-    useEffect(() => {
-        render();
-    }, [props, render]);
+    useDebounce(
+        () => {
+            const source = getValue();
+            const {result: document} = transform(source, {
+                allowHTML,
+                breaks,
+                linkify,
+                linkifyTlds,
+                highlighter: previewHighlighter,
+                pluginConfiguration: {plugins: mdPlugins},
+            });
+            const html = needToSanitizeHtml
+                ? sanitize(document.html, undefined, {
+                      cssWhiteList: document.additionalOptionsCssWhiteList,
+                  })
+                : document.html;
+            setResult({html, meta: document.meta, source});
+        },
+        200,
+        [props],
+    );
 
     const yfmHtmlBlockConfig = useYfmHtmlBlockStyles();
 
     return (
-        <Preview
-            qa="demo-md-preview"
-            ref={divRef}
-            html={html}
-            meta={meta}
-            noListReset
-            mermaidConfig={mermaidConfig}
-            yfmHtmlBlockConfig={yfmHtmlBlockConfig}
-            htmlRuntimeConfig={htmlRuntimeConfig}
-            className="demo-preview"
-        />
+        <GalleryProvider>
+            <MarkdownViewer
+                qa="demo-md-preview"
+                html={result.html}
+                className={cnYFM({'no-list-reset': true}, 'demo-preview')}
+            >
+                {onHeadingEdit && (
+                    <HeadingEditButtons
+                        onClick={(_event, {line}) => {
+                            if (result.source === getValue()) onHeadingEdit(line, result.source);
+                        }}
+                    />
+                )}
+                <YfmCodeBlockActions />
+                <FilesGallery getCopyUrl={getGalleryUrl} getDownloadUrl={getGalleryUrl} />
+                <YfmLatex meta={result.meta} runtime={LATEX_RUNTIME} />
+                <YfmPageConstructor meta={result.meta} runtime={PAGE_CONSTRUCTOR_RUNTIME} />
+                <YfmMermaid meta={result.meta} runtime={MERMAID_RUNTIME} />
+                <YfmHtmlBlock
+                    meta={result.meta}
+                    runtime={YFM_HTML_BLOCK_RUNTIME}
+                    config={yfmHtmlBlockConfig}
+                    runtimeConfig={htmlRuntimeConfig}
+                />
+            </MarkdownViewer>
+        </GalleryProvider>
     );
 };
+
+function getGalleryUrl({url}: FilesGallerySource) {
+    return url;
+}

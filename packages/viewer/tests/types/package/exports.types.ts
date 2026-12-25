@@ -16,4 +16,9 @@ expectTypeOf<BuiltRoot.ViewerTargetsProps>().toEqualTypeOf<SourceRoot.ViewerTarg
 expectTypeOf<BuiltRoot.YFMMods>().toEqualTypeOf<SourceRoot.YFMMods>();
 
 expectTypeOf<typeof BuiltExtensions>().toEqualTypeOf<typeof SourceExtensions>();
+expectTypeOf<BuiltExtensions.FilesGalleryItemType>().toEqualTypeOf<SourceExtensions.FilesGalleryItemType>();
+expectTypeOf<BuiltExtensions.FilesGalleryProps>().toEqualTypeOf<SourceExtensions.FilesGalleryProps>();
+expectTypeOf<BuiltExtensions.FilesGallerySource>().toEqualTypeOf<SourceExtensions.FilesGallerySource>();
 expectTypeOf<BuiltExtensions.YfmCodeBlockActionsProps>().toEqualTypeOf<SourceExtensions.YfmCodeBlockActionsProps>();
+expectTypeOf<BuiltExtensions.HeadingEditButtonsProps>().toEqualTypeOf<SourceExtensions.HeadingEditButtonsProps>();
+expectTypeOf<BuiltExtensions.HeadingEditTarget>().toEqualTypeOf<SourceExtensions.HeadingEditTarget>();

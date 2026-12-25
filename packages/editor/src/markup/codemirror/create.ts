@@ -6,6 +6,8 @@ import {
     indentWithTab,
     insertNewlineKeepIndent,
     insertTab,
+    toggleBlockComment,
+    toggleTabFocusMode,
 } from '@codemirror/commands';
 import {syntaxHighlighting} from '@codemirror/language';
 import {type Extension, Prec, type StateCommand} from '@codemirror/state';
@@ -18,18 +20,18 @@ import {
     tooltips,
 } from '@codemirror/view';
 
-import {InputState} from 'src/utils/input-state';
+import type {Logger} from 'src/common/logger';
+import type {ReactRenderStorage} from 'src/common/react-renderer';
+import {Action as A, formatter as f} from 'src/common/shortcuts';
+import {ActionName} from 'src/common/toolbars/action-names';
+import {DataTransferType, shouldSkipHtmlConversion} from 'src/common/utils/clipboard';
+import type {DirectiveSyntaxContext} from 'src/common/utils/directive';
+import type {Receiver} from 'src/common/utils/event-emitter';
+import {InputState} from 'src/common/utils/input-state';
+import {isMac} from 'src/common/utils/platform';
+import type {ParseInsertedUrlAsImage} from 'src/common/utils/upload';
 
-import {ActionName} from '../../bundle/config/action-names';
 import type {EventMap} from '../../bundle/events';
-import {type Logger2, globalLogger} from '../../logger';
-import type {ReactRenderStorage} from '../../modules/react-renderer';
-import {Action as A, formatter as f} from '../../shortcuts';
-import type {Receiver} from '../../utils';
-import {DataTransferType, shouldSkipHtmlConversion} from '../../utils/clipboard';
-import type {DirectiveSyntaxContext} from '../../utils/directive';
-import {isMac} from '../../utils/platform';
-import type {ParseInsertedUrlAsImage} from '../../utils/upload';
 import {
     insertEmptyRow,
     insertImages,
@@ -55,6 +57,7 @@ import {type FileUploadHandler, FileUploadHandlerFacet} from './files-upload-fac
 import {FilesUploadPlugin} from './files-upload-plugin';
 import {gravityHighlightStyle, gravityTheme} from './gravity';
 import {MarkdownConverter} from './html-to-markdown/converters';
+import {inputAttributesCompartment} from './input-attributes';
 import {LoggerFacet} from './logger-facet';
 import {PairingCharactersExtension} from './pairing-chars';
 import {ReactRendererFacet} from './react-facet';
@@ -77,7 +80,7 @@ const completionKeymapWithoutBacktick = completionKeymap.filter(({mac}) => mac !
 export type CreateCodemirrorParams = {
     doc: EditorViewConfig['doc'];
     placeholder: Parameters<typeof placeholder>[0];
-    logger: Logger2.ILogger;
+    logger: Logger.ILogger;
     onCancel: () => void;
     onSubmit: () => void;
     onChange: () => void;
@@ -101,6 +104,7 @@ export type CreateCodemirrorParams = {
     directiveSyntax: DirectiveSyntaxContext;
     preserveEmptyRows: boolean;
     searchPanel?: boolean;
+    tabFocusModeEnabled?: boolean;
 };
 
 export function createCodemirror(params: CreateCodemirrorParams) {
@@ -126,9 +130,14 @@ export function createCodemirror(params: CreateCodemirrorParams) {
         directiveSyntax,
         preserveEmptyRows,
         searchPanel = true,
+        tabFocusModeEnabled = false,
     } = params;
 
-    const extensions: Extension[] = [gravityTheme, placeholder(placeholderContent)];
+    const extensions: Extension[] = [
+        Prec.highest(inputAttributesCompartment.of([])),
+        gravityTheme,
+        placeholder(placeholderContent),
+    ];
 
     if (!disabledExtensions.history) {
         extensions.push(history());
@@ -151,10 +160,10 @@ export function createCodemirror(params: CreateCodemirrorParams) {
             {key: f.toCM(A.Heading4)!, run: withLogger(ActionName.heading4, toH4)},
             {key: f.toCM(A.Heading5)!, run: withLogger(ActionName.heading5, toH5)},
             {key: f.toCM(A.Heading6)!, run: withLogger(ActionName.heading6, toH6)},
-            {key: f.toCM(A.Code)!, run: withLogger(ActionName.code_inline, wrapToInlineCode)},
-            {key: f.toCM(A.CodeBlock)!, run: withLogger(ActionName.code_block, wrapToCodeBlock)},
-            {key: f.toCM(A.Cut)!, run: withLogger(ActionName.yfm_cut, wrapToYfmCut)},
-            {key: f.toCM(A.Note)!, run: withLogger(ActionName.yfm_note, wrapToYfmNote)},
+            {key: f.toCM(A.Code)!, run: withLogger(ActionName.codeInline, wrapToInlineCode)},
+            {key: f.toCM(A.CodeBlock)!, run: withLogger(ActionName.codeBlock, wrapToCodeBlock)},
+            {key: f.toCM(A.Cut)!, run: withLogger(ActionName.yfmCut, wrapToYfmCut)},
+            {key: f.toCM(A.Note)!, run: withLogger(ActionName.yfmNote, wrapToYfmNote)},
             {
                 key: f.toCM(A.Cancel)!,
                 preventDefault: true,
@@ -177,18 +186,11 @@ export function createCodemirror(params: CreateCodemirrorParams) {
                 shift: insertNewlineKeepIndent,
             },
             indentWithTab,
-            // Temporary workaround, to be dropped once CodeMirror gives Alt-A a mac override
-            // upstream (tracker: https://code.haverbeke.berlin/codemirror/dev/issues).
-            //
-            // Opt+Shift+A types a printable character on macOS ("Å" on the US layout), and key
-            // resolution there goes by key code for Alt combinations, so a binding on it shadows
-            // the character. Upstream gives every other Alt+letter binding a mac override
-            // (Alt-l -> Ctrl-l, Alt-ArrowLeft -> Ctrl-ArrowLeft); Alt-A, bound to
-            // toggleBlockComment, is the only one left without. Its command stays reachable via
-            // Mod-/, since markdown has no line comment syntax and toggleComment then falls back
-            // to block comments.
             ...defaultKeymap.filter(
-                (binding) => !(isMac() && (binding.mac || binding.key) === 'Alt-A'),
+                (binding) =>
+                    !isMac() ||
+                    (binding.run !== toggleBlockComment &&
+                        (!tabFocusModeEnabled || binding.run !== toggleTabFocusMode)),
             ),
             ...(disabledExtensions.history ? [] : historyKeymap),
             ...keymaps,
@@ -207,8 +209,21 @@ export function createCodemirror(params: CreateCodemirrorParams) {
             scroll(event) {
                 onScroll(event);
             },
-            keydown(event) {
+            keydown(event, view) {
                 inputState.keydown(event);
+                // Option can change event.key, so match the logical key code.
+                if (
+                    !tabFocusModeEnabled &&
+                    isMac() &&
+                    event.keyCode === 77 &&
+                    event.altKey &&
+                    event.shiftKey &&
+                    !event.ctrlKey &&
+                    !event.metaKey &&
+                    !event.isComposing
+                )
+                    return toggleTabFocusMode(view);
+                return false;
             },
             keyup(event) {
                 inputState.keyup(event);
@@ -256,7 +271,6 @@ export function createCodemirror(params: CreateCodemirrorParams) {
                         // If something goes wrong, I just want to fall back to the "default pasting"
                         // rather than break the entire experience for the user.
                         pasteLogger.error(e, {event: 'parse-html-to-md'});
-                        globalLogger.error(e);
                     }
 
                     if (parsedMarkdownMarkup !== undefined) {
@@ -370,7 +384,6 @@ export function withLogger(action: string, command: StateCommand): StateCommand 
     return (...args) => {
         const {state} = args[0];
         state.facet(LoggerFacet).action({source: 'keymap', action});
-        globalLogger.action({mode: 'markup', source: 'keymap', action});
         return command(...args);
     };
 }

@@ -1,18 +1,19 @@
 import {describe, expect, it} from 'vitest';
 
-import {ExtensionsManager} from '../../core';
-import {SchemaDynamicModifier} from '../../core/SchemaDynamicModifier';
-import {MarkdownParserDynamicModifier} from '../../core/markdown/MarkdownParser';
-import {MarkdownSerializerDynamicModifier} from '../../core/markdown/MarkdownSerializer';
-import {convertDynamicModifiersConfigs} from '../../core/utils/dynamicModifiers';
-import {Logger2} from '../../logger';
-import {FullSpecsPreset} from '../../presets/full-specs';
+import {Logger} from 'src/common/logger';
+import {ExtensionsManager} from 'src/wysiwyg/core';
+import {SchemaDynamicModifier} from 'src/wysiwyg/core/SchemaDynamicModifier';
+import {MarkdownParserDynamicModifier} from 'src/wysiwyg/core/markdown/MarkdownParser';
+import {MarkdownSerializerDynamicModifier} from 'src/wysiwyg/core/markdown/MarkdownSerializer';
+import {convertDynamicModifiersConfigs} from 'src/wysiwyg/core/utils/dynamicModifiers';
+import {FullSpecsPreset} from 'src/wysiwyg/presets/full-specs';
+
 import {MarkupManager} from '../MarkupManager';
 
 import {createDynamicModifiers} from './dynamicModifiers';
 
 const markupManager = new MarkupManager(
-    new Logger2().nested({env: 'test', module: 'markup-manager'}),
+    new Logger().nested({env: 'test', module: 'markup-manager'}),
 );
 
 const dynamicModifiersConfig = convertDynamicModifiersConfigs(
@@ -111,6 +112,7 @@ Text after other table
 || **Header1** | **Header2** ||
 || Text        | Text        ||
 |#
+
 ### Multiline content
 
 #|

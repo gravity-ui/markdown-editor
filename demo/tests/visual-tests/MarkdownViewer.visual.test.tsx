@@ -2,6 +2,21 @@ import {expect, test} from 'playwright/core';
 
 import {ViewerStories} from './MarkdownViewer.helpers';
 
+test.describe('MarkdownViewer gallery keyboard', () => {
+    test('should move focus between gallery images with Tab', async ({mount, page}) => {
+        await mount(<ViewerStories.FilesGallery />, {width: 700});
+        const viewer = page.getByTestId('demo-markdown-viewer');
+        const first = viewer.getByRole('button', {name: 'Minion', exact: true});
+        const second = viewer.getByRole('button', {name: 'Stormtroopocat', exact: true});
+
+        await first.focus();
+        await page.keyboard.press('Tab');
+        await expect(second).toBeFocused();
+        await page.keyboard.press('Shift+Tab');
+        await expect(first).toBeFocused();
+    });
+});
+
 test.describe('MarkdownViewer code block actions', () => {
     test.beforeEach(async ({mount, page}) => {
         await mount(<ViewerStories.CodeBlockActions />, {width: 700});
@@ -11,7 +26,7 @@ test.describe('MarkdownViewer code block actions', () => {
     test('should hide native controls and show actions on focus', async ({page}) => {
         const viewer = page.getByTestId('demo-markdown-viewer');
         const block = viewer.locator('.yfm-code-floating-container');
-        const actions = block.locator('.g-md-yfm-code-block__actions');
+        const actions = block.locator('.g-md-v-yfm-code-block__actions');
 
         await expect(block.locator('.yfm-wrapping-button')).toBeHidden();
         await expect(block.locator('.yfm-clipboard-button')).toBeHidden();
@@ -29,7 +44,7 @@ test.describe('MarkdownViewer code block actions', () => {
     test('should move focus between actions with Tab', async ({page}) => {
         const actions = page
             .getByTestId('demo-markdown-viewer')
-            .locator('.g-md-yfm-code-block__actions');
+            .locator('.g-md-v-yfm-code-block__actions');
         const wrap = actions.getByRole('button', {name: 'Text wrapping'});
         const copy = actions.getByRole('button', {name: 'Copy', exact: true});
 
@@ -79,7 +94,7 @@ test.describe('MarkdownViewer code block actions', () => {
             .locator('.yfm-code-floating-container');
 
         await block.hover();
-        await expect(block.locator('.g-md-yfm-code-block__actions')).toHaveCSS('opacity', '1');
+        await expect(block.locator('.g-md-v-yfm-code-block__actions')).toHaveCSS('opacity', '1');
         await expectScreenshot({component: block, themes: ['light']});
 
         await block.getByRole('button', {name: 'Text wrapping'}).click();

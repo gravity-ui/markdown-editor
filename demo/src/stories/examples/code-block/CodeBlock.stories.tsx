@@ -4,8 +4,7 @@ import {CodeBlockDemo as component} from './CodeBlock';
 
 export const Story: StoryObj<typeof component> = {
     args: {
-        lineWrapping: 'disabled',
-        lineNumbers: 'enabled',
+        lineNumbersByDefault: false,
     },
 };
 Story.storyName = 'Code block';

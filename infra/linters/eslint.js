@@ -4,7 +4,6 @@ import clientConfig from '@gravity-ui/eslint-config/client';
 import importOrderConfig from '@gravity-ui/eslint-config/import-order';
 import prettierConfig from '@gravity-ui/eslint-config/prettier';
 import {defineConfig} from 'eslint/config';
-import lodash from 'eslint-plugin-lodash';
 import reactPlugin from 'eslint-plugin-react';
 
 export default defineConfig(
@@ -18,16 +17,24 @@ export default defineConfig(
         },
     },
     {
-        plugins: {
-            lodash,
-        },
-    },
-    {
         rules: {
-            'lodash/import-scope': [2, 'method'],
             'jsx-a11y/no-autofocus': 'warn',
             'object-shorthand': 'error',
             'no-useless-rename': 'error',
+        },
+    },
+    {
+        files: ['**/*.{ts,tsx,mts,cts}'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                'WithStatement',
+                {
+                    selector: 'TSEnumDeclaration',
+                    message: 'Use a union type or an object with "as const".',
+                },
+            ],
+            '@typescript-eslint/no-redeclare': 'off',
         },
     },
     {

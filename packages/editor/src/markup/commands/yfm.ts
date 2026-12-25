@@ -1,8 +1,7 @@
 import type {StateCommand} from '@codemirror/state';
 
 import {DirectiveSyntaxFacet} from '../codemirror/directive-facet';
-
-import {wrapToBlock} from './helpers';
+import {wrapToBlock} from '../utils/helpers';
 
 const wrapToYfmCutCurly: StateCommand = wrapToBlock(
     ({lineBreak}) => '{% cut "title" %}' + lineBreak.repeat(2),

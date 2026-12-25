@@ -1,0 +1,60 @@
+@use '../../variables' as v;
+
+.#{v.$ns}heading-anchor {
+    position: relative;
+
+    &__slot {
+        position: absolute;
+        inset-block-start: calc((1lh - 24px) / 2);
+        inset-inline-start: -24px;
+
+        display: flex;
+
+        width: 24px;
+
+        opacity: 0;
+    }
+
+    &:hover > &__slot,
+    &:focus-within > &__slot {
+        opacity: 1;
+    }
+
+    &__button {
+        --g-button-border-radius: var(--g-border-radius-xs);
+        --g-button-font-size: 18px;
+        --g-button-text-color: var(--yfm-color-link, var(--g-color-text-link));
+        --g-button-text-color-hover: var(--yfm-color-link-hover, var(--g-color-text-link-hover));
+        --g-button-background-color-hover: transparent;
+
+        border-radius: var(--g-border-radius-xs);
+        background-color: var(
+            --g-md-v-heading-anchor-background-color,
+            var(--yfm-color-base, var(--g-color-base-background))
+        );
+    }
+}
+
+.#{v.$ns}viewer__content .#{v.$ns}heading-anchor > :is(.yfm-anchor, .yfm-clipboard-anchor) {
+    display: none;
+
+    &:is([id], [name]) {
+        // Keep legacy aliases available for fragment scrolling.
+        position: absolute;
+        inset: 0;
+
+        display: block;
+        visibility: hidden;
+        overflow: hidden;
+
+        width: 0;
+        height: 0;
+        margin: 0;
+        padding: 0;
+
+        // Let application styles override the inherited scroll margin.
+        :where(&) {
+            scroll-margin: inherit;
+        }
+    }
+}

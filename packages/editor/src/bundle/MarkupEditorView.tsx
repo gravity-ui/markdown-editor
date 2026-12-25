@@ -2,17 +2,16 @@ import {memo} from 'react';
 
 import type {QAProps} from '@gravity-ui/uikit';
 
-import {type ClassNameProps, cn} from '../classname';
-import {globalLogger} from '../logger';
-import {ReactRendererComponent} from '../modules/react-renderer';
-import {useRenderTime} from '../react-utils/hooks';
+import {ReactRendererComponent} from 'src/common/react-renderer';
+import {useRenderTime} from 'src/common/react-utils/hooks';
+import {type ClassNameProps, cn} from 'src/common/utils/classname';
+import {MarkupToolbarContextProvider} from 'src/markup/toolbars/components/context';
+import type {MToolbarData, MToolbarItemData} from 'src/markup/toolbars/types';
 
 import type {EditorInt} from './Editor';
 import {MarkupEditorComponent} from './MarkupEditorComponent';
 import {ToolbarView} from './ToolbarView';
-import {MarkupToolbarContextProvider} from './toolbar/markup/context';
-import type {MToolbarData, MToolbarItemData, ToolbarDisplay} from './toolbar/types';
-import type {MarkdownEditorSplitMode} from './types';
+import type {MarkdownEditorSplitMode, MarkupContenteditableAttributes} from './types';
 
 import './MarkupEditorView.scss';
 
@@ -22,6 +21,7 @@ export type MarkupEditorViewProps = ClassNameProps &
     QAProps & {
         editor: EditorInt;
         autofocus?: boolean;
+        contenteditableAttributes?: MarkupContenteditableAttributes;
         toolbarConfig: MToolbarData;
         settingsVisible?: boolean;
         toolbarVisible?: boolean;
@@ -31,13 +31,13 @@ export type MarkupEditorViewProps = ClassNameProps &
         splitModeEnabled: boolean;
         hiddenActionsConfig?: MToolbarItemData[];
         children?: React.ReactNode;
-        toolbarDisplay?: ToolbarDisplay;
     };
 
 export const MarkupEditorView = memo<MarkupEditorViewProps>((props) => {
     const {
         editor,
         autofocus,
+        contenteditableAttributes,
         settingsVisible,
         toolbarVisible,
         toolbarConfig,
@@ -47,14 +47,8 @@ export const MarkupEditorView = memo<MarkupEditorViewProps>((props) => {
         toolbarClassName,
         children,
         stickyToolbar = true,
-        toolbarDisplay,
     } = props;
     useRenderTime((time) => {
-        globalLogger.metrics({
-            component: 'markup-editor',
-            event: 'render',
-            duration: time,
-        });
         editor.logger.metrics({
             component: 'markup-editor',
             event: 'render',
@@ -82,7 +76,6 @@ export const MarkupEditorView = memo<MarkupEditorViewProps>((props) => {
                         toolbarConfig={toolbarConfig}
                         settingsVisible={settingsVisible}
                         className={b('toolbar', [toolbarClassName])}
-                        toolbarDisplay={toolbarDisplay}
                     >
                         {children}
                     </ToolbarView>
@@ -91,6 +84,7 @@ export const MarkupEditorView = memo<MarkupEditorViewProps>((props) => {
             <MarkupEditorComponent
                 autofocus={autofocus}
                 editor={editor}
+                contenteditableAttributes={contenteditableAttributes}
                 className={b('editor', {'toolbar-visible': toolbarVisible})}
             >
                 <ReactRendererComponent storage={editor.renderStorage} />

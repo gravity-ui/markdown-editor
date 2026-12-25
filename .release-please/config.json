@@ -13,8 +13,47 @@
   ],
   "packages": {
     "packages/editor": {},
-    "packages/latex-extension": {},
-    "packages/page-constructor-extension": {},
-    "packages/viewer": {}
+    "packages/editor-banner-extension": {
+      "initial-version": "0.1.0"
+    },
+    "packages/editor-yfm-folding-heading-extension": {
+      "initial-version": "1.0.0"
+    },
+    "packages/editor-gpt-extension": {
+      "initial-version": "0.1.0"
+    },
+    "packages/editor-yfm-mermaid-extension": {
+      "initial-version": "1.0.0"
+    },
+    "packages/editor-yfm-quote-link-extension": {
+      "initial-version": "1.0.0"
+    },
+    "packages/editor-yfm-html-block-extension": {
+      "initial-version": "1.0.0"
+    },
+    "packages/editor-yfm-latex-extension": {
+      "initial-version": "1.0.0"
+    },
+    "packages/editor-yfm-page-constructor-extension": {
+      "initial-version": "1.0.0"
+    },
+    "packages/plugin-banner": {
+      "initial-version": "0.1.0"
+    },
+    "packages/viewer": {
+      "bump-minor-pre-major": false
+    },
+    "packages/viewer-yfm-html-extension": {
+      "bump-minor-pre-major": false
+    },
+    "packages/viewer-yfm-latex-extension": {
+      "bump-minor-pre-major": false
+    },
+    "packages/viewer-yfm-mermaid-extension": {
+      "bump-minor-pre-major": false
+    },
+    "packages/viewer-yfm-page-constructor-extension": {
+      "bump-minor-pre-major": false
+    }
   }
 }

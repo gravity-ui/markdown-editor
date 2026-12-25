@@ -12,13 +12,16 @@ import {type QAProps, useToaster} from '@gravity-ui/uikit';
 import {ErrorBoundary} from 'react-error-boundary';
 import {useEnsuredForwardedRef, useKey, useUpdate} from 'react-use';
 
-import type {ClassNameProps} from '../classname';
-import {contextualToolbarsKey} from '../extensions/behavior/ContextualToolbars';
+import {MarkdownEditorError} from 'src/common/MarkdownEditorError';
+import {LoggerProvider} from 'src/common/react-utils/logger-context';
+import {useSticky} from 'src/common/react-utils/useSticky';
+import type {ToolbarsPreset} from 'src/common/toolbars/types';
+import {type ClassNameProps, cn} from 'src/common/utils/classname';
+import {isMac} from 'src/common/utils/platform';
+import type {TabFocusMode} from 'src/common/utils/tab-focus-mode';
+import {contextualToolbarsKey} from 'src/wysiwyg/extensions/behavior/ContextualToolbars';
+
 import {i18n} from '../i18n/bundle';
-import {globalLogger} from '../logger';
-import type {ToolbarsPreset} from '../modules/toolbars/types';
-import {useSticky} from '../react-utils';
-import {isMac} from '../utils';
 
 import type {EditorInt} from './Editor';
 import {HorizontalDrag} from './HorizontalDrag';
@@ -29,20 +32,21 @@ import {useMarkdownEditorContext} from './context';
 import {cnEditorComponent} from './editor-classname';
 import type {MarkdownEditorInstance} from './editor-public-types';
 import {EditorSettings, type EditorSettingsProps, type SettingItems} from './settings';
+import {resolveContenteditableAttributes} from './shared/contenteditable-attributes';
 import {stickyCn} from './sticky';
-import type {ToolbarConfigs} from './toolbar/types';
-import {getContextualToolbarsConfig, getToolbarsConfigs} from './toolbar/utils/toolbarsConfigs';
-import type {MarkdownEditorMode} from './types';
+import {getContextualToolbarsConfig} from './toolbars/contextual';
+import {getToolbarsConfigs} from './toolbars/toolbarsConfigs';
+import type {ContenteditableAttributes, MarkdownEditorMode} from './types';
 
 import '../styles/styles.scss';
 import './MarkdownEditorView.scss'; // eslint-disable-line import/order
 
 const b = cnEditorComponent;
+const visuallyHiddenCn = cn('visually-hidden');
 
-interface EditorWrapperProps extends QAProps, ToolbarConfigs, Omit<ViewProps, 'editor'> {
+interface EditorWrapperProps extends QAProps, Omit<ViewProps, 'editor'> {
     editor: EditorInt;
     editorMode: MarkdownEditorMode;
-    isFocused: boolean;
 }
 const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
     (
@@ -50,17 +54,11 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
             autofocus,
             editor,
             editorMode,
-            enableSubmitInPreview,
-            hidePreviewAfterSubmit,
-            isFocused,
-            markupHiddenActionsConfig: initialMarkupHiddenActionsConfig,
-            markupToolbarConfig: initialMarkupToolbarConfig,
+            contenteditableAttributes,
             qa,
-            settingsVisible: settingsVisibleProp,
+            settings,
             stickyToolbar,
             toolbarsPreset,
-            wysiwygHiddenActionsConfig: initialWysiwygHiddenActionsConfig,
-            wysiwygToolbarConfig: initialWysiwygToolbarConfig,
         },
         ref,
     ) => {
@@ -97,25 +95,8 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
             wysiwygHiddenActionsConfig,
             markupHiddenActionsConfig,
         } = useMemo(
-            () =>
-                getToolbarsConfigs({
-                    toolbarsPreset,
-                    props: {
-                        wysiwygToolbarConfig: initialWysiwygToolbarConfig,
-                        markupToolbarConfig: initialMarkupToolbarConfig,
-                        wysiwygHiddenActionsConfig: initialWysiwygHiddenActionsConfig,
-                        markupHiddenActionsConfig: initialMarkupHiddenActionsConfig,
-                    },
-                    preset: editor.preset,
-                }),
-            [
-                toolbarsPreset,
-                initialWysiwygToolbarConfig,
-                initialMarkupToolbarConfig,
-                initialWysiwygHiddenActionsConfig,
-                initialMarkupHiddenActionsConfig,
-                editor.preset,
-            ],
+            () => getToolbarsConfigs({toolbarsPreset, preset: editor.preset}),
+            [toolbarsPreset, editor.preset],
         );
         const onModeChange = useCallback(
             (type: MarkdownEditorMode) => {
@@ -127,6 +108,12 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
         const onToolbarVisibilityChange = useCallback(
             (visible: boolean) => {
                 editor.changeToolbarVisibility({visible});
+            },
+            [editor],
+        );
+        const onTabFocusModeChange = useCallback(
+            (mode: TabFocusMode) => {
+                editor.setTabFocusMode(mode);
             },
             [editor],
         );
@@ -156,39 +143,24 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
             [editorMode, editor, canRenderPreview],
         );
 
-        useKey(
-            (e) => Boolean(enableSubmitInPreview && showPreview && isFocused && isSubmitKeyDown(e)),
-            () => {
-                editor.emit('submit', null);
-
-                if (hidePreviewAfterSubmit) {
-                    editor.changePreviewVisible(false);
-                }
-            },
-            {event: 'keydown'},
-            [hidePreviewAfterSubmit, enableSubmitInPreview, showPreview, editor],
-        );
-
         const settingsProps = {
             mode: editorMode,
             onModeChange,
             onShowPreviewChange,
             onSplitModeChange,
             onToolbarVisibilityChange,
+            onTabFocusModeChange,
             renderPreviewButton: canRenderPreview,
             showPreview,
             splitMode: editor.splitMode,
             splitModeEnabled: editor.splitModeEnabled,
             stickyToolbar,
             toolbarVisibility: editor.toolbarVisible && !showPreview,
-            disableMark: editor.mobile,
+            tabFocusMode: editor.tabFocusModeEnabled ? editor.tabFocusMode : undefined,
         };
 
         const areSettingsVisible =
-            settingsVisibleProp === true ||
-            (Array.isArray(settingsVisibleProp) && settingsVisibleProp.length > 0);
-
-        const toolbarDisplay = editor.mobile ? 'scroll' : 'shrink';
+            settings === true || (Array.isArray(settings) && settings.length > 0);
 
         return (
             <div
@@ -207,13 +179,17 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
                                 directiveSyntax: editor.directiveSyntax,
                             })}
                         </div>
-                        <Settings {...settingsProps} settingsVisible={settingsVisibleProp} />
+                        <Settings {...settingsProps} settings={settings} />
                     </>
                 ) : (
                     <>
                         {editorMode === 'wysiwyg' && (
                             <WysiwygEditorView
                                 editor={editor}
+                                contenteditableAttributes={resolveContenteditableAttributes(
+                                    contenteditableAttributes,
+                                    'wysiwyg',
+                                )}
                                 autofocus={autofocus}
                                 settingsVisible={areSettingsVisible}
                                 toolbarConfig={wysiwygToolbarConfig}
@@ -222,17 +198,20 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
                                 className={b('editor', {mode: editorMode})}
                                 toolbarClassName={b('toolbar')}
                                 stickyToolbar={stickyToolbar}
-                                toolbarDisplay={toolbarDisplay}
                             >
                                 <Settings
                                     {...settingsProps}
-                                    settingsVisible={editor.toolbarVisible && settingsVisibleProp}
+                                    settings={editor.toolbarVisible && settings}
                                 />
                             </WysiwygEditorView>
                         )}
                         {editorMode === 'markup' && (
                             <MarkupEditorView
                                 editor={editor}
+                                contenteditableAttributes={resolveContenteditableAttributes(
+                                    contenteditableAttributes,
+                                    'markup',
+                                )}
                                 autofocus={autofocus}
                                 settingsVisible={areSettingsVisible}
                                 toolbarConfig={markupToolbarConfig}
@@ -243,17 +222,16 @@ const EditorWrapper = forwardRef<HTMLDivElement, EditorWrapperProps>(
                                 className={b('editor', {mode: editorMode})}
                                 toolbarClassName={b('toolbar')}
                                 stickyToolbar={stickyToolbar}
-                                toolbarDisplay={toolbarDisplay}
                             >
                                 <Settings
                                     {...settingsProps}
-                                    settingsVisible={editor.toolbarVisible && settingsVisibleProp}
+                                    settings={editor.toolbarVisible && settings}
                                 />
                             </MarkupEditorView>
                         )}
                         <Settings
                             {...settingsProps}
-                            settingsVisible={!editor.toolbarVisible && settingsVisibleProp}
+                            settings={!editor.toolbarVisible && settings}
                             renderPreviewButton={!editor.toolbarVisible && canRenderPreview}
                         />
                     </>
@@ -268,16 +246,19 @@ EditorWrapper.displayName = 'EditorWrapper';
 type ViewProps = {
     editor?: MarkdownEditorInstance;
     autofocus?: boolean;
-    // MAJOR: rename to settings
-    /** @default true */
-    settingsVisible?: boolean | SettingItems[];
+    contenteditableAttributes?: ContenteditableAttributes;
+    /**
+     * Show all available settings, hide the menu, or list the items to show.
+     * @default true
+     */
+    settings?: boolean | SettingItems[];
     toolbarsPreset?: ToolbarsPreset;
     stickyToolbar: boolean;
     enableSubmitInPreview?: boolean;
     hidePreviewAfterSubmit?: boolean;
 };
 
-export type MarkdownEditorViewProps = ClassNameProps & ToolbarConfigs & ViewProps & QAProps & {};
+export type MarkdownEditorViewProps = ClassNameProps & ViewProps & QAProps & {};
 
 export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewProps>(
     (props, ref) => {
@@ -301,14 +282,11 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
             className,
             enableSubmitInPreview = true,
             hidePreviewAfterSubmit = false,
-            markupHiddenActionsConfig,
-            markupToolbarConfig,
+            contenteditableAttributes,
             qa,
-            settingsVisible = true,
+            settings = true,
             stickyToolbar,
             toolbarsPreset,
-            wysiwygHiddenActionsConfig,
-            wysiwygToolbarConfig,
         } = props;
 
         const rerender = useUpdate();
@@ -333,22 +311,44 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
             }
         }, [divRef, editor, editor.previewVisible]);
 
-        const areSettingsVisible =
-            settingsVisible === true ||
-            (Array.isArray(settingsVisible) && settingsVisible.length > 0);
+        const showPreview = editor.previewVisible;
 
-        return (
+        useKey(
+            (e) =>
+                Boolean(
+                    enableSubmitInPreview &&
+                    showPreview &&
+                    isWrapperFocused(divRef) &&
+                    isSubmitKeyDown(e),
+                ),
+            () => {
+                editor.emit('submit', null);
+
+                if (hidePreviewAfterSubmit) {
+                    editor.changePreviewVisible(false);
+                }
+            },
+            {event: 'keydown'},
+            [hidePreviewAfterSubmit, enableSubmitInPreview, showPreview, editor, divRef],
+        );
+
+        const areSettingsVisible =
+            settings === true || (Array.isArray(settings) && settings.length > 0);
+
+        const view = (
             <ErrorBoundary
-                onError={(e) => {
-                    globalLogger.error(e);
-                    editor.logger.error(e);
-                }}
+                onError={(error) => editor.logger.error(error)}
                 fallbackRender={({error, resetErrorBoundary}) => {
+                    const {code, details} = error as Partial<MarkdownEditorError>;
                     toaster.add({
                         theme: 'danger',
                         name: 'g-md-editor-error',
                         title: i18n('error-title'),
-                        content: error.message,
+                        content:
+                            code === MarkdownEditorError.CODES.MarkdownParseFailed &&
+                            typeof details === 'string'
+                                ? `${i18n('parse-error-hint')} ${details}`
+                                : error.message,
                     });
                     setTimeout(() => {
                         resetErrorBoundary();
@@ -371,25 +371,18 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
                         },
                         [className],
                     )}
-                    role="button"
-                    tabIndex={0}
+                    tabIndex={-1}
                 >
                     <EditorWrapper
                         autofocus={autofocus}
                         editor={editor}
                         editorMode={editorMode}
-                        enableSubmitInPreview={enableSubmitInPreview}
-                        hidePreviewAfterSubmit={hidePreviewAfterSubmit}
-                        isFocused={isWrapperFocused(divRef)}
-                        markupHiddenActionsConfig={markupHiddenActionsConfig}
-                        markupToolbarConfig={markupToolbarConfig}
+                        contenteditableAttributes={contenteditableAttributes}
                         qa="g-md-editor-mode"
                         ref={editorWrapperRef}
-                        settingsVisible={settingsVisible}
+                        settings={settings}
                         stickyToolbar={stickyToolbar}
                         toolbarsPreset={toolbarsPreset}
-                        wysiwygHiddenActionsConfig={wysiwygHiddenActionsConfig}
-                        wysiwygToolbarConfig={wysiwygToolbarConfig}
                     />
 
                     {markupSplitMode && (
@@ -409,11 +402,44 @@ export const MarkdownEditorView = forwardRef<HTMLDivElement, MarkdownEditorViewP
                         </>
                     )}
                 </div>
+                {editor.tabFocusModeEnabled && <TabFocusModeAnnouncer editor={editor} />}
             </ErrorBoundary>
         );
+        return <LoggerProvider value={editor.logger}>{view}</LoggerProvider>;
     },
 );
 MarkdownEditorView.displayName = 'MarkdownEditorView';
+
+function TabFocusModeAnnouncer({editor}: {editor: MarkdownEditorInstance}) {
+    const [announcement, setAnnouncement] = useState('');
+    const initialMode = useMemo(() => editor.tabFocusMode, [editor]);
+
+    useEffect(() => {
+        setAnnouncement('');
+        const onModeChange = () => {
+            const mode = editor.tabFocusMode;
+            setAnnouncement(
+                i18n(mode === 'focus' ? 'tab-focus-mode_focus' : 'tab-focus-mode_indent'),
+            );
+        };
+        editor.on('change-tab-focus-mode', onModeChange);
+
+        const currentMode = editor.tabFocusMode;
+        if (currentMode !== initialMode) {
+            onModeChange();
+        }
+
+        return () => {
+            editor.off('change-tab-focus-mode', onModeChange);
+        };
+    }, [editor, initialMode]);
+
+    return (
+        <span className={visuallyHiddenCn()} role="status" aria-live="polite">
+            {announcement}
+        </span>
+    );
+}
 
 interface MarkupSearchAnchorProps extends Pick<EditorSettingsProps, 'mode'> {}
 
@@ -427,7 +453,7 @@ function Settings(props: EditorSettingsProps & {stickyToolbar: boolean}) {
 
     return (
         <>
-            {(props.renderPreviewButton || props.settingsVisible) && (
+            {(props.renderPreviewButton || props.settings) && (
                 <div className={b('settings-wrapper')}>
                     <div
                         ref={wrapperRef}
