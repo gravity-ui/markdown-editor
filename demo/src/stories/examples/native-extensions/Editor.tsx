@@ -29,6 +29,18 @@ export function NativeExtensionsDemo() {
         },
     });
 
+    function apply(entries: Installed[]) {
+        const next = createPreview(entries);
+        next.render(editor.getValue());
+        editor.setWysiwygExtensions(entries.map((entry) => entry.extension));
+        preview.current = next;
+    }
+
+    function insert(sample: string) {
+        if (sample.startsWith('::')) editor.append(sample);
+        else editor.insert(sample);
+    }
+
     return (
         <PlaygroundLayout
             title="Native extensions"
@@ -36,32 +48,16 @@ export function NativeExtensionsDemo() {
             devTools={false}
             actions={() => (
                 <Flex direction="column" gap="spacing-3" style={{width: '100%'}}>
-                    <Extensions
-                        apply={(entries) => {
-                            const next = createPreview(entries);
-                            next.render(editor.getValue());
-                            editor.setWysiwygExtensions(entries.map((entry) => entry.extension));
-                            preview.current = next;
-                        }}
-                        insert={(sample) => {
-                            if (sample.startsWith('::')) editor.append(sample);
-                            else editor.insert(sample);
-                        }}
-                    />
+                    <Extensions apply={apply} insert={insert} />
                     <Flex gap="spacing-2" wrap>
                         <Button onClick={() => editor.setEditorMode('wysiwyg')}>Visual</Button>
                         <Button onClick={() => editor.setEditorMode('markup')}>
                             Markdown & preview
                         </Button>
                         <Button onClick={() => setSaved(editor.getValue())}>Save</Button>
-                        <Button
-                            disabled={saved === undefined}
-                            onClick={() => {
-                                if (saved !== undefined) editor.replace(saved);
-                            }}
-                        >
-                            Reopen saved
-                        </Button>
+                        {saved !== undefined && (
+                            <Button onClick={() => editor.replace(saved)}>Reopen saved</Button>
+                        )}
                     </Flex>
                 </Flex>
             )}

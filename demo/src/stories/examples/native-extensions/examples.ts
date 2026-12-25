@@ -127,7 +127,10 @@ export const panel: Draft = {
         group: 'block',
         content: 'block+',
         defining: true,
-        toDOM: () => ['aside', {'data-panel': 'true'}, 0],
+        toDOM: () => ['aside', {
+            'data-panel': 'true',
+            style: 'border-left: 4px solid #527bea; padding: 8px 16px; background: #527bea12'
+        }, 0],
         parseDOM: [{tag: 'aside[data-panel]'}]
     }));
     builder.addMarkdownTokenParserSpec('panel', () => ({type: 'block', name: 'panel'}));
@@ -137,11 +140,6 @@ export const panel: Draft = {
         state.renderContent(node);
         state.write(':::');
         state.closeBlock(node);
-    });
-    builder.addNodeView('panel', () => () => {
-        const dom = document.createElement('aside');
-        dom.style.cssText = 'border-left: 4px solid #527bea; padding: 8px 16px; background: #527bea12';
-        return {dom, contentDOM: dom};
     });
 }`,
 };
