@@ -111,7 +111,8 @@ const isNested = ({$from, parent, depth, startIndex}: NodeRange) =>
 
 /** The depth the items are lifted to, `null` when they stay in place. */
 function getLiftTarget(range: NodeRange): number | null {
-    if (isNested(range)) return liftTarget(range);
+    // the items after the lifted ones become nested in the last of them and leave the list too
+    if (isNested(range)) return liftTarget(getItems(range.$from.doc, range.$from.pos));
     return canLeaveList(range) ? range.depth - 1 : null;
 }
 
