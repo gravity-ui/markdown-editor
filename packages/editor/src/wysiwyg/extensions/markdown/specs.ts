@@ -18,3 +18,4 @@ export * from './Lists/ListsSpecs';
 export * from './Table/TableSpecs';
 export * from './Heading/HeadingSpecs';
 export * from './HorizontalRule/HorizontalRuleSpecs';
+export {DynamicDirectivesSpecs} from './DynamicDirectives/DynamicDirectivesSpecs/DynamicDirectivesSpecs';
