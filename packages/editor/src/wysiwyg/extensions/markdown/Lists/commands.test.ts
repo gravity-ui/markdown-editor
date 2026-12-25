@@ -689,6 +689,15 @@ describe('liftSelectedListItems', () => {
             doc(ul(li(p('one'), blockquote(p('two'), ul(li(p('three'))))))),
         ));
 
+    it('should lift an item together with a list inside its block', () =>
+        apply(
+            doc(
+                ul(li(p('one'), ul(li(p('t<a>wo'), blockquote(ul(li(p('three')))), p('fo<b>ur'))))),
+            ),
+            lift,
+            doc(ul(li(p('one')), li(p('two'), blockquote(ul(li(p('three')))), p('four')))),
+        ));
+
     it('should move a lifted item to the list of its parent before the parent is lifted', () =>
         apply(
             doc(ul(li(p('one'), ul(li(p('t<a>wo'), ol(li(p('th<b>ree')), li(p('four')))))))),

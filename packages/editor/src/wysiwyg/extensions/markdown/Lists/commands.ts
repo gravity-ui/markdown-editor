@@ -128,13 +128,16 @@ function findSelectedItems(doc: Node, selection: Selection, itemType: NodeType, 
     const {from, to} = getSelectedRange(selection);
     const runs: Run[] = [];
     const after: number[] = [];
+    const selected = new Set<Node | null>();
     let lastPos = -1;
     let end = -1;
     let stuck = false;
 
-    doc.nodesBetween(from, to, (node, pos, _parent, index) => {
+    doc.nodesBetween(from, to, (node, pos, parent, index) => {
         if (stuck) return false;
-        if (node.type !== itemType) return !node.isTextblock;
+        if (isListNode(node)) return true;
+        // a block of a selected item moves with it, the lists inside the block included
+        if (node.type !== itemType) return !node.isTextblock && !selected.has(parent);
         if (!touchesOwnContent(node, pos + 1, from, to)) return true;
         // the first item of a list has no item to sink into
         if (sink && index === 0) {
@@ -148,6 +151,7 @@ function findSelectedItems(doc: Node, selection: Selection, itemType: NodeType, 
         for (let i = 0; isListNode(node.child(i)); i++) start += node.child(i).nodeSize;
         if (pos === end) runs[runs.length - 1].last = start;
         else runs.push({start, last: start});
+        selected.add(node);
         lastPos = pos;
         end = pos + node.nodeSize;
         return !sink;
