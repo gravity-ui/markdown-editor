@@ -29,6 +29,7 @@ it('should cancel pending row drag updates when the editor is destroyed', () => 
     expect(view.dragging).not.toBeNull();
     destroy();
     move();
+    host.dispatchEvent(new Event('scroll'));
 
     expect(vi.getTimerCount()).toBe(initialTimers);
 });
