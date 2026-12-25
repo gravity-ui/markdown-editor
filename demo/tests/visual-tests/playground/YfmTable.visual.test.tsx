@@ -1,7 +1,10 @@
 import type {YFMMods} from '@gravity-ui/markdown-viewer';
+import {ThemeProvider} from '@gravity-ui/uikit';
 import dd from 'ts-dedent';
 
 import {expect, test} from 'playwright/core';
+
+import {TableCellSelection} from '../utils/table-cell-test-editors';
 
 import {Playground} from './Playground.helpers';
 
@@ -173,6 +176,157 @@ test.describe('YfmTable', () => {
         function getSelText() {
             return document.getSelection()?.toString();
         }
+    });
+
+    test.describe('RTL controls @wysiwyg', () => {
+        test.beforeEach(async ({mount, editor}) => {
+            const markup =
+                '#|\n|| First | Second | Third | Fourth | Fifth | Sixth | Seventh | Eighth ||\n|#';
+            await mount(
+                <ThemeProvider direction="rtl" scoped>
+                    <TableCellSelection initialMarkup={markup} viewWidth={340} />
+                </ThemeProvider>,
+                {rootStyle: {marginInline: 'auto'}},
+            );
+            await editor.yfmTable.focusFirstCell();
+        });
+
+        test('should show row controls on the right and open the menu to the left', async ({
+            editor,
+        }) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable();
+            const {right} = await controls.getRect(table);
+            const row = (await controls.getRowButtons()).first();
+            const plus = controls.buttonPlusRowLocator.first();
+            await expect
+                .poll(async () => (await controls.getRect(row)).right)
+                .toBeGreaterThan(right);
+            await expect
+                .poll(async () => (await controls.getRect(plus)).left)
+                .toBeGreaterThan(right);
+
+            await row.click();
+            const menu = controls.getMenuLocator('row');
+            await expect(menu).toBeVisible();
+            await expect.poll(async () => (await controls.getRect(menu)).right).toBeLessThan(right);
+        });
+
+        test('should preview a new column at the left edge of the first cell', async ({editor}) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable();
+            const first = (await controls.getCells(table)).first();
+            const plus = controls.buttonPlusColumnLocator.first();
+            const {left} = await controls.getRect(first);
+            await plus.hover({scroll: 'none'});
+            const plusX = async () => (await controls.getRect(plus)).centerX;
+            const cursorX = async () => (await controls.getRect(controls.insertCursor)).centerX;
+            await expect.poll(cursorX).toBeCloseTo(left, 0);
+
+            await editor.tableCellSelection.scrollTableBy(table, -5);
+            await expect.poll(plusX).toBeCloseTo(left + 5, 0);
+            await expect.poll(cursorX).toBeCloseTo(left + 5, 0);
+
+            await editor.tableCellSelection.scrollTableBy(table, 5);
+            await expect.poll(cursorX).toBeCloseTo(left, 0);
+        });
+
+        test('should show the column plus when the left edge scrolls back into view', async ({
+            editor,
+        }) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable();
+            const first = (await controls.getCells()).first();
+            const {width} = await controls.getRect(first);
+            const plus = controls.buttonPlusColumnLocator.first();
+            await expect(plus).toBeVisible();
+            await editor.tableCellSelection.scrollTableBy(table, -2 * width);
+            await expect(plus).toBeHidden();
+            await editor.tableCellSelection.scrollTableBy(table, 1.5 * width);
+            await expect(plus).toBeVisible();
+        });
+
+        test('should use the latest scroll position when dropping a column', async ({editor}) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            const cells = await controls.getCells(table);
+            await controls.startColumnDrag(cells.first(), cells.nth(1));
+            await expect(controls.dragPreview).toHaveCSS('direction', 'rtl');
+            await controls.expectColumnDropAt(cells.nth(1), 'left');
+            const {width} = await controls.getRect(cells.nth(2));
+            await editor.tableCellSelection.scrollTableBy(table, -width);
+            await controls.dropColumn();
+            await expect(cells.nth(2)).toHaveText('First');
+        });
+
+        test('should move the first column to the end after auto-scrolling left', async ({
+            editor,
+        }) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            const cells = await controls.getCells(table);
+            await controls.startColumnDrag(cells.first(), table, 5);
+            await expect
+                .poll(() => table.evaluate((el) => el.scrollWidth - el.clientWidth + el.scrollLeft))
+                .toBeLessThanOrEqual(1);
+            await controls.expectColumnDropAt(cells.last(), 'left');
+            await controls.dropColumn();
+            await expect(cells.last()).toHaveText('First');
+        });
+
+        test('should mirror the column insertion icons', async ({editor, expectScreenshot}) => {
+            const controls = editor.yfmTable;
+            await (await controls.getColumnButtons()).first().click();
+            await expectScreenshot({component: controls.getColumnInsertGroup(), themes: ['light']});
+        });
+    });
+
+    test.describe('column drag and drop @wysiwyg', () => {
+        test('should remove the drag preview when the editor unmounts', async ({mount, editor}) => {
+            const component = await mount(
+                <TableCellSelection initialMarkup={'#|\n|| A | B ||\n|#'} />,
+            );
+            const controls = editor.yfmTable;
+            const cells = await controls.getCells();
+            await controls.startColumnDrag(cells.first(), cells.last());
+            await component.unmount();
+            await expect(controls.dragPreview).toBeHidden();
+        });
+
+        test('should position the merged column preview in RTL', async ({mount, editor}) => {
+            const markup = '#|\n|| A | > | B ||\n|| C | D | E ||\n|#';
+            await mount(
+                <ThemeProvider direction="rtl" scoped>
+                    <TableCellSelection initialMarkup={markup} viewWidth={560} />
+                </ThemeProvider>,
+                {rootStyle: {marginInline: 'auto'}, styles: 'body { direction: rtl; }'},
+            );
+            const controls = editor.yfmTable;
+            const cells = await controls.getCells();
+            await controls.startColumnDrag(cells.first(), cells.nth(1));
+            const target = await controls.getRect(cells.nth(1));
+            await expect(controls.dragPreview).toBeInViewport();
+            await expect
+                .poll(async () => (await controls.getRect(controls.dragPreview)).left)
+                .toBeLessThan(target.centerX);
+            await controls.dropColumn();
+        });
+
+        test('should follow an LTR table inside an RTL theme', async ({mount, editor}) => {
+            await mount(
+                <ThemeProvider direction="rtl" scoped>
+                    <TableCellSelection initialMarkup={'#|\n|| A | B | C ||\n|#'} />
+                </ThemeProvider>,
+                {styles: '.g-md-yfm-table-view { direction: ltr; }'},
+            );
+            const controls = editor.yfmTable;
+            const cells = await controls.getCells();
+            await controls.startColumnDrag(cells.first(), cells.last());
+            await expect(controls.dragPreview).toHaveCSS('direction', 'ltr');
+            await controls.expectColumnDropAt(cells.last(), 'right');
+            await controls.dropColumn();
+            await expect(cells).toHaveText(['B', 'C', 'A']);
+        });
     });
 
     test('should show floating plus buttons only if table is focused @wysiwyg', async ({
@@ -391,13 +545,106 @@ test.describe('YfmTable', () => {
             await expectScreenshot({component: menu});
         });
 
+        test('should tab through the palette and vertical alignment to horizontal alignment', async ({
+            editor,
+            page,
+        }) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            await controls.openFirstMenu('row', table);
+            await controls.openCellBgPaletteWithKeyboard('row');
+            for (const swatch of await controls.getCellBgSwatches().all()) {
+                await expect(swatch).toBeFocused();
+                await page.keyboard.press('Tab');
+            }
+
+            const vertical = controls.getCellActionLocator('row', 'cell-valign');
+            await expect(vertical).toBeFocused();
+            await expect(controls.cellBgPaletteLocator).toBeHidden();
+            await page.keyboard.press('Space');
+            const items = controls.getAlignmentItems('valign');
+            await expect(items).toHaveCount(3);
+            for (const item of await items.all()) {
+                await expect(item).toBeFocused();
+                await page.keyboard.press('Tab');
+            }
+
+            const horizontal = controls.getCellActionLocator('row', 'cell-halign');
+            await expect(horizontal).toBeFocused();
+            await expect(items).toHaveCount(0);
+            await page.keyboard.press('Shift+Tab');
+            await expect(vertical).toBeFocused();
+        });
+
+        test('should return to the palette with Enter after Shift+Tab', async ({editor, page}) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            await controls.openFirstMenu('row', table);
+            const background = await controls.openCellBgPaletteWithKeyboard('row');
+            await page.keyboard.press('Shift+Tab');
+            await expect(background).toBeFocused();
+            await page.keyboard.press('Enter');
+            await expect(controls.getCellBgSwatchLocator('No color')).toBeFocused();
+        });
+
+        test('should return to alignment options with Space after Shift+Tab', async ({
+            editor,
+            page,
+        }) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            await controls.openFirstMenu('column', table);
+            const vertical = await controls.openAlignmentMenuWithKeyboard('column', 'valign');
+            await page.keyboard.press('Shift+Tab');
+            await expect(vertical).toBeFocused();
+            await page.keyboard.press('Space');
+            await expect(controls.getAlignmentItems('valign').first()).toBeFocused();
+        });
+
+        test('should close the palette on Escape after tabbing back to its trigger', async ({
+            editor,
+            page,
+        }) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            await controls.openFirstMenu('row', table);
+            const background = await controls.openCellBgPaletteWithKeyboard('row');
+            await page.keyboard.press('Shift+Tab');
+            await expect(background).toBeFocused();
+            await page.keyboard.press('Escape');
+
+            await expect(controls.cellBgPaletteLocator).toBeHidden();
+            await expect(background).toBeFocused();
+        });
+
+        test('should return focus to the column action on Escape after keyboard alignment', async ({
+            editor,
+            page,
+        }) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            await controls.openFirstMenu('column', table);
+            const horizontal = await controls.openAlignmentMenuWithKeyboard('column', 'halign');
+            await page.keyboard.press('Tab');
+            await page.keyboard.press('Enter');
+            await expect(controls.getAlignmentItems('halign', true)).toHaveText(['Center']);
+            await page.keyboard.press('Escape');
+
+            await expect(controls.getAlignmentItems('halign')).toHaveCount(0);
+            await expect(horizontal).toBeFocused();
+            await expect(controls.getMenuLocator('column')).toBeVisible();
+        });
+
         test('should duplicate a row and undo it separately from typing', async ({
             editor,
             page,
         }) => {
             const table = await editor.yfmTable.getTable(editor.locators.contenteditable);
             const cells = await editor.yfmTable.getCells(table);
-            await editor.press('Home');
+            await expect(async () => {
+                await editor.press('Home');
+                expect((await editor.getWysiwygState()).parentOffset).toBe(0);
+            }).toPass({timeout: 5000});
             await editor.pressSequentially('?');
             await cells.first().hover();
             await (await editor.yfmTable.getRowButtons()).first().click();
@@ -936,6 +1183,145 @@ test.describe('YfmTable', () => {
         });
     });
 
+    test.describe('disabled cell alignment @wysiwyg', () => {
+        test.beforeEach(async ({mount}) => {
+            const initial = dd`
+            #|
+            ||::{halign="end" valign="bottom"} A |::{valign="top"} B ||
+            ||::{halign="center"} C | D ||
+            |#
+            `;
+            await mount(
+                <Playground
+                    initial={initial}
+                    tableCellSelection
+                    wysiwygConfig={{extensionOptions: {yfmTable: {cellAlignment: false}}}}
+                />,
+            );
+        });
+
+        test('should inherit alignment with the floating plus buttons', async ({editor}) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            const cells = await controls.getCells(table);
+            await controls.focusFirstCell(table);
+
+            await controls.clickPlusRow(table);
+            await expect(cells.nth(4)).toHaveAttribute('data-halign', 'center');
+            await expect(cells.nth(4)).not.toHaveAttribute('data-valign');
+
+            await controls.clickPlusColumn(table);
+            await expect(cells).toHaveCount(9);
+            await expect(cells.nth(2)).toHaveAttribute('data-valign', 'top');
+            await expect(cells.nth(2)).not.toHaveAttribute('data-halign');
+        });
+
+        test('should hide alignment actions in row and column menus', async ({editor}) => {
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            for (const type of ['row', 'column'] as const) {
+                await controls.openFirstMenu(type, table);
+                await expect(controls.getCellActionLocator(type, 'cell-bg-open')).toBeVisible();
+                await expect(controls.getCellActionLocator(type, 'cell-valign')).toHaveCount(0);
+                await expect(controls.getCellActionLocator(type, 'cell-halign')).toHaveCount(0);
+                await controls.closeMenu(type);
+            }
+        });
+
+        test('should hide alignment actions for selected cells and keep their alignment', async ({
+            editor,
+        }) => {
+            const selection = editor.tableCellSelection;
+            const table = selection.getTable('yfm');
+            const cell = selection.getCells(table).first();
+            await selection.selectCell(cell);
+            await selection.openSelectionMenu();
+            await expect(selection.getSelectionAction('cell-bg')).toBeVisible();
+            await expect(selection.getSelectionAction('cell-valign')).toHaveCount(0);
+            await expect(selection.getSelectionAction('cell-halign')).toHaveCount(0);
+            await expect(cell).toHaveAttribute('data-halign', 'end');
+            await expect(cell).toHaveAttribute('data-valign', 'bottom');
+            expect(await editor.getValue()).toContain('::{halign="end" valign="bottom"}');
+        });
+    });
+
+    test.describe('cell alignment @wysiwyg', () => {
+        test('should update the mixed row alignment when the first cell already matches', async ({
+            mount,
+            editor,
+        }) => {
+            const initial = '#|\n||::{halign="center"} A | B ||\n|| C | D ||\n|#';
+            await mount(<Playground initial={initial} tableCellSelection={false} />);
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            const cells = await controls.getCells(table);
+            await controls.openFirstMenu('row', table);
+            await controls.openAlignmentMenu('row', 'halign');
+            const items = controls.getAlignmentItems('halign');
+            const checked = controls.getAlignmentItems('halign', true);
+            await expect(items).toHaveText(['Left', 'Center', 'Right']);
+            await expect(checked).toHaveCount(0);
+            await items.nth(1).click({scroll: 'none'});
+
+            await expect(cells.nth(1)).toHaveAttribute('data-halign', 'center');
+            await expect(cells.nth(2)).not.toHaveAttribute('data-halign');
+            await expect(controls.getMenuLocator('row')).toBeVisible();
+            await expect(checked).toHaveText(['Center']);
+        });
+
+        test('should switch between background and alignment menus for a column', async ({
+            mount,
+            editor,
+            expectScreenshot,
+        }) => {
+            await mount(<Playground initial={'#|\n|| A | B ||\n|| C | D ||\n|#'} />);
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            const cells = await controls.getCells(table);
+            await controls.openFirstMenu('column', table);
+            const background = await controls.openCellBgPaletteWithKeyboard('column');
+            await expect(background).toHaveAttribute('aria-haspopup', 'dialog');
+            await expect(background).toHaveAttribute('aria-expanded', 'true');
+            await controls.openAlignmentMenu('column', 'valign');
+            await expect(controls.cellBgPaletteLocator).toBeHidden();
+            await expect(background).toHaveAttribute('aria-expanded', 'false');
+            await expectScreenshot({component: controls.alignmentMenus.valign, themes: ['light']});
+            await controls.getAlignmentItems('valign').last().click({scroll: 'none', steps: 20});
+
+            await expect(cells.first()).toHaveAttribute('data-valign', 'bottom');
+            await expect(cells.nth(2)).toHaveAttribute('data-valign', 'bottom');
+            await expect(cells.nth(1)).not.toHaveAttribute('data-valign');
+            await expect(controls.getMenuLocator('column')).toBeVisible();
+            await expect(controls.getAlignmentItems('valign', true)).toHaveText(['Bottom']);
+        });
+
+        test('should undo each alignment separately after choosing both axes in the same row menu', async ({
+            mount,
+            editor,
+            page,
+        }) => {
+            await mount(<Playground initial={'#|\n|| A | B ||\n|| C | D ||\n|#'} />);
+            const controls = editor.yfmTable;
+            const table = await controls.getTable(editor.locators.contenteditable);
+            const cell = (await controls.getCells(table)).first();
+            await controls.openFirstMenu('row', table);
+            await controls.openAlignmentMenu('row', 'valign');
+            await controls.getAlignmentItems('valign').last().click({scroll: 'none'});
+            await controls.openAlignmentMenu('row', 'halign');
+            await controls.getAlignmentItems('halign').last().click({scroll: 'none'});
+            await expect(cell).toHaveAttribute('data-halign', 'end');
+            await expect(cell).toHaveAttribute('data-valign', 'bottom');
+
+            await controls.closeMenu('row');
+            await controls.focusFirstCell(table);
+            await page.keyboard.press('ControlOrMeta+z');
+            await expect(cell).not.toHaveAttribute('data-halign');
+            await expect(cell).toHaveAttribute('data-valign', 'bottom');
+            await page.keyboard.press('ControlOrMeta+z');
+            await expect(cell).not.toHaveAttribute('data-valign');
+        });
+    });
+
     test.describe('cell background @wysiwyg', () => {
         const yfmMods: YFMMods = {'no-stripe-table': true};
 
@@ -1328,11 +1714,11 @@ test.describe('YfmTable', () => {
             await expectScreenshot();
         });
 
-        test('should inherit bg when adding row after', async ({wait, mount, editor}) => {
+        test('should inherit bg and alignment when adding row after', async ({mount, editor}) => {
             const initial = dd`
             #|
-            ||::{bg="yellow"} one  |::{bg="blue"} two ||
-            ||::{bg="green"} three | four             ||
+            ||::{bg="yellow" halign="end"} one |::{bg="blue" valign="bottom"} two ||
+            ||::{bg="green"} three | four ||
             |#
             `;
 
@@ -1342,18 +1728,15 @@ test.describe('YfmTable', () => {
                 await editor.yfmTable.getTable(editor.locators.contenteditable)
             ).first();
             const cellsLocator = await editor.yfmTable.getCells(tableLocator);
-            const firstCell = cellsLocator.first();
-            const rowButton = (await editor.yfmTable.getRowButtons(tableLocator)).first();
 
-            await editor.yfmTable.focusFirstCell(tableLocator);
-            await firstCell.hover(); // first row
-            await wait.timeout(200);
-            await rowButton.click();
+            await editor.yfmTable.openFirstMenu('row', tableLocator);
             await editor.yfmTable.doCellAction('row', 'add-row-after');
 
             await expect(cellsLocator).toHaveCount(6);
             await expect(cellsLocator.nth(2)).toHaveAttribute('data-bg', 'yellow');
             await expect(cellsLocator.nth(3)).toHaveAttribute('data-bg', 'blue');
+            await expect(cellsLocator.nth(2)).toHaveAttribute('data-halign', 'end');
+            await expect(cellsLocator.nth(3)).toHaveAttribute('data-valign', 'bottom');
             await expect(cellsLocator.nth(4)).toHaveAttribute('data-bg', 'green');
             await expect(cellsLocator.nth(5)).not.toHaveAttribute('data-bg');
         });
@@ -1421,11 +1804,15 @@ test.describe('YfmTable', () => {
             await expect(cellsLocator.nth(5)).not.toHaveAttribute('data-bg');
         });
 
-        test('should inherit bg when adding column before', async ({wait, mount, editor}) => {
+        test('should inherit bg and alignment when adding column before', async ({
+            wait,
+            mount,
+            editor,
+        }) => {
             const initial = dd`
             #|
-            ||::{bg="yellow"} one  |::{bg="blue"} two ||
-            ||::{bg="green"} three | four             ||
+            ||::{bg="yellow"} one |::{bg="blue" valign="center"} two ||
+            ||::{bg="green"} three |::{halign="start"} four ||
             |#
             `;
 
@@ -1444,6 +1831,8 @@ test.describe('YfmTable', () => {
             await editor.yfmTable.doCellAction('column', 'add-column-before');
 
             await expect(cellsLocator).toHaveCount(6);
+            await expect(cellsLocator.nth(1)).toHaveAttribute('data-valign', 'center');
+            await expect(cellsLocator.nth(4)).toHaveAttribute('data-halign', 'start');
             await expect(cellsLocator.nth(0)).toHaveAttribute('data-bg', 'yellow');
             await expect(cellsLocator.nth(1)).toHaveAttribute('data-bg', 'blue');
             await expect(cellsLocator.nth(2)).toHaveAttribute('data-bg', 'blue');

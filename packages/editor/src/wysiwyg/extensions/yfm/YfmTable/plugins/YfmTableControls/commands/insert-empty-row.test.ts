@@ -16,7 +16,7 @@ it.each([-1, 0.5, 2])(
     },
 );
 
-it('should insert an empty row with inherited background and place its cursor', () => {
+it('should insert an empty row with inherited formatting and place its cursor', () => {
     const state = createTableState('#|\n|| A | B ||\n|| C |::{bg="red" align="center"} D ||\n|#');
     const {res, tr} = applyCommand(
         state,
@@ -33,10 +33,40 @@ it('should insert an empty row with inherited background and place its cursor', 
     expect(cell.attrs).toMatchObject({
         'data-bg': 'red',
         'data-cell-align': null,
+        'data-halign': 'center',
+        'data-valign': 'center',
         rowspan: null,
         colspan: null,
     });
     expect(() => tr.doc.check()).not.toThrow();
+});
+
+it('should inherit only explicit alignment from header cells', () => {
+    const state = createTableState(
+        '#|\n|:{header-rows="1"}\n||::{halign="start"} A |::{valign="top"} B | C ||\n|| D | E | F ||\n|#',
+    );
+    const {tr} = applyCommand(state, insertEmptyRow({tablePos: 0, rowIndex: 1, sourceRowIndex: 0}));
+    const row = tr.doc.child(0).child(0).child(1);
+
+    expect(tr.doc.child(0).attrs[YfmTableAttr.HeaderRows]).toBe(1);
+    expect(row.child(0).attrs).toMatchObject({'data-halign': 'start', 'data-valign': null});
+    expect(row.child(1).attrs).toMatchObject({'data-halign': null, 'data-valign': 'top'});
+    expect(row.child(2).attrs).toMatchObject({'data-halign': null, 'data-valign': null});
+});
+
+it('should inherit formatting from a merged cell without copying its colspan', () => {
+    const state = createTableState('#|\n||::{bg="blue" valign="bottom"} A | > ||\n|#');
+    const {tr} = applyCommand(state, insertEmptyRow({tablePos: 0, rowIndex: 0, sourceRowIndex: 0}));
+    const row = tr.doc.child(0).child(0).child(0);
+
+    expect(row.childCount).toBe(2);
+    row.forEach((cell) => {
+        expect(cell.attrs).toMatchObject({
+            'data-bg': 'blue',
+            'data-valign': 'bottom',
+            colspan: null,
+        });
+    });
 });
 
 it('should shrink the header block at an insertion inside it', () => {
@@ -49,12 +79,16 @@ it('should shrink the header block at an insertion inside it', () => {
 });
 
 it('should extend a rowspan and select its owner when the inserted row is covered', () => {
-    const state = createTableState('#|\n|| A | B ||\n|| ^ | C ||\n|#');
-    const {res, tr} = applyCommand(state, insertEmptyRow({tablePos: 0, rowIndex: 1, cursorCol: 0}));
+    const state = createTableState('#|\n|| A |::{halign="end"} B ||\n|| ^ | C ||\n|#');
+    const {res, tr} = applyCommand(
+        state,
+        insertEmptyRow({tablePos: 0, rowIndex: 1, sourceRowIndex: 0, cursorCol: 0}),
+    );
     expect(res).toBe(true);
     expect(tr.selection.$from.parent.textContent).toBe('A');
     expect(tr.selection.$from.parentOffset).toBe(0);
     expect(tr.doc.child(0).child(0).child(0).child(0).attrs[YfmTableAttr.Rowspan]).toBe(3);
+    expect(tr.doc.child(0).child(0).child(1).child(0).attrs[YfmTableAttr.CellHAlign]).toBe('end');
     expect(getTableDesc(tr.doc.child(0))).toMatchObject({rows: 3, cols: 2});
 });
 

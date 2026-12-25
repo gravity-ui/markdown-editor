@@ -3,12 +3,9 @@ import type {ExtensionDeps} from '#core';
 import {yfmTableDndPlugin} from './plugins/dnd-plugin';
 import {yfmTableFocusPlugin} from './plugins/focus-plugin';
 import {yfmTableHeaderRowsPlugin} from './plugins/header-rows-plugin';
+import type {YfmTableControlsPluginsOpts} from './types';
 
-export type YfmTableControlsPluginsOpts = {
-    dndEnabled: boolean;
-    headerRowsEnabled: boolean;
-    cellSelectionEnabled: boolean;
-};
+export type {YfmTableControlsPluginsOpts};
 
 export const yfmTableControlsPlugins =
     (opts: YfmTableControlsPluginsOpts) => (_deps: ExtensionDeps) => [

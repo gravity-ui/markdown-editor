@@ -27,26 +27,26 @@
     }
 
     &_first-column::after {
-        left: 0;
+        inset-inline-start: 0;
     }
 
     &_last-column::after {
-        right: 0;
+        inset-inline-end: 0;
     }
 
     &_first-row.#{$selectedCell}_first-column::after {
-        border-top-left-radius: 8px;
+        border-start-start-radius: 8px;
     }
 
     &_first-row.#{$selectedCell}_last-column::after {
-        border-top-right-radius: 8px;
+        border-start-end-radius: 8px;
     }
 
     &_last-row.#{$selectedCell}_first-column::after {
-        border-bottom-left-radius: 8px;
+        border-end-start-radius: 8px;
     }
 
     &_last-row.#{$selectedCell}_last-column::after {
-        border-bottom-right-radius: 8px;
+        border-end-end-radius: 8px;
     }
 }

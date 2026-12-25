@@ -17,6 +17,7 @@ import {cn} from 'src/common/utils/classname';
 
 import {deleteSelectedCells} from '../matrix/delete';
 
+import type {CellDirection} from './geometry';
 import {TableCellSelection, findTableCell, mapCellPosition} from './selection';
 
 import './selection.scss';
@@ -414,7 +415,6 @@ type InputState = {
 };
 type InputMeta = Partial<InputState> & {finishComposition?: boolean};
 type DragState = {anchor: number; tablePos: number};
-type Direction = 'left' | 'right' | 'up' | 'down';
 
 // Adapted from the cell-selection branch of arrow; uses a cursor inside the head cell.
 // https://github.com/ProseMirror/prosemirror-tables/blob/eb522f25959a1e4515a4ff5ce7e3a939f19c55e9/src/input.ts#L62-L73
@@ -436,48 +436,53 @@ function exitSelection(direction: -1 | 1): Command {
 
 // Adapted from shiftArrow: uses geometry and checks the starting cell.
 // https://github.com/ProseMirror/prosemirror-tables/blob/eb522f25959a1e4515a4ff5ce7e3a939f19c55e9/src/input.ts#L95-L116
-function extendSelection(direction: Direction): Command {
+function extendSelection(arrow: CellDirection): Command {
     return (state, dispatch, view) => {
         if (!view) return false;
         const selection = state.selection;
-        const cell = findTableCell(
-            selection instanceof TableCellSelection ? selection.$headCell : selection.$head,
-        );
-        if (!cell) return false;
-        if (!(selection instanceof TableCellSelection)) {
+        const isCellSelection = selection instanceof TableCellSelection;
+        const $head = isCellSelection ? selection.$headCell : selection.$head;
+        if (
+            !isCellSelection &&
+            (arrow === 'left' || arrow === 'right') &&
+            $head.parentOffset > 0 &&
+            $head.parentOffset < $head.parent.content.size
+        )
+            return false;
+        const current = findTableCell($head);
+        if (!current) return false;
+        const {cell, geometry, tablePos} = current;
+        const cellPos = tablePos + cell.offset;
+        const direction = gridDirection(view, tablePos, arrow);
+        if (!isCellSelection) {
             const anchorCell = findTableCell(selection.$anchor);
             if (
                 !(selection instanceof TextSelection) ||
-                anchorCell?.tablePos !== cell.tablePos ||
-                anchorCell.cell.offset !== cell.cell.offset ||
-                !atCellEdge(view, direction, cell.tablePos + cell.cell.offset)
+                anchorCell?.tablePos !== tablePos ||
+                anchorCell.cell.offset !== cell.offset ||
+                !atCellEdge(view, direction, cellPos)
             )
                 return false;
         }
-        const next = cell.geometry.nextCell(cell.cell.offset, direction);
-        if (!next) return selection instanceof TableCellSelection;
-        const anchor =
-            selection instanceof TableCellSelection
-                ? selection.$anchorCell.pos
-                : cell.tablePos + cell.cell.offset;
+        const next = geometry.nextCell(cell.offset, direction);
+        if (!next) return isCellSelection;
+        const anchor = isCellSelection ? selection.$anchorCell.pos : cellPos;
         dispatch?.(
             state.tr
-                .setSelection(
-                    TableCellSelection.create(state.doc, anchor, cell.tablePos + next.offset),
-                )
+                .setSelection(TableCellSelection.create(state.doc, anchor, tablePos + next.offset))
                 .scrollIntoView(),
         );
         return true;
     };
 }
 
-function moveSelection(direction: Direction): Command {
-    return (state, dispatch) => {
+function moveSelection(arrow: CellDirection): Command {
+    return (state, dispatch, view) => {
         const selection = state.selection;
-        if (!(selection instanceof TableCellSelection)) return false;
+        if (!view || !(selection instanceof TableCellSelection)) return false;
         const next = selection.geometry.nextCell(
             selection.$headCell.pos - selection.tablePos,
-            direction,
+            gridDirection(view, selection.tablePos, arrow),
         );
         if (next) {
             dispatch?.(
@@ -490,6 +495,15 @@ function moveSelection(direction: Direction): Command {
         }
         return true;
     };
+}
+
+function gridDirection(view: EditorView, tablePos: number, arrow: CellDirection): CellDirection {
+    if (arrow === 'up' || arrow === 'down') return arrow;
+    const table = view.nodeDOM(tablePos);
+    const win = table?.ownerDocument?.defaultView;
+    if (!win || !(table instanceof win.Element)) return arrow;
+    if (win.getComputedStyle(table).direction !== 'rtl') return arrow;
+    return arrow === 'left' ? 'right' : 'left';
 }
 
 // Adapted from goToNextCell: uses geometry order and stops at table boundaries.
@@ -560,7 +574,7 @@ function selectTable(state: EditorState, dispatch?: (tr: Transaction) => void): 
 
 // Adapted from atEndOfCell: uses the resolved cell position, not tableRole.
 // https://github.com/ProseMirror/prosemirror-tables/blob/eb522f25959a1e4515a4ff5ce7e3a939f19c55e9/src/input.ts#L253-L271
-function atCellEdge(view: EditorView, direction: Direction, cellPos: number) {
+function atCellEdge(view: EditorView, direction: CellDirection, cellPos: number) {
     const {$head} = view.state.selection;
     const before = direction === 'left' || direction === 'up';
     for (let depth = $head.depth - 1; depth > 0; depth--) {
@@ -573,6 +587,9 @@ function atCellEdge(view: EditorView, direction: Direction, cellPos: number) {
             return false;
         if ($head.before(depth) === cellPos) break;
     }
+    // In bidi text, endOfTextblock can collapse a range and report a false edge.
+    if (direction === 'left') return $head.parentOffset === 0;
+    if (direction === 'right') return $head.parentOffset === $head.parent.content.size;
     return view.endOfTextblock(direction);
 }
 

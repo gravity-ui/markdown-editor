@@ -9,12 +9,14 @@ import {act} from 'react-dom/test-utils';
 import {afterEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {type Extension, WysiwygEditor, type WysiwygEditorOptions, getLoggerFromState} from '#core';
-import {ReactRenderStorage} from 'src/common/react-renderer';
+import {ReactRenderStorage, ReactRendererComponent} from 'src/common/react-renderer';
 import {BaseSchemaSpecs} from 'src/wysiwyg/extensions/base/specs';
 import {History} from 'src/wysiwyg/extensions/behavior/History';
 import {ReactRendererExtension} from 'src/wysiwyg/extensions/behavior/ReactRenderer';
 import {TableCellSelectionExtension} from 'src/wysiwyg/extensions/behavior/TableCellSelection/TableCellSelectionExtension';
 import {YfmTable} from 'src/wysiwyg/extensions/yfm/YfmTable';
+import {insertEmptyColumn} from 'src/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/insert-empty-column';
+import {insertEmptyRow} from 'src/wysiwyg/extensions/yfm/YfmTable/plugins/YfmTableControls/commands/insert-empty-row';
 import {
     CellSelectionControl,
     type CellSelectionControlProps,
@@ -29,6 +31,67 @@ afterEach(() => {
 });
 
 describe('table cell controls integration', () => {
+    it.each([
+        {type: 'row', cellIndex: 2, insert: insertEmptyColumn({tablePos: 0, colIndex: 0})},
+        {type: 'column', cellIndex: 1, insert: insertEmptyRow({tablePos: 0, rowIndex: 0})},
+    ] as const)(
+        'should clear the $type highlight when the menu cell moves inside the table',
+        async ({type, cellIndex, insert}) => {
+            const view = await openMenu(type, 'bg', '#|\n|| A | B ||\n|| C | D ||\n|#', cellIndex);
+            const palette = required(document.querySelector('.g-md-yfm-table-cell-bg-palette'));
+            const highlight = '.g-md-yfm-table-selected-cell';
+            expect(view.dom.querySelectorAll(highlight)).toHaveLength(2);
+
+            await act(async () => {
+                insert(view.state, view.dispatch);
+            });
+            expect(palette.isConnected).toBe(false);
+            expect(view.dom.querySelector(highlight)).toBeNull();
+        },
+    );
+
+    it('should update the open palette across merged columns', async () => {
+        const view = await openMenu(
+            'column',
+            'bg',
+            '#|\n|| A | > | B ||\n|| C |::{bg="red"} D |::{bg="blue"} E ||\n|#',
+        );
+        const palette = required(document.querySelector('.g-md-yfm-table-cell-bg-palette'));
+        expect(palette.querySelector('[aria-pressed="true"]')).toBeNull();
+
+        const cell = required(tableGeometry(view.state.doc).cellAt(1, 1));
+        await act(async () =>
+            view.dispatch(view.state.tr.setNodeAttribute(cell.offset, 'data-bg', null)),
+        );
+        expect(palette.querySelector('[aria-pressed="true"]')?.getAttribute('aria-label')).toBe(
+            'No color',
+        );
+
+        const first = required(tableGeometry(view.state.doc).cellAt(0, 0));
+        await act(async () =>
+            view.dispatch(
+                view.state.tr.setNodeMarkup(first.offset, undefined, {
+                    ...first.node.attrs,
+                    'data-bg': 'red',
+                }),
+            ),
+        );
+        expect(palette.isConnected).toBe(true);
+        expect(palette.querySelector('[aria-pressed="true"]')).toBeNull();
+    });
+
+    it('should update the open row alignment when another cell changes', async () => {
+        const view = await openMenu('row', 'valign', '#|\n|| A |::{valign="bottom"} B ||\n|#');
+        const menu = required(document.querySelector('[data-qa="g-md-yfm-table-valign-menu"]'));
+        expect(menu.querySelector('[aria-checked="true"]')).toBeNull();
+
+        const cell = required(tableGeometry(view.state.doc).cellAt(0, 1));
+        await act(async () =>
+            view.dispatch(view.state.tr.setNodeAttribute(cell.offset, 'data-valign', null)),
+        );
+        expect(menu.querySelector('[aria-checked="true"]')?.textContent).toBe('Top');
+    });
+
     it.each([true, false])('should render a cell background with controls=%s', (controls) => {
         const {editor} = createEditor({controls, initialContent: '#|\n||::{bg="red"} A ||\n|#'});
         expect(editor.dom.querySelector('td.cell-bg-red')?.textContent).toBe('A');
@@ -107,13 +170,25 @@ describe('table cell controls integration', () => {
         },
     );
 
+    it('should distinguish header and body defaults in a cell selection', () => {
+        const context = createEditor({
+            headerRows: true,
+            initialContent: '#|\n|:{header-rows="1"}\n|| A | B ||\n|| C | D ||\n|#',
+        });
+        selectCells(context.editor, 0, 1);
+        expect(control(context).getAlignment().valign).toBe('center');
+
+        selectCells(context.editor, 0, 2);
+        expect(control(context).getAlignment()).toEqual({halign: 'start'});
+    });
+
     it('should report opening the cell menu and running its actions', async () => {
         const context = createEditor();
         selectCells(context.editor, 0);
         const event = vi.fn();
         getLoggerFromState(context.editor.view.state).on('event', event);
         const menu = control(context);
-        await renderControl(menu);
+        await renderWithTheme(createElement(CellSelectionControl, menu));
         const button = required(
             document.querySelector<HTMLButtonElement>(
                 '[data-qa="g-md-yfm-table-cell-selection-btn"]',
@@ -293,7 +368,7 @@ describe('table cell controls integration', () => {
             tr.insert(0, schema.node('paragraph', null, schema.text('before the table'))),
         );
 
-        await renderControl(props);
+        await renderWithTheme(createElement(CellSelectionControl, props));
         expect(measures[3]).toHaveBeenCalled();
         expect(measures[0]).toHaveBeenCalled();
         expect(measures[1]).not.toHaveBeenCalled();
@@ -453,11 +528,13 @@ describe('table cell controls integration', () => {
 function createEditor({
     enabled = true,
     controls = true,
+    headerRows = false,
     extra,
     ...options
 }: Pick<WysiwygEditorOptions, 'initialContent' | 'onChange'> & {
     enabled?: boolean;
     controls?: boolean;
+    headerRows?: boolean;
     extra?: Extension;
 } = {}) {
     const storage = new ReactRenderStorage();
@@ -469,7 +546,7 @@ function createEditor({
                 .use(BaseSchemaSpecs, {})
                 .use(ReactRendererExtension, storage)
                 .use(History, {})
-                .use(YfmTable, {controls});
+                .use(YfmTable, {controls, headerRows});
             if (enabled) builder.use(TableCellSelectionExtension);
             extra?.(builder);
         },
@@ -514,7 +591,31 @@ function tableGeometry(doc: Node, tablePos = 0) {
     return required(getTableGeometry(required(doc.nodeAt(tablePos))));
 }
 
-async function renderControl(props: CellSelectionControlProps) {
+async function openMenu(
+    type: 'row' | 'column',
+    action: 'bg' | 'valign',
+    initialContent: string,
+    cellIndex = 0,
+) {
+    const {editor, storage} = createEditor({initialContent});
+    const table = required(editor.dom.querySelector('table'));
+    const cells = table.querySelectorAll('td');
+    // jsdom returns plain objects without toJSON().
+    for (const element of [table, ...cells]) {
+        vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(new DOMRect());
+    }
+    cells[cellIndex].dispatchEvent(new MouseEvent('mousemove', {bubbles: true}));
+    await renderWithTheme(createElement(ReactRendererComponent, {storage}));
+    for (const qa of [`${type}-btn`, `action-cell-${action}`]) {
+        const element = required(
+            document.querySelector<HTMLElement>(`[data-qa="g-md-yfm-table-${qa}"]`),
+        );
+        await act(async () => element.click());
+    }
+    return editor.view;
+}
+
+async function renderWithTheme(children: React.ReactNode) {
     const root = createRoot(document.createElement('div'));
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     vi.stubGlobal(
@@ -529,13 +630,7 @@ async function renderControl(props: CellSelectionControlProps) {
         act(() => root.unmount());
         vi.unstubAllGlobals();
     });
-    await act(async () =>
-        root.render(
-            createElement(ThemeProvider, {
-                children: createElement(CellSelectionControl, props),
-            }),
-        ),
-    );
+    await act(async () => root.render(createElement(ThemeProvider, {children})));
     await act(async () => {
         await new Promise(requestAnimationFrame);
     });

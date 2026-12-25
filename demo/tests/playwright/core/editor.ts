@@ -16,6 +16,8 @@ type YfmTableActionKind =
     | 'add-row-before'
     | 'add-row-after'
     | 'header-toggle'
+    | 'cell-valign'
+    | 'cell-halign'
     | 'cell-bg-open';
 
 type MarkdownEditorToolbarsLocators = Record<
@@ -200,7 +202,11 @@ class YfmNote {
 class YfmTable {
     readonly buttonPlusRowLocator;
     readonly buttonPlusColumnLocator;
+    readonly insertCursor;
+    readonly dropCursor;
+    readonly dragPreview;
     readonly cellBgPaletteLocator: Locator;
+    readonly alignmentMenus;
     private readonly tableLocator;
     private readonly expect: Expect;
 
@@ -214,6 +220,9 @@ class YfmTable {
         this.tableLocator = page.locator('table');
         this.buttonPlusRowLocator = page.getByTestId('g-md-yfm-table-plus-row');
         this.buttonPlusColumnLocator = page.getByTestId('g-md-yfm-table-plus-column');
+        this.insertCursor = page.getByTestId('g-md-yfm-table-insert-cursor');
+        this.dropCursor = page.locator('.prosemirror-dropcursor-block');
+        this.dragPreview = page.locator('.g-md-yfm-table-dnd-ghost');
 
         this.rowButtonLocator = page.getByTestId('g-md-yfm-table-row-btn');
         this.columnButtonLocator = page.getByTestId('g-md-yfm-table-column-btn');
@@ -233,8 +242,17 @@ class YfmTable {
             'remove-table': page.getByTestId('g-md-yfm-table-action-remove-table'),
             'header-toggle': page.getByTestId('g-md-yfm-table-row-header-toggle'),
             'cell-bg-open': page.getByTestId('g-md-yfm-table-action-cell-bg'),
+            'cell-valign': page.getByTestId('g-md-yfm-table-action-cell-valign'),
+            'cell-halign': page.getByTestId('g-md-yfm-table-action-cell-halign'),
         };
-        this.cellBgPaletteLocator = page.locator('.g-md-yfm-table-cell-bg-palette');
+        this.alignmentMenus = {
+            valign: page.getByTestId('g-md-yfm-table-valign-menu'),
+            halign: page.getByTestId('g-md-yfm-table-halign-menu'),
+        };
+        this.cellBgPaletteLocator = page.getByRole('dialog', {
+            name: 'Background color',
+            exact: true,
+        });
     }
 
     getMenuLocator(type: YfmTableCellMenuType) {
@@ -243,6 +261,73 @@ class YfmTable {
 
     getCellActionLocator(menuType: YfmTableCellMenuType, kind: YfmTableActionKind) {
         return this.cellMenus[menuType].locator(this.cellMenuActions[kind]);
+    }
+
+    getAlignmentItems(axis: 'halign' | 'valign', checked?: boolean) {
+        return this.alignmentMenus[axis].getByRole('menuitemradio', {checked});
+    }
+
+    async openAlignmentMenu(type: YfmTableCellMenuType, axis: 'halign' | 'valign') {
+        await this.getCellActionLocator(type, `cell-${axis}`).hover({scroll: 'none'});
+        await this.expect(this.alignmentMenus[axis]).toBeVisible();
+    }
+
+    async openAlignmentMenuWithKeyboard(type: YfmTableCellMenuType, axis: 'halign' | 'valign') {
+        const trigger = this.getCellActionLocator(type, `cell-${axis}`);
+        await trigger.press('Enter');
+        await this.expect(this.getAlignmentItems(axis).first()).toBeFocused();
+        return trigger;
+    }
+
+    async openFirstMenu(type: YfmTableCellMenuType, table: Locator) {
+        await this.focusFirstCell(table);
+        await (await this.getCells(table)).first().hover();
+        const button = type === 'row' ? this.rowButtonLocator : this.columnButtonLocator;
+        await button.first().click();
+        await this.expect(this.cellMenus[type]).toBeVisible();
+    }
+
+    getColumnInsertGroup() {
+        return this.cellMenus.column.getByRole('group').filter({
+            has: this.cellMenuActions['add-column-before'],
+        });
+    }
+
+    getRect(locator: Locator) {
+        return locator.evaluate((element) => {
+            const {left, right, width} = element.getBoundingClientRect();
+            return {left, right, width, centerX: (left + right) / 2};
+        });
+    }
+
+    async startColumnDrag(source: Locator, target: Locator, offsetX?: number) {
+        await source.click();
+        await source.hover();
+        const handle = this.columnButtonLocator.first();
+        await handle.hover();
+        const start = await handle.boundingBox();
+        const end = await target.boundingBox();
+        if (!start || !end) throw new Error('Column handle and target must be visible');
+
+        const {mouse} = source.page();
+        await mouse.down();
+        await mouse.move(start.x + start.width / 2 + 5, start.y + start.height / 2);
+        await mouse.move(end.x + (offsetX ?? end.width / 2), end.y + end.height / 2);
+        await this.expect(this.dragPreview).toBeVisible();
+    }
+
+    async expectColumnDropAt(cell: Locator, edge: 'left' | 'right') {
+        const x = (await this.getRect(cell))[edge];
+        await this.expect(this.dropCursor).toBeVisible();
+        await this.expect
+            .poll(async () => (await this.getRect(this.dropCursor)).centerX)
+            .toBeCloseTo(x, 0);
+    }
+
+    async dropColumn() {
+        await this.dragPreview.page().mouse.up();
+        await this.expect(this.dragPreview).toBeHidden();
+        await this.expect(this.dropCursor).toBeHidden();
     }
 
     async getTable(locator?: Locator) {
@@ -320,6 +405,17 @@ class YfmTable {
 
     getCellBgSwatchLocator(label: string) {
         return this.cellBgPaletteLocator.getByLabel(label, {exact: true});
+    }
+
+    getCellBgSwatches() {
+        return this.cellBgPaletteLocator.getByRole('button');
+    }
+
+    async openCellBgPaletteWithKeyboard(menuType: YfmTableCellMenuType) {
+        const trigger = this.getCellActionLocator(menuType, 'cell-bg-open');
+        await trigger.press('Enter');
+        await this.expect(this.getCellBgSwatchLocator('No color')).toBeFocused();
+        return trigger;
     }
 
     async openCellBgPalette(menuType: YfmTableCellMenuType) {
@@ -629,6 +725,7 @@ export class MarkdownEditorPage {
             return {
                 doc: state.doc.toJSON(),
                 selection: state.selection.toJSON(),
+                parentOffset: state.selection.$head.parentOffset,
                 selectedNode: state.doc.nodeAt(state.selection.from)?.toJSON(),
             };
         });
