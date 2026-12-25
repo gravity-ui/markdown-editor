@@ -1,42 +1,66 @@
-import {useId, useState} from 'react';
+import {useId, useRef, useState} from 'react';
 
 import {
+    type Directive,
     type DirectiveRegistry,
+    parseDirective,
     sandboxedDirective,
 } from '@gravity-ui/markdown-editor/wysiwyg/extensions';
 import {Button, Flex, Text, TextArea, TextInput} from '@gravity-ui/uikit';
 
-import {rating, toggle} from './examples';
+import {poll, rating, toggle} from './examples';
 
-type Registration = {name: string; body: string; remove: () => void};
+type Draft = {source: string; markdown: string; view: string};
+type Registration = {directive: Directive; draft: Draft; remove: () => void};
+
+const templates = {rating, toggle, poll};
+const modules = {markdown: 'Markdown', view: 'View'} as const;
+const emptyUrls = {markdown: '', view: ''};
 
 export function Extensions({
     registry,
     insert,
 }: {
     registry: DirectiveRegistry;
-    insert: (source: string) => void;
+    insert: (directive: Directive) => void;
 }) {
     const id = useId();
-    const [draft, setDraft] = useState(rating);
+    const panel = useRef<HTMLDetailsElement>(null);
+    const [draft, setDraft] = useState<Draft>(rating);
     const [installed, setInstalled] = useState<Registration[]>([]);
-    const [url, setUrl] = useState('');
+    const [urls, setUrls] = useState(emptyUrls);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
-    const connected = installed.some(({name}) => name === draft.name);
+    const directive = parseDirective(draft.source);
+    const current = installed.find((entry) => entry.directive.name === directive?.name);
+
+    function edit(extension: Draft) {
+        setDraft(extension);
+        setUrls(emptyUrls);
+        setError('');
+    }
+
+    function disconnect(entry: Registration) {
+        entry.remove();
+        setInstalled((list) => list.filter((item) => item !== entry));
+    }
 
     async function connect() {
+        if (!directive) return;
         setError('');
         setLoading(true);
         try {
-            const {name, body, markdown} = draft;
-            const view = url ? await fetchBundle(url) : draft.view;
-            const remove = registry.register(
-                name,
-                sandboxedDirective({title: name, markdown, view}),
-            );
-            setInstalled((list) => [...list, {name, body, remove}]);
+            const [markdown, view] = await Promise.all([
+                urls.markdown ? fetchBundle(urls.markdown) : draft.markdown,
+                urls.view ? fetchBundle(urls.view) : draft.view,
+            ]);
+            const {name} = directive;
+            const render = sandboxedDirective({title: name, markdown, view});
+            if (current) disconnect(current);
+            const remove = registry.register(name, render);
+            const entry = {directive, draft: {...draft, markdown, view}, remove};
+            setInstalled((list) => [...list, entry]);
         } catch (err) {
             setError(String(err));
         } finally {
@@ -48,105 +72,98 @@ export function Extensions({
         <Flex direction="column" gap="spacing-3">
             <Flex gap="spacing-2" alignItems="center" wrap>
                 <Text variant="subheader-2">Template</Text>
-                {[rating, toggle].map((example) => (
+                {Object.entries(templates).map(([name, example]) => (
                     <Button
-                        key={example.name}
-                        selected={draft.name === example.name}
-                        onClick={() => {
-                            setDraft(example);
-                            setUrl('');
-                            setError('');
-                        }}
+                        key={name}
+                        selected={directive?.name === name}
+                        onClick={() => edit(example)}
                     >
-                        {example.name}
+                        {name}
                     </Button>
                 ))}
-                <Button view="action" loading={loading} disabled={connected} onClick={connect}>
-                    Connect {draft.name}
+                <Button view="action" loading={loading} disabled={!directive} onClick={connect}>
+                    {current ? 'Update' : 'Connect'} {directive?.name}
                 </Button>
                 <Text color="secondary">
-                    {connected
-                        ? 'Disconnect before editing this extension.'
-                        : 'Connect an extension to activate matching blocks.'}
+                    {directive
+                        ? `Initial syntax: ${directive.kind}.`
+                        : 'Enter one complete directive.'}
                 </Text>
             </Flex>
-            <details>
+            <details ref={panel}>
                 <summary>Edit extension code or load a bundle</summary>
                 <Flex direction="column" gap="spacing-2" style={{marginTop: 12}}>
                     <Text color="secondary">
-                        Use trusted, self-contained ES modules. A bundle URL overrides the view
-                        code.
+                        Choose a name in the initial Markdown. Use trusted, self-contained ES
+                        modules. A bundle URL overrides the code in its column.
                     </Text>
-                    <Flex gap="spacing-3" wrap>
-                        <TextInput
-                            label="Directive name"
-                            value={draft.name}
-                            onUpdate={(name) => setDraft({...draft, name})}
-                        />
-                        <TextInput
-                            label="Initial value"
-                            value={draft.body}
-                            onUpdate={(body) => setDraft({...draft, body})}
-                        />
-                    </Flex>
-                    <Flex gap="spacing-3" wrap>
-                        <label htmlFor={id + '-markdown'} style={{flex: '1 1 320px'}}>
-                            Markdown module
-                            <TextArea
-                                id={id + '-markdown'}
-                                value={draft.markdown}
-                                rows={12}
-                                onUpdate={(markdown) => setDraft({...draft, markdown})}
-                            />
-                        </label>
-                        <label htmlFor={id + '-view'} style={{flex: '1 1 320px'}}>
-                            View module
-                            <TextArea
-                                id={id + '-view'}
-                                value={draft.view}
-                                rows={12}
-                                onUpdate={(view) => {
-                                    setDraft({...draft, view});
-                                    setUrl('');
-                                }}
-                            />
-                        </label>
-                    </Flex>
-                    <label>
-                        View bundle file{' '}
-                        <input
-                            type="file"
-                            accept=".mjs,.js"
-                            onChange={async (event) => {
-                                const file = event.target.files?.[0];
-                                if (!file) return;
-                                const view = await file.text();
-                                setDraft((current) => ({...current, view}));
-                                setUrl('');
-                            }}
-                        />
-                    </label>
-                    <TextInput
-                        label="View bundle URL"
-                        placeholder="https://"
-                        value={url}
-                        onUpdate={setUrl}
+                    <label htmlFor={id + '-source'}>Initial Markdown</label>
+                    <TextArea
+                        id={id + '-source'}
+                        value={draft.source}
+                        rows={4}
+                        onUpdate={(source) => setDraft({...draft, source})}
                     />
+                    <Flex gap="spacing-3" wrap>
+                        {(['markdown', 'view'] as const).map((key) => {
+                            const title = modules[key];
+                            const update = (code: string) => {
+                                setDraft((prev) => ({...prev, [key]: code}));
+                                setUrls((prev) => ({...prev, [key]: ''}));
+                            };
+                            return (
+                                <Flex
+                                    key={key}
+                                    direction="column"
+                                    gap="spacing-2"
+                                    style={{flex: '1 1 320px'}}
+                                >
+                                    <label htmlFor={id + key}>{title} module</label>
+                                    <TextArea
+                                        id={id + key}
+                                        value={draft[key]}
+                                        rows={12}
+                                        onUpdate={update}
+                                    />
+                                    <label>
+                                        {title} bundle file{' '}
+                                        <input
+                                            type="file"
+                                            accept=".mjs,.js"
+                                            onChange={async (event) => {
+                                                const file = event.target.files?.[0];
+                                                if (file) update(await file.text());
+                                            }}
+                                        />
+                                    </label>
+                                    <TextInput
+                                        label={title + ' bundle URL'}
+                                        placeholder="https://"
+                                        value={urls[key]}
+                                        onUpdate={(url) => setUrls({...urls, [key]: url})}
+                                    />
+                                </Flex>
+                            );
+                        })}
+                    </Flex>
                 </Flex>
             </details>
             {error && <div role="alert">{error}</div>}
             {installed.map((entry) => (
-                <Flex key={entry.name} alignItems="center" gap="spacing-2" wrap>
-                    <Button onClick={() => insert(`::ext-${entry.name}[${entry.body}]`)}>
-                        Insert {entry.name}
+                <Flex key={entry.directive.name} alignItems="center" gap="spacing-2" wrap>
+                    <Button onClick={() => insert(entry.directive)}>
+                        Insert {entry.directive.name}
                     </Button>
                     <Button
                         onClick={() => {
-                            entry.remove();
-                            setInstalled((list) => list.filter((item) => item !== entry));
+                            edit(entry.draft);
+                            if (panel.current) panel.current.open = true;
                         }}
                     >
-                        Disconnect {entry.name}
+                        Edit {entry.directive.name}
+                    </Button>
+                    <Button onClick={() => disconnect(entry)}>
+                        Disconnect {entry.directive.name}
                     </Button>
                 </Flex>
             ))}

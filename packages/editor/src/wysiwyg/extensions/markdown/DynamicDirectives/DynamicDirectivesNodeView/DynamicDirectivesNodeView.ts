@@ -14,7 +14,7 @@ export class DynamicDirectivesNodeView implements NodeView {
         getPos: () => number | undefined,
         registry: DirectiveRegistry,
     ) {
-        this.dom = view.dom.ownerDocument.createElement('div');
+        this.dom = view.dom.ownerDocument.createElement(node.isInline ? 'span' : 'div');
         const source = node.attrs[directiveSourceAttr];
         this.destroy = registry.mount(this.dom, source, (next) => {
             const pos = getPos();

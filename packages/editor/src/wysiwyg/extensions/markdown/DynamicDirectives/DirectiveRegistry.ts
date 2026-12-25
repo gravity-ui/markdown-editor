@@ -1,11 +1,11 @@
 import {EventEmitter} from 'src/common/utils/event-emitter';
 
-import {parseDirective} from './DynamicDirectivesSpecs/DynamicDirectivesSpecs';
+import {type Directive, parseDirective} from './DynamicDirectivesSpecs/directive';
 
 export type DirectiveRenderer = (
     root: HTMLElement,
-    body: string,
-    change?: (body: string) => void,
+    directive: Directive,
+    change?: (source: string) => boolean,
 ) => void | (() => void);
 
 export class DirectiveRegistry {
@@ -27,9 +27,9 @@ export class DirectiveRegistry {
     }
 
     mount(root: HTMLElement, source: string, onChange?: (source: string) => void) {
-        const match = parseDirective(source);
-        if (!match) throw new Error('Invalid directive source');
-        const [, name, body] = match;
+        const directive = parseDirective(source);
+        if (!directive) throw new Error('Invalid directive source');
+        const {name, kind} = directive;
         let cleanup: ReturnType<DirectiveRenderer>;
         const reset = () => {
             root.replaceChildren(source);
@@ -42,19 +42,17 @@ export class DirectiveRegistry {
             const render = this.#renderers.get(name);
             if (!render) return;
 
-            const container = root.ownerDocument.createElement('div');
+            const container = root.ownerDocument.createElement(kind === 'inline' ? 'span' : 'div');
             root.replaceChildren(container);
             const change = (value: string) => {
-                if (
-                    container.parentNode === root &&
-                    typeof value === 'string' &&
-                    !/[\r\n]/.test(value)
-                ) {
-                    onChange?.(`::ext-${name}[${value}]`);
-                }
+                if (container.parentNode !== root || typeof value !== 'string') return false;
+                const next = parseDirective(value);
+                if (next?.name !== name || next.kind !== kind) return false;
+                onChange?.(value);
+                return true;
             };
             try {
-                cleanup = render(container, body, onChange && change);
+                cleanup = render(container, directive, onChange && change);
             } catch {
                 root.replaceChildren(source);
             }

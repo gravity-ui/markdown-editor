@@ -3,7 +3,7 @@ import type {DirectiveRenderer} from './DirectiveRegistry';
 export type DirectiveModules = {
     /** Accessible name for each frame. Required. */
     title: string;
-    /** Self-contained ES module exporting parse(body) and serialize(value). Required. */
+    /** Self-contained ES module exporting parse(source, directive) and serialize(value, directive). Required. */
     markdown: string;
     /** Self-contained ES module with a default render function. Required. */
     view: string;
@@ -29,19 +29,24 @@ window.parent.postMessage('DIRECTIVE_CHANNEL', '*', [port2]);
 port.onmessage = async ({data}) => {
     const fail = (error) => port.postMessage({error: String(error)});
     try {
+        const {directive} = data;
         const {parse, serialize} = await load(data.markdown);
+        const value = await parse(directive.source, directive);
+        if (typeof serialize !== 'function') throw new Error('Export a serialize function');
         const {default: render} = await load(data.view);
-        const change = (value) => {
+        const change = async (next) => {
             try {
-                const body = serialize(value);
-                if (typeof body !== 'string' || /[\\r\\n]/.test(body)) throw new Error('Expected a single line');
-                port.postMessage({body});
+                const source = await serialize(next, directive);
+                if (typeof source !== 'string') throw new Error('Expected Markdown text');
+                port.postMessage({source});
             } catch (error) {
                 fail(error);
             }
         };
-        await render({root: document.body, value: parse(data.body), change: data.editable ? change : undefined});
-        new ResizeObserver(() => port.postMessage({height: document.body.offsetHeight})).observe(document.body);
+        const root = document.body;
+        if (directive.kind === 'inline') root.style.width = 'max-content';
+        await render({root, value, directive, change: data.editable ? change : undefined});
+        new ResizeObserver(() => port.postMessage({height: root.offsetHeight, width: root.offsetWidth})).observe(root);
     } catch (error) {
         fail(error);
     }
@@ -49,23 +54,32 @@ port.onmessage = async ({data}) => {
 </script>`;
 
 export function sandboxedDirective({title, markdown, view}: DirectiveModules): DirectiveRenderer {
-    return (root, body, change) => {
+    return (root, directive, change) => {
+        const inline = directive.kind === 'inline';
         const frame = root.ownerDocument.createElement('iframe');
         frame.title = title;
         frame.sandbox.add('allow-scripts');
         frame.referrerPolicy = 'no-referrer';
-        frame.style.cssText = 'display: block; width: 100%; border: 0; height: 48px';
+        frame.style.cssText = inline
+            ? 'vertical-align: middle; max-width: 100%; border: 0; height: 24px'
+            : 'display: block; width: 100%; border: 0; height: 48px';
         const host = root.ownerDocument.defaultView;
         const id = crypto.randomUUID();
         let channel: MessagePort | undefined;
+        const fail = (error: string) => {
+            root.replaceChildren(`${title}: ${error} (${directive.source})`);
+            channel?.close();
+        };
         const receive = ({data}: MessageEvent) => {
             if (typeof data?.error === 'string') {
-                root.replaceChildren(`${title}: ${data.error} (${body})`);
-                channel?.close();
+                fail(data.error);
             } else if (Number.isFinite(data?.height)) {
                 frame.style.height = `${Math.max(24, Math.min(600, data.height))}px`;
-            } else if (typeof data?.body === 'string') {
-                change?.(data.body);
+                if (inline && Number.isFinite(data.width)) {
+                    frame.style.width = `${Math.max(1, data.width)}px`;
+                }
+            } else if (typeof data?.source === 'string' && change && !change(data.source)) {
+                fail('Expected one directive with the same name and kind');
             }
         };
         const connect = (event: MessageEvent) => {
@@ -75,7 +89,7 @@ export function sandboxedDirective({title, markdown, view}: DirectiveModules): D
             channel?.close();
             channel = event.ports[0];
             channel.onmessage = receive;
-            channel.postMessage({markdown, view, body, editable: Boolean(change)});
+            channel.postMessage({markdown, view, directive, editable: Boolean(change)});
         };
         host?.addEventListener('message', connect);
         frame.srcdoc = frameHtml.replace('DIRECTIVE_CHANNEL', id);

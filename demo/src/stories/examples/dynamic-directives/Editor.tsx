@@ -13,6 +13,7 @@ import MarkdownIt from 'markdown-it';
 import {PlaygroundLayout} from '../../../components/PlaygroundLayout';
 
 import {Extensions} from './Extensions';
+import {poll, rating} from './examples';
 
 const md = new MarkdownIt('commonmark', {html: false}).use(dynamicDirectivePlugin);
 
@@ -24,7 +25,7 @@ export function DynamicDirectivesDemo() {
             preset: 'commonmark',
             initial: {
                 mode: 'wysiwyg',
-                markup: 'Rate this example\n\n::ext-rating[3]\n\nTry another block below.',
+                markup: `Rate this example ${rating.source} out of five.\n\n${poll.source}`,
                 splitModeEnabled: true,
             },
             wysiwygConfig: {extensions: (builder) => builder.use(DynamicDirectives, registry)},
@@ -49,7 +50,10 @@ export function DynamicDirectivesDemo() {
                 <Flex direction="column" gap="spacing-3" style={{width: '100%'}}>
                     <Extensions
                         registry={registry}
-                        insert={(source) => editor.append(`\n\n${source}\n\n`)}
+                        insert={({kind, source}) => {
+                            if (kind === 'inline') editor.insert(source);
+                            else editor.append(source);
+                        }}
                     />
                     <Flex gap="spacing-2" wrap>
                         <Button onClick={() => editor.setEditorMode('wysiwyg')}>Visual</Button>

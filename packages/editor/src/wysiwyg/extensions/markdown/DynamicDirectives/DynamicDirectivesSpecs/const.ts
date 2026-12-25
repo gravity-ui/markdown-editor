@@ -1,2 +1,5 @@
-export const directiveNodeName = 'dynamic_directive';
+export const directiveNodes = {
+    block: 'dynamic_directive',
+    inline: 'dynamic_inline_directive',
+} as const;
 export const directiveSourceAttr = 'source';
