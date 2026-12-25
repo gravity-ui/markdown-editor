@@ -34,18 +34,19 @@ export function createTableDrag(markup: string, type: 'row' | 'column', cellInde
         ),
     );
     onTestFinished(() => {
-        handler.destroy();
+        if (!view.isDestroyed) destroy();
         document.dispatchEvent(new MouseEvent('mouseup'));
         root.unmount();
-        view.destroy();
         vi.useRealTimers();
     });
 
     const button = control.querySelector('button');
     assert(button);
     return {
+        host,
         view,
         table,
+        destroy,
         cursor: () => host.querySelector<HTMLElement>('.prosemirror-dropcursor-block'),
         start() {
             button.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
@@ -54,4 +55,9 @@ export function createTableDrag(markup: string, type: 'row' | 'column', cellInde
             );
         },
     };
+
+    function destroy() {
+        handler.destroy();
+        view.destroy();
+    }
 }

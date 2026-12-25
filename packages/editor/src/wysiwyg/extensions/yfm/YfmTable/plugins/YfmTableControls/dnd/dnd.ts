@@ -474,7 +474,6 @@ class YfmTableColumnDnDHandler extends YfmTableDnDAbstractHandler<TableColumnDro
 
         const ghost = new YfmTableDnDGhost(this._editorView, {
             type: 'column',
-            direction: rtl ? 'rtl' : 'ltr',
             initial: event,
             rangeIdx: draggedRangeIdx,
             tableDesc,

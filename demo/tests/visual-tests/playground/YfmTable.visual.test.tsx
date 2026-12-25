@@ -300,28 +300,34 @@ test.describe('YfmTable', () => {
             });
         }
 
-        test('should align the row preview with the scrolled RTL table', async ({
-            mount,
-            editor,
-        }) => {
-            const markup = '#|\n|| A | > | B | C ||\n|| January | February | March | April ||\n|#';
-            await mount(
-                <ThemeProvider direction="rtl" scoped>
-                    <TableCellSelection initialMarkup={markup} viewWidth={260} />
-                </ThemeProvider>,
-            );
-            const controls = editor.yfmTable;
-            const table = await controls.getTable(editor.locators.contenteditable);
-            const cell = (await controls.getCells(table)).nth(2);
-            await cell.scrollIntoViewIfNeeded();
-            const {right} = await controls.getRect(cell);
-            await controls.startDrag('row', cell);
-            await expect(controls.dragPreview).toHaveCSS('direction', 'rtl');
-            const preview = await controls.getTable(controls.dragPreview);
-            const previewCell = (await controls.getCells(preview)).last();
-            expect((await controls.getRect(previewCell)).right).toBeCloseTo(right, 0);
-            await controls.finishDrag();
-        });
+        for (const direction of ['rtl', 'ltr'] as const) {
+            test(`should align the row preview with the scrolled ${direction.toUpperCase()} table`, async ({
+                mount,
+                editor,
+            }) => {
+                const markup =
+                    '#|\n|| A | > | B | C ||\n|| January | February | March | April ||\n|#';
+                await mount(
+                    <ThemeProvider direction={direction} scoped>
+                        <TableCellSelection initialMarkup={markup} viewWidth={260} />
+                    </ThemeProvider>,
+                );
+                const controls = editor.yfmTable;
+                const table = await controls.getTable(editor.locators.contenteditable);
+                const cell = (await controls.getCells(table)).nth(2);
+                await cell.scrollIntoViewIfNeeded();
+                const scrollLeft = await table.evaluate((element) => element.scrollLeft);
+                expect(scrollLeft).not.toBe(0);
+                const {right} = await controls.getRect(cell);
+                await controls.startDrag('row', cell);
+                await expect(controls.dragPreview).toHaveCSS('direction', direction);
+                const preview = await controls.getTable(controls.dragPreview);
+                await expect(preview).toHaveJSProperty('scrollLeft', scrollLeft);
+                const previewCell = (await controls.getCells(preview)).last();
+                expect((await controls.getRect(previewCell)).right).toBeCloseTo(right, 0);
+                await controls.finishDrag();
+            });
+        }
 
         test('should position the merged column preview in RTL', async ({mount, editor}) => {
             const markup = '#|\n|| A | > | B ||\n|| C | D | E ||\n|#';

@@ -1,5 +1,3 @@
-import type {Direction} from '@gravity-ui/uikit';
-
 import type {EditorView} from '#pm/view';
 import type {TableDescBinded} from 'src/wysiwyg/utils/table/table-desc';
 
@@ -9,13 +7,15 @@ type BuildGhostResult = {
     domElement: HTMLElement;
     shiftX: number;
     shiftY: number;
+    scroll?: {table: HTMLTableElement; left: number};
 };
 
 export type YfmTableDnDGhostParams = {
+    type: 'row' | 'column';
     initial: Event;
     rangeIdx: number;
     tableDesc: TableDescBinded;
-} & ({type: 'row'} | {type: 'column'; direction: Direction});
+};
 
 export class YfmTableDnDGhost {
     private _x: number;
@@ -52,22 +52,20 @@ export class YfmTableDnDGhost {
             }
         }
 
-        {
-            const {domElement, shiftX, shiftY} =
-                params.type === 'row'
-                    ? this._buildRowGhost(view, params)
-                    : this._buildColumnGhost(view, params);
+        const {domElement, shiftX, shiftY, scroll} =
+            params.type === 'row'
+                ? this._buildRowGhost(view, params)
+                : this._buildColumnGhost(view, params);
 
-            this._ghostTable = domElement;
-            if (params.type === 'column') this._ghostTable.dir = params.direction;
-            this._tblShiftX = shiftX;
-            this._tblShiftY = shiftY;
-            this._dndBackgroundElem.appendChild(this._ghostTable);
-        }
+        this._ghostTable = domElement;
+        this._tblShiftX = shiftX;
+        this._tblShiftY = shiftY;
+        this._dndBackgroundElem.appendChild(this._ghostTable);
 
         this._rafId = requestAnimationFrame(() => {
             this._updatePositions();
             document.body.append(this._dndBackgroundElem);
+            if (scroll) scroll.table.scrollLeft = scroll.left;
             this._startAnimation();
         });
     }
@@ -116,17 +114,15 @@ export class YfmTableDnDGhost {
         let shiftY = 0;
 
         const document = view.dom.ownerDocument;
-        const container = this._buildGhostContainer(view);
         const source = view.domAtPos(tableDesc.pos + 1).node as HTMLElement;
+        const container = this._buildGhostContainer(view, source);
         const tableRect = source.getBoundingClientRect();
         const shiftX = tableRect.left - this._x;
-        container.dir = getComputedStyle(source).direction;
 
         const table = container.appendChild(document.createElement('table'));
         table.style.width = tableRect.width + 'px';
         table.style.overflow = 'hidden';
         const tbody = table.appendChild(document.createElement('tbody'));
-        tbody.style.transform = `translateX(${-source.scrollLeft}px)`;
 
         const range = tableDesc.base.getRowRanges()[rangeIdx];
         for (let rowIdx = range.startIdx; rowIdx <= range.endIdx; rowIdx++) {
@@ -151,7 +147,7 @@ export class YfmTableDnDGhost {
 
         removeIdAttributes(table);
 
-        return {domElement: container, shiftX, shiftY};
+        return {domElement: container, shiftX, shiftY, scroll: {table, left: source.scrollLeft}};
     }
 
     private _buildColumnGhost(
@@ -162,14 +158,9 @@ export class YfmTableDnDGhost {
         let shiftY = 0;
 
         const document = view.dom.ownerDocument;
-        const container = this._buildGhostContainer(view);
-
-        {
-            const tablePos = tableDesc.pos;
-            const table = view.domAtPos(tablePos + 1).node;
-            const rect = (table as Element).getBoundingClientRect();
-            container.style.height = rect.height + 'px';
-        }
+        const source = view.domAtPos(tableDesc.pos + 1).node as HTMLElement;
+        const container = this._buildGhostContainer(view, source);
+        container.style.height = source.getBoundingClientRect().height + 'px';
 
         const table = container.appendChild(document.createElement('table'));
         const tbody = table.appendChild(document.createElement('tbody'));
@@ -228,8 +219,9 @@ export class YfmTableDnDGhost {
         };
     }
 
-    private _buildGhostContainer(view: EditorView): HTMLElement {
+    private _buildGhostContainer(view: EditorView, source: Element): HTMLElement {
         const container = view.dom.ownerDocument.createElement('div');
+        container.dir = getComputedStyle(source).direction;
         container.setAttribute('aria-hidden', 'true');
 
         const yfmClasses = Array.from(view.dom.classList).filter((val) => val.startsWith('yfm_'));
