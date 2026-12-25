@@ -12,6 +12,8 @@ import {PlainTextLang} from '../const';
 
 const bCodeBlock = cn('code-block');
 
+export const languageSelectWidth = 120;
+
 export type CodeLangSelectProps = {
     lang: string;
     selectItems: SelectOptionProps[];
@@ -29,7 +31,8 @@ export const CodeLangSelect: React.FC<CodeLangSelectProps> = memo<CodeLangSelect
             <ListVirtualizer>
                 <Select
                     size="m"
-                    width="max"
+                    width={languageSelectWidth}
+                    disabled={selectItems.length === 0}
                     disablePortal
                     value={[value]}
                     onUpdate={([language]) => onChange(language)}

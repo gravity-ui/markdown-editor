@@ -92,8 +92,7 @@ export const CodeBlockHighlight: ExtensionAuto<CodeBlockHighlightOptions> = (bui
                         }
 
                         decoSet = decoSet.remove(decoSet.find(pos, pos + node.nodeSize));
-                        const ast = lowlight.highlight(lang, node.textContent);
-                        const parsed = parseNodes(ast.children);
+                        const parsed = highlightCode(lowlight, lang, node.textContent);
                         cache.set(node, parsed);
                         return decoSet.add(tr.doc, renderTree(parsed, pos + 1));
                     });
@@ -126,8 +125,7 @@ export const CodeBlockHighlight: ExtensionAuto<CodeBlockHighlightOptions> = (bui
             let parsedNodes = cache.get(node);
             if (!parsedNodes) {
                 // Compute, parse and cache using the node itself as key
-                const nodes = lowlight.highlight(lang, node.textContent).children;
-                parsedNodes = parseNodes(nodes);
+                parsedNodes = highlightCode(lowlight, lang, node.textContent);
                 cache.set(node, parsedNodes);
             }
 
@@ -156,12 +154,17 @@ function renderTree(parsedNodes: HighlightParsedTree, from: number): Decoration[
     return decos;
 }
 
-function parseNodes(
-    nodes: LLRoot['children'],
-    className: readonly string[] = [],
-): HighlightParsedTree {
+function highlightCode(lowlight: Lowlight, lang: string, text: string): HighlightParsedTree {
+    let tree: LLRoot;
+    try {
+        tree = lowlight.highlight(lang, text);
+    } catch {
+        // A custom grammar can fail on first use even after successful registration.
+        return [];
+    }
+
     const result: HighlightParsedTree = [];
-    collectNodes(nodes, className, result);
+    collectNodes(tree.children, [], result);
     return result;
 }
 

@@ -27,7 +27,7 @@ import {removeNode} from 'src/wysiwyg/utils/remove-node';
 import {CodeBlockNodeAttr} from '../../CodeBlockSpecs';
 import {isNodeHasLineWrapping} from '../plugins/codeBlockLineWrappingPlugin';
 
-import {CodeLangSelect, type CodeLangSelectProps} from './CodeLangSelect';
+import {CodeLangSelect, type CodeLangSelectProps, languageSelectWidth} from './CodeLangSelect';
 import {isLineNumbersVisible, toggleLineNumbers, toggleLineWrapping} from './utils';
 
 const bToolbar = cn('code-block-toolbar');
@@ -41,7 +41,7 @@ export type CodeBlockToolbarProps = {
     node: Node;
     pos: number;
     editorView: EditorView;
-    langItems: SelectOptionProps[];
+    langItems: SelectOptionProps[] | null;
     mapping: Record<string, string>;
     rerenderTooltip?: () => void;
 };
@@ -86,8 +86,7 @@ export function CodeBlockToolbar({
     const toolbarData = useMemo<ToolbarData<EditorView>>(() => {
         return [
             [
-                // FIXME: The selector stays hidden if languages load after the toolbar opens.
-                langItems.length > 0 &&
+                langItems &&
                     ({
                         id: 'code-block-type',
                         type: ToolbarDataType.ReactComponent,
@@ -100,7 +99,7 @@ export function CodeBlockToolbar({
                                 onChange: onLangChange,
                             },
                         } satisfies LanguageItemProps,
-                        width: 28,
+                        width: languageSelectWidth,
                     } satisfies ToolbarGroupItemData<EditorView>),
                 {
                     id: 'code-block-wrapping',
