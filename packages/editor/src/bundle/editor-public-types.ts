@@ -27,7 +27,7 @@ export interface MarkdownEditorInstance extends Receiver<EventMap>, CommonEditor
     readonly tabFocusMode: TabFocusMode;
     /** Whether the full-screen markup preview is currently visible. */
     readonly previewVisible: boolean;
-    /** Replace the runtime WYSIWYG extensions. The new schema starts a fresh undo history. */
+    /** Replace the runtime WYSIWYG extensions and keep the current Markdown and undo history. */
     setWysiwygExtensions(extensions: readonly Extension[]): void;
     setEditorMode(mode: MarkdownEditorMode, opts?: Pick<ChangeEditorModeOptions, 'emit'>): void;
     /**

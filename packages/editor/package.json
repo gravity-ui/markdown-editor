@@ -280,6 +280,7 @@
     "@types/is-number": "^7.0.1",
     "base64-arraybuffer": "1.0.2",
     "es-toolkit": "catalog:",
+    "fast-diff": "1.2.0",
     "is-number": "^7.0.0",
     "markdown-it-emoji": "^3.1.0",
     "markdown-it-ins": "^4.0.0",

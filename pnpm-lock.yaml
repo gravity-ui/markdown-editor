@@ -656,6 +656,9 @@ importers:
       es-toolkit:
         specifier: 'catalog:'
         version: 1.53.2
+      fast-diff:
+        specifier: 1.2.0
+        version: 1.2.0
       is-number:
         specifier: ^7.0.0
         version: 7.0.0

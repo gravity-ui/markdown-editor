@@ -357,10 +357,7 @@ export class EditorImpl implements EditorInt {
 
     setWysiwygExtensions(extensions: readonly Extension[]): void {
         if (this.#destroyed) throw new Error('Cannot update a destroyed editor');
-        this.wysiwygEditor.setExtensions(
-            extensions,
-            this.currentMode === 'markup' ? this.getValue() : undefined,
-        );
+        this.wysiwygEditor.setExtensions(extensions);
         this.emit('rerender', null);
     }
 

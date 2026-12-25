@@ -2,6 +2,7 @@ import type {DependencyList} from 'react';
 
 import {Prec} from '@codemirror/state';
 import {type EditorView, ViewPlugin, keymap} from '@codemirror/view';
+import {redo, undo} from 'prosemirror-history';
 import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -46,6 +47,29 @@ describe('useMarkdownEditor', () => {
         editor.setWysiwygExtensions([]);
         expect(editor._wysiwygView?.dom.querySelector('strong')).toBeNull();
         expect(editor.getValue()).toBe('**edited**');
+    });
+
+    it('should keep undo and redo across extension changes in markup mode', () => {
+        render({preset: 'commonmark', initial: {mode: 'wysiwyg', markup: 'one'}});
+        editor.moveCursor('end');
+        const view = editor._wysiwygView;
+        if (!view) throw new Error('Editable view is missing');
+        view.dispatch(view.state.tr.insertText(' two', 4));
+        expect(undo(view.state, view.dispatch)).toBe(true);
+        editor.setEditorMode('markup');
+        editor.setWysiwygExtensions([(b) => b.addKeymap(() => ({}))]);
+        editor.setEditorMode('wysiwyg');
+        expect(redo(view.state, view.dispatch)).toBe(true);
+        expect(editor.getValue()).toBe('one two');
+        editor.setEditorMode('markup');
+        editor.replace('one two three');
+        editor.setWysiwygExtensions([]);
+        editor.setEditorMode('wysiwyg');
+        expect(editor.getValue()).toBe('one two three');
+        undo(view.state, view.dispatch);
+        expect(editor.getValue()).toBe('one two');
+        undo(view.state, view.dispatch);
+        expect(editor.getValue()).toBe('one');
     });
 
     it('should capture options with the default dependencies', () => {

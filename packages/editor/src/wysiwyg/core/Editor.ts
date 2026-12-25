@@ -1,5 +1,6 @@
-import type {Node, Schema} from 'prosemirror-model';
-import {EditorState, Selection} from 'prosemirror-state';
+import isEqual from 'es-toolkit/compat/isEqual';
+import type {Fragment, Node, Schema} from 'prosemirror-model';
+import {EditorState} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
 
 import type {CommonEditor, MarkupString} from 'src/common';
@@ -19,6 +20,7 @@ import type {DynamicModifiers} from './types/dynamicModifiers';
 import type {MarkdownItPresetName} from './types/parser';
 import {bindActions} from './utils/actions';
 import {convertDynamicModifiersConfigs} from './utils/dynamicModifiers';
+import {reparseState, updateSource} from './utils/extension-history';
 import {type WysiwygContenteditableAttributes, forbiddenAttributes} from './utils/input-attributes';
 import {LoggerFacet} from './utils/logger';
 import {logTransactionMetrics} from './utils/metrics';
@@ -62,16 +64,14 @@ export type WysiwygEditorOptions = {
 
 type EditorConfig = ReturnType<typeof ExtensionsManager.process>;
 
-type EditorRuntime = {
-    config: EditorConfig;
-    extensions?: readonly Extension[];
-    content: WysiwygContentHandler;
-};
-
 export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStorage {
     readonly #build: (extensions: readonly Extension[]) => EditorConfig;
     readonly #view: EditorView;
-    #runtime: EditorRuntime;
+    readonly #contentHandler: WysiwygContentHandler;
+    #config: EditorConfig;
+    #extensions: readonly Extension[] = [];
+    #initial?: Node;
+    readonly #sources = new WeakMap<Fragment, string>();
     #escapeConfig?: EscapeConfig;
 
     get doc(): Node {
@@ -87,15 +87,15 @@ export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStora
     }
 
     get serializer() {
-        return this.#runtime.config.serializer;
+        return this.#config.serializer;
     }
 
     get parser() {
-        return this.#runtime.config.markupParser;
+        return this.#config.markupParser;
     }
 
     get actions() {
-        return this.#runtime.config.actions.actions;
+        return this.#config.actions.actions;
     }
 
     /**
@@ -159,14 +159,27 @@ export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStora
             return config;
         };
 
-        const initial = this.#build([]);
-        const {schema, markupParser, nodeViews, markViews, plugins} = initial;
+        this.#config = this.#build([]);
+        const {schema, nodeViews, markViews, plugins} = this.#config;
+        const parse = (markup: MarkupString) => {
+            const doc = this.parser.parse(markup);
+            this.#sources.set(doc.content, markup);
+            return doc;
+        };
         const state = EditorState.create({
             schema,
-            doc: markupParser.parse(initialContent),
+            doc: parse(initialContent),
             plugins,
         });
 
+        this.#initial = state.doc;
+        const rememberSource = (before: Node, after: Node) => {
+            if (this.#initial) {
+                if (this.#sources.has(after.content)) this.#initial = after;
+            } else {
+                this.rememberSource(before, after);
+            }
+        };
         const thisOnChange = () => this.tryOnChange(onChange);
         const thisOnDocChange = () => this.tryOnChange(onDocChange);
 
@@ -176,6 +189,7 @@ export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStora
             markViews,
             dispatchTransaction(tr) {
                 const newState = this.state.apply(tr);
+                if (this.state.doc !== newState.doc) rememberSource(this.state.doc, newState.doc);
                 // @ts-expect-error
                 this.updateState(newState);
                 thisOnChange();
@@ -185,49 +199,40 @@ export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStora
                 logTransactionMetrics(tr, logger);
             },
         });
-        this.#runtime = this.bindConfig(initial, state.doc, initialContent);
+        this.bindActions(this.#config);
+        this.#contentHandler = new WysiwygContentHandler(this.#view, {parse});
         this.#escapeConfig = escapeConfig;
     }
 
-    /**
-     * Replace the runtime extensions after the initial ones. A new schema starts
-     * a fresh plugin state and undo history. An optional source overrides the current Markdown.
-     */
-    setExtensions(extensions: readonly Extension[], source?: string): void {
+    /** Replace the extensions added after the initial configuration. */
+    setExtensions(extensions: readonly Extension[]): void {
         if (this.#view.isDestroyed) throw new Error('Cannot update a destroyed editor');
         if (this.#view.composing) {
             throw new Error('Finish text composition before changing extensions');
         }
-        const current = this.#runtime.extensions ?? [];
-        if (
-            current.length === extensions.length &&
-            current.every((ext, i) => ext === extensions[i])
-        ) {
-            return;
-        }
+        if (isEqual(this.#extensions, extensions)) return;
 
-        // The original source can contain syntax that the old serializer would escape.
-        const markup = source ?? this.#runtime.content.source ?? this.getValue();
         const next = this.#build(extensions);
-        const doc = next.markupParser.parse(markup);
-        doc.check();
-        const {selection} = this.#view.state;
-        const state = EditorState.create({
-            doc,
-            plugins: next.plugins,
-            selection:
-                selection.to <= doc.content.size
-                    ? selection.getBookmark().resolve(doc)
-                    : Selection.atEnd(doc),
-        });
+        if (this.#initial) this.rememberSource(this.#initial, this.doc);
+        const markup = this.markdown(this.doc);
+        const state = reparseState(
+            this.#view.state,
+            next.plugins,
+            (doc, mapped) => this.reparse(next, doc, mapped),
+            (before, after) => this.rememberSource(before, after, false),
+        );
+        this.#sources.set(state.doc.content, markup);
         const previous = this.#view.props;
-        const runtime = this.#runtime;
+        const config = this.#config;
         const scrollTop = this.dom.scrollTop;
-        this.#runtime = this.bindConfig(next, doc, markup, [...extensions]);
+        this.bindActions(next);
+        this.#config = next;
         try {
             this.#view.setProps({state, nodeViews: next.nodeViews, markViews: next.markViews});
+            this.#extensions = [...extensions];
+            this.#initial = undefined;
         } catch (error) {
-            this.#runtime = runtime;
+            this.#config = config;
             this.#view.update(previous);
             throw error;
         } finally {
@@ -236,11 +241,11 @@ export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStora
     }
 
     action<T extends keyof WysiwygEditor.Actions>(actionName: T): WysiwygEditor.Actions[T] {
-        return this.#runtime.config.actions.action(actionName);
+        return this.#config.actions.action(actionName);
     }
 
     getExporter<E extends Exporter>(name: string): E {
-        return this.#runtime.config.getExporter<E>(name);
+        return this.#config.getExporter<E>(name);
     }
 
     setInputAttributes(attributes?: WysiwygContenteditableAttributes): void {
@@ -259,9 +264,8 @@ export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStora
     }
 
     getValue(): MarkupString {
-        const source = this.#runtime.content.source;
-        if (this.#runtime.extensions && source !== undefined) return source;
-        return this.#runtime.config.serializer.serialize(this.#view.state.doc, this.#escapeConfig);
+        if (!this.#initial) return this.markdown(this.doc);
+        return this.serializer.serialize(this.doc, this.#escapeConfig);
     }
 
     isEmpty(): boolean {
@@ -274,49 +278,83 @@ export class WysiwygEditor implements CommonEditor, ActionStorage, ExporterStora
     }
 
     clear(): void {
-        return this.#runtime.content.clear();
+        return this.#contentHandler.clear();
     }
 
     replace(newMarkup: MarkupString): void {
-        return this.#runtime.content.replace(newMarkup);
+        if (!this.#initial && this.getValue() === newMarkup) return;
+        this.#contentHandler.replace(newMarkup);
     }
 
     prepend(markup: MarkupString): void {
-        return this.#runtime.content.prepend(markup);
+        return this.#contentHandler.prepend(markup);
     }
 
     append(markup: MarkupString): void {
-        return this.#runtime.content.append(markup);
+        return this.#contentHandler.append(markup);
     }
 
     insert(markup: MarkupString): void {
-        return this.#runtime.content.insert(markup);
+        return this.#contentHandler.insert(markup);
     }
 
     moveCursor(position: 'start' | 'end'): void {
-        return this.#runtime.content.moveCursor(position);
+        return this.#contentHandler.moveCursor(position);
     }
 
     destroy() {
         this.#view.destroy();
     }
 
-    private bindConfig(
-        config: EditorConfig,
-        doc: Node,
-        markup: string,
-        extensions?: readonly Extension[],
-    ): EditorRuntime {
+    private reparse(next: EditorConfig, doc: Node, mapped?: Node) {
+        const source = this.#sources.get(doc.content);
+        if (
+            mapped &&
+            doc !== this.doc &&
+            (source === undefined ||
+                next.serializer.serialize(mapped, this.#escapeConfig) === source)
+        ) {
+            return mapped;
+        }
+        const value = source ?? this.serializer.serialize(doc, this.#escapeConfig);
+        const parsed = next.markupParser.parse(value);
+        if (mapped && parsed.eq(mapped)) return mapped;
+        // Markdown can drop unfinished input, such as a trailing space.
+        if (!this.parser.parse(value).eq(doc)) {
+            if (mapped) return mapped;
+            try {
+                const copy = next.schema.nodeFromJSON(doc.toJSON());
+                copy.check();
+                if (next.serializer.serialize(copy, this.#escapeConfig) === value) return copy;
+            } catch {
+                // A removed node can only be restored from Markdown.
+            }
+        }
+        this.#sources.set(parsed.content, value);
+        return parsed;
+    }
+
+    private markdown(doc: Node) {
+        return this.#sources.get(doc.content) ?? this.serializer.serialize(doc, this.#escapeConfig);
+    }
+
+    private rememberSource(before: Node, after: Node, validate = true) {
+        const source = this.#sources.get(before.content);
+        if (source === undefined || this.#sources.has(after.content)) return;
+        const original = this.serializer.serialize(before, this.#escapeConfig);
+        if (source === original) return;
+        const value = this.serializer.serialize(after, this.#escapeConfig);
+        const patched = updateSource(source, original, value);
+        if (patched !== value && (!validate || this.parser.parse(patched).eq(after)))
+            this.#sources.set(after.content, patched);
+    }
+
+    private bindActions(config: EditorConfig) {
         config.actions.setActions(
             bindActions<keyof WysiwygEditor.Actions>(config.rawActions)(
                 this.#view,
             ) as WysiwygEditor.Actions,
         );
-        return {
-            config,
-            extensions,
-            content: new WysiwygContentHandler(this.#view, config.markupParser, {doc, markup}),
-        };
     }
 
     private tryOnChange(cb?: OnChange) {

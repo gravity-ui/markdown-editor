@@ -1,144 +1,145 @@
-import {Plugin, PluginKey} from 'prosemirror-state';
+import {closeHistory, redoDepth, undoDepth} from 'prosemirror-history';
+import {Plugin, TextSelection} from 'prosemirror-state';
 import {describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {BaseSchemaSpecs} from '../extensions/base/specs';
 import {History} from '../extensions/behavior/History';
 import {Bold} from '../extensions/markdown/Bold';
+import {ImageSpecs} from '../extensions/markdown/Image/ImageSpecs';
 
 import {WysiwygEditor} from './Editor';
 import type {Extension} from './ExtensionBuilder';
 
-const counter: Extension = (builder) => {
-    builder
-        .configureMd((md) => {
-            md.inline.ruler.push('counter', (state, silent) => {
-                const match = /^:count\[(\d+)\]/.exec(state.src.slice(state.pos));
-                if (!match) return false;
-                if (!silent) {
-                    const token = state.push('counter', 'span', 0);
-                    token.content = match[1];
-                }
-                Object.assign(state, {pos: state.pos + match[0].length});
-                return true;
-            });
-            return md;
-        })
-        .addNodeSpec('counter', () => ({
-            inline: true,
-            group: 'inline',
-            attrs: {value: {}},
-            toDOM: (node) => ['span', String(node.attrs.value)],
-        }))
-        .addMarkdownTokenParserSpec('counter', () => ({
-            name: 'counter',
-            type: 'node',
-            getAttrs: (token) => ({value: Number(token.content)}),
-        }))
-        .addNodeSerializerSpec('counter', () => (state, node) => {
-            state.write(`:count[${node.attrs.value}]`);
-        })
-        .addNodeView('counter', () => (node, view, getPos) => {
-            const dom = document.createElement('button');
-            dom.textContent = String(node.attrs.value);
-            dom.onclick = () => {
-                const pos = getPos();
-                if (pos !== undefined)
-                    view.dispatch(
-                        view.state.tr.setNodeAttribute(pos, 'value', node.attrs.value + 1),
-                    );
-            };
-            return {dom};
-        });
-};
+const image: Extension = (b) => b.use(ImageSpecs).configureMd((md) => md.enable('image'));
 
 describe('WysiwygEditor runtime extensions', () => {
-    it('should replace schema, views, actions and plugins in the existing editor', () => {
-        const editor = createEditor('Value :count[2].');
-        const {dom, view} = editor;
-        const key = new PluginKey('runtime');
+    it('should update an existing view and destroy removed plugins', () => {
+        const editor = createEditor('![a](pic)');
+        const {view} = editor;
         const destroy = vi.fn();
-        const plugin: Extension = (builder) =>
-            builder.addPlugin(() => new Plugin({key, view: () => ({destroy})}));
-        editor.setExtensions([counter, plugin, (builder) => builder.use(Bold, {})]);
+        editor.setExtensions([
+            image,
+            (b) => b.use(Bold, {}).addPlugin(() => new Plugin({view: () => ({destroy})})),
+        ]);
         expect(editor.view).toBe(view);
-        expect(editor.dom).toBe(dom);
-        expect(editor.doc.firstChild?.child(1).type).toBe(editor.schema.nodes.counter);
-        expect(key.get(view.state)).toBeDefined();
+        expect(editor.doc.firstChild?.firstChild?.type.name).toBe('image');
         expect(editor.actions.bold).toBeDefined();
-        dom.querySelector('button')?.click();
-        expect(editor.getValue()).toBe('Value :count[3].');
-        editor.actions.undo.run();
-        expect(editor.getValue()).toBe('Value :count[2].');
-        editor.actions.redo.run();
         editor.setExtensions([]);
         expect(destroy).toHaveBeenCalledOnce();
-        expect(key.get(view.state)).toBeUndefined();
         expect(editor.actions.bold).toBeUndefined();
-        expect(editor.schema.nodes.counter).toBeUndefined();
-        expect(dom.textContent).toBe('Value :count[3].');
-        expect(editor.getValue()).toBe('Value :count[3].');
-        editor.setExtensions([counter]);
-        expect(dom.querySelector('button')?.textContent).toBe('3');
+        expect(editor.schema.nodes.image).toBeUndefined();
+        expect(editor.dom.textContent).toBe('![a](pic)');
     });
 
-    it('should keep edits and selection and avoid rebuilding an unchanged set', () => {
-        const editor = createEditor('First');
+    it('should keep both history branches and start a separate group for new edits', () => {
+        const editor = createEditor('one');
+        const {view} = editor;
         editor.moveCursor('end');
-        editor.view.dispatch(editor.view.state.tr.insertText(' edit'));
-        editor.setExtensions([counter]);
-        expect(editor.getValue()).toBe('First edit');
-        editor.insert(':count[1]');
-        expect(editor.getValue()).toBe('First edit:count[1]');
-        const {schema} = editor;
-        editor.setExtensions([counter]);
-        expect(editor.schema).toBe(schema);
+        view.dispatch(view.state.tr.insertText(' two'));
+        view.dispatch(closeHistory(view.state.tr.insertText(' three')));
         editor.actions.undo.run();
-        expect(editor.getValue()).toBe('First edit');
+        editor.setExtensions([(b) => b.addPlugin(() => new Plugin({}))]);
+        expect(undoDepth(view.state)).toBe(1);
+        expect(redoDepth(view.state)).toBe(1);
+        editor.setExtensions([image]);
+        const {schema} = editor;
+        editor.setExtensions([image]);
+        expect(editor.schema).toBe(schema);
+        editor.actions.redo.run();
+        expect(editor.getValue()).toBe('one two three');
+        editor.actions.undo.run();
+        editor.actions.undo.run();
+        expect(editor.getValue()).toBe('one');
     });
 
-    it('should restore the document when a node view fails to mount', () => {
-        const editor = createEditor(':count[2]');
-        editor.setExtensions([counter]);
-        const broken: Extension = (builder) => {
-            builder.addNodeView('paragraph', () => () => {
-                throw new Error('Cannot mount');
-            });
-        };
-        expect(() => editor.setExtensions([counter, broken])).toThrow('Cannot mount');
-        editor.dom.querySelector('button')?.click();
-        expect(editor.getValue()).toBe(':count[3]');
+    it('should undo and redo node edits across removal and reinstallation', () => {
+        const editor = createEditor('A ![a](pic) B');
+        const {view} = editor;
+        editor.setExtensions([image]);
+        view.dispatch(view.state.tr.setNodeAttribute(3, 'alt', 'b'));
+        editor.setExtensions([]);
+        editor.actions.undo.run();
+        expect(editor.getValue()).toBe('A ![a](pic) B');
+        editor.setExtensions([image]);
+        editor.actions.redo.run();
+        expect(editor.dom.querySelector('img')?.alt).toBe('b');
+        expect(editor.getValue()).toBe('A ![b](pic) B');
     });
 
-    it('should keep the previous editor usable after a failed registration', () => {
-        const editor = createEditor(':count[7]');
-        editor.setExtensions([counter]);
+    it('should keep edits around new inline nodes and map the cursor between them', () => {
+        const editor = createEditor('A ![a](pic) B ![c](pic) D');
+        const {view} = editor;
+        const parse = vi.spyOn(editor.parser, 'parse');
+        view.dispatch(view.state.tr.insertText('!', 1).insertText('!', editor.doc.content.size));
+        expect(parse).not.toHaveBeenCalled();
+        const pos = 1 + '!A ![a](pic) B'.length;
+        view.dispatch(view.state.tr.setSelection(TextSelection.create(editor.doc, pos)));
+        editor.setExtensions([image]);
+        expect(editor.dom.querySelectorAll('img')).toHaveLength(2);
+        view.dispatch(view.state.tr.insertText('?'));
+        expect(editor.getValue()).toBe('!A ![a](pic) B? ![c](pic) D!');
+        editor.actions.undo.run();
+        expect(editor.getValue()).toBe('!A ![a](pic) B ![c](pic) D!');
+    });
+
+    it('should undo changes typed inside disabled syntax after reconnection', () => {
+        const editor = createEditor('![a](pic)');
+        const {view} = editor;
+        editor.setExtensions([image]);
+        editor.setExtensions([]);
+        view.dispatch(view.state.tr.insertText('b', 3, 4));
+        view.dispatch(closeHistory(view.state.tr.insertText('c', 3, 4)));
+        editor.setExtensions([image]);
+        editor.actions.undo.run();
+        expect(editor.getValue()).toBe('![b](pic)');
+        expect(editor.dom.querySelector('img[src]')?.getAttribute('alt')).toBe('b');
+    });
+
+    it('should keep a pending space even when the edit is outside history', () => {
+        const editor = createEditor('one');
+        editor.moveCursor('end');
+        const {view} = editor;
+        view.dispatch(view.state.tr.insertText(' ').setMeta('addToHistory', false));
+        editor.setExtensions([image]);
+        expect(editor.doc.textContent).toBe('one ');
+    });
+
+    it('should ignore a replacement rejected by a plugin', () => {
+        const editor = createEditor('Original');
+        editor.setExtensions([
+            (b) => b.addPlugin(() => new Plugin({filterTransaction: () => false})),
+        ]);
+        editor.replace('Rejected');
+        expect(editor.getValue()).toBe('Original');
+    });
+
+    it('should keep the document and its history when registration or rendering fails', () => {
+        const editor = createEditor('one');
+        editor.setExtensions([image]);
+        editor.insert('two ');
         const {schema, doc} = editor;
-        expect(() => editor.setExtensions([counter, counter])).toThrow(/counter/);
+        const fail = () => {
+            throw new Error('Cannot mount');
+        };
+        expect(() => editor.setExtensions([image, image])).toThrow(/image/);
+        expect(() => editor.setExtensions([(b) => b.addNodeView('paragraph', () => fail)])).toThrow(
+            'Cannot mount',
+        );
         expect(() =>
-            editor.setExtensions([
-                (builder) => {
-                    builder.use(counter).addPlugin(
-                        () =>
-                            new Plugin({
-                                view() {
-                                    throw new Error('Plugin failed');
-                                },
-                            }),
-                    );
-                },
-            ]),
-        ).toThrow('Plugin failed');
+            editor.setExtensions([(b) => b.addPlugin(() => new Plugin({view: fail}))]),
+        ).toThrow('Cannot mount');
         expect(editor.schema).toBe(schema);
         expect(editor.doc).toBe(doc);
-        editor.dom.querySelector('button')?.click();
-        expect(editor.getValue()).toBe(':count[8]');
+        editor.actions.undo.run();
+        expect(editor.dom.textContent).toBe('one');
     });
 });
 
 function createEditor(initialContent: string) {
     const editor = new WysiwygEditor({
         initialContent,
-        extensions: (builder) => builder.use(BaseSchemaSpecs, {}).use(History, {}),
+        mdPreset: 'zero',
+        extensions: (b) => b.use(BaseSchemaSpecs, {}).use(History, {}),
     });
     onTestFinished(() => editor.destroy());
     return editor;

@@ -123,9 +123,9 @@ editor.setWysiwygExtensions([extension]);
 
 To update a module, pass a new function in its place. Call `editor.setWysiwygExtensions([])` to remove all runtime extensions. With a standalone `WysiwygEditor`, use `setExtensions` instead. Apply the same Markdown plugins to your preview renderer.
 
-The editor keeps its ProseMirror view and reparses the current Markdown with the new schema. A different list starts fresh plugin state and undo history. Passing the same functions in the same order preserves both. A registration error leaves the previous configuration active.
+The editor keeps its ProseMirror view and reparses the current Markdown. It rebuilds undo and redo groups against the new schema before installing the new plugins. Plugin state other than history starts fresh. Passing the same functions in the same order skips the update. A registration error leaves the previous configuration active.
 
-Install extensions before editing their syntax. The editor can reparse the original source of an untouched document. After visual edits, the active serializer may escape syntax it does not recognize. Use markup mode to edit source while an extension is disconnected.
+Use Markdown for content that must survive removal. When an extension is disconnected, the remaining parser decides how to display its syntax. A custom attribute that the serializer omits cannot be restored from Markdown.
 
 #### Try the demo
 

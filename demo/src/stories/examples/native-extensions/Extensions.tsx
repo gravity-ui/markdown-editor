@@ -68,8 +68,7 @@ export function Extensions({apply, insert}: Props) {
                 </Button>
             </Flex>
             <Text color="warning">
-                Only connect trusted code. Both modules run with full access to this page. Changing
-                extensions resets undo history.
+                Only connect trusted code. Both modules run with full access to this page.
             </Text>
             <details ref={details}>
                 <summary>Edit modules or load a bundle</summary>
