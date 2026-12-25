@@ -1,6 +1,8 @@
 @use 'sass:map';
 @use 'sass:math';
 
+$wide-layout: 600px;
+
 $bg-colors: (
     'gray-light': var(--g-color-base-neutral-light),
     'gray-medium': var(--g-color-base-neutral-medium),
@@ -107,30 +109,32 @@ $image-insets: 16;
     }
 
     &:not(#{&}_height_auto) {
-        height: var(--_--height);
+        @media (width >= $wide-layout) {
+            height: var(--_--height);
 
-        > .g-md-banner-title-plugin,
-        > .g-md-banner-content-plugin {
-            overflow: clip;
+            > .g-md-banner-title-plugin,
+            > .g-md-banner-content-plugin {
+                overflow: clip;
 
-            min-height: 1lh;
-        }
+                min-height: 1lh;
+            }
 
-        &:has(> .g-md-banner-content-plugin) > .g-md-banner-title-plugin {
-            white-space: nowrap;
-            text-overflow: ellipsis;
-        }
+            &:has(> .g-md-banner-content-plugin) > .g-md-banner-title-plugin {
+                white-space: nowrap;
+                text-overflow: ellipsis;
+            }
 
-        &:not(:has(> .g-md-banner-content-plugin)) > .g-md-banner-title-plugin,
-        > .g-md-banner-content-plugin {
-            line-clamp: auto;
+            &:not(:has(> .g-md-banner-content-plugin)) > .g-md-banner-title-plugin,
+            > .g-md-banner-content-plugin {
+                line-clamp: auto;
 
-            // Put lines that do not fit in the next column, outside the visible area.
-            @supports not (line-clamp: auto) {
-                column-count: 1;
-                column-fill: auto;
-                orphans: 1;
-                widows: 1;
+                // Put lines that do not fit in the next column, outside the visible area.
+                @supports not (line-clamp: auto) {
+                    column-count: 1;
+                    column-fill: auto;
+                    orphans: 1;
+                    widows: 1;
+                }
             }
         }
     }
@@ -269,7 +273,7 @@ $image-insets: 16;
 // The mobile version, by the width of the screen: the image stands above the text,
 // and the buttons take the XL size and the width of the text.
 
-@media (width < 600px) {
+@media (width < $wide-layout) {
     .g-md-banner-plugin {
         $image: '#{&}__image';
         $actions: '#{&}__actions';
@@ -281,6 +285,7 @@ $image-insets: 16;
 
         column-gap: 0;
 
+        min-height: var(--_--height);
         padding: var(--g-spacing-4, 16px) var(--_--image-padding);
 
         &,
@@ -289,24 +294,12 @@ $image-insets: 16;
             grid-template-columns: $side [text] minmax(0, 1fr) $side;
         }
 
-        &_halign_end {
-            grid-template-columns: $side [text] minmax(0, max-content) $side;
+        &:not([data-bg-color], [data-bg-image]) {
+            border-radius: 0;
         }
 
         &:has(> #{$image}) {
             padding-block-start: var(--_--image-padding);
-        }
-
-        &:not(#{&}_height_auto) {
-            min-height: fit-content;
-
-            // Firefox ignores intrinsic minimum heights. Allow room for the image or stacked buttons.
-            @supports (min-height: -moz-fit-content) {
-                &:has(> #{$image}, > #{$actions} > .g-md-button-plugin:nth-of-type(2)) {
-                    height: auto;
-                    min-height: var(--_--height);
-                }
-            }
         }
 
         > #{$image} {
@@ -361,7 +354,9 @@ $image-insets: 16;
 
         // Two buttons share a row while their labels fit; three and more stack.
         > #{$actions} {
-            gap: var(--g-spacing-4, 16px);
+            $gap: var(--g-spacing-4, 16px);
+
+            gap: $gap;
 
             > .g-md-button-plugin {
                 --_--height: var(--g-md-button-plugin-height, 44px);
@@ -385,6 +380,8 @@ $image-insets: 16;
 
                 flex: 1 1 auto;
                 justify-content: center;
+
+                min-width: calc((100% - $gap) / 2);
             }
         }
 
