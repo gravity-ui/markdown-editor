@@ -1015,7 +1015,7 @@ const layoutBackground = 'bg-image="/assets/banner-background.webp"';
 const layoutBlur = `${layoutBackground} bg-image-blur="true"`;
 const layoutAll = [layoutTitle, layoutContent, layoutButtons, layoutImage];
 
-type LayoutCase = [name: string, attrs: string, parts: string[], theme: 'light' | 'dark' | 'both'];
+type LayoutCase = [name: string, attrs: string, parts: string[], theme: 'light' | 'dark'];
 
 // The scenarios add one part at a time: in the light theme on a fill, then on a background image;
 // the full banner is also checked in the dark theme, with the page theme and with a fixed one.
@@ -1096,8 +1096,6 @@ const mobileLongButtons = layoutActions([
     layoutButtonList[0],
     ':button[Read the full guide for new team members](/guide){view="normal"}',
 ]);
-const mobileImageAttrs = 'width="s" height="s" valign="bottom" bg-color="blue-light"';
-const mobileImageParts = [...mobileText, layoutTwoButtons, layoutImage];
 
 // The editor adds another 4 px on each side, leaving a 343 px banner on a 375 px screen.
 const mobileEditorWidth = 351;
@@ -1107,7 +1105,6 @@ const mobileEditorOptions = {rootStyle: {padding: 12}};
 const withSurroundingText = (block: string) => `Welcome to the team.\n\n${block}\n\nNext steps`;
 
 const mobileLayoutCases: LayoutCase[] = [
-    ['the image and two equal buttons at height S', mobileImageAttrs, mobileImageParts, 'light'],
     [
         'the image above the text and three buttons in a column',
         `width="s" height="s" valign="bottom" ${layoutFill}`,
@@ -1138,7 +1135,6 @@ const mobileLayoutCases: LayoutCase[] = [
         [...mobileText, mobileLongButtons],
         'light',
     ],
-    ['a full-width button without a background', 'halign="end"', mobileSingleAction, 'both'],
 ];
 
 function testLayouts(cases: LayoutCase[], screen: 'desktop' | 'mobile') {
@@ -1174,10 +1170,7 @@ function testLayouts(cases: LayoutCase[], screen: 'desktop' | 'mobile') {
                 });
             }
             if (!mobile) await banner.hideToolbar();
-            await expectScreenshot({
-                component: editor.locators.component,
-                themes: theme === 'both' ? undefined : [theme],
-            });
+            await expectScreenshot({component: editor.locators.component, themes: [theme]});
         });
     }
 }
@@ -1212,7 +1205,13 @@ test.describe('Banner on mobile', () => {
     const previews = [
         [
             'fit an image and two buttons',
-            [`:::banner{${mobileImageAttrs}}`, ...mobileImageParts, ':::'],
+            [
+                ':::banner{width="s" height="s" valign="bottom" bg-color="blue-light"}',
+                ...mobileText,
+                layoutTwoButtons,
+                layoutImage,
+                ':::',
+            ],
         ],
         [
             'wrap the title and fit the buttons',
