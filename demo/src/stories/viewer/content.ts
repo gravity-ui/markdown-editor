@@ -125,7 +125,7 @@ const pageConstructor = dd`
     {% endcut %}
 `;
 
-const shortHtmlBlock = `${markup.yfmHtmlBlock.split('</p>', 1)[0]}</p>\n\n:::`;
+const shortHtmlBlock = `${markup.yfmHtmlBlock().split('</p>', 1)[0]}</p>\n\n:::`;
 
 const htmlBlocks = dd`
     {% cut "HTML blocks" %}{#cut-html-blocks}

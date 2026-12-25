@@ -19,6 +19,11 @@ class HtmlBlock {
     readonly cancel;
     readonly close;
     readonly remove;
+    readonly visualMode;
+    readonly codeMode;
+    readonly dialog;
+    readonly paragraph;
+    readonly image;
 
     constructor(page: Page) {
         this.block = page.locator('.g-md-yfm-html-block-nodeview').first();
@@ -30,11 +35,17 @@ class HtmlBlock {
         this.lineNumbers = this.toolbar.getByRole('button', {name: 'Line numbers'});
         this.marker = this.source.getByText('::: html', {exact: true});
         this.numbers = this.block.locator(lineNumberSelector);
+        this.dialog = this.block.getByRole('dialog', {name: /Edit element/});
+        const actions = this.toolbar.or(this.dialog);
+        this.save = actions.getByRole('button', {name: 'Save', exact: true});
         this.copy = this.toolbar.getByRole('button', {name: 'Copy'});
         this.close = this.toolbar.getByRole('button', {name: 'Close'});
-        this.cancel = this.toolbar.getByRole('button', {name: 'Cancel'});
-        this.save = this.toolbar.getByRole('button', {name: 'Save', exact: true});
-        this.remove = this.toolbar.getByRole('button', {name: 'Remove'});
+        this.cancel = actions.getByRole('button', {name: 'Cancel'});
+        this.remove = this.block.getByRole('button', {name: 'Remove'});
+        this.visualMode = this.block.getByRole('radio', {name: 'Visual'});
+        this.codeMode = this.block.getByRole('radio', {name: 'Code'});
+        this.paragraph = this.preview.locator('p').first();
+        this.image = this.preview.locator('img').first();
     }
 
     async scrollRight() {
@@ -58,7 +69,21 @@ class HtmlBlock {
     }
 
     async openCode() {
-        await this.preview.locator('p').first().dblclick();
+        await this.codeMode.check();
+    }
+
+    async clickText(text: string) {
+        const position = await this.paragraph.evaluate((element, part) => {
+            const node = element.firstChild;
+            if (!node?.textContent) throw new Error('Missing paragraph text');
+            const range = element.ownerDocument.createRange();
+            range.setStart(node, node.textContent.indexOf(part));
+            range.collapse(true);
+            const caret = range.getBoundingClientRect();
+            const rect = element.getBoundingClientRect();
+            return {x: caret.left - rect.left, y: caret.top - rect.top + caret.height / 2};
+        }, text);
+        await this.paragraph.click({position});
     }
 }
 
