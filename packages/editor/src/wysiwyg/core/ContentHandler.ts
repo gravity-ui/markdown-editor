@@ -1,16 +1,16 @@
-import {type Fragment, Slice} from 'prosemirror-model';
+import {type Fragment, type Node, Slice} from 'prosemirror-model';
 import {AllSelection, TextSelection, type Transaction} from 'prosemirror-state';
 import type {EditorView} from 'prosemirror-view';
 
 import type {ContentHandler, MarkupString} from 'src/common';
 
-import type {Parser} from './types/parser';
+type MarkupParser = {parse(markup: MarkupString): Node};
 
 export class WysiwygContentHandler implements ContentHandler {
     #view: EditorView;
-    #parser: Parser;
+    #parser: MarkupParser;
 
-    constructor(view: EditorView, parser: Parser) {
+    constructor(view: EditorView, parser: MarkupParser) {
         this.#view = view;
         this.#parser = parser;
     }

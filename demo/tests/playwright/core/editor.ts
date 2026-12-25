@@ -769,6 +769,10 @@ export class MarkdownEditorPage {
         return this.locators.contenteditable.getByText(text);
     }
 
+    getButton(name: string) {
+        return this.page.getByRole('button', {name, exact: true});
+    }
+
     /**
      * Returns a locator for the toolbar button by its aria-label
      */

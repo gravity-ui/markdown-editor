@@ -2,12 +2,14 @@ import type {DependencyList} from 'react';
 
 import {Prec} from '@codemirror/state';
 import {type EditorView, ViewPlugin, keymap} from '@codemirror/view';
+import {redo, undo} from 'prosemirror-history';
 import {type Root, createRoot} from 'react-dom/client';
 import {act} from 'react-dom/test-utils';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {Action, formatter} from 'src/common/shortcuts';
 import type {Extension} from 'src/wysiwyg/core';
+import {Bold} from 'src/wysiwyg/extensions/markdown/Bold';
 
 import type {MarkdownEditorInstance, MarkdownEditorOptions} from './types';
 import {useMarkdownEditor} from './useMarkdownEditor';
@@ -27,6 +29,47 @@ describe('useMarkdownEditor', () => {
         vi.clearAllTimers();
         vi.useRealTimers();
         vi.unstubAllGlobals();
+    });
+
+    it('should use the live Markdown when changing native extensions in markup mode', () => {
+        render({preset: 'zero', initial: {mode: 'markup', markup: 'original'}});
+        editor.replace('**edited**');
+        const change = vi.fn();
+        editor.on('change', change);
+        editor.setWysiwygExtensions([
+            (builder) => builder.use(Bold, {}).configureMd((md) => md.enable('emphasis')),
+        ]);
+        expect(editor.currentMode).toBe('markup');
+        expect(editor.getValue()).toBe('**edited**');
+        expect(change).not.toHaveBeenCalled();
+        editor.setEditorMode('wysiwyg');
+        expect(editor._wysiwygView?.dom.querySelector('strong')?.textContent).toBe('edited');
+        editor.setWysiwygExtensions([]);
+        expect(editor._wysiwygView?.dom.querySelector('strong')).toBeNull();
+        expect(editor.getValue()).toBe('**edited**');
+    });
+
+    it('should keep undo and redo across extension changes in markup mode', () => {
+        render({preset: 'commonmark', initial: {mode: 'wysiwyg', markup: 'one'}});
+        editor.moveCursor('end');
+        const view = editor._wysiwygView;
+        if (!view) throw new Error('Editable view is missing');
+        view.dispatch(view.state.tr.insertText(' two', 4));
+        expect(undo(view.state, view.dispatch)).toBe(true);
+        editor.setEditorMode('markup');
+        editor.setWysiwygExtensions([(b) => b.addKeymap(() => ({}))]);
+        editor.setEditorMode('wysiwyg');
+        expect(redo(view.state, view.dispatch)).toBe(true);
+        expect(editor.getValue()).toBe('one two');
+        editor.setEditorMode('markup');
+        editor.replace('one two three');
+        editor.setWysiwygExtensions([]);
+        editor.setEditorMode('wysiwyg');
+        expect(editor.getValue()).toBe('one two three');
+        undo(view.state, view.dispatch);
+        expect(editor.getValue()).toBe('one two');
+        undo(view.state, view.dispatch);
+        expect(editor.getValue()).toBe('one');
     });
 
     it('should capture options with the default dependencies', () => {
