@@ -1,5 +1,25 @@
 # Changelog
 
+## [16.1.0](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-v16.0.0...markdown-editor-v16.1.0) (2026-12-25)
+
+
+### Features
+
+* **YfmTable:** add cell alignment menus ([#1739](https://github.com/gravity-ui/markdown-editor/issues/1739)) ([54332ba](https://github.com/gravity-ui/markdown-editor/commit/54332bac33248a5be3e08d111ed664fef78e6642))
+* **YfmTable:** inherit cell alignment when inserting rows and columns ([#1740](https://github.com/gravity-ui/markdown-editor/issues/1740)) ([3e8499a](https://github.com/gravity-ui/markdown-editor/commit/3e8499a17fc1fb866e91b130ab703c40833080a3))
+
+
+### Bug Fixes
+
+* mirror table cell selection borders in RTL ([#1746](https://github.com/gravity-ui/markdown-editor/issues/1746)) ([ff9389e](https://github.com/gravity-ui/markdown-editor/commit/ff9389ecba8fd7d51fd7c28d7bf5dde44c5ccdfe))
+* support RTL keyboard navigation in tables ([#1747](https://github.com/gravity-ui/markdown-editor/issues/1747)) ([5beed9c](https://github.com/gravity-ui/markdown-editor/commit/5beed9c70299d280718ca0175a699576dd9ec733))
+* **YfmTable:** align row drag previews and clean up on editor destroy ([#1753](https://github.com/gravity-ui/markdown-editor/issues/1753)) ([74a6962](https://github.com/gravity-ui/markdown-editor/commit/74a6962f5f7f129d43e4a739101a87d527083f9d))
+* **YfmTable:** keep row and column formatting menus up to date ([#1748](https://github.com/gravity-ui/markdown-editor/issues/1748)) ([f450f70](https://github.com/gravity-ui/markdown-editor/commit/f450f704b0f85374273df9667fe5804bf0a871a1))
+* **YfmTable:** keep submenus open during diagonal mouse movement ([#1749](https://github.com/gravity-ui/markdown-editor/issues/1749)) ([f7edb2e](https://github.com/gravity-ui/markdown-editor/commit/f7edb2e23519ad662c4408282e92cd049a98c903))
+* **YfmTable:** mirror cell submenus in RTL ([#1742](https://github.com/gravity-ui/markdown-editor/issues/1742)) ([8125307](https://github.com/gravity-ui/markdown-editor/commit/812530793f4ec3e2f02c228e1a2c25dd8df8f489))
+* **YfmTable:** mirror table controls in RTL ([#1743](https://github.com/gravity-ui/markdown-editor/issues/1743)) ([9ba8f1f](https://github.com/gravity-ui/markdown-editor/commit/9ba8f1fdbf8184758fa11ce2bafb99e6cf0c529c))
+* **YfmTable:** support column drag and drop in RTL ([#1744](https://github.com/gravity-ui/markdown-editor/issues/1744)) ([f37a1be](https://github.com/gravity-ui/markdown-editor/commit/f37a1be4eaab0dcfdc9ecb6c73db6b01ca1804ad))
+
 ## [16.0.0](https://github.com/gravity-ui/markdown-editor/compare/markdown-editor-v15.53.0...markdown-editor-v16.0.0) (2026-12-14)
 
 
