@@ -19,6 +19,7 @@ import {Button, Icon, Label, Popup} from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {Menu} from '@gravity-ui/uikit/legacy';
 import debounce from 'es-toolkit/compat/debounce';
+import escapeHtml from 'es-toolkit/compat/escape';
 
 import {i18n} from '../../../../../i18n';
 import type {YfmHtmlBlockOptions} from '../../YfmHtmlBlock';
@@ -33,7 +34,7 @@ const b = cnYfmHtmlBlockNodeView;
 interface YfmHtmlBlockViewProps {
     html: string;
     onClick: () => void;
-    config?: IHTMLIFrameElementConfig;
+    onload?: IHTMLIFrameElementConfig['onload'];
 }
 
 export function generateID() {
@@ -55,31 +56,12 @@ const createLinkCLickHandler = (value: Element, document: Document) => (event: E
     }
 };
 
-const YfmHtmlBlockPreview: React.FC<YfmHtmlBlockViewProps> = ({html, onClick, config}) => {
+const YfmHtmlBlockPreview: React.FC<YfmHtmlBlockViewProps> = ({html, onClick, onload}) => {
     const ref = useRef<HTMLIFrameElement>(null);
-    const styles = useRef<Record<string, string>>({});
-    const classNames = useRef<string[]>([]);
     const resizeConfig = useRef<Record<string, number>>({});
+    const disposeOnload = useRef<(() => void) | void>();
 
     const [height, setHeight] = useState('100%');
-
-    useEffect(() => {
-        setStyles(config?.styles);
-        setClassNames(config?.classNames);
-    }, [config, ref.current?.contentWindow?.document?.body]);
-
-    const handleLoadIFrame = () => {
-        const contentWindow = ref.current?.contentWindow;
-
-        handleResizeIFrame();
-
-        if (contentWindow) {
-            const frameDocument = contentWindow.document;
-            frameDocument.addEventListener('dblclick', () => {
-                onClick();
-            });
-        }
-    };
 
     const handleResizeIFrame = () => {
         if (ref.current) {
@@ -98,92 +80,44 @@ const YfmHtmlBlockPreview: React.FC<YfmHtmlBlockViewProps> = ({html, onClick, co
         }
     };
 
-    const setClassNames = (newClassNames: string[] | undefined) => {
-        const body = ref.current?.contentWindow?.document.body;
+    const handleLoadIFrame = () => {
+        const iframe = ref.current;
+        const frameDocument = iframe?.contentDocument;
+        if (!iframe || !frameDocument) return;
 
-        if (body && newClassNames) {
-            const previousClassNames = classNames.current;
+        handleResizeIFrame();
+        // finds all relative links (href^="#") and changes their click behavior
+        frameDocument.querySelectorAll('a[href^="#"]').forEach((link) => {
+            link.addEventListener('click', createLinkCLickHandler(link, frameDocument));
+        });
+        frameDocument.addEventListener('dblclick', () => onClick());
 
-            // remove all classes that were in previousClassNames but are not in classNames
-            previousClassNames.forEach((className) => {
-                if (!newClassNames.includes(className)) {
-                    body.classList.remove(className);
-                }
-            });
-
-            // add classes that are in classNames
-            newClassNames.forEach((className) => {
-                if (!body.classList.contains(className)) {
-                    body.classList.add(className);
-                }
-            });
-
-            classNames.current = newClassNames;
-        }
+        // consumer callbacks go last: an error in them must not break the preview
+        const dispose = disposeOnload.current;
+        disposeOnload.current = undefined;
+        dispose?.();
+        disposeOnload.current = onload?.(iframe);
     };
 
-    const setStyles = (newStyles: Record<string, string> | undefined) => {
-        const body = ref.current?.contentWindow?.document.body;
+    useEffect(() => () => disposeOnload.current?.(), []);
 
-        if (body && newStyles) {
-            const previousStyles = styles.current;
-
-            // remove all styles that are in previousStyles but not in styles
-            Object.keys(previousStyles).forEach((property) => {
-                if (!Object.prototype.hasOwnProperty.call(newStyles, property)) {
-                    body.style.removeProperty(property);
-                }
-            });
-
-            // sdd or update styles that are in styles
-            Object.keys(newStyles).forEach((property) => {
-                body.style.setProperty(property, newStyles[property]);
-            });
-
-            // update current styles to the new styles
-            styles.current = newStyles;
-        }
-    };
-
-    // finds all relative links (href^="#") and changes their click behavior
-    const createAnchorLinkHandlers = (type: 'add' | 'remove') => () => {
-        const document = ref.current?.contentWindow!.document;
-
-        if (document) {
-            document.querySelectorAll('a[href^="#"]').forEach((value: Element) => {
-                const handler = createLinkCLickHandler(value, document);
-                if (type === 'add') {
-                    value.addEventListener('click', handler);
-                } else {
-                    value.removeEventListener('click', handler);
-                }
-            });
-        }
-    };
-
-    useEffect(() => {
-        ref.current?.addEventListener('load', handleLoadIFrame);
-        ref.current?.addEventListener('load', createAnchorLinkHandlers('add'));
-        return () => {
-            ref.current?.removeEventListener('load', handleLoadIFrame);
-            ref.current?.removeEventListener('load', createAnchorLinkHandlers('remove'));
-        };
-    }, [html]);
-
+    // FIXME: the preview grows without end when its html sets `height: 100%` on html and body:
+    // each resize adds the padding to a body that already fills the iframe
     useEffect(() => {
         if (ref.current) {
             const resizeObserver = new window.ResizeObserver(
                 debounce(handleResizeIFrame, DEFAULT_DELAY),
             );
             resizeObserver.observe(ref.current);
+            return () => resizeObserver.disconnect();
         }
+        return undefined;
     }, [ref.current?.contentWindow?.document?.body]);
 
     return (
         <iframe
-            style={{
-                height,
-            }}
+            style={{height}}
+            onLoad={handleLoadIFrame}
             ref={ref}
             title={generateID()}
             frameBorder={0}
@@ -283,20 +217,28 @@ export const YfmHtmlBlockView: React.FC<{
         additional += stylesContent;
     }
 
-    const head = `<head>${headContent || additional}</head>`;
-    const body = `<body>${node.attrs[YfmHtmlBlockConsts.NodeAttrs.srcdoc] ?? ''}</body>`;
-    const html = `<!DOCTYPE html><html>${head}${body}</html>`;
+    const sanitizeHead = typeof sanitize === 'function' ? sanitize : sanitize?.head;
+    const sanitizeBody = typeof sanitize === 'function' ? sanitize : sanitize?.body;
+    const rawHead = headContent || additional;
+    const rawBody = node.attrs[YfmHtmlBlockConsts.NodeAttrs.srcdoc] ?? '';
+    const head = sanitizeHead ? sanitizeHead(rawHead) : rawHead;
+    const content = sanitizeBody ? sanitizeBody(rawBody) : rawBody;
 
-    const sanitizeFunction = typeof sanitize === 'function' ? sanitize : sanitize?.body;
-
-    const resultHtml = sanitizeFunction ? sanitizeFunction(html) : html;
+    const body = `<body${getBodyAttributes(config)}>${content}</body>`;
+    const html = `<!DOCTYPE html><html><head>${head}</head>${body}</html>`;
 
     return (
         <div className={b('body')} onDoubleClick={setEditing}>
             <Label className={b('label')} icon={<Icon size={16} data={Eye} />}>
                 {i18n('preview')}
             </Label>
-            <YfmHtmlBlockPreview html={resultHtml} onClick={setEditing} config={config} />
+            <YfmHtmlBlockPreview
+                // WebKit can lose a srcdoc change made while the previous one is still loading
+                key={html}
+                html={html}
+                onClick={setEditing}
+                onload={config?.onload}
+            />
 
             <div className={b('menu')}>
                 <Button
@@ -343,3 +285,13 @@ export const YfmHtmlBlockView: React.FC<{
         </div>
     );
 };
+
+function getBodyAttributes(config?: IHTMLIFrameElementConfig) {
+    const classNames = config?.classNames?.join(' ');
+    const css = Object.entries(config?.styles ?? {})
+        .map(([name, value]) => `${name}: ${value}`)
+        .join('; ');
+    const classAttr = classNames ? ` class="${escapeHtml(classNames)}"` : '';
+    const styleAttr = css ? ` style="${escapeHtml(css)}"` : '';
+    return classAttr + styleAttr;
+}

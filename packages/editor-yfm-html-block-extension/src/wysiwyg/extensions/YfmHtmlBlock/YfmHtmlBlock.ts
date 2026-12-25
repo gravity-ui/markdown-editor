@@ -10,7 +10,10 @@ import {yfmHtmlBlockNodeName} from './YfmHtmlBlockSpecs/const';
 import {addYfmHtmlBlock} from './actions';
 
 export interface YfmHtmlBlockOptions extends YfmHtmlBlockSpecsOptions {
-    /** Optional iframe configuration hook. The extension currently ignores it. */
+    /**
+     * Optional hook for the preview iframe. The preview adds classes and styles to srcdoc
+     * and calls `onload` after each load. Its cleanup runs before the next call and on removal.
+     */
     useConfig?: () => IHTMLIFrameElementConfig | undefined;
     /** Controls automatic saving. Defaults to saving after 500 ms. */
     autoSave?: {
@@ -25,13 +28,14 @@ export const YfmHtmlBlockAction = 'createYfmHtmlBlock';
 
 export const YfmHtmlBlock: ExtensionAuto<YfmHtmlBlockOptions> = (
     builder,
-    {useConfig: _, ...options},
+    {useConfig, ...options},
 ) => {
     builder
         .use(YfmHtmlBlockSpecs, options)
         .addNodeView(
             yfmHtmlBlockNodeName,
-            () => (node, view, getPos) => new WYfmHtmlBlockNodeView({node, view, getPos, options}),
+            () => (node, view, getPos) =>
+                new WYfmHtmlBlockNodeView({node, view, getPos, options: {...options, useConfig}}),
         )
         .addAction(YfmHtmlBlockAction, () => addYfmHtmlBlock);
 };
