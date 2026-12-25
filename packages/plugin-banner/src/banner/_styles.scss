@@ -294,13 +294,6 @@ $image-insets: 16;
             grid-template-columns: $side [text] minmax(0, 1fr) $side;
         }
 
-        &,
-        &.g-root {
-            --g-border-radius-2xl: 24px;
-            --g-border-radius-xl: 16px;
-            --g-text-body-2-font-size: 14px;
-        }
-
         &:not([data-bg-color], [data-bg-image]) {
             border-radius: 0;
         }

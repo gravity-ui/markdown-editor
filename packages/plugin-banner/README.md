@@ -36,7 +36,7 @@ The block is left-aligned; the width is a `max-width`, so the block never exceed
 Sizes are set by `--g-md-banner-plugin-height-{s,m,l}` and `--g-md-banner-plugin-width-{s,m,l}`.
 A host that changes them also sets the proportion of the image in the mobile layout with the unitless `--g-md-banner-plugin-image-ratio-width-{s,m,l}` and `--g-md-banner-plugin-image-ratio-height-{s,m,l}`.
 Margins are set by `--g-md-banner-plugin-margin-block` (`0 var(--g-spacing-5)` by default) and `--g-md-banner-plugin-margin-inline` (`0` by default).
-The corner radius uses `--g-border-radius-2xl` (16 px by default on wide screens).
+The corner radius uses `--g-border-radius-2xl` (16 px by default).
 
 ### Layout
 
@@ -54,7 +54,7 @@ An image is rendered in the `g-md-banner-plugin__image` frame. The frame takes t
 
 On screens narrower than 600 px, the image sits above the text and keeps the proportions of its frame in the wide layout.
 The text column fills the width between the `var(--g-spacing-4)` insets, even with end alignment. Centered text stays centered.
-By default, the banner has a 24 px corner radius with a background and square corners without one. The image and buttons have a 16 px radius. The description and button labels use 14 px text.
+A banner without a background has square corners.
 One XL button fills the row. Two buttons share the row equally if both labels fit in half a row. Otherwise they stack, as do three buttons.
 
 ### Banner height migration
