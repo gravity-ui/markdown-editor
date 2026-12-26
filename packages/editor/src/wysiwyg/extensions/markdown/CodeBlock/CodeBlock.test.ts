@@ -61,6 +61,9 @@ describe('CodeBlock extension', () => {
             doc(p('foo'), cb({[CodeBlockNodeAttr.Lang]: 'javascript'}, '1')),
         ));
 
+    it('should ignore leading whitespace in the info string', () =>
+        parse('``` bash\nnpm i x\n```', doc(cb({[CodeBlockNodeAttr.Lang]: 'bash'}, 'npm i x'))));
+
     it('should apply lineNumbersByDefault only to new code blocks', () => {
         const {schema: numberedSchema, markupParser} = new ExtensionsManager({
             extensions: (builder) =>
