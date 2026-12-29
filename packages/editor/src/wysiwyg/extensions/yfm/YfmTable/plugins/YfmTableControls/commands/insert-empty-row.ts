@@ -1,7 +1,7 @@
 import isEqual from 'es-toolkit/compat/isEqual';
 import uniqWith from 'es-toolkit/compat/uniqWith';
+import type {Node} from 'prosemirror-model';
 
-import type {Schema} from '#pm/model';
 import {type Command, TextSelection} from '#pm/state';
 import {
     type RealCellPos,
@@ -11,7 +11,7 @@ import {
 
 import {yfmTableCellType, yfmTableRowType} from '../../../YfmTableSpecs';
 import {YfmTableAttr} from '../../../YfmTableSpecs/const';
-import {getCellBg} from '../utils';
+import {getInheritedCellAttrs} from '../utils';
 
 import {isValidCursor, setTableResultSelection} from './table-result';
 
@@ -32,30 +32,23 @@ export const insertEmptyRow = (params: InsertEmptyRowParams): Command => {
         const rowIdx = Math.min(Math.max(params.rowIndex, 0), tableDesc.rows);
 
         if (dispatch) {
-            let posToInsert: number;
-            const newCellBgs: (string | null)[] = [];
+            const posToInsert =
+                rowIdx === tableDesc.rows
+                    ? tableDesc.getPosForRow(rowIdx - 1).to
+                    : tableDesc.getPosForRow(rowIdx).from;
+            const cells: Node[] = [];
             const incrementRowspan: [number, number][] = [];
-            const {sourceRowIndex} = params;
-
-            if (rowIdx === 0 || rowIdx === tableDesc.rows) {
-                posToInsert =
-                    rowIdx === 0
-                        ? tableDesc.getPosForRow(0).from
-                        : tableDesc.getPosForRow(tableDesc.rows - 1).to;
-                for (let colIdx = 0; colIdx < tableDesc.cols; colIdx++) {
-                    newCellBgs.push(getBg(tableDesc.base, sourceRowIndex, colIdx));
+            const td = yfmTableCellType(state.schema);
+            for (let colIdx = 0; colIdx < tableDesc.cols; colIdx++) {
+                const cell = tableDesc.base.rowsDesc[rowIdx]?.cells[colIdx];
+                if (cell?.type === 'virtual' && cell.rowspan) {
+                    incrementRowspan.push(cell.rowspan);
+                    continue;
                 }
-            } else {
-                posToInsert = tableDesc.getPosForRow(rowIdx).from;
-
-                for (let colIdx = 0; colIdx < tableDesc.cols; colIdx++) {
-                    const cell = tableDesc.base.rowsDesc[rowIdx].cells[colIdx];
-                    if (cell.type === 'virtual' && cell.rowspan) {
-                        incrementRowspan.push(cell.rowspan);
-                    } else {
-                        newCellBgs.push(getBg(tableDesc.base, sourceRowIndex, colIdx));
-                    }
-                }
+                const attrs = getInheritedCellAttrs(tableDesc.base, params.sourceRowIndex, colIdx);
+                const newCell = td.createAndFill(attrs);
+                if (!newCell) return false;
+                cells.push(newCell);
             }
 
             const {tr} = state;
@@ -64,7 +57,7 @@ export const insertEmptyRow = (params: InsertEmptyRowParams): Command => {
                 const cellPos = tableDesc.getPosForCell(rowIdx, colIdx) as RealCellPos;
                 tr.setNodeAttribute(cellPos.from, 'rowspan', cell.rowspan! + 1);
             }
-            tr.insert(posToInsert, createSimpleRow(state.schema, newCellBgs));
+            tr.insert(posToInsert, yfmTableRowType(state.schema).create(null, cells));
 
             // If the new row is inserted inside the header-rows block, shrink the block
             // so the new row and everything below it stop being header rows.
@@ -83,18 +76,3 @@ export const insertEmptyRow = (params: InsertEmptyRowParams): Command => {
         return true;
     };
 };
-
-function getBg(base: TableDesc, sourceRowIndex: number | undefined, colIdx: number): string | null {
-    if (sourceRowIndex === undefined) return null;
-    return getCellBg(base, sourceRowIndex, colIdx);
-}
-
-function createSimpleRow(schema: Schema, cellBgs: (string | null)[]) {
-    const tr = yfmTableRowType(schema);
-    const td = yfmTableCellType(schema);
-    return tr.create(
-        null,
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-        cellBgs.map((bg) => td.createAndFill(bg ? {[YfmTableAttr.CellBg]: bg} : undefined)!),
-    );
-}

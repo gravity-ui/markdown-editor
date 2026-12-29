@@ -1,3 +1,5 @@
+import {ThemeProvider} from '@gravity-ui/uikit';
+
 import {expect, test} from 'playwright/core';
 
 import {TableCellSelection} from '../utils/table-cell-test-editors';
@@ -22,6 +24,8 @@ test.describe('Table cell controls @wysiwyg', () => {
         await editor.tableCellSelection.openSelectionMenu();
         await expect(editor.tableCellSelection.getSelectionMenuItems()).toHaveText([
             'Background color',
+            'Vertical alignment',
+            'Horizontal alignment',
             'Add row before',
             'Add column before',
             'Add row after',
@@ -98,6 +102,8 @@ test.describe('Table cell controls @wysiwyg', () => {
         await controls.openSelectionMenu();
         await expect(controls.getSelectionMenuItems()).toHaveText([
             'Background color',
+            'Vertical alignment',
+            'Horizontal alignment',
             'Merge cells',
             'Split cells',
             'Add row before',
@@ -142,7 +148,7 @@ test.describe('Table cell controls @wysiwyg', () => {
             'aria-pressed',
             'true',
         );
-        await editor.tableCellSelection.getBackgroundSwatch('No color').click({scroll: 'none'});
+        await editor.tableCellSelection.getBackgroundSwatch('No color').press('Enter');
         await editor.tableCellSelection.openSelectionPalette();
         await expect(editor.tableCellSelection.getBackgroundSwatch('No color')).toHaveAttribute(
             'aria-pressed',
@@ -150,21 +156,115 @@ test.describe('Table cell controls @wysiwyg', () => {
         );
     });
 
+    test('should apply vertical alignment with the keyboard and undo it for the whole selection', async ({
+        mount,
+        editor,
+        page,
+    }) => {
+        await mount(<TableCellSelection initialMarkup={mixedMarkup} />);
+        const controls = editor.tableCellSelection;
+        const table = controls.getTable('yfm');
+        const cells = controls.getCells(table);
+        await controls.selectCells(cells.first(), cells.nth(1));
+        await controls.openSelectionMenu();
+        await controls.getSelectionAction('cell-valign').press('Enter');
+        const items = editor.yfmTable.getAlignmentItems('valign');
+        await expect(items).toHaveText(['Top', 'Middle', 'Bottom']);
+        await expect(editor.yfmTable.getAlignmentItems('valign', true)).toHaveText(['Top']);
+        await expect(items.first()).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(items.nth(1)).toBeFocused();
+        await page.keyboard.press('Space');
+
+        await expect(controls.selectionMenu).toBeHidden();
+        await expect(items).toHaveCount(0);
+        await expect(editor.locators.contenteditable).toBeFocused();
+        await expect(controls.getSelectedCells(table)).toHaveText(['A1', 'C1']);
+        await expect(cells.first()).toHaveAttribute('data-valign', 'center');
+        await expect(cells.nth(1)).toHaveAttribute('data-valign', 'center');
+        await expect(cells.nth(2)).not.toHaveAttribute('data-valign');
+
+        await page.keyboard.press('ControlOrMeta+z');
+        await expect(cells.first()).not.toHaveAttribute('data-valign');
+        await expect(cells.nth(1)).not.toHaveAttribute('data-valign');
+    });
+
+    test('should open the horizontal alignment submenu on the left in RTL', async ({
+        mount,
+        editor,
+        expectScreenshot,
+    }) => {
+        await mount(
+            <ThemeProvider direction="rtl" scoped>
+                <TableCellSelection initialMarkup={markup} viewWidth={560} />
+            </ThemeProvider>,
+            {rootStyle: {marginInline: 'auto'}},
+        );
+        const controls = editor.tableCellSelection;
+        const cells = controls.getCells(controls.getTable('yfm'));
+        await controls.selectCell(cells.nth(4));
+        await controls.openSelectionMenu();
+        await expectScreenshot({component: controls.selectionMenu, themes: ['light']});
+
+        const menuLeft = await controls.selectionMenu.evaluate(
+            (menu) => menu.getBoundingClientRect().left,
+        );
+        await controls.getSelectionAction('cell-halign').hover({scroll: 'none'});
+        const submenu = editor.yfmTable.alignmentMenus.halign;
+        await expect(submenu).toBeVisible();
+        await expect
+            .poll(() => submenu.evaluate((menu) => menu.getBoundingClientRect().right))
+            .toBeLessThanOrEqual(menuLeft);
+    });
+
+    test('should show Right first in RTL and write the default horizontal alignment explicitly', async ({
+        mount,
+        editor,
+        expectScreenshot,
+    }) => {
+        await mount(
+            <ThemeProvider direction="rtl" scoped>
+                <TableCellSelection initialMarkup={markup} />
+            </ThemeProvider>,
+        );
+        const controls = editor.tableCellSelection;
+        const cell = controls.getCells(controls.getTable('yfm')).first();
+        await controls.selectCell(cell);
+        await controls.openSelectionMenu();
+        await controls.getSelectionAction('cell-halign').click({scroll: 'none'});
+        const items = editor.yfmTable.getAlignmentItems('halign');
+        await expect(items).toHaveText(['Right', 'Center', 'Left']);
+        await expect(editor.yfmTable.getAlignmentItems('halign', true)).toHaveText(['Right']);
+        await expectScreenshot({
+            component: editor.yfmTable.alignmentMenus.halign,
+            themes: ['light'],
+        });
+        await expect(cell).not.toHaveAttribute('data-halign');
+        await items.first().click({scroll: 'none'});
+        await expect(cell).toHaveAttribute('data-halign', 'start');
+        await expect(controls.selectionMenu).toBeHidden();
+    });
+
     test('should insert one row and type at the selected left column', async ({
         mount,
         editor,
         page,
     }) => {
-        await mount(<TableCellSelection initialMarkup={markup} />);
+        const initial =
+            '#|\n|| A1 | B1 | C1 ||\n|| A2 |::{halign="end" valign="bottom"} B2 | C2 ||\n|| A3 | B3 | C3 ||\n|#';
+        await mount(<TableCellSelection initialMarkup={initial} />);
         const table = editor.tableCellSelection.getTable('yfm');
         const cells = editor.tableCellSelection.getCells(table);
         await editor.tableCellSelection.selectCells(cells.nth(4), cells.nth(8));
         await editor.tableCellSelection.openSelectionMenu();
         await editor.tableCellSelection.getSelectionAction('add-row-before').click();
+        await expect(cells).toHaveCount(12);
         await expect(editor.tableCellSelection.selectionButton).toHaveCount(0);
         await expect(editor.locators.contenteditable).toBeFocused();
         await page.keyboard.type('New');
         await expect(cells.nth(4)).toHaveText('New');
+        await expect(cells.nth(4)).toHaveAttribute('data-halign', 'end');
+        await expect(cells.nth(4)).toHaveAttribute('data-valign', 'bottom');
     });
 
     test('should close the menu with Escape and leave cell selection until a second Escape', async ({

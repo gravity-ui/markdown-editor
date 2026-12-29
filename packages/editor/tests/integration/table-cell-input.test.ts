@@ -74,16 +74,26 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         },
     );
 
-    it('should start keyboard selection only at a textblock edge', () => {
-        const {view, positions} = setup(kind);
-        const start = textPosition(view.state.doc, positions[0]);
-        view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, start)));
-        vi.spyOn(view, 'endOfTextblock').mockReturnValue(false);
-        expect(pressKey(view, 'ArrowRight', {shiftKey: true})).toBe(false);
-        vi.spyOn(view, 'endOfTextblock').mockReturnValue(true);
-        expect(pressKey(view, 'ArrowRight', {shiftKey: true})).toBe(true);
-        expect((view.state.selection as TableCellSelection).$headCell.pos).toBe(positions[1]);
-    });
+    it.each([
+        ['ltr', 'ArrowRight', 'ArrowLeft'],
+        ['rtl', 'ArrowLeft', 'ArrowRight'],
+    ] as const)(
+        'should extend from the text edge and shrink with Shift+Arrow in %s',
+        (dir, forward, back) => {
+            const {view, doc, first, second} = setupWithDirection(kind, dir);
+            const start = textPosition(doc, first);
+            view.dispatch(view.state.tr.setSelection(TextSelection.create(doc, start)));
+            expect(pressKey(view, forward, {shiftKey: true})).toBe(false);
+
+            view.dispatch(view.state.tr.setSelection(TextSelection.create(doc, start, start + 1)));
+            expect(pressKey(view, forward, {shiftKey: true})).toBe(true);
+            expect(view.state.selection.eq(TableCellSelection.create(doc, first, second))).toBe(
+                true,
+            );
+            expect(pressKey(view, back, {shiftKey: true})).toBe(true);
+            expect(view.state.selection.eq(TableCellSelection.create(doc, first))).toBe(true);
+        },
+    );
 
     it.each([
         ['ArrowLeft', 3, 2],
@@ -97,6 +107,16 @@ describe.each(['markdown', 'yfm'] as const)('%s cell selection input', (kind) =>
         expect(
             view.state.selection.eq(TableCellSelection.create(view.state.doc, positions[next])),
         ).toBe(true);
+    });
+
+    it('should follow horizontal arrows in an RTL table', () => {
+        const {view, doc, first, second} = setupWithDirection(kind, 'rtl');
+        select(view, first);
+
+        pressKey(view, 'ArrowLeft');
+        expect(view.state.selection.eq(TableCellSelection.create(doc, second))).toBe(true);
+        pressKey(view, 'ArrowRight');
+        expect(view.state.selection.eq(TableCellSelection.create(doc, first))).toBe(true);
     });
 
     it.each([false, true])(
@@ -911,8 +931,8 @@ describe('cell selection drag scope', () => {
     });
 
     it('should not start Shift+Arrow selection before the last paragraph in a cell', () => {
-        const {view, positions} = setup('yfm');
-        const end = positions[0] + view.state.doc.nodeAt(positions[0])!.nodeSize - 1;
+        const {view, doc, first} = setupWithDirection('yfm', 'rtl');
+        const end = doc.resolve(first + 1).end();
         view.dispatch(
             view.state.tr.insert(
                 end,
@@ -921,14 +941,12 @@ describe('cell selection drag scope', () => {
         );
         view.dispatch(
             view.state.tr.setSelection(
-                TextSelection.create(
-                    view.state.doc,
-                    textPosition(view.state.doc, positions[0]) + 1,
-                ),
+                TextSelection.create(view.state.doc, textPosition(view.state.doc, first) + 1),
             ),
         );
         vi.spyOn(view, 'endOfTextblock').mockReturnValue(true);
         expect(pressKey(view, 'ArrowDown', {shiftKey: true})).toBe(false);
+        expect(pressKey(view, 'ArrowLeft', {shiftKey: true})).toBe(false);
     });
 });
 
@@ -953,6 +971,14 @@ function setup(kind: 'markdown' | 'yfm', emptyHead = false) {
     });
     views.push(view);
     return {view, positions};
+}
+
+function setupWithDirection(kind: 'markdown' | 'yfm', direction: 'ltr' | 'rtl') {
+    const {view, positions} = setup(kind);
+    const table = view.dom.querySelector('table');
+    assert(table);
+    table.style.direction = direction;
+    return {view, doc: view.state.doc, first: positions[0], second: positions[1]};
 }
 
 function select(view: EditorView, anchor: number, head = anchor) {

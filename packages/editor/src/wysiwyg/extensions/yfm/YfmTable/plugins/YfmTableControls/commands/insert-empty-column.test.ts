@@ -34,7 +34,7 @@ it.each([-1, 0.5, 2])(
     },
 );
 
-it('should insert an empty column with inherited background and place its cursor', () => {
+it('should insert an empty column with inherited formatting and place its cursor', () => {
     const state = createTableState('#|\n|| A | B ||\n|| C |::{bg="red" align="center"} D ||\n|#');
     const {res, tr} = applyCommand(
         state,
@@ -51,10 +51,48 @@ it('should insert an empty column with inherited background and place its cursor
     expect(cell.attrs).toMatchObject({
         'data-bg': 'red',
         'data-cell-align': null,
+        'data-halign': 'center',
+        'data-valign': 'center',
         rowspan: null,
         colspan: null,
     });
     expect(() => tr.doc.check()).not.toThrow();
+});
+
+it('should inherit alignment from the owner of a rowspan without copying the span', () => {
+    const state = createTableState('#|\n||::{halign="end"} A ||\n|| ^ ||\n|#');
+    const {tr} = applyCommand(
+        state,
+        insertEmptyColumn({tablePos: 0, colIndex: 1, sourceColIndex: 0}),
+    );
+    const body = tr.doc.child(0).child(0);
+
+    expect(body.child(1).child(0).attrs).toMatchObject({
+        'data-halign': 'end',
+        'data-valign': null,
+        rowspan: null,
+    });
+    expect(getTableDesc(tr.doc.child(0))).toMatchObject({rows: 2, cols: 2});
+});
+
+it('should resolve legacy alignment on the new cell and leave the source unchanged', () => {
+    const base = createTableState('#|\n||::{halign="end"} A ||\n|#');
+    const sourcePos = 3;
+    const state = base.apply(
+        base.tr.setNodeAttribute(sourcePos, YfmTableAttr.CellAlign, 'cell-align-bottom-left'),
+    );
+    const {tr} = applyCommand(
+        state,
+        insertEmptyColumn({tablePos: 0, colIndex: 0, sourceColIndex: 0}),
+    );
+    const row = tr.doc.child(0).child(0).child(0);
+
+    expect(row.child(0).attrs).toMatchObject({
+        'data-halign': 'end',
+        'data-valign': 'bottom',
+        'data-cell-align': null,
+    });
+    expect(state.doc.nodeAt(sourcePos)).toMatchNode(row.child(1));
 });
 
 it('should select a merged owner when an inserted column is covered', () => {

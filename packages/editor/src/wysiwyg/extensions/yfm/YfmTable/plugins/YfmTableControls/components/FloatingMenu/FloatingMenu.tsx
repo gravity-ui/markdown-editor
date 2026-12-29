@@ -1,7 +1,7 @@
 import {useState} from 'react';
 
 import {Ellipsis as DotsColumn, GripHorizontal as GripColumn} from '@gravity-ui/icons';
-import {Button, type ButtonButtonProps, Flex, Icon} from '@gravity-ui/uikit';
+import {Button, type ButtonButtonProps, Flex, Icon, useDirection} from '@gravity-ui/uikit';
 // TODO: migrate to Menu from '@gravity-ui/uikit'
 import {DropdownMenu, type DropdownMenuProps} from '@gravity-ui/uikit/legacy';
 
@@ -37,18 +37,21 @@ export const FloatingMenu: React.FC<FloatingMenuProps> = function YfmTableFloati
         onOpenToggle,
     } = props;
 
+    const direction = useDirection();
     const [isMenuOpened, setMenuOpened] = useState(false);
     const [isHovered, setHovered, unsetHovered] = useBooleanState(false);
 
     const showActionView = isMenuOpened || isHovered;
     const isRowType = dirtype === 'row';
+    const rowPlacement = direction === 'rtl' ? 'right' : 'left';
+    const rowMenuPlacement = direction === 'rtl' ? 'left-start' : 'right-start';
 
     return (
         <FloatingPopup
             open
             offset={popupOffset}
             anchorElement={anchorElement}
-            placement={isRowType ? 'left' : 'top'}
+            placement={isRowType ? rowPlacement : 'top'}
             floatingStyles={{
                 lineHeight: 'initial',
             }}
@@ -102,7 +105,7 @@ export const FloatingMenu: React.FC<FloatingMenuProps> = function YfmTableFloati
                 )}
                 popupProps={{
                     zIndex: 1010,
-                    placement: isRowType ? 'right-start' : 'bottom-start',
+                    placement: isRowType ? rowMenuPlacement : 'bottom-start',
                 }}
                 menuProps={{qa: `g-md-yfm-table-${dirtype}-menu`}}
                 items={dropdownItems}

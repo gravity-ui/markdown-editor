@@ -15,6 +15,7 @@ import {
 } from '../const';
 import {yfmTableCellView} from '../nodeviews/yfm-table-cell-view';
 import {yfmTableView} from '../nodeviews/yfm-table-view';
+import type {YfmTableControlsPluginsOpts} from '../types';
 
 import {type HoverState, type PluginState, focusPluginKey as pluginKey} from './focus-plugin-key';
 
@@ -34,11 +35,7 @@ function shouldUpdateState(prev: HoverState, curr: HoverState): boolean {
     return true;
 }
 
-export const yfmTableFocusPlugin = (opts: {
-    dndEnabled: boolean;
-    headerRowsEnabled: boolean;
-    cellSelectionEnabled: boolean;
-}) => {
+export const yfmTableFocusPlugin = (opts: YfmTableControlsPluginsOpts) => {
     return new Plugin<PluginState>({
         key: pluginKey,
         state: {

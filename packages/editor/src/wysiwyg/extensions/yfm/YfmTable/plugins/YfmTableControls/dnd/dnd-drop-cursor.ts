@@ -1,6 +1,6 @@
 import {findParentNodeClosestToPos} from '#pm/utils';
 import type {EditorView} from '#pm/view';
-import {isTableCellNode, isTableNode, isTableRowNode} from 'src/wysiwyg/utils/table';
+import {isTableNode, isTableRowNode} from 'src/wysiwyg/utils/table';
 
 /** Same as `DropCursorOptions` from _prosemirror-dropcursor_ package */
 export type DropCursorParams = {
@@ -171,40 +171,11 @@ export class TableRowDropCursor extends DropCursor {
 }
 
 export class TableColumnDropCursor extends DropCursor {
-    update() {
-        const cursorPos = this.getPos();
-        if (cursorPos === null) return;
-
-        const $cursorPos = this.editorView.state.doc.resolve(cursorPos);
-        const parentTable = findParentNodeClosestToPos($cursorPos, isTableNode);
-        if (!parentTable) return;
-
-        let side: 'left' | 'right';
-        let tcellPos: number;
-        if ($cursorPos.nodeAfter && isTableCellNode($cursorPos.nodeAfter)) {
-            side = 'left';
-            tcellPos = cursorPos;
-        } else if ($cursorPos.nodeBefore && isTableCellNode($cursorPos.nodeBefore)) {
-            side = 'right';
-            tcellPos = cursorPos - $cursorPos.nodeBefore.nodeSize;
-        } else {
-            this.cursorElem?.remove();
-            this.cursorElem = null;
-            return;
-        }
-
-        const tdElem = this.editorView.nodeDOM(tcellPos);
-        const tableElem = this.editorView.nodeDOM(parentTable.pos);
-
-        const tdRect = (tdElem as HTMLElement).getBoundingClientRect();
-        const tableRect = (tableElem as HTMLElement).getBoundingClientRect();
-
-        const rect: Rect = {
-            left: tdRect[side] - this.width / 2,
-            right: tdRect[side] + this.width / 2,
-            top: tableRect.top,
-            bottom: tableRect.bottom,
-        };
-        this.render(rect, {isBlock: true});
+    showAt(x: number, table: HTMLElement) {
+        const {top, bottom} = table.getBoundingClientRect();
+        this.render(
+            {left: x - this.width / 2, right: x + this.width / 2, top, bottom},
+            {isBlock: true},
+        );
     }
 }
