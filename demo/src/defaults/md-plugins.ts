@@ -19,6 +19,7 @@ import monospace from '@diplodoc/transform/plugins/monospace';
 import sup from '@diplodoc/transform/plugins/sup';
 import yfmTable from '@diplodoc/transform/plugins/table';
 import type {YfmTablePluginOptions} from '@diplodoc/transform/plugins/table/types';
+import term from '@diplodoc/transform/plugins/term';
 import video from '@diplodoc/transform/plugins/video';
 import type {RenderPreviewParams} from '@gravity-ui/markdown-editor';
 import {emojiDefs} from '@gravity-ui/markdown-editor/_/bundle/emoji.js';
@@ -77,6 +78,7 @@ export function getPlugins(
         {id: 'yfm-monospace', plugin: monospace},
         {id: 'yfm-notes', plugin: (md, opts) => notes(md, {...opts, notesAutotitle: false})},
         {id: 'yfm-sup', plugin: sup},
+        {id: 'yfm-term', plugin: term},
         {
             id: 'yfm-tabs',
             plugin: yfmTabs({

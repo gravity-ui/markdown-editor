@@ -26,7 +26,7 @@ const legacySelectionIds: Record<MarkdownEditorPreset, string[][]> = {
     full: [
         [A.text],
         [A.bold, A.italic, A.underline, A.strike, A.mono, A.mark, A.codeInline],
-        [A.colorify, A.link],
+        [A.colorify, A.link, A.footnote],
     ],
 };
 const legacySlashBlocks = [
@@ -50,7 +50,16 @@ const legacySlashIds: Record<MarkdownEditorPreset, string[]> = {
     commonmark: [...legacySlashBlocks, A.codeBlock, A.horizontalRule],
     default: [...legacySlashBlocks, A.codeBlock, A.horizontalRule],
     yfm: [...legacyYfmSlashIds, A.table, A.image, A.horizontalRule, A.file, A.tabs],
-    full: [...legacyYfmSlashIds, A.table, A.image, A.horizontalRule, A.emoji, A.file, A.tabs],
+    full: [
+        ...legacyYfmSlashIds,
+        A.table,
+        A.image,
+        A.horizontalRule,
+        A.emoji,
+        A.footnote,
+        A.file,
+        A.tabs,
+    ],
 };
 
 describe('Toolbar configuration priority', () => {

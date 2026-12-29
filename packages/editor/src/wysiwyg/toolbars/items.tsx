@@ -108,6 +108,12 @@ export const fileItemWysiwyg: ToolbarItemWysiwyg = {
     isEnable: (e) => e.actions.addFile.isEnable(),
 };
 
+export const footnoteItemWysiwyg: ToolbarItemWysiwyg = {
+    exec: (e) => e.actions.addFootnote.run(),
+    isActive: () => false,
+    isEnable: (e) => e.actions.addFootnote.isEnable(),
+};
+
 export const tabsItemWysiwyg: ToolbarItemWysiwyg = {
     exec: (e) => e.actions.toYfmTabs.run(),
     isActive: (e) => e.actions.toYfmTabs.isActive(),
