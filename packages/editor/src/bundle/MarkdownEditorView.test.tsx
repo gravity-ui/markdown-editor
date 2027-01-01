@@ -1,7 +1,9 @@
 import {type DependencyList, createRef, useLayoutEffect} from 'react';
 
+import {type CompletionResult, completionStatus, startCompletion} from '@codemirror/autocomplete';
 import {searchPanelOpen} from '@codemirror/search';
-import {EditorView} from '@codemirror/view';
+import {EditorState} from '@codemirror/state';
+import {EditorView, ViewPlugin} from '@codemirror/view';
 import {
     LangProvider,
     Provider,
@@ -126,6 +128,104 @@ describe('MarkdownEditorView', () => {
         renderEditor({options});
 
         expect(container.querySelector('.cm-placeholder')?.textContent).toBe(expected);
+    });
+
+    it('should update CodeMirror phrases and keep application phrase overrides', async () => {
+        const createPlugin = vi.fn(() => ({}));
+        const options: MarkdownEditorOptions = {
+            initial: {mode: 'markup', toolbarVisible: false, markup: 'Draft'},
+            markupConfig: {
+                extensions: [
+                    ViewPlugin.define(createPlugin),
+                    EditorState.phrases.of({Find: 'Custom search'}),
+                ],
+                autocompletion: {override: [() => ({from: 0, options: [{label: 'Draft'}]})]},
+            },
+        };
+        const toaster = new Toaster();
+        const renderLanguage = (lang: 'ru' | 'en') =>
+            act(() =>
+                root.render(
+                    <ToasterProvider toaster={toaster}>
+                        <ThemeProvider>
+                            <LangProvider lang={lang}>
+                                <Harness options={options} />
+                            </LangProvider>
+                        </ThemeProvider>
+                    </ToasterProvider>,
+                ),
+            );
+
+        renderLanguage('en');
+        expect(createPlugin).toHaveBeenCalledTimes(1);
+        renderLanguage('ru');
+        expect(createPlugin).toHaveBeenCalledTimes(1);
+        const cm = EditorView.findFromDOM(getContent());
+        assert(cm);
+        act(() => {
+            startCompletion(cm);
+        });
+        await vi.waitFor(() => {
+            expect(cm.dom.querySelector('[role="listbox"]')?.getAttribute('aria-label')).toBe(
+                'Варианты автодополнения',
+            );
+        });
+        expect(cm.state.phrase('replaced match on line $', 7)).toBe(
+            'Заменено совпадение в строке 7',
+        );
+        expect(cm.state.phrase('Find')).toBe('Custom search');
+
+        renderLanguage('en');
+        expect(EditorView.findFromDOM(getContent())).toBe(cm);
+        expect(cm.state.phrase('Completions')).toBe('Completions');
+        expect(cm.state.doc.toString()).toBe('Draft');
+    });
+
+    it('should cancel a pending completion without restarting it on language change', async () => {
+        vi.useFakeTimers();
+        const {promise, resolve} = Promise.withResolvers<CompletionResult>();
+        const source = vi.fn(() => promise);
+        renderEditor({
+            options: {
+                initial: {mode: 'markup', toolbarVisible: false},
+                markupConfig: {autocompletion: {override: [source]}},
+            },
+        });
+        const cm = EditorView.findFromDOM(getContent());
+        assert(cm);
+        act(() => {
+            startCompletion(cm);
+        });
+        await vi.advanceTimersByTimeAsync(100);
+        expect(source).toHaveBeenCalledTimes(1);
+        act(() => configure({lang: 'ru'}));
+        expect(cm.state.phrase('Find')).toBe('Найти');
+        expect(completionStatus(cm.state)).toBeNull();
+        resolve({from: 0, options: [{label: 'stale'}]});
+        await vi.advanceTimersByTimeAsync(200);
+        expect(source).toHaveBeenCalledTimes(1);
+        expect(completionStatus(cm.state)).toBeNull();
+    });
+
+    it('should keep search and replace expanded on language change', async () => {
+        vi.useFakeTimers();
+        document.body.appendChild(container);
+        renderEditor({
+            options: {initial: {mode: 'markup', toolbarVisible: false}},
+            view: {settingsVisible: true},
+        });
+        await act(async () => pressShortcut('f', 'KeyF'));
+        const expand = document.querySelector<HTMLElement>('[data-qa="g-md-search-expand-btn"]');
+        assert(expand);
+        await act(async () => expand.click());
+        const replacement = document.querySelector('[data-qa="g-md-search-replace-input"]');
+        assert(replacement);
+        const replaceButton = document.querySelector('[data-qa="g-md-search-replace-btn"]');
+        expect(replaceButton?.textContent).toBe('Replace');
+        act(() => configure({lang: 'ru'}));
+        expect(replaceButton?.textContent).toBe('Заменить');
+        expect(EditorView.findFromDOM(getContent())?.state.phrase('Find')).toBe('Найти');
+        expect(document.querySelector('[data-qa="g-md-search-replace-input"]')).toBe(replacement);
     });
 
     it('should read mobile mode from the provider when creating an editor', () => {
